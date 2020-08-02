@@ -49,3 +49,12 @@ Additional rake tasks exist for manual interacting with dependency updates.
 ### Job list
 
 Index page of application, like `http://localhost:3000/` will display a table with jobs currently registered in the system
+
+## Development
+
+* Install dependencies with `bundle install`
+* Setup precommit hooks with `bundle exec lefthook install -f`
+* Make change and make sure tests pass with `bundle exec rspec`
+* Submit merge request
+
+Running up locally will require running redis instance. Redis in docker container can be started with `docker-compose up`
