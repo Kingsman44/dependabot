@@ -18,7 +18,9 @@ gem "bootsnap", ">= 1.4.2", require: false
 
 group :development, :test do
   gem "pry", "~> 0.13.1"
+  gem "reek", "~> 6.0"
   gem "rspec-rails", "~> 4.0.1"
+  gem "rubocop", "~> 0.88.0"
 end
 
 group :test do
@@ -34,8 +36,6 @@ end
 
 group :development do
   gem "lefthook", "~> 0.7.2"
-  gem "reek", "~> 6.0"
-  gem "rubocop", "~> 0.88.0"
   gem "solargraph", "~> 0.39.12"
   gem "spring", "~> 2.1.0"
 end
