@@ -38,5 +38,4 @@ group :development do
   gem "rubocop", "~> 0.88.0"
   gem "solargraph", "~> 0.39.12"
   gem "spring", "~> 2.1.0"
-  gem "web-console", ">= 3.3.0"
 end
