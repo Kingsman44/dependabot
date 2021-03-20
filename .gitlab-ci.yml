@@ -271,6 +271,7 @@ deploy-development:
   rules:
     - <<: *mr
       when: manual
+      allow_failure: true
 
 stop-development:
   extends: .stop
