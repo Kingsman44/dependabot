@@ -199,4 +199,9 @@ variables:
   stage: deploy
   script:
     - helmfile repos
-    - helmfile apply --suppress-secrets --context 10
+    - helmfile apply \
+        --file kube/helm/helmfile.yaml \
+        --values kube/helm/values.yaml \
+        --values kube/helm/values-$CI_ENVIRONMENT_SLUG.yaml \
+        --suppress-secrets \
+        --context 10

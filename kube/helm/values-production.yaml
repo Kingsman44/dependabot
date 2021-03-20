@@ -1,0 +1,10 @@
+service:
+  port: 443
+  annotations:
+    service.beta.kubernetes.io/do-loadbalancer-certificate-id: {{ requiredEnv "SSL_CERT_ID" }}
+env:
+  sentryDsn: {{ requiredEnv "SENTRY_DSN" }}
+  dependabotUrl: {{ requiredEnv "DEPENDABOT_URL" }}
+projects:
+  - dependabot-gitlab/dependabot
+  - dependabot-gitlab/dependency-test

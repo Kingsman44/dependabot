@@ -257,3 +257,16 @@ deploy-production:
     DEPENDABOT_URL: $DEPENDABOT_URL_PRODUCTION
   rules:
     - *master
+
+deploy-test:
+  extends: .deploy
+  tags:
+    - private
+  environment:
+    name: test
+    url: $DEPENDABOT_URL_TEST
+  variables:
+    DEPENDABOT_URL: $DEPENDABOT_URL_TEST
+  rules:
+    - <<: *mr
+      when: manual

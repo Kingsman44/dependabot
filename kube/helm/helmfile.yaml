@@ -1,0 +1,14 @@
+helmDefaults:
+  atomic: true
+  wait: true
+
+repositories:
+  - name: andrcuns
+    url: https://andrcuns.github.io/charts
+
+releases:
+  - name: dependabot-gitlab
+    namespace: dependabot
+    chart: andrcuns/dependabot-gitlab
+    version: 0.0.31
+    installed: true
