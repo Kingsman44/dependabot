@@ -274,7 +274,6 @@ deploy-development:
 
 stop-development:
   extends: .stop
-  stage: deploy
   environment:
     name: development
   variables:
