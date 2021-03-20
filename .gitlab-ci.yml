@@ -263,7 +263,7 @@ deploy-test:
   tags:
     - private
   environment:
-    name: test
+    name: development
     url: $DEPENDABOT_URL_TEST
   variables:
     DEPENDABOT_URL: $DEPENDABOT_URL_TEST
