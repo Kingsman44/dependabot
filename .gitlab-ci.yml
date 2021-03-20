@@ -258,15 +258,27 @@ deploy-production:
   rules:
     - *master
 
-deploy-test:
+deploy-development:
   extends: .deploy
   tags:
     - private
   environment:
     name: development
-    url: $DEPENDABOT_URL_TEST
+    url: $DEPENDABOT_URL_development
+    on_stop: stop-development
   variables:
-    DEPENDABOT_URL: $DEPENDABOT_URL_TEST
+    DEPENDABOT_URL: $DEPENDABOT_URL_development
+  rules:
+    - <<: *mr
+      when: manual
+
+stop-development:
+  extends: .stop
+  stage: deploy
+  environment:
+    name: development
+  variables:
+    GIT_STRATEGY: none
   rules:
     - <<: *mr
       when: manual

@@ -205,3 +205,13 @@ variables:
         --values kube/helm/values-$CI_ENVIRONMENT_SLUG.yaml \
         --suppress-secrets \
         --context 10
+
+.stop:
+  extends: .deploy_runner
+  stage: deploy
+  environment:
+    action: stop
+  variables:
+    GIT_STRATEGY: none
+  script:
+    - helm list -A
