@@ -264,10 +264,10 @@ deploy-development:
     - private
   environment:
     name: development
-    url: $DEPENDABOT_URL_development
+    url: $DEPENDABOT_URL_DEVELOPMENT
     on_stop: stop-development
   variables:
-    DEPENDABOT_URL: $DEPENDABOT_URL_development
+    DEPENDABOT_URL: $DEPENDABOT_URL_DEVELOPMENT
   rules:
     - <<: *mr
       when: manual
