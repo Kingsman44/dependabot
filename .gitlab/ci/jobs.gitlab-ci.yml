@@ -244,7 +244,7 @@ variables:
       - reports/allure-results
     expire_in: 7 days
 
-.e2e:
+.standalone:
   stage: test
   image:
     name: $CI_REGISTRY_IMAGE:$CURRENT_TAG
@@ -261,6 +261,22 @@ variables:
     GIT_STRATEGY: none
   script:
     - cd /home/dependabot/app && bundle exec rake 'dependabot:update[test-repo,bundler,/]'
+
+.e2e:
+  stage: test
+  image: registry.gitlab.com/dependabot-gitlab/chart/ci:latest
+  services:
+    - docker:20.10.5-dind
+  variables:
+    DOCKER_HOST: tcp://docker:2376
+    DOCKER_TLS_CERTDIR: /certs
+    DOCKER_CERT_PATH: /certs/client
+    DOCKER_TLS_VERIFY: 1
+    DOCKER_BUILDKIT: 1
+  before_script:
+    - .gitlab/ci/script/install-kind.sh
+  script:
+    - echo "test"
 
 .container_scanning:
   stage: test

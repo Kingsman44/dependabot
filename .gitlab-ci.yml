@@ -164,13 +164,23 @@ rspec:
       variables:
         GENERATE_ALLURE_REPORT: "true"
 
-e2e:
-  extends: .e2e
+standalone:
+  extends: .standalone
   needs:
     - build-app-image
     - build-mock-image
   variables:
     SETTINGS__GITHUB_ACCESS_TOKEN: $GITHUB_ACCESS_TOKEN_TEST
+  rules:
+    - *mr
+    - *master
+    - *release
+
+e2e:
+  extends: .e2e
+  needs:
+    - build-app-image
+    - build-mock-image
   rules:
     - *mr
     - *master
