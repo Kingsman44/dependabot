@@ -103,20 +103,20 @@ dependency-scan:
 terraform-fmt:
   extends: .tf_fmt
   needs:
-    - terraform-init
+    - job: terraform-init
+      optional: true
   rules:
     - *master
-    - <<: *mr
-      changes: *tf_changes
+    - *mr
 
 terraform-validate:
   extends: .tf_validate
   needs:
-    - terraform-init
+    - job: terraform-init
+      optional: true
   rules:
     - *master
-    - <<: *mr
-      changes: *tf_changes
+    - *mr
 
 # ======================================================================================================================
 # Build Stage
@@ -133,22 +133,22 @@ build-mock-image:
   rules:
     - *master
     - *release
-    - <<: *mr
-      when: manual
-      allow_failure: true
+    - *mr
 
 terraform-build:
   extends: .tf_build
   needs:
-    - terraform-init
-    - terraform-fmt
-    - terraform-validate
+    - job: terraform-init
+      optional: true
+    - job: terraform-fmt
+      optional: true
+    - job: terraform-validate
+      optional: true
   rules:
     - <<: *fork
       when: never
     - *master
-    - <<: *mr
-      changes: *tf_changes
+    - *mr
 
 # ======================================================================================================================
 # Test Stage
@@ -164,17 +164,27 @@ rspec:
       variables:
         GENERATE_ALLURE_REPORT: "true"
 
+standalone:
+  extends: .standalone
+  needs:
+    - build-app-image
+    - build-mock-image
+  rules:
+    - *master
+    - *release
+    - <<: *mr
+      when: manual
+
 e2e:
   extends: .e2e
   needs:
     - build-app-image
     - build-mock-image
-  variables:
-    SETTINGS__GITHUB_ACCESS_TOKEN: $GITHUB_ACCESS_TOKEN_TEST
   rules:
-    - *mr
     - *master
     - *release
+    - <<: *mr
+      when: manual
 
 container-scan:
   extends: .container_scanning
@@ -237,8 +247,13 @@ update-standalone-repo:
 # ======================================================================================================================
 deploy:
   extends: .tf_deploy
-  dependencies:
-    - terraform-init
+  needs:
+    - job: terraform-init
+    - job: container-scan
+    - job: standalone
+    - job: e2e
+    - job: rspec
+      artifacts: false
   environment:
     name: $TF_STATE_NAME
     url: https://$DEPENDABOT_HOST
