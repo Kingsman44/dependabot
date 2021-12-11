@@ -255,6 +255,7 @@ variables:
   variables:
     SETTINGS__GITLAB_URL: http://gitlab:4567
     SETTINGS__GITLAB_ACCESS_TOKEN: e2e-test
+    SETTINGS__GITHUB_ACCESS_TOKEN: $GITHUB_ACCESS_TOKEN_TEST
     SETTINGS__STANDALONE: "true"
     SETTINGS__LOG_LEVEL: "debug"
     RAILS_ENV: production
