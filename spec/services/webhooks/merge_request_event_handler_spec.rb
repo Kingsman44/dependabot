@@ -3,6 +3,8 @@
 describe Webhooks::MergeRequestEventHandler, integration: true, epic: :services, feature: :webhooks do
   include_context "with dependabot helper"
 
+  let(:gitlab) { instance_double("Gitlab::Client", create_branch: nil, accept_merge_request: nil) }
+
   let(:config) { dependabot_config.first }
   let(:mr_iid) { 1 }
   let(:args) { { project_name: repo, mr_iid: mr_iid, action: action, merge_status: "can_be_merged" } }
@@ -67,6 +69,7 @@ describe Webhooks::MergeRequestEventHandler, integration: true, epic: :services,
   end
 
   before do
+    allow(Gitlab).to receive(:client) { gitlab }
     allow(MergeRequestUpdateJob).to receive(:perform_later)
 
     project.save!
@@ -74,14 +77,12 @@ describe Webhooks::MergeRequestEventHandler, integration: true, epic: :services,
   end
 
   context "with mr reopen action", :aggregate_failures do
-    let(:gitlab) { instance_double("Gitlab::Client", create_branch: nil) }
     let(:mr_iid) { 5 }
     let(:action) { "reopen" }
     let(:mr) { closed_merge_request }
 
     before do
       allow(Dependabot::MergeRequest::UpdateService).to receive(:call)
-      allow(Gitlab).to receive(:client) { gitlab }
       allow(gitlab).to receive(:branch).with(project.name, mr.branch).and_raise(
         Gitlab::Error::NotFound.new(
           Gitlab::ObjectifiedHash.new(
@@ -157,8 +158,25 @@ describe Webhooks::MergeRequestEventHandler, integration: true, epic: :services,
       end
 
       it "skips update for auto-rebase: none option" do
+        described_class.call(**args)
+
         expect(MergeRequestUpdateJob).not_to have_received(:perform_later)
       end
+    end
+  end
+
+  context "with mr approved action" do
+    let(:action) { "approved" }
+    let(:auto_merge_rules) { { allow: [{ dependency_name: "*" }], on_approval: true } }
+
+    before do
+      merge_request.update_attributes!(auto_merge: true)
+    end
+
+    it "accepts merge request" do
+      described_class.call(**args)
+
+      expect(gitlab).to have_received(:accept_merge_request).with(project.name, merge_request.iid)
     end
   end
 end
