@@ -152,10 +152,7 @@ describe Webhooks::MergeRequestEventHandler, integration: true, epic: :services,
     end
 
     context "with auto-rebase disabled" do
-      before do
-        project.config.first[:rebase_strategy] = "none"
-        project.save!
-      end
+      let(:project) { Project.new(name: repo, config: [dependabot_config.first.merge({ rebase_strategy: "none" })]) }
 
       it "skips update for auto-rebase: none option" do
         described_class.call(**args)
