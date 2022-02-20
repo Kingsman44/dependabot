@@ -5,8 +5,9 @@ describe Webhooks::MergeRequestEventHandler, integration: true, epic: :services,
 
   let(:config) { dependabot_config.first }
   let(:mr_iid) { 1 }
-  let(:args) { { project_name: repo, mr_iid: mr_iid, action: action } }
+  let(:args) { { project_name: repo, mr_iid: mr_iid, action: action, merge_status: "can_be_merged" } }
   let(:project) { Project.new(name: repo, config: dependabot_config) }
+
   let(:merge_request) do
     MergeRequest.new(
       project: project,
@@ -19,6 +20,7 @@ describe Webhooks::MergeRequestEventHandler, integration: true, epic: :services,
       branch: "dep-update"
     )
   end
+
   let(:open_merge_request) do
     MergeRequest.new(
       project: project,
@@ -30,6 +32,7 @@ describe Webhooks::MergeRequestEventHandler, integration: true, epic: :services,
       update_from: "test-0.1"
     )
   end
+
   let(:other_open_merge_request) do
     MergeRequest.new(
       project: project,
@@ -41,6 +44,7 @@ describe Webhooks::MergeRequestEventHandler, integration: true, epic: :services,
       update_from: "test-0.1"
     )
   end
+
   let(:closed_merge_request) do
     MergeRequest.new(
       project: project,
@@ -54,6 +58,7 @@ describe Webhooks::MergeRequestEventHandler, integration: true, epic: :services,
       target_branch: "master"
     )
   end
+
   let(:close_comment) do
     <<~TXT
       Dependabot won't notify anymore about this release, but will get in touch when a new version is available. \
