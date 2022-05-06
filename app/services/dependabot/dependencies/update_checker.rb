@@ -48,11 +48,11 @@ module Dependabot
           :info,
           "  skipping #{dependency.name.bright} update due to ignored versions rule: #{checker.ignored_versions}"
         )
-        UpdatedDependency.new(name: dependency_name, state: SKIPPED)
+        dependency_container(state: SKIPPED)
       rescue StandardError => e
         log_error(e)
         capture_error(e)
-        UpdatedDependency.new(name: dependency_name, state: ERROR)
+        dependency_container(state: ERROR)
       end
 
       private
@@ -87,58 +87,6 @@ module Dependabot
           dependency: dependency,
           checker: checker,
           config_entry: config_entry
-        )
-      end
-
-      # Print skipped message
-      #
-      # @return [nil]
-      def skipped
-        log(:debug, "Skipping '#{name}' due to allow rules: #{config_entry[:allow]}")
-        UpdatedDependency.new(name: dependency.name, state: SKIPPED)
-      end
-
-      # Print up to date message
-      #
-      # @return [nil]
-      def up_to_date
-        log(:info, "  #{name} is up to date")
-        UpdatedDependency.new(name: dependency.name, state: UP_TO_DATE)
-      end
-
-      # Print update impossible message
-      #
-      # @return [nil]
-      def update_impossible
-        log(:warn, "  update for '#{name}' is impossible")
-        unless checker.conflicting_dependencies.empty?
-          log(:warn, "  following conflicting dependencies are present: #{checker.conflicting_dependencies}")
-        end
-        UpdatedDependency.new(name: dependency.name, state: UPDATE_IMPOSSIBLE)
-      end
-
-      # Versioning strategy set to lock file only
-      #
-      # @return [Boolean]
-      def lockfile_only?
-        versioning_strategy == :lockfile_only
-      end
-
-      # Get filtered updated dependencies
-      #
-      # @return [Dependabot::UpdatedDependency]
-      def updated_dependency
-        log(:info, "  updating #{name} => #{checker.latest_version.to_s.bright}")
-        updated_dependencies = checker.updated_dependencies(requirements_to_unlock: requirements_to_unlock)
-
-        UpdatedDependency.new(
-          name: dependency.name,
-          state: HAS_UPDATES,
-          updated_dependencies: updated_dependencies,
-          updated_files: updated_files(updated_dependencies),
-          vulnerable: checker.vulnerable?,
-          auto_merge_rules: config_entry[:auto_merge],
-          fixed_vulnerabilities: fixed_vulnerabilities(updated_dependencies)
         )
       end
 
@@ -177,19 +125,6 @@ module Dependabot
         end
       end
 
-      # Array of updated files
-      #
-      # @return [Array<Dependabot::DependencyFile>]
-      def updated_files(updated_dependencies)
-        Dependabot::Files::Updater.call(
-          dependencies: updated_dependencies,
-          dependency_files: dependency_files,
-          repo_contents_path: repo_contents_path,
-          credentials: credentials,
-          config_entry: config_entry
-        )
-      end
-
       # List of advisories for dependency
       #
       # @return [Array<Hash>]
@@ -217,6 +152,68 @@ module Dependabot
         end
       end
 
+      # Print skipped message
+      #
+      # @return [nil]
+      def skipped
+        log(:debug, "Skipping '#{name}' due to allow rules: #{config_entry[:allow]}")
+        dependency_container(state: SKIPPED)
+      end
+
+      # Print up to date message
+      #
+      # @return [nil]
+      def up_to_date
+        log(:info, "  #{name} is up to date")
+        dependency_container(state: UP_TO_DATE)
+      end
+
+      # Print update impossible message
+      #
+      # @return [nil]
+      def update_impossible
+        log(:warn, "  update for '#{name}' is impossible")
+        unless checker.conflicting_dependencies.empty?
+          log(:warn, "  following conflicting dependencies are present: #{checker.conflicting_dependencies}")
+        end
+        dependency_container(state: UPDATE_IMPOSSIBLE)
+      end
+
+      # Get filtered updated dependencies
+      #
+      # @return [Dependabot::UpdatedDependency]
+      def updated_dependency
+        log(:info, "  updating #{name} => #{checker.latest_version.to_s.bright}")
+        updated_dependencies = checker.updated_dependencies(requirements_to_unlock: requirements_to_unlock)
+
+        dependency_container(
+          state: HAS_UPDATES,
+          updated_dependencies: updated_dependencies,
+          updated_files: updated_files(updated_dependencies),
+          fixed_vulnerabilities: fixed_vulnerabilities(updated_dependencies)
+        )
+      end
+
+      # Array of updated files
+      #
+      # @return [Array<Dependabot::DependencyFile>]
+      def updated_files(updated_dependencies)
+        Dependabot::Files::Updater.call(
+          dependencies: updated_dependencies,
+          dependency_files: dependency_files,
+          repo_contents_path: repo_contents_path,
+          credentials: credentials,
+          config_entry: config_entry
+        )
+      end
+
+      # Versioning strategy set to lock file only
+      #
+      # @return [Boolean]
+      def lockfile_only?
+        versioning_strategy == :lockfile_only
+      end
+
       # Vulnerabilities fixed by this update
       #
       # @param [Array<Dependabot::Dependency>] updated_dependencies
@@ -225,6 +222,22 @@ module Dependabot
         vulnerabilities
           .select { |entry| updated_dependencies.any? { |dep| entry[:advisory].fixed_by?(dep) } }
           .map { |entry| entry[:vulnerability] }
+      end
+
+      # UpdatedDependency container
+      #
+      # @param [Hash] **args
+      # @return [Dependabot::Dependencies::UpdatedDependency]
+      def dependency_container(**args)
+        UpdatedDependency.new(
+          name: dependency_name,
+          vulnerable: checker.vulnerable?,
+          auto_merge_rules: config_entry[:auto_merge],
+          state: args[:state],
+          updated_dependencies: args[:updated_dependencies],
+          updated_files: args[:updated_files],
+          fixed_vulnerabilities: args[:fixed_vulnerabilities] || []
+        )
       end
     end
   end

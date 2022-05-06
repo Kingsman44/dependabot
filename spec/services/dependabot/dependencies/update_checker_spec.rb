@@ -30,21 +30,27 @@ describe Dependabot::Dependencies::UpdateChecker, :integration, epic: :services,
   let(:skipped_dep) do
     Dependabot::Dependencies::UpdatedDependency.new(
       name: dependency.name,
-      state: Dependabot::Dependencies::UpdateChecker::SKIPPED
+      state: Dependabot::Dependencies::UpdateChecker::SKIPPED,
+      vulnerable: vulnerable,
+      auto_merge_rules: auto_merge_rules
     )
   end
 
   let(:up_to_date_dep) do
     Dependabot::Dependencies::UpdatedDependency.new(
       name: dependency.name,
-      state: Dependabot::Dependencies::UpdateChecker::UP_TO_DATE
+      state: Dependabot::Dependencies::UpdateChecker::UP_TO_DATE,
+      vulnerable: vulnerable,
+      auto_merge_rules: auto_merge_rules
     )
   end
 
   let(:update_impossible_dep) do
     Dependabot::Dependencies::UpdatedDependency.new(
       name: dependency.name,
-      state: Dependabot::Dependencies::UpdateChecker::UPDATE_IMPOSSIBLE
+      state: Dependabot::Dependencies::UpdateChecker::UPDATE_IMPOSSIBLE,
+      vulnerable: vulnerable,
+      auto_merge_rules: auto_merge_rules
     )
   end
 
