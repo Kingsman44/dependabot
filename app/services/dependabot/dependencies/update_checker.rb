@@ -189,8 +189,7 @@ module Dependabot
         dependency_container(
           state: HAS_UPDATES,
           updated_dependencies: updated_dependencies,
-          updated_files: updated_files(updated_dependencies),
-          fixed_vulnerabilities: fixed_vulnerabilities(updated_dependencies)
+          updated_files: updated_files(updated_dependencies)
         )
       end
 
@@ -214,29 +213,19 @@ module Dependabot
         versioning_strategy == :lockfile_only
       end
 
-      # Vulnerabilities fixed by this update
-      #
-      # @param [Array<Dependabot::Dependency>] updated_dependencies
-      # @return [Array<Vulnerability>]
-      def fixed_vulnerabilities(updated_dependencies)
-        vulnerabilities
-          .select { |entry| updated_dependencies.any? { |dep| entry[:advisory].fixed_by?(dep) } }
-          .map { |entry| entry[:vulnerability] }
-      end
-
       # UpdatedDependency container
       #
       # @param [Hash] **args
       # @return [Dependabot::Dependencies::UpdatedDependency]
       def dependency_container(**args)
         UpdatedDependency.new(
-          name: dependency_name,
+          dependency: dependency,
           vulnerable: checker.vulnerable?,
           auto_merge_rules: config_entry[:auto_merge],
           state: args[:state],
           updated_dependencies: args[:updated_dependencies],
           updated_files: args[:updated_files],
-          fixed_vulnerabilities: args[:fixed_vulnerabilities] || []
+          vulnerabilities: vulnerabilities
         )
       end
     end

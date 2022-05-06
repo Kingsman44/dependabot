@@ -1,43 +1,42 @@
 # frozen_string_literal: true
 
+# rubocop:disable Metrics/ClassLength
 module Dependabot
   module Dependencies
     # Updated dependency container
     #
     class UpdatedDependency
       # :reek:LongParameterList
+      # rubocop:disable Metrics/ParameterLists
 
-      # @param [String] name
+      # @param [Dependabot::Dependency] dependency
       # @param [Integer] state
       # @param [Array<Dependabot::Dependency>] updated_dependencies
       # @param [Array<Dependabot::DependencyFile>] updated_files
       # @param [Boolean] vulnerable
       # @param [Hash] auto_merge_rules
       # @param [Array<Vulnerability>] fixed_vulnerabilities
-      # rubocop:disable Metrics/ParameterLists
       def initialize(
-        name:,
+        dependency:,
         state:,
         updated_dependencies: nil,
         updated_files: nil,
         vulnerable: nil,
         auto_merge_rules: nil,
-        fixed_vulnerabilities: []
+        vulnerabilities: []
       )
-        @name = name
+        @dependency = dependency
         @state = state
         @updated_dependencies = updated_dependencies
         @updated_files = updated_files
         @vulnerable = vulnerable
-        @fixed_vulnerabilities = fixed_vulnerabilities
+        @vulnerabilities = vulnerabilities
         @auto_merge_rules = auto_merge_rules
-
-        convert_fixed_vulnerabilities
       end
       # rubocop:enable Metrics/ParameterLists
 
-      # @return [String] main dependency name
-      attr_reader :name
+      # @return [Dependabot::Dependency] main dependency name
+      attr_reader :dependency
       # @return [Integer] update state
       attr_reader :state
       # @return [Array<Dependabot::Dependency>] updated dependencies
@@ -46,10 +45,14 @@ module Dependabot
       attr_reader :updated_files
       # @return [Boolean]
       attr_reader :vulnerable
-      # @return [Array<Vulnerability>] fixed vulnerabilities
-      attr_reader :fixed_vulnerabilities
+      # @return [Array<Hash>] vulnerabilities
+      attr_reader :vulnerabilities
       # @return [Hash] merge rules
       attr_reader :auto_merge_rules
+
+      delegate :name, to: :dependency
+
+      alias_method :vulnerable?, :vulnerable
 
       # All dependencies to be updated with new versions
       #
@@ -107,6 +110,32 @@ module Dependabot
         state == UpdateChecker::SKIPPED
       end
 
+      # Fixed vulnerabilities in format for pr creator
+      #
+      # @return [Hash]
+      def fixed_vulnerabilities
+        @fixed_vulnerabilities = begin
+          fixed = vulnerabilities
+                  .select { |entry| updated_dependencies&.any? { |dep| entry[:advisory].fixed_by?(dep) } }
+                  .map { |entry| entry[:vulnerability] }
+
+          merge_vulnerabilities(fixed)
+        end
+      end
+
+      # Vulnerabilities that affect dependency
+      #
+      # @return [Hash]
+      def actual_vulnerabilities
+        @actual_vulnerabilities = begin
+          actual = vulnerabilities
+                   .select { |entry| entry[:advisory].vulnerable?(version) }
+                   .map { |entry| entry[:vulnerability] }
+
+          merge_vulnerabilities(actual)
+        end
+      end
+
       protected
 
       # Object state
@@ -116,6 +145,15 @@ module Dependabot
       end
 
       private
+
+      # Dependency version
+      #
+      # @return [Object]
+      def version
+        @version ||= Dependabot::Utils
+                     .version_class_for_package_manager(dependency.package_manager)
+                     .new(dependency.version)
+      end
 
       # Allow automerge
       #
@@ -147,30 +185,29 @@ module Dependabot
         end
       end
 
-      # Convert fixed vulnerabilities for dependabot pr creator
+      # Merge different ranges of same vulnerability and group by package name
       #
+      # @param [Array<Vulnerability>] entries
       # @return [Hash]
-      def convert_fixed_vulnerabilities
-        @fixed_vulnerabilities = begin
-          # merge different ranges of same vulnerability
-          by_id = fixed_vulnerabilities.each_with_object({}) do |vuln, hsh|
-            id = vuln.id
+      def merge_vulnerabilities(entries)
+        by_id = entries.each_with_object({}) do |vuln, hsh|
+          id = vuln.id
 
-            if hsh.key?(id)
-              hsh[id]["patched_versions"] << vuln.first_patched_version
-              hsh[id]["affected_versions"] << vuln.vulnerable_version_range
-              next
-            end
-
-            hsh[id] = vuln.to_hash
+          if hsh.key?(id)
+            hsh[id]["patched_versions"] << vuln.first_patched_version
+            hsh[id]["affected_versions"] << vuln.vulnerable_version_range
+            next
           end
 
-          # group fixed vulnerabilities by package name
-          by_id.values.each_with_object(Hash.new { |hsh, key| hsh[key] = [] }) do |vuln, hsh|
-            hsh[vuln["package"]] << vuln.except("package")
-          end
+          hsh[id] = vuln.to_hash
+        end
+
+        # group fixed vulnerabilities by package name
+        by_id.values.each_with_object(Hash.new { |hsh, key| hsh[key] = [] }) do |vuln, hsh|
+          hsh[vuln["package"]] << vuln.except("package")
         end
       end
     end
   end
 end
+# rubocop:enable Metrics/ClassLength

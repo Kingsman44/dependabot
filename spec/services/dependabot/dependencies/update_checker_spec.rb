@@ -29,7 +29,7 @@ describe Dependabot::Dependencies::UpdateChecker, :integration, epic: :services,
 
   let(:skipped_dep) do
     Dependabot::Dependencies::UpdatedDependency.new(
-      name: dependency.name,
+      dependency: dependency,
       state: Dependabot::Dependencies::UpdateChecker::SKIPPED,
       vulnerable: vulnerable,
       auto_merge_rules: auto_merge_rules
@@ -38,7 +38,7 @@ describe Dependabot::Dependencies::UpdateChecker, :integration, epic: :services,
 
   let(:up_to_date_dep) do
     Dependabot::Dependencies::UpdatedDependency.new(
-      name: dependency.name,
+      dependency: dependency,
       state: Dependabot::Dependencies::UpdateChecker::UP_TO_DATE,
       vulnerable: vulnerable,
       auto_merge_rules: auto_merge_rules
@@ -47,7 +47,7 @@ describe Dependabot::Dependencies::UpdateChecker, :integration, epic: :services,
 
   let(:update_impossible_dep) do
     Dependabot::Dependencies::UpdatedDependency.new(
-      name: dependency.name,
+      dependency: dependency,
       state: Dependabot::Dependencies::UpdateChecker::UPDATE_IMPOSSIBLE,
       vulnerable: vulnerable,
       auto_merge_rules: auto_merge_rules
@@ -154,7 +154,7 @@ describe Dependabot::Dependencies::UpdateChecker, :integration, epic: :services,
   context "when dependency can be updated" do
     let(:updated_deps) do
       Dependabot::Dependencies::UpdatedDependency.new(
-        name: dependency.name,
+        dependency: dependency,
         state: Dependabot::Dependencies::UpdateChecker::HAS_UPDATES,
         updated_files: updated_files,
         updated_dependencies: updated_dependencies,
@@ -237,7 +237,10 @@ describe Dependabot::Dependencies::UpdateChecker, :integration, epic: :services,
       end
 
       it "passes advisories to update checker", :aggregate_failures do
-        expect(update_checker).to eq(updated_deps)
+        expect(update_checker.vulnerabilities.first).to include({
+          vulnerability: vulnerability,
+          advisory: be_an(Dependabot::SecurityAdvisory)
+        })
 
         expect(Dependabot::Bundler::UpdateChecker).to have_received(:new) do |args|
           advisory = args[:security_advisories].first

@@ -67,7 +67,7 @@ describe Dependabot::MergeRequest::UpdateService, epic: :services, feature: :dep
 
   let(:updated_dependency) do
     Dependabot::Dependencies::UpdatedDependency.new(
-      name: "config",
+      dependency: dependency,
       state: dependency_state,
       updated_dependencies: updated_dependencies,
       updated_files: updated_files,
