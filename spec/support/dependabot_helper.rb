@@ -77,6 +77,29 @@ RSpec.shared_context("with dependabot helper") do
     }
   end
 
+  let(:vulnerability) do
+    Vulnerability.new(
+      id: 55_232,
+      identifiers: %w[GHSA-qp49-3pvw-x4m5 CVE-2022-29970],
+      package: "sinatra",
+      package_ecosystem: "bundler",
+      vulnerable_version_range: "< 2.2.0",
+      severity: "MODERATE",
+      summary: "sinatra does not validate expanded path matches",
+      description: "Sinatra before 2.2.0 does not validate that the expanded path matches public_dir when serving static files.", # rubocop:disable Layout/LineLength
+      permalink: "https://github.com/advisories/GHSA-qp49-3pvw-x4m5",
+      origin: "UNSPECIFIED",
+      references: [
+        "https://nvd.nist.gov/vuln/detail/CVE-2022-29970",
+        "https://github.com/sinatra/sinatra/pull/1683/commits/462c3ca1db53ed3cfc394cf5948e9c948ad1c10e",
+        "https://github.com/skylightio/skylight-ruby/pull/294",
+        "https://github.com/advisories/GHSA-qp49-3pvw-x4m5"
+      ],
+      first_patched_version: "2.2.0",
+      published_at: "2022-05-03T00:00:43+00:00"
+    )
+  end
+
   # Parsed version of spec/fixture/gitlab/responses/dependabot.yml
   let(:updates_config) do
     [
