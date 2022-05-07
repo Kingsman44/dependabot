@@ -93,8 +93,8 @@ module Dependabot
       # Fixed vulnerabilities in format for pr creator
       #
       # @return [Hash]
-      def fixed_vulnerabilities
-        @fixed_vulnerabilities = begin
+      def fixed_vulnerabilities # rubocop:disable Metrics/CyclomaticComplexity
+        @fixed_vulnerabilities ||= begin
           fixed = vulnerabilities.select { |entry| updated_dependencies&.any? { |dep| entry.fixed_by?(dep) } }
 
           by_id = fixed.each_with_object({}) do |vuln, hsh|
@@ -120,7 +120,7 @@ module Dependabot
       #
       # @return [Hash]
       def actual_vulnerabilities
-        @actual_vulnerabilities = vulnerabilities.select { |entry| entry.vulnerable?(version) }
+        @actual_vulnerabilities ||= vulnerabilities.select { |entry| entry.vulnerable?(version) }
       end
 
       # Updates present
