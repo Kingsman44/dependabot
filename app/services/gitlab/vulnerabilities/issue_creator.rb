@@ -25,7 +25,7 @@ module Gitlab
           description: issue_body,
           labels: "security"
         )
-        log(:info, "  creating security vulnerability issue: #{issue.web_url.bright}")
+        log(:info, "  created security vulnerability issue: #{issue.web_url.bright}")
 
         VulnerabilityIssue.create(
           iid: issue.iid,
