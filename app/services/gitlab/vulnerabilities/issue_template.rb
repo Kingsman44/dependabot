@@ -7,30 +7,33 @@ module Gitlab
     class IssueTemplate < ApplicationService
       # Issue template
       #
-      # @param [Hash] vulnerability
-      def initialize(vulnerability:, manifest_file:)
-        @description = vulnerability["description"]
-        @package = vulnerability["package"]
-        @source_url = vulnerability["source_url"]
-        @patched_versions = vulnerability["patched_versions"]
-        @affected_versions = vulnerability["affected_versions"]
-        @severity = vulnerability["severity"]
-        @package_ecosystem = vulnerability["package_ecosystem"]
-        @identifiers = vulnerability["identifiers"]
-        @references = vulnerability["references"]
-        @manifest_file = manifest_file
+      # @param [Vulnerability] vulnerability
+      # @param [String] manifest_file
+      def initialize(vulnerability, dependency_file)
+        @description = vulnerability.description
+        @package = vulnerability.package
+        @permalink = vulnerability.permalink
+        @patched_versions = vulnerability.first_patched_version
+        @affected_versions = vulnerability.vulnerable_version_range
+        @severity = vulnerability.severity
+        @package_ecosystem = vulnerability.package_ecosystem
+        @identifiers = vulnerability.identifiers
+        @references = vulnerability.references
+        @dependency_file = dependency_file
       end
 
       attr_reader :description,
                   :package,
-                  :source_url,
+                  :permalink,
                   :patched_versions,
                   :affected_versions,
                   :severity,
                   :package_ecosystem,
                   :identifiers,
                   :references,
-                  :manifest_file
+                  :dependency_file
+
+      delegate :directory, :path, to: :dependency_file
 
       def call
         heading_table = Terminal::Table.new(style: { border: :markdown }) do |table|
@@ -38,16 +41,16 @@ module Gitlab
           table << [
             "#{package} (#{Github::Vulnerabilities::Fetcher::PACKAGE_ECOSYSTEMS[package_ecosystem]})",
             severity,
-            affected_versions.join(","),
-            patched_versions.join(","),
+            affected_versions,
+            patched_versions,
             identifiers.map { |it| "`#{it}`" }.join(",")
           ]
         end
 
         <<~MARKDOWN
-          ⚠️ `dependabot-gitlab` has detected security vulnerability in `#{manifest_file}` for `#{package}` but was unable to update it! ⚠️
+          ⚠️ `dependabot-gitlab` has detected security vulnerability for `#{package}` in path: `#{directory}`, manifest_file: `#{path}` but was unable to update it! ⚠️
 
-          * #{source_url}
+          * #{permalink}
 
           #{heading_table}
 

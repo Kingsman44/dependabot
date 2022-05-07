@@ -30,6 +30,7 @@ describe Dependabot::Dependencies::UpdateChecker, :integration, epic: :services,
   let(:skipped_dep) do
     Dependabot::Dependencies::UpdatedDependency.new(
       dependency: dependency,
+      dependency_files: fetcher.files,
       state: Dependabot::Dependencies::UpdateChecker::SKIPPED,
       vulnerable: vulnerable,
       auto_merge_rules: auto_merge_rules
@@ -39,6 +40,7 @@ describe Dependabot::Dependencies::UpdateChecker, :integration, epic: :services,
   let(:up_to_date_dep) do
     Dependabot::Dependencies::UpdatedDependency.new(
       dependency: dependency,
+      dependency_files: fetcher.files,
       state: Dependabot::Dependencies::UpdateChecker::UP_TO_DATE,
       vulnerable: vulnerable,
       auto_merge_rules: auto_merge_rules
@@ -48,6 +50,7 @@ describe Dependabot::Dependencies::UpdateChecker, :integration, epic: :services,
   let(:update_impossible_dep) do
     Dependabot::Dependencies::UpdatedDependency.new(
       dependency: dependency,
+      dependency_files: fetcher.files,
       state: Dependabot::Dependencies::UpdateChecker::UPDATE_IMPOSSIBLE,
       vulnerable: vulnerable,
       auto_merge_rules: auto_merge_rules
@@ -155,6 +158,7 @@ describe Dependabot::Dependencies::UpdateChecker, :integration, epic: :services,
     let(:updated_deps) do
       Dependabot::Dependencies::UpdatedDependency.new(
         dependency: dependency,
+        dependency_files: fetcher.files,
         state: Dependabot::Dependencies::UpdateChecker::HAS_UPDATES,
         updated_files: updated_files,
         updated_dependencies: updated_dependencies,

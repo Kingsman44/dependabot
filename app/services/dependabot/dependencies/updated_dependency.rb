@@ -9,6 +9,7 @@ module Dependabot
       # rubocop:disable Metrics/ParameterLists
 
       # @param [Dependabot::Dependency] dependency
+      # @param [Array<Dependabot::DependencyFile>] dependency_files
       # @param [Integer] state
       # @param [Array<Dependabot::Dependency>] updated_dependencies
       # @param [Array<Dependabot::DependencyFile>] updated_files
@@ -17,6 +18,7 @@ module Dependabot
       # @param [Array<Vulnerability>] vulnerabilities
       def initialize(
         dependency:,
+        dependency_files:,
         state:,
         updated_dependencies: nil,
         updated_files: nil,
@@ -25,6 +27,7 @@ module Dependabot
         vulnerabilities: []
       )
         @dependency = dependency
+        @dependency_files = dependency_files
         @state = state
         @updated_dependencies = updated_dependencies
         @updated_files = updated_files
@@ -36,6 +39,8 @@ module Dependabot
 
       # @return [Dependabot::Dependency] main dependency name
       attr_reader :dependency
+      # @return [Array<Dependabot::DependencyFile>] dependency files
+      attr_reader :dependency_files
       # @return [Integer] update state
       attr_reader :state
       # @return [Array<Dependabot::Dependency>] updated dependencies
@@ -83,6 +88,8 @@ module Dependabot
         @auto_mergeable ||= auto_merge_rules && (allow_automerge && !ignore_automerge)
       end
 
+      # :reek:TooManyStatements
+
       # Fixed vulnerabilities in format for pr creator
       #
       # @return [Hash]
@@ -90,7 +97,22 @@ module Dependabot
         @fixed_vulnerabilities = begin
           fixed = vulnerabilities.select { |entry| updated_dependencies&.any? { |dep| entry.fixed_by?(dep) } }
 
-          merge_vulnerabilities(fixed)
+          by_id = fixed.each_with_object({}) do |vuln, hsh|
+            id = vuln.id
+
+            if hsh.key?(id)
+              hsh[id]["patched_versions"] << vuln.first_patched_version
+              hsh[id]["affected_versions"] << vuln.vulnerable_version_range
+              next
+            end
+
+            hsh[id] = vuln.to_hash
+          end
+
+          # group fixed vulnerabilities by package name
+          by_id.values.each_with_object(Hash.new { |hsh, key| hsh[key] = [] }) do |vuln, hsh|
+            hsh[vuln["package"]] << vuln.except("package")
+          end
         end
       end
 
@@ -173,29 +195,6 @@ module Dependabot
           RuleHandler.version_conditions(dependency, rules)&.any? do |rule|
             SemanticRange.satisfies?(dependency.version, rule.gsub(",", " ||").tr("a", "x"))
           end
-        end
-      end
-
-      # Merge different ranges of same vulnerability and group by package name
-      #
-      # @param [Array<Vulnerability>] entries
-      # @return [Hash]
-      def merge_vulnerabilities(entries)
-        by_id = entries.each_with_object({}) do |vuln, hsh|
-          id = vuln.id
-
-          if hsh.key?(id)
-            hsh[id]["patched_versions"] << vuln.first_patched_version
-            hsh[id]["affected_versions"] << vuln.vulnerable_version_range
-            next
-          end
-
-          hsh[id] = vuln.to_hash
-        end
-
-        # group fixed vulnerabilities by package name
-        by_id.values.each_with_object(Hash.new { |hsh, key| hsh[key] = [] }) do |vuln, hsh|
-          hsh[vuln["package"]] << vuln.except("package")
         end
       end
     end

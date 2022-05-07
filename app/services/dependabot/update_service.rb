@@ -134,6 +134,22 @@ module Dependabot
       @repo_contents_path = DependabotCoreHelper.repo_contents_path(project_name, config_entry)
     end
 
+    # All project dependencies
+    #
+    # @return [Array<Dependabot::Dependency>]
+    def dependencies
+      @dependencies ||= begin
+        deps = Files::Parser.call(
+          source: fetcher.source,
+          dependency_files: fetcher.files,
+          repo_contents_path: repo_contents_path,
+          config_entry: config_entry,
+          registries: registries
+        )
+        dependency_name ? deps.select { |dep| dep.name == dependency_name } : deps
+      end
+    end
+
     # Update project dependencies
     #
     # @return [void]
@@ -143,7 +159,21 @@ module Dependabot
         next update_dependency(updated_dep, count) if updated_dep.updates?
 
         close_obsolete_mrs(updated_dep.name)
+        create_vulnerability_issues(updated_dep) if updated_dep.vulnerable?
       end
+    end
+
+    # Array of dependencies to update
+    #
+    # @return [Dependabot::Dependencies::UpdatedDependency]
+    def updated_dependency(dependency)
+      Dependencies::UpdateChecker.call(
+        dependency: dependency,
+        dependency_files: fetcher.files,
+        config_entry: config_entry,
+        repo_contents_path: repo_contents_path,
+        registries: registries
+      )
     end
 
     # Update dependency
@@ -165,32 +195,16 @@ module Dependabot
       mrs[type] << iid if iid
     end
 
-    # All project dependencies
+    # Create or update merge request
     #
-    # @return [Array<Dependabot::Dependency>]
-    def dependencies
-      @dependencies ||= begin
-        deps = Files::Parser.call(
-          source: fetcher.source,
-          dependency_files: fetcher.files,
-          repo_contents_path: repo_contents_path,
-          config_entry: config_entry,
-          registries: registries
-        )
-        dependency_name ? deps.select { |dep| dep.name == dependency_name } : deps
-      end
-    end
-
-    # Array of dependencies to update
-    #
-    # @return [Dependabot::Dependencies::UpdatedDependency]
-    def updated_dependency(dependency)
-      Dependencies::UpdateChecker.call(
-        dependency: dependency,
-        dependency_files: fetcher.files,
+    # @param [Dependabot::Dependencies::UpdatedDependency] updated_dep
+    # @return [Gitlab::ObjectifiedHash]
+    def create_mr(updated_dep)
+      MergeRequest::CreateService.call(
+        project: project,
+        fetcher: fetcher,
         config_entry: config_entry,
-        repo_contents_path: repo_contents_path,
-        registries: registries
+        updated_dependency: updated_dep
       )
     end
 
@@ -216,17 +230,18 @@ module Dependabot
       end
     end
 
-    # Create or update merge request
+    # Create security vulnerability issues
     #
-    # @param [Dependabot::Dependencies::UpdatedDependency] updated_dep
-    # @return [Gitlab::ObjectifiedHash]
-    def create_mr(updated_dep)
-      MergeRequest::CreateService.call(
-        project: project,
-        fetcher: fetcher,
-        config_entry: config_entry,
-        updated_dependency: updated_dep
-      )
+    # @param [Dependabot::Dependencies::UpdatedDependency] dependency
+    # @return [void]
+    def create_vulnerability_issues(dependency)
+      dependency.actual_vulnerabilities.each do |vulnerability|
+        Gitlab::Vulnerabilities::IssueCreator.call(
+          project: project,
+          vulnerability: vulnerability,
+          dependency_file: dependency.dependency_files.reject(&:support_file).first
+        )
+      end
     end
 
     # Raise config missing specific entry error

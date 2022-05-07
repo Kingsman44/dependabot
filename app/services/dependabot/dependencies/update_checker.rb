@@ -208,6 +208,7 @@ module Dependabot
       def dependency_container(**args)
         UpdatedDependency.new(
           dependency: dependency,
+          dependency_files: dependency_files,
           vulnerable: checker.vulnerable?,
           auto_merge_rules: config_entry[:auto_merge],
           state: args[:state],

@@ -2,14 +2,14 @@
 
 describe Gitlab::Vulnerabilities::IssueTemplate, epic: :services, feature: :gitlab do
   subject(:actual_template) do
-    described_class.call(vulnerability: vulnerability.to_hash, manifest_file: "Gemfile.lock")
+    described_class.call(vulnerability, instance_double(Dependabot::DependencyFile, path: "Gemfile", directory: "/"))
   end
 
   include_context "with dependabot helper"
 
   let(:expected_template) do
     <<~MARKDOWN
-      ⚠️ `dependabot-gitlab` has detected security vulnerability in `Gemfile.lock` for `nokogiri` but was unable to update it! ⚠️
+      ⚠️ `dependabot-gitlab` has detected security vulnerability for `nokogiri` in path: `/`, manifest_file: `Gemfile` but was unable to update it! ⚠️
 
       * https://github.com/advisories/GHSA-v6gp-9mmm-c6p5
 
