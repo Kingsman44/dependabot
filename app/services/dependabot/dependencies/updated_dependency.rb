@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-# rubocop:disable Metrics/ClassLength
 module Dependabot
   module Dependencies
     # Updated dependency container
@@ -15,7 +14,7 @@ module Dependabot
       # @param [Array<Dependabot::DependencyFile>] updated_files
       # @param [Boolean] vulnerable
       # @param [Hash] auto_merge_rules
-      # @param [Array<Vulnerability>] fixed_vulnerabilities
+      # @param [Array<Vulnerability>] vulnerabilities
       def initialize(
         dependency:,
         state:,
@@ -45,7 +44,7 @@ module Dependabot
       attr_reader :updated_files
       # @return [Boolean]
       attr_reader :vulnerable
-      # @return [Array<Hash>] vulnerabilities
+      # @return [Array<Vulnerability>] vulnerabilities
       attr_reader :vulnerabilities
       # @return [Hash] merge rules
       attr_reader :auto_merge_rules
@@ -53,6 +52,15 @@ module Dependabot
       delegate :name, to: :dependency
 
       alias_method :vulnerable?, :vulnerable
+
+      # Main dependency version
+      #
+      # @return [Object]
+      def version
+        @version ||= Dependabot::Utils
+                     .version_class_for_package_manager(dependency.package_manager)
+                     .new(dependency.version)
+      end
 
       # All dependencies to be updated with new versions
       #
@@ -75,11 +83,22 @@ module Dependabot
         @auto_mergeable ||= auto_merge_rules && (allow_automerge && !ignore_automerge)
       end
 
-      # Object comparator
-      # @param [UpdatedDependency] other
-      # @return [Booelan]
-      def ==(other)
-        self.class == other.class && comparable == other.comparable
+      # Fixed vulnerabilities in format for pr creator
+      #
+      # @return [Hash]
+      def fixed_vulnerabilities
+        @fixed_vulnerabilities = begin
+          fixed = vulnerabilities.select { |entry| updated_dependencies&.any? { |dep| entry.fixed_by?(dep) } }
+
+          merge_vulnerabilities(fixed)
+        end
+      end
+
+      # Vulnerabilities that affect dependency
+      #
+      # @return [Hash]
+      def actual_vulnerabilities
+        @actual_vulnerabilities = vulnerabilities.select { |entry| entry.vulnerable?(version) }
       end
 
       # Updates present
@@ -110,30 +129,11 @@ module Dependabot
         state == UpdateChecker::SKIPPED
       end
 
-      # Fixed vulnerabilities in format for pr creator
-      #
-      # @return [Hash]
-      def fixed_vulnerabilities
-        @fixed_vulnerabilities = begin
-          fixed = vulnerabilities
-                  .select { |entry| updated_dependencies&.any? { |dep| entry[:advisory].fixed_by?(dep) } }
-                  .map { |entry| entry[:vulnerability] }
-
-          merge_vulnerabilities(fixed)
-        end
-      end
-
-      # Vulnerabilities that affect dependency
-      #
-      # @return [Hash]
-      def actual_vulnerabilities
-        @actual_vulnerabilities = begin
-          actual = vulnerabilities
-                   .select { |entry| entry[:advisory].vulnerable?(version) }
-                   .map { |entry| entry[:vulnerability] }
-
-          merge_vulnerabilities(actual)
-        end
+      # Object comparator
+      # @param [UpdatedDependency] other
+      # @return [Booelan]
+      def ==(other)
+        self.class == other.class && comparable == other.comparable
       end
 
       protected
@@ -145,15 +145,6 @@ module Dependabot
       end
 
       private
-
-      # Dependency version
-      #
-      # @return [Object]
-      def version
-        @version ||= Dependabot::Utils
-                     .version_class_for_package_manager(dependency.package_manager)
-                     .new(dependency.version)
-      end
 
       # Allow automerge
       #
@@ -210,4 +201,3 @@ module Dependabot
     end
   end
 end
-# rubocop:enable Metrics/ClassLength

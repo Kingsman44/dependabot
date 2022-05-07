@@ -36,7 +36,7 @@ module Gitlab
         heading_table = Terminal::Table.new(style: { border: :markdown }) do |table|
           table.headings = ["Package", "Severity", "Affected versions", "Patched versions", "IDs"]
           table << [
-            "#{package} (#{package_ecosystem})",
+            "#{package} (#{Github::Vulnerabilities::Fetcher::PACKAGE_ECOSYSTEMS[package_ecosystem]})",
             severity,
             affected_versions.join(","),
             patched_versions.join(","),
@@ -52,9 +52,11 @@ module Gitlab
           #{heading_table}
 
           # Description
+
           #{description}
 
           # References
+
           * #{references.join("\n* ")}
         MARKDOWN
       end

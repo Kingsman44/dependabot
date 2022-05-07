@@ -100,7 +100,7 @@ module Dependabot
             dependency_files: dependency_files,
             credentials: credentials,
             ignored_versions: RuleHandler.version_conditions(dependency, config_entry[:ignore]),
-            security_advisories: vulnerabilities.map { |entry| entry[:advisory] },
+            security_advisories: vulnerabilities.map(&:advisory),
             raise_on_ignored: true,
             options: config_entry[:updater_options]
           }
@@ -127,29 +127,17 @@ module Dependabot
 
       # List of advisories for dependency
       #
-      # @return [Array<Hash>]
+      # @return [Array<Vulnerability>]
       def vulnerabilities
-        @vulnerabilities ||= begin
-          return [] if AppConfig.standalone?
-
-          Vulnerability
-            .where(
-              package: dependency.name,
-              package_ecosystem: config_entry[:package_ecosystem],
-              withdrawn_at: nil
-            )
-            .map do |vulnerability|
-            {
-              vulnerability: vulnerability,
-              advisory: Dependabot::SecurityAdvisory.new(
-                dependency_name: dependency.name,
-                package_manager: config_entry[:package_manager],
-                vulnerable_versions: [vulnerability.vulnerable_version_range],
-                safe_versions: [vulnerability.first_patched_version]
-              )
-            }
-          end
-        end
+        @vulnerabilities ||= if AppConfig.standalone?
+                               []
+                             else
+                               Vulnerability.where(
+                                 package: dependency.name,
+                                 package_ecosystem: config_entry[:package_ecosystem],
+                                 withdrawn_at: nil
+                               ).to_a
+                             end
       end
 
       # Print skipped message

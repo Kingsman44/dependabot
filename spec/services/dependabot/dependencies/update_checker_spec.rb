@@ -212,6 +212,7 @@ describe Dependabot::Dependencies::UpdateChecker, :integration, epic: :services,
         Vulnerability.new(
           package: dependency.name,
           package_ecosystem: config_entry[:package_ecosystem],
+          package_manager: config_entry[:package_manager],
           vulnerable_version_range: "> 1.0.0",
           first_patched_version: "2.0.0"
         )
@@ -237,10 +238,7 @@ describe Dependabot::Dependencies::UpdateChecker, :integration, epic: :services,
       end
 
       it "passes advisories to update checker", :aggregate_failures do
-        expect(update_checker.vulnerabilities.first).to include({
-          vulnerability: vulnerability,
-          advisory: be_an(Dependabot::SecurityAdvisory)
-        })
+        expect(update_checker.vulnerabilities.first).to eq(vulnerability)
 
         expect(Dependabot::Bundler::UpdateChecker).to have_received(:new) do |args|
           advisory = args[:security_advisories].first

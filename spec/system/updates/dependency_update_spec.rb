@@ -11,6 +11,7 @@ describe "dependency updates", :system, type: :system, epic: :system, feature: "
   end
 
   include_context "with system helper"
+  include_context "with dependabot helper"
 
   let(:config_yaml) do
     <<~YAML
@@ -186,12 +187,7 @@ describe "dependency updates", :system, type: :system, epic: :system, feature: "
     end
 
     before do
-      Vulnerability.find_or_create_by(
-        JSON.parse(
-          File.read("spec/fixture/vulnerabilities/nokogiri.json"),
-          symbolize_names: true
-        )
-      )
+      vulnerability.upsert
     end
 
     it "creates vulnerability fix merge request" do

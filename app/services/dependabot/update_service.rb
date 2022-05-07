@@ -144,7 +144,7 @@ module Dependabot
           next
         end
 
-        if updated_dep.vulnerable
+        if updated_dep.vulnerable?
           update_vulnerable_dependency(updated_dep, count)
         else
           update_dependency(updated_dep, count)
