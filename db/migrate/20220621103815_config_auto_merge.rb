@@ -6,7 +6,7 @@ class ConfigAutoMerge < Mongoid::Migration
       project.configuration.updates.each do |entry|
         auto_merge = entry[:auto_merge]
 
-        entry.delete_key(:auto_merge) if auto_merge && (!auto_merge.key?(:allow) && !auto_merge.key?(:ignore))
+        entry.delete(:auto_merge) if auto_merge && (!auto_merge.key?(:allow) && !auto_merge.key?(:ignore))
       end
 
       project.save!
