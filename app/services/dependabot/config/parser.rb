@@ -16,6 +16,7 @@ module Dependabot
     class Parser < ApplicationService
       # @return [Hash<String, Symbol>] mapping for versioning strategies option
       VERSIONING_STRATEGIES = {
+        "auto" => nil,
         "lockfile-only" => :lockfile_only,
         "widen" => :widen_ranges,
         "increase" => :bump_versions,
