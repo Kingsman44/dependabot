@@ -2,7 +2,7 @@
 
 class Registries
   AUTH_FIELDS = %w[token key password].freeze
-  SECRET_PATTERN = /\${{([^{}]+)}}/.freeze
+  SECRET_PATTERN = /\${{([^{}]+)}}/
 
   def initialize(registries)
     @registries = registries

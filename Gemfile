@@ -2,7 +2,7 @@
 
 source "https://rubygems.org"
 
-ruby "~> 2.7"
+ruby "~> 3.1"
 
 gem "anyway_config", "~> 2.3"
 gem "bootsnap", ">= 1.4.2", require: false
