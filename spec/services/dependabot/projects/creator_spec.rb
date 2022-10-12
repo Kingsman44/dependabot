@@ -29,13 +29,15 @@ describe Dependabot::Projects::Creator, integration: true, epic: :services, feat
   let(:config_exists?) { true }
   let(:config_entry) { project.configuration.entry(package_ecosystem: "bundler") }
   let(:registries) { project.configuration.registries }
+  let(:archived) { false }
 
   let(:gitlab_project) do
     Gitlab::ObjectifiedHash.new(
       id: project.id,
       web_url: "project-url",
       default_branch: branch,
-      forked_from_project: { id: 1 }
+      forked_from_project: { id: 1 },
+      archived: archived
     )
   end
 
@@ -63,6 +65,14 @@ describe Dependabot::Projects::Creator, integration: true, epic: :services, feat
         expect(persisted_project.configuration.entry(package_ecosystem: "bundler")).to eq(config_entry)
         expect(persisted_project.configuration.registries).to eq(registries)
         expect(persisted_project.webhook_id).to eq(hook_id)
+      end
+    end
+
+    context "with archived project" do
+      let(:archived) { true }
+
+      it "does not create project" do
+        expect(create_project).to be_nil
       end
     end
 

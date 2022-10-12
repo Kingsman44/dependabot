@@ -25,6 +25,7 @@ describe Dependabot::Projects::Registration::Service, integration: true, epic: :
 
   let(:cron) { "00 01 * * * UTC" }
   let(:default_branch) { "main" }
+  let(:archived) { false }
 
   let(:project) { build(:project, config_yaml: config_yaml) }
 
@@ -32,7 +33,9 @@ describe Dependabot::Projects::Registration::Service, integration: true, epic: :
     Gitlab::ObjectifiedHash.new(
       id: project.id,
       path_with_namespace: project.name,
-      default_branch: default_branch
+      name: project.name,
+      default_branch: default_branch,
+      archived: archived
     )
   end
 
@@ -62,6 +65,16 @@ describe Dependabot::Projects::Registration::Service, integration: true, epic: :
     before do
       allow(AppConfig).to receive(:project_registration_namespace).and_return("test")
     end
+
+    it "skips project" do
+      sync.call
+
+      expect(Dependabot::Config::Fetcher).not_to have_received(:call)
+    end
+  end
+
+  context "with archived project" do
+    let(:archived) { true }
 
     it "skips project" do
       sync.call
@@ -153,8 +166,10 @@ describe Dependabot::Projects::Registration::Service, integration: true, epic: :
       let(:gitlab_project) do
         Gitlab::ObjectifiedHash.new(
           id: project.id,
+          name: project.name,
           path_with_namespace: new_name,
-          default_branch: default_branch
+          default_branch: default_branch,
+          archived: archived
         )
       end
 

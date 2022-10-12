@@ -11,7 +11,6 @@ module Dependabot
         # @return [void]
         def call
           log(:info, "Running project registration")
-          log(:info, "Processing only projects matching pattern '#{allowed_pattern}'") if allowed_pattern
 
           gitlab.projects(min_access_level: 30, per_page: 50).auto_paginate do |project|
             log(:info, "Processing project '#{project.path_with_namespace}'")
@@ -32,13 +31,16 @@ module Dependabot
         def sync?(project)
           name = project.path_with_namespace
 
-          unless project["default_branch"]
-            log(:debug, "Project '#{name}' doesn't have a default branch, skipping")
-            return
+          if project.archived
+            log(:info, "  project is archived, skipping")
+            return false
+          elsif !project["default_branch"]
+            log(:debug, "  project '#{name}' doesn't have a default branch, skipping")
+            return false
           end
 
           !allowed_pattern || name.match?(Regexp.new(allowed_pattern)).tap do |match|
-            log(:debug, "Project '#{name}' doesn't match pattern '#{allowed_pattern}', skipping") unless match
+            log(:info, "  project '#{name}' doesn't match pattern '#{allowed_pattern}', skipping") unless match
           end
         end
 
@@ -62,13 +64,13 @@ module Dependabot
           conf = config(project)
 
           if !existing_project && !conf
-            log(:info, " project '#{project_name}' has no #{config_file}, skipping")
+            log(:info, "  project '#{project_name}' has no #{config_file}, skipping")
           elsif existing_project && existing_project.name != project_name
             rename_project(existing_project, project_name)
           elsif !existing_project && conf
             register_project(project_name, "not added for updates, registering")
-          elsif existing_project && !conf
-            remove_project(project_name)
+          elsif existing_project && (!conf || project.archived)
+            remove_project(project)
           elsif !jobs_synced?(project_name, conf)
             register_project(project_name, "jobs out of sync, updating")
           else
@@ -132,11 +134,16 @@ module Dependabot
 
         # Remove project
         #
-        # @param [String] project_name
+        # @param [Project] project
         # @return [void]
-        def remove_project(project_name)
-          log(:info, "  #{config_file} removed for '#{project_name}', removing from dependency updates")
-          Remover.call(project_name)
+        def remove_project(project)
+          if project.archived
+            log(:info, "  '#{project_name}' is archived, removing from dependency updates")
+          else
+            log(:info, "  #{config_file} removed for '#{project.name}', removing from dependency updates")
+          end
+
+          Remover.call(project.name)
         end
 
         # Rename project
