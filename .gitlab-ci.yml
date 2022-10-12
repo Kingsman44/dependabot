@@ -10,7 +10,7 @@ stages:
   - deploy
 
 default:
-  image: registry.gitlab.com/dependabot-gitlab/ci-images:ruby@sha256:01d99fc88bcd79f5e737047cf3ac78d03b9ed397434a5a10dacf930d841bea08
+  image: registry.gitlab.com/dependabot-gitlab/ci-images:ruby
   interruptible: true
 
 variables:
