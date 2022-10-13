@@ -106,8 +106,6 @@
         LATEST_TAG: latest
     - <<: *mr
       changes: *dependency_changes
-      variables:
-        BUILD_PLATFORM: linux/amd64,linux/arm64 # build arm image on dependency updates
     - <<: *mr
       variables:
-        BUILD_PLATFORM: linux/amd64
+        BUILD_PLATFORM: linux/amd64 # do not build arm images on code change mrs
