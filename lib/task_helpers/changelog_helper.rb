@@ -37,10 +37,10 @@ class ChangelogHelper
       word = mr[:fix] ? "fixed" : "implemented"
       mr[:closed_issues].each do |iid|
         logger.info("  updating issue ##{iid}")
-        note = ":tada: This issue has been #{word} in release [v#{version}](release_url) :tada:"
-        next if gitlab.issue_notes(project_name, iid).any? { |note| note.body == note }
+        msg = ":tada: This issue has been #{word} in release [v#{version}](release_url) :tada:"
+        next if gitlab.issue_notes(project_name, iid).any? { |note| note.body == msg }
 
-        gitlab.create_issue_note(project_name, iid, note)
+        gitlab.create_issue_note(project_name, iid, msg)
       end
     end
   end
