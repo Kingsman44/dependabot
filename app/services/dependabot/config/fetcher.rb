@@ -16,7 +16,7 @@ module Dependabot
 
       # Dependabot config
       #
-      # @return [Config]
+      # @return [Configuration]
       def call
         cache_key = "#{project_name}-#{default_branch}-configuration"
         raw_config = Rails.cache.fetch(cache_key, expires_in: 12.hours, force: update_cache) do

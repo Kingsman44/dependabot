@@ -22,6 +22,8 @@ module Api
     def create
       log(:info, "Registering project '#{project_name}'")
       project = Dependabot::Projects::Creator.call(project_name, params[:gitlab_access_token])
+      return json_response(body: { status: 400, error: "Project is in archived state!" }, status: 400) unless project
+
       Cron::JobSync.call(project)
       json_response(body: project.to_hash)
     rescue ActionController::ParameterMissing

@@ -10,7 +10,8 @@
         "id": 1,
         "description": "Project for deploy test",
         "default_branch": "main",
-        "web_url": "https://example.com/deploy-test"
+        "web_url": "https://example.com/deploy-test",
+        "archived": false
       }
 
 - request:

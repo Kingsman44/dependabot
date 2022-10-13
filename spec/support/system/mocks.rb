@@ -19,7 +19,8 @@ module Support
                   "id": #{Faker::Number.number(digits: 10)},
                   "description": "Project for system tests",
                   "default_branch": "main",
-                  "web_url": "#{AppConfig.gitlab_url}/#{project_name}"
+                  "web_url": "#{AppConfig.gitlab_url}/#{project_name}",
+                  "archived": false
                 }
         YML
       end

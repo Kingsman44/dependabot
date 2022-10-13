@@ -19,6 +19,11 @@ module Dependabot
 
         validate_project_exists
 
+        if gitlab_project.archived
+          log(:warn, "Project is in archived state and can't be added to dependency updates!")
+          return
+        end
+
         save_webhook
         save_project
       end
