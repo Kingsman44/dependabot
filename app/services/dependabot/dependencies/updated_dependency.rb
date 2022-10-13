@@ -54,7 +54,7 @@ module Dependabot
       # @return [Hash] merge rules
       attr_reader :auto_merge_rules
 
-      delegate :name, :production?, to: :dependency
+      delegate :name, :production?, :package_manager, to: :dependency
 
       alias_method :vulnerable?, :vulnerable
 
@@ -62,9 +62,7 @@ module Dependabot
       #
       # @return [Object]
       def version
-        @version ||= Dependabot::Utils
-                     .version_class_for_package_manager(dependency.package_manager)
-                     .new(dependency.version)
+        @version ||= version_class.new(dependency.version)
       end
 
       # All dependencies to be updated with new versions
@@ -154,6 +152,20 @@ module Dependabot
 
       private
 
+      # Version class
+      #
+      # @return [Class]
+      def version_class
+        @version_class ||= Dependabot::Utils.version_class_for_package_manager(package_manager)
+      end
+
+      # Requirements class
+      #
+      # @return [Class]
+      def requirements_class
+        @requirements_class ||= Dependabot::Utils.requirement_class_for_package_manager(package_manager)
+      end
+
       # Convert vulnerability to hash format and merge vulnerabilities with same id
       #
       # @param [Array<Vulnerability>] entries
@@ -195,11 +207,27 @@ module Dependabot
       # @param [Array<Hash>] rules
       # @return [Boolean]
       def satisfies_rule?(rules)
-        updated_dependencies.any? do |dependency|
-          RuleHandler.version_conditions(dependency, rules)&.any? do |rule|
-            SemanticRange.satisfies?(dependency.version, rule.gsub(",", " ||").tr("a", "x"))
-          end
+        updated_dependencies.any? do |dep|
+          conditions = RuleHandler.version_conditions(to_previous_version(dep), rules)
+          next false if conditions.empty?
+
+          requirements_class.new(*conditions).satisfied_by?(version_class.new(dep.version))
         end
+      end
+
+      # Convert updated dependency to previous state
+      #
+      # Previous state is needed for correct version condition creation because we need to compare update from -> to
+      #
+      # @param [Dependabot::Dependency] dep
+      # @return [Dependabot::Dependency]
+      def to_previous_version(dep)
+        Dependabot::Dependency.new(
+          name: dep.name,
+          package_manager: package_manager,
+          version: dep.previous_version,
+          requirements: dep.previous_requirements
+        )
       end
     end
   end
