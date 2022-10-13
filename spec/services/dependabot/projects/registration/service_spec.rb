@@ -73,16 +73,6 @@ describe Dependabot::Projects::Registration::Service, integration: true, epic: :
     end
   end
 
-  context "with archived project" do
-    let(:archived) { true }
-
-    it "skips project" do
-      sync.call
-
-      expect(Dependabot::Config::Fetcher).not_to have_received(:call)
-    end
-  end
-
   context "with non existing project", :aggregate_failures do
     context "without configuration" do
       before do
@@ -115,6 +105,16 @@ describe Dependabot::Projects::Registration::Service, integration: true, epic: :
         expect(Dependabot::Projects::Creator).not_to have_received(:call)
       end
     end
+
+    context "with archived project" do
+      let(:archived) { true }
+
+      it "skips project" do
+        sync.call
+
+        expect(Dependabot::Projects::Creator).not_to have_received(:call)
+      end
+    end
   end
 
   context "with existing project" do
@@ -123,13 +123,13 @@ describe Dependabot::Projects::Registration::Service, integration: true, epic: :
     context "without config" do
       before do
         allow(Dependabot::Config::Fetcher).to receive(:call).and_raise(Dependabot::Config::MissingConfigurationError)
-        allow(Dependabot::Projects::Remover).to receive(:call).with(project.name)
+        allow(Dependabot::Projects::Remover).to receive(:call)
       end
 
       it "removes project" do
         sync.call
 
-        expect(Dependabot::Projects::Remover).to have_received(:call).with(project.name)
+        expect(Dependabot::Projects::Remover).to have_received(:call).with(project, log_actions: false)
       end
     end
 
@@ -181,8 +181,22 @@ describe Dependabot::Projects::Registration::Service, integration: true, epic: :
         sync.call
 
         expect(project.reload.name).to eq(new_name)
-        expect(Cron::JobRemover).to have_received(:call).with(old_name)
+        expect(Cron::JobRemover).to have_received(:call).with(old_name, log_actions: false)
         expect(Cron::JobSync).to have_received(:call).with(project)
+      end
+    end
+
+    context "with archived project" do
+      let(:archived) { true }
+
+      before do
+        allow(Dependabot::Projects::Remover).to receive(:call)
+      end
+
+      it "removes project" do
+        sync.call
+
+        expect(Dependabot::Projects::Remover).to have_received(:call).with(project, log_actions: false)
       end
     end
   end

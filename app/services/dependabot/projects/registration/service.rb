@@ -3,10 +3,52 @@
 module Dependabot
   module Projects
     module Registration
+      ProjectData = Struct.new("ProjectData", :project, :existing, :config) do
+        delegate :archived, to: :project
+        delegate :name, to: :existing, prefix: :existing
+
+        # Full project name in gitlab
+        #
+        # @return [String]
+        def gitlab_name
+          project.path_with_namespace
+        end
+
+        # Archived project not previously added for updates
+        #
+        # @return [Boolean]
+        def archived_non_existing?
+          !existing && archived
+        end
+
+        # Project that can be removed from updates
+        #
+        # @return [Boolean]
+        def removable?
+          archived || (existing && !config)
+        end
+
+        # Renamed project
+        #
+        # @return [Boolean]
+        def renamed?
+          existing && existing_name != gitlab_name
+        end
+
+        # Valid not registered project with config file
+        #
+        # @return [Boolean]
+        def not_registered?
+          !existing && config
+        end
+      end
+
       # Sync all applicable projects
       #
       class Service < ApplicationService
-        # Get all unregistered projects with present configuration
+        # :reek:TooManyStatements
+
+        # Process all available projects
         #
         # @return [void]
         def call
@@ -16,7 +58,13 @@ module Dependabot
             log(:info, "Processing project '#{project.path_with_namespace}'")
             next unless sync?(project)
 
-            register(project)
+            project_data = ProjectData.new(project, saved_project(id: project.id), configuration(project))
+            next if skip(project_data)
+            next if remove(project_data)
+            next if rename(project_data)
+            next if add_or_update(project_data)
+
+            log(:info, "  project is up to date, skipping")
           rescue StandardError => e
             log_error(e)
           end
@@ -31,10 +79,7 @@ module Dependabot
         def sync?(project)
           name = project.path_with_namespace
 
-          if project.archived
-            log(:info, "  project is archived, skipping")
-            return false
-          elsif !project["default_branch"]
+          unless project["default_branch"]
             log(:debug, "  project '#{name}' doesn't have a default branch, skipping")
             return false
           end
@@ -44,6 +89,67 @@ module Dependabot
           end
         end
 
+        # Register or sync project
+        #
+        # @param [ProjectData] project
+        # @return [Boolean]
+        def add_or_update(project)
+          return unless project.config
+
+          not_synced = !jobs_synced?(project.gitlab_name, project.config)
+          return unless project.not_registered? || not_synced
+
+          message = not_synced ? "jobs out of sync, updating" : "not added for updates, registering"
+
+          log(:info, "  #{message}")
+          new_project = Creator.call(project.gitlab_name)
+
+          log(:info, "  adding dependency update jobs")
+          Cron::JobSync.call(new_project)
+          true
+        end
+
+        # Remove project
+        #
+        # @param [ProjectData] project
+        # @return [Boolean]
+        def remove(project)
+          return unless project.removable?
+
+          message = project.archived ? "archived" : "#{config_file} removed"
+
+          log(:info, "  #{message}, removing from dependency updates")
+          Remover.call(project.existing, log_actions: false)
+          true
+        end
+
+        # Rename project
+        #
+        # @param [ProjectData] project
+        # @return [Boolean]
+        def rename(project)
+          return unless project.renamed?
+
+          old_project_name = project.existing_name
+
+          log(:info, "  renaming project '#{old_project_name}' to '#{project.gitlab_name}'")
+          project.existing.update_attributes!(name: project.gitlab_name)
+          Cron::JobRemover.call(old_project_name, log_actions: false)
+          Cron::JobSync.call(project.existing)
+          true
+        end
+
+        # Skip any processing
+        #
+        # @param [ProjectData] project
+        # @return [Boolean]
+        def skip(project)
+          return unless project.archived_non_existing?
+
+          log(:info, "  project is archived, skipping")
+          true
+        end
+
         # Allowed project namespace pattern
         #
         # @return [String, nil]
@@ -51,38 +157,18 @@ module Dependabot
           @allowed_pattern ||= AppConfig.project_registration_namespace
         end
 
-        # :reek:TooManyStatements
-
-        # Register or sync project
+        # Config filename
         #
-        # @param [Gitlab::ObjectifiedHash] project
-        # @return [Boolean]
-        def register(project) # rubocop:disable Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity, Metrics/MethodLength
-          project_name = project.path_with_namespace
-
-          existing_project = saved_project(name: project_name) || saved_project(id: project.id)
-          conf = config(project)
-
-          if !existing_project && !conf
-            log(:info, "  project '#{project_name}' has no #{config_file}, skipping")
-          elsif existing_project && existing_project.name != project_name
-            rename_project(existing_project, project_name)
-          elsif !existing_project && conf
-            register_project(project_name, "not added for updates, registering")
-          elsif existing_project && (!conf || project.archived)
-            remove_project(project)
-          elsif !jobs_synced?(project_name, conf)
-            register_project(project_name, "jobs out of sync, updating")
-          else
-            log(:info, "  project '#{project_name}' is up to date, skipping")
-          end
+        # @return [String]
+        def config_file
+          @config_file ||= DependabotConfig.config_filename
         end
 
         # Get project config
         #
         # @param [Gitlab::ObjectifiedHash] project
-        # @return [Config, nil]
-        def config(project)
+        # @return [Configuration, nil]
+        def configuration(project)
           Config::Fetcher.call(
             project.path_with_namespace,
             branch: DependabotConfig.config_branch || project.default_branch,
@@ -118,54 +204,6 @@ module Dependabot
           end
 
           cron_jobs.sort_by { |job| job[:name] } == configured_jobs.sort_by { |job| job[:name] }
-        end
-
-        # Register project
-        #
-        # @param [String] project_name
-        # @return [void]
-        def register_project(project_name, log_message)
-          log(:info, "  project '#{project_name}' #{log_message}")
-          project = Creator.call(project_name)
-
-          log(:info, "  adding dependency update jobs")
-          Cron::JobSync.call(project)
-        end
-
-        # Remove project
-        #
-        # @param [Project] project
-        # @return [void]
-        def remove_project(project)
-          if project.archived
-            log(:info, "  '#{project_name}' is archived, removing from dependency updates")
-          else
-            log(:info, "  #{config_file} removed for '#{project.name}', removing from dependency updates")
-          end
-
-          Remover.call(project.name)
-        end
-
-        # Rename project
-        #
-        # @param [Project] project
-        # @param [String] new_project_name
-        # @return [void]
-        def rename_project(project, new_project_name)
-          old_project_name = project.name
-          log(:info, " renaming project '#{old_project_name}' to '#{new_project_name}'")
-
-          project.update_attributes!(name: new_project_name)
-
-          Cron::JobRemover.call(old_project_name)
-          Cron::JobSync.call(project)
-        end
-
-        # Config filename
-        #
-        # @return [String]
-        def config_file
-          @config_file ||= DependabotConfig.config_filename
         end
 
         # All project cron jobs

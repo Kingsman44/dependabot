@@ -42,7 +42,7 @@ describe Webhooks::SystemHookHandler, integration: true, epic: :services, featur
         expect(result).to eq("project removed successfully")
 
         expect(Project.where(name: project.name).first).to be_nil
-        expect(Cron::JobRemover).to have_received(:call).with(project.name)
+        expect(Cron::JobRemover).to have_received(:call).with(project.name, log_actions: true)
       end
     end
 
