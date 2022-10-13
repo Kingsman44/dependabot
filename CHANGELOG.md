@@ -1,3 +1,25 @@
+## 0.28.1 (2022-10-13)
+
+### 🐞 Bug Fixes (3 changes)
+
+- [Correctly handle archived gitlab projects](dependabot-gitlab/dependabot@00013365525d5d4fd8d522adc9343fc153a1dab8) by @andrcuns. See merge request dependabot-gitlab/dependabot!1805
+- [Correctly evaluate auto-merge allow/ignore rules](dependabot-gitlab/dependabot@fa2d9f311b0b1b94d467d02fc4c584bab5f00cc0) by @andrcuns. See merge request dependabot-gitlab/dependabot!1804
+- [Allow explicitly setting auto versioning strategy](dependabot-gitlab/dependabot@537dd6c110f8f4f08a5d8c657cb5e899025c0f4a) by @andrcuns. See merge request dependabot-gitlab/dependabot!1801
+
+### 📦 Development dependency updates (1 change)
+
+- [dep: bump rspec-rails from 5.1.2 to 6.0.0](dependabot-gitlab/dependabot@9ec9e34d6324f697aedc45278e3397531fccab0a) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!1803
+
+### 🔧 CI changes (3 changes)
+
+- [Remove redundant setting of BUILD_PLATFORM in ci rules](dependabot-gitlab/dependabot@d49892528ca904c3b2427d9e052086eb5131bdaf) by @andrcuns.
+- [Remove sha from ruby ci image](dependabot-gitlab/dependabot@420ef962bf02484bd811b9e32f5c987a69ab64b3) by @andrcuns.
+- [Always run dependency scan on main pipelines](dependabot-gitlab/dependabot@b17808623ad1ff65b09f265e434eacb00f105870) by @andrcuns. See merge request dependabot-gitlab/dependabot!1800
+
+### 🛠️ Chore (1 change)
+
+- [Refactor project registration service](dependabot-gitlab/dependabot@9296d51f294714c20efcb9c92d9bfa1a3f1d9010) by @andrcuns. See merge request dependabot-gitlab/dependabot!1805
+
 ## 0.28.0 (2022-10-08)
 
 ### 🔬 Improvements (1 change)
