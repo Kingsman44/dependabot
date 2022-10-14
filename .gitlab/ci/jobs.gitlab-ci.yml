@@ -239,6 +239,7 @@ include:
     SETTINGS__GITHUB_ACCESS_TOKEN: e2e-test
     SETTINGS__PROJECT_REGISTRATION: automatic
     SETTINGS__LOG_COLOR: "true"
+    SETTINGS__METRICS: "true"
     COMPOSE_PROJECT_NAME: dependabot
     REDIS_EXTRA_FLAGS: "--protected-mode no"
   before_script:

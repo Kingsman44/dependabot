@@ -6,25 +6,31 @@ redis_conf = {
   reconnect_attempts: 3,
   logger: DependabotLogger.logger(source: "redis", logdev: :file)
 }
+alive_queue_prefix = :healtcheck
 
 Sidekiq.configure_server do |config|
-  Yabeda::Prometheus::Exporter.start_metrics_server! if AppConfig.metrics
-
   config.logger = Rails.logger
   config.redis = redis_conf
   config[:queues].push("hooks", "project_registration", "vulnerability_update")
 
   config.on(:startup) do
-    require "sidekiq_alive"
-
-    SidekiqAlive.setup do |alive_config|
-      alive_config.path = "/healthcheck"
-      alive_config.custom_liveness_probe = proc { Mongoid.default_client.database_names.present? }
-      alive_config.time_to_live = 60
-    end
-
     Dependabot::Projects::Registration::JobCreator.call
     Github::Vulnerabilities::UpdateJobCreator.call
+
+    Yabeda::Prometheus::Exporter.start_metrics_server! if AppConfig.metrics
+  end
+
+  require "sidekiq_alive"
+
+  SidekiqAlive::Worker.sidekiq_options log_level: :warn
+  SidekiqAlive.setup do |alive_config|
+    alive_config.path = "/healthcheck"
+    alive_config.custom_liveness_probe = proc { Mongoid.default_client.database_names.present? }
+    alive_config.time_to_live = 60
+    alive_config.queue_prefix = alive_queue_prefix
+    alive_config.shutdown_callback = proc do
+      Sidekiq::Queue.all.find { |q| q.name == "#{alive_queue_prefix}-#{SidekiqAlive.hostname}" }&.clear
+    end
   end
 end
 
@@ -35,32 +41,3 @@ end
 
 # Reduce verbose output of activejob
 ActiveJob::Base.logger = Logger.new(IO::NULL)
-
-# Log healthcheck start/stop to debug level
-# :reek:InstanceVariableAssumption
-# :reek:RepeatedConditional
-# :reek:TooManyStatements
-module Sidekiq
-  class JobLogger
-    def call(_item, queue)
-      start = ::Process.clock_gettime(::Process::CLOCK_MONOTONIC)
-      level = queue.start_with?("sidekiq_alive-") ? :debug : :info
-
-      log(level, "start")
-
-      yield
-
-      Sidekiq::Context.add(:elapsed, elapsed(start))
-      log(level, "done")
-    rescue Exception # rubocop:disable Lint/RescueException
-      Sidekiq::Context.add(:elapsed, elapsed(start))
-      log(level, "fail")
-
-      raise
-    end
-
-    def log(level, message)
-      @logger.public_send(level, message)
-    end
-  end
-end

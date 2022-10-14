@@ -84,6 +84,7 @@ services:
     <<: *service_volumes
     environment:
       <<: *environment_variables
+      SETTINGS__METRICS:
     ports:
       - 7433:7433
     command: sidekiq
