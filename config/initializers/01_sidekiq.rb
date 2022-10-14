@@ -13,6 +13,19 @@ Sidekiq.configure_server do |config|
   config.logger = Rails.logger
   config.redis = redis_conf
   config[:queues].push("hooks", "project_registration", "vulnerability_update")
+
+  config.on(:startup) do
+    require "sidekiq_alive"
+
+    SidekiqAlive.setup do |alive_config|
+      alive_config.path = "/healthcheck"
+      alive_config.custom_liveness_probe = proc { Mongoid.default_client.database_names.present? }
+      alive_config.time_to_live = 60
+    end
+
+    Dependabot::Projects::Registration::JobCreator.call
+    Github::Vulnerabilities::UpdateJobCreator.call
+  end
 end
 
 Sidekiq.configure_client do |config|
