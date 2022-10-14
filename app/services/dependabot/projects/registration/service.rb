@@ -45,7 +45,7 @@ module Dependabot
 
       # Sync all applicable projects
       #
-      class Service < ApplicationService
+      class Service < ApplicationService # rubocop:disable Metrics/ClassLength
         using Rainbow
 
         # :reek:TooManyStatements
@@ -68,7 +68,7 @@ module Dependabot
               log(:info, "Project is up to date, skipping")
             end
           rescue StandardError => e
-            log_error(e)
+            handle_registration_error(e)
           end
         end
 
@@ -216,6 +216,20 @@ module Dependabot
         # @return [Array<Sidekiq::Cron::Job>]
         def all_project_jobs(project_name)
           Sidekiq::Cron::Job.all.select { |job| job.name.match?(/^#{project_name}:.*/) }
+        end
+
+        # Handle registration error
+        #
+        # @param [StandardError] error
+        # @return [void]
+        def handle_registration_error(error)
+          if e.is_a?(Dependabot::Config::InvalidConfigurationError)
+            log(:warn, "Project has invalid configuration: #{error}")
+            Sentry.capture_exception(error)
+            return
+          end
+
+          log_error(e)
         end
       end
     end
