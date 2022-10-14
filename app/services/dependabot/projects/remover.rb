@@ -3,13 +3,12 @@
 module Dependabot
   module Projects
     class Remover < ApplicationService
-      def initialize(project, log_actions: true)
+      def initialize(project)
         if project.is_a?(Project)
           @project = project
         else
           @project_id = project
         end
-        @log_actions = log_actions
       end
 
       def call
@@ -19,7 +18,7 @@ module Dependabot
 
       private
 
-      attr_reader :project_id, :log_actions
+      attr_reader :project_id
 
       # Project
       #
@@ -35,17 +34,17 @@ module Dependabot
       #
       # @return [void]
       def remove_project
-        log(:info, "Removing project: #{project.name}") if log_actions
+        log(:info, "Removing project: #{project.name}")
         project.destroy
       rescue Mongoid::Errors::DocumentNotFound
-        log(:error, "Project #{project.name} doesn't exist!") if log_actions
+        log(:error, "Project #{project.name} doesn't exist!")
       end
 
       # Delete dependency update jobs
       #
       # @return [void]
       def delete_all_jobs
-        Cron::JobRemover.call(project.name, log_actions: log_actions)
+        Cron::JobRemover.call(project.name)
       end
     end
   end

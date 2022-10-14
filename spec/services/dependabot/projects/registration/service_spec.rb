@@ -49,8 +49,11 @@ describe Dependabot::Projects::Registration::Service, integration: true, epic: :
   before do
     allow(Gitlab::ClientWithRetry).to receive(:current) { gitlab }
     allow(projects_response).to receive(:auto_paginate).and_yield(gitlab_project)
-    allow(Dependabot::Projects::Creator).to receive(:call).with(gitlab_project.path_with_namespace) { project }
     allow(Cron::JobSync).to receive(:call).with(project)
+
+    allow(Dependabot::Projects::Creator).to receive(:call)
+      .with(gitlab_project.path_with_namespace, config: kind_of(Configuration))
+      .and_return(project)
 
     allow(Dependabot::Config::Fetcher).to receive(:call)
       .with(
@@ -91,7 +94,7 @@ describe Dependabot::Projects::Registration::Service, integration: true, epic: :
       it "registers project" do
         sync.call
 
-        expect(Dependabot::Projects::Creator).to have_received(:call).with(project.name)
+        expect(Dependabot::Projects::Creator).to have_received(:call).with(project.name, config: project.configuration)
         expect(Cron::JobSync).to have_received(:call).with(project)
       end
     end
@@ -129,7 +132,7 @@ describe Dependabot::Projects::Registration::Service, integration: true, epic: :
       it "removes project" do
         sync.call
 
-        expect(Dependabot::Projects::Remover).to have_received(:call).with(project, log_actions: false)
+        expect(Dependabot::Projects::Remover).to have_received(:call).with(project)
       end
     end
 
@@ -141,7 +144,7 @@ describe Dependabot::Projects::Registration::Service, integration: true, epic: :
       it "syncs project and jobs" do
         sync.call
 
-        expect(Dependabot::Projects::Creator).to have_received(:call).with(project.name)
+        expect(Dependabot::Projects::Creator).to have_received(:call).with(project.name, config: project.configuration)
         expect(Cron::JobSync).to have_received(:call).with(project)
       end
     end
@@ -181,7 +184,7 @@ describe Dependabot::Projects::Registration::Service, integration: true, epic: :
         sync.call
 
         expect(project.reload.name).to eq(new_name)
-        expect(Cron::JobRemover).to have_received(:call).with(old_name, log_actions: false)
+        expect(Cron::JobRemover).to have_received(:call).with(old_name)
         expect(Cron::JobSync).to have_received(:call).with(project)
       end
     end
@@ -196,7 +199,7 @@ describe Dependabot::Projects::Registration::Service, integration: true, epic: :
       it "removes project" do
         sync.call
 
-        expect(Dependabot::Projects::Remover).to have_received(:call).with(project, log_actions: false)
+        expect(Dependabot::Projects::Remover).to have_received(:call).with(project)
       end
     end
   end

@@ -5,10 +5,10 @@ module Dependabot
     # Create or update Project
     #
     class Creator < ApplicationService
-      # @param [String] project_name
-      def initialize(project_name, access_token = nil)
+      def initialize(project_name, access_token: nil, config: nil)
         @project_name = project_name
         @access_token = access_token
+        @config = config
       end
 
       # Create or update existing project

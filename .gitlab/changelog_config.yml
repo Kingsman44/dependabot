@@ -7,7 +7,7 @@ categories:
   dependency: "📦 Dependency updates"
   dev-dependency: "📦 Development dependency updates"
   ci: "🔧 CI changes"
-  chore: "🛠️ Chore"
+  chore: "🧰 Maintenance"
   doc: "📄 Documentation updates"
 template: |
   {% if categories %}

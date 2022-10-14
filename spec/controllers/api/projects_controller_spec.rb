@@ -48,8 +48,11 @@ describe Api::ProjectsController, :aggregate_failures, {
 
       expect_status(200)
       expect(response.body).to eq(project.to_hash.to_json)
-      expect(Dependabot::Projects::Creator).to have_received(:call).with(project.name, project_access_token)
       expect(Cron::JobSync).to have_received(:call).with(project)
+      expect(Dependabot::Projects::Creator).to have_received(:call).with(
+        project.name,
+        access_token: project_access_token
+      )
     end
 
     it "handles incorrect request" do
