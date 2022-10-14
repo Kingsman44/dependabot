@@ -48,7 +48,7 @@ module ApplicationHelper
 
       job = context[:job]
       details = context.except(:job).values.join("=>")
-      return job if details.blank?
+      next job if details.blank?
 
       "#{job}: #{details}"
     end

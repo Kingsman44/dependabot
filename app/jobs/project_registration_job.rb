@@ -6,7 +6,7 @@ class ProjectRegistrationJob < ApplicationJob
   sidekiq_options dead: false
 
   def perform
-    log(:info, "Checking for projects to register or update")
-    run_within_context({ job: "project-registration" }) { Dependabot::Projects::Registration::Service.call }
+    log(:info, "Checking for projects to register or update", tags: ["project-registration"])
+    Dependabot::Projects::Registration::Service.call
   end
 end

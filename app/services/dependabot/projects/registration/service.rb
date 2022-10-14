@@ -54,19 +54,19 @@ module Dependabot
         #
         # @return [void]
         def call
-          log(:info, "Running project registration")
-
           gitlab.projects(min_access_level: 30, per_page: 50).auto_paginate do |project|
-            log(:info, "Processing project #{project.path_with_namespace.bold}")
-            next unless sync?(project)
+            run_within_context({ job: "project-registration", name: project.name }) do
+              log(:info, "Processing project #{project.path_with_namespace.bold}")
+              next unless sync?(project)
 
-            project_data = ProjectData.new(project, saved_project(id: project.id), configuration(project))
-            next if skip(project_data)
-            next if remove(project_data)
-            next if rename(project_data)
-            next if add_or_update(project_data)
+              project_data = ProjectData.new(project, saved_project(id: project.id), configuration(project))
+              next if skip(project_data)
+              next if remove(project_data)
+              next if rename(project_data)
+              next if add_or_update(project_data)
 
-            log(:info, "Project is up to date, skipping")
+              log(:info, "Project is up to date, skipping")
+            end
           rescue StandardError => e
             log_error(e)
           end
@@ -82,12 +82,12 @@ module Dependabot
           name = project.path_with_namespace
 
           unless project["default_branch"]
-            log(:debug, "Project '#{name}' doesn't have a default branch, skipping")
+            log(:debug, "Project doesn't have a default branch, skipping")
             return false
           end
 
           !allowed_pattern || name.match?(Regexp.new(allowed_pattern)).tap do |match|
-            log(:info, "Project '#{name}' doesn't match pattern '#{allowed_pattern}', skipping") unless match
+            log(:info, "Project doesn't match pattern '#{allowed_pattern}', skipping") unless match
           end
         end
 
