@@ -46,7 +46,11 @@ module ApplicationHelper
     context_tag = execution_context.then do |context|
       next unless context
 
-      "#{context[:job]}: #{context.except(:job).values.join('=>')}"
+      job = context[:job]
+      details = context.except(:job).values.join("=>")
+      next job if details.blank?
+
+      "#{job}: #{details}"
     end
 
     Rails.logger.tagged([context_tag, *tags].compact).send(level, message)
@@ -68,6 +72,8 @@ module ApplicationHelper
     RequestStore.store[:context] = context
 
     yield
+
+    RequestStore.store[:context] = nil
   end
 
   module_function :gitlab,

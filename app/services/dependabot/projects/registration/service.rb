@@ -46,25 +46,27 @@ module Dependabot
       # Sync all applicable projects
       #
       class Service < ApplicationService
+        using Rainbow
+
         # :reek:TooManyStatements
 
         # Process all available projects
         #
         # @return [void]
         def call
-          log(:info, "Running project registration")
-
           gitlab.projects(min_access_level: 30, per_page: 50).auto_paginate do |project|
-            log(:info, "Processing project '#{project.path_with_namespace}'")
-            next unless sync?(project)
+            run_within_context({ job: "project-registration", name: project.name }) do
+              log(:info, "Processing project #{project.path_with_namespace.bold}")
+              next unless sync?(project)
 
-            project_data = ProjectData.new(project, saved_project(id: project.id), configuration(project))
-            next if skip(project_data)
-            next if remove(project_data)
-            next if rename(project_data)
-            next if add_or_update(project_data)
+              project_data = ProjectData.new(project, saved_project(id: project.id), configuration(project))
+              next if skip(project_data)
+              next if remove(project_data)
+              next if rename(project_data)
+              next if add_or_update(project_data)
 
-            log(:info, "  project is up to date, skipping")
+              log(:info, "Project is up to date, skipping")
+            end
           rescue StandardError => e
             log_error(e)
           end
@@ -80,14 +82,16 @@ module Dependabot
           name = project.path_with_namespace
 
           unless project["default_branch"]
-            log(:debug, "  project '#{name}' doesn't have a default branch, skipping")
+            log(:debug, "Project doesn't have a default branch, skipping")
             return false
           end
 
           !allowed_pattern || name.match?(Regexp.new(allowed_pattern)).tap do |match|
-            log(:info, "  project '#{name}' doesn't match pattern '#{allowed_pattern}', skipping") unless match
+            log(:info, "Project doesn't match pattern '#{allowed_pattern}', skipping") unless match
           end
         end
+
+        # :reek:DuplicateMethodCall
 
         # Register or sync project
         #
@@ -99,12 +103,12 @@ module Dependabot
           not_synced = !jobs_synced?(project.gitlab_name, project.config)
           return unless project.not_registered? || not_synced
 
-          message = not_synced ? "jobs out of sync, updating" : "not added for updates, registering"
+          message = not_synced ? "Jobs out of sync, updating" : "Not added for updates, registering"
 
-          log(:info, "  #{message}")
-          new_project = Creator.call(project.gitlab_name)
+          log(:info, message)
+          new_project = Creator.call(project.gitlab_name, config: project.config)
 
-          log(:info, "  adding dependency update jobs")
+          log(:info, "Adding dependency update jobs")
           Cron::JobSync.call(new_project)
           true
         end
@@ -116,10 +120,10 @@ module Dependabot
         def remove(project)
           return unless project.removable?
 
-          message = project.archived ? "archived" : "#{config_file} removed"
+          message = project.archived ? "Archived" : "#{config_file} has been removed"
 
-          log(:info, "  #{message}, removing from dependency updates")
-          Remover.call(project.existing, log_actions: false)
+          log(:info, "#{message}, removing from dependency updates")
+          Remover.call(project.existing)
           true
         end
 
@@ -132,9 +136,9 @@ module Dependabot
 
           old_project_name = project.existing_name
 
-          log(:info, "  renaming project '#{old_project_name}' to '#{project.gitlab_name}'")
+          log(:info, "Renaming project '#{old_project_name}' to '#{project.gitlab_name}'")
           project.existing.update_attributes!(name: project.gitlab_name)
-          Cron::JobRemover.call(old_project_name, log_actions: false)
+          Cron::JobRemover.call(old_project_name)
           Cron::JobSync.call(project.existing)
           true
         end
@@ -146,7 +150,7 @@ module Dependabot
         def skip(project)
           return unless project.archived_non_existing?
 
-          log(:info, "  project is archived, skipping")
+          log(:info, "Project is archived, skipping")
           true
         end
 
