@@ -223,7 +223,7 @@ module Dependabot
         # @param [StandardError] error
         # @return [void]
         def handle_registration_error(error)
-          if e.is_a?(Dependabot::Config::InvalidConfigurationError)
+          if error.is_a?(Dependabot::Config::InvalidConfigurationError)
             log(:warn, "Project has invalid configuration: #{error}")
             Sentry.capture_exception(error)
             return
