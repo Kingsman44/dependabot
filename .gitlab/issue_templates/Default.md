@@ -12,10 +12,9 @@ Please search existing issues to avoid creating duplicates
 
 <!-- Application version used -->
 
-## Run mode
+## Execution mode
 
-- [ ] Deployed version
-- [ ] Standalone version
+<!-- Execution mode of the application: deployed or standalone -->
 
 ## Package ecosystem
 
