@@ -2,6 +2,7 @@
 
 class NotifyReleaseJob < ApplicationJob
   queue_as :hooks
+  sidekiq_options retry: 0
 
   # Trigger package updates
   #
