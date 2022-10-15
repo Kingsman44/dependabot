@@ -1,12 +1,3 @@
-GIT
-  remote: https://github.com/andrcuns/sidekiq-alive.git
-  revision: 527265eb98251ed567db7cae7b1b27822dcfa957
-  tag: 2.2.0
-  specs:
-    sidekiq_alive (2.2.0)
-      sidekiq (>= 5, < 7)
-      webrick (>= 1, < 2)
-
 GEM
   remote: https://rubygems.org/
   specs:
@@ -485,6 +476,9 @@ GEM
       connection_pool (>= 2.2.5)
       rack (~> 2.0)
       redis (>= 4.5.0, < 5)
+    sidekiq-alive-next (2.2.0)
+      sidekiq (>= 5, < 7)
+      webrick (>= 1, < 2)
     sidekiq-cron (1.8.0)
       fugit (~> 1)
       sidekiq (>= 4.2.1)
@@ -606,8 +600,8 @@ DEPENDENCIES
   sentry-rails (~> 5.5)
   sentry-sidekiq (~> 5.5)
   sidekiq (~> 6.5.7)
+  sidekiq-alive-next (~> 2.2)
   sidekiq-cron (~> 1.8)
-  sidekiq_alive (~> 2.2)!
   simplecov (~> 0.21.2)
   simplecov-cobertura (~> 2.1.0)
   simplecov-console (~> 0.9.1)
