@@ -6,7 +6,6 @@ redis_conf = {
   reconnect_attempts: 3,
   logger: DependabotLogger.logger(source: "redis", logdev: :file)
 }
-alive_queue_prefix = :healtcheck
 
 Sidekiq.configure_server do |config|
   config.logger = Rails.logger
@@ -20,16 +19,16 @@ Sidekiq.configure_server do |config|
     Yabeda::Prometheus::Exporter.start_metrics_server! if AppConfig.metrics
   end
 
-  require "sidekiq_alive"
+  require "sidekiq-alive-next"
 
   SidekiqAlive::Worker.sidekiq_options log_level: :warn
   SidekiqAlive.setup do |alive_config|
     alive_config.path = "/healthcheck"
     alive_config.custom_liveness_probe = proc { Mongoid.default_client.database_names.present? }
     alive_config.time_to_live = 60
-    alive_config.queue_prefix = alive_queue_prefix
+    alive_config.queue_prefix = :healtcheck
     alive_config.shutdown_callback = proc do
-      Sidekiq::Queue.all.find { |q| q.name == "#{alive_queue_prefix}-#{SidekiqAlive.hostname}" }&.clear
+      Sidekiq::Queue.all.find { |q| q.name == "#{SidekiqAlive.config.queue_prefix}-#{SidekiqAlive.hostname}" }&.clear
     end
   end
 end

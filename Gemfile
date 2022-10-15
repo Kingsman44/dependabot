@@ -23,7 +23,7 @@ gem "request_store-sidekiq", "~> 0.1.0"
 gem "sentry-rails", "~> 5.5", require: false
 gem "sentry-sidekiq", "~> 5.5", require: false
 gem "sidekiq", "~> 6.5.7"
-gem "sidekiq_alive", "~> 2.2", require: false, github: "andrcuns/sidekiq-alive", tag: "2.2.0"
+gem "sidekiq-alive-next", "~> 2.2", require: false
 gem "sidekiq-cron", "~> 1.8"
 gem "terminal-table", "~> 3.0"
 gem "warning", "~> 1.3", require: false
