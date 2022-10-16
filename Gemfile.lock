@@ -476,7 +476,7 @@ GEM
       connection_pool (>= 2.2.5)
       rack (~> 2.0)
       redis (>= 4.5.0, < 5)
-    sidekiq-alive-next (2.2.0)
+    sidekiq-alive-next (2.2.1)
       sidekiq (>= 5, < 7)
       webrick (>= 1, < 2)
     sidekiq-cron (1.8.0)
