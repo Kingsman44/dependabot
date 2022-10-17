@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class AppConfig < ApplicationConfig
-  URL_REGEX = %r{^(.*?)(/+)?$}.freeze
+  URL_REGEXP = %r{^(.*?)(/+)?$}.freeze
 
   env_prefix :settings_
 
@@ -23,6 +23,8 @@ class AppConfig < ApplicationConfig
               project_registration: "manual",
               project_registration_cron: "0 6 * * *",
               project_registration_namespace: nil,
+              project_registration_allow_pattern: nil,
+              project_registration_ignore_pattern: nil,
               # sentry configuration
               sentry_traces_sample_rate: 0.0,
               sentry_ignored_errors: nil
@@ -55,6 +57,18 @@ class AppConfig < ApplicationConfig
     dependabot_url && create_project_hook
   end
 
+  def project_registration_allow_pattern
+    if ENV["SETTINGS__PROJECT_REGISTRATION_NAMESPACE"]
+      ApplicationHelper.log(:warn, <<~MSG)
+        Setting PROJECT_REGISTRATION_NAMESPACE is deprecated and has been renamed to PROJECT_REGISTRATION_ALLOWED_PATTERN
+      MSG
+
+      return project_registration_namespace
+    end
+
+    super
+  end
+
   private
 
   # Remove trailing slash from url
@@ -64,6 +78,6 @@ class AppConfig < ApplicationConfig
   def sanitize_url(url)
     return unless url
 
-    URI.parse(url.match(URL_REGEX)[1])
+    URI.parse(url.match(URL_REGEXP)[1])
   end
 end

@@ -54,8 +54,8 @@ add necessary webhooks to project
 * `SETTINGS__CONFIG_BASE_FILENAME` - path to base configuration file that will be merged with project specific `dependabot.yml` configuration file
 * `SETTINGS__CONFIG_FILENAME` - custom configuration file location, default: `.gitlab/dependabot.yml`
 * `SETTINGS__CONFIG_BRANCH` - custom branch to fetch `dependabot.yml`. This option does not affect target branch where dependabot checks for manifest files and raises merge requests against. For that, [target-branch](https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file#target-branch) option in configuration file itself must be used
-* `SETTINGS__BRANCH_NAME_SEPARATOR` - override default value of branch name separator
-* `SETTINGS__OPEN_PULL_REQUEST_LIMIT` - override default value of open pull requests
+* `SETTINGS__BRANCH_NAME_SEPARATOR` - override default value of branch name separator, *Deprecated*
+* `SETTINGS__OPEN_PULL_REQUEST_LIMIT` - override default value of open pull requests, *Deprecated*
 
 ### Update jobs
 
@@ -73,7 +73,9 @@ add necessary webhooks to project
   * `system_hook` - enable `api/project/registration` endpoint for system webhook configuration
   * `automatic` - creates a cron job which automatically scans all projects where user associated with used gitlab access token has at least developer role and adds project if `dependabot.yml` configuration file is present
 * `SETTINGS__PROJECT_REGISTRATION_CRON` - cron expression for project registration job in `automatic` mode, default: `0 5 * * *`
-* `SETTINGS__PROJECT_REGISTRATION_NAMESPACE` - regex pattern of namespaces allowed to be registered automatically
+* `SETTINGS__PROJECT_REGISTRATION_ALLOW_PATTERN` - regex pattern of full project paths to be allowed for automatic registration
+* `SETTINGS__PROJECT_REGISTRATION_IGNORE_PATTERN` - regex pattern of full project paths to be ignored during automatic registration
+* `SETTINGS__PROJECT_REGISTRATION_NAMESPACE` - regex pattern of namespaces allowed to be registered automatically, *Deprecated*
 
 ### Metrics
 
