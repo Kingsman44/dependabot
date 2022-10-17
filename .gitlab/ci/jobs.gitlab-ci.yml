@@ -271,7 +271,7 @@ include:
 .allure_report:
   stage: report
   image:
-    name: andrcuns/allure-report-publisher:1.0.0
+    name: andrcuns/allure-report-publisher:1.1.0
     entrypoint: [""]
   variables:
     GITLAB_AUTH_TOKEN: $ALLURE_ACCESS_TOKEN
