@@ -1,5 +1,31 @@
 # frozen_string_literal: true
 
+shared_examples "project registration skipped" do
+  it "registration skipped", :aggregate_failures do
+    sync.call
+
+    expect(Dependabot::Projects::Creator).not_to have_received(:call)
+    expect(Cron::JobSync).not_to have_received(:call).with(project)
+  end
+end
+
+shared_examples "project registers" do
+  it "registration performed", :aggregate_failures do
+    sync.call
+
+    expect(Dependabot::Projects::Creator).to have_received(:call).with(project.name, config: project.configuration)
+    expect(Cron::JobSync).to have_received(:call).with(project)
+  end
+end
+
+shared_examples "project removed" do
+  it "removes project" do
+    sync.call
+
+    expect(Dependabot::Projects::Remover).to have_received(:call).with(project)
+  end
+end
+
 describe Dependabot::Projects::Registration::Service, integration: true, epic: :services, feature: :dependabot do
   subject(:sync) { described_class }
 
@@ -64,59 +90,54 @@ describe Dependabot::Projects::Registration::Service, integration: true, epic: :
       .and_return(project.configuration)
   end
 
-  context "with ignored project" do
+  context "with allowed project pattern not matching" do
     before do
-      allow(AppConfig).to receive(:project_registration_namespace).and_return("test")
+      allow(AppConfig).to receive(:project_registration_allow_pattern).and_return("test")
     end
 
-    it "skips project" do
-      sync.call
-
-      expect(Dependabot::Config::Fetcher).not_to have_received(:call)
-    end
+    it_behaves_like "project registration skipped"
   end
 
-  context "with non existing project", :aggregate_failures do
+  context "with allowed project pattern matching" do
+    before do
+      allow(AppConfig).to receive(:project_registration_allow_pattern).and_return(project.name)
+    end
+
+    it_behaves_like "project registers"
+  end
+
+  context "with ignored project pattern matching" do
+    before do
+      allow(AppConfig).to receive(:project_registration_allow_pattern).and_return(project.name)
+      allow(AppConfig).to receive(:project_registration_ignore_pattern).and_return(project.name)
+    end
+
+    it_behaves_like "project registration skipped"
+  end
+
+  context "with non existing project" do
     context "without configuration" do
       before do
         allow(Dependabot::Config::Fetcher).to receive(:call).and_raise(Dependabot::Config::MissingConfigurationError)
       end
 
-      it "skips registering project" do
-        sync.call
-
-        expect(Dependabot::Projects::Creator).not_to have_received(:call).with(project.name)
-        expect(Cron::JobSync).not_to have_received(:call).with(project)
-      end
+      it_behaves_like "project registration skipped"
     end
 
     context "with configuration" do
-      it "registers project" do
-        sync.call
-
-        expect(Dependabot::Projects::Creator).to have_received(:call).with(project.name, config: project.configuration)
-        expect(Cron::JobSync).to have_received(:call).with(project)
-      end
+      it_behaves_like "project registers"
     end
 
     context "without default_branch" do
       let(:default_branch) { nil }
 
-      it "skips project" do
-        sync.call
-
-        expect(Dependabot::Projects::Creator).not_to have_received(:call)
-      end
+      it_behaves_like "project registration skipped"
     end
 
     context "with archived project" do
       let(:archived) { true }
 
-      it "skips project" do
-        sync.call
-
-        expect(Dependabot::Projects::Creator).not_to have_received(:call)
-      end
+      it_behaves_like "project registration skipped"
     end
   end
 
@@ -129,11 +150,7 @@ describe Dependabot::Projects::Registration::Service, integration: true, epic: :
         allow(Dependabot::Projects::Remover).to receive(:call)
       end
 
-      it "removes project" do
-        sync.call
-
-        expect(Dependabot::Projects::Remover).to have_received(:call).with(project)
-      end
+      it_behaves_like "project removed"
     end
 
     context "with out of sync jobs", :aggregate_failures do
@@ -154,12 +171,7 @@ describe Dependabot::Projects::Registration::Service, integration: true, epic: :
         allow(Sidekiq::Cron::Job).to receive(:all).and_return(jobs)
       end
 
-      it "skips project" do
-        sync.call
-
-        expect(Dependabot::Projects::Creator).not_to have_received(:call).with(project.name)
-        expect(Cron::JobSync).not_to have_received(:call).with(project)
-      end
+      it_behaves_like "project registration skipped"
     end
 
     context "with renamed project", :aggregate_failures do
@@ -196,11 +208,7 @@ describe Dependabot::Projects::Registration::Service, integration: true, epic: :
         allow(Dependabot::Projects::Remover).to receive(:call)
       end
 
-      it "removes project" do
-        sync.call
-
-        expect(Dependabot::Projects::Remover).to have_received(:call).with(project)
-      end
+      it_behaves_like "project removed"
     end
   end
 end

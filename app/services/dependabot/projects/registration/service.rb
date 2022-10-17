@@ -79,16 +79,25 @@ module Dependabot
         # @param [Gitlab::ObjectifiedHash] project
         # @return [Boolean]
         def sync?(project)
-          name = project.path_with_namespace
-
           unless project["default_branch"]
             log(:debug, "Project doesn't have a default branch, skipping")
             return false
           end
 
-          !allowed_pattern || name.match?(Regexp.new(allowed_pattern)).tap do |match|
-            log(:info, "Project doesn't match pattern '#{allowed_pattern}', skipping") unless match
+          allowed?(project.path_with_namespace).tap do |allowed|
+            log(:info, "Project is not applicable due to allow/ignore rules, skipping") unless allowed
           end
+        end
+
+        # Check if project is allowed for automatic registration
+        #
+        # @param [String] path
+        # @return [Boolean]
+        def allowed?(path)
+          return true if allow_pattern.nil? && ignore_pattern.nil?
+          return false if ignore_pattern && path.match?(ignore_pattern)
+
+          !allow_pattern || path.match?(allow_pattern)
         end
 
         # :reek:DuplicateMethodCall
@@ -157,8 +166,12 @@ module Dependabot
         # Allowed project namespace pattern
         #
         # @return [String, nil]
-        def allowed_pattern
-          @allowed_pattern ||= AppConfig.project_registration_namespace
+        def allow_pattern
+          @allow_pattern ||= AppConfig.project_registration_allow_pattern
+        end
+
+        def ignore_pattern
+          @ignore_pattern ||= AppConfig.project_registration_ignore_pattern
         end
 
         # Config filename
@@ -229,7 +242,7 @@ module Dependabot
             return
           end
 
-          log_error(e)
+          log_error(error)
         end
       end
     end
