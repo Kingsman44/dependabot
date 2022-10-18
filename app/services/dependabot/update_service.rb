@@ -35,7 +35,7 @@ module Dependabot
     def call
       init_gitlab
 
-      Semaphore.synchronize { update }
+      update
     rescue Octokit::TooManyRequests
       raise TooManyRequestsError
     rescue Dependabot::UnexpectedExternalCode
@@ -92,7 +92,8 @@ module Dependabot
     # @return [void]
     def update
       dependencies.each_with_object({ mr: Set.new, security_mr: Set.new }) do |dep, count|
-        updated_dep = updated_dependency(dep)
+        # updating dependency is using Dir.chdir so thread needs to be locked
+        updated_dep = Semaphore.synchronize { updated_dependency(dep) }
 
         if updated_dep.updates?
           iid = update_dependency(updated_dep, count)
