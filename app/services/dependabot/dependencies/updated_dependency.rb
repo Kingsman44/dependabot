@@ -211,7 +211,9 @@ module Dependabot
           conditions = RuleHandler.version_conditions(to_previous_version(dep), rules)
           next false if conditions.empty?
 
-          requirements_class.new(*conditions).satisfied_by?(version_class.new(dep.version))
+          conditions.any? do |condition|
+            requirements_class.new(condition).satisfied_by?(version_class.new(dep.version))
+          end
         end
       end
 
