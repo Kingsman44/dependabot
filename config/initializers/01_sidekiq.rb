@@ -1,15 +1,8 @@
 # frozen_string_literal: true
 
-redis_conf = {
-  password: ENV["REDIS_PASSWORD"],
-  timeout: 1,
-  reconnect_attempts: 3,
-  logger: DependabotLogger.logger(source: "redis", logdev: :file)
-}
-
 Sidekiq.configure_server do |config|
   config.logger = Rails.logger
-  config.redis = redis_conf
+  config.redis = AppConfig.redis_config
   config[:queues].push("hooks", "project_registration", "vulnerability_update")
 
   config.on(:startup) do
@@ -35,7 +28,7 @@ end
 
 Sidekiq.configure_client do |config|
   config.logger = Rails.logger
-  config.redis = redis_conf
+  config.redis = AppConfig.redis_config.merge(size: ((ENV["RAILS_MAX_THREADS"] || 5).to_f / 2).round)
 end
 
 # Reduce verbose output of activejob

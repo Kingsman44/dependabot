@@ -69,6 +69,18 @@ class AppConfig < ApplicationConfig
     super
   end
 
+  # Redis configuration
+  #
+  # @return [Hash]
+  def redis_config
+    @redis_config ||= {
+      password: ENV["REDIS_PASSWORD"],
+      timeout: (ENV["REDIS_TIMEOUT"] || 1).to_i,
+      reconnect_attempts: 2,
+      logger: DependabotLogger.logger(source: "redis", logdev: :file)
+    }
+  end
+
   private
 
   # Remove trailing slash from url
