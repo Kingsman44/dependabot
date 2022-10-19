@@ -1,5 +1,14 @@
 # Configuration environment variables
 
+## Concurrency
+
+**Not applicable for standalone mode**
+
+It is possible to configure concurrent thread amount for worker container and web container
+
+`RAILS_MAX_THREADS` - sets amount of [sidekiq](https://github.com/mperham/sidekiq/wiki/Advanced-Options#concurrency) threads for worker container or [puma](https://github.com/puma/puma#thread-pool) threads for web container
+`RAILS_MIN_THREADS` - set minimum amount of [puma](https://github.com/puma/puma#thread-pool) threads for web container. Not applicable for worker container
+
 ## Databases
 
 ### MongoDb
@@ -24,6 +33,7 @@ or
 
 `REDIS_URL` - redis instance url
 `REDIS_PASSWORD` - redis password
+`REDIS_TIMEOUT` - redis timeout value, default: 1s
 
 ## Application
 
