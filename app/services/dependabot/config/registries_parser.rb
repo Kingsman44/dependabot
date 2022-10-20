@@ -20,7 +20,7 @@ module Dependabot
         "hex-organization" => { type: "hex_organization" }
       }.freeze
 
-      def initialize(registries:)
+      def initialize(registries)
         @registries = registries
       end
 

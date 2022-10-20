@@ -210,5 +210,30 @@ describe Dependabot::Projects::Registration::Service, integration: true, epic: :
 
       it_behaves_like "project removed"
     end
+
+    context "with out of sync configuration" do
+      let(:updated_config) do
+        project.configuration.clone.tap do |conf|
+          conf.registries = Dependabot::Config::RegistriesParser.call({
+            maven: {
+              type: "maven-repository",
+              url: "https://gitlab.com/api/v4/projects/1/packages/maven"
+            }
+          })
+        end
+      end
+
+      before do
+        allow(Sidekiq::Cron::Job).to receive(:all).and_return(jobs)
+        allow(Dependabot::Config::Fetcher).to receive(:call).and_return(updated_config)
+      end
+
+      it "syncs project and jobs" do
+        sync.call
+
+        expect(Dependabot::Projects::Creator).to have_received(:call).with(project.name, config: updated_config)
+        expect(Cron::JobSync).to have_received(:call).with(project)
+      end
+    end
   end
 end

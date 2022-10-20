@@ -41,6 +41,13 @@ module Dependabot
         def not_registered?
           !existing && config
         end
+
+        # Configuration is synced
+        #
+        # @return [Boolean]
+        def config_synced?
+          existing.configuration == config
+        end
       end
 
       # Sync all applicable projects
@@ -110,9 +117,9 @@ module Dependabot
           return unless project.config
 
           not_synced = !jobs_synced?(project.gitlab_name, project.config)
-          return unless project.not_registered? || not_synced
+          return unless project.not_registered? || not_synced || !project.config_synced?
 
-          message = not_synced ? "Jobs out of sync, updating" : "Not added for updates, registering"
+          message = project.not_registered? ? "Not added for updates, registering" : "Project out of sync, updating"
 
           log(:info, message)
           new_project = Creator.call(project.gitlab_name, config: project.config)
