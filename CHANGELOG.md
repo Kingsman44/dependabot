@@ -1,3 +1,49 @@
+## 0.29.0 (2022-10-22)
+
+### 🚀 New features (1 change)
+
+- [Ignore pattern for automatic project registration](dependabot-gitlab/dependabot@6e259a49a241ddac3be19838b5364d0f48418823) by @andrcuns. See merge request dependabot-gitlab/dependabot!1817
+
+### 🔬 Improvements (3 changes)
+
+- [Add parameter to trigger automatic project registration after application boot](dependabot-gitlab/dependabot@3ca99f946bf66ab1475575a2b4c24b6b463bd1b5) by @andrcuns. See merge request dependabot-gitlab/dependabot!1828
+- [Add sidekiq-alive queue cleanup and improve configuration setup](dependabot-gitlab/dependabot@bb9193713d1313ed3f383c9ccac7c1f4bc44c26f) by @andrcuns. See merge request dependabot-gitlab/dependabot!1810
+- [Gracefully handle invalid configuration error on automatic registration](dependabot-gitlab/dependabot@739ff926cfd58ace58317b8518a859c813c4f5af) by @andrcuns. See merge request dependabot-gitlab/dependabot!1808
+
+### 🐞 Bug Fixes (4 changes)
+
+- [Sync project configuration in project registration job](dependabot-gitlab/dependabot@01e4b12822a99f3ee325087710e7bd00ce831e14) by @andrcuns. See merge request dependabot-gitlab/dependabot!1825
+- [Fix typo in healthcheck queue name prefix](dependabot-gitlab/dependabot@0d16c3bce32882ce4ff858d40664c6fd70da6930) by @andrcuns. See merge request dependabot-gitlab/dependabot!1823
+- [Correctly evaluate multiple update-type auto-merge rules](dependabot-gitlab/dependabot@50ef36aee9d72a94e0da5a717c04c7272bdf0ae0) by @andrcuns. See merge request dependabot-gitlab/dependabot!1819
+- [Fix incorrect variable name in project registration error handling](dependabot-gitlab/dependabot@91d7df7703bf1397a1370f29bd061bf1afab0056) by @andrcuns.
+
+### 📦 Dependency updates (5 changes)
+
+- [dep: bump rubocop-rails from 2.16.1 to 2.17.0](dependabot-gitlab/dependabot@48198c61b69f83771d307576cb215106c40c3383) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!1827
+- [dep: bump rubocop from 1.36.0 to 1.37.0](dependabot-gitlab/dependabot@275de03d8f5f6b39bf3ae8c8fe201ea4b0430b9b) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!1826
+- [dep: bump rspec-rails from 6.0.0 to 6.0.1](dependabot-gitlab/dependabot@cc1cee1d728b0bc72788f6a06a334e120edf43de) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!1821
+- [dep: bump sidekiq-alive-next from 2.2.0 to 2.2.1](dependabot-gitlab/dependabot@f5b4b0ca624b0d69d1f19c8415ddd38843dd061d) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!1816
+- [dep: bump puma from 5.6.5 to 6.0.0](dependabot-gitlab/dependabot@c4e151e424dd7e08618cb5a20c012992038e5875) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!1813
+
+### 🔧 CI changes (4 changes)
+
+- [chore(deps): update docker docker tag to v20.10.20](dependabot-gitlab/dependabot@f3a9cffaad264a5551e414295bbc67d997281267) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!1824
+- [chore(deps): update andrcuns/allure-report-publisher docker tag to v1.1.0](dependabot-gitlab/dependabot@82f32dd80ddead420b99537e2542767664fc4a77) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!1818
+- [Make sure main pipeline runs are not cancelled](dependabot-gitlab/dependabot@cbd5f20eb56908b42c25663b37c5eb0fd40c14c9) by @andrcuns. See merge request dependabot-gitlab/dependabot!1812
+- [Update docker Docker tag to v20.10.19](dependabot-gitlab/dependabot@16f34c682ee95892252d9f31007965a5b0dfb03b) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!1811
+
+### 🧰 Maintenance (9 changes)
+
+- [Lock threads only when updating dependency files](dependabot-gitlab/dependabot@3e5d42f7d7701bb09d1862b0bbba5f7d49c81c1b) by @andrcuns. See merge request dependabot-gitlab/dependabot!1820
+- [Update to sidekiq-alive-next gem](dependabot-gitlab/dependabot@63660ca32c1bac2a4ff0950aa7c9c0904e158a9d) by @andrcuns. See merge request dependabot-gitlab/dependabot!1814
+- [Tweak sidekiq and job configuration](dependabot-gitlab/dependabot@ad32919a6a8770b00229fbf4470ad710f89fee5f) by @andrcuns. See merge request dependabot-gitlab/dependabot!1809
+- [Improve tag handling in project registration logging](dependabot-gitlab/dependabot@1ee8fc3f319030ed79c33c8616958a8beadbbdb1) by @andrcuns. See merge request dependabot-gitlab/dependabot!1807
+- [Correctly handle log context without details](dependabot-gitlab/dependabot@8497f058708cbdcb86b34138b3a5af20264d3921) by @andrcuns. See merge request dependabot-gitlab/dependabot!1807
+- [Skip fetching configuration twice on automatic project registration](dependabot-gitlab/dependabot@c36c47cd684408d4bf4ef1f84c1c9d2064b2d117) by @andrcuns. See merge request dependabot-gitlab/dependabot!1807
+- [Add issue templates](dependabot-gitlab/dependabot@4cf74c97c8516b00ee6adaabf9d777003ed89329) by @andrcuns. See merge request dependabot-gitlab/dependabot!1806
+- [Fix release url in notification comment](dependabot-gitlab/dependabot@6830180a1e055dfcec9f78dd5d5f7bba682883e8) by @andrcuns.
+- [Fix checking for already existing release notification comments](dependabot-gitlab/dependabot@a141c828a576a0828530bacd26f64c544b394049) by @andrcuns.
+
 ## 0.28.1 (2022-10-13)
 
 ### 🐞 Bug Fixes (3 changes)
