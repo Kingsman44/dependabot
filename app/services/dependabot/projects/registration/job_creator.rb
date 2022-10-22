@@ -10,8 +10,9 @@ module Dependabot
         #
         # @return [void]
         def call
-          if mode == "automatic" && !job_synced?
-            create
+          if mode == "automatic"
+            create unless job_synced?
+            schedule if AppConfig.project_registration_run_on_boot?
           elsif %w[manual system_hook].include?(mode) && job
             destroy
           end
@@ -32,6 +33,13 @@ module Dependabot
             queue: "project_registration",
             description: "Automatically register projects for update"
           )
+        end
+
+        # Schedule job to run immediatelly
+        #
+        # @return [void]
+        def schedule
+          ProjectRegistrationJob.perform_later
         end
 
         # Remove project registration job

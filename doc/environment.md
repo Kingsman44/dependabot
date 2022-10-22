@@ -83,9 +83,10 @@ add necessary webhooks to project
   * `system_hook` - enable `api/project/registration` endpoint for system webhook configuration
   * `automatic` - creates a cron job which automatically scans all projects where user associated with used gitlab access token has at least developer role and adds project if `dependabot.yml` configuration file is present
 * `SETTINGS__PROJECT_REGISTRATION_CRON` - cron expression for project registration job in `automatic` mode, default: `0 5 * * *`
-* `SETTINGS__PROJECT_REGISTRATION_ALLOW_PATTERN` - regex pattern of full project paths to be allowed for automatic registration
-* `SETTINGS__PROJECT_REGISTRATION_IGNORE_PATTERN` - regex pattern of full project paths to be ignored during automatic registration
-* `SETTINGS__PROJECT_REGISTRATION_NAMESPACE` - regex pattern of namespaces allowed to be registered automatically, *Deprecated*
+* `SETTINGS__PROJECT_REGISTRATION_ALLOW_PATTERN` - allowed project path regex pattern in `automatic` registration mode
+* `SETTINGS__PROJECT_REGISTRATION_IGNORE_PATTERN` - ignored project path regex pattern in `automatic` registration mode, will override allow pattern if both patterns match certain project path
+* `SETTINGS__PROJECT_REGISTRATION_RUN_ON_BOOT` - when in `automatic` mode, trigger project registration job immediately after boot
+* `SETTINGS__PROJECT_REGISTRATION_NAMESPACE` - regex pattern of namespaces allowed to be registered automatically, *Deprecated* - use allow pattern instead
 
 ### Metrics
 

@@ -77,6 +77,19 @@ describe Dependabot::Projects::Registration::JobCreator, integration: true, epic
       end
     end
 
+    context "with run on boot set to true" do
+      before do
+        allow(AppConfig).to receive(:project_registration_run_on_boot?).and_return(true)
+        allow(ProjectRegistrationJob).to receive(:perform_later)
+      end
+
+      it "schedules project registration job" do
+        described_class.call
+
+        expect(ProjectRegistrationJob).to have_received(:perform_later)
+      end
+    end
+
     context "with existing job and unchanged cron" do
       before do
         Sidekiq::Cron::Job.create(**job_args)
