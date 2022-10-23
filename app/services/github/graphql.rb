@@ -15,7 +15,7 @@ module Github
       end
     end
 
-    Schema = GraphQL::Client.load_schema("db/schema.json")
+    Schema = GraphQL::Client.load_schema("db/schemas/github_schema.json")
 
     # Github graphql client
     #

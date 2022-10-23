@@ -109,8 +109,8 @@ namespace :dependabot do # rubocop:disable Metrics/BlockLength
   end
 
   desc "Update GitHub GraphQL schema"
-  task(update_schema: :environment) do
-    GraphQL::Client.dump_schema(Github::Graphql::HTTPAdapter, "db/schema.json")
+  task(update_github_schema: :environment) do
+    GraphQL::Client.dump_schema(Github::Graphql::HTTPAdapter, "db/schemas/github_schema.json")
   end
 
   desc "Update local vulnerability database"
