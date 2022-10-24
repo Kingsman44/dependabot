@@ -46,7 +46,7 @@
   </style>
 
   <body>
-    <a class="version"><%= "v#{version}"%></a>
+    <a class="version" href="https://dependabot-gitlab.gitlab.io/dependabot"><%= "v#{version}"%></a>
     <h1>Projects</h1>
     <% @projects.each do |project| %>
       <h2><%= link_to_if project.web_url, project.name, project.web_url %></h2>

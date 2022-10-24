@@ -15,3 +15,14 @@ updates:
     reviewers:
       - andrcuns
     auto-merge: true
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: daily
+    commit-message:
+      prefix: dep
+      trailers:
+        - changelog: dev-dependency
+    reviewers:
+      - andrcuns
+    auto-merge: true

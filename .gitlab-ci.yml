@@ -40,14 +40,14 @@ dont-interrupt:
     - .dont-interrupt
     - .rules:dont-interrupt
 
-# ======================================================================================================================
-# Build Stage
-# ======================================================================================================================
 cache-dependencies:
   extends:
     - .rules:main
     - .cache_dependencies
 
+# ======================================================================================================================
+# Build Stage
+# ======================================================================================================================
 build-core-image:
   extends:
     - .build_core_image
@@ -60,6 +60,11 @@ build-app-image:
   needs:
     - job: build-core-image
       optional: true
+
+build-docs:
+  extends:
+    - .build_docs
+    - .rules:build-docs
 
 # ======================================================================================================================
 # Static analysis stage
@@ -188,6 +193,12 @@ update-standalone-repo:
     - .update_standalone
     - .rules:release
   needs: [release-image]
+
+pages:
+  extends:
+    - .publish_docs
+    - .rules:release-docs
+  dependencies: [build-docs]
 
 # ======================================================================================================================
 # Deploy Stage
