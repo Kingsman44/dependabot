@@ -1,12 +1,56 @@
-# dependabot.yml configuration options
+# Configuration
 
-[[_TOC_]]
+By default, configuration should be placed in `.gitlab/dependabot.yml` file.
 
-## default values
+`dependabot-gitlab` strives to achieve parity with all upstream options of GitHub native implementations, so majority of options described in github documentation are valid. For full list of options, see:
+
+- [GitHub documentation](https://docs.github.com/en/github/administering-a-repository/configuration-options-for-dependency-updates)
+
+::: warning
+Maintainer of this project does not actively follow the configuration changes in the upstream implementation. Please submit an [issue](https://gitlab.com/dependabot-gitlab/dependabot/-/issues/new) if you find any discrepancies or options that do not work.
+:::
+
+Additionally some of the existing options have enhanced or changed behavior. Some entirely new options specific to GitLab has been added as well.
+
+## Support between modes
+
+Following configuration options are currently supported based on deploy mode:
+
+| option                             | service            | standalone            |
+| ---------------------------------- | ------------------ | --------------------- |
+| `package-ecosystem`                | :white_check_mark: | :white_check_mark:    |
+| `directory`                        | :white_check_mark: | :white_check_mark:    |
+| `allow`                            | :white_check_mark: | :white_check_mark:    |
+| `ignore`                           | :white_check_mark: | :white_check_mark:    |
+| `assignees`                        | :white_check_mark: | :white_check_mark:    |
+| `reviewers`                        | :white_check_mark: | :white_check_mark:    |
+| `approvers`                        | :white_check_mark: | :white_check_mark:    |
+| `commit-message`                   | :white_check_mark: | :white_check_mark:    |
+| `insecure-external-code-execution` | :white_check_mark: | :white_check_mark:    |
+| `labels`                           | :white_check_mark: | :white_check_mark:    |
+| `milestone`                        | :white_check_mark: | :white_check_mark:    |
+| `open-pull-requests-limit`         | :white_check_mark: | :white_check_mark:    |
+| `pull-request-branch-name`         | :white_check_mark: | :white_check_mark:    |
+| `rebase-strategy`                  | :white_check_mark: | :white_check_mark:    |
+| `target-branch`                    | :white_check_mark: | :white_check_mark:    |
+| `vendor`                           | :white_check_mark: | :white_check_mark:    |
+| `versioning-strategy`              | :white_check_mark: | :white_check_mark:    |
+| `registries`                       | :white_check_mark: | :white_check_mark:    |
+| `fork`                             | :white_check_mark: | :white_check_mark:    |
+| `updater-options`                  | :white_check_mark: | :white_check_mark:    |
+| `auto-merge`                       | :white_check_mark: | :white_check_mark:    |
+| `vulnerability-alerts`             | :white_check_mark: | :x:                   |
+| `schedule.interval`                | :white_check_mark: | :x:                   |
+| `schedule.day`                     | :white_check_mark: | :x:                   |
+| `schedule.time`                    | :white_check_mark: | :x:                   |
+| `schedule.timezone`                | :white_check_mark: | :x:                   |
+| `schedule.hours`                   | :white_check_mark: | :x:                   |
+
+## Default values
 
 Some of the options have default values. Other options without a default value simply do not add additional desired effect.
 
-```yml
+```yaml
 version: 2
 registries: 'default: none'
 vulnerability-alerts: 'default: { enabled: true }'
@@ -43,27 +87,27 @@ updates:
     vulnerability-alerts: 'default: none'
 ```
 
-## fork
+## Fork
 
 It is possible to update dependencies from a forked project and create merge requests back to target project in order to not expose CI environment variables to updated dependencies right away.
 
 For this option to work, project must be a fork and option must be present on top level of configuration file:
 
-```yml
+```yaml
 fork: true
 ```
 
-## registries
+## Registries
 
 `dependabot-gitlab` supports registries just like the github native version: [configuring private registries](https://docs.github.com/en/code-security/supply-chain-security/keeping-your-dependencies-updated-automatically/configuration-options-for-dependency-updates#configuration-options-for-private-registries)
 
-In order to pass sensitive credentials, `dependabot-gitlab` will fetch it from environment variables using pattern `${{ENV_VAR_NAME}}`.
+In order to pass sensitive credentials, `dependabot-gitlab` will fetch them from environment variables using pattern `${{ENV_VAR_NAME}}`.
 
-```yml
+```yaml
 registries:
   dockerhub:
     type: docker-registry
-    url: https://registry.hub.docker.com
+    url: registry.hub.docker.com
     username: ${{PRIVATE_DOCKER_USERNAME}}
     password: ${{PRIVATE_DOCKER_PASSWORD}}
 ```
@@ -76,53 +120,53 @@ To [authenticate](https://docs.gitlab.com/ee/user/packages/maven_repository/#aut
 
 If it is required to use packages from different project package registries, make sure that gitlab access token has access to these projects as well.
 
-```yml
+```yaml
 maven-gitlab:
   type: maven-repository
-  url: https://gitlab.com/api/v4/projects/:project_id/packages/maven
+  url: gitlab.com/api/v4/projects/:project_id/packages/maven
 ```
 
-* `project_id` - id number of project
+- `project_id` - id number of project
 
 ### Gitlab npm package registry
 
 For npm gitlab registry to work, 2 entries have to be present in configuration
 
-```yml
+```yaml
 npm-gitlab:
   type: npm-registry
-  url: https://gitlab.com/api/v4/projects/:project_id/packages/npm
+  url: gitlab.com/api/v4/projects/:project_id/packages/npm
   token: ${{GITLAB_NPM_REGISTRY_TOKEN}}
 npm-gitlab-instance:
   type: npm-registry
-  url: https://gitlab.com/api/v4/packages/npm
+  url: gitlab.com/api/v4/packages/npm
   token: ${{GITLAB_NPM_REGISTRY_TOKEN}}
 ```
 
-* `project_id` - id number of project
-* `GITLAB_NPM_REGISTRY_TOKEN` - environment variable name with token injected within `dependabot-gitlab` container
+- `project_id` - id number of project
+- `GITLAB_NPM_REGISTRY_TOKEN` - environment variable name with token injected within `dependabot-gitlab` container
 
 ### Gitlab python package registry
 
-```yml
+```yaml
 python-gitlab:
   type: python-index
-  url: https://gitlab.com/api/v4/projects/:project_id/packages/pypi/simple
+  url: gitlab.com/api/v4/projects/:project_id/packages/pypi/simple
   username: :token_name
   password: ${{GITLAB_PYPI_TOKEN}}
   replaces-base: false
 ```
 
-* `project_id` - id number of project
-* `token_name` - name of created private access token
-* `GITLAB_PYPI_TOKEN` - environment variable name with token injected within `dependabot-gitlab` container
+- `project_id` - id number of project
+- `token_name` - name of created private access token
+- `GITLAB_PYPI_TOKEN` - environment variable name with token injected within `dependabot-gitlab` container
 
 Additionally, dependency file of whatever python tool is used, will have to define url with credentials in order for native
 helpers to be able to authenticate.
 
 Example with pipfile:
 
-```
+```txt
 [[source]]
 name = "gitlab"
 url = "https://token_name:${GITLAB_PYPI_TOKEN}@gitlab.com/api/v4/projects/:project_id/packages/pypi/simple"
@@ -131,16 +175,16 @@ verify_ssl = true
 
 ### Gitlab terraform registry
 
-```yml
+```yaml
 terraform-gitlab:
   type: terraform-registry
-  url: https://gitlab.com
+  url: gitlab.com
   token: ${{GITLAB_TF_REGISTRY_TOKEN}}
 ```
 
-* `GITLAB_TF_REGISTRY_TOKEN` - environment variable name with token injected within `dependabot-gitlab` container
+- `GITLAB_TF_REGISTRY_TOKEN` - environment variable name with token injected within `dependabot-gitlab` container
 
-## schedule
+## Schedule
 
 ### Random schedule
 
@@ -149,7 +193,7 @@ If `day` value is not provided for `weekly` interval, random day of the week wil
 
 Additionally it is possible to provide `hours` interval that will set fixed hour range for random time setting:
 
-```yml
+```yaml
 schedule:
   interval: daily
   hours: "9-17"
@@ -161,52 +205,50 @@ will set random hour between hours 9 and 17.
 
 Unlike [github native](https://docs.github.com/en/code-security/supply-chain-security/keeping-your-dependencies-updated-automatically/configuration-options-for-dependency-updates#scheduleinterval), `schedule.interval` supports 2 different daily interval types:
 
-* `daily` - runs every day
-* `weekday` - runs on weekdays, Mon-Fri
+- `daily` - runs every day
+- `weekday` - runs on weekdays, Mon-Fri
 
-## allow/ignore
+## Allow/ignore
 
 Multiple global allow options will be combined. Following options will result in updating only direct production dependencies:
 
-```yml
+```yaml
 allow:
   - dependency-type: direct
   - dependency-type: production
 ```
 
-## rebase-strategy
+## Rebase-strategy
 
 Rebase strategy supports 3 options:
 
-* `auto` - automatically recreate MR's with conflicts. Any manual changes will be overridden
-* `all` - automatically rebase all existing outdated MR's or recreate MR's with conflicts
-* `none` - do not perform automatic rebase or recreate
+- `auto` - automatically recreate MR's with conflicts. Any manual changes will be overridden
+- `all` - automatically rebase all existing outdated MR's or recreate MR's with conflicts
+- `none` - do not perform automatic rebase or recreate
 
-```yml
+```yaml
 rebase-strategy: auto
 ```
 
 or if approval option is used:
 
-```yml
+```yaml
 rebase-strategy:
   strategy: auto
   on-approval: false
 ```
 
-If webhooks for deployed version are configured, when dependency update MR is merged, update of other open MR's of same package ecosystem is triggered
-
-### rebase on mr approval
+### Rebase on mr approval
 
 It is possible to trigger automatic rebase/recreate of merge request when it is approved. If `strategy` is omitted, it is set to `auto` by default.
 Approval option is limited only to rebase, it will not recreate merge request if it has conflicts because it can lead to unwanted loss of local changes.
 
-```yml
+```yaml
 rebase-strategy:
   on-approval: true
 ```
 
-### rebase with assignee
+### Rebase with assignee
 
 It is possible to configure auto rebase/recreate of merge request only when it has a specific assignee.
 
@@ -214,41 +256,41 @@ This allows to create a workflow where by default merge requests are assigned to
 (for example owner of the gitlab access token used by the app) and as soon
 as another user takes over ownership, dependabot stops updating merge request automatically.
 
-```yml
+```yaml
 rebase-strategy:
   with-assignee: dependabot
 ```
 
-* `with-assignee` - assignee username
+- `with-assignee` - assignee username
 
-## auto-merge
+## Automatic merge
 
 Automatically accept merge request and set it to merge when pipeline succeeds. In order for this function to work, following criteria must be met:
 
-* `Pipeline events` or `Merge request events` webhook is configured
-* pipelines for merge requests must be enabled in case of merge based on successful pipeline status
-* user must be able to merge
-* merge request must be approved if approvals are required
+- `Pipeline events` or `Merge request events` webhook is configured
+- pipelines for merge requests must be enabled in case of merge based on successful pipeline status
+- user must be able to merge
+- merge request must be approved if approvals are required
 
-```yml
+```yaml
 auto-merge: true
 ```
 
-### squash
+### Squash
 
 Because gitlab does not automatically set squash option to `true` for merge requests when squashing is required in project settings, it has to be set manually in order to avoid error `This project requires squashing commits when merge requests are accepted. Try again.` when performing auto merging.
 
-```yml
+```yaml
 auto-merge:
   squash: true
 ```
 
-### allow/ignore
+### Allow/ignore
 
 `auto-merge` key can be configured with optional `allow` or `ignore` rules that function same way as global [ignore](https://docs.github.com/en/code-security/supply-chain-security/keeping-your-dependencies-updated-automatically/configuration-options-for-dependency-updates#ignore). Both `allow` and `ignore` support `dependency-name`, `versions` and `update-types` parameters.\
 If only `ignore` parameter is set, it is implied that all other dependencies are allowed to be automatically merged.
 
-```yml
+```yaml
 auto-merge:
   allow:
     # automatically merge only minor version lodash updates
@@ -260,75 +302,68 @@ auto-merge:
       update-types: ["version-update:semver-major"]
 ```
 
-### Standalone
-
-In standalone mode this feature is not guaranteed to work due to gitlab limitation of accepting merge request before pipeline has been triggered. If pipeline
-started with delay after merge request was created, trying to accept and auto merge might fail with `Method Not Allowed` error.
-
-In service mode, merge request is accepted based on event sent on pipeline completion asynchronously instead of relying on gitlab's `merge_when_pipeline_succeeds` option.
-
-## approvers
+## Approvers
 
 In addition to setting merge request [reviewer](https://docs.gitlab.com/ee/user/project/merge_requests/getting_started.html#reviewer) via `reviewers` keyword, `approvers` keyword also exists.
 
 This creates optional [approval rule](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/) with users from the list.
 
-```yml
+```yaml
 approvers:
   - dependabot-gitlab
 ```
 
-## commit-message
+## Commit message
 
 It is possible to add custom git trailers to commit messages. For example to include commits in Gitlab built in [changelog](https://docs.gitlab.com/ee/api/repositories.html#add-changelog-data-to-a-changelog-file) generation functionality. Multiple git trailers can be added as array of key value pairs.
 
-```yml
+```yaml
 commit-message:
   trailers:
     - changelog: "dependency"
     - approved-by: "someone"
 ```
 
-### security commit trailers
+### Security commit trailers
 
 It is possible to pass different changelog trailers for security merge requests.
 
-```yml
+```yaml
 commit-message:
   trailers-security:
     - changelog: "security"
 ```
 
-### development dependency commit trailers
+### Development dependency commit trailers
 
 Similar to development dependency commit message prefix, it is possible to pass different commit trailers to development dependencies.
 
-```yml
+```yaml
 commit-message:
   trailers-development:
     - changelog: "development-dependencies"
 ```
 
-## updater-options
+## Updater options
 
 It is possible to pass custom options to internal `dependabot-core` classes. Hash defined under `updater-options` is passed to following classes:
 
-* [file_parsers](https://github.com/dependabot/dependabot-core/tree/main/common/lib/dependabot/file_parsers)
-* [file_updaters](https://github.com/dependabot/dependabot-core/tree/main/common/lib/dependabot/file_updaters)
-* [update_checkers](https://github.com/dependabot/dependabot-core/tree/main/common/lib/dependabot/update_checkers)
+- [file_parsers](https://github.com/dependabot/dependabot-core/tree/main/common/lib/dependabot/file_parsers)
+- [file_updaters](https://github.com/dependabot/dependabot-core/tree/main/common/lib/dependabot/file_updaters)
+- [update_checkers](https://github.com/dependabot/dependabot-core/tree/main/common/lib/dependabot/update_checkers)
 
 This option require knowledge of inner workings of `dependabot-core`, use at your own risk as input is not validated and can lead to failures.
 
-```yml
+```yaml
 updater-options:
   goprivate: "custom-value"
 ```
 
-## vulnerability alerts
+## Vulnerability alerts
 
-Top level option allows to configure [vulnerability alerts](../README.md#vulnerability-alerts) for all configured package ecosystems.
+Top level option allows to configure [vulnerability alerts](../features/security-updates.md#vulnerability-alerts) for all configured package ecosystems.
 
-```yml
+```yaml
 version: 2
 vulnerability-alerts:
   enabled: true
@@ -341,7 +376,7 @@ updates:
 
 Options under specific package ecosystem override global option.
 
-```yml
+```yaml
 version: 2
 updates:
   - package-ecosystem: ...

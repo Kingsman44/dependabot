@@ -6,6 +6,16 @@ include:
 # ======================================================================================================================
 # Runners
 # ======================================================================================================================
+.bundle_install:
+  script:
+    - unset BUNDLE_APP_CONFIG
+    - bundle config set --local path vendor/bundle
+    - bundle install
+
+.npm_install:
+  script:
+    - npm ci --cache .npm
+
 .large_runner:
   tags:
     - saas-linux-large-amd64
@@ -18,6 +28,14 @@ include:
     - vendor/bundle
   policy: pull
 
+.node_cache: &node_cache
+  key:
+    files:
+      - package-lock.json
+  paths:
+    - .npm
+  policy: pull
+
 .coverage_cache: &coverage_cache
   key: coverage-$CODACY_VERSION
   paths:
@@ -28,11 +46,16 @@ include:
   variables:
     BUNDLE_SUPPRESS_INSTALL_USING_MESSAGES: "true"
   before_script:
-    - unset BUNDLE_APP_CONFIG
-    - bundle config set --local path vendor/bundle
-    - bundle install
+    - !reference [.bundle_install, script]
   cache:
     - *gem_cache
+
+.node_runner:
+  image: registry.gitlab.com/dependabot-gitlab/ci-images:node-16 # node image extends ruby so it will have ruby as well
+  before_script:
+    - !reference [.npm_install, script]
+  cache:
+    - *node_cache
 
 .docker_runner:
   image: registry.gitlab.com/dependabot-gitlab/ci-images:docker-20.10
@@ -101,27 +124,33 @@ include:
   interruptible: false
   script: echo "I make sure this pipeline is not canceled!"
 
-# ----------------------------------------------------------------------------------------------------------------------
-# build stage
-#
 .cache_dependencies:
-  stage: build
-  extends: .ruby_runner
+  stage: .pre
+  extends: .node_runner
   variables:
     BUNDLE_FROZEN: "true"
+  before_script:
+    - !reference [.bundle_install, script]
+    - !reference [.npm_install, script]
   script:
     - .gitlab/script/download-coverage.sh
   cache:
     - <<: *gem_cache
       policy: pull-push
+    - <<: *node_cache
+      policy: pull-push
     - <<: *coverage_cache
       policy: pull-push
 
+# ----------------------------------------------------------------------------------------------------------------------
+# build stage
+#
 .build_app_image:
   stage: build
   extends:
     - .docker_runner
     - .large_runner
+  needs: []
   timeout: 180m
   before_script:
     - !reference [.docker_runner, before_script]
@@ -138,6 +167,7 @@ include:
   extends:
     - .docker_runner
     - .large_runner
+  needs: []
   timeout: 180m
   before_script:
     - !reference [.docker_runner, before_script]
@@ -145,6 +175,16 @@ include:
     - setup_buildx
   script:
     - .gitlab/script/build-core-image.sh
+
+.build_docs:
+  stage: build
+  extends:
+    - .node_runner
+  script:
+    - npm run "docs:build"
+  artifacts:
+    paths:
+      - vitepress
 
 # ----------------------------------------------------------------------------------------------------------------------
 # 'static analysis' stage
@@ -355,6 +395,16 @@ include:
   script:
     - bundle exec rake "release:standalone[$CI_COMMIT_TAG]"
   interruptible: false
+
+.publish_docs:
+  stage: release
+  image: eeacms/rsync:2.4
+  script:
+    - rsync -ravh --delete vitepress/ public/
+  interruptible: false
+  artifacts:
+    paths:
+      - public
 
 # ----------------------------------------------------------------------------------------------------------------------
 # deploy stage

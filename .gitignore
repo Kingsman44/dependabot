@@ -2,6 +2,9 @@
 .bundle
 vendor/bundle
 
+# Ignore npm
+node_modules
+
 # Ignore master key for decrypting credentials and more.
 config/master.key
 
@@ -23,3 +26,6 @@ helpers
 
 # Ignore db dump
 dump/
+
+# Ignore vitepress
+vitepress

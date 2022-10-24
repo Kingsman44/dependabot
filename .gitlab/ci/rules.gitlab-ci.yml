@@ -30,6 +30,10 @@
 .db_changes: &db_changes
   - db/**/*.rb
 
+.doc_changes: &doc_changes
+  - docs/**/*
+  - package-lock.json
+
 # ======================================================================================================================
 # Rules
 # ======================================================================================================================
@@ -96,6 +100,23 @@
       when: never
     - *main
     - *mr
+
+.rules:build-docs:
+  rules:
+    - <<: *fork
+      when: never
+    - <<: *mr
+      changes: *doc_changes
+    - *main
+    - *release
+
+.rules:release-docs:
+  rules:
+    - <<: *fork
+      when: never
+    - <<: *main
+      changes: *doc_changes
+    - *release
 
 .rules:build-core-image:
   rules:
