@@ -548,7 +548,7 @@ GEM
       json
       puma
       yabeda (~> 0.5)
-    yabeda-sidekiq (0.9.0)
+    yabeda-sidekiq (0.10.0)
       anyway_config (>= 1.3, < 3)
       sidekiq
       yabeda (~> 0.6)
@@ -612,7 +612,7 @@ DEPENDENCIES
   warning (~> 1.3)
   yabeda-prometheus-mmap (~> 0.3.0)
   yabeda-puma-plugin (~> 0.7.0)
-  yabeda-sidekiq (~> 0.9.0)
+  yabeda-sidekiq (~> 0.10.0)
 
 RUBY VERSION
    ruby 2.7.5p203
