@@ -29,7 +29,7 @@ gem "terminal-table", "~> 3.0"
 gem "warning", "~> 1.3", require: false
 gem "yabeda-prometheus-mmap", "~> 0.3.0"
 gem "yabeda-puma-plugin", "~> 0.7.0"
-gem "yabeda-sidekiq", "~> 0.9.0"
+gem "yabeda-sidekiq", "~> 0.10.0"
 
 group :test do
   gem "airborne", "~> 0.3.7"
