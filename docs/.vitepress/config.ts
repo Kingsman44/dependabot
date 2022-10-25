@@ -10,6 +10,10 @@ export default defineConfig({
   base: '/dependabot/',
   themeConfig: {
     outline: [2, 3],
+    footer: {
+      message: 'Released under the <a href="https://gitlab.com/dependabot-gitlab/dependabot/-/blob/main/LICENSE">The Prosperity Public License 2.0.0</a>.',
+      copyright: 'This license lets you use and share this software for free, with a trial-length time limit on commercial use.'
+    },
     nav: [
       { text: 'docs', link: '/guide/index.html' },
       {
