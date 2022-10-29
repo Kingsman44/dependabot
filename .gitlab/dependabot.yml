@@ -14,7 +14,10 @@ updates:
         - changelog: security
     reviewers:
       - andrcuns
-    auto-merge: true
+    auto-merge:
+      ignore:
+        - dependency-name: "*"
+          update-types: ["version-update:semver-major"]
   - package-ecosystem: npm
     directory: /
     schedule:
