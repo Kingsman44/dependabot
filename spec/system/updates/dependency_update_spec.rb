@@ -96,6 +96,7 @@ describe "dependency updates", :system, type: :system, epic: :system, feature: "
           dep_file_mock,
           users_mock,
           create_branch_mock,
+          commits_mock,
           labels_mock,
           mr_check_mock,
           no_branch_mock(dependency: "faker"),
@@ -149,6 +150,7 @@ describe "dependency updates", :system, type: :system, epic: :system, feature: "
           dep_file_mock,
           users_mock,
           mr_check_mock,
+          commits_mock,
           branch_mock(dependency: mr.main_dependency),
           find_mr_mock(dependency: mr.main_dependency, id: mr.id, iid: mr.iid, has_conflicts: has_conflicts)
         ]
@@ -203,6 +205,7 @@ describe "dependency updates", :system, type: :system, epic: :system, feature: "
           labels_mock,
           users_mock,
           mr_check_mock,
+          commits_mock,
           no_branch_mock(dependency: dependency_name),
           create_commits_mock(dependency: dependency_name),
           create_mr_mock(dependency: dependency_name, iid: 1)
@@ -240,6 +243,7 @@ describe "dependency updates", :system, type: :system, epic: :system, feature: "
             create_branch_mock,
             labels_mock,
             mr_check_mock,
+            commits_mock,
             no_branch_mock(dependency: dependency_name),
             create_commits_mock(dependency: dependency_name),
             create_mr_mock(dependency: dependency_name, iid: 1)
