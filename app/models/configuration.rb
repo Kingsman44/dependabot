@@ -14,12 +14,26 @@ class Configuration
 
   embedded_in :project
 
+  # Allowed registries for config entry
+  #
+  # @param [Hash] find_by
+  # @return [Array<Hash>]
+  def allowed_registries(**find_by)
+    config_entry = entry(**find_by)
+    return unless config_entry
+
+    allowed_registries = config_entry[:registries]
+    filter = allowed_registries == "*" ? ".*" : allowed_registries.join("|")
+
+    registries.select(filter)
+  end
+
   # Get single config entry
   #
   # @param [Hash] find_by
   # @return [Hash]
   def entry(**find_by)
-    entries(find_by).first
+    entries(**find_by).first
   end
 
   # Get config entries and symbolize keys
@@ -32,20 +46,6 @@ class Configuration
     entries.map do |entry|
       entry.to_h.deep_symbolize_keys
     end
-  end
-
-  # Allowed registries for config entry
-  #
-  # @param [Hash] find_by
-  # @return [Array<Hash>]
-  def allowed_registries(**find_by)
-    config_entry = entry(find_by)
-    return unless config_entry
-
-    allowed_registries = config_entry[:registries]
-    filter = allowed_registries == "*" ? ".*" : allowed_registries.join("|")
-
-    registries.select(filter)
   end
 
   # Object comparator

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class AppConfig < ApplicationConfig
-  URL_REGEXP = %r{^(.*?)(/+)?$}.freeze
+  URL_REGEXP = %r{^(.*?)(/+)?$}
 
   env_prefix :settings_
 

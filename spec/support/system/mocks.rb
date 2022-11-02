@@ -351,6 +351,24 @@ module Support
         YAML
       end
 
+      def commits_mock
+        <<~YAML
+          - request:
+              method: GET
+              path: /api/v4/projects/#{project_name}/repository/commits
+            response:
+              status: 200
+              headers:
+                Content-Type: application/json
+              body: |
+                [
+                  {
+                    "message": "test-commit"
+                  }
+                ]
+        YAML
+      end
+
       def create_commits_mock(dependency:)
         <<~YAML
           - request:

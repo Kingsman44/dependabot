@@ -2,6 +2,8 @@
 
 module Dependabot
   module Dependencies
+    # :reek:TooManyMethods
+
     # Updated dependency container
     #
     class UpdatedDependency # rubocop:disable Metrics/ClassLength
@@ -133,6 +135,13 @@ module Dependabot
       # @return [Boolean]
       def skipped?
         state == UpdateChecker::SKIPPED
+      end
+
+      # Dependency update failed due to error
+      #
+      # @return [Boolean]
+      def errored?
+        state == UpdateChecker::ERROR
       end
 
       # Object comparator

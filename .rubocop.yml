@@ -74,6 +74,9 @@ Style/Alias:
   Enabled: true
   EnforcedStyle: prefer_alias_method
 
+Style/HashSyntax:
+  Enabled: false
+
 Rails/HasManyOrHasOneDependent:
   Enabled: false
 

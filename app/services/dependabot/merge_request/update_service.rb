@@ -30,7 +30,8 @@ module Dependabot
         return skip_mr unless recreate? || updateable? # skip updateable check for explicit recreate
         return rebase_mr unless recreate? || gitlab_mr["has_conflicts"]
 
-        (Semaphore.synchronize { update }).tap { |status| log_result(status) }
+        status = Semaphore.synchronize { update }
+        log_result(status)
       ensure
         FileUtils.rm_r(repo_contents_path, force: true, secure: true) if repo_contents_path
       end
@@ -97,6 +98,7 @@ module Dependabot
       # @return [void]
       def update
         raise("Dependency '#{dependency_name}' not found in manifest file!") unless updated_dep
+        raise("Dependency update failed due to error") if updated_dep.errored?
         return close_mr if updated_dep.up_to_date?
 
         raise("Dependency update is impossible!") if updated_dep.update_impossible?
