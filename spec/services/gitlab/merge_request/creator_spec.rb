@@ -75,6 +75,7 @@ describe Gitlab::MergeRequest::Creator, :integration, epic: :services, feature: 
       custom_labels
       branch_name_separator
       branch_name_prefix
+      branch_name_max_length
     ]
   end
 
