@@ -114,8 +114,6 @@
   rules:
     - <<: *fork
       when: never
-    - <<: *main
-      changes: *doc_changes
     - *release
 
 .rules:build-core-image:
