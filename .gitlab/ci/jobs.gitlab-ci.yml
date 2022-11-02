@@ -18,7 +18,7 @@ include:
 
 .large_runner:
   tags:
-    - saas-linux-large-amd64
+    - ${LARGE_RUNNER_TAG}
 
 .gem_cache: &gem_cache
   key:
