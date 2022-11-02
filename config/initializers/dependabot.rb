@@ -7,21 +7,6 @@ Dependabot::Utils.register_always_clone("go_modules")
 # Dependabot patches
 #
 module Dependabot
-  # Patch dependabot mention sanitizer so it removes direct mentions
-  # Core implementation does this for github only
-  #
-  class PullRequestCreator
-    class MessageBuilder
-      class MetadataPresenter
-        def sanitize_links_and_mentions(text, unsafe: false)
-          LinkAndMentionSanitizer
-            .new(github_redirection_service: github_redirection_service)
-            .sanitize_links_and_mentions(text: text, unsafe: unsafe)
-        end
-      end
-    end
-  end
-
   class PullRequestUpdater
     class Gitlab
       # Hacky method override to be able to pass old commit message directly to pr updater
