@@ -27,6 +27,7 @@ variables:
   CODE_QUALITY_DISABLED: "true"
   LICENSE_MANAGEMENT_DISABLED: "true"
   BUILD_PLATFORM: linux/amd64,linux/arm64
+  LARGE_RUNNER_TAG: docker
 
 include:
   - local: .gitlab/ci/jobs.gitlab-ci.yml
