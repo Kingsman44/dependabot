@@ -48,6 +48,7 @@ class UpdatesConfigContract < Dry::Validation::Contract
       optional(:"pull-request-branch-name").hash do
         optional(:separator).filled(:string)
         optional(:prefix).filled(:string)
+        optional(:max_length).filled(:integer)
       end
 
       optional(:"vulnerability-alerts").hash do
