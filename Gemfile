@@ -47,7 +47,7 @@ group :test do
   gem "rubocop", "~> 1.38.0", require: false
   gem "rubocop-performance", "~> 1.15.0", require: false
   gem "rubocop-rails", "~> 2.17", require: false
-  gem "rubocop-rspec", "~> 2.14", require: false
+  gem "rubocop-rspec", "~> 2.15", require: false
   gem "simplecov", "~> 0.21.2", require: false
   gem "simplecov-cobertura", "~> 2.1.0", require: false
   gem "simplecov-console", "~> 0.9.1", require: false
