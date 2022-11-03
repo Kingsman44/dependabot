@@ -23,10 +23,7 @@ RSpec.configure do |config|
   config.include Anyway::Testing::Helpers
   config.include FactoryBot::Syntax::Methods
 
-  # Remove this line to enable support for ActiveRecord
   config.use_active_record = false
-
-  # Filter lines from Rails gems in backtraces.
   config.filter_rails_from_backtrace!
 
   config.expect_with :rspec do |expectations|
@@ -38,11 +35,9 @@ RSpec.configure do |config|
   end
 
   config.shared_context_metadata_behavior = :apply_to_host_groups
-
   config.filter_run_when_matching :focus
-
   config.order = :random
-
+  config.threadsafe = false
   config.formatter = AllureRspecFormatter if ENV["CI"]
 
   config.around do |example|
