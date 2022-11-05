@@ -2,7 +2,7 @@ version: "3.8"
 
 services:
   redis:
-    image: bitnami/redis:7.0-debian-11
+    image: ${REDIS_IMAGE:-bitnami/redis:7.0-debian-11}
     ports:
       - 6379:6379
     volumes:
@@ -11,7 +11,7 @@ services:
       ALLOW_EMPTY_PASSWORD: "yes"
 
   mongodb:
-    image: bitnami/mongodb:6.0-debian-11
+    image: ${MONGODB_IMAGE:-bitnami/mongodb:6.0-debian-11}
     ports:
       - 27017:27017
     volumes:
@@ -20,13 +20,17 @@ services:
       ALLOW_EMPTY_PASSWORD: "yes"
 
   dependabot:
+    tty: true
     build:
       context: ../
       target: development
+      args:
+        CORE_IMAGE: registry.gitlab.com/dependabot-gitlab/dependabot/core:${CORE_VERSION:-latest} # multi-arch image
     environment:
-      RAILS_ENV: development
+      RAILS_ENV: test
       REDIS_URL: redis://redis:6379
       MONGODB_URL: mongodb:27017
+      MOCK_HOST: gitlab
       SETTINGS__GITLAB_URL: http://gitlab:8080
       SETTINGS__GITLAB_ACCESS_TOKEN: ${SETTINGS__GITLAB_ACCESS_TOKEN:-dev}
       SETTINGS__GITHUB_ACCESS_TOKEN: ${SETTINGS__GITHUB_ACCESS_TOKEN}
