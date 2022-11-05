@@ -18,6 +18,7 @@
 			}
 		},
 		"terminal.integrated.defaultProfile.linux": "bash",
+		"solargraph.useBundler": true,
 		"solargraph.externalServer": {
 			"host": "localhost",
 			"port": 7658

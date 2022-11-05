@@ -11,7 +11,7 @@ ENV BUNDLE_PATH=${HOME}/.bundle \
     BUNDLE_BIN=${HOME}/.bundle/bin
 
 # Create directory for volume containing VS Code extensions, to avoid reinstalling on image rebuilds
-RUN mkdir -p "${HOME}/.vscode-server"
+RUN mkdir -p "${HOME}/.vscode-server" "${HOME}/.vscode-server-insiders"
 
 # Copy gemfile first so cache can be reused
 COPY --chown=dependabot:dependabot Gemfile Gemfile.lock ${CODE_DIR}/
