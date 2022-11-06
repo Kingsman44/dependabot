@@ -35,7 +35,8 @@ expected_response=\
         "strategy": "auto"
       },
       "vulnerability_alerts": {
-        "enabled": true
+        "enabled": true,
+        "confidential": true
       }
     }
   ]

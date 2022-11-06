@@ -18,11 +18,13 @@ module Gitlab
       # @param [Vulnerability] vulnerability
       # @param [Dependabot::DependencyFile] dependency_file
       # @param [Array] assignees
-      def initialize(project:, vulnerability:, dependency_file:, assignees:)
+      # @param [Boolean] confidential
+      def initialize(project:, vulnerability:, dependency_file:, assignees:, confidential:)
         @project = project
         @vulnerability = vulnerability
         @dependency_file = dependency_file
         @assignees = Gitlab::UserFinder.call(assignees)
+        @confidential = confidential
       end
 
       def call
@@ -33,6 +35,7 @@ module Gitlab
           vulnerability.summary,
           description: issue_body,
           labels: "security,#{severity_label}",
+          confidential: confidential,
           **assignees_option
         )
         log(:info, "  created security vulnerability issue: #{issue.web_url.bright}")
@@ -49,7 +52,7 @@ module Gitlab
 
       private
 
-      attr_reader :project, :vulnerability, :dependency_file, :assignees
+      attr_reader :project, :vulnerability, :dependency_file, :assignees, :confidential
 
       delegate :directory, :name, to: :dependency_file
 

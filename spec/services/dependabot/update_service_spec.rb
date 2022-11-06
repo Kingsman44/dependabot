@@ -251,7 +251,8 @@ describe Dependabot::UpdateService, :integration, epic: :services, feature: :dep
             project: project,
             vulnerability: vulnerability,
             dependency_file: dependency_file,
-            assignees: nil
+            assignees: nil,
+            confidential: true
           )
         end
       end

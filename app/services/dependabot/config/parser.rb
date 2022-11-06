@@ -250,7 +250,11 @@ module Dependabot
       # @param [Hash<Symbol, Object>] opts
       # @return [Hash<Symbol, Object>]
       def vulnerability_alert_options(opts)
-        global_option = yml[:"vulnerability-alerts"].nil? ? { enabled: true } : yml[:"vulnerability-alerts"]
+        global_option = if yml[:"vulnerability-alerts"].nil?
+                          { enabled: true, confidential: true }
+                        else
+                          yml[:"vulnerability-alerts"]
+                        end
         entry_option = opts[:"vulnerability-alerts"] || {}
 
         {

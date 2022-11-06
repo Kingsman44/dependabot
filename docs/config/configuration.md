@@ -84,7 +84,7 @@ updates:
     reviewers: 'default: none'
     approvers: 'default: none'
     updater-options: 'default: none'
-    vulnerability-alerts: 'default: none'
+    vulnerability-alerts: 'default: enabled: true, confidential: true'
 ```
 
 ## Fork
@@ -361,18 +361,8 @@ updater-options:
 
 ## Vulnerability alerts
 
-Top level option allows to configure [vulnerability alerts](../features/security-updates.md#vulnerability-alerts) for all configured package ecosystems.
-
-```yaml
-version: 2
-vulnerability-alerts:
-  enabled: true
-  assignees:
-    - john_doe
-updates:
-  - package-ecosystem: ...
-  - package-ecosystem: ...
-```
+[vulnerability alerts](../features/security-updates.md#vulnerability-alerts) are configured via `vulnerability-alerts` key.
+In addition to enabling and disabling the feature, optional assignees can be configured as well as issue confidentiality.
 
 Options under specific package ecosystem override global option.
 
@@ -381,5 +371,8 @@ version: 2
 updates:
   - package-ecosystem: ...
     vulnerability-alerts:
-      enabled: false
+      enabled: true
+      confidential: true
+      assignees:
+        - john_doe
 ```
