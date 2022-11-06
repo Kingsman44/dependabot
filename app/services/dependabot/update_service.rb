@@ -167,7 +167,8 @@ module Dependabot
           project: project,
           vulnerability: vulnerability,
           dependency_file: dependency.dependency_files.reject(&:support_file).first,
-          assignees: config_entry.dig(:vulnerability_alerts, :assignees)
+          assignees: config_entry.dig(:vulnerability_alerts, :assignees),
+          confidential: config_entry.dig(:vulnerability_alerts, :confidential)
         )
       end
     end

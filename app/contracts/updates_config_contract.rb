@@ -54,6 +54,7 @@ class UpdatesConfigContract < Dry::Validation::Contract
       optional(:"vulnerability-alerts").hash do
         optional(:enabled).filled(:bool?)
         optional(:assignees).array(:str?)
+        optional(:confidential).filled(:bool?)
       end
 
       optional(:"auto-merge") { filled? > bool? | hash? }
