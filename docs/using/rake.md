@@ -29,7 +29,7 @@ bundle exec rake 'dependabot:register[projects]'
 Manually register project for updates with specific gitlab access token
 
 ```sh
-bundle exec rake 'rake dependabot:register_project[project_name,access_token]'
+bundle exec rake 'dependabot:register_project[project_name,access_token]'
 ```
 
 - `project_name` - project full path, example: `dependabot-gitlab/dependabot`
