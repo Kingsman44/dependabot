@@ -25,7 +25,7 @@ namespace :dependabot do # rubocop:disable Metrics/BlockLength
     exit(1)
   end
 
-  desc "Add dependency updates for projects"
+  desc "Register multiple projects for dependency updates"
   task(:register, [:projects] => :environment) do |_task, args|
     args[:projects].split(" ").each do |project_name|
       ApplicationHelper.log(:info, "Registering project '#{project_name}'")
@@ -33,13 +33,14 @@ namespace :dependabot do # rubocop:disable Metrics/BlockLength
     end
   end
 
-  desc "Register project for dependency updates with specific gitlab access token"
+  desc "Register single project for dependency updates with specific gitlab access token"
   task(:register_project, %i[project_name access_token] => :environment) do |_task, args|
     project_name = args[:project_name]
     access_token = args[:access_token]
 
     ApplicationHelper.log(:info, "Registering project '#{project_name}'")
-    Dependabot::Projects::Creator.call(project_name, access_token).tap { |project| Cron::JobSync.call(project) }
+    project = Dependabot::Projects::Creator.call(project_name, access_token: access_token)
+    Cron::JobSync.call(project)
   end
 
   desc "Run automatic project registration"

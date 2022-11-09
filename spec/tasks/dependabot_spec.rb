@@ -71,7 +71,8 @@ describe "rake", epic: :tasks do # rubocop:disable RSpec/DescribeClass
     it "registers new project" do
       task.invoke(project_name, project_access_token)
 
-      expect(Dependabot::Projects::Creator).to have_received(:call).with(project_name, project_access_token)
+      expect(Dependabot::Projects::Creator).to have_received(:call)
+        .with(project_name, access_token: project_access_token)
       expect(Cron::JobSync).to have_received(:call).with(project)
     end
   end
