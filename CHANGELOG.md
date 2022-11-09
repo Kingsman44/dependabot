@@ -1,3 +1,34 @@
+## 0.31.0 (2022-11-09)
+
+### 🚀 New features (1 change)
+
+- [Add option to set confidential setting for vulnerability issues](dependabot-gitlab/dependabot@b54d012c74b626c98166b68ced5468055b300cc4) by @andrcuns. See merge request dependabot-gitlab/dependabot!1864
+
+### 🐞 Bug Fixes (1 change)
+
+- [Fix register_project rake task](dependabot-gitlab/dependabot@1ccfc629e4dbe4b0de4601ea38a7f9d5f94a950e) by @andrcuns. See merge request dependabot-gitlab/dependabot!1872
+
+### 📦 Dependency updates (2 changes)
+
+- [dep: bump allure-rspec from 2.18.0 to 2.19.0](dependabot-gitlab/dependabot@59624394d0601b90b415d194da26b90d96cce0eb) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!1870
+- [dep: bump sentry-rails from 5.5.0 to 5.6.0](dependabot-gitlab/dependabot@dcc793b935041de7692076b2919c6f2f1595e08c) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!1868
+
+### 📦 Development dependency updates (1 change)
+
+- [dep: bump vitepress from 1.0.0-alpha.27 to 1.0.0-alpha.28](dependabot-gitlab/dependabot@2ec4b67dbd4e2dd5460182ed08fa18358604c13b) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!1867
+
+### 🔧 CI changes (1 change)
+
+- [Update allure-report-publisher Docker tag to v1.3.0](dependabot-gitlab/dependabot@8268afc27e3eedc1b74a300a480e6d36f1bbbac5) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!1866
+
+### 🧰 Maintenance (1 change)
+
+- [Update devcontainer setup](dependabot-gitlab/dependabot@6a738a091796c2fff49479644ce0262167b53cf6) by @andrcuns. See merge request dependabot-gitlab/dependabot!1862
+
+### 📄 Documentation updates (1 change)
+
+- [Fix typo](dependabot-gitlab/dependabot@b6f543ffcb1129bd7360885d71d6b71886582a25) by @petrvyhnalek. See merge request dependabot-gitlab/dependabot!1865
+
 ## 0.30.0 (2022-11-05)
 
 ### 🚀 New features (2 changes)
