@@ -18,11 +18,13 @@ module DependabotGitlab
   class Application < Rails::Application
     Rainbow.enabled = AppConfig.log_color
 
+    logger = ActiveSupport::TaggedLogging.new(DependabotLogger.logger(source: "dependabot"))
+
     config.load_defaults 7.0
     config.active_job.queue_adapter = :sidekiq
 
     config.log_level = AppConfig.log_level
-    config.logger = ActiveSupport::TaggedLogging.new(DependabotLogger.logger(source: "dependabot"))
+    config.logger = logger
 
     config.mongoid.logger = DependabotLogger.logger(source: "mongodb", logdev: :file)
 
@@ -30,6 +32,6 @@ module DependabotGitlab
     config.lograge.base_controller_class = ["ActionController::API", "ActionController::Base"]
     config.lograge.ignore_actions = [Healthcheck::CONTROLLER_ACTION]
 
-    Warning.process { |warning| ApplicationHelper.log(:warn, warning.strip) }
+    Warning.process { |warning| logger.warn(warning.strip) }
   end
 end
