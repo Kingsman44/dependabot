@@ -39,19 +39,38 @@ class Configuration
   # Get config entries and symbolize keys
   #
   # @param [Hash] find_by
-  # @return [Hash]
+  # @return [Array<Hash>]
   def entries(**find_by)
     entries = updates.select { |conf| find_by.all? { |key, value| conf[key] == value } }
 
-    entries.map do |entry|
-      entry.to_h.deep_symbolize_keys
-    end
+    updates_to_h(entries)
   end
 
   # Object comparator
-  # @param [Config] other
+  # @param [Configuration] other
   # @return [Booelan]
   def ==(other)
-    self.class == other.class && updates == other.updates && registries == other.registries
+    self.class == other.class && updates_eql?(updates, other.updates) && registries == other.registries
+  end
+
+  private
+
+  # Compare updates config
+  #
+  # @param [Array] updates
+  # @param [Array] other_updates
+  # @return [Boolean]
+  def updates_eql?(updates, other_updates)
+    updates_to_h(updates) == updates_to_h(other_updates)
+  end
+
+  # Convert array of BSON documents to array of hashes
+  #
+  # @param [Array<Object>] updates
+  # @return [Array<Hash>]
+  def updates_to_h(updates)
+    return updates unless updates.any? { |entry| entry.is_a?(BSON::Document) }
+
+    updates.map { |entry| entry.to_h.deep_symbolize_keys }
   end
 end
