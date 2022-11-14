@@ -1,3 +1,10 @@
+## 0.31.1 (2022-11-14)
+
+### 🐞 Bug Fixes (2 changes)
+
+- [Make sure custom warning processor has always access to logger object](dependabot-gitlab/dependabot@08abb25f0009a75601af9624630c963e5a2b6eba) by @andrcuns. See merge request dependabot-gitlab/dependabot!1876
+- [Fix configuration object comparison](dependabot-gitlab/dependabot@11a64a48d3045f9ec2f5dc93ef7e7bce6573955e) by @andrcuns. See merge request dependabot-gitlab/dependabot!1875
+
 ## 0.31.0 (2022-11-09)
 
 ### 🚀 New features (1 change)
