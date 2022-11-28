@@ -1,14 +1,41 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <title>Dependabot Gitlab</title>
   </head>
 
   <style>
+  body {
+    margin: 8px 32px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", Ubuntu, Cantarell, "Helvetica Neue", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+    font-size: 14px;
+  }
   a.version {
     position: absolute;
     top: 0;
     right: 0;
+  }
+  form > * {
+    display: block;
+    margin-top: 8px;
+  }
+  button, input {
+    font-size: 14px;
+    border-radius: 0.25rem;
+    border: none;
+    box-shadow: inset 0 0 0 1px #89888d;
+    padding: 8px 12px;
+  }
+  button,
+  input[type=submit] {
+    background-color: #1f75cb;
+    box-shadow: inset 0 0 0 1px #1068bf;
+    color: #fff;
+  }
+  header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
   }
   table.blueTable {
     border: 1px solid #1C6EA4;
@@ -36,7 +63,6 @@
   }
   table.blueTable thead th {
     font-size: 15px;
-    font-weight: bold;
     color: #FFFFFF;
     border-left: 2px solid #D0E4F5;
   }
@@ -48,9 +74,26 @@
   <body>
     <a class="version" href="https://dependabot-gitlab.gitlab.io/dependabot"><%= "v#{version}"%></a>
     <h1>Projects</h1>
+
+    <%= form_with url: project_add_path, method: :put do |form| %>
+      <%= form.label :project_name, "Project path to add:" %>
+      <%= form.text_field :project_name %>
+      <%= form.label :access_token, "Access token: (optional)" %>
+      <%= form.text_field :access_token %>
+      <%= form.submit "Add" %>
+    <% end %>
+
+    <% flash.each do |type, msg| %>
+      <p>
+        <strong><%= type %></strong>: <%= msg %>
+      </p>
+    <% end %>
+
     <% @projects.each do |project| %>
-      <h2><%= link_to_if project.web_url, project.name, project.web_url %></h2>
-      <%= button_to "Sync", project_update_path(project.id), method: "put", title: "Sync project configuration" %>
+      <header>
+        <h2><%= link_to_if project.web_url, project.name, project.web_url %></h2>
+        <%= button_to "Sync", project_update_path(project.id), method: "put", title: "Sync project configuration" %>
+      </header>
 
       <table class="blueTable">
         <thead>

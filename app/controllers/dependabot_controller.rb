@@ -2,6 +2,6 @@
 
 class DependabotController < ApplicationController
   def index
-    @projects = Project.not(configuration: nil)
+    @projects = Project.not(configuration: nil).order(name: :asc)
   end
 end
