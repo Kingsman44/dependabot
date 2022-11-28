@@ -22,6 +22,7 @@ git.store
 helpers
 
 # Ignore IDE
+.idea
 .vscode
 
 # Ignore db dump
