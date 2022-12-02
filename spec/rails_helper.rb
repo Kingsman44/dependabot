@@ -62,7 +62,3 @@ end
 AllureRspec.configure do |config|
   config.clean_results_directory = true
 end
-
-Airborne.configure do |config|
-  config.rack_app = Rails.application
-end

@@ -17,6 +17,14 @@ RSpec.shared_context("with api helper") do
     JSON.parse(File.read(body), symbolize_names: true)
   end
 
+  def expect_status(status)
+    expect(response.status).to eq(status)
+  end
+
+  def expect_json(json)
+    expect(JSON.parse(response.body, symbolize_names: true)).to eq(json)
+  end
+
   private
 
   def headers(token)

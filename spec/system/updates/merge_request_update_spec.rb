@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 describe "dependency updates" do
-  describe "merge request update", :system, type: :system, epic: :system, feature: "dependency updates" do
+  describe "merge request update", :system, type: :request, epic: :system, feature: "dependency updates" do
     subject(:update_mr) do
       Dependabot::MergeRequest::UpdateService.call(
         project_name: project_name,

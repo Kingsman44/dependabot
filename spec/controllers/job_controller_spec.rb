@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 describe JobController, :integration, type: :request, epic: :controllers, feature: "jobs" do
+  include_context "with api helper"
+
   let(:project) { create(:project) }
   let(:update_job) { project.update_jobs.first }
 

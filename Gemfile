@@ -32,7 +32,6 @@ gem "yabeda-puma-plugin", "~> 0.7.1"
 gem "yabeda-sidekiq", "~> 0.10.0"
 
 group :test do
-  gem "airborne", "~> 0.3.7"
   gem "allure-rspec", "~> 2.20.0"
   gem "capybara", "~> 3.38"
   gem "factory_bot_rails", "~> 6.2"
