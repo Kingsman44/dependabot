@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # rubocop:disable RSpec/NestedGroups
-describe "dependency updates", :system, type: :system, epic: :system, feature: "dependency updates" do
+describe "dependency updates", :system, type: :request, epic: :system, feature: "dependency updates" do
   include_context "with system helper"
   include_context "with dependabot helper"
 

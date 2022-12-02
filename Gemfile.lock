@@ -68,12 +68,6 @@ GEM
       tzinfo (~> 2.0)
     addressable (2.8.1)
       public_suffix (>= 2.0.2, < 6.0)
-    airborne (0.3.7)
-      activesupport
-      rack
-      rack-test (>= 1.1.0, < 2.0)
-      rest-client (>= 2.0.2, < 3.0)
-      rspec (~> 3.8)
     allure-rspec (2.20.0)
       allure-ruby-commons (= 2.20.0)
       rspec-core (>= 3.8, < 4)
@@ -564,7 +558,6 @@ PLATFORMS
   x86_64-linux
 
 DEPENDENCIES
-  airborne (~> 0.3.7)
   allure-rspec (~> 2.20.0)
   anyway_config (~> 2.3)
   bootsnap (>= 1.4.2)

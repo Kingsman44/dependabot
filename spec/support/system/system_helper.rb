@@ -12,8 +12,6 @@ RSpec.shared_context "with system helper" do
   let(:mock) { Support::Smocker.new }
 
   before do
-    driven_by(:rack_test)
-
     mock.reset
     mock.add(*mock_definitions)
   end
