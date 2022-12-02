@@ -14,7 +14,7 @@ Sidekiq.configure_server do |config|
 
   require "sidekiq-alive-next"
 
-  SidekiqAlive::Worker.sidekiq_options log_level: :warn
+  SidekiqAlive::Worker.sidekiq_options log_level: Logger::Severity::WARN
   SidekiqAlive.setup do |alive_config|
     alive_config.path = "/healthcheck"
     alive_config.custom_liveness_probe = proc { Mongoid.default_client.database_names.present? }
