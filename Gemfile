@@ -18,12 +18,13 @@ gem "puma", "~> 6.0"
 gem "rails", "~> 7.0.4"
 gem "rails-healthcheck", "~> 1.4"
 gem "rainbow", "~> 3.1"
+gem "redis", "~> 5.0"
 gem "request_store", "~> 1.5"
 gem "request_store-sidekiq", "~> 0.1.0"
 gem "sentry-rails", "~> 5.7", require: false
 gem "sentry-sidekiq", "~> 5.5", require: false
-gem "sidekiq", "~> 6.5.8"
-gem "sidekiq-alive-next", "~> 2.2", require: false
+gem "sidekiq", "~> 7.0.2"
+gem "sidekiq-alive-next", "~> 3.0", require: false
 gem "sidekiq-cron", "~> 1.9"
 gem "terminal-table", "~> 3.0"
 gem "warning", "~> 1.3", require: false
