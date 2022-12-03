@@ -26,6 +26,7 @@ rm -rf $core_repo && git clone https://github.com/dependabot/dependabot-core.git
 
 log_info "Building arm64 core image"
 docker buildx build \
+  --cache-from type=registry,ref="$arm_image" \
   --cache-from type=registry,ref="$latest_multi_arch_image" \
   --cache-to type=inline \
   --build-arg TARGETARCH=arm64 \
