@@ -14,6 +14,11 @@ updates:
         - changelog: security
     reviewers:
       - andrcuns
+    ignore:
+      - dependency-name: "sidekiq"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "sidekiq-alive-next"
+        update-types: ["version-update:semver-major"]
     auto-merge:
       ignore:
         - dependency-name: "*"
