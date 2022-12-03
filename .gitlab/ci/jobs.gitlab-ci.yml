@@ -168,7 +168,7 @@ include:
     - .docker_runner
     - .large_runner
   needs: []
-  timeout: 180m
+  timeout: 240m
   before_script:
     - !reference [.docker_runner, before_script]
     - install_qemu

@@ -6,6 +6,7 @@ set -e
 
 source "$(dirname "$0")/utils.sh"
 
+core_repo=/tmp/dependabot-core
 core_image_registry="${CI_REGISTRY_IMAGE}/core"
 core_version="$(dependabot_version)"
 core_image="dependabot/dependabot-core:${core_version}"
@@ -17,20 +18,22 @@ amd_image="${CI_REGISTRY_IMAGE}/dev:core-${core_version}-amd64"
 log_with_header "Building core image '${multi_arch_image}'"
 
 log_info "Fetching core repo for version 'v${core_version}'"
-git clone https://github.com/dependabot/dependabot-core.git \
+rm -rf $core_repo && git clone https://github.com/dependabot/dependabot-core.git \
   --branch "v${core_version}" \
   --depth 1 \
-  --config advice.detachedHead=false
+  --config advice.detachedHead=false \
+  $core_repo
 
 log_info "Building arm64 core image"
 docker buildx build \
+  --cache-from type=registry,ref="$arm_image" \
   --cache-from type=registry,ref="$latest_multi_arch_image" \
   --cache-to type=inline \
   --build-arg TARGETARCH=arm64 \
   --platform linux/arm64 \
   --tag "$arm_image" \
   --push \
-  dependabot-core
+  $core_repo
 
 log_info "Create multi-arch core image"
 regctl registry login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD"
