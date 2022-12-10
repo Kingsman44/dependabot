@@ -12,7 +12,7 @@ latest_tag="${LATEST_TAG:-${CI_COMMIT_REF_SLUG}-latest}"
 images="${image}:${CURRENT_TAG},${image}:${latest_tag}"
 
 if [[ "$BUILD_PLATFORM" =~ arm64 ]]; then
-  core_image="$CI_REGISTRY_IMAGE/core:v${core_version}"
+  core_image="registry.gitlab.com/dependabot-gitlab/dependabot/core:v${core_version}"
 else
   core_image="dependabot/dependabot-core:${core_version}"
 fi
