@@ -506,6 +506,9 @@ GEM
       thor (~> 1.0)
       tilt (~> 2.0)
       yard (~> 0.9, >= 0.9.24)
+    solargraph-rails (1.1.0)
+      activesupport
+      solargraph
     spring (4.1.0)
     spring-commands-rspec (1.0.4)
       spring (>= 0.9.1)
@@ -602,6 +605,7 @@ DEPENDENCIES
   simplecov-cobertura (~> 2.1.0)
   simplecov-console (~> 0.9.1)
   solargraph (~> 0.48.0)
+  solargraph-rails (~> 1.1)
   spring (~> 4.1.0)
   spring-commands-rspec (~> 1.0.4)
   terminal-table (~> 3.0)
