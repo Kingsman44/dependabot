@@ -125,5 +125,35 @@ describe "rake", epic: :tasks do # rubocop:disable RSpec/DescribeClass
       expect { task.invoke }.not_to raise_error
     end
   end
+
+  describe "dependabot:create_user" do
+    let(:username) { "test" }
+    let(:password) { "test" }
+
+    before do
+      allow(User).to receive(:create!)
+    end
+
+    it "creates user" do
+      task.invoke(username, password)
+
+      expect(User).to have_received(:create!).with(username: username, password: password)
+    end
+  end
+
+  describe "dependabot:delete_user" do
+    let(:user) { instance_double(User, delete: nil) }
+    let(:username) { "test" }
+
+    before do
+      allow(User).to receive(:find_by).with(username: username) { user }
+    end
+
+    it "deletes user" do
+      task.invoke(username)
+
+      expect(user).to have_received(:delete)
+    end
+  end
   # rubocop:enable RSpec/MessageChain
 end

@@ -44,7 +44,7 @@ export default defineConfig({
         items: [
           { text: 'What is dependabot-gitlab?', link: '/guide/index.html' },
           { text: 'Getting started', link: '/guide/getting-started.html' },
-          { text: 'Deploy', link: '/guide/deploy.html' },
+          { text: 'Deploy', link: '/guide/deploy.html' }
         ]
       },
       {
@@ -76,7 +76,7 @@ export default defineConfig({
         items: [
           { text: 'Rake tasks', link: '/using/rake.html' },
           { text: 'API reference', link: '/using/api.html' },
-          { text: 'UI', link: '/using/ui.html' },
+          { text: 'UI', link: '/using/ui.html' }
         ]
       }
     ]

@@ -49,6 +49,13 @@ cache-dependencies:
 # ======================================================================================================================
 # Build Stage
 # ======================================================================================================================
+compile-assets:
+  extends:
+    - .compile_assets
+    - .rules:main
+  needs:
+    - cache-dependencies
+
 build-core-image:
   extends:
     - .build_core_image
@@ -61,6 +68,8 @@ build-app-image:
   needs:
     - job: build-core-image
       optional: true
+    - job: compile-assets
+      artifacts: true
 
 build-docs:
   extends:

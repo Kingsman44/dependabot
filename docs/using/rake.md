@@ -84,3 +84,19 @@ bundle exec rake 'dependabot:validate[project]'
 ```
 
 `project` - project full path, example: `dependabot-gitlab/dependabot`
+
+## Create user
+
+Create a user to access projects page
+
+```sh
+bundle exec rake `dependabot:create_user[username,password]`
+```
+
+## Delete user
+
+Remove existing user
+
+```sh
+bundle exec rake `dependabot:delete_user[username]`
+```

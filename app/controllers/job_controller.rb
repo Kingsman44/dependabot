@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class JobController < ApplicationController
+  before_action :authenticate_user!
+
   def execute
     job = Update::Job.find(params.require(:id))
     project = Project.find(job.project_id)

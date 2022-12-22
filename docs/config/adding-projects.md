@@ -25,6 +25,10 @@ If `SETTINGS__PROJECT_REGISTRATION` is set to `system_hook`, endpoint `api/proje
 
 ## Manually
 
+## UI
+
+Projects can be added via `add project` form from the main page
+
 ### API
 
 Project can be added using [add project](../using/api.md#add-project) api endpoint

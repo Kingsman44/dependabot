@@ -28,7 +28,9 @@ class AppConfig < ApplicationConfig
               project_registration_run_on_boot: false,
               # sentry configuration
               sentry_traces_sample_rate: 0.0,
-              sentry_ignored_errors: nil
+              sentry_ignored_errors: nil,
+              # authentication
+              anonymous_access: true
 
   # Gitlab url with removed trailing slash
   #
