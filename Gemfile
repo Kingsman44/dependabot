@@ -5,6 +5,7 @@ source "https://rubygems.org"
 ruby "~> 3.1"
 
 gem "anyway_config", "~> 2.3"
+gem "bcrypt", "~> 3.1"
 gem "bootsnap", ">= 1.4.2", require: false
 gem "dependabot-omnibus", "~> 0.214.0"
 gem "dry-validation", "~> 1.10"
@@ -25,6 +26,7 @@ gem "sentry-sidekiq", "~> 5.5", require: false
 gem "sidekiq", "~> 6.5.8"
 gem "sidekiq-alive-next", "~> 2.2", require: false
 gem "sidekiq-cron", "~> 1.9"
+gem "sprockets-rails", "~> 3.4"
 gem "terminal-table", "~> 3.0"
 gem "warning", "~> 1.3", require: false
 gem "yabeda-prometheus-mmap", "~> 0.3.0"

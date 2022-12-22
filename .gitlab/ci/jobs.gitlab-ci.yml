@@ -145,12 +145,22 @@ include:
 # ----------------------------------------------------------------------------------------------------------------------
 # build stage
 #
+.compile_assets:
+  stage: build
+  extends: .ruby_runner
+  script:
+    - bundle exec rake assets:precompile
+  artifacts:
+    when: on_success
+    expire_in: 1 day
+    paths:
+      - public/assets
+
 .build_app_image:
   stage: build
   extends:
     - .docker_runner
     - .large_runner
-  needs: []
   timeout: 180m
   before_script:
     - !reference [.docker_runner, before_script]

@@ -4,13 +4,18 @@ require "sidekiq/web"
 require "sidekiq/cron/web"
 
 Rails.application.routes.draw do
-  mount Sidekiq::Web => "/sidekiq"
+  mount Sidekiq::Web => "/sidekiq", :constraints => Constraints::Auth.new
   mount Yabeda::Prometheus::Exporter => "/metrics" if AppConfig.metrics
 
-  root "dependabot#index"
+  root AppConfig.anonymous_access ? "projects#index" : "sessions#new"
+
+  get "sign_in", to: "sessions#new"
+  post "sign_in", to: "sessions#create"
+  delete "logout", to: "sessions#destroy"
+
+  resources :projects, only: %i[index create update]
+
   put "/jobs/:id/execute", to: "job#execute", as: "job_execute"
-  put "/projects/:id/update", to: "project#update", as: "project_update"
-  put "/projects/add", to: "project#add", as: "project_add"
 
   namespace :api, defaults: { format: :json } do
     resources :hooks, only: [:create]

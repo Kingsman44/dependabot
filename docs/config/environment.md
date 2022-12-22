@@ -46,6 +46,7 @@ or
 - `SETTINGS__LOG_COLOR` - prettier colorized log output. Default: `false`
 - `SETTINGS__DRY_RUN` - run check for dependency updates but do not update anything. Default: `false`
 - `SETTINGS__COMMANDS_PREFIX` - bot name/prefix for comment commands in merge requests
+- `SETTINGS__ANONYMOUS_ACCESS` - unauthenticated access to projects page. Default: `true`
 
 ### Access
 

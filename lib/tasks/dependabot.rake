@@ -118,4 +118,18 @@ namespace :dependabot do # rubocop:disable Metrics/BlockLength
   task(update_vulnerability_db: :environment) do
     SecurityVulnerabilityUpdateJob.perform_now
   end
+
+  desc "Create user"
+  task(:create_user, %i[username password] => :environment) do |_task, args|
+    User.create!(username: args[:username], password: args[:password])
+  rescue Mongoid::Errors::Validations => e
+    ApplicationHelper.log(:error, e.summary)
+  end
+
+  desc "Delete user"
+  task(:delete_user, [:username] => :environment) do |_task, args|
+    User.find_by(username: args[:username]).delete
+  rescue Mongoid::Errors::DocumentNotFound
+    ApplicationHelper.log(:error, "User with username: #{args[:username]} not found!")
+  end
 end

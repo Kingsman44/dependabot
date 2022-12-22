@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe DependabotController, :integration, type: :request, epic: :controllers, feature: "index page" do
+describe ProjectsController, :integration, type: :request, epic: :controllers, feature: "projects page" do
   include_context "with api helper"
 
   let(:project) { create(:project_with_mr) }
@@ -11,8 +11,8 @@ describe DependabotController, :integration, type: :request, epic: :controllers,
     allow(Project).to receive_message_chain("not.order").and_return([project]) # rubocop:disable RSpec/MessageChain
   end
 
-  it "returns index page", :aggregate_failures do
-    get("/")
+  it "returns projects page", :aggregate_failures do
+    get("/projects")
 
     expect_status(200)
     expect(response.body).to include(project.name)

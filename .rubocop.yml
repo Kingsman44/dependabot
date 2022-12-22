@@ -16,6 +16,7 @@ Metrics/AbcSize:
 
 Metrics/BlockLength:
   Exclude:
+    - config/environments/*.rb
     - spec/**/*
 
 Layout/LineLength:
