@@ -238,7 +238,7 @@ include:
     - .snyk_runner
     - .ruby_runner
   script:
-    - bundle exec rake "ci:container_scan"
+    - bundle exec rake "ci:container_scan[$APP_IMAGE]"
 
 # ----------------------------------------------------------------------------------------------------------------------
 # test stage

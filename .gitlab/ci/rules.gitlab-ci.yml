@@ -76,7 +76,8 @@
 
 .rules:container-scan:
   rules:
-    - *main
+    - <<: *main
+      changes: *dependency_changes
     - <<: *mr
       changes: *dependency_changes
 

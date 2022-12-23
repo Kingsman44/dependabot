@@ -13,7 +13,7 @@ namespace :ci do
 
   desc "Run full snyk container vulnerability scan"
   task :container_scan, [:app_image] => :environment do |_, args|
-    FullContainerScan.new(args[:app_image] || ENV["APP_IMAGE"]).run
+    FullContainerScan.new(args[:app_image]).run
   end
 end
 # rubocop:enable Rails/RakeEnvironment

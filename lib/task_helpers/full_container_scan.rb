@@ -22,6 +22,8 @@ class FullContainerScan
   def run
     log(:info, "Running vulnerability container scan for image: #{app_image.underline}".magenta)
 
+    run_scan
+
     log_base_vulnerabilities
     log_app_vulnerabilities
 
@@ -52,6 +54,7 @@ class FullContainerScan
   def scan_result
     @scan_result ||= `snyk container test #{app_image} --file=Dockerfile --exclude-base-image-vulns --app-vulns --json`
   end
+  alias_method :run_scan, :scan_result
 
   # Scan result json
   #
@@ -71,9 +74,10 @@ class FullContainerScan
   #
   # @return [void]
   def log_base_vulnerabilities
-    return if vulnerabilities.empty?
+    log(:info, "Checking for Dockerfile vulnerabilities!".magenta)
+    return log(:info, " no Dockerfile vulnerabilities found!".green) if vulnerabilities.empty?
 
-    log(:info, "Following Dockerfile vulnerabilities found!".yellow)
+    log(:info, "  following Dockerfile vulnerabilities found!".yellow)
     vulnerabilities.each do |vulnerability|
       log(:info, <<~MSG)
 
@@ -89,9 +93,12 @@ class FullContainerScan
   #
   # @return [void]
   def log_app_vulnerabilities
-    return if applications.empty? || applications.all? { |app| app[:vulnerabilities].empty? }
+    log(:info, "Checking for base image vulnerabilities!".magenta)
+    if applications.empty? || applications.all? { |app| app[:vulnerabilities].empty? }
+      return log(:info, " no base image vulnerabilities found!".green)
+    end
 
-    log(:info, "Following app vulnerabilities found!".yellow)
+    log(:info, "  following base image vulnerabilities found!".yellow)
     applications.each do |app|
       vulnerabilities = app[:vulnerabilities]
       next if vulnerabilities.empty?
