@@ -37,7 +37,7 @@ group :test do
   gem "allure-rspec", "~> 2.20.0"
   gem "capybara", "~> 3.38"
   gem "factory_bot_rails", "~> 6.2"
-  gem "faker", "~> 3.0"
+  gem "faker", "~> 3.1"
   gem "httparty", "~> 0.20.0"
   gem "pry-byebug", "~> 3.10"
   gem "reek", "~> 6.1", require: false
