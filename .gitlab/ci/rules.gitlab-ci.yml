@@ -119,7 +119,7 @@
 
 .rules:build-core-image:
   rules:
-    - *core_update
+    - when: never # TODO: reenable once gitlab has capability to build arm images
 
 .rules:build-image:
   rules:
