@@ -121,14 +121,22 @@ namespace :dependabot do # rubocop:disable Metrics/BlockLength
 
   desc "Create user"
   task(:create_user, %i[username password] => :environment) do |_task, args|
-    User.create!(username: args[:username], password: args[:password])
+    username, password = args.values_at(:username, :password)
+    raise("username and password arguments required") unless username && password
+
+    User.create!(username: username, password: password)
+    ApplicationHelper.log(:info, "Successfully created user '#{username}'")
   rescue Mongoid::Errors::Validations => e
     ApplicationHelper.log(:error, e.summary)
   end
 
   desc "Delete user"
   task(:delete_user, [:username] => :environment) do |_task, args|
+    username = args[:username]
+    raise("username argument required") unless username
+
     User.find_by(username: args[:username]).delete
+    ApplicationHelper.log(:info, "Successfully delete user '#{username}'")
   rescue Mongoid::Errors::DocumentNotFound
     ApplicationHelper.log(:error, "User with username: #{args[:username]} not found!")
   end
