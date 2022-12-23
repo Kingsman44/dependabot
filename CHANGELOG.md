@@ -1,7 +1,8 @@
 ## 0.32.0 (2022-12-23)
 
-### 🚀 New features (1 change)
+### 🚀 New features (2 changes)
 
+- [Authentication and separate user support](dependabot-gitlab/dependabot@f9292c2818dac046dab0bfc14cd7615e0a8ec804) by @andrcuns. See merge request dependabot-gitlab/dependabot!1895
 - [web ui updated based on gitlab css, order projects by name, add project form](dependabot-gitlab/dependabot@b67343e028b2910fa57b917bfb1bac2e6556726f) by @sanyatuning. See merge request dependabot-gitlab/dependabot!1883
 
 ### 📦 Dependency updates (19 changes)
