@@ -95,14 +95,13 @@ module Dependabot
         # updating dependency is using Dir.chdir so thread needs to be locked
         updated_dep = Semaphore.synchronize { updated_dependency(dep) }
 
-        if updated_dep.updates?
-          iid = update_dependency(updated_dep, count)
-          next if iid # go to next dep if mr was created or updated
-        end
+        next if update_dependency(updated_dep, count) # go to next dep if mr was created or updated
         next if AppConfig.standalone? || DependabotConfig.dry_run?
 
-        handle_vulnerability_issues(updated_dep) if vulnerability_alerts?
+        handle_vulnerability_issues(updated_dep)
         close_obsolete_mrs(updated_dep.name)
+      rescue Gitlab::Error => e
+        log_error(e)
       end
     end
 
@@ -112,12 +111,17 @@ module Dependabot
     # @param [Hash] mrs
     # @return [void]
     def update_dependency(dependency, mrs)
+      return unless dependency.updates?
+
       type = dependency.vulnerable ? :security_mr : :mr
       skip_message = <<~LOG.strip
         skipping update of #{type == :mr ? '' : 'vulnerable '}dependency due to max #{limits[type]} open mr limit!
       LOG
 
-      return log(:info, "  #{skip_message}") if mrs[type].length >= limits[type]
+      if mrs[type].length >= limits[type]
+        log(:info, "  #{skip_message}")
+        return
+      end
 
       iid = MergeRequest::CreateService.call(
         project: project,
@@ -135,6 +139,11 @@ module Dependabot
     # @param [Dependabot::Dependencies::UpdatedDependency] updated_dep
     # @return [void]
     def handle_vulnerability_issues(updated_dep)
+      unless vulnerability_alerts?
+        log(:warn, "  vulnerability detected!")
+        return
+      end
+
       create_vulnerability_issues(updated_dep) if updated_dep.vulnerable?
       close_obsolete_vulnerability_issues(updated_dep)
     end
