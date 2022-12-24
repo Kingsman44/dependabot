@@ -12,7 +12,7 @@ module Gitlab
       log(:debug, "Creating label #{name}")
       return log(:debug, "Skipping label creation, already exists!") if exists?
 
-      gitlab.create_label(project_name, name, color)
+      project_labels << gitlab.create_label(project_name, name, color).name
     end
 
     private
@@ -30,7 +30,7 @@ module Gitlab
     #
     # @return [Array]
     def project_labels
-      RequestStore.fetch(:labels) { gitlab.labels(project_name).auto_paginate.map(&:name) }
+      RequestStore.fetch(:labels) { gitlab.labels(project_name, search: name).auto_paginate.map(&:name) }
     end
   end
 end

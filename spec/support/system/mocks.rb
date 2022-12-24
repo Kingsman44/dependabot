@@ -296,7 +296,10 @@ module Support
               headers:
                 Content-Type: application/json
               body: |
-                []
+                {
+                  "name": "#{name}",
+                  "color": "#{color}"
+                }
         YAML
       end
 
