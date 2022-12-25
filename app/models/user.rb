@@ -16,4 +16,6 @@ class User
   has_secure_token :remember_token
 
   validates :username, presence: true, uniqueness: true
+
+  index({ id: 1, remember_token: 1 }, { unique: true })
 end
