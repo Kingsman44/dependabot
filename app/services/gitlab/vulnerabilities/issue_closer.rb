@@ -11,7 +11,6 @@ module Gitlab
       end
 
       def call
-        log(:debug, "Closing obsolete vulnerability issue !#{iid}")
         gitlab.close_issue(project.name, iid)
         vulnerability_issue.close
       end
