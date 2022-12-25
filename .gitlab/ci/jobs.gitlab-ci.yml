@@ -128,6 +128,7 @@ include:
   extends: .node_runner
   variables:
     BUNDLE_FROZEN: "true"
+    BUNDLE_SUPPRESS_INSTALL_USING_MESSAGES: "true"
   before_script:
     - !reference [.bundle_install, script]
     - !reference [.npm_install, script]
