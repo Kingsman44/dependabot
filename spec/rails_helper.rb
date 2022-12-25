@@ -15,7 +15,6 @@ require_relative "../config/environment"
 
 require "rspec-sidekiq"
 require "rspec/rails"
-require "allure-rspec"
 
 abort("The Rails environment is running in production mode!") if Rails.env.production?
 
@@ -38,7 +37,6 @@ RSpec.configure do |config|
   config.filter_run_when_matching :focus
   config.order = :random
   config.threadsafe = false
-  config.formatter = AllureRspecFormatter if ENV["CI"]
 
   config.around do |example|
     env = {
@@ -57,8 +55,4 @@ end
 
 RSpec::Sidekiq.configure do |config|
   config.warn_when_jobs_not_processed_by_sidekiq = false
-end
-
-AllureRspec.configure do |config|
-  config.clean_results_directory = true
 end

@@ -160,14 +160,6 @@ migration-test:
 # ======================================================================================================================
 # Reporting
 # ======================================================================================================================
-publish-allure-reports:
-  extends:
-    - .allure_report
-    - .rules:allure-reports
-  needs:
-    - unit-test
-    - system-test
-
 publish-coverage:
   extends:
     - .coverage
