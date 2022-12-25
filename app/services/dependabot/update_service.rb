@@ -100,8 +100,6 @@ module Dependabot
 
         handle_vulnerability_issues(updated_dep)
         close_obsolete_mrs(updated_dep.name)
-      rescue Gitlab::Error => e
-        log_error(e)
       end
     end
 
@@ -140,7 +138,7 @@ module Dependabot
     # @return [void]
     def handle_vulnerability_issues(updated_dep)
       unless vulnerability_alerts?
-        log(:warn, "  vulnerability detected!")
+        log(:warn, "  dependency has vulnerability but dependabot was not able to update the version!")
         return
       end
 
@@ -161,8 +159,8 @@ module Dependabot
         log(:debug, "Closing obsolete merge request !#{mr.iid} because dependency version is up to date")
         mr.close
         Gitlab::BranchRemover.call(project_name, mr.branch)
-      rescue StandardError => e
-        log_error(e)
+      rescue Gitlab::Error::ResponseError => e
+        log_error(e, message_prefix: "  failed to close obsolete merge request")
       end
     end
 
@@ -171,6 +169,7 @@ module Dependabot
     # @param [Dependabot::Dependencies::UpdatedDependency] dependency
     # @return [void]
     def create_vulnerability_issues(dependency)
+      log(:info, "  creating vulnerability issue for dependency")
       dependency.actual_vulnerabilities.each do |vulnerability|
         Gitlab::Vulnerabilities::IssueCreator.call(
           project: project,
@@ -179,6 +178,8 @@ module Dependabot
           assignees: config_entry.dig(:vulnerability_alerts, :assignees),
           confidential: config_entry.dig(:vulnerability_alerts, :confidential)
         )
+      rescue Gitlab::Error::ResponseError => e
+        log_error(e, message_prefix: "  failed to create vulnerability issue")
       end
     end
 
@@ -187,14 +188,17 @@ module Dependabot
     # @param [Dependabot::Dependencies::UpdatedDependency] dependency
     # @return [void]
     def close_obsolete_vulnerability_issues(dependency)
-      project
-        .open_vulnerability_issues(
-          package_ecosystem: package_ecosystem,
-          directory: directory,
-          package: dependency.name
-        )
-        .reject { |issue| issue.vulnerability.vulnerable?(dependency.version) }
-        .each { |issue| Gitlab::Vulnerabilities::IssueCloser.call(issue) }
+      issues = project.open_vulnerability_issues(
+        package_ecosystem: package_ecosystem,
+        directory: directory,
+        package: dependency.name
+      ).reject { |issue| issue.vulnerability.vulnerable?(dependency.version) }
+
+      issues.each do |issue|
+        Gitlab::Vulnerabilities::IssueCloser.call(issue)
+      rescue Gitlab::Error::ResponseError => e
+        log_error(e, message_prefix: "  failed to close vulnerability issue")
+      end
     end
 
     # Vulnerability alerts enabled

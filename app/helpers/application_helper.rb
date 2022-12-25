@@ -21,10 +21,13 @@ module ApplicationHelper
   # Log error message and backtrace
   #
   # @param [StandardError] error
+  # @param [String] message_prefix
   # @return [void]
-  def log_error(error)
+  def log_error(error, message_prefix: nil)
     Sentry.capture_exception(error)
-    log(:error, error.message)
+
+    msg = message_prefix ? "#{message_prefix}, error: #{error}" : error.message
+    log(:error, msg)
     log(:debug, error.backtrace.join("\n")) if error.backtrace
   end
 
