@@ -34,6 +34,8 @@ services:
       SETTINGS__GITLAB_URL: http://gitlab:8080
       SETTINGS__GITLAB_ACCESS_TOKEN: ${SETTINGS__GITLAB_ACCESS_TOKEN:-dev}
       SETTINGS__GITHUB_ACCESS_TOKEN: ${SETTINGS__GITHUB_ACCESS_TOKEN}
+    ports:
+      - 3000:3000
     volumes:
       - ..:/home/dependabot/app
     command: bundle exec solargraph socket
