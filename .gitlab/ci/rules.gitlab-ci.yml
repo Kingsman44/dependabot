@@ -1,14 +1,16 @@
 # Reusable rules
 .mr: &mr
-  if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-.core_update: &core_update
-  if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_COMMIT_REF_NAME =~ /^dependabot-bundler-dependabot-omnibus/'
+  if: '$CI_MERGE_REQUEST_IID'
+.merge_train: &merge_train
+  if: '$CI_MERGE_REQUEST_IID && $CI_MERGE_REQUEST_EVENT_TYPE == "merge_train"'
 .main: &main
   if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && ($CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "web")'
 .release: &release
   if: '$CI_COMMIT_TAG =~ /^v[0-9.]+$/ && $CI_PIPELINE_SOURCE == "push"'
 .fork: &fork
   if: '$CI_PROJECT_ROOT_NAMESPACE != "dependabot-gitlab"'
+.core_update: &core_update
+  if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_COMMIT_REF_NAME =~ /^dependabot-bundler-dependabot-omnibus/'
 
 .deploy_changes: &deploy_changes
   - app/**/*
@@ -24,6 +26,11 @@
   - Rakefile
 
 .dependency_changes: &dependency_changes
+  - Gemfile.lock
+  - package-lock.json
+  - Dockerfile
+
+.container_changes: &container_changes
   - Gemfile.lock
   - Dockerfile
 
@@ -64,22 +71,34 @@
 .rules:dependency-scan:
   rules:
     - *main
+    - <<: *merge_train
+      changes: *dependency_changes
     - <<: *mr
       changes: *dependency_changes
+      when: manual
+      allow_failure: true
 
 .rules:license-scan:
   rules:
     - <<: *main
       changes: *dependency_changes
+    - <<: *merge_train
+      changes: *dependency_changes
     - <<: *mr
       changes: *dependency_changes
+      when: manual
+      allow_failure: true
 
 .rules:container-scan:
   rules:
     - <<: *main
-      changes: *dependency_changes
+      changes: *container_changes
+    - <<: *merge_train
+      changes: *container_changes
     - <<: *mr
-      changes: *dependency_changes
+      changes: *container_changes
+      when: manual
+      allow_failure: true
 
 .rules:migration-test:
   rules:
@@ -87,6 +106,15 @@
       changes: *db_changes
     - <<: *mr
       changes: *db_changes
+
+.rules:slow-tests:
+  rules:
+    - *main
+    - *release
+    - *merge_train
+    - <<: *mr
+      when: manual
+      allow_failure: true
 
 .rules:allure-reports:
   rules:

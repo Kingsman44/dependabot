@@ -43,8 +43,8 @@ dont-interrupt:
 
 cache-dependencies:
   extends:
-    - .rules:main
     - .cache_dependencies
+    - .rules:main
 
 # ======================================================================================================================
 # Build Stage
@@ -139,14 +139,14 @@ system-test:
 standalone-test:
   extends:
     - .standalone-test
-    - .rules:main
+    - .rules:slow-tests
   needs:
     - build-app-image
 
 deploy-test:
   extends:
     - .deploy-test
-    - .rules:main
+    - .rules:slow-tests
   needs:
     - build-app-image
 
