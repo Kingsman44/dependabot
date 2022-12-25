@@ -38,7 +38,7 @@ module Dependabot
       def call
         return skipped unless rule_handler.allowed?
 
-        log(:info, "Fetching info for #{dependency_name.bright}")
+        log(:info, "Processing dependency #{dependency_name.bright}")
         return up_to_date if checker.up_to_date?
         return update_impossible if requirements_to_unlock == :update_not_possible
 
@@ -152,7 +152,7 @@ module Dependabot
       #
       # @return [nil]
       def update_impossible
-        log(:warn, "  update for '#{name}' is impossible")
+        log(:warn, "  update for #{name} is impossible")
         unless checker.conflicting_dependencies.empty?
           log(:warn, "  following conflicting dependencies are present: #{checker.conflicting_dependencies}")
         end
