@@ -43,6 +43,8 @@ class Project
 
   embeds_one :configuration
 
+  index({ id: 1, name: 1 }, { unique: true })
+
   # All open merge requests
   #
   # @param [String] package_ecosystem
