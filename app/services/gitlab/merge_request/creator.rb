@@ -3,6 +3,7 @@
 module Gitlab
   module MergeRequest
     # :reek:LongParameterList
+    # :reek:InstanceVariableAssumption
     # rubocop:disable Metrics/ClassLength, Metrics/ParameterLists
 
     class Creator < ApplicationService
@@ -158,16 +159,17 @@ module Gitlab
       #
       # @return [Hash]
       def commit_message_options
-        opts = config_entry[:commit_message_options]
+        return @commit_message_options if defined?(@commit_message_options)
 
+        opts = config_entry[:commit_message_options].dup
         return {} unless opts
 
         trailers_security = opts.delete(:trailers_security)
-        trailers_development = opts.delete(:trailers_development)
-        return opts.merge({ trailers: trailers_security }) if vulnerable? && trailers_security
-        return opts.merge({ trailers: trailers_development }) if !production? && trailers_development
+        trailers_dev = opts.delete(:trailers_development)
+        return @commit_message_options = opts.merge({ trailers: trailers_security }) if vulnerable? && trailers_security
+        return @commit_message_options = opts.merge({ trailers: trailers_dev }) if !production? && trailers_dev
 
-        opts
+        @commit_message_options = opts
       end
 
       # List of open superseded merge requests
