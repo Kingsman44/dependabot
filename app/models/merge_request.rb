@@ -22,7 +22,7 @@ class MergeRequest
 
   belongs_to :project
 
-  index({ iid: 1, package_ecosystem: 1, directory: 1, state: 1 })
+  index({ state: 1, package_ecosystem: 1, directory: 1, iid: -1 })
 
   # Set merge request status to closed
   #

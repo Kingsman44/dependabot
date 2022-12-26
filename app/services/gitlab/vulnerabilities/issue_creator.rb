@@ -67,8 +67,7 @@ module Gitlab
       #
       # @return [Boolean]
       def issue_exists?
-        VulnerabilityIssue.find_by(
-          project: project,
+        project.vulnerability_issues.find_by(
           directory: directory,
           vulnerability: vulnerability
         )
