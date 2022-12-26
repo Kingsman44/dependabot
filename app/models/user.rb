@@ -17,5 +17,5 @@ class User
 
   validates :username, presence: true, uniqueness: true
 
-  index({ id: 1, remember_token: 1 }, { unique: true })
+  index({ remember_token: 1 }, { unique: true })
 end

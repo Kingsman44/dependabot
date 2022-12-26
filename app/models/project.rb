@@ -43,7 +43,8 @@ class Project
 
   embeds_one :configuration
 
-  index({ id: 1, name: 1 }, { unique: true })
+  index({ id: 1 }, { unique: true })
+  index({ name: 1 }, { unique: true })
 
   # All open merge requests
   #
