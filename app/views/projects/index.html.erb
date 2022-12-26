@@ -27,8 +27,8 @@
     <% @projects.each do |project| %>
       <header>
         <h2><%= link_to_if project.web_url, project.name, project.web_url %></h2>
-        <%= button_to "Sync", project_path(project.id), method: :put, title: "Sync project configuration" %>
       </header>
+      <%= button_to "Sync", project_path(project.id), method: :put, title: "Sync project configuration" %>
 
       <table class="blueTable">
         <thead>
