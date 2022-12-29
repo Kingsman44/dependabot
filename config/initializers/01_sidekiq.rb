@@ -12,7 +12,7 @@ Sidekiq.configure_server do |config|
     Yabeda::Prometheus::Exporter.start_metrics_server! if AppConfig.metrics
   end
 
-  require "sidekiq-alive-next"
+  require "sidekiq_alive"
 
   SidekiqAlive::Worker.sidekiq_options log_level: :warn
   SidekiqAlive.setup do |alive_config|
