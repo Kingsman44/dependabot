@@ -139,14 +139,14 @@ system-test:
 standalone-test:
   extends:
     - .standalone-test
-    - .rules:slow-tests
+    - .rules:main
   needs:
     - build-app-image
 
 deploy-test:
   extends:
     - .deploy-test
-    - .rules:slow-tests
+    - .rules:main
   needs:
     - build-app-image
 
