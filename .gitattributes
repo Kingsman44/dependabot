@@ -1,0 +1,6 @@
+# Allow spaces at the end of line of these files.
+*.md whitespace=-blank-at-eol
+
+# Use built-in patterns to generate smarter diff text.
+*.js  diff=java
+*.rb  diff=ruby
