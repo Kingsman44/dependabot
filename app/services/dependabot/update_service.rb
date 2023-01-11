@@ -105,18 +105,18 @@ module Dependabot
 
     # Create dependency update merge request
     #
-    # @param [Dependabot::Dependencies::UpdatedDependency] updated_dependency
+    # @param [Dependabot::Dependencies::UpdatedDependency] dependency
     # @param [Hash] mrs
     # @return [void]
     def update_dependency(dependency, mrs)
       return unless dependency.updates?
 
-      type = dependency.vulnerable ? :security_mr : :mr
-      skip_message = <<~LOG.strip
-        skipping update of #{type == :mr ? '' : 'vulnerable '}dependency due to max #{limits[type]} open mr limit!
-      LOG
+      type = update_type(dependency)
 
-      if mrs[type].length >= limits[type]
+      if !limits[:mr].zero? && (mrs[type].length >= limits[type])
+        skip_message = <<~LOG.strip
+          skipping update of #{type == :mr ? '' : 'vulnerable '}dependency due to max #{limits[type]} open mr limit!
+        LOG
         log(:info, "  #{skip_message}")
         return
       end
@@ -209,6 +209,14 @@ module Dependabot
     # @return [Boolean]
     def vulnerability_alerts?
       config_entry.dig(:vulnerability_alerts, :enabled)
+    end
+
+    # Update type, security fix or dependency bump
+    #
+    # @param [Dependabot::Dependencies::UpdatedDependency] dependency
+    # @return [Symbol]
+    def update_type(dependency)
+      dependency.vulnerable ? :security_mr : :mr
     end
   end
 end
