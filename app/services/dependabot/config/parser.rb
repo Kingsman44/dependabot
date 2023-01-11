@@ -128,7 +128,7 @@ module Dependabot
           branch_name_separator: opts.dig(
             :"pull-request-branch-name", :separator
           ) || DependabotConfig.branch_name_separator,
-          branch_name_max_length: opts.dig(:"pull-request-branch-name", :max_length)
+          branch_name_max_length: opts.dig(:"pull-request-branch-name", :"max-length")
         }
       end
 
