@@ -35,6 +35,7 @@ module Dependabot
     def call
       init_gitlab
 
+      log(:info, "Merge request creation is disabled! Mrs will not be created!") if mrs_disabled?
       update
     rescue Octokit::TooManyRequests
       raise TooManyRequestsError
@@ -80,6 +81,13 @@ module Dependabot
       }
     end
 
+    # Check if update mr creation is disabled
+    #
+    # @return [Boolean]
+    def mrs_disabled?
+      config_entry[:disable_mr_creation]
+    end
+
     # Project configuration fetched from gitlab
     #
     # @return [Config]
@@ -109,17 +117,10 @@ module Dependabot
     # @param [Hash] mrs
     # @return [void]
     def update_dependency(dependency, mrs)
-      return unless dependency.updates?
-
       type = update_type(dependency)
 
-      if !limits[:mr].zero? && (mrs[type].length >= limits[type])
-        skip_message = <<~LOG.strip
-          skipping update of #{type == :mr ? '' : 'vulnerable '}dependency due to max #{limits[type]} open mr limit!
-        LOG
-        log(:info, "  #{skip_message}")
-        return
-      end
+      return unless dependency.updates?
+      return unless create_mr?(mrs, type)
 
       iid = MergeRequest::CreateService.call(
         project: project,
@@ -217,6 +218,23 @@ module Dependabot
     # @return [Symbol]
     def update_type(dependency)
       dependency.vulnerable ? :security_mr : :mr
+    end
+
+    # Check if mr should be created
+    #
+    # @param [Hash] mrs
+    # @param [Symbol] type
+    # @return [Boolean]
+    def create_mr?(mrs, type)
+      return false if mrs_disabled?
+      return true unless !limits[:mr].zero? && (mrs[type].length >= limits[type])
+
+      skip_message = <<~LOG.strip
+        skipping update of #{type == :mr ? '' : 'vulnerable '}dependency due to max #{limits[type]} open mr limit!
+      LOG
+      log(:info, "  #{skip_message}")
+
+      false
     end
   end
 end

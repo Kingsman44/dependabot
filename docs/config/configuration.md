@@ -39,6 +39,7 @@ Following configuration options are currently supported based on deploy mode:
 | `fork`                             | :white_check_mark: | :white_check_mark:    |
 | `updater-options`                  | :white_check_mark: | :white_check_mark:    |
 | `auto-merge`                       | :white_check_mark: | :white_check_mark:    |
+| `disable-mr-creation`              | :white_check_mark: | :white_check_mark:    |
 | `vulnerability-alerts`             | :white_check_mark: | :x:                   |
 | `schedule.interval`                | :white_check_mark: | :x:                   |
 | `schedule.day`                     | :white_check_mark: | :x:                   |
@@ -86,6 +87,7 @@ updates:
     approvers: 'default: none'
     updater-options: 'default: none'
     vulnerability-alerts: 'default: enabled: true, confidential: true'
+    disable-mr-creation: 'default: false'
 ```
 
 ## Fork
@@ -390,3 +392,8 @@ pull-request-branch-name:
 ## Open pull requests limit
 
 Option `open-pull-requests-limit` sets the maximum limit of open merge requests. Setting this option to `0` disables the limit of maximum open merge requests.
+
+## Disable mr creation
+
+By setting `disable-mr-creation` to `true`, creation of any dependency update merge requests is disabled. This can be useful
+if you want to use the app to see which dependencies can be updated or use just the [vulnerability alerts](../features/security-updates.md#vulnerability-alerts) functionality.
