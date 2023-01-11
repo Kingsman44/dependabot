@@ -30,6 +30,7 @@ describe Dependabot::UpdateService, :integration, epic: :services, feature: :dep
           schedule:
             interval: weekly
           open-pull-requests-limit: #{mr_limit}
+          disable-mr-creation: #{disable_mr_creation}
     YAML
   end
 
@@ -48,6 +49,7 @@ describe Dependabot::UpdateService, :integration, epic: :services, feature: :dep
   let(:branch) { "master" }
   let(:dependency_name) { nil }
   let(:mr_limit) { 5 }
+  let(:disable_mr_creation) { false }
   let(:forked_project) { false }
 
   let(:mr) do
@@ -282,6 +284,16 @@ describe Dependabot::UpdateService, :integration, epic: :services, feature: :dep
           expect(gitlab).to have_received(:close_issue).with(project.name, vulnerability_issue.iid)
           expect(vulnerability_issue.reload.status).to eq("closed")
         end
+      end
+    end
+
+    context "with disabled mr creation" do
+      let(:disable_mr_creation) { true }
+
+      it "skips mr creation" do
+        update_dependencies
+
+        expect(Dependabot::MergeRequest::CreateService).not_to have_received(:call)
       end
     end
 
