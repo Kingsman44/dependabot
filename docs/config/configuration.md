@@ -386,3 +386,7 @@ It is possible to limit maximum branch name length using option `max-length` und
 pull-request-branch-name:
   max-length: 40
 ```
+
+## Open pull requests limit
+
+Option `open-pull-requests-limit` sets the maximum limit of open merge requests. Setting this option to `0` disables the limit of maximum open merge requests.
