@@ -66,6 +66,7 @@ updates:
     pull-request-branch-name:
       separator: 'default: "-"'
       prefix: 'default: "dependabot"'
+      max-length: 40
     allow:
       - dependency-type: 'default: "direct"'
     open-pull-requests-limit: 'default: 5'
@@ -375,4 +376,13 @@ updates:
       confidential: true
       assignees:
         - john_doe
+```
+
+## Max branch name length
+
+It is possible to limit maximum branch name length using option `max-length` under `pull-request-branch-name` key.
+
+```yaml
+pull-request-branch-name:
+  max-length: 40
 ```
