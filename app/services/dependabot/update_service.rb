@@ -138,7 +138,7 @@ module Dependabot
     # @param [Dependabot::Dependencies::UpdatedDependency] updated_dep
     # @return [void]
     def handle_vulnerability_issues(updated_dep)
-      unless vulnerability_alerts?
+      if updated_dep.vulnerable? && !vulnerability_alerts?
         log(:warn, "  dependency has vulnerability but dependabot was not able to update the version!")
         return
       end
