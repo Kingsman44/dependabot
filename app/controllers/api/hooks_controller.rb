@@ -125,5 +125,10 @@ module Api
         issue_iid: args.dig(:object_attributes, :iid)
       )
     end
+
+    # Skip work_item type issue hook events
+    #
+    # @return [void]
+    def work_item; end
   end
 end
