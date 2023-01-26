@@ -34,7 +34,7 @@ module Dependabot
     #
     # @return [Array<Dependabot::Dependency>]
     def dependencies
-      @dependencies ||= begin
+      @dependencies ||= Semaphore.synchronize do
         deps = Files::Parser.call(
           source: fetcher.source,
           dependency_files: fetcher.files,
