@@ -30,7 +30,7 @@ module Dependabot
         return skip_mr unless recreate? || updateable? # skip updateable check for explicit recreate
         return rebase_mr unless recreate? || gitlab_mr["has_conflicts"]
 
-        status = Semaphore.synchronize { update }
+        status = update
         log_result(status)
       ensure
         FileUtils.rm_r(repo_contents_path, force: true, secure: true) if repo_contents_path
@@ -121,7 +121,9 @@ module Dependabot
       #
       # @return [Dependabot::Dependencies::UpdatedDependency]
       def updated_dep
-        @updated_dep ||= updated_dependency(dependencies.first)
+        @updated_dep ||= dependencies.first.then do |dependency|
+          Semaphore.synchronize { updated_dependency(dependency) }
+        end
       end
 
       # Close obsolete merge request
