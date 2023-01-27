@@ -20,6 +20,7 @@ expected_response=\
       "directory": "/",
       "registries": "*",
       "open_merge_requests_limit": 5,
+      "open_security_merge_requests_limit": 10,
       "updater_options": {},
       "reject_external_code": false,
       "branch_name_prefix": "dependabot",

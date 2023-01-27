@@ -68,11 +68,11 @@ class UpdatesConfigContract < Dry::Validation::Contract
       optional(:milestone).filled(:string)
       optional(:vendor).filled(:bool?)
       optional(:"open-pull-requests-limit").filled(:integer)
+      optional(:"open-security-pull-requests-limit").filled(:integer)
       optional(:"target-branch").filled(:string)
       optional(:"versioning-strategy").filled(:string)
       optional(:"insecure-external-code-execution").filled(:string)
       optional(:"updater-options").hash
-      optional(:"disable-mr-creation").filled(:bool?)
     end
   end
 
