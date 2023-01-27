@@ -30,7 +30,6 @@ describe Dependabot::UpdateService, :integration, epic: :services, feature: :dep
           schedule:
             interval: weekly
           open-pull-requests-limit: #{mr_limit}
-          disable-mr-creation: #{disable_mr_creation}
     YAML
   end
 
@@ -288,7 +287,7 @@ describe Dependabot::UpdateService, :integration, epic: :services, feature: :dep
     end
 
     context "with disabled mr creation" do
-      let(:disable_mr_creation) { true }
+      let(:mr_limit) { 0 }
 
       it "skips mr creation" do
         update_dependencies

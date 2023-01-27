@@ -154,9 +154,9 @@ module Dependabot
           custom_labels: opts[:labels],
           registries: opts[:registries] || "*",
           versioning_strategy: versioning_strategy(opts[:"versioning-strategy"]),
-          open_merge_requests_limit: opts[:"open-pull-requests-limit"] || DependabotConfig.open_pull_request_limit,
-          updater_options: opts[:"updater-options"] || {},
-          disable_mr_creation: opts[:"disable-mr-creation"]
+          open_merge_requests_limit: opts[:"open-pull-requests-limit"] || 5,
+          open_security_merge_requests_limit: opts[:"open-security-pull-requests-limit"] || 10,
+          updater_options: opts[:"updater-options"] || {}
         }
       end
 

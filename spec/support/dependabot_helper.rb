@@ -90,6 +90,7 @@ RSpec.shared_context("with dependabot helper") do
         approvers: ["jane_smith"],
         custom_labels: ["dependency"],
         open_merge_requests_limit: 10,
+        open_security_merge_requests_limit: 10,
         cron: "00 02 * * sun Europe/Riga",
         branch_name_separator: "-",
         branch_name_prefix: "dependabot",

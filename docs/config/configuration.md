@@ -16,36 +16,37 @@ Additionally some of the existing options have enhanced or changed behavior. Som
 
 Following configuration options are currently supported based on deploy mode:
 
-| option                             | service            | standalone            |
-| ---------------------------------- | ------------------ | --------------------- |
-| `package-ecosystem`                | :white_check_mark: | :white_check_mark:    |
-| `directory`                        | :white_check_mark: | :white_check_mark:    |
-| `allow`                            | :white_check_mark: | :white_check_mark:    |
-| `ignore`                           | :white_check_mark: | :white_check_mark:    |
-| `assignees`                        | :white_check_mark: | :white_check_mark:    |
-| `reviewers`                        | :white_check_mark: | :white_check_mark:    |
-| `approvers`                        | :white_check_mark: | :white_check_mark:    |
-| `commit-message`                   | :white_check_mark: | :white_check_mark:    |
-| `insecure-external-code-execution` | :white_check_mark: | :white_check_mark:    |
-| `labels`                           | :white_check_mark: | :white_check_mark:    |
-| `milestone`                        | :white_check_mark: | :white_check_mark:    |
-| `open-pull-requests-limit`         | :white_check_mark: | :white_check_mark:    |
-| `pull-request-branch-name`         | :white_check_mark: | :white_check_mark:    |
-| `rebase-strategy`                  | :white_check_mark: | :white_check_mark:    |
-| `target-branch`                    | :white_check_mark: | :white_check_mark:    |
-| `vendor`                           | :white_check_mark: | :white_check_mark:    |
-| `versioning-strategy`              | :white_check_mark: | :white_check_mark:    |
-| `registries`                       | :white_check_mark: | :white_check_mark:    |
-| `fork`                             | :white_check_mark: | :white_check_mark:    |
-| `updater-options`                  | :white_check_mark: | :white_check_mark:    |
-| `auto-merge`                       | :white_check_mark: | :white_check_mark:    |
-| `disable-mr-creation`              | :white_check_mark: | :white_check_mark:    |
-| `vulnerability-alerts`             | :white_check_mark: | :x:                   |
-| `schedule.interval`                | :white_check_mark: | :x:                   |
-| `schedule.day`                     | :white_check_mark: | :x:                   |
-| `schedule.time`                    | :white_check_mark: | :x:                   |
-| `schedule.timezone`                | :white_check_mark: | :x:                   |
-| `schedule.hours`                   | :white_check_mark: | :x:                   |
+| option                              | service            | standalone            |
+| ----------------------------------- | ------------------ | --------------------- |
+| `package-ecosystem`                 | :white_check_mark: | :white_check_mark:    |
+| `directory`                         | :white_check_mark: | :white_check_mark:    |
+| `allow`                             | :white_check_mark: | :white_check_mark:    |
+| `ignore`                            | :white_check_mark: | :white_check_mark:    |
+| `assignees`                         | :white_check_mark: | :white_check_mark:    |
+| `reviewers`                         | :white_check_mark: | :white_check_mark:    |
+| `approvers`                         | :white_check_mark: | :white_check_mark:    |
+| `commit-message`                    | :white_check_mark: | :white_check_mark:    |
+| `insecure-external-code-execution`  | :white_check_mark: | :white_check_mark:    |
+| `labels`                            | :white_check_mark: | :white_check_mark:    |
+| `milestone`                         | :white_check_mark: | :white_check_mark:    |
+| `open-pull-requests-limit`          | :white_check_mark: | :white_check_mark:    |
+| `open-security-pull-requests-limit` | :white_check_mark: | :white_check_mark:    |
+| `pull-request-branch-name`          | :white_check_mark: | :white_check_mark:    |
+| `rebase-strategy`                   | :white_check_mark: | :white_check_mark:    |
+| `target-branch`                     | :white_check_mark: | :white_check_mark:    |
+| `vendor`                            | :white_check_mark: | :white_check_mark:    |
+| `versioning-strategy`               | :white_check_mark: | :white_check_mark:    |
+| `registries`                        | :white_check_mark: | :white_check_mark:    |
+| `fork`                              | :white_check_mark: | :white_check_mark:    |
+| `updater-options`                   | :white_check_mark: | :white_check_mark:    |
+| `auto-merge`                        | :white_check_mark: | :white_check_mark:    |
+| `disable-mr-creation`               | :white_check_mark: | :white_check_mark:    |
+| `vulnerability-alerts`              | :white_check_mark: | :x:                   |
+| `schedule.interval`                 | :white_check_mark: | :x:                   |
+| `schedule.day`                      | :white_check_mark: | :x:                   |
+| `schedule.time`                     | :white_check_mark: | :x:                   |
+| `schedule.timezone`                 | :white_check_mark: | :x:                   |
+| `schedule.hours`                    | :white_check_mark: | :x:                   |
 
 ## Default values
 
@@ -71,6 +72,7 @@ updates:
     allow:
       - dependency-type: 'default: "direct"'
     open-pull-requests-limit: 'default: 5'
+    open-security-pull-requests-limit: 'default: 10'
     versioning-strategy: 'default: "auto"'
     rebase-strategy: 'default: "auto"'
     auto-merge: 'default: false'
@@ -389,11 +391,10 @@ pull-request-branch-name:
   max-length: 40
 ```
 
-## Open pull requests limit
+## Open pull requests limits
 
-Option `open-pull-requests-limit` sets the maximum limit of open merge requests. Setting this option to `0` disables the limit of maximum open merge requests.
+Options `open-pull-requests-limit` and `open-security-pull-requests-limit` sets the maximum limit of respective open merge requests. There are 3 types of values that are accepted:
 
-## Disable mr creation
-
-By setting `disable-mr-creation` to `true`, creation of any dependency update merge requests is disabled. This can be useful
-if you want to use the app to see which dependencies can be updated or use just the [vulnerability alerts](../features/security-updates.md#vulnerability-alerts) functionality.
+- `-1` disables the limit, no maximum amount of open merge requests
+- `0` disables mr creation
+- `positive value` sets the maximum amount of open merge requests
