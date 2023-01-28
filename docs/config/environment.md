@@ -54,6 +54,11 @@ or
 - `SETTINGS__GITLAB_ACCESS_TOKEN` - [gitlab](https://docs.gitlab.com/ee/user/profile/personal_access_tokens.html) personal access token with api scope
 - `SETTINGS__GITHUB_ACCESS_TOKEN` - [github](https://docs.github.com/en/github/authenticating-to-github/creating-a-personal-access-token) personal access token with repository read scope, without it you can run into rate limits when fetching changelog and release notes for all dependencies which code comes from github
 
+### Gitlab API
+
+- `SETTINGS__GITLAB_API_MAX_RETRY` - max number of retry for each gitlab api call, ex: `5`. Default: `3`
+- `SETTINGS__GITLAB_API_MAX_RETRY_INTERVAL` - interval (in seconds) between each retry regarding the gitlab api call, ex: `2`. Default: `1`
+
 ### Webhooks
 
 ::: warning

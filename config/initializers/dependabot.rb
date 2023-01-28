@@ -133,6 +133,13 @@ module Dependabot
     class GitlabWithRetries
       delegate :log, to: :ApplicationHelper
 
+      alias_method :old_initialize, :initialize
+
+      def initialize(**args)
+        @retry_interval = AppConfig.gitlab_api_max_retry_interval
+        old_initialize(**args, max_retries: AppConfig.gitlab_api_max_retry)
+      end
+
       def retry_connection_failures
         retry_attempt = 0
 
@@ -142,7 +149,7 @@ module Dependabot
           retry_attempt += 1
           raise unless retry_attempt <= @max_retries
 
-          log(:warn, "Gitlab request failed with: '#{e}'. Retrying...") && sleep(1)
+          log(:warn, "Gitlab request failed with: '#{e}'. Retrying...") && sleep(@retry_interval)
           retry
         end
       end
