@@ -7,6 +7,8 @@ class AppConfig < ApplicationConfig
 
   attr_config :dependabot_url,
               gitlab_url: "https://gitlab.com",
+              gitlab_api_max_retry: 3,
+              gitlab_api_max_retry_interval: 1,
               standalone: false,
               log_level: "info",
               log_color: false,
