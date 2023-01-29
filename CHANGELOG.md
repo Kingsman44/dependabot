@@ -1,3 +1,23 @@
+## 0.34.0 (2023-01-29)
+
+### 🚀 New features (2 changes)
+
+- [Allow to configure gitlab api retries](dependabot-gitlab/dependabot@982fc06462b676c9299264ea3a9b83bfe422f06d) by @syffer. See merge request dependabot-gitlab/dependabot!1969
+- [[BREAKING] Make open mr settings configuration more flexible and consistent](dependabot-gitlab/dependabot@ab3e13db25318db775d80e900e80641bb8478604) by @andrcuns. See merge request dependabot-gitlab/dependabot!1970
+
+### 📦🔧 Development dependency updates (1 change)
+
+- [dep: bump vitepress from 1.0.0-alpha.40 to 1.0.0-alpha.41](dependabot-gitlab/dependabot@28c804b11a3fd2ca0665d95b75f178453b7aaa7c) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!1973
+
+### 🔧 CI changes (1 change)
+
+- [Save and print error output of migration test](dependabot-gitlab/dependabot@d99f011af53cfe5130d780ae6a8f20c434a51cc9) by @andrcuns. See merge request dependabot-gitlab/dependabot!1972
+
+### 🧰 Maintenance (2 changes)
+
+- [Add migration for open_security_mrs setting option](dependabot-gitlab/dependabot@4ca48666f8e1c042ad0699f54bcd8d113c957b00) by @andrcuns. See merge request dependabot-gitlab/dependabot!1972
+- [Remove deprecated environment variable settings](dependabot-gitlab/dependabot@a7c9c652e0c5055a5f955507687a1eb30c9c125f) by @andrcuns. See merge request dependabot-gitlab/dependabot!1971
+
 ## 0.33.1 (2023-01-27)
 
 ### ⚠️ Security updates (1 change)
