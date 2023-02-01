@@ -119,7 +119,10 @@ module Dependabot
           squash: config_entry.dig(:auto_merge, :squash)
         )
         log(:info, "  accepted merge request")
-      rescue Gitlab::Error::MethodNotAllowed, Gitlab::Error::NotAcceptable => e
+      rescue Gitlab::Error::MethodNotAllowed,
+             Gitlab::Error::Unprocessable,
+             Gitlab::Error::Conflict,
+             Gitlab::Error::NotAcceptable => e
         log(:error, " failed to accept merge request: #{e.message}")
       end
 
