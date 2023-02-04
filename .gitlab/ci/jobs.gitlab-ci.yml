@@ -58,9 +58,9 @@ include:
     - *node_cache
 
 .docker_runner:
-  image: registry.gitlab.com/dependabot-gitlab/ci-images:docker-20.10
+  image: registry.gitlab.com/dependabot-gitlab/ci-images:docker-23.0
   services:
-    - name: docker:20.10.22-dind
+    - name: docker:23.0.0-dind
       alias: docker
   tags:
     - docker
