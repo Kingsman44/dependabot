@@ -17,10 +17,10 @@ updates:
 
 ## Step 2: Set up access tokens
 
-- Create Gitlab personal access token with `api` access scope.
+- Create Gitlab personal access token with `api` access scope and at least `Developer` role.
   - [GitLab Docs](https://docs.gitlab.com/ee/user/profile/personal_access_tokens.html)
 
-- Create github personal access token with `public_repo` access scope if all your dependencies come from public repositories or `repo` scope if some dependencies might need to fetch changelog data from private repositories.  
+- Create github personal access token with `public_repo` access scope if all your dependencies come from public repositories or `repo` scope if some dependencies might need to fetch changelog data from private repositories.
 Setting up github access token is optional but due to very low rate limit for anonymous users, it is highly recommended for updates to work properly.
   - [GitHub Docs](https://docs.github.com/en/github/authenticating-to-github/creating-a-personal-access-token)
 
