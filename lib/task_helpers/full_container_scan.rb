@@ -18,7 +18,7 @@ class FullContainerScan
 
   # Run full container scan
   #
-  # @return [void]
+  # @return [Boolean]
   def run
     log(:info, "Running vulnerability container scan for image: #{app_image.underline}".magenta)
 
@@ -27,15 +27,23 @@ class FullContainerScan
     log_base_vulnerabilities
     log_app_vulnerabilities
 
-    exit(1) if fail? # rubocop:disable Rails/Exit
+    success?
   end
 
   private
 
   attr_reader :app_image
 
+  # Unique and sorted vulnerabilities
+  #
+  # @return [Array]
   def vulnerabilities
-    @vulnerabilities ||= uniq_vulnerabilities(result_json[:vulnerabilities])
+    @vulnerabilities ||= begin
+      error = result_json[:error]
+      raise("Scan result contained errors, error: #{error}") if error
+
+      uniq_vulnerabilities(result_json[:vulnerabilities])
+    end
   end
 
   # Scanned applications
@@ -63,11 +71,11 @@ class FullContainerScan
     @result_json ||= JSON.parse(scan_result, symbolize_names: true)
   end
 
-  # Fail if upgradeable
+  # Upgradable vulnerabilities present
   #
   # @return [Boolean]
-  def fail?
-    vulnerabilities.any? { |vuln| vuln[:isUpgradable] }
+  def success?
+    vulnerabilities.none? { |vuln| vuln[:isUpgradable] }
   end
 
   # Log base dockerfile vulnerabilities
@@ -77,7 +85,7 @@ class FullContainerScan
     log(:info, "Checking for Dockerfile vulnerabilities!".magenta)
     return log(:info, " no Dockerfile vulnerabilities found!".green) if vulnerabilities.empty?
 
-    log(:info, "  following Dockerfile vulnerabilities found!".yellow)
+    log(:info, " following Dockerfile vulnerabilities found!".yellow)
     vulnerabilities.each do |vulnerability|
       log(:info, <<~MSG)
 
@@ -98,7 +106,7 @@ class FullContainerScan
       return log(:info, " no base image vulnerabilities found!".green)
     end
 
-    log(:info, "  following base image vulnerabilities found!".yellow)
+    log(:info, " following base image vulnerabilities found!".yellow)
     applications.each do |app|
       vulnerabilities = app[:vulnerabilities]
       next if vulnerabilities.empty?
