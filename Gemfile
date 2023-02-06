@@ -21,7 +21,7 @@ gem "rails-healthcheck", "~> 1.4"
 gem "rainbow", "~> 3.1"
 gem "request_store", "~> 1.5"
 gem "request_store-sidekiq", "~> 0.1.0"
-gem "sentry-rails", "~> 5.7", require: false
+gem "sentry-rails", "~> 5.8", require: false
 gem "sentry-sidekiq", "~> 5.5", require: false
 gem "sidekiq", "~> 6.5.8"
 gem "sidekiq_alive", "~> 2.1.9", require: false
