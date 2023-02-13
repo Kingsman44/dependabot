@@ -60,7 +60,7 @@ include:
 .docker_runner:
   image: registry.gitlab.com/dependabot-gitlab/ci-images:docker-23.0
   services:
-    - name: docker:23.0.0-dind
+    - name: docker:23.0.1-dind
       alias: docker
   tags:
     - docker
