@@ -104,12 +104,6 @@ include:
     expire_in: 1 day
     when: always
 
-.snyk_runner:
-  stage: static analysis
-  image: registry.gitlab.com/dependabot-gitlab/ci-images:docker-23.0-snyk-1.11
-  extends:
-    - .docker_runner
-
 # ======================================================================================================================
 # Jobs
 # ======================================================================================================================
@@ -231,14 +225,6 @@ include:
         - Gemfile.lock
     paths:
       - .gitlab/cache
-
-.container_scan:
-  stage: static analysis
-  extends:
-    - .snyk_runner
-    - .ruby_runner
-  script:
-    - bundle exec rake "ci:container_scan[$APP_IMAGE]"
 
 # ----------------------------------------------------------------------------------------------------------------------
 # test stage
