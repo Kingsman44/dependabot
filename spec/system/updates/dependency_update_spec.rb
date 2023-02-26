@@ -221,8 +221,14 @@ describe "dependency updates", :system, type: :request, epic: :system, feature: 
 
     context "with existing security vulnerability" do
       let(:dependency_name) { "nokogiri" }
-      let(:vulnerability) { build(:vulnerability) }
-      let(:vulnerabilities) { [vulnerability] }
+      let(:vulnerabilities) { [create(:vulnerability)] }
+      let(:created_vulnerability_issue) do
+        project.open_vulnerability_issues(
+          package_ecosystem: package_ecosystem,
+          directory: directory,
+          package: dependency_name
+        )
+      end
 
       context "with successfull dependency update" do
         let(:ignored_deps) do
@@ -253,6 +259,7 @@ describe "dependency updates", :system, type: :request, epic: :system, feature: 
         it "creates vulnerability fix merge request" do
           expect(update_dependencies).to eq({ mr: Set.new, security_mr: Set[1] })
           expect(mrs.map(&:main_dependency)).to eq([dependency_name])
+          expect(created_vulnerability_issue.first).to be_nil
           expect_all_mocks_called
         end
       end
@@ -282,6 +289,7 @@ describe "dependency updates", :system, type: :request, epic: :system, feature: 
 
         it "creates vulnerability issue" do
           expect(update_dependencies).to eq({ mr: Set.new, security_mr: Set.new })
+          expect(created_vulnerability_issue.first.status).to eq("opened")
           expect_all_mocks_called
         end
       end

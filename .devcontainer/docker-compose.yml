@@ -31,6 +31,7 @@ services:
       REDIS_URL: redis://redis:6379
       MONGODB_URL: mongodb:27017
       MOCK_HOST: gitlab
+      GITLAB_URL: http://gitlab:8080
       SETTINGS__GITLAB_URL: http://gitlab:8080
       SETTINGS__GITLAB_ACCESS_TOKEN: ${SETTINGS__GITLAB_ACCESS_TOKEN:-dev}
       SETTINGS__GITHUB_ACCESS_TOKEN: ${SETTINGS__GITHUB_ACCESS_TOKEN}
