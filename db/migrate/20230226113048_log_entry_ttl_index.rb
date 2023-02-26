@@ -4,7 +4,7 @@ class LogEntryTtlIndex < Mongoid::Migration
   def self.up
     Update::Run.collection.database.command({ dropIndexes: "update_runs", index: "created_at_1" })
     Update::LogEntry.create_indexes
-    Update::LogEntry.each { |entry| entry.update_attribute(:created_at, entry.timestamp) } # rubocop:disable Rails/SkipsModelValidations
+    Update::LogEntry.where(:timestamp.lt => Time.zone.now - AppConfig.expire_run_data).delete
   end
 
   def self.down
