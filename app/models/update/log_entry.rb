@@ -12,11 +12,14 @@ module Update
   #
   class LogEntry
     include Mongoid::Document
+    include Mongoid::Timestamps
 
     field :timestamp, type: DateTime
     field :level, type: String
     field :message, type: String
 
     belongs_to :run, class_name: "Update::Run"
+
+    index({ created_at: 1 }, { expire_after_seconds: AppConfig.expire_run_data })
   end
 end

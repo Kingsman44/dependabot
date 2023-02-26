@@ -2,5 +2,6 @@
 
 FactoryBot.define do
   factory :update_job, class: "Update::Job" do
+    project
   end
 end
