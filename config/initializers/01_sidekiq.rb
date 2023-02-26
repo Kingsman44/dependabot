@@ -8,6 +8,7 @@ Sidekiq.configure_server do |config|
   config.on(:startup) do
     Dependabot::Projects::Registration::JobCreator.call
     Github::Vulnerabilities::UpdateJobCreator.call
+    LogEntryExpiryUpdater.call
 
     Yabeda::Prometheus::Exporter.start_metrics_server! if AppConfig.metrics
   end
