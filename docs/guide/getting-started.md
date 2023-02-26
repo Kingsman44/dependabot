@@ -17,7 +17,7 @@ updates:
 
 ## Step 2: Set up access tokens
 
-- Create Gitlab personal access token with `api` access scope and at least `Developer` role.
+- Create Gitlab personal access token with `api` and `read_repository` access scopes and at least `Developer` role.
   - [GitLab Docs](https://docs.gitlab.com/ee/user/profile/personal_access_tokens.html)
 
 - Create github personal access token with `public_repo` access scope if all your dependencies come from public repositories or `repo` scope if some dependencies might need to fetch changelog data from private repositories.
