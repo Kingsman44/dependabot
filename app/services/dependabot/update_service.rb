@@ -181,11 +181,12 @@ module Dependabot
     # @param [Dependabot::Dependencies::UpdatedDependency] dependency
     # @return [void]
     def close_obsolete_vulnerability_issues(dependency)
-      obsolete_issues = project.open_vulnerability_issues(
+      vulnerability_issues = project.open_vulnerability_issues(
         package_ecosystem: package_ecosystem,
         directory: directory,
         package: dependency.name
-      ).reject { |issue| issue.vulnerability.vulnerable?(dependency.version) }
+      )
+      obsolete_issues = vulnerability_issues.reject { |issue| issue.vulnerability.vulnerable?(dependency.version) }
       return if obsolete_issues.empty?
 
       log(:info, "  closing obsolete vulnerability issues")
