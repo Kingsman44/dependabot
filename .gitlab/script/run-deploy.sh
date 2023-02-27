@@ -9,6 +9,10 @@ log "** Pulling docker images **"
 docker compose pull --quiet --include-deps 2>/dev/null
 log_success "done!"
 
+log "** Running migrations **"
+docker compose run --rm migration 2>&1
+log_success "done!"
+
 log "** Starting app **"
 docker compose up --wait
 log_success "done!"
