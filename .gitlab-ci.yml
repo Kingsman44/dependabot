@@ -21,6 +21,7 @@ variables:
   MOCK_IMAGE: thiht/smocker:0.18.0
   QEMU_IMAGE: tonistiigi/binfmt:qemu-v7.0.0
   # Misc
+  DOCKER_VERSION: "23.0"
   CODACY_VERSION: "13.10.7"
   DEPENDENCY_SCANNING_DISABLED: "true"
   SAST_DISABLED: "true"
