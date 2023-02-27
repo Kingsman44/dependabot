@@ -1,3 +1,13 @@
+## 0.35.1 (2023-02-27)
+
+### 🐞 Bug Fixes (1 change)
+
+- [Fix log entry migration for initial installation](dependabot-gitlab/dependabot@24d493266931dcce4126a14b1eab85b9831dd36c) by @andrcuns. See merge request dependabot-gitlab/dependabot!2004
+
+### 📦🔧 Development dependency updates (1 change)
+
+- [dep: bump git from 1.13.2 to 1.14.0](dependabot-gitlab/dependabot@bce3e0ff5147401c4ebebb3e87c3063df6bd32b6) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2003
+
 ## 0.35.0 (2023-02-26)
 
 ### 🐞 Bug Fixes (3 changes)
