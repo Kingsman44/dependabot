@@ -44,7 +44,7 @@ group :test do
   gem "rspec_junit_formatter", "~> 0.6.0"
   gem "rspec-rails", "~> 6.0.1"
   gem "rspec-sidekiq", "~> 3.1", require: false
-  gem "rubocop", "~> 1.46.0", require: false
+  gem "rubocop", "~> 1.47.0", require: false
   gem "rubocop-performance", "~> 1.16.0", require: false
   gem "rubocop-rails", "~> 2.18", require: false
   gem "rubocop-rspec", "~> 2.18", require: false
