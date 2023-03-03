@@ -272,6 +272,21 @@
     body: |
       []
 
+# Fetch commits
+- request:
+    path: /api/v4/projects/dependabot-gitlab%2Ftesting/repository/commits
+    method: GET
+  response:
+    status: 200
+    headers:
+      Content-Type: application/json
+    body: |
+      [
+        {
+          "message": "Some test commit"
+        }
+      ]
+
 # Create commit
 - request:
     path: /api/v4/projects/dependabot-gitlab%2Ftesting/repository/commits
