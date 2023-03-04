@@ -32,9 +32,9 @@ module Api
     #
     # @return [Boolean]
     def allowed_namespace?
-      return true unless AppConfig.project_registration_namespace
+      return true unless AppConfig.project_registration_allow_pattern
 
-      params[:path_with_namespace].match?(Regexp.new(AppConfig.project_registration_namespace))
+      params[:path_with_namespace].match?(Regexp.new(AppConfig.project_registration_allow_pattern))
     end
 
     # Handle bad request
