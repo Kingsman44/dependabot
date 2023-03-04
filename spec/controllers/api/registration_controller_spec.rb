@@ -30,7 +30,7 @@ describe Api::RegistrationController, type: :request, epic: :controllers, featur
     let(:project_name) { "namespace_1/project-name" }
 
     before do
-      allow(AppConfig).to receive(:project_registration_namespace).and_return("allowed-namespace")
+      allow(AppConfig).to receive(:project_registration_allow_pattern).and_return("allowed-namespace")
     end
 
     it "does not register project from not allowed namespace", :aggregate_failures do

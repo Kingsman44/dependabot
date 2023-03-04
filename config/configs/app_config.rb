@@ -24,7 +24,6 @@ class AppConfig < ApplicationConfig
               # project registration
               project_registration: "manual",
               project_registration_cron: "0 6 * * *",
-              project_registration_namespace: nil,
               project_registration_allow_pattern: nil,
               project_registration_ignore_pattern: nil,
               project_registration_run_on_boot: false,
@@ -67,18 +66,6 @@ class AppConfig < ApplicationConfig
   # @return [Boolean]
   def service_mode?
     !standalone
-  end
-
-  def project_registration_allow_pattern
-    if ENV["SETTINGS__PROJECT_REGISTRATION_NAMESPACE"]
-      ApplicationHelper.log(:warn, <<~MSG)
-        Setting PROJECT_REGISTRATION_NAMESPACE is deprecated and has been renamed to PROJECT_REGISTRATION_ALLOWED_PATTERN
-      MSG
-
-      return project_registration_namespace
-    end
-
-    super
   end
 
   # Redis configuration
