@@ -109,7 +109,6 @@ module Dependabot
       #
       # @return [void]
       def accept_mr
-        return unless AppConfig.standalone?
         return unless mr && updated_dependency.auto_mergeable?
 
         gitlab.accept_merge_request(
@@ -191,4 +190,8 @@ module Dependabot
       # rubocop:enable Metrics/ClassLength, Metrics/ParameterLists
     end
   end
+end
+
+if AppConfig.service_mode?
+  Dependabot::MergeRequest::CreateService.prepend(Dependabot::MergeRequest::ServiceMode::CreateService)
 end

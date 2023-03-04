@@ -49,7 +49,18 @@ RSpec.configure do |config|
     AppConfig.instance_variable_set(:@instance, nil)
     CredentialsConfig.instance_variable_set(:@instance, nil)
 
-    with_env(env) { example.run }
+    standalone_mode = (ENV["SETTINGS__STANDALONE"] == "true")
+    standalone_spec = example.metadata[:standalone]
+
+    with_env(env) do
+      if !standalone_mode && standalone_spec
+        example.skip
+      elsif standalone_mode && !standalone_spec
+        example.skip
+      else
+        example.run
+      end
+    end
   end
 end
 

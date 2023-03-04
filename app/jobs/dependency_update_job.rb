@@ -23,8 +23,6 @@ class DependencyUpdateJob < ApplicationJob
   rescue StandardError => e
     capture_error(e)
     raise
-  ensure
-    save_execution_details
   end
 
   private
@@ -57,19 +55,7 @@ class DependencyUpdateJob < ApplicationJob
   #
   # @return [void]
   def execute(&block)
-    create_update_run unless AppConfig.standalone?
-
     run_within_context(job_execution_context, &block)
-  end
-
-  # Persist execution errors
-  #
-  # @return [void]
-  def save_execution_details
-    return if AppConfig.standalone?
-
-    update_run.save_errors!(UpdateFailures.fetch)
-    update_run.save_log_entries!(UpdateLogs.fetch)
   end
 
   # Dependency update execution context
@@ -86,3 +72,5 @@ class DependencyUpdateJob < ApplicationJob
     }.compact
   end
 end
+
+DependencyUpdateJob.prepend(ServiceMode::DependencyUpdateJob) if AppConfig.service_mode?

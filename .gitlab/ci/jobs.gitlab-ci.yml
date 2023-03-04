@@ -90,7 +90,7 @@ include:
   script:
     - |
       bundle exec rspec \
-        --tag ${RSPEC_TAGS} \
+        ${RSPEC_TAGS} \
         --format documentation \
         --format RspecJunitFormatter --out tmp/rspec.xml
   cache:
@@ -229,10 +229,17 @@ include:
 # ----------------------------------------------------------------------------------------------------------------------
 # test stage
 #
-.unit-test:
+.unit-test-standalone:
   extends: .rspec_runner
   variables:
-    RSPEC_TAGS: ~system
+    RSPEC_TAGS: --tag ~system --tag standalone
+    SETTINGS__STANDALONE: "true"
+
+.unit-test-service:
+  extends: .rspec_runner
+  variables:
+    RSPEC_TAGS: --tag ~system --tag ~standalone
+    SETTINGS__STANDALONE: "false"
 
 .system-test:
   extends: .rspec_runner
@@ -246,7 +253,7 @@ include:
   variables:
     MOCK_HOST: smocker
     GITLAB_URL: http://${MOCK_HOST}:8080
-    RSPEC_TAGS: system
+    RSPEC_TAGS: --tag system
   before_script:
     - !reference [.ruby_runner, before_script]
     - .gitlab/script/build-core-helpers.sh bundler
@@ -321,8 +328,8 @@ include:
         --coverage-reports coverage/coverage.xml \
         --language ruby
   cache:
-    - *coverage_cache
     - *gem_cache
+    - *coverage_cache
   artifacts:
     reports:
       coverage_report:

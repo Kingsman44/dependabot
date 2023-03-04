@@ -54,8 +54,7 @@ compile-assets:
   extends:
     - .compile_assets
     - .rules:main
-  needs:
-    - cache-dependencies
+  needs: [cache-dependencies]
 
 build-core-image:
   extends:
@@ -84,15 +83,13 @@ rubocop:
   extends:
     - .rubocop
     - .rules:main
-  needs:
-    - cache-dependencies
+  needs: [cache-dependencies]
 
 reek:
   extends:
     - .reek
     - .rules:main
-  needs:
-    - cache-dependencies
+  needs: [cache-dependencies]
 
 brakeman:
   extends:
@@ -115,40 +112,41 @@ license-scan:
 # ======================================================================================================================
 # Test Stage
 # ======================================================================================================================
-unit-test:
+unit-test-standalone:
   extends:
-    - .unit-test
+    - .unit-test-standalone
     - .rules:main
-  needs:
-    - cache-dependencies
+  needs: [cache-dependencies]
+
+unit-test-service:
+  extends:
+    - .unit-test-service
+    - .rules:main
+  needs: [cache-dependencies]
 
 system-test:
   extends:
     - .system-test
     - .rules:main
-  needs:
-    - cache-dependencies
+  needs: [cache-dependencies]
 
-standalone-test:
+e2e-test-standalone-run:
   extends:
     - .standalone-test
     - .rules:main
-  needs:
-    - build-app-image
+  needs: [build-app-image]
 
-deploy-test:
+e2e-test-deployment-docker:
   extends:
     - .deploy-test
     - .rules:main
-  needs:
-    - build-app-image
+  needs: [build-app-image]
 
 migration-test:
   extends:
     - .migration-test
     - .rules:migration-test
-  needs:
-    - build-app-image
+  needs: [build-app-image]
 
 # ======================================================================================================================
 # Reporting
@@ -158,9 +156,10 @@ publish-coverage:
     - .coverage
     - .rules:coverage
   needs:
-    - unit-test
-    - system-test
     - cache-dependencies
+    - unit-test-standalone
+    - unit-test-service
+    - system-test
 
 # ======================================================================================================================
 # Release Stage
