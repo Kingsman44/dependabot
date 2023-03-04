@@ -40,7 +40,7 @@ include:
   key: coverage-$CODACY_VERSION
   paths:
     - codacy-coverage-reporter
-  policy: pull
+  policy: pull-push
 
 .ruby_runner:
   variables:
@@ -55,6 +55,12 @@ include:
   before_script:
     - !reference [.npm_install, script]
   cache:
+    # add fake cache item so prefix matches
+    # https://gitlab.com/gitlab-org/gitlab/-/issues/388374
+    - key: "fake"
+      paths:
+        - fake
+      policy: pull
     - *node_cache
 
 .docker_runner:
@@ -124,16 +130,13 @@ include:
     BUNDLE_FROZEN: "true"
     BUNDLE_SUPPRESS_INSTALL_USING_MESSAGES: "true"
   before_script:
-    - !reference [.bundle_install, script]
     - !reference [.npm_install, script]
   script:
-    - .gitlab/script/download-coverage.sh
+    - !reference [.bundle_install, script]
   cache:
     - <<: *gem_cache
       policy: pull-push
     - <<: *node_cache
-      policy: pull-push
-    - <<: *coverage_cache
       policy: pull-push
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -320,6 +323,9 @@ include:
     NO_COLOR: 1
   coverage: /^COVERAGE:\s+(\d{1,3}\.\d{1,2})\%/
   when: always
+  before_script:
+    - .gitlab/script/download-coverage.sh
+    - !reference [.ruby_runner, before_script]
   script:
     - bundle exec rake "ci:merge_coverage"
     - |
