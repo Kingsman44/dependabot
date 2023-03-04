@@ -122,14 +122,7 @@ module Dependabot
       #
       # @return [Array<Vulnerability>]
       def vulnerabilities
-        @vulnerabilities ||= if AppConfig.standalone?
-                               []
-                             else
-                               Vulnerability.active_vulnerability(
-                                 package_ecosystem: config_entry[:package_ecosystem],
-                                 package: dependency.name
-                               )
-                             end
+        @vulnerabilities ||= []
       end
 
       # Print skipped message
@@ -211,4 +204,8 @@ module Dependabot
       end
     end
   end
+end
+
+if AppConfig.service_mode?
+  Dependabot::Dependencies::UpdateChecker.prepend(Dependabot::Dependencies::ServiceMode::UpdateChecker)
 end

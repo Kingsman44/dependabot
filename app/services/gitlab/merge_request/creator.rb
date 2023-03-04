@@ -3,8 +3,7 @@
 module Gitlab
   module MergeRequest
     # :reek:LongParameterList
-    # :reek:InstanceVariableAssumption
-    # rubocop:disable Metrics/ClassLength, Metrics/ParameterLists
+    # rubocop:disable Metrics/ParameterLists
 
     class Creator < ApplicationService
       MR_OPTIONS = %i[
@@ -34,14 +33,7 @@ module Gitlab
       #
       # @return [Gitlab::ObjectifiedHash]
       def call
-        @mr = gitlab_creator.create
-
-        if mr && !AppConfig.standalone?
-          persist_mr
-          close_superseded_mrs
-        end
-
-        mr
+        gitlab_creator.create
       end
 
       private
@@ -53,8 +45,7 @@ module Gitlab
                   :updated_dependency,
                   :config_entry,
                   :credentials,
-                  :target_project_id,
-                  :mr
+                  :target_project_id
 
       # Gitlab merge request creator
       #
@@ -67,50 +58,12 @@ module Gitlab
           files: updated_dependency.updated_files,
           credentials: credentials,
           github_redirection_service: "github.com",
-          pr_message_footer: AppConfig.standalone ? nil : message_footer,
+          pr_message_footer: message_footer,
           automerge_candidate: updated_dependency.auto_mergeable?,
           vulnerabilities_fixed: updated_dependency.fixed_vulnerabilities,
           provider_metadata: { target_project_id: target_project_id },
           **mr_options
         ).send(:gitlab_creator)
-      end
-
-      # Persist merge request
-      #
-      # @return [void]
-      def persist_mr
-        ::MergeRequest.create!(
-          project: project,
-          id: mr.id,
-          iid: mr.iid,
-          package_ecosystem: config_entry[:package_ecosystem],
-          directory: config_entry[:directory],
-          state: "opened",
-          auto_merge: updated_dependency.auto_mergeable?,
-          squash: squash?,
-          update_from: updated_dependency.previous_versions,
-          update_to: updated_dependency.current_versions,
-          main_dependency: updated_dependency.name,
-          branch: gitlab_creator.branch_name,
-          target_branch: fetcher.source.branch,
-          commit_message: gitlab_creator.commit_message,
-          target_project_id: target_project_id
-        )
-      end
-
-      # Close superseded merge requests
-      #
-      # @return [void]
-      def close_superseded_mrs
-        superseded_mrs.each do |superseded_mr|
-          superseded_mr.close
-          BranchRemover.call(project.name, superseded_mr.branch)
-          Commenter.call(
-            target_project_id || project.name,
-            superseded_mr.iid,
-            "This merge request has been superseded by #{mr.web_url}"
-          )
-        end
       end
 
       # Get assignee ids
@@ -159,29 +112,15 @@ module Gitlab
       #
       # @return [Hash]
       def commit_message_options
-        return @commit_message_options if defined?(@commit_message_options)
-
         opts = config_entry[:commit_message_options].dup
         return {} unless opts
 
         trailers_security = opts.delete(:trailers_security)
         trailers_dev = opts.delete(:trailers_development)
-        return @commit_message_options = opts.merge({ trailers: trailers_security }) if vulnerable? && trailers_security
-        return @commit_message_options = opts.merge({ trailers: trailers_dev }) if !production? && trailers_dev
+        return opts.merge({ trailers: trailers_security }) if vulnerable? && trailers_security
+        return opts.merge({ trailers: trailers_dev }) if !production? && trailers_dev
 
-        @commit_message_options = opts
-      end
-
-      # List of open superseded merge requests
-      #
-      # @return [Mongoid::Criteria]
-      def superseded_mrs
-        project.superseded_mrs(
-          update_from: updated_dependency.previous_versions,
-          package_ecosystem: config_entry[:package_ecosystem],
-          directory: config_entry[:directory],
-          mr_iid: mr.iid
-        )
+        opts
       end
 
       # Squash merge request on auto-merge
@@ -196,22 +135,10 @@ module Gitlab
       # MR message footer with available commands
       #
       # @return [String]
-      def message_footer
-        <<~MSG
-          ---
-
-          <details>
-          <summary>Dependabot commands</summary>
-          <br />
-          You can trigger Dependabot actions by commenting on this MR
-
-          - `#{AppConfig.commands_prefix} rebase` will rebase this MR
-          - `#{AppConfig.commands_prefix} recreate` will recreate this MR rewriting all the manual changes and resolving conflicts
-
-          </details>
-        MSG
-      end
+      def message_footer; end
     end
   end
-  # rubocop:enable Metrics/ClassLength, Metrics/ParameterLists
+  # rubocop:enable Metrics/ParameterLists
 end
+
+Gitlab::MergeRequest::Creator.prepend(Gitlab::MergeRequest::ServiceMode::Creator) if AppConfig.service_mode?

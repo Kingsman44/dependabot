@@ -62,6 +62,13 @@ class AppConfig < ApplicationConfig
     dependabot_url && create_project_hook
   end
 
+  # App running in service mode
+  #
+  # @return [Boolean]
+  def service_mode?
+    !standalone
+  end
+
   def project_registration_allow_pattern
     if ENV["SETTINGS__PROJECT_REGISTRATION_NAMESPACE"]
       ApplicationHelper.log(:warn, <<~MSG)

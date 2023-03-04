@@ -138,12 +138,8 @@ describe Dependabot::MergeRequest::CreateService, integration: true, epic: :serv
     allow(Gitlab::MergeRequest::Commenter).to receive(:call)
   end
 
-  describe "standalone", :aggregate_failures do
+  describe "standalone", :standalone, :aggregate_failures do
     let(:existing_mr) { nil }
-
-    around do |example|
-      with_env("SETTINGS__STANDALONE" => "true") { example.run }
-    end
 
     context "with auto-merge" do
       it "creates merge request and sets to be merged automatically" do

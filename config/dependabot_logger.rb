@@ -15,15 +15,9 @@ class DependabotLogger
   class SimpleLogFormatter < Sidekiq::Logger::Formatters::Base
     # :reek:LongParameterList
     def call(severity, time, _program_name, message)
-      prefix = "[#{time}#{thread}] #{severity.ljust(5)} -- "
+      prefix = "[#{time}] #{severity.ljust(5)} -- "
 
       Rainbow(prefix).send(LOG_COLORS.fetch(severity, :silver)) + "#{message}\n"
-    end
-
-    def thread
-      return "" if AppConfig.standalone?
-
-      tid ? " tid=#{tid}" : ""
     end
   end
 
