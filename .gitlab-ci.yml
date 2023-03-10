@@ -45,7 +45,7 @@ dont-interrupt:
 cache-dependencies:
   extends:
     - .cache_dependencies
-    - .rules:main
+    - .rules:cache
 
 # ======================================================================================================================
 # Build Stage
@@ -54,7 +54,9 @@ compile-assets:
   extends:
     - .compile_assets
     - .rules:main
-  needs: [cache-dependencies]
+  needs:
+    - job: cache-dependencies
+      optional: true
 
 build-core-image:
   extends:
@@ -83,13 +85,17 @@ rubocop:
   extends:
     - .rubocop
     - .rules:main
-  needs: [cache-dependencies]
+  needs:
+    - job: cache-dependencies
+      optional: true
 
 reek:
   extends:
     - .reek
     - .rules:main
-  needs: [cache-dependencies]
+  needs:
+    - job: cache-dependencies
+      optional: true
 
 brakeman:
   extends:
@@ -116,19 +122,25 @@ unit-test-standalone:
   extends:
     - .unit-test-standalone
     - .rules:main
-  needs: [cache-dependencies]
+  needs:
+    - job: cache-dependencies
+      optional: true
 
 unit-test-service:
   extends:
     - .unit-test-service
     - .rules:main
-  needs: [cache-dependencies]
+  needs:
+    - job: cache-dependencies
+      optional: true
 
 system-test:
   extends:
     - .system-test
     - .rules:main
-  needs: [cache-dependencies]
+  needs:
+    - job: cache-dependencies
+      optional: true
 
 e2e-test-standalone-run:
   extends:
@@ -156,10 +168,11 @@ publish-coverage:
     - .coverage
     - .rules:coverage
   needs:
-    - cache-dependencies
-    - unit-test-standalone
-    - unit-test-service
-    - system-test
+    - job: unit-test-standalone
+    - job: unit-test-service
+    - job: system-test
+    - job: cache-dependencies
+      optional: true
 
 # ======================================================================================================================
 # Release Stage
