@@ -13,7 +13,7 @@
   "author": "andrejs",
   "devDependencies": {
     "@types/node": "^18.14.0",
-    "vitepress": "^1.0.0-alpha.49",
+    "vitepress": "^1.0.0-alpha.51",
     "vue": "^3.2.41"
   }
 }
