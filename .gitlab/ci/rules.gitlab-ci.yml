@@ -151,3 +151,9 @@
     - <<: *mr
       variables:
         BUILD_PLATFORM: linux/amd64 # do not build arm images on code change mrs
+
+.rules:cache:
+  rules:
+    - *main # run on main to regenerate if cache was cleared
+    - <<: *mr
+      changes: *dependency_changes
