@@ -36,5 +36,5 @@ function install_qemu() {
 }
 
 function setup_buildx() {
-  docker buildx create --use
+  docker buildx create --use --bootstrap
 }

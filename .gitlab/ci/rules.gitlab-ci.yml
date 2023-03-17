@@ -89,6 +89,17 @@
       when: manual
       allow_failure: true
 
+.rules:container-scan:
+  rules:
+    - <<: *main
+      changes: *container_changes
+    - <<: *merge_train
+      changes: *container_changes
+    - <<: *mr
+      changes: *container_changes
+      when: manual
+      allow_failure: true
+
 .rules:migration-test:
   rules:
     - <<: *main
@@ -133,10 +144,6 @@
     - <<: *fork
       when: never
     - *release
-
-.rules:build-core-image:
-  rules:
-    - when: never # TODO: reenable once gitlab has capability to build arm images
 
 .rules:build-image:
   rules:
