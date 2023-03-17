@@ -22,6 +22,7 @@ variables:
   QEMU_IMAGE: tonistiigi/binfmt:qemu-v7.0.0
   # Misc
   DOCKER_VERSION: "23.0"
+  BUILDKIT_VERSION: "0.11.4"
   CODACY_VERSION: "13.10.7"
   DEPENDENCY_SCANNING_DISABLED: "true"
   SAST_DISABLED: "true"
@@ -58,18 +59,11 @@ compile-assets:
     - job: cache-dependencies
       optional: true
 
-build-core-image:
-  extends:
-    - .build_core_image
-    - .rules:build-core-image
-
 build-app-image:
   extends:
     - .build_app_image
     - .rules:build-image
   needs:
-    - job: build-core-image
-      optional: true
     - job: compile-assets
       artifacts: true
 
@@ -114,6 +108,14 @@ license-scan:
     - .license_scan
     - .rules:license-scan
   needs: []
+
+container-scan:
+  extends:
+    - .container_scan
+    - .rules:container-scan
+  needs:
+    - cache-dependencies
+    - build-app-image
 
 # ======================================================================================================================
 # Test Stage

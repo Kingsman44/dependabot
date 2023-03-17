@@ -110,6 +110,28 @@ include:
     expire_in: 1 day
     when: always
 
+.image_builder:
+  image: registry.gitlab.com/dependabot-gitlab/ci-images:docker-${DOCKER_VERSION}-buildkit-${BUILDKIT_VERSION}
+  stage: build
+  extends: .large_runner
+  services:
+    - name: moby/buildkit:v${BUILDKIT_VERSION}
+      alias: buildkit
+      command:
+        - --addr
+        - tcp://0.0.0.0:1234
+  before_script:
+    - source .gitlab/script/utils.sh
+    - echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin
+  script:
+    - .gitlab/script/build-image.sh
+
+.snyk_runner:
+  stage: static analysis
+  image: registry.gitlab.com/dependabot-gitlab/ci-images:docker-${DOCKER_VERSION}-snyk-1.11
+  extends:
+    - .docker_runner
+
 # ======================================================================================================================
 # Jobs
 # ======================================================================================================================
@@ -154,34 +176,8 @@ include:
       - public/assets
 
 .build_app_image:
-  stage: build
   extends:
-    - .docker_runner
-    - .large_runner
-  timeout: 180m
-  before_script:
-    - !reference [.docker_runner, before_script]
-    - setup_buildx
-    - |
-      if [[ "$BUILD_PLATFORM" =~ arm64 ]]; then
-        install_qemu
-      fi
-  script:
-    - .gitlab/script/build-image.sh
-
-.build_core_image:
-  stage: build
-  extends:
-    - .docker_runner
-    - .large_runner
-  needs: []
-  timeout: 180m
-  before_script:
-    - !reference [.docker_runner, before_script]
-    - install_qemu
-    - setup_buildx
-  script:
-    - .gitlab/script/build-core-image.sh
+    - .image_builder
 
 .build_docs:
   stage: build
@@ -228,6 +224,14 @@ include:
         - Gemfile.lock
     paths:
       - .gitlab/cache
+
+.container_scan:
+  stage: static analysis
+  extends:
+    - .snyk_runner
+    - .ruby_runner
+  script:
+    - bundle exec rake "ci:container_scan[$APP_IMAGE]"
 
 # ----------------------------------------------------------------------------------------------------------------------
 # test stage
