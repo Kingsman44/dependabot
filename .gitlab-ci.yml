@@ -22,7 +22,6 @@ variables:
   QEMU_IMAGE: tonistiigi/binfmt:qemu-v7.0.0
   # Misc
   DOCKER_VERSION: "23.0"
-  BUILDKIT_VERSION: "0.11.4"
   CODACY_VERSION: "13.10.7"
   DEPENDENCY_SCANNING_DISABLED: "true"
   SAST_DISABLED: "true"
