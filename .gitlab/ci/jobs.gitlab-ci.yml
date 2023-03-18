@@ -111,18 +111,24 @@ include:
     when: always
 
 .image_builder:
-  image: registry.gitlab.com/dependabot-gitlab/ci-images:docker-${DOCKER_VERSION}-buildkit-${BUILDKIT_VERSION}
+  image:
+    name: registry.gitlab.com/dependabot-gitlab/ci-images:buildkit-latest
+    entrypoint: [""]
   stage: build
   extends: .large_runner
-  services:
-    - name: moby/buildkit:v${BUILDKIT_VERSION}
-      alias: buildkit
-      command:
-        - --addr
-        - tcp://0.0.0.0:1234
   before_script:
     - source .gitlab/script/utils.sh
-    - echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin
+    - |
+      mkdir -p $HOME/.docker
+      cat <<- EOF > $HOME/.docker/config.json
+      {
+        "auths": {
+          "$CI_REGISTRY": {
+            "auth": "$(echo -n $CI_REGISTRY_USER:$CI_REGISTRY_PASSWORD | base64)"
+          }
+        }
+      }
+      EOF
   script:
     - .gitlab/script/build-image.sh
 

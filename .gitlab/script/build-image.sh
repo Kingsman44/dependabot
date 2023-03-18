@@ -14,7 +14,7 @@ images="${image}:${CURRENT_TAG},${image}:${latest_tag}"
 core_image="registry.gitlab.com/dependabot-gitlab/dependabot/core:v${core_version}"
 
 log_with_header "Building image '${image}:${CURRENT_TAG}'"
-buildctl --addr "tcp://buildkit:1234" build \
+buildctl-daemonless.sh build \
   --frontend dockerfile.v0 \
   --local context=. \
   --local dockerfile=. \
