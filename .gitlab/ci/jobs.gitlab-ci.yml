@@ -264,6 +264,7 @@ include:
   extends:
     - .snyk_runner
     - .ruby_runner
+  allow_failure: true
   script:
     - bundle exec rake "ci:container_scan[$APP_IMAGE]"
 

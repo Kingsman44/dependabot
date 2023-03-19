@@ -60,7 +60,7 @@ class FullContainerScan
   #
   # @return [String]
   def scan_result
-    @scan_result ||= `snyk container test #{app_image} --file=Dockerfile --exclude-base-image-vulns --app-vulns --json`
+    @scan_result ||= `snyk container test #{app_image} --file=Dockerfile.core --exclude-base-image-vulns --app-vulns --json` # rubocop:disable Layout/LineLength
   end
   alias_method :run_scan, :scan_result
 
