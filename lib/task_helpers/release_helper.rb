@@ -70,11 +70,13 @@ class ReleaseHelper
 
   attr_reader :version_file_name, :version_file, :version
 
+  delegate :parse, to: SemVer
+
   # Current version
   #
   # @return [String]
   def ref_from
-    @ref_from ||= "v#{version_file.match(/VERSION = "(\d+\.\d+\.\d+)"/)[1]}"
+    @ref_from ||= "v#{version_file.match(/VERSION = "(\d+\.\d+\.\d+(-alpha\.\d+)?)"/)[1]}"
   end
 
   # New version
@@ -89,7 +91,7 @@ class ReleaseHelper
   # @param [String] ref_from
   # @return [SemVer]
   def patch(ref_from)
-    semver(ref_from).tap { |ver| ver.patch += 1 }
+    parse(ref_from).tap { |ver| ver.patch += 1 }
   end
 
   # Increase minor version
@@ -97,7 +99,7 @@ class ReleaseHelper
   # @param [String] ref_from
   # @return [SemVer]
   def minor(ref_from)
-    semver(ref_from).tap do |ver|
+    parse(ref_from).tap do |ver|
       ver.minor += 1
       ver.patch = 0
     end
@@ -108,18 +110,22 @@ class ReleaseHelper
   # @param [String] ref_from
   # @return [SemVer]
   def major(ref_from)
-    semver(ref_from).tap do |ver|
+    parse(ref_from).tap do |ver|
       ver.major += 1
       ver.minor = 0
       ver.patch = 0
     end
   end
 
-  # Semver of ref from
+  # Increase pre-release version
   #
   # @param [String] ref_from
   # @return [SemVer]
-  def semver(ref_from)
-    SemVer.parse(ref_from)
+  def pre(ref_from)
+    parse(ref_from).tap do |ver|
+      raise("Version number missing prerelease component!") unless var.special
+
+      ver.special = ver.special.gsub(/\d+/) { |num| num.to_i.next }
+    end
   end
 end
