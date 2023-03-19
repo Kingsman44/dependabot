@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class UpdateRunnerJob < ApplicationJob
+  include UpdaterContext
+
   queue_as :default
 
   sidekiq_options retry: UpdaterConfig.job_retries
@@ -15,7 +17,9 @@ class UpdateRunnerJob < ApplicationJob
                                                  .slice(:project_name, :package_ecosystem, :directory)
                                                  .values
 
-    runner_class.call(project_name, package_ecosystem, directory)
+    run_within_context(job_details("dep-update", project_name, package_ecosystem, directory)) do
+      runner_class.call(project_name, package_ecosystem, directory)
+    end
   end
 
   private
