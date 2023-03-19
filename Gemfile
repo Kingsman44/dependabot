@@ -56,7 +56,7 @@ group :test do
 end
 
 group :development do
-  gem "git", "~> 1.17", require: false
+  gem "git", "~> 1.18", require: false
   gem "pry-rails", "~> 0.3.9"
   gem "semver2", "~> 3.4", require: false
   gem "solargraph", "~> 0.48.0", require: false
