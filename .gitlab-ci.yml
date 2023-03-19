@@ -221,6 +221,8 @@ update-standalone-repo:
     - .update_standalone
     - .rules:release
   needs: [release-image]
+  rules:
+    - when: never
 
 pages:
   extends:
