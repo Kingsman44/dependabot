@@ -6,7 +6,7 @@ module ServiceMode
     #
     # @param [Hash] args
     # @return [Array]
-    def perform(args)
+    def perform(project_name, package_ecosystem, directory)
       super
     ensure
       save_execution_details

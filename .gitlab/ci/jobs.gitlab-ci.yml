@@ -72,7 +72,6 @@ include:
     - docker
   variables:
     DOCKER_HOST: tcp://docker:2375
-    DOCKER_BUILDKIT: 1
   before_script:
     - source .gitlab/script/utils.sh
     - echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin
@@ -130,7 +129,7 @@ include:
       }
       EOF
   script:
-    - .gitlab/script/build-image.sh
+    - .gitlab/script/build-image.sh $IMAGE_TYPE
 
 .snyk_runner:
   stage: static analysis
@@ -168,10 +167,20 @@ include:
       policy: pull-push
 
 # ----------------------------------------------------------------------------------------------------------------------
-# build stage
+# compile stage
 #
+.build_docs:
+  stage: compile
+  extends:
+    - .node_runner
+  script:
+    - npm run "docs:build"
+  artifacts:
+    paths:
+      - vitepress
+
 .compile_assets:
-  stage: build
+  stage: compile
   extends: .ruby_runner
   script:
     - bundle exec rake assets:precompile
@@ -181,19 +190,38 @@ include:
     paths:
       - public/assets
 
-.build_app_image:
-  extends:
-    - .image_builder
+# ----------------------------------------------------------------------------------------------------------------------
+# build stage
+#
+.build_core_image:
+  extends: .image_builder
+  variables:
+    IMAGE_TYPE: core
 
-.build_docs:
-  stage: build
-  extends:
-    - .node_runner
-  script:
-    - npm run "docs:build"
-  artifacts:
-    paths:
-      - vitepress
+.build_bundler_image:
+  extends: .image_builder
+  variables:
+    IMAGE_TYPE: bundler
+
+.build_ecosystem_images:
+  extends: .image_builder
+  parallel:
+    matrix:
+      - IMAGE_TYPE:
+        - npm
+        - gomod
+        - pip
+        - docker
+        - composer
+        - pub
+        - cargo
+        - nuget
+        - maven
+        - gradle
+        - mix
+        - terraform
+        - elm
+        - gitsubmodule
 
 # ----------------------------------------------------------------------------------------------------------------------
 # 'static analysis' stage
@@ -259,9 +287,9 @@ include:
   services:
     - name: ${MOCK_IMAGE}
       alias: smocker
-    - name: bitnami/redis:7.0-debian-10
+    - name: bitnami/redis:7.0-debian-11
       alias: redis
-    - name: bitnami/mongodb:5.0-debian-10
+    - name: bitnami/mongodb:6.0-debian-11
       alias: mongodb
   variables:
     MOCK_HOST: smocker

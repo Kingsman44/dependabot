@@ -61,7 +61,7 @@ module Cron
       Sidekiq::Cron::Job.new(
         name: cron_job_name(package_ecosystem, directory),
         cron: opts[:cron],
-        class: "DependencyUpdateJob",
+        class: "UpdateRunnerJob",
         args: { "project_name" => project.name, "package_ecosystem" => package_ecosystem, "directory" => directory },
         active_job: true,
         description: "Update #{package_ecosystem} dependencies for #{project.name} in #{directory}"

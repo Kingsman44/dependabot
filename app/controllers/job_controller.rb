@@ -7,7 +7,7 @@ class JobController < ApplicationController
     job = Update::Job.find(params.require(:id))
     project = Project.find(job.project_id)
 
-    DependencyUpdateJob.perform_later(
+    UpdateRunnerJob.perform_later(
       project_name: project.name,
       package_ecosystem: job.package_ecosystem,
       directory: job.directory

@@ -16,7 +16,8 @@ class NotifyReleaseJob < ApplicationJob
       Dependabot::UpdateService.call(
         dependency_name: name,
         package_ecosystem: package_ecosystem,
-        **config
+        directory: config[:directory],
+        project_name: config[:project_name]
       )
     end
   end

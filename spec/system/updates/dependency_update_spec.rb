@@ -72,9 +72,7 @@ describe "dependency updates", :system, type: :request, epic: :system, feature: 
     allow(Vulnerability).to receive(:where) { vulnerabilities }
   end
 
-  describe "with sidekiq" do
-    include ActiveJob::TestHelper
-
+  describe "with active job" do
     subject(:job) { DependencyUpdateJob }
 
     context "with dependency update job", :aggregate_failures do
@@ -109,7 +107,7 @@ describe "dependency updates", :system, type: :request, epic: :system, feature: 
       end
 
       it "performs dependency update job and creates dependency update merge requests" do
-        perform_enqueued_jobs { job.perform_later(args) }
+        job.perform_now(*args.values)
 
         expect(mrs.map(&:main_dependency)).to eq(%w[faker rubocop])
         expect(mrs.find { |mr| mr.main_dependency == "faker" }.auto_merge).to eq(true)
@@ -120,7 +118,7 @@ describe "dependency updates", :system, type: :request, epic: :system, feature: 
     end
   end
 
-  describe "without sidekiq" do
+  describe "without active job" do
     subject(:update_dependencies) do
       Dependabot::UpdateService.call(
         project_name: project.name,

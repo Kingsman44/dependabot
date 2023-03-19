@@ -47,6 +47,7 @@ or
 - `SETTINGS__DRY_RUN` - run check for dependency updates but do not update anything. Default: `false`
 - `SETTINGS__COMMANDS_PREFIX` - bot name/prefix for comment commands in merge requests
 - `SETTINGS__ANONYMOUS_ACCESS` - unauthenticated access to projects page. Default: `true`
+- `SETTINGS__DEPLOY_MODE` - application deployment mode, `compose` or `k8s`. This setting is used internally to determine how updater containers should be created.
 
 ### Access
 
@@ -83,8 +84,11 @@ token set in gitlab webhook configuration will be ignored
 Not applicable for standalone mode
 :::
 
-- `SETTINGS__UPDATE_RETRY` - amount of retries for dependency update job or `false` to disable, default: 2
+- `SETTINGS__UPDATE_RETRY` - amount of retries for dependency update job or `false` to disable. Default: `2`
 - `SETTINGS__EXPIRE_RUN_DATA` - purge persisted dependency update run logs from database after period of time in seconds, default 1 month
+- `SETTINGS__UPDATER_TEMPLATE_PATH` - path to template file describing updater container setup, set automatically via helm chart deployment and set to `docker-compose.yml` in app root in case of docker-compose deployment
+- `SETTINGS__DELETE_UPDATER_CONTAINER` - remove updater container after dependency updates finished. Default: `true`
+- `SETTINGS__UPDATER_CONTAINER_STARTUP_TIMEOUT` - timeout in seconds before updater pod is considered to not have started successfully and update aborted. Default: `180`
 
 ### Project registration
 

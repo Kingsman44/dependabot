@@ -6,11 +6,8 @@ namespace :dependabot do # rubocop:disable Metrics/BlockLength
     blank_keys = %i[project package_ecosystem directory].reject { |key| args[key] }
     raise(ArgumentError, "#{blank_keys} must not be blank") unless blank_keys.empty?
 
-    errors = DependencyUpdateJob.perform_now(
-      "project_name" => args[:project],
-      "package_ecosystem" => args[:package_ecosystem],
-      "directory" => args[:directory]
-    )
+    errors = DependencyUpdateJob.perform_now(args[:project], args[:package_ecosystem], args[:directory])
+    next unless AppConfig.standalone?
     next if errors.empty?
 
     errors_string = errors.map { |it| "- #{it}" }.join("\n")
@@ -20,6 +17,8 @@ namespace :dependabot do # rubocop:disable Metrics/BlockLength
     )
     exit(1)
   rescue StandardError => e
+    next unless AppConfig.standalone?
+
     ApplicationHelper.log(:error, "Dependency update execution failed with error:")
     ApplicationHelper.log_error(e)
     exit(1)

@@ -1,9 +1,23 @@
+# Definition for running deployed version of dependabot-gitlab using docker-compose
+# In case of using custom docker-compose.yml, it needs to be mounted inside 'worker' service
+#   with path exposed via 'SETTINGS__UPDATER_TEMPLATE_PATH' envronment variables
+
 version: "3.8"
+
+# Dependabot-gitlab base image
+# When custom image is used, updater counterpart with postfix '/${ecosystem}' must exist.
+# Example:
+#   andrcuns/dependabot-gitlab-updater-bundler:latest
+x-base-image: &base_image
+  "${BASE_IMAGE:-andrcuns/dependabot-gitlab:latest}"
 
 x-environment: &environment_variables
   REDIS_URL: redis://redis:6379
   MONGODB_URL: mongodb:27017
   RAILS_ENV: production
+  BASE_IMAGE: *base_image
+  # App deployment mode
+  SETTINGS__DEPLOY_MODE: compose
   # Gitlab api token
   SETTINGS__GITLAB_ACCESS_TOKEN:
   # Github api token
@@ -24,45 +38,58 @@ x-environment: &environment_variables
   SETTINGS__PROJECT_REGISTRATION:
   # Rest of the possible configuration options
   # https://gitlab.com/dependabot-gitlab/dependabot/-/blob/master/doc/environment.md
-x-volumes: &service_volumes
-  volumes:
-    - tmp:/home/dependabot/app/tmp
+
+# Updater container definition, app dynamically loads this definition when scheduling dependency updater containers
+# If custom volumes or variables are required for dependency update process, it should be placed here
+x-updater:
+  network_mode: "host"
+  environment:
+    <<: *environment_variables
 
 services:
   redis:
     image: ${REDIS_IMAGE:-bitnami/redis:7.0-debian-11}
-    ports:
-      - 6379:6379
     volumes:
       - redis-data:/bitnami/redis/data
     environment:
       ALLOW_EMPTY_PASSWORD: ${REDIS_ALLOW_EMPTY_PASSWORD:-yes}
       REDIS_EXTRA_FLAGS: ${REDIS_EXTRA_FLAGS}
+
   mongodb:
     image: ${MONGODB_IMAGE:-bitnami/mongodb:6.0-debian-11}
-    ports:
-      - 27017:27017
     volumes:
       - mongodb-data:/bitnami/mongodb
     environment:
       ALLOW_EMPTY_PASSWORD: ${MONGODB_ALLOW_EMPTY_PASSWORD:-yes}
       MONGODB_EXTRA_FLAGS: ${MONGODB_EXTRA_FLAGS}
 
+  docker:
+    image: docker:23.0.1-dind
+    privileged: true
+    environment:
+      DOCKER_TLS_CERTDIR: "/certs"
+    volumes:
+      - docker-images:/var/lib/docker
+      - docker-certs-ca:/certs/ca
+      - docker-certs-client:/certs/client
+
   migration:
-    image: ${APP_IMAGE:-andrcuns/dependabot-gitlab:latest}
+    image: *base_image
     depends_on:
       - mongodb
-    <<: *service_volumes
+    volumes:
+      - tmp:/home/dependabot/app/tmp
     environment:
       <<: *environment_variables
     command: rails db:migrate
 
   web:
-    image: ${APP_IMAGE:-andrcuns/dependabot-gitlab:latest}
+    image: *base_image
     depends_on:
       - redis
       - migration
-    <<: *service_volumes
+    volumes:
+      - tmp:/home/dependabot/app/tmp
     environment:
       <<: *environment_variables
       RAILS_SERVE_STATIC_FILES: "true"
@@ -77,13 +104,19 @@ services:
       start_period: 20s
 
   worker:
-    image: ${APP_IMAGE:-andrcuns/dependabot-gitlab:latest}
+    image: *base_image
     depends_on:
       - redis
       - migration
-    <<: *service_volumes
+    volumes:
+      - tmp:/home/dependabot/app/tmp
+      - docker-certs-client:/certs/client:ro
     environment:
       <<: *environment_variables
+      DOCKER_HOST: tcp://docker:2376
+      DOCKER_CERT_PATH: "/certs/client"
+      DOCKER_TLS_VERIFY: 1
+      SETTINGS__UPDATER_TEMPLATE_PATH: docker-compose.yml
       SETTINGS__METRICS:
     ports:
       - 7433:7433
@@ -99,3 +132,6 @@ volumes:
   redis-data:
   mongodb-data:
   tmp:
+  docker-images:
+  docker-certs-ca:
+  docker-certs-client:

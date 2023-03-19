@@ -3,21 +3,21 @@
 # Dependency update job
 #
 class DependencyUpdateJob < ApplicationJob
-  queue_as :default
+  # Don't allow enquing this job
+  private_class_method :perform_later
 
-  sidekiq_options retry: AppConfig.sidekiq_retry
+  def perform(project_name, package_ecosystem, directory)
+    @project_name = project_name
+    @package_ecosystem = package_ecosystem
+    @directory = directory
 
-  # Perform dependency updates and merge request creation
-  #
-  # @param [Hash] args
-  # @return [Array]
-  def perform(args)
-    symbolized_args = args.symbolize_keys
-    @project_name, @package_ecosystem, @directory = symbolized_args
-                                                    .slice(:project_name, :package_ecosystem, :directory)
-                                                    .values
-
-    execute { Dependabot::UpdateService.call(symbolized_args) }
+    execute do
+      Dependabot::UpdateService.call(
+        project_name: project_name,
+        package_ecosystem: package_ecosystem,
+        directory: directory
+      )
+    end
 
     UpdateFailures.fetch
   rescue StandardError => e

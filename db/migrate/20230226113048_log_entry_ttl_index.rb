@@ -7,7 +7,7 @@ class LogEntryTtlIndex < Mongoid::Migration
     end
 
     Update::LogEntry.create_indexes
-    Update::LogEntry.where(:timestamp.lt => Time.zone.now - AppConfig.expire_run_data).delete
+    Update::LogEntry.where(:timestamp.lt => Time.zone.now - UpdaterConfig.expire_run_data).delete
     Update::LogEntry.all.update_all("$set" => { created_at: Time.zone.now }) # rubocop:disable Rails/SkipsModelValidations
   end
 

@@ -20,6 +20,6 @@ module Update
 
     belongs_to :run, class_name: "Update::Run"
 
-    index({ created_at: 1 }, { expire_after_seconds: AppConfig.expire_run_data })
+    index({ created_at: 1 }, { expire_after_seconds: UpdaterConfig.expire_run_data })
   end
 end
