@@ -3,6 +3,8 @@
 # Dependency update job
 #
 class DependencyUpdateJob < ApplicationJob
+  include UpdaterContext
+
   # Don't allow enquing this job
   private_class_method :perform_later
 
@@ -11,7 +13,7 @@ class DependencyUpdateJob < ApplicationJob
     @package_ecosystem = package_ecosystem
     @directory = directory
 
-    execute do
+    run_within_context(job_details("dep-update", project_name, package_ecosystem, directory)) do
       Dependabot::UpdateService.call(
         project_name: project_name,
         package_ecosystem: package_ecosystem,
@@ -45,32 +47,9 @@ class DependencyUpdateJob < ApplicationJob
   #
   # @return [Update::Run]
   def update_run
-    @update_run ||= Update::Run.create!(
-      job: update_job
-    )
+    @update_run ||= Update::Run.create!(job: update_job)
   end
   alias_method :create_update_run, :update_run
-
-  # Execute dependency updates
-  #
-  # @return [void]
-  def execute(&block)
-    run_within_context(job_execution_context, &block)
-  end
-
-  # Dependency update execution context
-  #
-  # @return [String]
-  def job_execution_context
-    return unless project_name && package_ecosystem && directory
-
-    {
-      job: "dep-update",
-      project: project_name,
-      ecosystem: package_ecosystem,
-      directory: directory == "/" ? nil : directory
-    }.compact
-  end
 end
 
 DependencyUpdateJob.prepend(ServiceMode::DependencyUpdateJob) if AppConfig.service_mode?

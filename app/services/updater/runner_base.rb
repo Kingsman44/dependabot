@@ -11,7 +11,7 @@ module Updater
     end
 
     def call
-      log(:info, "Starting dependency updater for '#{project_name}=>#{package_ecosystem}=>#{directory}'")
+      log(:info, "Starting dependency updater")
     end
 
     private

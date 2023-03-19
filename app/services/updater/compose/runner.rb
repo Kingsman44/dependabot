@@ -5,8 +5,6 @@ require "open3"
 
 module Updater
   module Compose
-    # :reek:InstanceVariableAssumption
-
     class Runner < RunnerBase
       def call
         super
