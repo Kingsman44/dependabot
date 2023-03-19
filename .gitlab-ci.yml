@@ -2,6 +2,7 @@
 # Global
 # ======================================================================================================================
 stages:
+  - compile
   - build
   - static analysis
   - test
@@ -16,8 +17,10 @@ default:
 variables:
   # App tags
   CURRENT_TAG: ${CI_COMMIT_REF_SLUG}-${CI_COMMIT_SHORT_SHA}
-  # Docker images
+  # App images
   APP_IMAGE: ${CI_REGISTRY_IMAGE}/dev:${CURRENT_TAG}
+  BUNDLER_IMAGE: ${CI_REGISTRY_IMAGE}/dev/bundler:${CURRENT_TAG}
+  # Helper images
   MOCK_IMAGE: thiht/smocker:0.18.0
   QEMU_IMAGE: tonistiigi/binfmt:qemu-v7.0.0
   # Misc
@@ -48,7 +51,7 @@ cache-dependencies:
     - .rules:cache
 
 # ======================================================================================================================
-# Build Stage
+# Compile Stage
 # ======================================================================================================================
 compile-assets:
   extends:
@@ -58,18 +61,34 @@ compile-assets:
     - job: cache-dependencies
       optional: true
 
-build-app-image:
-  extends:
-    - .build_app_image
-    - .rules:build-image
-  needs:
-    - job: compile-assets
-      artifacts: true
-
 build-docs:
   extends:
     - .build_docs
     - .rules:build-docs
+  needs: [cache-dependencies]
+
+# ======================================================================================================================
+# Build Stage
+# ======================================================================================================================
+build-core-image:
+  extends:
+    - .build_core_image
+    - .rules:build-core-image
+  needs:
+    - job: compile-assets
+      artifacts: true
+
+build-bundler-image:
+  extends:
+    - .build_bundler_image
+    - .rules:build-core-image
+  needs: []
+
+build-ecosystem-images:
+  extends:
+    - .build_ecosystem_images
+    - .rules:build-ecosystem-images
+  needs: []
 
 # ======================================================================================================================
 # Static analysis stage
@@ -113,8 +132,9 @@ container-scan:
     - .container_scan
     - .rules:container-scan
   needs:
-    - cache-dependencies
-    - build-app-image
+    - job: build-core-image
+    - job: cache-dependencies
+      optional: true
 
 # ======================================================================================================================
 # Test Stage
@@ -147,19 +167,19 @@ e2e-test-standalone-run:
   extends:
     - .standalone-test
     - .rules:main
-  needs: [build-app-image]
+  needs: [build-bundler-image]
 
 e2e-test-deployment-docker:
   extends:
     - .deploy-test
     - .rules:main
-  needs: [build-app-image]
+  needs: [build-core-image]
 
 migration-test:
   extends:
     - .migration-test
     - .rules:migration-test
-  needs: [build-app-image]
+  needs: [build-core-image]
 
 # ======================================================================================================================
 # Reporting

@@ -9,6 +9,7 @@
 !Gemfile
 !Gemfile.lock
 !Rakefile
+!docker-compose.yml
 
 !config/
 config/environments/

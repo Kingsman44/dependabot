@@ -46,8 +46,7 @@ RSpec.configure do |config|
       "DEPENDABOT_NATIVE_HELPERS_PATH" => Rails.root.join("helpers").to_s
     }
 
-    AppConfig.instance_variable_set(:@instance, nil)
-    CredentialsConfig.instance_variable_set(:@instance, nil)
+    [AppConfig, UpdaterConfig, CredentialsConfig].each { |conf| conf.instance_variable_set(:@instance, nil) }
 
     standalone_mode = (ENV["SETTINGS__STANDALONE"] == "true")
     standalone_spec = example.metadata[:standalone]

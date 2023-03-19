@@ -1,6 +1,6 @@
 # Reusable rules
 .mr: &mr
-  if: '$CI_MERGE_REQUEST_IID'
+  if: "$CI_MERGE_REQUEST_IID"
 .merge_train: &merge_train
   if: '$CI_MERGE_REQUEST_IID && $CI_MERGE_REQUEST_EVENT_TYPE == "merge_train"'
 .main: &main
@@ -20,7 +20,7 @@
   - lib/tasks/dependabot.rake
   - public/**/*
   - config.ru
-  - Dockerfile
+  - Dockerfile.*
   - Gemfile
   - Gemfile.lock
   - Rakefile
@@ -28,11 +28,7 @@
 .dependency_changes: &dependency_changes
   - Gemfile.lock
   - package-lock.json
-  - Dockerfile
-
-.container_changes: &container_changes
-  - Gemfile.lock
-  - Dockerfile
+  - Dockerfile.*
 
 .db_changes: &db_changes
   - db/**/*.rb
@@ -92,11 +88,11 @@
 .rules:container-scan:
   rules:
     - <<: *main
-      changes: *container_changes
+      changes: *dependency_changes
     - <<: *merge_train
-      changes: *container_changes
+      changes: *dependency_changes
     - <<: *mr
-      changes: *container_changes
+      changes: *dependency_changes
       when: manual
       allow_failure: true
 
@@ -145,7 +141,7 @@
       when: never
     - *release
 
-.rules:build-image:
+.rules:build-core-image:
   rules:
     - <<: *main
       variables:
@@ -158,6 +154,22 @@
     - <<: *mr
       variables:
         BUILD_PLATFORM: linux/amd64 # do not build arm images on code change mrs
+
+.rules:build-ecosystem-images:
+  rules:
+    - <<: *main
+      variables:
+        LATEST_TAG: latest
+    - <<: *release
+      variables:
+        LATEST_TAG: latest
+    - <<: *mr
+      changes:
+        - Dockerfile.ecosystem
+        - Gemfile.lock
+    - <<: *core_update
+      changes:
+        - Gemfile.lock
 
 .rules:cache:
   rules:

@@ -3,7 +3,7 @@
 describe "rake", epic: :tasks do # rubocop:disable RSpec/DescribeClass
   include_context "with rake helper"
 
-  describe "dependabot:update" do
+  describe "dependabot:update", :standalone do
     let(:errors) { [] }
     let(:args) do
       {
@@ -21,9 +21,9 @@ describe "rake", epic: :tasks do # rubocop:disable RSpec/DescribeClass
       task.invoke(*args.values)
 
       expect(DependencyUpdateJob).to have_received(:perform_now).with(
-        "project_name" => args[:project],
-        "package_ecosystem" => args[:package_ecosystem],
-        "directory" => args[:directory]
+        args[:project],
+        args[:package_ecosystem],
+        args[:directory]
       )
     end
 
@@ -31,7 +31,7 @@ describe "rake", epic: :tasks do # rubocop:disable RSpec/DescribeClass
       expect { task.invoke(*args.values[0..1]) }.to raise_error(SystemExit)
     end
 
-    context "with errors in dependency updates", feature: "dependabot:update" do
+    context "with errors in dependency updates" do
       let(:errors) { ["Some error!"] }
       let(:task_name) { "dependabot:update" }
 

@@ -21,12 +21,12 @@ module Dependabot
   # Main entrypoint class for updating dependencies and creating merge requests
   #
   class UpdateService < UpdateBase
-    def initialize(args)
-      super(args[:project_name])
+    def initialize(project_name:, package_ecosystem:, directory:, dependency_name: nil)
+      super(project_name)
 
-      @package_ecosystem = args[:package_ecosystem]
-      @directory = args[:directory]
-      @dependency_name = args[:dependency_name]
+      @package_ecosystem = package_ecosystem
+      @directory = directory
+      @dependency_name = dependency_name
     end
 
     # Create or update mr's for dependencies

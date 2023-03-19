@@ -24,8 +24,9 @@ services:
     build:
       context: ../
       target: development
+      dockerfile: ../Dockerfile.core
       args:
-        CORE_IMAGE: registry.gitlab.com/dependabot-gitlab/dependabot/core:${CORE_VERSION:-latest} # multi-arch image
+        BASE_IMAGE: ghcr.io/andrcuns/dependabot-updater-bundler:latest
     environment:
       RAILS_ENV: test
       REDIS_URL: redis://redis:6379

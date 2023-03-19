@@ -25,8 +25,8 @@ function log_with_header() {
   log_info "$delimiter"
 }
 
-function dependabot_version() {
-  echo "$(awk '/dependabot-omnibus \([0-9.]+\)/ {print $2}' Gemfile.lock | sed 's/[()]//g')"
+function dependabot_revision() {
+  echo "$(awk '/revision: .*$/ {print $2}' Gemfile.lock)"
 }
 
 function install_qemu() {

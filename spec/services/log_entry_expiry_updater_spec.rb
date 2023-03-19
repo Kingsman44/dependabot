@@ -7,7 +7,7 @@ describe LogEntryExpiryUpdater, :integration do
 
     create(:update_log_entry)
 
-    allow(AppConfig).to receive(:expire_run_data).and_return(3600)
+    allow(UpdaterConfig).to receive(:expire_run_data).and_return(3600)
   end
 
   it "updates ttl index for log entries model" do

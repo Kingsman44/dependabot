@@ -4,6 +4,8 @@ set -euo pipefail
 
 source "$(dirname "$0")/utils.sh"
 
+export BASE_IMAGE=$APP_IMAGE
+
 log_with_header "Setting up dependabot app"
 log "** Pulling docker images **"
 docker compose pull --quiet --include-deps 2>/dev/null

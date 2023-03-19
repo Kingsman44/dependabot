@@ -24,9 +24,9 @@ docker run -d \
 log "** Setting mock expectations **"
 script/set-mock.sh standalone docker
 
-log_with_header "Running standalone dependency updates"
-log "** Pulling image '${APP_IMAGE}' **"
-docker pull --quiet $APP_IMAGE
+log_with_header "Running standalone gem dependency updates"
+log "** Pulling image '${BUNDLER_IMAGE}' **"
+docker pull --quiet $BUNDLER_IMAGE
 
 log "** Running rake task 'dependabot:update[dependabot-gitlab/testing,bundler,/]' **"
 command time -o time.txt -f "%e" docker run --rm -i \
@@ -37,5 +37,5 @@ command time -o time.txt -f "%e" docker run --rm -i \
   -e SETTINGS__LOG_LEVEL=debug \
   -e SETTINGS__LOG_COLOR=true \
   --network $network \
-  $APP_IMAGE \
+  $BUNDLER_IMAGE \
   rake 'dependabot:update[dependabot-gitlab/testing,bundler,/]'

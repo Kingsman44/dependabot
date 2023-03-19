@@ -1,6 +1,6 @@
-ARG CORE_IMAGE=dependabot/dependabot-core:latest
+ARG BASE_IMAGE=ghcr.io/andrcuns/dependabot-updater-core:latest
 
-FROM ${CORE_IMAGE} as core
+FROM ${BASE_IMAGE} as core
 
 FROM core as development
 
@@ -21,24 +21,44 @@ FROM core as production
 
 USER root
 
+# Install system deps
+RUN set -eux; \
+    apt-get update && apt-get install -y --no-install-recommends \
+    autoconf \
+    ca-certificates \
+    curl \
+    gnupg \
+    lsb-release \
+    && apt-get autoclean \
+    && rm -rf /var/lib/apt/lists/*;
+
+# Install jemmaloc
 ARG JEMALLOC_VERSION=5.3.0
 ARG JEMALLOC_DOWNLOAD_URL="https://github.com/jemalloc/jemalloc/releases/download/${JEMALLOC_VERSION}/jemalloc-${JEMALLOC_VERSION}.tar.bz2"
 RUN set -eux; \
-    apt-get update \
-    && apt-get install -y --no-install-recommends autoconf \
-    && rm -rf /var/lib/apt/lists/*; \
-    \
     mkdir -p /usr/src/jemalloc \
     && cd /usr/src/jemalloc \
     && curl --fail --location --output jemalloc.tar.bz2 ${JEMALLOC_DOWNLOAD_URL}; \
-    \
     tar -xjf jemalloc.tar.bz2 && cd jemalloc-${JEMALLOC_VERSION}; \
-    ./autogen.sh --prefix=/usr && make -j "$(nproc)" install; \
-    \
-    rm -rf jemalloc.tar.bz2
+    ./autogen.sh --prefix=/usr \
+    && make -j "$(nproc)" install \
+    && make clean; \
+    rm -rf ../jemalloc.tar.bz2
+
+ARG DOCKER_VERSION=23.0.1
+ARG DOCKER_COMPOSE_VERSION=2.16.0
+RUN set -eux; \
+    mkdir -m 0755 -p /etc/apt/keyrings \
+    && curl -fsSL https://download.docker.com/linux/ubuntu/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg \
+    && echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu \
+    $(lsb_release -cs) stable" | tee /etc/apt/sources.list.d/docker.list > /dev/null; \
+    apt-get update && apt-get install -y --no-install-recommends \
+    docker-ce-cli=5:${DOCKER_VERSION}* \
+    docker-compose-plugin=${DOCKER_COMPOSE_VERSION}* \
+    && apt-get autoclean \
+    && rm -rf /var/lib/apt/lists/*;
 
 USER dependabot
-
 WORKDIR /home/dependabot/app
 
 ENV BUNDLE_PATH=vendor/bundle \
@@ -48,7 +68,11 @@ ENV BUNDLE_PATH=vendor/bundle \
 
 # Copy gemfile first so cache can be reused
 COPY --chown=dependabot:dependabot Gemfile Gemfile.lock ./
-RUN bundle install
+RUN set -eux; \
+    bundle install \
+    && gem clean \
+    && bundle clean \
+    && rm -rf vendor/bundle/ruby/3.1.0/cache
 
 COPY --chown=dependabot:dependabot ./ ./
 

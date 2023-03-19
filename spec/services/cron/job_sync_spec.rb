@@ -3,7 +3,7 @@
 describe Cron::JobSync, integration: true, epic: :services, feature: :cron do
   let(:project) { create(:project, config_yaml: config_yaml) }
   let(:config) { project.configuration.updates }
-  let(:cron_job_transformer) { ->(job) { { name: job.name, args: job.args, cron: job.cron } } }
+  let(:cron_job_transformer) { ->(job) { { name: job.name, args: job.args, cron: job.cron, klass: job.klass } } }
 
   let(:config_yaml) do
     <<~YAML
@@ -35,7 +35,7 @@ describe Cron::JobSync, integration: true, epic: :services, feature: :cron do
       Sidekiq::Cron::Job.new(
         name: "#{project.name}:#{package_ecosystem}:#{directory}",
         cron: conf[:cron],
-        class: "DependencyUpdateJob",
+        class: "UpdateRunnerJob",
         args: { "project_name" => project.name, "package_ecosystem" => package_ecosystem, "directory" => directory },
         active_job: true,
         description: "Update #{package_ecosystem} dependencies for #{project.name} in #{directory}"
