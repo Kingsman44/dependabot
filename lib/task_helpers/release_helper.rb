@@ -38,7 +38,7 @@ class ReleaseHelper
     logger.info("Updating version to #{ref_to}")
     logger.info("Updating VERSION file")
 
-    updated_v = version_file.gsub(/\d+\.\d+\.\d+/, ref_to.to_s.delete("v"))
+    updated_v = version_file.gsub(Util::VERSION_REGEX, ref_to.to_s.delete("v"))
     File.write(version_file_name, updated_v, mode: "w")
   end
 
@@ -76,7 +76,7 @@ class ReleaseHelper
   #
   # @return [String]
   def ref_from
-    @ref_from ||= "v#{version_file.match(/VERSION = "(\d+\.\d+\.\d+(-alpha\.\d+)?)"/)[1]}"
+    @ref_from ||= "v#{version_file.match(/VERSION = "#{Util::VERSION_REGEX}"/)[1]}"
   end
 
   # New version
@@ -123,9 +123,12 @@ class ReleaseHelper
   # @return [SemVer]
   def pre(ref_from)
     parse(ref_from).tap do |ver|
-      raise("Version number missing prerelease component!") unless var.special
+      next ver.special = ver.special.gsub(/\d+/) { |num| num.to_i.next } unless ver.special.empty?
 
-      ver.special = ver.special.gsub(/\d+/) { |num| num.to_i.next }
+      ver.major += 1
+      ver.minor = 0
+      ver.patch = 0
+      ver.special = "alpha.1"
     end
   end
 end

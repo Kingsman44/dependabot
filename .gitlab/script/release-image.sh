@@ -6,7 +6,7 @@ set -e
 
 source "$(dirname "$0")/utils.sh"
 
-release_version="$(echo $CI_COMMIT_TAG | grep -oP 'v\K[0-9.]+')"
+release_version="$(echo $CI_COMMIT_TAG | grep -oP 'v\K[0-9.]+(-alpha\.\d+)?')"
 ecosystems=(
   bundler
   npm
@@ -34,8 +34,8 @@ function tag_and_push() {
 
   log_info "Pushing updater images"
   for ecosystem in "${ecosystems[@]}"; do
-    local app_image="$APP_IMAGE-updater-$type:$CURRENT_TAG"
-    local release_image="$destination-updater-$ecosystem"
+    local app_image="$APP_IMAGE/$ecosystem:$CURRENT_TAG"
+    local release_image="$destination/$ecosystem"
 
     docker buildx imagetools create -t "$release_image:$release_version" "$app_image"
     docker buildx imagetools create -t "$release_image:latest" "$app_image"

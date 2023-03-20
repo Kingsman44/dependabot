@@ -8,7 +8,7 @@ class StandaloneReleaseHelper
   PROJECT = "dependabot-gitlab/dependabot-standalone"
 
   def initialize(version)
-    @version = SemVer.parse(version).format(Util::VERSION_PATTERN)
+    @version = SemVer.parse(version).format(Util::VERSION_FORMAT_PATTERN)
   end
 
   def self.call(version)

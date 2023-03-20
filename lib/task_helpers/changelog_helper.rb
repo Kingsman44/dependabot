@@ -4,7 +4,7 @@ require_relative "util"
 
 class ChangelogHelper
   def initialize(version, changelog_file)
-    @version = SemVer.parse(version).format(Util::VERSION_PATTERN)
+    @version = SemVer.parse(version).format(Util::VERSION_FORMAT_PATTERN)
     @changelog_file = changelog_file
     @project_name = "dependabot-gitlab/dependabot"
   end

@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
 module Util
-  VERSION_PATTERN = "%M.%m.%p"
+  VERSION_FORMAT_PATTERN = "%M.%m.%p%s"
+  VERSION_REGEX = /(\d+\.\d+\.\d+(-alpha\.\d+)?)/
 
   # Gitlab client
   #
