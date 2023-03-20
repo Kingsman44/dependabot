@@ -16,12 +16,7 @@ updates:
     ignore:
       - dependency-name: "sidekiq"
         update-types: ["version-update:semver-major"]
-      - dependency-name: "sidekiq-alive-next"
-        update-types: ["version-update:semver-major"]
-    auto-merge:
-      ignore:
-        - dependency-name: "*"
-          update-types: ["version-update:semver-major"]
+    auto-merge: false
   - package-ecosystem: npm
     directory: /
     schedule:
@@ -31,7 +26,7 @@ updates:
         - changelog: dev-dependency
     reviewers:
       - andrcuns
-    auto-merge: true
+    auto-merge: false
     ignore:
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-patch"]
