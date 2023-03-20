@@ -81,14 +81,13 @@ describe Api::RegistrationController, type: :request, epic: :controllers, featur
       post_json(path, { "funky" => "object" })
 
       expect_status(400)
-      expect_json(status: 400, error: "Unsupported event or missing parameter 'event_name'")
+      expect_json(status: 400, error: "Missing parameter 'event_name'")
     end
 
     it "handles unsupported event" do
       post_json(path, { event_name: "not_supported" })
 
-      expect_status(400)
-      expect_json(status: 400, error: "Unsupported event or missing parameter 'event_name'")
+      expect_status(204)
     end
   end
 end
