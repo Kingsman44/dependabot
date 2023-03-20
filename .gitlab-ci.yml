@@ -65,7 +65,9 @@ build-docs:
   extends:
     - .build_docs
     - .rules:build-docs
-  needs: [cache-dependencies]
+  needs:
+    - job: cache-dependencies
+      optional: true
 
 # ======================================================================================================================
 # Build Stage
