@@ -6,7 +6,8 @@ module Api
     #
     # @return [void]
     def create
-      return bad_request unless supported_event?
+      return bad_request unless params[:event_name]
+      return unless supported_event?
       return skipped_request unless allowed_namespace?
 
       params.permit(:event_name, :path_with_namespace, :old_path_with_namespace)
@@ -37,11 +38,8 @@ module Api
       params[:path_with_namespace].match?(Regexp.new(AppConfig.project_registration_allow_pattern))
     end
 
-    # Handle bad request
-    #
-    # @return [void]
     def bad_request
-      json_response(body: { status: 400, error: "Unsupported event or missing parameter 'event_name'" }, status: 400)
+      json_response(body: { status: 400, error: "Missing parameter 'event_name'" }, status: 400)
     end
 
     # Handle skipped registration
