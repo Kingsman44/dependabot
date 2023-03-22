@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
-class FullContainerScan
+require "open3"
+
+class FullContainerScan # rubocop:disable Metrics/ClassLength
   include ApplicationHelper
   using Rainbow
 
@@ -12,27 +14,35 @@ class FullContainerScan
     "high" => 0
   }.freeze
 
-  def initialize(app_image)
+  def initialize(app_image, check_app_vulnerabilities: true)
     @app_image = app_image
+    @check_app_vulnerabilities = check_app_vulnerabilities.to_s.match?(/true|1/)
   end
 
   # Run full container scan
   #
-  # @return [Boolean]
+  # @return [FullContainerScan]
   def run
     log(:info, "Running vulnerability container scan for image: #{app_image.underline}".magenta)
 
     run_scan
 
     log_base_vulnerabilities
-    log_app_vulnerabilities
+    log_app_vulnerabilities if check_app_vulnerabilities
 
-    success?
+    self
+  end
+
+  # Upgradable vulnerabilities present
+  #
+  # @return [Boolean]
+  def success?
+    vulnerabilities.none? { |vuln| vuln[:isUpgradable] }
   end
 
   private
 
-  attr_reader :app_image
+  attr_reader :app_image, :check_app_vulnerabilities
 
   # Unique and sorted vulnerabilities
   #
@@ -50,7 +60,7 @@ class FullContainerScan
   #
   # @return [Array]
   def applications
-    @applications ||= result_json[:applications]
+    @applications ||= (result_json[:applications] || [])
                       .reject { |app| app[:targetFile].match?(/test|helpers/) }
                       .sort_by { |app| app[:packageManager] }
                       .map { |app| app.merge({ vulnerabilities: uniq_vulnerabilities(app[:vulnerabilities]) }) }
@@ -60,7 +70,21 @@ class FullContainerScan
   #
   # @return [String]
   def scan_result
-    @scan_result ||= `snyk container test #{app_image} --file=Dockerfile.core --exclude-base-image-vulns --app-vulns --json` # rubocop:disable Layout/LineLength
+    @scan_result ||= begin
+      cmd = %W[
+        snyk
+        container
+        test
+        #{app_image}
+        --file=Dockerfile.core
+        --exclude-base-image-vulns
+        --json
+      ]
+      cmd << "--exclude-app-vulns" unless check_app_vulnerabilities
+
+      out, _status = Open3.capture2(*cmd)
+      out
+    end
   end
   alias_method :run_scan, :scan_result
 
@@ -69,13 +93,6 @@ class FullContainerScan
   # @return [Hash]
   def result_json
     @result_json ||= JSON.parse(scan_result, symbolize_names: true)
-  end
-
-  # Upgradable vulnerabilities present
-  #
-  # @return [Boolean]
-  def success?
-    vulnerabilities.none? { |vuln| vuln[:isUpgradable] }
   end
 
   # Log base dockerfile vulnerabilities
