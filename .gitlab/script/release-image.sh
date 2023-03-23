@@ -27,6 +27,7 @@ ecosystems=(
 
 function tag_and_push() {
   destination=$1
+  separator=$2
 
   log_info "Pushing core image"
   docker buildx imagetools create -t "$destination:$release_version" "$APP_IMAGE"
@@ -34,8 +35,8 @@ function tag_and_push() {
 
   log_info "Pushing updater images"
   for ecosystem in "${ecosystems[@]}"; do
-    local app_image="$APP_IMAGE/$ecosystem:$CURRENT_TAG"
-    local release_image="$destination/$ecosystem"
+    local app_image="{$CI_REGISTRY_IMAGE}/dev/${ecosystem}:${CURRENT_TAG}"
+    local release_image="${destination}${separator}${ecosystem}"
 
     docker buildx imagetools create -t "$release_image:$release_version" "$app_image"
     docker buildx imagetools create -t "$release_image:latest" "$app_image"
@@ -43,7 +44,7 @@ function tag_and_push() {
 }
 
 log_with_header "Tagging and pushing releases to dockerhub"
-tag_and_push $DOCKERHUB_IMAGE
+tag_and_push "$DOCKERHUB_IMAGE" "-"
 
 log_with_header "Tagging and pushing release to gitlab registry"
-tag_and_push $GITLAB_IMAGE
+tag_and_push "$GITLAB_IMAGE" "/"
