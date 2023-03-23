@@ -1,3 +1,47 @@
+## 1.0.0-alpha.1 (2023-03-23)
+
+### 🚀 New features (1 change)
+
+- [[BREAKING] Add support for per-ecosystem docker images](dependabot-gitlab/dependabot@b166eb6bba21a47d1c63d6897d877046e7282133) by @andrcuns. See merge request dependabot-gitlab/dependabot!2015
+
+### 🔬 Improvements (1 change)
+
+- [Configurable updater image name](dependabot-gitlab/dependabot@10601febedfc1ab7770af83e336c095abf36fbd9) by @andrcuns. See merge request dependabot-gitlab/dependabot!2049
+
+### 🐞 Bug Fixes (1 change)
+
+- [Return no-content on unsupported event_names for system hooks](dependabot-gitlab/dependabot@4a7a6a625254aa6c704e792d898646d9d17333fe) by @andrcuns. See merge request dependabot-gitlab/dependabot!2040
+
+### 📦 Dependency updates (1 change)
+
+- [Bump dependabot-omnibus from `40a090d` to `0b297e3`](dependabot-gitlab/dependabot@c780f15412c533fa33b25d907e509647b2cab2eb) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2043
+
+### 📦🔧 Development dependency updates (2 changes)
+
+- [Bump vitepress from 1.0.0-alpha.60 to 1.0.0-alpha.61](dependabot-gitlab/dependabot@99a0723e4416e404886d73dca5856478d26ed61c) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2042
+- [Bump git from 1.17.2 to 1.18.0](dependabot-gitlab/dependabot@aabf3813cbdb239ecc0127501bfaf13c3fd09186) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2037
+
+### 🔧 CI changes (3 changes)
+
+- [Support publishing images to gitlab registry and dockerhub](dependabot-gitlab/dependabot@2efc4b0c75b5e261ff29c98b241eb48e6f697b9a) by @andrcuns. See merge request dependabot-gitlab/dependabot!2049
+- [Support pre-release tags in ci rules](dependabot-gitlab/dependabot@d67f7d100ae3c166cc06d0ea52024c492cfe4e1b) by @andrcuns. See merge request dependabot-gitlab/dependabot!2045
+- [Use daemonless buildkit](dependabot-gitlab/dependabot@69cd391f272864bcb7eeb65e4ec878cda77590be) by @andrcuns. See merge request dependabot-gitlab/dependabot!2035
+
+### 🧰 Maintenance (8 changes)
+
+- [Add oci image labels](dependabot-gitlab/dependabot@7298c708e35cd5fe10cc61e4d9b97859da786f12) by @andrcuns. See merge request dependabot-gitlab/dependabot!2049
+- [Switch to pre-release alpha versioning](dependabot-gitlab/dependabot@b03b4fe91d0f12c9a03482263ef84176496f96a6) by @andrcuns.
+- [Skip application scanning in container scan job](dependabot-gitlab/dependabot@031cc6424a2e8d8b5c7b1f0f0cfe243eac548f4e) by @andrcuns. See merge request dependabot-gitlab/dependabot!2044
+- [Fix release update and publish toolset](dependabot-gitlab/dependabot@f733e5e724750121e1c00c61bea80b37632c3170) by @andrcuns. See merge request dependabot-gitlab/dependabot!2039
+- [Add context logging for update runner job](dependabot-gitlab/dependabot@696d59d7c917c3e87498ec9a249a2ab4ae036f09) by @andrcuns. See merge request dependabot-gitlab/dependabot!2038
+- [Temporary disable standalone repo update](dependabot-gitlab/dependabot@5dba416bed81c152056407158d643c6fafdc977e) by @andrcuns.
+- [Allow container scan job failure](dependabot-gitlab/dependabot@9b353d7a2bc06be80b8174998e08e727ab7df397) by @andrcuns.
+- [Add ability to bump pre-release version number](dependabot-gitlab/dependabot@eb85aab215639bc6adbfd1fec569516a05689b5c) by @andrcuns. See merge request dependabot-gitlab/dependabot!2036
+
+### 📄 Documentation updates (1 change)
+
+- [Improve documentation on approver/reviewer configuration](dependabot-gitlab/dependabot@4cc73446cdda2212fc098e89bb180a5ebc83157e) by @andrcuns. See merge request dependabot-gitlab/dependabot!2041
+
 ## 0.36.0 (2023-03-17)
 
 ### ⚠️ Security updates (1 change)
