@@ -32,6 +32,14 @@ describe Updater::Compose::Runner do
     ]
   end
 
+  let(:env) do
+    {
+      "BASE_IMAGE" => base_image,
+      "SETTINGS__DEPLOY_MODE" => "compose",
+      "SETTINGS__UPDATER_IMAGE_PATTERN" => "image-%<package_ecosystem>s:latest"
+    }
+  end
+
   before do
     allow(Open3).to receive(:popen3).and_yield(stdin, out, err, wait_thr)
     allow(YAML).to receive(:load_file).with("docker-compose.yml", aliases: true).and_return(compose_hash)
@@ -39,7 +47,7 @@ describe Updater::Compose::Runner do
   end
 
   around do |example|
-    with_env("BASE_IMAGE" => base_image, "SETTINGS__DEPLOY_MODE" => "compose") { example.run }
+    with_env(env) { example.run }
   end
 
   context "with success" do
@@ -54,7 +62,7 @@ describe Updater::Compose::Runner do
         "version" => "3.8",
         "services" => {
           "updater" => {
-            "image" => "image/bundler:tag",
+            "image" => "image-bundler:latest",
             **compose_hash["x-updater"]
           }
         }

@@ -5,9 +5,6 @@
 version: "3.8"
 
 # Dependabot-gitlab base image
-# When custom image is used, updater counterpart with postfix '/${ecosystem}' must exist.
-# Example:
-#   andrcuns/dependabot-gitlab-updater-bundler:latest
 x-base-image: &base_image
   "${BASE_IMAGE:-andrcuns/dependabot-gitlab:latest}"
 
@@ -16,6 +13,24 @@ x-environment: &environment_variables
   MONGODB_URL: mongodb:27017
   RAILS_ENV: production
   BASE_IMAGE: *base_image
+  # Ecosystem specific image pattern, where package_ecosystem is one of the supported ecosystems:
+  #  bundler
+  #  npm
+  #  gomod
+  #  pip
+  #  docker
+  #  composer
+  #  pub
+  #  cargo
+  #  nuget
+  #  maven
+  #  gradle
+  #  mix
+  #  terraform
+  #  elm
+  #  gitsubmodule
+  #
+  SETTINGS__UPDATER_IMAGE_PATTERN: "${UPDATER_IMAGE_PATTERN:-andrcuns/dependabot-gitlab-%<package_ecosystem>s:latest}"
   # App deployment mode
   SETTINGS__DEPLOY_MODE: compose
   # Gitlab api token

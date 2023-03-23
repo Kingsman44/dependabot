@@ -69,11 +69,7 @@ module Updater
       #
       # @return [String]
       def updater_image
-        @updater_image ||= begin
-          image, tag = ENV["BASE_IMAGE"].split(":")
-
-          "#{image}/#{package_ecosystem}:#{tag}"
-        end
+        @updater_image ||= format(UpdaterConfig.updater_image_pattern, package_ecosystem: package_ecosystem)
       end
     end
   end

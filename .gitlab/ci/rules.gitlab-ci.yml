@@ -94,6 +94,7 @@
     - <<: *mr
       changes: *dependency_changes
       when: manual
+      allow_failure: true
 
 .rules:migration-test:
   rules:

@@ -47,7 +47,6 @@ or
 - `SETTINGS__DRY_RUN` - run check for dependency updates but do not update anything. Default: `false`
 - `SETTINGS__COMMANDS_PREFIX` - bot name/prefix for comment commands in merge requests
 - `SETTINGS__ANONYMOUS_ACCESS` - unauthenticated access to projects page. Default: `true`
-- `SETTINGS__DEPLOY_MODE` - application deployment mode, `compose` or `k8s`. This setting is used internally to determine how updater containers should be created.
 
 ### Access
 
@@ -78,7 +77,7 @@ token set in gitlab webhook configuration will be ignored
 - `SETTINGS__CONFIG_FILENAME` - custom configuration file location, default: `.gitlab/dependabot.yml`
 - `SETTINGS__CONFIG_BRANCH` - custom branch to fetch `dependabot.yml`. This option does not affect target branch where dependabot checks for manifest files and raises merge requests against. For that, [target-branch](https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file#target-branch) option in configuration file itself must be used
 
-### Update jobs
+### Service
 
 ::: warning
 Not applicable for standalone mode
@@ -89,6 +88,8 @@ Not applicable for standalone mode
 - `SETTINGS__UPDATER_TEMPLATE_PATH` - path to template file describing updater container setup, set automatically via helm chart deployment and set to `docker-compose.yml` in app root in case of docker-compose deployment
 - `SETTINGS__DELETE_UPDATER_CONTAINER` - remove updater container after dependency updates finished. Default: `true`
 - `SETTINGS__UPDATER_CONTAINER_STARTUP_TIMEOUT` - timeout in seconds before updater pod is considered to not have started successfully and update aborted. Default: `180`
+- `SETTINGS__DEPLOY_MODE` - application deployment mode, `compose` or `k8s`. This setting is used internally to determine how updater containers should be created.
+- `SETTINGS__UPDATER_IMAGE_PATTERN` - Ecosystem specific image pattern, where package_ecosystem is one of the supported ecosystems: `[bundler, npm, gomod, pip, docker, composer, pub, cargo, buget, maven, gradle, mix, terraform, elm, gitsubmodule]`, example: `andrcuns/dependabot-gitlab-%<package_ecosystem>s:latest`. Default: `none`
 
 ### Project registration
 
