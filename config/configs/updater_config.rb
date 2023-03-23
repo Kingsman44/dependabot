@@ -6,7 +6,8 @@ class UpdaterConfig < ApplicationConfig
 
   env_prefix :settings_
 
-  attr_config deploy_mode: nil,
+  attr_config :updater_image_pattern,
+              :deploy_mode,
               updater_template_path: nil,
               delete_updater_container: true,
               # job configuration
