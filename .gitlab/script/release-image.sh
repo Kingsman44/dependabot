@@ -35,7 +35,7 @@ function tag_and_push() {
 
   log_info "Pushing updater images"
   for ecosystem in "${ecosystems[@]}"; do
-    local app_image="{$CI_REGISTRY_IMAGE}/dev/${ecosystem}:${CURRENT_TAG}"
+    local app_image="${CI_REGISTRY_IMAGE}/dev/${ecosystem}:${CURRENT_TAG}"
     local release_image="${destination}${separator}${ecosystem}"
 
     docker buildx imagetools create -t "$release_image:$release_version" "$app_image"
