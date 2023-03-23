@@ -3,7 +3,6 @@
 require_relative "util"
 
 class ChartReleaseHelper
-  VER_PATTERN = "%M.%m.%p"
   CHART = "charts/dependabot-gitlab/Chart.yaml"
   README = "README.md"
 
@@ -74,7 +73,7 @@ class ChartReleaseHelper
   #
   # @return [Integer]
   def new_version
-    @new_version ||= app_version.format(VER_PATTERN)
+    @new_version ||= app_version.format(Util::VERSION_FORMAT_PATTERN)
   end
 
   # Gitlab commit actions
