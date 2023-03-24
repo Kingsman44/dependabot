@@ -29,7 +29,7 @@ gem "sidekiq_alive", "~> 2.2.0", require: false
 gem "sidekiq-cron", "~> 1.10"
 gem "sprockets-rails", "~> 3.4"
 gem "terminal-table", "~> 3.0"
-gem "tzinfo-data", "~> 1.2022"
+gem "tzinfo-data", "~> 1.2023"
 gem "warning", "~> 1.3", require: false
 gem "yabeda-prometheus-mmap", "~> 0.3.0"
 gem "yabeda-puma-plugin", "~> 0.7.1"
