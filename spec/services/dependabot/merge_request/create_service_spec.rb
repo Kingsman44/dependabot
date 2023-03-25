@@ -3,8 +3,16 @@
 describe Dependabot::MergeRequest::CreateService, integration: true, epic: :services, feature: :dependabot do
   include_context "with dependabot helper"
 
-  let(:gitlab) { instance_double("Gitlab::Client", rebase_merge_request: nil, accept_merge_request: nil) }
   let(:pr_updater) { instance_double("Dependabot::PullRequestUpdater", update: nil) }
+
+  let(:gitlab) do
+    instance_double(
+      "Gitlab::Client",
+      rebase_merge_request: nil,
+      accept_merge_request: nil,
+      unsubscribe_from_merge_request: nil
+    )
+  end
 
   let(:mr_creator) do
     instance_double(
@@ -40,7 +48,8 @@ describe Dependabot::MergeRequest::CreateService, integration: true, epic: :serv
         "schedule" => {
           "interval" => "weekly"
         },
-        "auto-merge" => auto_merge
+        "auto-merge" => auto_merge,
+        "unsubscribe-from-mr" => unsubscribe
       }]
     }.to_yaml
   end
@@ -55,6 +64,7 @@ describe Dependabot::MergeRequest::CreateService, integration: true, epic: :serv
   let(:conflicts) { false }
   let(:credentials) { Dependabot::Credentials.call(nil) }
   let(:auto_merge) { true }
+  let(:unsubscribe) { false }
 
   let(:existing_mr) { mr }
   let(:closed_mr) { nil }
@@ -62,13 +72,13 @@ describe Dependabot::MergeRequest::CreateService, integration: true, epic: :serv
 
   let(:mr) do
     Gitlab::ObjectifiedHash.new(
-      web_url: "mr-url",
-      id: Faker::Number.unique.number(digits: 10),
-      iid: Faker::Number.unique.number(digits: 10),
-      sha: "5f92cc4d9939",
-      has_conflicts: has_conflicts,
-      references: { short: "!1" },
-      project_id: 1
+      "web_url" => "mr-url",
+      "id" => Faker::Number.unique.number(digits: 10),
+      "iid" => Faker::Number.unique.number(digits: 10),
+      "sha" => "5f92cc4d9939",
+      "has_conflicts" => has_conflicts,
+      "references" => { "short" => "!1" },
+      "project_id" => 1
     )
   end
 
@@ -161,6 +171,15 @@ describe Dependabot::MergeRequest::CreateService, integration: true, epic: :serv
         expect(create_mr).to eq(mr)
         expect(mr_creator).to have_received(:call)
         expect(gitlab).not_to have_received(:accept_merge_request)
+      end
+    end
+
+    context "with unsubscribe_from_mr set to true" do
+      let(:unsubscribe) { true }
+
+      it "unsubscribes from merge request" do
+        expect(create_mr).to eq(mr)
+        expect(gitlab).to have_received(:unsubscribe_from_merge_request).with(mr.project_id, mr.iid)
       end
     end
   end

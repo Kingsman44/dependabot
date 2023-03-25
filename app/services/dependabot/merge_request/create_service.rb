@@ -61,13 +61,14 @@ module Dependabot
       def create_mr
         # dependabot-core returns nil if branch && mr exists and nothing was created
         @mr = mr_creator.call || return
+        gitlab.unsubscribe_from_merge_request(mr.project_id, mr.iid) if config_entry[:unsubscribe_from_mr]
 
         log(:info, "  created merge request: #{mr.web_url.bright}")
         true
       rescue Gitlab::Error::ResponseError => e
         # dependabot-core will try to create mr in the edge case when mr exists without the branch
         return if e.is_a?(Gitlab::Error::Conflict)
-        # rescue in case mr is created but failed to add approvers/reviewers
+        # rescue in case mr is created but failed to add approvers/reviewers or failed to unsubscribe
         raise unless mr
 
         log_error(e)
@@ -80,7 +81,7 @@ module Dependabot
       # @return [void]
       def update_mr
         return log(:info, " merge request #{mr.web_url.bright} doesn't require updating") unless update_mr?
-        return rebase_mr unless recreate || mr["has_conflicts"]
+        return rebase_mr unless recreate || mr.to_h["has_conflicts"]
 
         Dependabot::PullRequestUpdater.new(
           credentials: credentials,

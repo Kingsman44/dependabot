@@ -73,6 +73,7 @@ class UpdatesConfigContract < Dry::Validation::Contract
       optional(:"versioning-strategy").filled(:string)
       optional(:"insecure-external-code-execution").filled(:string)
       optional(:"updater-options").hash
+      optional(:"unsubscribe-from-mr").filled(:bool?)
     end
   end
 
