@@ -154,7 +154,8 @@ module Dependabot
           versioning_strategy: versioning_strategy(opts[:"versioning-strategy"]),
           open_merge_requests_limit: opts[:"open-pull-requests-limit"] || 5,
           open_security_merge_requests_limit: opts[:"open-security-pull-requests-limit"] || 10,
-          updater_options: opts[:"updater-options"] || {}
+          updater_options: opts[:"updater-options"] || {},
+          unsubscribe_from_mr: opts[:"unsubscribe-from-mr"]
         }
       end
 

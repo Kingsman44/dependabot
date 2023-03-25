@@ -40,7 +40,7 @@ Following configuration options are currently supported based on deploy mode:
 | `fork`                              | :white_check_mark: | :white_check_mark:    |
 | `updater-options`                   | :white_check_mark: | :white_check_mark:    |
 | `auto-merge`                        | :white_check_mark: | :white_check_mark:    |
-| `disable-mr-creation`               | :white_check_mark: | :white_check_mark:    |
+| `unsubscribe-from-mr`               | :white_check_mark: | :white_check_mark:    |
 | `vulnerability-alerts`              | :white_check_mark: | :x:                   |
 | `schedule.interval`                 | :white_check_mark: | :x:                   |
 | `schedule.day`                      | :white_check_mark: | :x:                   |
@@ -89,7 +89,7 @@ updates:
     approvers: 'default: none'
     updater-options: 'default: none'
     vulnerability-alerts: 'default: enabled: true, confidential: true'
-    disable-mr-creation: 'default: false'
+    unsubscribe-from-mr: 'default: false'
 ```
 
 ## Fork
@@ -400,3 +400,11 @@ Options `open-pull-requests-limit` and `open-security-pull-requests-limit` sets 
 - `-1` disables the limit, no maximum amount of open merge requests
 - `0` disables mr creation
 - `positive value` sets the maximum amount of open merge requests
+
+## MR notifications
+
+By default, user tied to api token used by application, will be subscribed to all notifications in created dependency update merge request. This behavior can be changed by `unsubscribe-from-mr` option:
+
+```yaml
+unsubscribe-from-mr: false
+```
