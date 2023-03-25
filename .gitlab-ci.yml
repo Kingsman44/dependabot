@@ -228,7 +228,9 @@ pages:
   extends:
     - .publish_docs
     - .rules:release-docs
-  dependencies: [build-docs]
+  needs:
+    - build-docs
+    - release-image
 
 # ======================================================================================================================
 # Deploy Stage
