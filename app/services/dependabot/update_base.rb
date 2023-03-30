@@ -27,7 +27,13 @@ module Dependabot
     #
     # @return [void]
     def init_gitlab
-      Gitlab::ClientWithRetry.client_access_token = project.gitlab_access_token
+      return unless AppConfig.service_mode?
+
+      token = project.gitlab_access_token
+      return unless token
+
+      log(:debug, "Initializing gitlab client with project specific token")
+      Gitlab::ClientWithRetry.client_access_token = token
     end
 
     # All project dependencies
