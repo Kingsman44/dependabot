@@ -1,6 +1,6 @@
 GIT
   remote: https://github.com/andrcuns/dependabot-core.git
-  revision: fb3cff4b3b62d571d786e90119892cb893267ace
+  revision: e7ceff13f247d68ce5917c08398d4847277b1141
   branch: arm-images
   specs:
     dependabot-bundler (0.215.0)
@@ -12,7 +12,7 @@ GIT
       aws-sdk-ecr (~> 1.5)
       bundler (>= 1.16, < 3.0.0)
       commonmarker (>= 0.20.1, < 0.24.0)
-      docker_registry2 (~> 1.13)
+      docker_registry2 (~> 1.14)
       excon (~> 0.96, < 0.100)
       faraday (= 2.7.4)
       faraday-retry (= 2.0.0)
@@ -138,14 +138,14 @@ GEM
       i18n (>= 1.6, < 2)
       minitest (>= 5.1)
       tzinfo (~> 2.0)
-    addressable (2.8.1)
+    addressable (2.8.2)
       public_suffix (>= 2.0.2, < 6.0)
     ansi (1.5.0)
     anyway_config (2.3.1)
       ruby-next-core (>= 0.14.0)
     ast (2.4.2)
     aws-eventstream (1.2.0)
-    aws-partitions (1.735.0)
+    aws-partitions (1.739.0)
     aws-sdk-codecommit (1.53.0)
       aws-sdk-core (~> 3, >= 3.165.0)
       aws-sigv4 (~> 1.1)
@@ -185,7 +185,7 @@ GEM
     date (3.3.3)
     diff-lcs (1.5.0)
     docile (1.4.0)
-    docker_registry2 (1.13.0)
+    docker_registry2 (1.14.0)
       rest-client (>= 1.8.0)
     domain_name (0.5.20190701)
       unf (>= 0.0.5, < 1.0.0)
