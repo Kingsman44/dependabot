@@ -17,7 +17,7 @@ class ChangelogHelper
     File.write(changelog_file, changelog, mode: "w")
 
     logger.info("Updating CHANGELOG.md")
-    gitlab.generate_changelog(project_name, version, trailer: "changelog")
+    gitlab.generate_changelog(project_name, version, **changelog_args)
   end
 
   # :reek:NestedIterators
@@ -58,11 +58,26 @@ class ChangelogHelper
     @release_url ||= "https://gitlab.com/#{project_name}/-/releases/v#{version}"
   end
 
+  # Changelog arguments
+  #
+  # @return [Hash]
+  def changelog_args
+    @changelog_args ||= { trailer: "changelog", from: ref_from }
+  end
+
   # Release changelog
   #
   # @return [String]
   def changelog
-    @changelog ||= gitlab.get_changelog(project_name, version, trailer: "changelog").notes
+    @changelog ||= gitlab.get_changelog(project_name, version, **changelog_args).notes
+  end
+
+  # Fetch previous protected tag
+  # This is used to generate changelog because GitLab doesn't detect alpha version tags
+  #
+  # @return [String]
+  def ref_from
+    @ref_from ||= gitlab.repo_tags(project_name, per_page: 2).last.name
   end
 
   # MR list with closed issues
