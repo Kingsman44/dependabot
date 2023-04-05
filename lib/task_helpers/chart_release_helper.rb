@@ -20,12 +20,8 @@ class ChartReleaseHelper
   # @return [void]
   def update
     logger.info("Updating app version to #{app_version}")
-    gitlab.create_commit(
-      chart_repo,
-      "main",
-      "Update app version to #{app_version}\n\nchangelog: dependency",
-      commit_actions
-    )
+    update_version
+    create_merge_request
   end
 
   private
@@ -34,6 +30,41 @@ class ChartReleaseHelper
 
   attr_reader :app_version, :chart_repo
 
+  # Update app version
+  #
+  # @return [void]
+  def update_version
+    logger.info(" creating branch #{branch_name}")
+    gitlab.create_branch(chart_repo, branch_name, "main")
+    logger.info(" updating #{CHART}")
+    gitlab.create_commit(
+      chart_repo,
+      branch_name,
+      "Update app version to #{app_version}\n\nchangelog: dependency",
+      file_actions
+    )
+  end
+
+  # Create version update mr
+  #
+  # @return [void]
+  def create_merge_request
+    logger.info(" creating merge request")
+    gitlab.create_merge_request(
+      chart_repo,
+      "Update app version to #{app_version}",
+      source_branch: branch_name,
+      target_branch: "main"
+    )
+  end
+
+  # Branch name
+  #
+  # @return [String]
+  def branch_name
+    @branch_name ||= "update-app-version-to-#{app_version}"
+  end
+
   # Updated Chart.yaml
   #
   # @return [String]
@@ -41,25 +72,11 @@ class ChartReleaseHelper
     chart.gsub(previous_version, new_version)
   end
 
-  # Updated README.md
-  #
-  # @return [String]
-  def updated_readme
-    readme.gsub(previous_version, new_version)
-  end
-
   # Chart yaml
   #
   # @return [String]
   def chart
     @chart ||= gitlab.file_contents(chart_repo, CHART, "main")
-  end
-
-  # Readme file
-  #
-  # @return [String]
-  def readme
-    @readme ||= gitlab.file_contents(chart_repo, README, "main")
   end
 
   # Previous app version
@@ -79,17 +96,12 @@ class ChartReleaseHelper
   # Gitlab commit actions
   #
   # @return [Array]
-  def commit_actions
+  def file_actions
     [
       {
         action: "update",
         file_path: CHART,
         content: updated_chart
-      },
-      {
-        action: "update",
-        file_path: README,
-        content: updated_readme
       }
     ]
   end
