@@ -4,7 +4,7 @@ source "https://rubygems.org"
 
 ruby "~> 3.1"
 
-gem "anyway_config", "~> 2.3"
+gem "anyway_config", "~> 2.4"
 gem "bcrypt", "~> 3.1"
 gem "bootsnap", ">= 1.4.2", require: false
 gem "dependabot-omnibus", github: "andrcuns/dependabot-core", branch: "arm-images"
