@@ -1,3 +1,42 @@
+## v1.0.0-alpha.2 (2023-04-05)
+
+### 🚀 New features (1 change)
+
+- [Add option to unsubscribe from created merge request](dependabot-gitlab/dependabot@5cf96ceeb2facb5fa9ca84203f4bce2c49134f81) by @andrcuns. See merge request dependabot-gitlab/dependabot!2054
+
+### 📦 Dependency updates (7 changes)
+
+- [Bump dependabot-omnibus from `fb3cff4` to `e7ceff1`](dependabot-gitlab/dependabot@640edbe4705d827ee718472053996797f146ba4e) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2066
+- [Bump puma from 6.2.0 to 6.2.1](dependabot-gitlab/dependabot@78726f369f9a1a38a119f1a7efaab297dc79f626) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2065
+- [Bump tzinfo-data from 1.2023.2 to 1.2023.3](dependabot-gitlab/dependabot@434154a5cbe3509e6be4443278af020b05fc6d1b) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2064
+- [Bump puma from 6.1.1 to 6.2.0](dependabot-gitlab/dependabot@06554912fd5029f7da1d2ef82330c7c6011a4fff) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2063
+- [Bump dependabot-omnibus from `0b297e3` to `fb3cff4`](dependabot-gitlab/dependabot@42d092718c0e011bd22b67951291a196926880a0) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2059
+- [Bump tzinfo-data from 1.2023.1 to 1.2023.2](dependabot-gitlab/dependabot@9f37670b9124d8473d3ea8baa703bed3a29ceb44) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2057
+- [Bump tzinfo-data from 1.2022.7 to 1.2023.1](dependabot-gitlab/dependabot@300ba85a69b848002223113adf609679b5d9e7ba) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2052
+
+### 📦🔧 Development dependency updates (6 changes)
+
+- [Bump vitepress from 1.0.0-alpha.64 to 1.0.0-alpha.65](dependabot-gitlab/dependabot@cdd810732ac79625793345038230384ab024a643) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2070
+- [Bump capybara from 3.38.0 to 3.39.0](dependabot-gitlab/dependabot@533f5d4d8edca7350560c5bf82710f94b180f03a) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2067
+- [Bump rubocop from 1.48.1 to 1.49.0](dependabot-gitlab/dependabot@16ff035c0e9bb0f3d387839060040d44743c0a0a) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2068
+- [Bump vitepress from 1.0.0-alpha.63 to 1.0.0-alpha.64](dependabot-gitlab/dependabot@fa47481c8ad79c80d2ec1437fe6b8c6213d53a73) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2061
+- [Bump vitepress from 1.0.0-alpha.62 to 1.0.0-alpha.63](dependabot-gitlab/dependabot@c287835cab4d6e8c1a1693919d68b2558606a836) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2058
+- [Bump vitepress from 1.0.0-alpha.61 to 1.0.0-alpha.62](dependabot-gitlab/dependabot@c613d9b1d47bde5d0cf6b852f801ece3e2dcfacf) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2056
+
+### 🔧 CI changes (7 changes)
+
+- [Update app version in chart repo by creating merge request](dependabot-gitlab/dependabot@5279efa7d082e0fd66b233b1095eaad5636715c6) by @andrcuns. See merge request dependabot-gitlab/dependabot!2071
+- [Bump node version to 18](dependabot-gitlab/dependabot@034bd3d10e133b0d387fda07658b4f3c9e06feea) by @andrcuns. See merge request dependabot-gitlab/dependabot!2069
+- [Bump smocker version to 0.18.2](dependabot-gitlab/dependabot@eba75a208ffb0d2b275367eaf5274c28a3eaa163) by @andrcuns. See merge request dependabot-gitlab/dependabot!2069
+- [Update docker Docker tag to v23.0.2](dependabot-gitlab/dependabot@e839b5b50c29400495070da2d452e0f495894175) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2062
+- [Do not publish docs if release fails](dependabot-gitlab/dependabot@5801fc77c3dc9a9dc06c8fcbe78b4d212ceede38) by @andrcuns. See merge request dependabot-gitlab/dependabot!2055
+- [Fix standalone version bump task](dependabot-gitlab/dependabot@7414684c12a922a1c57e0bbc49b0da254a0ed114) by @andrcuns. See merge request dependabot-gitlab/dependabot!2050
+- [Fix chart app version bump task](dependabot-gitlab/dependabot@95e15f90f6556659ee46ec12fee9b14b88d8740f) by @andrcuns. See merge request dependabot-gitlab/dependabot!2050
+
+### 🧰 Maintenance (1 change)
+
+- [Add debug log when using gitlab client with project specific token](dependabot-gitlab/dependabot@8331cb89a901d336242e74661689bf4ec969b1ef) by @andrcuns. See merge request dependabot-gitlab/dependabot!2060
+
 ## 1.0.0-alpha.1 (2023-03-23)
 
 ### 🚀 New features (1 change)
