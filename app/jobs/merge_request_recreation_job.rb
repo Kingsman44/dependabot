@@ -39,7 +39,7 @@ class MergeRequestRecreationJob < ApplicationJob
       action: Dependabot::MergeRequest::UpdateService::RECREATE
     )
 
-    reply_status(":white_check_mark: `dependabot` successfuly #{status} merge request!")
+    reply_status(":white_check_mark: `dependabot` successfully #{status} merge request!")
     resolve_discussion
   end
 
