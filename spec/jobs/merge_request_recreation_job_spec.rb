@@ -47,7 +47,7 @@ describe MergeRequestRecreationJob, :integration, epic: :jobs, feature: "mr recr
       )
       expect(Gitlab::MergeRequest::DiscussionReplier).to have_received(:call).with(
         **replier_args,
-        note: ":white_check_mark: `dependabot` successfuly recreated merge request!"
+        note: ":white_check_mark: `dependabot` successfully recreated merge request!"
       )
       expect(gitlab).to have_received(:resolve_merge_request_discussion).with(
         project_name,
