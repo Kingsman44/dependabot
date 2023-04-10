@@ -45,7 +45,7 @@ module Dependabot
         validate_dependabot_config(UpdatesConfigContract, merged_config.slice(:updates))
 
         {
-          registries: RegistriesParser.call(merged_config[:registries]),
+          registries: Registries::Parser.call(merged_config[:registries]),
           updates: merged_config[:updates].map do |configuration|
             {
               **general_options(configuration),
