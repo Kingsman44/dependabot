@@ -8,10 +8,9 @@ version: "3.8"
 x-base-image: &base_image
   "${BASE_IMAGE:-andrcuns/dependabot-gitlab:latest}"
 
+# Option documentation
+# https://gitlab.com/dependabot-gitlab/dependabot/-/blob/master/doc/environment.md
 x-environment: &environment_variables
-  REDIS_URL: redis://redis:6379
-  MONGODB_URL: mongodb:27017
-  RAILS_ENV: production
   BASE_IMAGE: *base_image
   # Ecosystem specific image pattern, where package_ecosystem is one of the supported ecosystems:
   #  bundler
@@ -31,28 +30,53 @@ x-environment: &environment_variables
   #  gitsubmodule
   #
   SETTINGS__UPDATER_IMAGE_PATTERN: "${UPDATER_IMAGE_PATTERN:-andrcuns/dependabot-gitlab-%<package_ecosystem>s:latest}"
-  # App deployment mode
-  SETTINGS__DEPLOY_MODE: compose
-  # Gitlab api token
-  SETTINGS__GITLAB_ACCESS_TOKEN:
-  # Github api token
-  SETTINGS__GITHUB_ACCESS_TOKEN:
-  # Custom secret used for password encryption, https://apidock.com/rails/v6.0.0/Rails/Application/secret_key_base
+  # Persistance
+  REDIS_URL: redis://redis:6379
+  MONGODB_URL: mongodb:27017
+  # Rails
+  RAILS_ENV: production
+  # https://dependabot-gitlab.gitlab.io/dependabot/config/environment.html#concurrency
+  RAILS_MAX_THREADS:
+  RAILS_MIN_THREADS:
+  # https://dependabot-gitlab.gitlab.io/dependabot/config/environment.html#application
   SECRET_KEY_BASE: ${SECRET_KEY_BASE:-key}
-  # Optional gitlab instance url, https://gitlab.com by default
-  SETTINGS__GITLAB_URL:
-  # Optional dependabot url
-  SETTINGS__DEPENDABOT_URL:
-  # Optional sentry dsn for error reporting
-  SENTRY_DSN:
-  # Enhanced colorized logging
   SETTINGS__LOG_COLOR:
-  # Log level: debug, info, warn, error, fatal
   SETTINGS__LOG_LEVEL:
-  # Project registration mode
+  SETTINGS__COMMANDS_PREFIX:
+  SETTINGS__ANONYMOUS_ACCESS:
+  # https://dependabot-gitlab.gitlab.io/dependabot/config/environment.html#access
+  SETTINGS__GITLAB_ACCESS_TOKEN:
+  SETTINGS__GITHUB_ACCESS_TOKEN:
+  SETTINGS__GITLAB_URL:
+  # https://dependabot-gitlab.gitlab.io/dependabot/config/environment.html#gitlab-api
+  SETTINGS__GITLAB_API_MAX_RETRY:
+  SETTINGS__GITLAB_API_MAX_RETRY_INTERVAL:
+  # https://dependabot-gitlab.gitlab.io/dependabot/config/environment.html#webhooks
+  SETTINGS__DEPENDABOT_URL:
+  SETTINGS__CREATE_PROJECT_HOOK:
+  SETTINGS__GITLAB_AUTH_TOKEN:
+  # https://dependabot-gitlab.gitlab.io/dependabot/config/environment.html#configuration-file
+  SETTINGS__CONFIG_BASE_FILENAME:
+  SETTINGS__CONFIG_FILENAME:
+  SETTINGS__CONFIG_BRANCH:
+  # https://dependabot-gitlab.gitlab.io/dependabot/config/environment.html#service
+  SETTINGS__DEPLOY_MODE: compose
+  SETTINGS__UPDATE_RETRY:
+  SETTINGS__EXPIRE_RUN_DATA:
+  SETTINGS__DELETE_UPDATER_CONTAINER:
+  SETTINGS__UPDATER_CONTAINER_STARTUP_TIMEOUT:
+  # https://dependabot-gitlab.gitlab.io/dependabot/config/environment.html#project-registration
   SETTINGS__PROJECT_REGISTRATION:
-  # Rest of the possible configuration options
-  # https://gitlab.com/dependabot-gitlab/dependabot/-/blob/master/doc/environment.md
+  SETTINGS__PROJECT_REGISTRATION_CRON:
+  SETTINGS__PROJECT_REGISTRATION_ALLOW_PATTERN:
+  SETTINGS__PROJECT_REGISTRATION_IGNORE_PATTERN:
+  SETTINGS__PROJECT_REGISTRATION_RUN_ON_BOOT:
+  # https://dependabot-gitlab.gitlab.io/dependabot/config/environment.html#metrics
+  SETTINGS__METRICS:
+  # https://dependabot-gitlab.gitlab.io/dependabot/config/environment.html#sentry
+  SENTRY_DSN:
+  SETTINGS__SENTRY_TRACES_SAMPLE_RATE:
+  SETTINGS__SENTRY_IGNORED_ERRORS:
 
 # Updater container definition, app dynamically loads this definition when scheduling dependency updater containers
 # If custom volumes or variables are required for dependency update process, it should be placed here
