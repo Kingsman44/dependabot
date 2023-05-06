@@ -33,3 +33,4 @@ dump/
 
 # Ignore vitepress
 vitepress
+docs/.vitepress/cache
