@@ -1,3 +1,59 @@
+## 1.0.0-alpha.3 (2023-05-06)
+
+### ⚠️ Security updates (2 changes)
+
+- [[Security] Bump commonmarker from 0.23.8 to 0.23.9](dependabot-gitlab/dependabot@5a65f9888a1e93a5f0829f700c2802fb5802a796) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2082
+- [[Security] Bump nokogiri from 1.14.2 to 1.14.3](dependabot-gitlab/dependabot@2089eb206c8576ebe6e2c80945454e5900ce8846) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2083
+
+### 🚀 New features (1 change)
+
+- [Add support for hex-repository registry type](dependabot-gitlab/dependabot@ba9efb898100acb26e3872f69712af02017756ac) by @andrcuns. See merge request dependabot-gitlab/dependabot!2074
+
+### 🐞 Bug Fixes (1 change)
+
+- [Fix typo in merge request recreate message](dependabot-gitlab/dependabot@233b5e40c801de9a3283ea90c3f1ff18de8101b9) by @networkException. See merge request dependabot-gitlab/dependabot!2075
+
+### 📦 Dependency updates (6 changes)
+
+- [Bump dependabot-omnibus from `e7ceff1` to `0.217.0`](dependabot-gitlab/dependabot@d68ecef6ba3d3bb369b6d3b40ed5a5fa2f6fc135) by @andrcuns. See merge request dependabot-gitlab/dependabot!2109
+- [Bump anyway_config from 2.4.0 to 2.4.1](dependabot-gitlab/dependabot@3d2c67b48b91a5d63bf4ca12d929761745cc3266) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2103
+- [Bump dependabot-omnibus from `e7ceff1` to `f411621`](dependabot-gitlab/dependabot@55d1d61e15b3cefddb5405b65ac14df8b25c16a4) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2102
+- [Bump sentry-rails from 5.8.0 to 5.9.0](dependabot-gitlab/dependabot@1fbcfe5dbaf0794226c44f51f0f57a960822f7ad) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2095
+- [Bump puma from 6.2.1 to 6.2.2](dependabot-gitlab/dependabot@38e726e407da1580eaa947b7f859e426da3d5030) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2091
+- [Bump anyway_config from 2.3.1 to 2.4.0](dependabot-gitlab/dependabot@09708023089a1bce9dc7523e35abcd98332a0a0f) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2073
+- [dep: Update docker Docker tag to v23.0.3](dependabot-gitlab/dependabot@ba04c9ec05fc874ac1c210051f4795d34f645193) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2072
+
+### 📦🔧 Development dependency updates (19 changes)
+
+- [Bump rubocop-rspec from 2.20.0 to 2.21.0](dependabot-gitlab/dependabot@13cb09ba19ad858e183a6506f1e5eecb43784815) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2106
+- [Bump @types/node from 18.16.0 to 20.0.0](dependabot-gitlab/dependabot@fd84c21a6c6b7b1f8e06fed29a9865c8820194be) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2105
+- [Bump rspec-rails from 6.0.1 to 6.0.2](dependabot-gitlab/dependabot@e2d9ea89ad9610ca71480fc1281a054565cf87fa) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2104
+- [Bump vitepress from 1.0.0-alpha.74 to 1.0.0-alpha.75](dependabot-gitlab/dependabot@6fdcd268bd72371e763fb1bf08c1595b46eafd6c) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2101
+- [Bump vitepress from 1.0.0-alpha.73 to 1.0.0-alpha.74](dependabot-gitlab/dependabot@2de22917f12d71a3fdcb3f5477d8c3c5ccc44cf4) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2099
+- [Bump @types/node from 18.15.0 to 18.16.0](dependabot-gitlab/dependabot@9ca6754b8e7de3766708ac8c5e9f76257ed439b1) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2098
+- [Bump vitepress from 1.0.0-alpha.72 to 1.0.0-alpha.73](dependabot-gitlab/dependabot@307f551a773a676c3a74b6bd740223d7de6f519c) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2097
+- [Bump rubocop-rspec from 2.19.0 to 2.20.0](dependabot-gitlab/dependabot@4d227709c708d4f0511f60168b892d8f36dbff65) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2094
+- [Bump rubocop from 1.50.1 to 1.50.2](dependabot-gitlab/dependabot@697d018eddbabcf82e4a6e835859735f237815d2) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2092
+- [Bump vitepress from 1.0.0-alpha.70 to 1.0.0-alpha.72](dependabot-gitlab/dependabot@14d35afa41b8676870a8aaff3418ec461bf87f78) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2088
+- [Bump rubocop-rails from 2.19.0 to 2.19.1](dependabot-gitlab/dependabot@c2698936d246751f6cc6ae4cd21925be5d0eca4b) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2087
+- [Bump vitepress from 1.0.0-alpha.66 to 1.0.0-alpha.70](dependabot-gitlab/dependabot@392bed8df360310735fc92a7baa487e9dd22e248) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2086
+- [Bump faker from 3.1.1 to 3.2.0](dependabot-gitlab/dependabot@134783a5ca9d417da67d478cad22a7c9e8c3ccfe) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2085
+- [Bump vitepress from 1.0.0-alpha.65 to 1.0.0-alpha.66](dependabot-gitlab/dependabot@d04828f2557368536da09a44a9ccfd7b94ed2614) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2084
+- [Bump rubocop from 1.50.0 to 1.50.1](dependabot-gitlab/dependabot@fd1f54f14453172dbbfb4aebafe42cf6c016460c) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2081
+- [Bump rubocop from 1.49.0 to 1.50.0](dependabot-gitlab/dependabot@64bd72e2cc616c5bafbed59adee5c4060aa91bf5) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2080
+- [Bump solargraph from 0.48.0 to 0.49.0](dependabot-gitlab/dependabot@0ad6b334344b8a17c758bfd188985357d3804af8) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2078
+- [Bump rubocop-performance from 1.16.0 to 1.17.1](dependabot-gitlab/dependabot@9dee67b806d8f7cf9d8b5ee283682c9a2a64eccc) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2077
+- [Bump rubocop-rails from 2.18.0 to 2.19.0](dependabot-gitlab/dependabot@526322554134e4c3e2468a486995c9c6bd628b60) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2076
+
+### 🔧 CI changes (2 changes)
+
+- [Sync dind and main docker versions](dependabot-gitlab/dependabot@c0207b85f07df2acdcbfb0d47e45cc34f9cafb7f) by @andrcuns. See merge request dependabot-gitlab/dependabot!2108
+- [Fix changelog generation between 2 alpha releases](dependabot-gitlab/dependabot@1bd79fea221c0e4a5e14eae49a750a6338d10b67) by @andrcuns.
+
+### 🧰 Maintenance (2 changes)
+
+- [Bump ruby dev version to 3.1.4](dependabot-gitlab/dependabot@924b20b205786ec52481cf2286aca0f06ab84bc5) by @andrcuns. See merge request dependabot-gitlab/dependabot!2107
+
 ## v1.0.0-alpha.2 (2023-04-05)
 
 ### 🚀 New features (1 change)
@@ -36,62 +92,6 @@
 ### 🧰 Maintenance (1 change)
 
 - [Add debug log when using gitlab client with project specific token](dependabot-gitlab/dependabot@8331cb89a901d336242e74661689bf4ec969b1ef) by @andrcuns. See merge request dependabot-gitlab/dependabot!2060
-
-## 1.0.0-alpha.3 (2023-05-06)
-
-### ⚠️ Security updates (2 changes)
-
-- [[Security] Bump commonmarker from 0.23.8 to 0.23.9](dependabot-gitlab/dependabot@5a65f9888a1e93a5f0829f700c2802fb5802a796) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2082
-- [[Security] Bump nokogiri from 1.14.2 to 1.14.3](dependabot-gitlab/dependabot@2089eb206c8576ebe6e2c80945454e5900ce8846) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2083
-
-### 🚀 New features (1 change)
-
-- [Add support for hex-repository registry type](dependabot-gitlab/dependabot@ba9efb898100acb26e3872f69712af02017756ac) by @andrcuns. See merge request dependabot-gitlab/dependabot!2074
-
-### 🐞 Bug Fixes (1 change)
-
-- [Fix typo in merge request recreate message](dependabot-gitlab/dependabot@233b5e40c801de9a3283ea90c3f1ff18de8101b9) by @networkException. See merge request dependabot-gitlab/dependabot!2075
-
-### 📦 Dependency updates (6 changes)
-
-- [Bump anyway_config from 2.4.0 to 2.4.1](dependabot-gitlab/dependabot@3d2c67b48b91a5d63bf4ca12d929761745cc3266) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2103
-- [Bump dependabot-omnibus from `e7ceff1` to `f411621`](dependabot-gitlab/dependabot@55d1d61e15b3cefddb5405b65ac14df8b25c16a4) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2102
-- [Bump sentry-rails from 5.8.0 to 5.9.0](dependabot-gitlab/dependabot@1fbcfe5dbaf0794226c44f51f0f57a960822f7ad) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2095
-- [Bump puma from 6.2.1 to 6.2.2](dependabot-gitlab/dependabot@38e726e407da1580eaa947b7f859e426da3d5030) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2091
-- [Bump anyway_config from 2.3.1 to 2.4.0](dependabot-gitlab/dependabot@09708023089a1bce9dc7523e35abcd98332a0a0f) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2073
-- [dep: Update docker Docker tag to v23.0.3](dependabot-gitlab/dependabot@ba04c9ec05fc874ac1c210051f4795d34f645193) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2072
-
-### 📦🔧 Development dependency updates (19 changes)
-
-- [Bump rubocop-rspec from 2.20.0 to 2.21.0](dependabot-gitlab/dependabot@13cb09ba19ad858e183a6506f1e5eecb43784815) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2106
-- [Bump @types/node from 18.16.0 to 20.0.0](dependabot-gitlab/dependabot@fd84c21a6c6b7b1f8e06fed29a9865c8820194be) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2105
-- [Bump rspec-rails from 6.0.1 to 6.0.2](dependabot-gitlab/dependabot@e2d9ea89ad9610ca71480fc1281a054565cf87fa) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2104
-- [Bump vitepress from 1.0.0-alpha.74 to 1.0.0-alpha.75](dependabot-gitlab/dependabot@6fdcd268bd72371e763fb1bf08c1595b46eafd6c) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2101
-- [Bump vitepress from 1.0.0-alpha.73 to 1.0.0-alpha.74](dependabot-gitlab/dependabot@2de22917f12d71a3fdcb3f5477d8c3c5ccc44cf4) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2099
-- [Bump @types/node from 18.15.0 to 18.16.0](dependabot-gitlab/dependabot@9ca6754b8e7de3766708ac8c5e9f76257ed439b1) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2098
-- [Bump vitepress from 1.0.0-alpha.72 to 1.0.0-alpha.73](dependabot-gitlab/dependabot@307f551a773a676c3a74b6bd740223d7de6f519c) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2097
-- [Bump rubocop-rspec from 2.19.0 to 2.20.0](dependabot-gitlab/dependabot@4d227709c708d4f0511f60168b892d8f36dbff65) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2094
-- [Bump rubocop from 1.50.1 to 1.50.2](dependabot-gitlab/dependabot@697d018eddbabcf82e4a6e835859735f237815d2) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2092
-- [Bump vitepress from 1.0.0-alpha.70 to 1.0.0-alpha.72](dependabot-gitlab/dependabot@14d35afa41b8676870a8aaff3418ec461bf87f78) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2088
-- [Bump rubocop-rails from 2.19.0 to 2.19.1](dependabot-gitlab/dependabot@c2698936d246751f6cc6ae4cd21925be5d0eca4b) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2087
-- [Bump vitepress from 1.0.0-alpha.66 to 1.0.0-alpha.70](dependabot-gitlab/dependabot@392bed8df360310735fc92a7baa487e9dd22e248) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2086
-- [Bump faker from 3.1.1 to 3.2.0](dependabot-gitlab/dependabot@134783a5ca9d417da67d478cad22a7c9e8c3ccfe) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2085
-- [Bump vitepress from 1.0.0-alpha.65 to 1.0.0-alpha.66](dependabot-gitlab/dependabot@d04828f2557368536da09a44a9ccfd7b94ed2614) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2084
-- [Bump rubocop from 1.50.0 to 1.50.1](dependabot-gitlab/dependabot@fd1f54f14453172dbbfb4aebafe42cf6c016460c) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2081
-- [Bump rubocop from 1.49.0 to 1.50.0](dependabot-gitlab/dependabot@64bd72e2cc616c5bafbed59adee5c4060aa91bf5) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2080
-- [Bump solargraph from 0.48.0 to 0.49.0](dependabot-gitlab/dependabot@0ad6b334344b8a17c758bfd188985357d3804af8) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2078
-- [Bump rubocop-performance from 1.16.0 to 1.17.1](dependabot-gitlab/dependabot@9dee67b806d8f7cf9d8b5ee283682c9a2a64eccc) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2077
-- [Bump rubocop-rails from 2.18.0 to 2.19.0](dependabot-gitlab/dependabot@526322554134e4c3e2468a486995c9c6bd628b60) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2076
-
-### 🔧 CI changes (2 changes)
-
-- [Sync dind and main docker versions](dependabot-gitlab/dependabot@c0207b85f07df2acdcbfb0d47e45cc34f9cafb7f) by @andrcuns. See merge request dependabot-gitlab/dependabot!2108
-- [Fix changelog generation between 2 alpha releases](dependabot-gitlab/dependabot@1bd79fea221c0e4a5e14eae49a750a6338d10b67) by @andrcuns.
-
-### 🧰 Maintenance (2 changes)
-
-- [Move back to versioned dependabot-core releases](dependabot-gitlab/dependabot@d68ecef6ba3d3bb369b6d3b40ed5a5fa2f6fc135) by @andrcuns. See merge request dependabot-gitlab/dependabot!2109
-- [Bump ruby dev version to 3.1.4](dependabot-gitlab/dependabot@924b20b205786ec52481cf2286aca0f06ab84bc5) by @andrcuns. See merge request dependabot-gitlab/dependabot!2107
 
 ## 1.0.0-alpha.1 (2023-03-23)
 
