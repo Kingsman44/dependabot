@@ -28,7 +28,36 @@ It is possible to use [docker-compose.yml](https://gitlab.com/dependabot-gitlab/
 docker compose up -d
 ```
 
-All of the app specific options have to be configured manually using environment variables. For the full list of options see [environment](../config/environment.md) configuration section.
+### Custom docker-compose.yml
+
+By default, `core` docker image will contain a copy of [docker-compose.yml](https://gitlab.com/dependabot-gitlab/dependabot/-/blob/main/docker-compose.yml) file which is used by app to dynamically start `updater` containers.
+
+In case a custom `docker-compose.yml` file is used (to provide additional environment variables for example), it needs to be also mounted inside `worker` container, so that application can correctly pass additional environment variables to `updater` containers.
+
+This is done by mounting the custom `docker-compose.yml` file via `volumes` instruction and defining path inside container via `SETTINGS__UPDATER_TEMPLATE_PATH` environment variable.
+
+Example:
+
+```yaml
+x-environment: &environment_variables
+  SOME_ADDITIONAL_CUSTOM_ENV_VAR: foo
+
+...
+
+services:
+  worker:
+    image: *base_image
+    depends_on:
+      - redis
+      - migration
+    volumes:
+      - tmp:/home/dependabot/app/tmp
+      - docker-certs-client:/certs/client:ro
+      - $PWD/custom-docker-compose.yml:/home/dependabot/app/docker-compose.yml
+    environment:
+      <<: *environment_variables
+      SETTINGS__UPDATER_TEMPLATE_PATH: /home/dependabot/app/docker-compose.yml
+```
 
 ## Standalone
 
