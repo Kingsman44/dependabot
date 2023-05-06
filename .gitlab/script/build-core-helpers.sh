@@ -4,20 +4,20 @@ set -e
 
 source "$(dirname "$0")/utils.sh"
 
-core_revision="$(dependabot_revision)"
-core_zip="tmp/dependabot.zip"
+core_version="$(dependabot_version)"
+core_tgz="tmp/dependabot.tar.gz"
 helpers=("$@")
 
-log_with_header "Setting up native build helpers v${core_revision}"
+log_with_header "Setting up native build helpers v${core_version}"
 log "** Downloading native helpers **"
-curl -s --fail --location --output $core_zip \
-  "https://github.com/dependabot/dependabot-core/archive/${core_revision}.zip"
+curl -s --fail --location --output $core_tgz \
+  "https://github.com/dependabot/dependabot-core/archive/refs/tags/v${core_version}.tar.gz"
 log_success "success!\n"
 
 log "** Extracting native helpers **"
 for helper in "${helpers[@]}"; do
   log_info "extracting $helper"
-  unzip -q -o $core_zip "dependabot-core-${core_revision}/${helper}/helpers/*" -d tmp/
+  tar -C tmp -xzf $core_tgz dependabot-core-${core_version}/${helper}/helpers
 done
 log_success "success!\n"
 
@@ -27,9 +27,9 @@ for helper in "${helpers[@]}"; do
   log_info "building $helper"
 
   if [ "$helper" == "bundler" ]; then
-    path=tmp/dependabot-core-${core_revision}/${helper}/helpers/v2/build
+    path=tmp/dependabot-core-${core_version}/${helper}/helpers/v2/build
   else
-    path=tmp/dependabot-core-${core_revision}/${helper}/helpers/build
+    path=tmp/dependabot-core-${core_version}/${helper}/helpers/build
   fi
 
   bash $path
@@ -38,4 +38,4 @@ for helper in "${helpers[@]}"; do
 done
 log_success "success!"
 
-rm -rf $core_tgz tmp/dependabot-core-${core_revision}
+rm -rf $core_tgz tmp/dependabot-core-${core_version}
