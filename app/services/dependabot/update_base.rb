@@ -20,20 +20,7 @@ module Dependabot
     #
     # @return [Project]
     def project
-      Project.find_by(name: project_name)
-    end
-
-    # Set gitlab client token
-    #
-    # @return [void]
-    def init_gitlab
-      return unless AppConfig.service_mode?
-
-      token = project.gitlab_access_token
-      return unless token
-
-      log(:debug, "Initializing gitlab client with project specific token")
-      Gitlab::ClientWithRetry.client_access_token = token
+      raise("Implement #{self.class}#project")
     end
 
     # All project dependencies
@@ -123,3 +110,5 @@ module Dependabot
     end
   end
 end
+
+Dependabot::UpdateBase.prepend(Dependabot::ServiceMode::UpdateBase) if AppConfig.service_mode?

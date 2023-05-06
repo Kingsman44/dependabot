@@ -33,8 +33,6 @@ module Dependabot
     #
     # @return [void]
     def call
-      init_gitlab
-
       update
     rescue Octokit::TooManyRequests
       raise TooManyRequestsError
