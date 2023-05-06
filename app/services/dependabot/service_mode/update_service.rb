@@ -3,13 +3,30 @@
 module Dependabot
   module ServiceMode
     module UpdateService
-      # Project
+      # Initialize gitlab client and sync config and run update
+      #
+      # @return [void]
+      def call
+        init_gitlab
+        sync_config
+
+        super
+      end
+
+      # Fetch up to date config if app is not integrated
+      #
+      # @return [void]
+      def sync_config
+        return if AppConfig.integrated?
+
+        project.configuration = fetch_config
+      end
+
+      # Persisted project
       #
       # @return [Project]
       def project
-        @project ||= Project.find_by(name: project_name).tap do |existing_project|
-          existing_project.configuration = fetch_config unless AppConfig.integrated?
-        end
+        @project ||= Project.find_by(name: project_name)
       end
 
       # Vulnerability alerts enabled

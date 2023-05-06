@@ -79,7 +79,7 @@ services:
       MONGODB_EXTRA_FLAGS: ${MONGODB_EXTRA_FLAGS}
 
   docker:
-    image: docker:${DOCKER_VERSION}-dind
+    image: docker:${DOCKER_VERSION:-23.0}-dind
     privileged: true
     environment:
       DOCKER_TLS_CERTDIR: "/certs"

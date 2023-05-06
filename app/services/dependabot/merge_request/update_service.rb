@@ -155,11 +155,11 @@ module Dependabot
         @mr ||= project.merge_requests.find_by(iid: mr_iid)
       end
 
-      # Project
+      # Persisted project
       #
       # @return [Project]
       def project
-        @project ||= super
+        @project ||= Project.find_by(name: project_name)
       end
 
       # Gitlab merge request
