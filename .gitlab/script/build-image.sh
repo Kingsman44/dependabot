@@ -7,7 +7,7 @@ set -e
 source "$(dirname "$0")/utils.sh"
 
 image_type=$1
-base_image="ghcr.io/andrcuns/dependabot-updater-$image_type:$(dependabot_revision)"
+base_image="ghcr.io/andrcuns/dependabot-updater-$image_type:$(dependabot_version)"
 latest_tag="${LATEST_TAG:-${CI_COMMIT_REF_SLUG}-latest}"
 
 if [ "$image_type" == "core" ]; then
