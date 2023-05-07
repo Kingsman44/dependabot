@@ -7,6 +7,7 @@ module PrivateRegistries
 
       required(:type).filled(:string)
       required(:url).filled(:string)
+      optional(:"replaces-base").filled(:bool?) # used in maven-repository
     end
   end
 end
