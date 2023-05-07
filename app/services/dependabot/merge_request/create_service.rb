@@ -179,16 +179,16 @@ module Dependabot
       #
       # @return [String]
       def skip_mr_update_message
-        base = "skipping merge request #{mr.web_url.bright} update because"
+        base = "skipping merge request #{mr.web_url.bright} update"
         reason = if rebase_none?
                    "rebase strategy is set to #{'none'.bold}"
                  elsif !(rebase? && mr["has_conflicts"])
-                   "merge request has no conflicts and rebase strategy is set to #{'auto'.bold}'}"
+                   "mr has no conflicts and rebase strategy is set to #{'auto'.bold}"
                  else
-                   "merge request is up to date"
+                   "mr is up to date"
                  end
 
-        "#{base} #{reason}"
+        "#{base}, #{reason}"
       end
 
       # Automatically rebase MRs with conflicts only
