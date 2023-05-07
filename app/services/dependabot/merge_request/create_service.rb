@@ -80,7 +80,7 @@ module Dependabot
       #
       # @return [void]
       def update_mr
-        return log(:info, " merge request #{mr.web_url.bright} doesn't require updating") unless update_mr?
+        return log(:info, "  #{skip_mr_update_message}") unless update_mr?
         return rebase_mr unless recreate || mr.to_h["has_conflicts"]
 
         Dependabot::PullRequestUpdater.new(
@@ -126,6 +126,18 @@ module Dependabot
         log(:error, " failed to accept merge request: #{e.message}")
       end
 
+      # Find existing mr
+      #
+      # @return [Gitlab::ObjectifiedHash]
+      def find_mr(state)
+        Gitlab::MergeRequest::Finder.call(
+          project: target_project_id || fetcher.source.repo,
+          source_branch: mr_creator.branch_name,
+          target_branch: fetcher.source.branch,
+          state: state
+        )
+      end
+
       # Target project id
       #
       # @return [Integer]
@@ -156,18 +168,48 @@ module Dependabot
         )
       end
 
+      # Configured rebase strategy
+      #
+      # @return [String]
+      def rebase_strategy
+        @rebase_strategy ||= config_entry.dig(:rebase_strategy, :strategy)
+      end
+
+      # Explicit message for skipping mr update
+      #
+      # @return [String]
+      def skip_mr_update_message
+        base = "skipping merge request #{mr.web_url.bright} update because"
+        reason = if rebase_none?
+                   "rebase strategy is set to #{'none'.bold}"
+                 elsif !(rebase? && mr["has_conflicts"])
+                   "merge request has no conflicts and rebase strategy is set to #{'auto'.bold}'}"
+                 else
+                   "merge request is up to date"
+                 end
+
+        "#{base} #{reason}"
+      end
+
       # Automatically rebase MRs with conflicts only
       #
       # @return [Boolean]
       def rebase?
-        config_entry.dig(:rebase_strategy, :strategy) == "auto"
+        rebase_strategy == "auto"
       end
 
       # Automatically rebase all mr's
       #
       # @return [Boolean]
       def rebase_all?
-        config_entry.dig(:rebase_strategy, :strategy) == "all"
+        rebase_strategy == "all"
+      end
+
+      # Do not perform rebase/recreate
+      #
+      # @return [Boolean]
+      def rebase_none?
+        rebase_strategy == "none"
       end
 
       # Check if mr should be updated
@@ -175,18 +217,6 @@ module Dependabot
       # @return [Boolean]
       def update_mr?
         recreate || rebase_all? || (rebase? && mr["has_conflicts"])
-      end
-
-      # Find existing mr
-      #
-      # @return [Gitlab::ObjectifiedHash]
-      def find_mr(state)
-        Gitlab::MergeRequest::Finder.call(
-          project: target_project_id || fetcher.source.repo,
-          source_branch: mr_creator.branch_name,
-          target_branch: fetcher.source.branch,
-          state: state
-        )
       end
       # rubocop:enable Metrics/ClassLength, Metrics/ParameterLists
     end
