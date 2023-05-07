@@ -25,19 +25,18 @@ describe Webhooks::CommentEventHandler, :integration, epic: :services, feature: 
 
   context "with invalid command", :aggregate_failures do
     let(:command) { "$dependabot test" }
+    let(:message) { "Comment did not match command pattern '(?-mix:^\\$dependabot (?<action>rebase|recreate))'" }
 
     it "skips action" do
-      expect(action).to eq({
-        message: "Comment did not match command pattern '(?-mix:^\\$dependabot (?<action>rebase|recreate))'"
-      })
+      expect(action).to eq({ message: message })
     end
   end
 
   context "with non existing project" do
     let(:command) { "$dependabot rebase" }
 
-    it "skips action" do
-      expect(action).to eq({ message: "Project is not configured for dependabot" })
+    it "raises error" do
+      expect { action }.to raise_error(Mongoid::Errors::DocumentNotFound)
     end
   end
 
@@ -45,9 +44,16 @@ describe Webhooks::CommentEventHandler, :integration, epic: :services, feature: 
     let(:command) { "$dependabot rebase" }
     let(:project) { create(:project) }
     let(:mr_iid) { 0 }
+    let(:message) { "Merge request is not managed by dependabot" }
 
-    it "skips action" do
-      expect(action).to eq({ message: "Merge request not found" })
+    it "raises error and adds reply" do
+      expect { action }.to raise_error(message)
+      expect(Gitlab::MergeRequest::DiscussionReplier).to have_received(:call).with(
+        project_name: project.name,
+        discussion_id: discussion_id,
+        mr_iid: mr_iid,
+        note: ":x: #{message}"
+      )
     end
   end
 

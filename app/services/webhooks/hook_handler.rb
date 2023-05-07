@@ -16,5 +16,13 @@ module Webhooks
     def project
       @project ||= Project.find_by(name: project_name)
     end
+
+    # Response message
+    #
+    # @param [String] message
+    # @return [Hash]
+    def response(message)
+      { message: message }
+    end
   end
 end

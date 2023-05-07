@@ -21,11 +21,9 @@ module Webhooks
     end
 
     def call
-      return unless actionable? && mr.auto_merge
+      return unless actionable? && mr&.auto_merge
 
       accept
-    rescue Mongoid::Errors::DocumentNotFound
-      nil
     end
 
     private
@@ -54,13 +52,13 @@ module Webhooks
     #
     # @return [Boolean]
     def actionable?
-      mr? && !fork? && success? && can_merge?
+      mr_event? && !fork? && success? && can_merge?
     end
 
     # Is a merge request pipeline
     #
     # @return [Boolean]
-    def mr?
+    def mr_event?
       source == "merge_request_event"
     end
 
@@ -90,6 +88,8 @@ module Webhooks
     # @return [MergeRequest]
     def mr
       @mr ||= project.merge_requests.find_by(iid: mr_iid, state: "opened")
+    rescue Mongoid::Errors::DocumentNotFound
+      nil
     end
   end
 end
