@@ -31,11 +31,14 @@ module Update
       runs.last&.created_at
     end
 
-    # Last failure of the job
+    # Truncated failures of last run
     #
     # @return [String]
-    def last_failure
-      runs.last&.failures&.last&.message&.truncate(100)
+    def last_failures
+      runs.last
+        &.failures
+        &.map { |failure| "- #{failure.message.truncate(100)}" }
+        &.join("\n")
     end
   end
 end
