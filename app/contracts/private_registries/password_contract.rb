@@ -9,7 +9,7 @@ module PrivateRegistries
       required(:url).filled(:string)
       required(:username).filled(:string)
       required(:password).filled(:string)
-      optional(:"replaces-base").filled(:bool?) # used in python-index
+      optional(:"replaces-base").filled(:bool?) # used in python-index and maven-repository
     end
   end
 end
