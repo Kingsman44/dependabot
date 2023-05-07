@@ -15,9 +15,8 @@ module Webhooks
     end
 
     def call
-      return response("Comment did not match command pattern '#{comment_pattern}'") unless actionable_comment?
-      return response("Project is not configured for dependabot") unless project
-      return response("Merge request not found") unless mr
+      return invalid_command unless actionable_comment?
+      return mr_not_found unless mr
 
       send(action)
     end
@@ -25,6 +24,23 @@ module Webhooks
     private
 
     attr_reader :comment, :mr_iid, :discussion_id
+
+    # Skip commands not matching command pattern
+    #
+    # @return [Hash]
+    def invalid_command
+      response("Comment did not match command pattern '#{comment_pattern}'")
+    end
+
+    # Raise error if merge request is not managed by dependabot
+    #
+    # @return [Hash]
+    def mr_not_found
+      message = "Merge request is not managed by dependabot"
+      reply_status(":x: #{message}")
+
+      raise(message)
+    end
 
     # Comment action pattern
     #
@@ -62,22 +78,11 @@ module Webhooks
       { recreate_in_progress: true }
     end
 
-    # Project
-    #
-    # @return [Project]
-    def project
-      @project ||= Project.find_by(name: project_name)
-    rescue Mongoid::Errors::DocumentNotFound
-      nil
-    end
-
     # Check mr exists
     #
-    # @return [MergeRequest]
+    # @return [MergeRequest, nil]
     def mr
-      project.merge_requests.find_by(iid: mr_iid)
-    rescue Mongoid::Errors::DocumentNotFound
-      nil
+      project.merge_requests.where(iid: mr_iid).first
     end
 
     # Valid comment
@@ -105,14 +110,6 @@ module Webhooks
         discussion_id: discussion_id,
         note: message
       )
-    end
-
-    # Response message
-    #
-    # @param [String] message
-    # @return [Hash]
-    def response(message)
-      { message: message }
     end
 
     # Resolve mr discussion
