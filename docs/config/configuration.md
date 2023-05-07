@@ -123,7 +123,7 @@ In following example, environment variables `PRIVATE_DOCKER_USERNAME` and `PRIVA
 
 To [authenticate](https://docs.gitlab.com/ee/user/packages/maven_repository/#authenticate-with-a-personal-access-token-in-maven) to Gitlab Package Registry, `SETTINGS__GITLAB_ACCESS_TOKEN` is used automatically if the configured gitlab host matches the host of maven package registry. Only `type` and `url` needs to be present in registry configuration.
 
-If it is required to use packages from different project package registries, make sure that gitlab access token has access to these projects as well.
+If it is required to use packages from different project package registries, make sure that gitlab access token has access to these projects as well. If gitlab access token or project access token doesn't have access to project package registry, `dependabot-gitlab` will fail to authenticate and currently there is no workaround because it is not possible to explicitly pass access token to maven repositories hosted on gitlab.
 
 ```yaml
 maven-gitlab:
