@@ -35,7 +35,7 @@ module Update
     #
     # @return [String]
     def last_failure
-      runs.last&.failures&.message&.truncate(100)
+      runs.last&.failures&.last&.message&.truncate(100)
     end
   end
 end
