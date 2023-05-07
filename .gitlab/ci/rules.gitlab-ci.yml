@@ -11,6 +11,10 @@
   if: '$CI_PROJECT_ROOT_NAMESPACE != "dependabot-gitlab"'
 .core_update: &core_update
   if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_COMMIT_REF_NAME =~ /^dependabot-bundler-dependabot-omnibus/'
+.force-arm-build: &mr-force-arm-build
+  if: '$CI_MERGE_REQUEST_IID && $CI_MERGE_REQUEST_LABELS =~ /pipeline:build-arm/'
+.force-all-ecosystems-build: &mr-force-all-ecosystems-build
+  if: '$CI_MERGE_REQUEST_IID && $CI_MERGE_REQUEST_LABELS =~ /pipeline:build-all-ecosystems/'
 
 .deploy_changes: &deploy_changes
   - app/**/*
@@ -149,6 +153,7 @@
     - <<: *release
       variables:
         LATEST_TAG: latest
+    - <<: *mr-force-arm-build
     - <<: *mr
       changes: *dependency_changes
     - <<: *mr
@@ -163,6 +168,7 @@
     - <<: *release
       variables:
         LATEST_TAG: latest
+    - <<: *mr-force-all-ecosystems-build
     - <<: *mr
       changes:
         - Dockerfile.ecosystem
