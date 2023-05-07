@@ -27,15 +27,27 @@ describe Webhooks::CommentEventHandler, :integration, epic: :services, feature: 
     let(:command) { "$dependabot test" }
 
     it "skips action" do
-      expect(action).to be_nil
+      expect(action).to eq({
+        message: "Comment did not match command pattern '(?-mix:^\\$dependabot (?<action>rebase|recreate))'"
+      })
+    end
+  end
+
+  context "with non existing project" do
+    let(:command) { "$dependabot rebase" }
+
+    it "skips action" do
+      expect(action).to eq({ message: "Project is not configured for dependabot" })
     end
   end
 
   context "with non existing merge request" do
     let(:command) { "$dependabot rebase" }
+    let(:project) { create(:project) }
+    let(:mr_iid) { 0 }
 
     it "skips action" do
-      expect(action).to be_nil
+      expect(action).to eq({ message: "Merge request not found" })
     end
   end
 
