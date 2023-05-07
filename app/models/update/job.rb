@@ -30,5 +30,12 @@ module Update
     def last_executed
       runs.last&.created_at
     end
+
+    # Last failure of the job
+    #
+    # @return [String]
+    def last_failure
+      runs.last&.failures&.message&.truncate(100)
+    end
   end
 end
