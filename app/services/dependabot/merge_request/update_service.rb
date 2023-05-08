@@ -4,6 +4,8 @@ module Dependabot
   module MergeRequest
     # :reek:TooManyConstants
     class UpdateService < UpdateBase
+      using Rainbow
+
       RECREATE = "recreate"
       UPDATE = "update"
       AUTO_REBASE = "auto_rebase"
@@ -24,8 +26,9 @@ module Dependabot
       #
       # @return [void]
       def call
-        log(:info, "Running update for merge request !#{mr_iid}")
         init_gitlab
+
+        log(:info, "Running update for merge request #{gitlab_mr.web_url.bright}")
 
         return skip_mr unless recreate? || updateable? # skip updateable check for explicit recreate
         return rebase_mr unless recreate? || gitlab_mr["has_conflicts"]
@@ -90,6 +93,7 @@ module Dependabot
       # @return [void]
       def rebase_mr
         gitlab.rebase_merge_request(project_name, mr_iid)
+
         log_result(REBASED)
       end
 
@@ -182,7 +186,7 @@ module Dependabot
       # @param [String] details
       # @return [void]
       def log_result(status, details = "")
-        log(:info, "  #{status} merge request #{gitlab_mr.web_url}! #{details}".strip)
+        log(:info, "  #{status} merge request !#{mr_iid}. #{details}".rstrip)
 
         status
       end
