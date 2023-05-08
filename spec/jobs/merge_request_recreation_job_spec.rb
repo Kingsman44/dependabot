@@ -24,7 +24,7 @@ describe MergeRequestRecreationJob, :integration, epic: :jobs, feature: "mr recr
     allow(Gitlab::ClientWithRetry).to receive(:current)
       .and_return(gitlab)
     allow(Dependabot::MergeRequest::UpdateService).to receive(:call)
-      .and_return(Dependabot::MergeRequest::UpdateService::RECREATED)
+      .and_return([Dependabot::MergeRequest::UpdateService::RECREATED])
   end
 
   context "with successful trigger" do
@@ -47,7 +47,7 @@ describe MergeRequestRecreationJob, :integration, epic: :jobs, feature: "mr recr
       )
       expect(Gitlab::MergeRequest::DiscussionReplier).to have_received(:call).with(
         **replier_args,
-        note: ":white_check_mark: `dependabot` successfully recreated merge request!"
+        note: ":white_check_mark: `dependabot` recreated merge request!"
       )
       expect(gitlab).to have_received(:resolve_merge_request_discussion).with(
         project_name,

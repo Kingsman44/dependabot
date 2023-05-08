@@ -33,13 +33,14 @@ class MergeRequestRecreationJob < ApplicationJob
   def recreate
     reply_status(":warning: `dependabot` is recreating merge request. All changes will be overwritten! :warning:")
 
-    status = Dependabot::MergeRequest::UpdateService.call(
+    performed_action, details = Dependabot::MergeRequest::UpdateService.call(
       project_name: project_name,
       mr_iid: mr_iid,
       action: Dependabot::MergeRequest::UpdateService::RECREATE
     )
+    icon = performed_action == Dependabot::MergeRequest::UpdateService::RECREATED ? ":white_check_mark:" : ":warning:"
 
-    reply_status(":white_check_mark: `dependabot` successfully #{status} merge request!")
+    reply_status("#{icon} `dependabot` #{performed_action} merge request! #{details}".strip)
     resolve_discussion
   end
 
