@@ -125,7 +125,7 @@ describe Dependabot::MergeRequest::UpdateService, epic: :services, feature: :dep
   context "with successfull update", :aggregate_failures do
     context "without recreate and conflicts" do
       it "rebases merge request" do
-        expect(update).to eq(described_class::REBASED)
+        expect(update).to eq([described_class::REBASED])
         expect(gitlab).to have_received(:rebase_merge_request).with(project.name, mr.iid)
         expect(pr_updater).not_to have_received(:update)
       end
@@ -135,7 +135,7 @@ describe Dependabot::MergeRequest::UpdateService, epic: :services, feature: :dep
       let(:action) { Dependabot::MergeRequest::UpdateService::RECREATE }
 
       it "recreates merge request" do
-        expect(update).to eq(described_class::RECREATED)
+        expect(update).to eq([described_class::RECREATED])
         expect(pr_updater).to have_received(:update)
         expect(gitlab).not_to have_received(:rebase_merge_request)
       end
@@ -145,7 +145,7 @@ describe Dependabot::MergeRequest::UpdateService, epic: :services, feature: :dep
       let(:conflicts) { true }
 
       it "recreates merge request" do
-        expect(update).to eq(described_class::RECREATED)
+        expect(update).to eq([described_class::RECREATED])
         expect(pr_updater).to have_received(:update)
         expect(gitlab).not_to have_received(:rebase_merge_request)
       end
@@ -168,7 +168,7 @@ describe Dependabot::MergeRequest::UpdateService, epic: :services, feature: :dep
       end
 
       it "rebases merge request" do
-        expect(update).to eq(described_class::REBASED)
+        expect(update).to eq([described_class::REBASED])
         expect(gitlab).to have_received(:rebase_merge_request).with(project.name, mr.iid)
         expect(pr_updater).not_to have_received(:update)
       end
@@ -198,7 +198,7 @@ describe Dependabot::MergeRequest::UpdateService, epic: :services, feature: :dep
       let(:state) { "merged" }
 
       it "skips update" do
-        expect(update).to eq(described_class::SKIPPED)
+        expect(update).to eq([described_class::SKIPPED, "Merge request is not in opened state!"])
         expect(pr_updater).not_to have_received(:update)
       end
     end
@@ -211,7 +211,7 @@ describe Dependabot::MergeRequest::UpdateService, epic: :services, feature: :dep
       end
 
       it "closes existing merge request" do
-        expect(update).to eq(described_class::CLOSED)
+        expect(update).to eq([described_class::CLOSED, "Dependency is up-to-date!"])
         expect(Gitlab::BranchRemover).to have_received(:call).with(project.name, branch)
         expect(mr.reload.state).to eq("closed")
       end
@@ -234,7 +234,7 @@ describe Dependabot::MergeRequest::UpdateService, epic: :services, feature: :dep
       end
 
       it "skips update" do
-        expect(update).to eq(described_class::SKIPPED)
+        expect(update).to eq([described_class::SKIPPED, "Merge request assignee doesn't match configured one!"])
         expect(pr_updater).not_to have_received(:update)
       end
     end
