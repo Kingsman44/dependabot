@@ -8,9 +8,15 @@ describe Updater::Compose::Runner do
   let(:directory) { "/" }
   let(:sha) { "123" }
 
+  let(:wait_thr) do
+    instance_double(
+      Process::Waiter,
+      value: instance_double(Process::Status, success?: success, exitstatus: exitstatus)
+    )
+  end
+
   let(:stdin) { instance_double(IO, write: nil, close: nil) }
   let(:err) { instance_double(IO, read: "command error output") }
-  let(:wait_thr) { instance_double(Process::Waiter, value: instance_double(Process::Status, success?: success)) }
   let(:out) { ["command output"] }
 
   let(:base_image) { "image:tag" }
@@ -52,6 +58,7 @@ describe Updater::Compose::Runner do
 
   context "with success" do
     let(:success) { true }
+    let(:exitstatus) { 0 }
 
     it "executes updater compose command and prints output" do
       expect { runner.call(project, ecosystem, directory) }.to output("#{out.first}\n").to_stdout
@@ -72,6 +79,7 @@ describe Updater::Compose::Runner do
 
   context "with failure" do
     let(:success) { false }
+    let(:exitstatus) { 1 }
 
     before do
       allow($stdout).to receive(:puts)
@@ -80,7 +88,7 @@ describe Updater::Compose::Runner do
     it "raises UpdaterFailure error with stderr output" do
       expect { runner.call(project, ecosystem, directory) }.to raise_error(
         Updater::UpdaterFailure,
-        "command error output"
+        "Updater container exited with code: #{exitstatus}!"
       )
     end
   end

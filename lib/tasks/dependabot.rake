@@ -7,20 +7,12 @@ namespace :dependabot do # rubocop:disable Metrics/BlockLength
     raise(ArgumentError, "#{blank_keys} must not be blank") unless blank_keys.empty?
 
     errors = DependencyUpdateJob.perform_now(args[:project], args[:package_ecosystem], args[:directory])
-    next unless AppConfig.standalone?
     next if errors.empty?
 
-    errors_string = errors.map { |it| "- #{it}" }.join("\n")
-    ApplicationHelper.log(
-      :error,
-      "Dependency update execution failed because following errors were present:\n#{errors_string}"
-    )
     exit(1)
   rescue StandardError => e
-    next unless AppConfig.standalone?
+    ApplicationHelper.log_error(e) if e.is_a?(ArgumentError)
 
-    ApplicationHelper.log(:error, "Dependency update execution failed with error:")
-    ApplicationHelper.log_error(e)
     exit(1)
   end
 

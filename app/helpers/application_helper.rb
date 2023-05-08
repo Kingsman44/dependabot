@@ -37,6 +37,7 @@ module ApplicationHelper
   # @return [void]
   def capture_error(error)
     UpdateFailures.add(error)
+    log_error(error)
   end
 
   # Log tagged message with execution context

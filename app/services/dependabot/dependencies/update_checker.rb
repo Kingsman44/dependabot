@@ -50,7 +50,6 @@ module Dependabot
         )
         dependency_container(state: SKIPPED)
       rescue StandardError => e
-        log_error(e)
         capture_error(e)
         dependency_container(state: ERROR)
       end

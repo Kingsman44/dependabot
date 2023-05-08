@@ -69,9 +69,8 @@ module Dependabot
         # dependabot-core will try to create mr in the edge case when mr exists without the branch
         return if e.is_a?(Gitlab::Error::Conflict)
         # rescue in case mr is created but failed to add approvers/reviewers or failed to unsubscribe
-        raise unless mr
+        raise(e) unless mr
 
-        log_error(e)
         capture_error(e)
         true
       end
@@ -94,7 +93,6 @@ module Dependabot
         ).update
         log(:info, "  recreated merge request #{mr.web_url.bright}")
       rescue Gitlab::Error::ResponseError => e
-        log_error(e)
         capture_error(e)
       end
 
@@ -123,7 +121,7 @@ module Dependabot
              Gitlab::Error::Unprocessable,
              Gitlab::Error::Conflict,
              Gitlab::Error::NotAcceptable => e
-        log(:error, " failed to accept merge request: #{e.message}")
+        log(:error, "  failed to accept merge request: #{e.message}")
       end
 
       # Find existing mr
