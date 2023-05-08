@@ -24,7 +24,7 @@ class DependencyUpdateJob < ApplicationJob
     UpdateFailures.fetch
   rescue StandardError => e
     capture_error(e)
-    raise
+    raise(e)
   end
 
   private

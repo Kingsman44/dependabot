@@ -17,8 +17,7 @@ module Updater
           out.each { |line| puts line.strip } # rubocop:disable Rails/Output
           next if wait_thr.value.success?
 
-          log(:error, "Updater process finished with non 0 result!")
-          raise(UpdaterFailure, err.read)
+          handle_run_failure(err.read, wait_thr.value.exitstatus)
         end
       end
 
@@ -26,9 +25,21 @@ module Updater
 
       attr_reader :compose_project_name
 
+      # Handle failure of update run
+      #
+      # @param [String] stderr
+      # @return [void]
+      def handle_run_failure(stderr, exit_code)
+        msg = "Updater container exited with code: #{exit_code}!"
+
+        log(:error, msg)
+        log(:error, "Command '#{compose_run_cmd.join(' ')}' stderr output:\n#{stderr}".strip) if stderr.present?
+        raise(UpdaterFailure, msg)
+      end
+
       # Compose run command
       #
-      # @return [String]
+      # @return [Array]
       def compose_run_cmd
         cmd_base = [
           "docker", "compose", "-f", "-", "run", "--no-TTY", "--quiet-pull",

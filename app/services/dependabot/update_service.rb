@@ -115,6 +115,9 @@ module Dependabot
       )&.iid
 
       mrs[type] << iid if iid
+    rescue StandardError => e
+      capture_error(e)
+      nil
     end
 
     # Handle vulnerability issues
