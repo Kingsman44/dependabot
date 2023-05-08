@@ -136,7 +136,7 @@ module Dependabot
       # @return [Array]
       def recreate_mr
         raise("Dependency '#{dependency_name}' not found in manifest file!") unless updated_dep
-        raise("Dependency update failed due to error") if updated_dep.errored?
+        raise("Dependency update failed due to error. Error: #{updated_dep.error.message}") if updated_dep.errored?
         return close_mr if updated_dep.up_to_date?
 
         raise("Dependency update is impossible!") if updated_dep.update_impossible?

@@ -18,6 +18,7 @@ module Dependabot
       # @param [Boolean] vulnerable
       # @param [Hash] auto_merge_rules
       # @param [Array<Vulnerability>] vulnerabilities
+      # @param [StandardError] error
       def initialize(
         dependency:,
         dependency_files:,
@@ -26,7 +27,8 @@ module Dependabot
         updated_files: nil,
         vulnerable: nil,
         auto_merge_rules: nil,
-        vulnerabilities: []
+        vulnerabilities: [],
+        error: nil
       )
         @dependency = dependency
         @dependency_files = dependency_files
@@ -36,6 +38,7 @@ module Dependabot
         @vulnerable = vulnerable
         @vulnerabilities = vulnerabilities
         @auto_merge_rules = auto_merge_rules
+        @error = error
       end
       # rubocop:enable Metrics/ParameterLists
 
@@ -55,6 +58,8 @@ module Dependabot
       attr_reader :vulnerabilities
       # @return [Hash] merge rules
       attr_reader :auto_merge_rules
+      # @return [StandardError] update error
+      attr_reader :error
 
       delegate :name, :production?, :package_manager, to: :dependency
 

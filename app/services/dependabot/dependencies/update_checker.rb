@@ -51,7 +51,7 @@ module Dependabot
         dependency_container(state: SKIPPED)
       rescue StandardError => e
         capture_error(e)
-        dependency_container(state: ERROR)
+        dependency_container(state: ERROR, error: e)
       end
 
       private
@@ -198,7 +198,8 @@ module Dependabot
           state: args[:state],
           updated_dependencies: args[:updated_dependencies],
           updated_files: args[:updated_files],
-          vulnerabilities: vulnerabilities
+          vulnerabilities: vulnerabilities,
+          error: args[:error]
         )
       end
     end
