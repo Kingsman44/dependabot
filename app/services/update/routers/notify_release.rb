@@ -13,7 +13,7 @@ module Update
       end
 
       def call
-        run_within_context({ job: "notify-release", dependency: dependency_name, ecosystem: package_ecosystem }) do
+        run_within_context({ job: "notify-release", ecosystem: package_ecosystem, dependency: dependency_name }) do
           log(:info, "Triggering updates for #{package_ecosystem.bright}, package #{dependency_name.bright}")
           container_runner_class.call(
             package_ecosystem: package_ecosystem,
