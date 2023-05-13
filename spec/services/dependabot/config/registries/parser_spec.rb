@@ -93,7 +93,7 @@ describe Dependabot::Config::Registries::Parser, epic: :services, feature: :depe
       {
         hex: {
           type: "hex-repository",
-          organization: "private-repo",
+          repo: "private-repo",
           url: "https://private-repo.example.com",
           "auth-key": "key",
           "public-key-fingerprint": "fingerprint"
@@ -105,7 +105,7 @@ describe Dependabot::Config::Registries::Parser, epic: :services, feature: :depe
       expect(parsed_registries).to eq({
         "hex" => {
           "type" => "hex_repository",
-          "organization" => "private-repo",
+          "repo" => "private-repo",
           "url" => "https://private-repo.example.com",
           "auth_key" => "key",
           "public_key_fingerprint" => "fingerprint"

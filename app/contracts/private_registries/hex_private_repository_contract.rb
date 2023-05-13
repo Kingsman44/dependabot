@@ -6,7 +6,7 @@ module PrivateRegistries
       config.validate_keys = true
 
       required(:type).filled(:string)
-      required(:organization).filled(:string)
+      required(:repo).filled(:string)
       required(:url).filled(:string)
       required(:"auth-key").filled(:string)
       optional(:"public-key-fingerprint").filled(:string)
