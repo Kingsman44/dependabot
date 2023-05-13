@@ -15,10 +15,9 @@ module Update
 
         configurations.each do |config|
           context = {
-            job: "notify-release",
+            job: "notify-release (#{config[:project_name]})",
             ecosystem: package_ecosystem,
-            dependency: dependency_name,
-            project: config[:project_name]
+            dependency: dependency_name
           }
 
           run_within_context(context) do
