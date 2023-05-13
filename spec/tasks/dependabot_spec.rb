@@ -42,7 +42,6 @@ describe "rake", epic: :tasks do # rubocop:disable RSpec/DescribeClass
   end
 
   describe "dependabot:recreate_mr" do
-    let(:errors) { [] }
     let(:args) do
       {
         project: "test-repo",
@@ -62,6 +61,28 @@ describe "rake", epic: :tasks do # rubocop:disable RSpec/DescribeClass
         args[:project],
         args[:mr_iid],
         args[:discussion_id]
+      )
+    end
+  end
+
+  describe "dependabot:notify_release" do
+    let(:args) do
+      {
+        dependency_name: "rspec",
+        package_ecosystem: "bundler"
+      }
+    end
+
+    before do
+      allow(Update::Triggers::NotifyRelease).to receive(:call)
+    end
+
+    it "Triggers update for specific dependency" do
+      task.invoke(*args.values)
+
+      expect(Update::Triggers::NotifyRelease).to have_received(:call).with(
+        args[:dependency_name],
+        args[:package_ecosystem]
       )
     end
   end

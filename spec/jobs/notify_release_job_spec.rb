@@ -1,29 +1,16 @@
 # frozen_string_literal: true
 
-describe NotifyReleaseJob, epic: :jobs, type: :job, feature: "notify release" do
+describe NotifyReleaseJob, type: :job do
   include ActiveJob::TestHelper
 
   subject(:job) { described_class }
 
-  include_context "with dependabot helper"
-
   let(:dependency_name) { "rspec" }
   let(:package_ecosystem) { "bundler" }
-  let(:project_name) { "project" }
-
-  let(:configs) do
-    [{
-      project_name: project_name,
-      directory: updates_config.first[:directory]
-    }]
-  end
-
-  let(:args) do
-    [dependency_name, package_ecosystem, configs]
-  end
+  let(:args) { [dependency_name, package_ecosystem] }
 
   before do
-    allow(Dependabot::UpdateService).to receive(:call)
+    allow(Update::Routers::NotifyRelease).to receive(:call)
   end
 
   it "queues job in hooks queue" do
@@ -33,11 +20,6 @@ describe NotifyReleaseJob, epic: :jobs, type: :job, feature: "notify release" do
   it "triggers updates" do
     perform_enqueued_jobs { job.perform_later(*args) }
 
-    expect(Dependabot::UpdateService).to have_received(:call).with(
-      dependency_name: dependency_name,
-      package_ecosystem: package_ecosystem,
-      project_name: project_name,
-      directory: updates_config.first[:directory]
-    )
+    expect(Update::Routers::NotifyRelease).to have_received(:call).with(dependency_name, package_ecosystem)
   end
 end
