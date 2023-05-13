@@ -6,6 +6,8 @@ module Gitlab
     # rubocop:disable Metrics/ParameterLists
 
     class Creator < ApplicationService
+      include ServiceModeConcern
+
       MR_OPTIONS = %i[
         custom_labels
         branch_name_separator
@@ -140,5 +142,3 @@ module Gitlab
   end
   # rubocop:enable Metrics/ParameterLists
 end
-
-Gitlab::MergeRequest::Creator.prepend(Gitlab::MergeRequest::ServiceMode::Creator) if AppConfig.service_mode?

@@ -9,6 +9,8 @@ module Dependabot
     class UpdateChecker < ApplicationService # rubocop:disable Metrics/ClassLength
       using Rainbow
 
+      include ServiceModeConcern
+
       HAS_UPDATES = 1
       UP_TO_DATE = 2
       UPDATE_IMPOSSIBLE = 3
@@ -204,8 +206,4 @@ module Dependabot
       end
     end
   end
-end
-
-if AppConfig.service_mode?
-  Dependabot::Dependencies::UpdateChecker.prepend(Dependabot::Dependencies::ServiceMode::UpdateChecker)
 end

@@ -3,11 +3,13 @@
 module Dependabot
   module ServiceMode
     module UpdateService
+      include ServiceHelpersConcern
+
       # Initialize gitlab client and sync config and run update
       #
       # @return [void]
       def call
-        init_gitlab
+        init_gitlab(project)
         sync_config
 
         super

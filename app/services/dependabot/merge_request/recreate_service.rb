@@ -1,0 +1,128 @@
+# frozen_string_literal: true
+
+module Dependabot
+  module MergeRequest
+    class RecreateService < UpdateBase
+      using Rainbow
+
+      include ServiceHelpersConcern
+
+      def initialize(project_name:, mr_iid:, discussion_id: nil)
+        super(project_name)
+
+        @mr_iid = mr_iid
+        @discussion_id = discussion_id
+      end
+
+      # Trigger merge request update
+      #
+      # @return [Array]
+      def call
+        init_gitlab(project)
+
+        recreate_mr
+        log(:info, "  recreated merge request !#{mr_iid.to_s.bright}")
+        return unless discussion_id
+
+        reply_status(":white_check_mark: `dependabot-gitlab` successfully recreated merge request!")
+        resolve_discussion
+      rescue StandardError => e
+        log_error(e)
+        # when discussion id is present, do not raise error so it's possible to distinguish container run failures
+        # from update failures
+        raise(e) unless discussion_id
+
+        reply_status(":x: `dependabot-gitlab` failed to recreate merge request. :x:\n\n```\n#{e}\n```")
+      ensure
+        FileUtils.rm_r(repo_contents_path, force: true, secure: true) if repo_contents_path
+      end
+
+      private
+
+      delegate :package_ecosystem, :directory, to: :mr
+
+      attr_reader :project_name, :mr_iid, :discussion_id
+
+      # Find merge request
+      #
+      # @return [MergeRequest]
+      def mr
+        @mr ||= project.merge_requests.find_by(iid: mr_iid)
+      end
+
+      # Persisted project
+      #
+      # @return [Project]
+      def project
+        @project ||= Project.find_by(name: project_name)
+      end
+
+      # Updated dependency
+      #
+      # @return [Dependabot::Dependencies::UpdatedDependency]
+      def updated_dep
+        @updated_dep ||= dependencies.first.then do |dependency|
+          Semaphore.synchronize { updated_dependency(dependency) }
+        end
+      end
+
+      # Main dependency name
+      #
+      # @return [String]
+      def dependency_name
+        mr.main_dependency
+      end
+
+      # Check if newer version exist
+      #
+      # @return [Boolean]
+      def same_version?
+        mr.update_to == updated_dep.current_versions
+      end
+
+      # Recreate merge request
+      #
+      # @return [void]
+      def recreate_mr
+        raise("Dependency '#{dependency_name}' not found in manifest file!") unless updated_dep
+        raise("Dependency update failed due to error. Error: #{updated_dep.error.message}") if updated_dep.errored?
+        raise("Dependency already up to date!") if updated_dep.up_to_date?
+        raise("Dependency update is impossible!") if updated_dep.update_impossible?
+        raise("Newer dependency version exists, trigger dependency updates to create new mr!") unless same_version?
+
+        Dependabot::PullRequestUpdater.new(
+          credentials: credentials,
+          source: fetcher.source,
+          base_commit: fetcher.commit,
+          old_commit: mr.commit_message,
+          pull_request_number: mr.iid,
+          files: updated_dep.updated_files,
+          provider_metadata: { target_project_id: mr.target_project_id }
+        ).update
+      end
+
+      # Add action status reply
+      #
+      # @param [String] message
+      # @return [void]
+      def reply_status(message)
+        Gitlab::MergeRequest::DiscussionReplier.call(
+          project_name: project_name,
+          mr_iid: mr_iid,
+          discussion_id: discussion_id,
+          note: message
+        )
+      end
+
+      # Resolve mr discussion
+      #
+      # @return [void]
+      def resolve_discussion
+        log(:debug, "Resolving discussion '#{discussion_id}'")
+        gitlab.resolve_merge_request_discussion(project_name, mr_iid, discussion_id, resolved: true)
+      rescue StandardError => e
+        log_error(e)
+      end
+    end
+  end
+end

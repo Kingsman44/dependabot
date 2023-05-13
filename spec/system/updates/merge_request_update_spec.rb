@@ -3,10 +3,9 @@
 describe "dependency updates" do
   describe "merge request update", :system, type: :request, epic: :system, feature: "dependency updates" do
     subject(:update_mr) do
-      Dependabot::MergeRequest::UpdateService.call(
+      Dependabot::MergeRequest::RecreateService.call(
         project_name: project_name,
-        mr_iid: mr.iid,
-        action: Dependabot::MergeRequest::UpdateService::RECREATE
+        mr_iid: mr.iid
       )
     end
 
@@ -28,7 +27,7 @@ describe "dependency updates" do
       ]
     end
 
-    it "updates single merge request" do
+    it "recreates merge request" do
       update_mr
 
       expect_all_mocks_called

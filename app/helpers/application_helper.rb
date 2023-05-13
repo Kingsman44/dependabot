@@ -80,6 +80,19 @@ module ApplicationHelper
     RequestStore.store[:context] = nil
   end
 
+  # Dependency update job details
+  #
+  # @param [String] job
+  # @param [String] project_name
+  # @param [String] ecosystem
+  # @param [String] directory
+  # @return [Hash]
+  def job_details(job:, project_name:, ecosystem:, directory:)
+    directory = directory == "/" ? nil : directory if directory
+
+    { job: job, project_name: project_name, ecosystem: ecosystem, directory: directory }.compact
+  end
+
   module_function :gitlab,
                   :log,
                   :log_error,

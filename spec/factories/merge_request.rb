@@ -15,6 +15,7 @@ FactoryBot.define do
     update_from { "test-0.1.0" }
     commit_message { "commit-message" }
     target_project_id { nil }
+    web_url { "mr-url" }
 
     project
   end

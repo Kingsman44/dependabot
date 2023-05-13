@@ -21,6 +21,8 @@ module Dependabot
   # Main entrypoint class for updating dependencies and creating merge requests
   #
   class UpdateService < UpdateBase
+    include ServiceModeConcern
+
     def initialize(project_name:, package_ecosystem:, directory:, dependency_name: nil)
       super(project_name)
 
@@ -155,5 +157,3 @@ module Dependabot
     end
   end
 end
-
-Dependabot::UpdateService.prepend(Dependabot::ServiceMode::UpdateService) if AppConfig.service_mode?
