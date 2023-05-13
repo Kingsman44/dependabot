@@ -23,6 +23,15 @@ namespace :dependabot do # rubocop:disable Metrics/BlockLength
     exit(1)
   end
 
+  desc "Trigger updates for specific dependency"
+  task(:notify_release, %i[dependency_name package_ecosystem] => :environment) do |_task, args|
+    Update::Triggers::NotifyRelease.call(args[:dependency_name], args[:package_ecosystem])
+  rescue StandardError => e
+    ApplicationHelper.log_error(e)
+
+    exit(1)
+  end
+
   desc "Register multiple projects for dependency updates"
   task(:register, [:projects] => :environment) do |_task, args|
     args[:projects].split(" ").each do |project_name|
