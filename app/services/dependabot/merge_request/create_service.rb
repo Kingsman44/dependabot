@@ -8,6 +8,8 @@ module Dependabot
   # rubocop:disable Metrics/ClassLength, Metrics/ParameterLists
   module MergeRequest
     class CreateService < ApplicationService
+      include ServiceModeConcern
+
       using Rainbow
 
       # @param [Dependabot::Files::Fetchers::Base] fetcher
@@ -219,8 +221,4 @@ module Dependabot
       # rubocop:enable Metrics/ClassLength, Metrics/ParameterLists
     end
   end
-end
-
-if AppConfig.service_mode?
-  Dependabot::MergeRequest::CreateService.prepend(Dependabot::MergeRequest::ServiceMode::CreateService)
 end

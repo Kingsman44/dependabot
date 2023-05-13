@@ -47,6 +47,9 @@ detectors:
       - _
       - e
 
+  LongParameterList:
+    max_params: 6
+
 exclude_paths:
   - bin
   - node_modules

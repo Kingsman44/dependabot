@@ -17,6 +17,7 @@ module Gitlab
       end
 
       def call
+        log(:debug, "Replying to discussion '#{discussion_id}' for project '#{project_name}'")
         gitlab.create_merge_request_discussion_note(project_name, mr_iid, discussion_id, body: note)
       end
 

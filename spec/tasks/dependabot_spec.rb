@@ -14,13 +14,13 @@ describe "rake", epic: :tasks do # rubocop:disable RSpec/DescribeClass
     end
 
     before do
-      allow(DependencyUpdateJob).to receive(:perform_now).and_return(errors)
+      allow(Update::Triggers::DependencyUpdate).to receive(:call).and_return(errors)
     end
 
     it "runs updates for project" do
       task.invoke(*args.values)
 
-      expect(DependencyUpdateJob).to have_received(:perform_now).with(
+      expect(Update::Triggers::DependencyUpdate).to have_received(:call).with(
         args[:project],
         args[:package_ecosystem],
         args[:directory]
@@ -38,6 +38,31 @@ describe "rake", epic: :tasks do # rubocop:disable RSpec/DescribeClass
       it "exits with non 0 result code" do
         expect { task.invoke(*args.values) }.to raise_error(SystemExit)
       end
+    end
+  end
+
+  describe "dependabot:recreate_mr" do
+    let(:errors) { [] }
+    let(:args) do
+      {
+        project: "test-repo",
+        mr_iid: 1,
+        discussion_id: 123
+      }
+    end
+
+    before do
+      allow(Update::Triggers::MergeRequestRecreate).to receive(:call)
+    end
+
+    it "Recrates merge request" do
+      task.invoke(*args.values)
+
+      expect(Update::Triggers::MergeRequestRecreate).to have_received(:call).with(
+        args[:project],
+        args[:mr_iid],
+        args[:discussion_id]
+      )
     end
   end
 

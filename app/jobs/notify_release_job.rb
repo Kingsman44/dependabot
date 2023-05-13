@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+# TODO: Implement router and trigger classes
 class NotifyReleaseJob < ApplicationJob
   queue_as :hooks
   sidekiq_options retry: 0

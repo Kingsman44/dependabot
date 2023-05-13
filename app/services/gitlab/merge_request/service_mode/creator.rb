@@ -28,6 +28,7 @@ module Gitlab
             project: project,
             id: mr.id,
             iid: mr.iid,
+            web_url: mr.web_url,
             package_ecosystem: config_entry[:package_ecosystem],
             directory: config_entry[:directory],
             state: "opened",

@@ -84,7 +84,8 @@ describe Webhooks::MergeRequestEventHandler, integration: true, epic: :services,
 
   before do
     allow(Gitlab::ClientWithRetry).to receive(:current) { gitlab }
-    allow(MergeRequestUpdateJob).to receive(:perform_later)
+    allow(Mr::UpdateJob).to receive(:perform_later)
+    allow(Mr::RecreateJob).to receive(:perform_later)
   end
 
   context "with mr reopen action", :aggregate_failures do
@@ -93,7 +94,6 @@ describe Webhooks::MergeRequestEventHandler, integration: true, epic: :services,
     let(:action) { "reopen" }
 
     before do
-      allow(Dependabot::MergeRequest::UpdateService).to receive(:call)
       allow(gitlab).to receive(:branch).with(project.name, mr.branch).and_raise(
         Gitlab::Error::NotFound.new(
           Gitlab::ObjectifiedHash.new(
@@ -113,10 +113,9 @@ describe Webhooks::MergeRequestEventHandler, integration: true, epic: :services,
       expect(result).to eq({ reopened_merge_request: true })
       expect(closed_merge_request.reload.state).to eq("opened")
       expect(gitlab).to have_received(:create_branch).with(project.name, mr.branch, mr.target_branch)
-      expect(MergeRequestUpdateJob).to have_received(:perform_later).with(
+      expect(Mr::RecreateJob).to have_received(:perform_later).with(
         project.name,
-        mr_iid,
-        Dependabot::MergeRequest::UpdateService::RECREATE
+        mr_iid
       )
     end
   end
@@ -162,10 +161,9 @@ describe Webhooks::MergeRequestEventHandler, integration: true, epic: :services,
         described_class.call(**args)
 
         expect(merge_request.reload.state).to eq("merged")
-        expect(MergeRequestUpdateJob).to have_received(:perform_later).with(
+        expect(Mr::UpdateJob).to have_received(:perform_later).with(
           project.name,
-          open_merge_request.iid,
-          Dependabot::MergeRequest::UpdateService::AUTO_REBASE
+          open_merge_request.iid
         )
       end
     end
@@ -176,7 +174,7 @@ describe Webhooks::MergeRequestEventHandler, integration: true, epic: :services,
       it "skips update for auto-rebase: none option" do
         described_class.call(**args)
 
-        expect(MergeRequestUpdateJob).not_to have_received(:perform_later)
+        expect(Mr::UpdateJob).not_to have_received(:perform_later)
       end
     end
   end

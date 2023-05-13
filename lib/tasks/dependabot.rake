@@ -6,13 +6,20 @@ namespace :dependabot do # rubocop:disable Metrics/BlockLength
     blank_keys = %i[project package_ecosystem directory].reject { |key| args[key] }
     raise(ArgumentError, "#{blank_keys} must not be blank") unless blank_keys.empty?
 
-    errors = DependencyUpdateJob.perform_now(args[:project], args[:package_ecosystem], args[:directory])
+    errors = Update::Triggers::DependencyUpdate.call(args[:project], args[:package_ecosystem], args[:directory])
     next if errors.empty?
 
     exit(1)
   rescue StandardError => e
     ApplicationHelper.log_error(e) if e.is_a?(ArgumentError)
 
+    exit(1)
+  end
+
+  desc "Recreate merge request"
+  task(:recreate_mr, %i[project mr_iid discussion_id] => :environment) do |_task, args|
+    Update::Triggers::MergeRequestRecreate.call(args[:project], args[:mr_iid], args[:discussion_id])
+  rescue StandardError
     exit(1)
   end
 

@@ -110,5 +110,3 @@ module Dependabot
     end
   end
 end
-
-Dependabot::UpdateBase.prepend(Dependabot::ServiceMode::UpdateBase) if AppConfig.service_mode?

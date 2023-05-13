@@ -19,6 +19,7 @@ class MergeRequest
   field :target_branch, type: String
   field :target_project_id, type: String
   field :commit_message, type: String
+  field :web_url, type: String, default: ""
 
   belongs_to :project
 

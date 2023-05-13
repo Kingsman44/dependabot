@@ -18,8 +18,8 @@ module Webhooks
     def call
       return reopen_mr if reopened?
       return close_mr if closed?
-      return update_mrs if merged?
-      return update_mr if approved?
+      return update_ecosystem_mrs if merged?
+      return rebase_mr if approved?
     rescue Mongoid::Errors::DocumentNotFound
       nil
     end
@@ -27,6 +27,29 @@ module Webhooks
     private
 
     attr_reader :mr_iid, :action, :merge_status
+
+    # Merge request to close
+    #
+    #
+    # @param [String] state
+    # @return [MergeRequest]
+    def mr(state: "opened")
+      @mr ||= project.merge_requests.find_by(iid: mr_iid, state: state)
+    end
+
+    # Config entry for particular ecosystem and directory
+    #
+    # @return [Hash]
+    def config
+      @config ||= project.configuration.entry(package_ecosystem: mr.package_ecosystem, directory: mr.directory)
+    end
+
+    # Merge requests to update
+    #
+    # @return [Array<MergeRequest>]
+    def updateable_mrs
+      @updateable_mrs ||= project.open_merge_requests(package_ecosystem: mr.package_ecosystem, directory: mr.directory)
+    end
 
     # Reopen closed merge request
     #
@@ -36,13 +59,38 @@ module Webhooks
 
       mr.update_attributes!(state: "opened")
       recreated = recreate_branch
-      MergeRequestUpdateJob.perform_later(
-        project_name,
-        mr_iid,
-        recreated ? Dependabot::MergeRequest::UpdateService::RECREATE : Dependabot::MergeRequest::UpdateService::UPDATE
-      )
+      args = [project_name, mr_iid]
+      recreated ? Mr::RecreateJob.perform_later(*args) : Mr::UpdateJob.perform_later(*args)
 
       { reopened_merge_request: true }
+    end
+
+    # Update open mrs of same package ecosystem when merge request is merged
+    #
+    # @return [Hash]
+    def update_ecosystem_mrs
+      log(:info, "Setting merge request !#{mr.iid} state to merged for project #{project_name}!")
+      mr.update_attributes!(state: "merged")
+      update_mrs unless rebase_strategy_none?
+
+      {
+        update_triggered: !rebase_strategy_none?,
+        closed_merge_request: true
+      }
+    end
+
+    # Run dependency updates for same package_ecosystem mrs
+    #
+    # @return [void]
+    def update_mrs
+      return false if updateable_mrs.empty?
+
+      log(:info, "Triggering open mr update for #{project_name}=>#{mr.package_ecosystem}=>#{mr.directory}")
+      updateable_mrs.each do |merge_request|
+        Mr::UpdateJob.perform_later(project_name, merge_request.iid)
+      end
+
+      true
     end
 
     # Close merge request
@@ -59,23 +107,10 @@ module Webhooks
       { closed_merge_request: true }
     end
 
-    # Update open mrs of same package ecosystem
+    # Rebase single merge request
     #
     # @return [Hash]
-    def update_mrs
-      log(:info, "Setting merge request !#{mr.iid} state to merged for project #{project_name}!")
-      mr.update_attributes!(state: "merged")
-
-      {
-        update_triggered: config.dig(:rebase_strategy, :strategy) == "none" ? false : trigger_update,
-        closed_merge_request: true
-      }
-    end
-
-    # Update single mr
-    #
-    # @return [Hash]
-    def update_mr
+    def rebase_mr
       return unless config.dig(:rebase_strategy, :on_approval)
 
       log(:info, "Triggering rebase for !#{mr.iid} for project #{project_name}!")
@@ -109,45 +144,11 @@ module Webhooks
       action == "approved"
     end
 
-    # Merge request to close
+    # Merge request rebase strategy is none
     #
-    #
-    # @param [String] state
-    # @return [MergeRequest]
-    def mr(state: "opened")
-      @mr ||= project.merge_requests.find_by(iid: mr_iid, state: state)
-    end
-
-    # Config entry for particular ecosystem and directory
-    #
-    # @return [Hash]
-    def config
-      @config ||= project.configuration.entry(package_ecosystem: mr.package_ecosystem, directory: mr.directory)
-    end
-
-    # Merge requests to update
-    #
-    # @return [Array<MergeRequest>]
-    def updateable_mrs
-      @updateable_mrs ||= project.open_merge_requests(package_ecosystem: mr.package_ecosystem, directory: mr.directory)
-    end
-
-    # Trigger dependency updates for same package_ecosystem mrs
-    #
-    # @return [void]
-    def trigger_update
-      return false if updateable_mrs.empty?
-
-      log(:info, "Triggering open mr update for #{project_name}=>#{mr.package_ecosystem}=>#{mr.directory}")
-      updateable_mrs.each do |merge_request|
-        MergeRequestUpdateJob.perform_later(
-          project_name,
-          merge_request.iid,
-          Dependabot::MergeRequest::UpdateService::AUTO_REBASE
-        )
-      end
-
-      true
+    # @return [Boolean]
+    def rebase_strategy_none?
+      config.dig(:rebase_strategy, :strategy) == "none"
     end
 
     # Recreate mr branch if it doesn't exist

@@ -49,7 +49,7 @@ module Webhooks
       @comment_pattern ||= /^#{Regexp.quote(AppConfig.commands_prefix)} (?<action>rebase|recreate)/
     end
 
-    # Trigger merge request rebase
+    # Trigger merge request rebase (deprecated)
     #
     # @return [Hash]
     def rebase
@@ -69,11 +69,7 @@ module Webhooks
     #
     # @return [void]
     def recreate
-      MergeRequestRecreationJob.perform_later(
-        project_name: project_name,
-        mr_iid: mr_iid,
-        discussion_id: discussion_id
-      )
+      Mr::RecreateJob.perform_later(project_name, mr_iid, discussion_id)
 
       { recreate_in_progress: true }
     end

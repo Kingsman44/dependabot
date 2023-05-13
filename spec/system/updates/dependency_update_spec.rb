@@ -72,8 +72,8 @@ describe "dependency updates", :system, type: :request, epic: :system, feature: 
     allow(Vulnerability).to receive(:where) { vulnerabilities }
   end
 
-  describe "with active job" do
-    subject(:job) { DependencyUpdateJob }
+  describe "with trigger service flow" do
+    subject(:service) { Update::Triggers::DependencyUpdate }
 
     context "with dependency update job", :aggregate_failures do
       let(:args) do
@@ -107,7 +107,7 @@ describe "dependency updates", :system, type: :request, epic: :system, feature: 
       end
 
       it "performs dependency update job and creates dependency update merge requests" do
-        job.perform_now(*args.values)
+        service.call(*args.values)
 
         expect(mrs.map(&:main_dependency)).to eq(%w[faker rubocop])
         expect(mrs.find { |mr| mr.main_dependency == "faker" }.auto_merge).to eq(true)
