@@ -87,7 +87,7 @@ module Dependabot
         # @return [Boolean]
         def sync?(project)
           unless project["default_branch"]
-            log(:debug, "Project doesn't have a default branch, skipping")
+            log(:warn, "Project doesn't have a default branch, skipping")
             return false
           end
 
