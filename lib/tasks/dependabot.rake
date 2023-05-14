@@ -9,6 +9,7 @@ namespace :dependabot do # rubocop:disable Metrics/BlockLength
     errors = Update::Triggers::DependencyUpdate.call(args[:project], args[:package_ecosystem], args[:directory])
     next if errors.empty?
 
+    ApplicationHelper.log(:error, "Update run contained errors, marking as failed!")
     exit(1)
   rescue StandardError => e
     ApplicationHelper.log_error(e) if e.is_a?(ArgumentError)
