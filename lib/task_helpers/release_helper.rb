@@ -84,6 +84,28 @@ class ReleaseHelper
   # @return [SemVer]
   def ref_to
     send(version, ref_from)
+  rescue NoMethodError
+    parse(version)
+  end
+
+  # Update special version component
+  #
+  # @param [String] special
+  # @return [String]
+  def bump_special(special)
+    return if special.blank?
+
+    special.gsub(/\d+/) { |num| num.to_i.next }
+  end
+
+  # Reset special version component
+  #
+  # @param [String] special
+  # @return [String]
+  def reset_special(special)
+    return if special.blank?
+
+    special.gsub(/\d+/, "1")
   end
 
   # Increase patch version
@@ -91,7 +113,10 @@ class ReleaseHelper
   # @param [String] ref_from
   # @return [SemVer]
   def patch(ref_from)
-    parse(ref_from).tap { |ver| ver.patch += 1 }
+    parse(ref_from).tap do |ver|
+      ver.patch += 1
+      ver.special = reset_special(ver.special)
+    end
   end
 
   # Increase minor version
@@ -102,6 +127,7 @@ class ReleaseHelper
     parse(ref_from).tap do |ver|
       ver.minor += 1
       ver.patch = 0
+      ver.special = reset_special(ver.special)
     end
   end
 
@@ -114,21 +140,18 @@ class ReleaseHelper
       ver.major += 1
       ver.minor = 0
       ver.patch = 0
+      ver.special = reset_special(ver.special)
     end
   end
 
-  # Increase pre-release version
+  # Increase or set next major aplha version
   #
   # @param [String] ref_from
   # @return [SemVer]
   def pre(ref_from)
-    parse(ref_from).tap do |ver|
-      next ver.special = ver.special.gsub(/\d+/) { |num| num.to_i.next } unless ver.special.empty?
+    parsed_ver = parse(ref_from)
+    return major(ref_from).tap { |ver| ver.special = "alpha.1" } if parsed_ver.special.blank?
 
-      ver.major += 1
-      ver.minor = 0
-      ver.patch = 0
-      ver.special = "alpha.1"
-    end
+    parsed_ver.tap { |ver| ver.special = bump_special(ver.special) }
   end
 end
