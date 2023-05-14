@@ -1,3 +1,9 @@
+## 1.0.0-alpha.5 (2023-05-14)
+
+### 📄 Documentation updates (1 change)
+
+- [Update documentation on update rake task](dependabot-gitlab/dependabot@ab214e600410aeac5c93df04f3d8b5af1d43eaf4) by @andrcuns.
+
 ## 1.0.0-alpha.4 (2023-05-14)
 
 ### 🔬 Improvements (5 changes)
