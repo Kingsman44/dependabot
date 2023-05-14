@@ -1,3 +1,60 @@
+## 1.0.0-alpha.4 (2023-05-14)
+
+### 🔬 Improvements (5 changes)
+
+- [Log existing vulnerability issue url](dependabot-gitlab/dependabot@5b21f029e51f5a676349bfcbf921966c28852276) by @andrcuns. See merge request dependabot-gitlab/dependabot!2138
+- [Log explicit reason for skipping merge request update](dependabot-gitlab/dependabot@38b64ac40689d9cc827c3307ccb318916ba5bd9c) by @andrcuns. See merge request dependabot-gitlab/dependabot!2121
+- [Raise error and add reply on comment actions for unmanaged merge requests](dependabot-gitlab/dependabot@5ff7030a3915d428c57d4dcb8bc0a7e9dd741f3a) by @andrcuns. See merge request dependabot-gitlab/dependabot!2119
+- [Add response messages for unmatched note commands](dependabot-gitlab/dependabot@09f187939f7b2dbac4ef75b1d260de6c949728b1) by @andrcuns. See merge request dependabot-gitlab/dependabot!2118
+- [Truncate error messages in UI](dependabot-gitlab/dependabot@dd40250b9454a7a0adf3f211f710c9307d763807) by @andrcuns. See merge request dependabot-gitlab/dependabot!2115
+
+### 🐞 Bug Fixes (9 changes)
+
+- [Fix private hex repo registry implementation](dependabot-gitlab/dependabot@744acb7a82c049f788f81df435fdf6d418862cbd) by @andrcuns. See merge request dependabot-gitlab/dependabot!2132
+- [Fix notify release endpoint](dependabot-gitlab/dependabot@6ec53125180f2eadc0f79a42d9c6fe5836c1bbb0) by @andrcuns. See merge request dependabot-gitlab/dependabot!2131
+- [Fix non scheduled mr update workflows](dependabot-gitlab/dependabot@e7f12b3d7595e53674e217e5ccccc5535ef7bb8d) by @andrcuns. See merge request dependabot-gitlab/dependabot!2127
+- [Add missing error message if recreate mr fails](dependabot-gitlab/dependabot@6b08fb9a7096f9eff4b182b25b10a69ceaad9726) by @andrcuns. See merge request dependabot-gitlab/dependabot!2126
+- [Fix logging indentation for mr update service](dependabot-gitlab/dependabot@8646ea956e7364057ebee73cdd1b09f3d1bb5531) by @andrcuns. See merge request dependabot-gitlab/dependabot!2124
+- [Correctly handle failures during dependency updates](dependabot-gitlab/dependabot@db157d6c1ed2257903fd960e2c83e1271553fee3) by @andrcuns. See merge request dependabot-gitlab/dependabot!2123
+- [Allow replaces-base key in maven-repository registry](dependabot-gitlab/dependabot@ac18cb156e45f9a85b12c5722f3bf85fbf2dea0b) by @andrcuns. See merge request dependabot-gitlab/dependabot!2116
+- [Add all mising option definitions to docker-compose.yml](dependabot-gitlab/dependabot@8d8f5f8aa71abc45bbf52a80cd69c70e7f3945e6) by @andrcuns. See merge request dependabot-gitlab/dependabot!2112
+- [Do not try to fetch default branch before initializing gitlab client](dependabot-gitlab/dependabot@741263629b364b55de165ab2a0adb6eae4ab5e20) by @andrcuns. See merge request dependabot-gitlab/dependabot!2110
+
+### 📦 Dependency updates (1 change)
+
+- [Bump sidekiq-cron from 1.10.0 to 1.10.1](dependabot-gitlab/dependabot@388aa84e17c5ea4a9eff06137878b994f453b8c3) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2128
+
+### 📦🔧 Development dependency updates (5 changes)
+
+- [Bump rubocop from 1.50.2 to 1.51.0](dependabot-gitlab/dependabot@26cc913c76ee76a9cac22be5cac32206de2427e9) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2133
+- [Bump capybara from 3.39.0 to 3.39.1](dependabot-gitlab/dependabot@061d756cb6b1c4ef7342e738e50d6420fc3c4ef8) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2130
+- [Bump vue from 3.2.47 to 3.3.1](dependabot-gitlab/dependabot@a02ac30c15329249b28bb9105e083db1394ccebf) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2129
+- [Bump rubocop-rspec from 2.21.0 to 2.22.0](dependabot-gitlab/dependabot@a910784e33d8e6a355c5d5107daaeb39144fc122) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2114
+- [Bump @types/node from 20.0.0 to 20.1.0](dependabot-gitlab/dependabot@f824fcdb22a7950a21f6c93df463d48ac59d564b) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2111
+
+### 🔧 CI changes (1 change)
+
+- [Add ability to force arm and ecosystem builds in mr pipelines](dependabot-gitlab/dependabot@ac22b24cb1f8f96b70d2ad0d7c71152ebc41d50d) by @andrcuns. See merge request dependabot-gitlab/dependabot!2117
+
+### 🧰 Maintenance (7 changes)
+
+- [Deprecate rebase comment command](dependabot-gitlab/dependabot@d893c07a1e9b8f8728201af00f1b05bb04dfe68e) by @andrcuns. See merge request dependabot-gitlab/dependabot!2137
+- [Improve version bump handling](dependabot-gitlab/dependabot@ad692770fc03482a7e930233474a03eef5335397) by @andrcuns. See merge request dependabot-gitlab/dependabot!2136
+- [Allow stacking run contexts](dependabot-gitlab/dependabot@70257f6751e0332c37cc5f98f5d72f04cde63388) by @andrcuns. See merge request dependabot-gitlab/dependabot!2135
+- [Add error message at the end of failed update run](dependabot-gitlab/dependabot@5aa068b849df9a9ed3b11a014c65d5b228e900b1) by @andrcuns.
+- [Improve log tags for notify-release job](dependabot-gitlab/dependabot@0db88001694aff4435b87dc94668c24909ca7d42) by @andrcuns. See merge request dependabot-gitlab/dependabot!2134
+- [Refactor update service and improve logging messages](dependabot-gitlab/dependabot@76f587aa766436fb0f466c97322266a2db30932c) by @andrcuns. See merge request dependabot-gitlab/dependabot!2125
+- [Show all truncated failures of one single run](dependabot-gitlab/dependabot@798f06e66774638ef899d028d21727590a4a346f) by @andrcuns. See merge request dependabot-gitlab/dependabot!2122
+
+### 📄 Documentation updates (2 changes)
+
+- [Document limitations for gitlab maven repository authentication](dependabot-gitlab/dependabot@3ee261e9d3b4a992ba0e42e1e5c03da12a6a8140) by @andrcuns. See merge request dependabot-gitlab/dependabot!2120
+- [Add instructions on how to use custom compose file for deployment](dependabot-gitlab/dependabot@d364bf1672b194e88273a62b84eb6d9bf2b36654) by @andrcuns. See merge request dependabot-gitlab/dependabot!2113
+
+### main (1 change)
+
+- [Add missing log message for project registration start](dependabot-gitlab/dependabot@ec9791f0550fe401aef5862104fef3c200cdf2a0) by @andrcuns.
+
 ## 1.0.0-alpha.3 (2023-05-06)
 
 ### ⚠️ Security updates (2 changes)
