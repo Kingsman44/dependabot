@@ -55,7 +55,7 @@ bundle exec rake 'dependabot:remove[project]'
 
 ## Update
 
-Trigger dependency update for single project and single package managed
+Trigger dependency update for specific project and package ecosystem. This task must be executed in appropriate ecosystem docker image for updates to work correctly.
 
 ```sh
 bundle exec rake 'dependabot:update[project,package_ecosystem,directory]'
@@ -65,7 +65,7 @@ bundle exec rake 'dependabot:update[project,package_ecosystem,directory]'
 - `package_ecosystem` - `package-ecosystem` parameter like `bundler`
 - `directory` - directory is path where dependency files are stored, usually `/`
 
-This task is used to provide standalone use capability
+This task is used to provide standalone use capability and used internally by updater containers in deployed mode and should not be used directly in most cases.
 
 ## Update vulnerability database
 
