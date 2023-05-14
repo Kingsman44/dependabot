@@ -61,11 +61,11 @@ module ApplicationHelper
     UpdateLogs.add(level: level, message: message) if context_tag
   end
 
-  # Current job execution context
+  # Currently stored execution context
   #
-  # @return [String]
+  # @return [Hash]
   def execution_context
-    RequestStore.store[:context]
+    RequestStore.fetch(:context) { [] }.last
   end
 
   # Run block within execution context
@@ -73,11 +73,11 @@ module ApplicationHelper
   # @param [Hash] context
   # @return [void]
   def run_within_context(context)
-    RequestStore.store[:context] = context
+    RequestStore.fetch(:context) { [] }.push(context)
 
     yield
-
-    RequestStore.store[:context] = nil
+  ensure
+    RequestStore.store[:context].pop
   end
 
   # Dependency update job details
