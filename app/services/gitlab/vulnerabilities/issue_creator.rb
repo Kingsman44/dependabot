@@ -28,9 +28,9 @@ module Gitlab
       end
 
       def call
-        return if issue_exists?
+        return log(:info, "   vulnerability issue already exists: #{issue.web_url.bright}") if issue
 
-        issue = gitlab.create_issue(
+        gitlab_issue = gitlab.create_issue(
           project.name,
           vulnerability.summary,
           description: issue_body,
@@ -38,15 +38,16 @@ module Gitlab
           confidential: confidential,
           **assignees_option
         )
-        log(:info, "  created security vulnerability issue: #{issue.web_url.bright}")
+        log(:info, "  created security vulnerability issue: #{gitlab_issue.web_url.bright}")
 
         VulnerabilityIssue.create(
-          iid: issue.iid,
+          iid: gitlab_issue.iid,
           project: project,
           directory: directory,
           package: vulnerability.package,
           package_ecosystem: vulnerability.package_ecosystem,
-          vulnerability: vulnerability
+          vulnerability: vulnerability,
+          web_url: gitlab_issue.web_url
         )
       end
 
@@ -65,14 +66,14 @@ module Gitlab
 
       # Issue already exists
       #
-      # @return [Boolean]
-      def issue_exists?
-        project.vulnerability_issues.find_by(
+      # @return [VulnerabilityIssue]
+      def issue
+        @issue ||= project.vulnerability_issues.find_by(
           directory: directory,
           vulnerability: vulnerability
         )
       rescue Mongoid::Errors::DocumentNotFound
-        false
+        nil
       end
 
       # Assignees option
