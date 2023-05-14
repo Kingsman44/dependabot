@@ -66,14 +66,17 @@ describe Webhooks::CommentEventHandler, :integration, epic: :services, feature: 
       expect(gitlab).to have_received(:rebase_merge_request).with(project.name, mr_iid)
     end
 
-    it "notifies trigger successful" do
+    it "notifies trigger successful" do # rubocop:disable RSpec/ExampleLength
       action
 
       expect(Gitlab::MergeRequest::DiscussionReplier).to have_received(:call).with(
         project_name: project.name,
         mr_iid: mr_iid,
         discussion_id: discussion_id,
-        note: ":white_check_mark: `dependabot` successfully triggered merge request rebase!"
+        note: <<~MSG.strip
+          :white_check_mark: `dependabot` successfully triggered merge request rebase. :white_check_mark:
+          :warning: This command is deprecated and will be removed in the future. Please use built in GitLab `/rebase` command instead! :warning:
+        MSG
       )
       expect(gitlab).to have_received(:resolve_merge_request_discussion).with(
         project.name,
