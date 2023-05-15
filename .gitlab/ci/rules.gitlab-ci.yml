@@ -1,6 +1,8 @@
 # Reusable rules
 .mr: &mr
-  if: "$CI_MERGE_REQUEST_IID"
+  if: '$CI_MERGE_REQUEST_IID'
+.web: &web
+  if: '$CI_PIPELINE_SOURCE == "web"'
 .merge_train: &merge_train
   if: '$CI_MERGE_REQUEST_IID && $CI_MERGE_REQUEST_EVENT_TYPE == "merge_train"'
 .main: &main
@@ -41,6 +43,15 @@
   - docs/**/*
   - package-lock.json
 
+.tf_changes: &tf_changes
+  - deploy/*.tf
+  - deploy/.terraform.lock.hcl
+
+.iac_changes: &iac_changes
+  - deploy/*.tf
+  - docker-compose.yml
+  - Dockerfile.*
+
 # ======================================================================================================================
 # Rules
 # ======================================================================================================================
@@ -65,6 +76,11 @@
   rules:
     - <<: *fork
       when: never
+    - <<: *mr
+      changes: *tf_changes
+    - <<: *mr
+      when: manual
+      allow_failure: true
     - <<: *main
       changes: *deploy_changes
 
@@ -91,14 +107,20 @@
 
 .rules:container-scan:
   rules:
-    - <<: *main
-      changes: *dependency_changes
+    - *main
     - <<: *merge_train
       changes: *dependency_changes
     - <<: *mr
       changes: *dependency_changes
       when: manual
       allow_failure: true
+
+.rules:sast-scan:
+  rules:
+    - <<: *main
+      changes: *tf_changes
+    - <<: *mr
+      changes: *tf_changes
 
 .rules:migration-test:
   rules:
@@ -182,3 +204,46 @@
     - *main # run on main to regenerate if cache was cleared
     - <<: *mr
       changes: *dependency_changes
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Deploy rules
+# ----------------------------------------------------------------------------------------------------------------------
+.rules:tf:init:
+  rules:
+    - *web
+    - *main
+    - *mr
+
+.rules:tf:build:
+  rules:
+    - <<: *mr
+      changes: *tf_changes
+
+.rules:tf:static-analysis:
+  rules:
+    - <<: *web
+      when: never
+    - <<: *mr
+      changes: *tf_changes
+    - *main
+
+.rules:tf:scan:
+  rules:
+    - <<: *main
+      changes: *iac_changes
+    - <<: *mr
+      changes: *iac_changes
+
+.rules:tf:deploy:
+  rules:
+    - *web
+    - *main
+    - <<: *mr
+      when: manual
+      allow_failure: true
+
+.rules:tf:destroy:
+  rules:
+    - <<: *web
+      when: manual
+      allow_failure: true

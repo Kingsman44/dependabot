@@ -33,8 +33,7 @@ variables:
   LARGE_RUNNER_TAG: docker
 
 include:
-  - local: .gitlab/ci/jobs.gitlab-ci.yml
-  - local: .gitlab/ci/rules.gitlab-ci.yml
+  - local: .gitlab/ci/*.gitlab-ci.yml
 
 # ======================================================================================================================
 # Pre Stage
@@ -136,6 +135,11 @@ container-scan:
     - job: build-core-image
     - job: cache-dependencies
       optional: true
+
+sast-scan:
+  extends:
+    - .sast_scan
+    - .rules:sast-scan
 
 # ======================================================================================================================
 # Test Stage

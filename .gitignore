@@ -34,3 +34,7 @@ dump/
 # Ignore vitepress
 vitepress
 docs/.vitepress/cache
+
+# Deployment
+deploy/.terraform
+deploy/plan.json
