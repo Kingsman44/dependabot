@@ -54,7 +54,7 @@ cache-dependencies:
 compile-assets:
   extends:
     - .compile_assets
-    - .rules:main
+    - .rules:compile-assets
   needs:
     - job: cache-dependencies
       optional: true

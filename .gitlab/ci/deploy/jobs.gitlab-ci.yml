@@ -60,20 +60,7 @@ variables:
   environment:
     name: $TF_STATE_NAME
     url: https://$TF_VAR_dependabot_host
-    on_stop: destroy
   script:
     - gitlab-terraform plan
     - gitlab-terraform apply
-  interruptible: false
-
-.stop:
-  stage: deploy
-  resource_group: $TF_STATE_NAME
-  environment:
-    name: $TF_STATE_NAME
-    action: stop
-  script:
-    - gitlab-terraform init
-    - gitlab-terraform plan
-    - gitlab-terraform destroy
   interruptible: false
