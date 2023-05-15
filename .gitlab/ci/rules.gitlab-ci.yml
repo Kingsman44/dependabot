@@ -47,6 +47,11 @@
   - deploy/*.tf
   - deploy/.terraform.lock.hcl
 
+.iac_changes: &iac_changes
+  - deploy/*.tf
+  - docker-compose.yml
+  - Dockerfile.*
+
 # ======================================================================================================================
 # Rules
 # ======================================================================================================================
@@ -102,14 +107,20 @@
 
 .rules:container-scan:
   rules:
-    - <<: *main
-      changes: *dependency_changes
+    - *main
     - <<: *merge_train
       changes: *dependency_changes
     - <<: *mr
       changes: *dependency_changes
       when: manual
       allow_failure: true
+
+.rules:sast-scan:
+  rules:
+    - <<: *main
+      changes: *tf_changes
+    - <<: *mr
+      changes: *tf_changes
 
 .rules:migration-test:
   rules:
@@ -219,9 +230,9 @@
 .rules:tf:scan:
   rules:
     - <<: *main
-      changes: *tf_changes
+      changes: *iac_changes
     - <<: *mr
-      changes: *tf_changes
+      changes: *iac_changes
 
 .rules:tf:deploy:
   rules:

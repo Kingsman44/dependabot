@@ -20,7 +20,6 @@ variables:
   TF_VAR_dependabot_host: dependabot-gitlab.com
   TF_VAR_log_level: info
   GOOGLE_CLOUD_KEYFILE_JSON: $KEYFILE_DEPENDABOT_GITLAB
-  SAST_DISABLED: "true"
 
 # ======================================================================================================================
 # Jobs
@@ -46,20 +45,13 @@ variables:
     - gitlab-terraform plan
     - gitlab-terraform plan-json
   artifacts:
-    public: false
     reports:
-      terraform: plan.json
+      terraform: $TF_ROOT/plan.json
 
 .fmt:
   stage: static analysis
   script:
     - gitlab-terraform fmt
-
-.scan:
-  extends: kics-iac-sast
-  stage: static analysis
-  before_script:
-    - cd $TF_ROOT
 
 .validate:
   stage: static analysis

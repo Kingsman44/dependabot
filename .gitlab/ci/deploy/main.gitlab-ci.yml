@@ -4,7 +4,6 @@
 include:
   - local: .gitlab/ci/rules.gitlab-ci.yml
   - local: .gitlab/ci/deploy/jobs.gitlab-ci.yml
-  - template: Security/SAST-IaC.latest.gitlab-ci.yml
 
 stages:
   - static analysis
