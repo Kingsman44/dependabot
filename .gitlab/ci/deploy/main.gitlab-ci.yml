@@ -58,9 +58,11 @@ build:
     - .build
     - .rules:tf:build
   needs:
-    - init
-    - fmt
-    - validate
+    - job: init
+    - job: fmt
+    - job: validate
+    - job: scan
+      optional: true
 
 # ======================================================================================================================
 # Deploy Stage
