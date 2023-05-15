@@ -1,0 +1,82 @@
+# ======================================================================================================================
+# Global
+# ======================================================================================================================
+include:
+  - local: .gitlab/ci/rules.gitlab-ci.yml
+  - local: .gitlab/ci/deploy/jobs.gitlab-ci.yml
+  - template: Security/SAST-IaC.latest.gitlab-ci.yml
+
+default:
+  interruptible: true
+
+# ======================================================================================================================
+# Pre Stage
+# ======================================================================================================================
+dont-interrupt:
+  extends:
+    - .dont-interrupt
+    - .rules:dont-interrupt
+
+init:
+  extends:
+    - .init
+    - .rules:tf:init
+
+# ======================================================================================================================
+# Static analysis stage
+# ======================================================================================================================
+fmt:
+  extends:
+    - .fmt
+    - .rules:tf:static-analysis
+  needs:
+    - init
+
+validate:
+  extends:
+    - .validate
+    - .rules:tf:static-analysis
+  needs:
+    - init
+
+scan:
+  extends:
+    - .scan
+    - .rules:tf:scan
+  needs:
+    - init
+
+# ======================================================================================================================
+# Build Stage
+# ======================================================================================================================
+build:
+  extends:
+    - .build
+    - .rules:tf:build
+  needs:
+    - init
+    - fmt
+    - validate
+
+# ======================================================================================================================
+# Deploy Stage
+# ======================================================================================================================
+deploy:
+  extends:
+    - .deploy
+    - .rules:tf:deploy
+  dependencies:
+    - init
+  environment:
+    name: $TF_STATE_NAME
+    url: https://$DEPENDABOT_HOST
+    on_stop: destroy
+
+destroy:
+  extends:
+    - .stop
+    - .rules:tf:destroy
+  dependencies: []
+  environment:
+    name: $TF_STATE_NAME
+    action: stop

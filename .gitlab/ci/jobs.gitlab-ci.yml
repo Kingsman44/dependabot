@@ -440,5 +440,5 @@ include:
 .deploy:
   stage: deploy
   trigger:
-    project: dependabot-gitlab/deploy
+    include: .gitlab/ci/deploy/main.gitlab-ci.yml
     strategy: depend
