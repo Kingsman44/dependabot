@@ -145,12 +145,6 @@ include:
 # ----------------------------------------------------------------------------------------------------------------------
 # .pre
 #
-.dont-interrupt:
-  stage: .pre
-  image: alpine:latest
-  interruptible: false
-  script: echo "I make sure this pipeline is not canceled!"
-
 .cache_dependencies:
   stage: .pre
   extends: .node_runner

@@ -212,7 +212,11 @@
   rules:
     - *web
     - *main
-    - *mr
+    - <<: *mr
+      changes: *tf_changes
+    - <<: *mr
+      when: manual
+      allow_failure: true
 
 .rules:tf:build:
   rules:
@@ -237,7 +241,6 @@
 .rules:tf:deploy:
   rules:
     - <<: *mr
-      when: manual
       allow_failure: true
     - *web
     - *main

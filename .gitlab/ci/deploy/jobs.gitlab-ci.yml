@@ -24,12 +24,6 @@ variables:
 # ======================================================================================================================
 # Jobs
 # ======================================================================================================================
-.dont-interrupt:
-  stage: .pre
-  image: alpine:latest
-  interruptible: false
-  script: echo "I make sure this pipeline is not canceled!"
-
 .init:
   stage: .pre
   script:
