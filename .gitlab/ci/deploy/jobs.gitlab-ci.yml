@@ -59,7 +59,7 @@ variables:
   extends: kics-iac-sast
   stage: static analysis
   before_script:
-    - echo "Running IaC scan"
+    - cd $TF_ROOT
 
 .validate:
   stage: static analysis
