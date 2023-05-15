@@ -39,7 +39,6 @@ variables:
 
 include:
   - local: .gitlab/ci/*.gitlab-ci.yml
-  - local: .gitlab/ci/deploy/*.gitlab-ci.yml
 
 # ======================================================================================================================
 # Pre Stage
