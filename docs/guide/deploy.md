@@ -20,6 +20,10 @@ helm install dependabot dependabot/dependabot-gitlab --values values.yaml
 
 For the full list of configurable options, see [values](https://gitlab.com/dependabot-gitlab/chart#values).
 
+### Terraform
+
+[deploy](https://gitlab.com/dependabot-gitlab/dependabot/-/blob/main/deploy) directory contains [terraform](https://www.terraform.io/) example configuration to deploy `dependabot-gitlab` app on [GKE](https://cloud.google.com/kubernetes-engine) cluster.
+
 ## Docker compose
 
 It is possible to use [docker-compose.yml](https://gitlab.com/dependabot-gitlab/dependabot/-/blob/main/docker-compose.yml) to start the app using [docker compose](https://docs.docker.com/compose/) `up` command:

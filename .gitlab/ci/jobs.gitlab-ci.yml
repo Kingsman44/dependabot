@@ -2,6 +2,7 @@ include:
   - template: Dependency-Scanning.gitlab-ci.yml
   - template: Security/SAST.gitlab-ci.yml
   - template: Security/License-Scanning.gitlab-ci.yml
+  - template: Security/SAST-IaC.latest.gitlab-ci.yml
 
 # ======================================================================================================================
 # Runners
@@ -144,12 +145,6 @@ include:
 # ----------------------------------------------------------------------------------------------------------------------
 # .pre
 #
-.dont-interrupt:
-  stage: .pre
-  image: alpine:latest
-  interruptible: false
-  script: echo "I make sure this pipeline is not canceled!"
-
 .cache_dependencies:
   stage: .pre
   extends: .node_runner
@@ -268,6 +263,10 @@ include:
     CHECK_APP_VULNERABILITIES: "false"
   script:
     - bundle exec rake "ci:container_scan[$APP_IMAGE,$CHECK_APP_VULNERABILITIES]"
+
+.sast_scan:
+  extends: kics-iac-sast
+  stage: static analysis
 
 # ----------------------------------------------------------------------------------------------------------------------
 # test stage
@@ -440,5 +439,5 @@ include:
 .deploy:
   stage: deploy
   trigger:
-    project: dependabot-gitlab/deploy
+    include: .gitlab/ci/deploy/main.gitlab-ci.yml
     strategy: depend
