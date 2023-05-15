@@ -439,7 +439,9 @@ include:
 .deploy:
   stage: deploy
   inherit:
-    variables: [CURRENT_TAG]
+    variables:
+      - CURRENT_TAG
+      - MANUAL_DEPLOY
   trigger:
     include: .gitlab/ci/deploy/main.gitlab-ci.yml
     strategy: depend
