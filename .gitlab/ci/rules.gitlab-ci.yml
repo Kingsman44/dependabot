@@ -17,6 +17,10 @@
   if: '$CI_MERGE_REQUEST_IID && $CI_MERGE_REQUEST_LABELS =~ /pipeline:build-arm/'
 .force-all-ecosystems-build: &mr-force-all-ecosystems-build
   if: '$CI_MERGE_REQUEST_IID && $CI_MERGE_REQUEST_LABELS =~ /pipeline:build-all-ecosystems/'
+.parent_pipeline: &parent_pipeline
+  if: '$CI_PIPELINE_SOURCE == "parent_pipeline"'
+.main_branch_parent_pipeline: &main_branch_parent_pipeline
+  if: '$CI_PIPELINE_SOURCE == "parent_pipeline" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
 
 .deploy_changes: &deploy_changes
   - app/**/*
@@ -62,6 +66,7 @@
     - *main
     - *release
     - *web
+    - *main_branch_parent_pipeline
 
 .rules:main:
   rules:
@@ -221,12 +226,6 @@
 # ----------------------------------------------------------------------------------------------------------------------
 # Deploy rules
 # ----------------------------------------------------------------------------------------------------------------------
-.parent_pipeline: &parent_pipeline
-  if: '$CI_PIPELINE_SOURCE == "parent_pipeline"'
-
-.main_branch_parent_pipeline: &main_branch_parent_pipeline
-  if: '$CI_PIPELINE_SOURCE == "parent_pipeline" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-
 .rules:tf:init:
   rules:
     - when: always

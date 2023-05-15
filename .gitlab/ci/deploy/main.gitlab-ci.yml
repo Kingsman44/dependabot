@@ -64,9 +64,3 @@ deploy:
     - .rules:tf:deploy
   dependencies:
     - init
-
-destroy:
-  extends:
-    - .stop
-    - .rules:tf:destroy
-  dependencies: []
