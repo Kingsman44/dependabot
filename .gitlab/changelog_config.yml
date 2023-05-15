@@ -9,6 +9,7 @@ categories:
   ci: "🔧 CI changes"
   chore: "🧰 Maintenance"
   doc: "📄 Documentation updates"
+  deploy: "🚀 Deployment changes"
 template: |
   {% if categories %}
   {% each categories %}
