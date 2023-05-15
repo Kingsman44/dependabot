@@ -6,8 +6,21 @@ include:
   - local: .gitlab/ci/deploy/jobs.gitlab-ci.yml
   - template: Security/SAST-IaC.latest.gitlab-ci.yml
 
-default:
-  interruptible: true
+stages:
+  - static analysis
+  - build
+  - test
+  - deploy
+  - cleanup
+
+variables:
+  TF_STATE_NAME: production
+  TF_ADDRESS: ${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/terraform/state/${TF_STATE_NAME}
+  TF_VAR_dependabot_host: dependabot-gitlab.com
+  TF_VAR_gitlab_access_token: $GITLAB_ACCESS_TOKEN
+  TF_VAR_github_access_token: $GITHUB_ACCESS_TOKEN
+  GOOGLE_CLOUD_KEYFILE_JSON: $KEYFILE_DEPENDABOT_GITLAB
+  SAST_DISABLED: "true"
 
 # ======================================================================================================================
 # Pre Stage
@@ -69,7 +82,7 @@ deploy:
     - init
   environment:
     name: $TF_STATE_NAME
-    url: https://$DEPENDABOT_HOST
+    url: https://$TF_VAR_dependabot_host
     on_stop: destroy
 
 destroy:

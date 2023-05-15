@@ -32,6 +32,7 @@ variables:
   BUILD_PLATFORM: linux/amd64,linux/arm64
   LARGE_RUNNER_TAG: docker
   # Deployment
+  DEPENDABOT_HOST: dependabot-gitlab.com
   TF_VAR_image_tag:
     description: The image tag to use for the application
     value: $CURRENT_TAG
