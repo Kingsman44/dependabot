@@ -155,8 +155,9 @@ services:
       DOCKER_HOST: tcp://docker:2376
       DOCKER_CERT_PATH: "/certs/client"
       DOCKER_TLS_VERIFY: 1
-      SETTINGS__UPDATER_TEMPLATE_PATH: docker-compose.yml
-      SETTINGS__METRICS:
+      SETTINGS__UPDATER_TEMPLATE_PATH: ${UPDATER_TEMPLATE_PATH:-docker-compose.yml}
+      # Always pull updater image to fetch up to date image when 'latest' tag is used
+      SETTINGS__COMPOSE_UPDATER_ALWAYS_PULL: ${COMPOSE_UPDATER_ALWAYS_PULL:-true}
     ports:
       - 7433:7433
     command: sidekiq

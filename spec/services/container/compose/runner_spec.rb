@@ -15,6 +15,9 @@ describe Container::Compose::Runner do
   let(:sha) { "123" }
   let(:task_name) { "update" }
   let(:task_args) { [project, ecosystem, directory] }
+  let(:always_pull) { false }
+  let(:success) { true }
+  let(:exitstatus) { 0 }
 
   let(:wait_thr) do
     instance_double(
@@ -23,7 +26,7 @@ describe Container::Compose::Runner do
     )
   end
 
-  let(:stdin) { instance_double(IO, write: nil, close: nil) }
+  let(:stdin) { instance_double(IO, close: nil) }
   let(:err) { instance_double(IO, read: "command error output") }
   let(:out) { ["command output"] }
 
@@ -38,6 +41,18 @@ describe Container::Compose::Runner do
     }
   end
 
+  let(:updater_conf) do
+    {
+      "version" => "3.8",
+      "services" => {
+        "updater" => {
+          "image" => "image-bundler:latest",
+          **compose_hash["x-updater"]
+        }
+      }
+    }.to_yaml
+  end
+
   let(:compose_cmd) do
     [
       "docker", "compose", "-f", "-", "run", "--no-TTY", "--quiet-pull",
@@ -46,11 +61,14 @@ describe Container::Compose::Runner do
     ]
   end
 
+  let(:pull_cmd) { ["docker", "pull", "--quiet", "image-bundler:latest"] }
+
   let(:env) do
     {
       "BASE_IMAGE" => base_image,
       "SETTINGS__DEPLOY_MODE" => "compose",
-      "SETTINGS__UPDATER_IMAGE_PATTERN" => "image-%<package_ecosystem>s:latest"
+      "SETTINGS__UPDATER_IMAGE_PATTERN" => "image-%<package_ecosystem>s:latest",
+      "SETTINGS__COMPOSE_UPDATER_ALWAYS_PULL" => always_pull.to_s
     }
   end
 
@@ -58,30 +76,21 @@ describe Container::Compose::Runner do
     allow(Open3).to receive(:popen3).and_yield(stdin, out, err, wait_thr)
     allow(YAML).to receive(:load_file).with("docker-compose.yml", aliases: true).and_return(compose_hash)
     allow(SecureRandom).to receive(:alphanumeric).and_return(sha)
+    allow(stdin).to receive(:write).with(updater_conf)
   end
 
   around do |example|
     with_env(env) { example.run }
   end
 
-  context "with success" do
-    let(:success) { true }
-    let(:exitstatus) { 0 }
-
+  context "with success", :aggregate_failures do
     it "executes updater compose command and prints output" do
       expect { create_container }.to output("#{out.first}\n").to_stdout
 
+      expect(Open3).not_to have_received(:popen3).with(*pull_cmd)
       expect(Open3).to have_received(:popen3).with(*compose_cmd)
+      expect(stdin).to have_received(:write).with(updater_conf)
       expect(stdin).to have_received(:close)
-      expect(stdin).to have_received(:write).with(YAML.dump({
-        "version" => "3.8",
-        "services" => {
-          "updater" => {
-            "image" => "image-bundler:latest",
-            **compose_hash["x-updater"]
-          }
-        }
-      }))
     end
   end
 
@@ -96,8 +105,19 @@ describe Container::Compose::Runner do
     it "raises Container::Failure error with stderr output" do
       expect { create_container }.to raise_error(
         Container::Failure,
-        "Updater container exited with code: #{exitstatus}!"
+        "Command exited with code: #{exitstatus}!"
       )
+    end
+  end
+
+  context "with pull updater image set to true" do
+    let(:always_pull) { true }
+
+    it "pulls updater image before running update", :aggregate_failures do
+      expect { create_container }.to output("#{out.first}\n").to_stdout
+
+      expect(Open3).to have_received(:popen3).with(*pull_cmd)
+      expect(Open3).to have_received(:popen3).with(*compose_cmd)
     end
   end
 end
