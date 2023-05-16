@@ -10,6 +10,7 @@ class UpdaterConfig < ApplicationConfig
               :deploy_mode,
               updater_template_path: nil,
               delete_updater_container: true,
+              compose_updater_always_pull: false,
               # job configuration
               update_retry: 2,
               expire_run_data: 1.month.to_i,
