@@ -30,16 +30,18 @@ function tag_and_push() {
   separator=$2
 
   log_info "Pushing core image"
-  skopeo copy "docker://$APP_IMAGE" "docker://$destination:$release_version"
-  skopeo copy "docker://$APP_IMAGE" "docker://$destination:latest"
+  skopeo copy -q "docker://$APP_IMAGE" "docker://$destination:$release_version"
+  skopeo copy -q "docker://$APP_IMAGE" "docker://$destination:latest"
+  log_success "Pushed '$destination:$release_version' successfully"
 
   log_info "Pushing updater images"
   for ecosystem in "${ecosystems[@]}"; do
     local app_image="${CI_REGISTRY_IMAGE}/dev/${ecosystem}:${CURRENT_TAG}"
     local release_image="${destination}${separator}${ecosystem}"
 
-    skopeo copy "docker://$app_image" "docker://$release_image:$release_version"
-    skopeo copy "docker://$app_image" "docker://$release_image:latest"
+    skopeo copy -q "docker://$app_image" "docker://$release_image:$release_version"
+    skopeo copy -q "docker://$app_image" "docker://$release_image:latest"
+    log_success "Pushed '$release_image:$release_version' successfully"
   done
 }
 
