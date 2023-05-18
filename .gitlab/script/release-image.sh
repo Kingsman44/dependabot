@@ -30,16 +30,16 @@ function tag_and_push() {
   separator=$2
 
   log_info "Pushing core image"
-  docker buildx imagetools create -t "$destination:$release_version" "$APP_IMAGE"
-  docker buildx imagetools create -t "$destination:latest" "$APP_IMAGE"
+  skopeo copy "docker://$APP_IMAGE" "docker://$destination:$release_version"
+  skopeo copy "docker://$APP_IMAGE" "docker://$destination:latest"
 
   log_info "Pushing updater images"
   for ecosystem in "${ecosystems[@]}"; do
     local app_image="${CI_REGISTRY_IMAGE}/dev/${ecosystem}:${CURRENT_TAG}"
     local release_image="${destination}${separator}${ecosystem}"
 
-    docker buildx imagetools create -t "$release_image:$release_version" "$app_image"
-    docker buildx imagetools create -t "$release_image:latest" "$app_image"
+    skopeo copy "docker://$app_image" "docker://$release_image:$release_version"
+    skopeo copy "docker://$app_image" "docker://$release_image:latest"
   done
 }
 
