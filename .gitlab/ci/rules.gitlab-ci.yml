@@ -11,12 +11,10 @@
   if: '$CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+(-alpha\.\d+)?$/ && $CI_PIPELINE_SOURCE == "push"'
 .fork: &fork
   if: '$CI_PROJECT_ROOT_NAMESPACE != "dependabot-gitlab"'
-.core_update: &core_update
-  if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_COMMIT_REF_NAME =~ /^dependabot-bundler-dependabot-omnibus/'
-.force-arm-build: &mr-force-arm-build
-  if: '$CI_MERGE_REQUEST_IID && $CI_MERGE_REQUEST_LABELS =~ /pipeline:build-arm/'
-.force-all-ecosystems-build: &mr-force-all-ecosystems-build
-  if: '$CI_MERGE_REQUEST_IID && $CI_MERGE_REQUEST_LABELS =~ /pipeline:build-all-ecosystems/'
+.mr-build-all-images: &mr-build-all-images
+  if: '$CI_MERGE_REQUEST_IID && $CI_MERGE_REQUEST_LABELS =~ /pipeline:build-all-images/'
+.mr-run-all-tests: &mr-run-all-tests
+  if: '$CI_MERGE_REQUEST_IID && $CI_MERGE_REQUEST_LABELS =~ /pipeline:run-all-tests/'
 .main_parent_pipeline: &main_parent_pipeline
   if: '$CI_PIPELINE_SOURCE == "parent_pipeline" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
 .manual_deploy: &manual_deploy
@@ -53,11 +51,6 @@
   - deploy/*.tf
   - deploy/.terraform.lock.hcl
 
-.iac_changes: &iac_changes
-  - deploy/*.tf
-  - docker-compose.yml
-  - Dockerfile.*
-
 # ======================================================================================================================
 # Rules
 # ======================================================================================================================
@@ -68,11 +61,24 @@
     - *web
     - *main_parent_pipeline
 
+.rules:cache:
+  rules:
+    - *main # run on main to regenerate if cache was cleared
+    - <<: *mr
+      changes: *dependency_changes
+
 .rules:main:
   rules:
     - *main
     - *release
     - *mr
+
+.rules:main-slow:
+  rules:
+    - *main
+    - *release
+    - *merge_train
+    - *mr-run-all-tests
 
 .rules:release:
   rules:
@@ -97,13 +103,10 @@
 
 .rules:dependency-scan:
   rules:
-    - *main
+    - <<: *main
+      changes: *dependency_changes
     - <<: *merge_train
       changes: *dependency_changes
-    - <<: *mr
-      changes: *dependency_changes
-      when: manual
-      allow_failure: true
 
 .rules:license-scan:
   rules:
@@ -118,7 +121,8 @@
 
 .rules:container-scan:
   rules:
-    - *main
+    - <<: *main
+      changes: *dependency_changes
     - <<: *merge_train
       changes: *dependency_changes
     - <<: *mr
@@ -126,28 +130,13 @@
       when: manual
       allow_failure: true
 
-.rules:sast-scan:
-  rules:
-    - <<: *main
-      changes: *tf_changes
-    - <<: *mr
-      changes: *tf_changes
-
 .rules:migration-test:
   rules:
     - <<: *main
       changes: *db_changes
-    - <<: *mr
+    - <<: *merge_train
       changes: *db_changes
-
-.rules:slow-tests:
-  rules:
-    - *main
-    - *release
-    - *merge_train
-    - <<: *mr
-      when: manual
-      allow_failure: true
+    - *mr-run-all-tests
 
 .rules:allure-reports:
   rules:
@@ -169,7 +158,8 @@
       when: never
     - <<: *mr
       changes: *doc_changes
-    - *main
+    - <<: *main
+      changes: *doc_changes
     - *release
 
 .rules:release-docs:
@@ -182,7 +172,9 @@
   rules:
     - *main
     - *release
-    - *mr
+    - *mr-build-all-images
+    - *mr-run-all-tests
+    - *merge_train
     - *web
 
 .rules:build-core-image:
@@ -193,13 +185,10 @@
     - <<: *release
       variables:
         LATEST_TAG: latest
-    - <<: *mr-force-arm-build
-    - <<: *mr
-      changes: *dependency_changes
-    - <<: *mr
-      variables:
-        BUILD_PLATFORM: linux/amd64 # do not build arm images on code change mrs
-    - <<: *web
+    - *mr-build-all-images
+    - *mr-run-all-tests
+    - *merge_train
+    - *web
 
 .rules:build-ecosystem-images:
   rules:
@@ -209,21 +198,9 @@
     - <<: *release
       variables:
         LATEST_TAG: latest
-    - <<: *mr-force-all-ecosystems-build
-    - <<: *mr
-      changes:
-        - Dockerfile.ecosystem
-        - Gemfile.lock
-    - <<: *core_update
-      changes:
-        - Gemfile.lock
-    - <<: *web
-
-.rules:cache:
-  rules:
-    - *main # run on main to regenerate if cache was cleared
-    - <<: *mr
-      changes: *dependency_changes
+    - *mr-build-all-images
+    - *merge_train
+    - *web
 
 # ----------------------------------------------------------------------------------------------------------------------
 # Deploy rules
