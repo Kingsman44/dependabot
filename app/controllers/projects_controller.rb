@@ -35,8 +35,8 @@ class ProjectsController < ApplicationController
   def update
     project = Project.find_by(id: params.require(:id))
 
-    Dependabot::Projects::Creator.call(project.name, access_token: project.gitlab_access_token)
-    Cron::JobSync.call(project)
+    updated_project = Dependabot::Projects::Creator.call(project.name, access_token: project.gitlab_access_token)
+    Cron::JobSync.call(updated_project)
 
     redirect_to projects_path
   end

@@ -45,6 +45,8 @@
 
         <tbody>
           <% project.update_jobs.each do |job| %>
+            <% config_entry = project.configuration.entry(package_ecosystem: job.package_ecosystem, directory: job.directory) %>
+            <% next log(:error, "Tried to render job entry but missing configuration entry for project '#{project.name}=>#{job.package_ecosystem}=>#{job.directory}'") unless config_entry %>
             <tr>
               <td><%= job.package_ecosystem %></td>
               <td><%= job.directory %></td>
