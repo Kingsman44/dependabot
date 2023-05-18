@@ -22,7 +22,7 @@ For the full list of configurable options, see [values](https://gitlab.com/depen
 
 ### Terraform
 
-[deploy](https://gitlab.com/dependabot-gitlab/dependabot/-/blob/main/deploy) directory contains [terraform](https://www.terraform.io/) example configuration to deploy `dependabot-gitlab` app on [GKE](https://cloud.google.com/kubernetes-engine) cluster.
+[deploy](https://gitlab.com/dependabot-gitlab/dependabot/-/blob/main/deploy) directory contains [terraform](https://www.terraform.io/) configuration example to deploy `dependabot-gitlab` app on [GKE](https://cloud.google.com/kubernetes-engine) cluster.
 
 ## Docker compose
 

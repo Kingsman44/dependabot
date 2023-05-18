@@ -1,3 +1,9 @@
+<script setup>
+import { useData } from 'vitepress'
+
+const { theme } = useData()
+</script>
+
 # What is dependabot-gitlab?
 
 It is an app for automatically managing dependency updates.
@@ -16,5 +22,9 @@ dependabot-gitlab is currently in alpha status. It is already suitable for out-o
 
 Application is packaged as a docker image and is available from following registries:
 
-- [Dockerhub](https://hub.docker.com/r/andrcuns/dependabot-gitlab/tags) - `docker.io/andrcuns/dependabot-gitlab:latest`
-- [GitLab](https://gitlab.com/dependabot-gitlab/dependabot/container_registry/1286335) - `registry.gitlab.com/dependabot-gitlab/dependabot:latest`
+- [Dockerhub](https://hub.docker.com/r/andrcuns/dependabot-gitlab/tags) - `docker.io/andrcuns/dependabot-gitlab:{{ theme.appImageTag }}`
+- [GitLab](https://gitlab.com/dependabot-gitlab/dependabot/container_registry/1286335) - `registry.gitlab.com/dependabot-gitlab/dependabot:{{ theme.appImageTag }}`
+
+::: warning
+Because internally application will start updater containers, using `latest` tag is not recommended because updater container can get out of sync with worker container. It is recommended to always use specific version tag instead.
+:::
