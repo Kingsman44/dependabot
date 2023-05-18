@@ -1,14 +1,18 @@
 import { defineConfig } from 'vitepress'
 import { env } from 'process'
 
-const version = env['CI_COMMIT_TAG'] || 'main'
+const version = env['CI_COMMIT_TAG']
+const ref = version || 'main'
 
 export default defineConfig({
   title: 'dependabot-gitlab',
   description: 'dependabot dependency updates with gitlab integration',
   outDir: '../vitepress',
   base: '/dependabot/',
+  ignoreDeadLinks: 'localhostLinks',
   themeConfig: {
+    appImageTag: (version || 'latest').replace(/^v/, ''),
+    appRef: ref,
     outline: [2, 3],
     footer: {
       message: 'Released under the <a href="https://gitlab.com/dependabot-gitlab/dependabot/-/blob/main/LICENSE">The Prosperity Public License 2.0.0</a>.',
@@ -17,7 +21,7 @@ export default defineConfig({
     nav: [
       { text: 'docs', link: '/guide/index.html' },
       {
-        text: version,
+        text: ref,
         items: [
           { text: 'Changelog', link: 'https://gitlab.com/dependabot-gitlab/dependabot/-/blob/main/CHANGELOG.md'},
           { text: 'Contributing', link: 'https://gitlab.com/dependabot-gitlab/dependabot/-/blob/main/CONTRIBUTING.md' },

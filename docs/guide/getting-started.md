@@ -1,3 +1,9 @@
+<script setup>
+import { useData } from 'vitepress'
+
+const { theme } = useData()
+</script>
+
 # Getting started
 
 This section shows the simplest scenario to start using dependabot-gitlab
@@ -26,12 +32,6 @@ Setting up github access token is optional but due to very low rate limit for an
 
 ## Step 3: Start the app
 
-Clone the project:
-
-```sh
-git clone https://gitlab.com/dependabot-gitlab/dependabot.git && cd dependabot
-```
-
 Save gitlab url to environment variable `SETTINGS__GITLAB_URL`:
 
 ```sh
@@ -52,12 +52,10 @@ export SETTINGS__GITHUB_ACCESS_TOKEN=github_access_token
 
 Start app using [docker compose](https://docs.docker.com/compose/):
 
-```sh
-docker compose up -d
+```sh-vue
+curl -s https://gitlab.com/dependabot-gitlab/dependabot/-/raw/{{ theme.appRef }}/docker-compose.yml | docker compose -f - up -d
 ```
 
 ## Step 4: Add project
 
-```sh
-docker compose run --rm web bundle exec rake dependabot:register_project[project_name]
-```
+Go to [http://localhost:3000](http://localhost:3000) and use `Add` button to add project to the list of projects that will be updated.

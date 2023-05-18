@@ -9,7 +9,7 @@ class ReleaseHelper
 
   def initialize(version)
     @version_file_name = "app/services/version.rb"
-    @version_file = File.read(@version_file_name)
+    @compose_file_name = "docker-compose.yml"
     @version = version
   end
 
@@ -36,20 +36,25 @@ class ReleaseHelper
   # @return [void]
   def update_version
     logger.info("Updating version to #{ref_to}")
-    logger.info("Updating VERSION file")
+    logger.info("Updating version.rb and docker-compose.yml file")
 
-    updated_v = version_file.gsub(Util::VERSION_REGEX, ref_to.to_s.delete("v"))
-    File.write(version_file_name, updated_v, mode: "w")
+    new_version = ref_to.to_s.delete("v")
+    updated_version_rb = version_file_contents.gsub(ref_from, new_version)
+    updated_compose_yml = compose_file_contents.gsub(ref_from, new_version)
+
+    File.write(version_file_name, updated_version_rb, mode: "w")
+    File.write(compose_file_name, updated_compose_yml, mode: "w")
   end
 
   # Commit update changelog and create tag
   #
   # @return [void]
   def commit_and_tag
-    logger.info("Comitting VERSION file")
+    logger.info("Committing changes")
 
     git = Git.init
     git.add(version_file_name)
+    git.add(compose_file_name)
     git.commit("Update app version to #{ref_to}", no_verify: true)
 
     logger.info("Creating release tag")
@@ -60,7 +65,9 @@ class ReleaseHelper
   #
   # @return [void]
   def print_changelog
-    changelog = gitlab.get_changelog("dependabot-gitlab/dependabot", ref_to, trailer: "changelog", from: ref_from).notes
+    changelog = gitlab
+                .get_changelog("dependabot-gitlab/dependabot", ref_to, trailer: "changelog", from: "v#{ref_from}")
+                .notes
     logger.info("Release contains following changes:\n#{changelog}")
   end
 
@@ -68,15 +75,29 @@ class ReleaseHelper
 
   include Util
 
-  attr_reader :version_file_name, :version_file, :version
+  attr_reader :version_file_name, :compose_file_name, :version
 
   delegate :parse, to: SemVer
+
+  # Version file contents
+  #
+  # @return [String]
+  def version_file_contents
+    @version_file_contents ||= File.read(@version_file_name)
+  end
+
+  # Compose file contents
+  #
+  # @return [String]
+  def compose_file_contents
+    @compose_file_contents ||= File.read(compose_file_name)
+  end
 
   # Current version
   #
   # @return [String]
   def ref_from
-    @ref_from ||= "v#{version_file.match(/VERSION = "#{Util::VERSION_REGEX}"/)[1]}"
+    @ref_from ||= version_file_contents.match(/VERSION = "#{Util::VERSION_REGEX}"/)[1]
   end
 
   # New version
