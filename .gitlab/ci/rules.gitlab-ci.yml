@@ -198,8 +198,9 @@
     - <<: *release
       variables:
         LATEST_TAG: latest
+    - <<: *merge_train
+      changes: *dependency_changes
     - *mr-build-all-images
-    - *merge_train
     - *web
 
 # ----------------------------------------------------------------------------------------------------------------------
