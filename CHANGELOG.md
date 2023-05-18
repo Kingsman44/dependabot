@@ -1,3 +1,39 @@
+## 1.0.0-alpha.6 (2023-05-18)
+
+### 🐞 Bug Fixes (1 change)
+
+- [Always pull updater image with default compose setup](dependabot-gitlab/dependabot@e850e5f2f23edfdb30fd9f53e20bf91e1ce0de6c) by @andrcuns. See merge request dependabot-gitlab/dependabot!2143
+
+### 📦 Dependency updates (1 change)
+
+- [Bump sidekiq_alive from 2.2.0 to 2.2.1](dependabot-gitlab/dependabot@cd65e8a58f20500f86fc809972e9e2fa59099c84) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2141
+
+### 📦🔧 Development dependency updates (2 changes)
+
+- [Bump vitepress from 1.0.0-alpha.75 to 1.0.0-alpha.76](dependabot-gitlab/dependabot@ea04f14f2cfb898e96755c0dc63277d589096227) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2151
+- [Bump @types/node from 20.1.0 to 20.2.1](dependabot-gitlab/dependabot@14012649b3f0880718cf5472c44641f261571810) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2150
+
+### 🔧 CI changes (5 changes)
+
+- [Reduce amount of job running in merge requests](dependabot-gitlab/dependabot@9ae98d4ed93b8d481a50eb1b153b88b1e2561240) by @andrcuns. See merge request dependabot-gitlab/dependabot!2149
+- [Switch to skopeo for image release](dependabot-gitlab/dependabot@20364e1af30815e92909ec5f05e2935315d8d3b9) by @andrcuns. See merge request dependabot-gitlab/dependabot!2148
+- [Set expiry for all artifacts created by CI jobs](dependabot-gitlab/dependabot@d6e4b6189d0d2afe23a8811f325e6293d2a08a19) by @andrcuns. See merge request dependabot-gitlab/dependabot!2147
+- [Fix deployment from web triggered pipeline](dependabot-gitlab/dependabot@b935bd1bb5698df5e90fa400449e5b4d11923174) by @andrcuns.
+- [Use child pipeline for application deployment](dependabot-gitlab/dependabot@ad3d9016b0756ad9e64f6eeb03a0806cae35f3b2) by @andrcuns. See merge request dependabot-gitlab/dependabot!2139
+
+### 🧰 Maintenance (1 change)
+
+- [Replace pry with debug gem](dependabot-gitlab/dependabot@920337d3e9132676d17165c4ac8b24f459e3e254) by @andrcuns. See merge request dependabot-gitlab/dependabot!2145
+
+### 📄 Documentation updates (2 changes)
+
+- [Use explicit app version in documentation and compose file](dependabot-gitlab/dependabot@f4d69043d89dbbb6fb543c1bba13e4ad242ed154) by @andrcuns. See merge request dependabot-gitlab/dependabot!2146
+- [Add docker images list to main README](dependabot-gitlab/dependabot@925897eeac9412924bb8c22a7402e537ab3a283c) by @andrcuns.
+
+### 🚀 Deployment changes (1 change)
+
+- [Bump hashicorp/google from 4.64.0 to 4.65.2 in /deploy](dependabot-gitlab/dependabot@6e912074cbbec78979334f341ac8d625076dcdb5) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2144
+
 ## 1.0.0-alpha.5 (2023-05-14)
 
 ### 📄 Documentation updates (1 change)
