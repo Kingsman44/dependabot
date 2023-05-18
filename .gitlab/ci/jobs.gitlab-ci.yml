@@ -171,6 +171,7 @@ include:
   script:
     - npm run "docs:build"
   artifacts:
+    expire_in: 1 day
     paths:
       - vitepress
 
@@ -180,7 +181,6 @@ include:
   script:
     - bundle exec rake assets:precompile
   artifacts:
-    when: on_success
     expire_in: 1 day
     paths:
       - public/assets
@@ -376,6 +376,7 @@ include:
     - *gem_cache
     - *coverage_cache
   artifacts:
+    expire_in: 1 day
     reports:
       coverage_report:
         coverage_format: cobertura
@@ -430,6 +431,7 @@ include:
     - rsync -ravh --delete vitepress/ public/
   interruptible: false
   artifacts:
+    expire_in: 1 day
     paths:
       - public
 
