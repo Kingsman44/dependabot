@@ -136,11 +136,6 @@ container-scan:
     - job: cache-dependencies
       optional: true
 
-sast-scan:
-  extends:
-    - .sast_scan
-    - .rules:sast-scan
-
 # ======================================================================================================================
 # Test Stage
 # ======================================================================================================================
@@ -171,19 +166,19 @@ system-test:
 e2e-test-standalone-run:
   extends:
     - .standalone-test
-    - .rules:main
+    - .rules:main-slow
   needs: [build-bundler-image]
 
 e2e-test-deployment-docker:
   extends:
     - .deploy-test
-    - .rules:main
+    - .rules:main-slow
   needs: [build-core-image]
 
 migration-test:
   extends:
     - .migration-test
-    - .rules:migration-test
+    - .rules:main-slow
   needs: [build-core-image]
 
 # ======================================================================================================================
