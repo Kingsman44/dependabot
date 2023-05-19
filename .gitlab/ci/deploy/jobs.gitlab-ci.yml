@@ -7,7 +7,7 @@
   policy: pull
 
 default:
-  image: registry.gitlab.com/dependabot-gitlab/ci-images:helm-3.11-terraform-1.4
+  image: registry.gitlab.com/dependabot-gitlab/ci-images/helm-3.11-terraform-1.4:latest
   interruptible: true
   cache: *cache
 

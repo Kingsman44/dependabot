@@ -51,7 +51,7 @@ include:
     - *gem_cache
 
 .node_runner:
-  image: registry.gitlab.com/dependabot-gitlab/ci-images:node-18 # node image extends ruby so it will have ruby as well
+  image: registry.gitlab.com/dependabot-gitlab/ci-images/node-18:latest # node image extends ruby so it will have ruby as well
   before_script:
     - !reference [.npm_install, script]
   cache:
@@ -64,7 +64,7 @@ include:
     - *node_cache
 
 .docker_runner:
-  image: registry.gitlab.com/dependabot-gitlab/ci-images:docker-${DOCKER_VERSION}
+  image: registry.gitlab.com/dependabot-gitlab/ci-images/docker-${DOCKER_VERSION}:latest
   services:
     - name: docker:${DOCKER_VERSION}-dind
       alias: docker
@@ -111,7 +111,7 @@ include:
 
 .image_builder:
   image:
-    name: registry.gitlab.com/dependabot-gitlab/ci-images:buildkit-latest
+    name: registry.gitlab.com/dependabot-gitlab/ci-images/buildkit-0.11:latest
     entrypoint: [""]
   stage: build
   extends: .large_runner
@@ -133,7 +133,7 @@ include:
 
 .snyk_runner:
   stage: static analysis
-  image: registry.gitlab.com/dependabot-gitlab/ci-images:docker-${DOCKER_VERSION}-snyk-1.11
+  image: registry.gitlab.com/dependabot-gitlab/ci-images/docker-${DOCKER_VERSION}-snyk-1.11:latest
   extends:
     - .docker_runner
 
