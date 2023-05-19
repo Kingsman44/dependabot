@@ -11,7 +11,7 @@ stages:
   - deploy
 
 default:
-  image: registry.gitlab.com/dependabot-gitlab/ci-images:ruby
+  image: registry.gitlab.com/dependabot-gitlab/ci-images:latest
   interruptible: true
 
 variables:
@@ -23,7 +23,7 @@ variables:
   # Helper images
   MOCK_IMAGE: thiht/smocker:0.18.2
   # Misc
-  DOCKER_VERSION: "23.0"
+  DOCKER_VERSION: "24.0"
   CODACY_VERSION: "13.10.7"
   DEPENDENCY_SCANNING_DISABLED: "true"
   SAST_DISABLED: "true"
