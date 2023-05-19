@@ -16,10 +16,6 @@ include:
   script:
     - npm ci --cache .npm
 
-.large_runner:
-  tags:
-    - ${LARGE_RUNNER_TAG}
-
 .gem_cache: &gem_cache
   key:
     files:
@@ -114,7 +110,6 @@ include:
     name: registry.gitlab.com/dependabot-gitlab/ci-images/buildkit-0.11:latest
     entrypoint: [""]
   stage: build
-  extends: .large_runner
   before_script:
     - source .gitlab/script/utils.sh
     - |
@@ -297,9 +292,7 @@ include:
 
 .standalone-test:
   stage: test
-  extends:
-    - .docker_runner
-    - .large_runner
+  extends: .docker_runner
   variables:
     COMPOSE_PROJECT_NAME: dependabot
     METRICS_REPORT: metrics.txt
@@ -318,9 +311,7 @@ include:
 
 .deploy-test:
   stage: test
-  extends:
-    - .docker_runner
-    - .large_runner
+  extends: .docker_runner
   variables:
     SETTINGS__GITLAB_URL: http://gitlab:8080
     SETTINGS__DEPENDABOT_URL: http://ci-test.com

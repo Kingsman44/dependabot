@@ -185,7 +185,10 @@
     - <<: *release
       variables:
         LATEST_TAG: latest
-    - *mr-build-all-images
+        BUILD_PLATFORM: linux/amd64,linux/arm64
+    - <<: *mr-build-all-images
+      variables:
+        BUILD_PLATFORM: linux/amd64,linux/arm64
     - *mr-run-all-tests
     - *merge_train
     - *web
@@ -198,9 +201,12 @@
     - <<: *release
       variables:
         LATEST_TAG: latest
+        BUILD_PLATFORM: linux/amd64,linux/arm64
     - <<: *merge_train
       changes: *dependency_changes
-    - *mr-build-all-images
+    - <<: *mr-build-all-images
+      variables:
+        BUILD_PLATFORM: linux/amd64,linux/arm64
     - *web
 
 # ----------------------------------------------------------------------------------------------------------------------

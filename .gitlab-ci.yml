@@ -29,8 +29,7 @@ variables:
   SAST_DISABLED: "true"
   CODE_QUALITY_DISABLED: "true"
   LICENSE_MANAGEMENT_DISABLED: "true"
-  BUILD_PLATFORM: linux/amd64,linux/arm64
-  LARGE_RUNNER_TAG: docker
+  BUILD_PLATFORM: linux/amd64
 
 include:
   - local: .gitlab/ci/*.gitlab-ci.yml
