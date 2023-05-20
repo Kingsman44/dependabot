@@ -25,27 +25,31 @@ ecosystems=(
   gitsubmodule
 )
 
+function skopeo_copy() {
+  skopeo copy -q --multi-arch all "docker://$1" "docker://$2"
+}
+
 function tag_and_push() {
   destination=$1
   separator=$2
 
   log_info "Pushing core image"
-  skopeo copy -q "docker://$APP_IMAGE" "docker://$destination:$release_version"
-  skopeo copy -q "docker://$APP_IMAGE" "docker://$destination:latest"
+  skopeo_copy "$APP_IMAGE" "$destination:$release_version"
+  skopeo_copy "$APP_IMAGE" "$destination:latest"
   log_success "Pushed '$destination:$release_version' successfully"
 
-  log_info "Pushing updater images"
   for ecosystem in "${ecosystems[@]}"; do
     local app_image="${CI_REGISTRY_IMAGE}/dev/${ecosystem}:${CURRENT_TAG}"
     local release_image="${destination}${separator}${ecosystem}"
 
-    skopeo copy -q "docker://$app_image" "docker://$release_image:$release_version"
-    skopeo copy -q "docker://$app_image" "docker://$release_image:latest"
+    log_info "Pushing ${ecosystem} updater image"
+    skopeo_copy "$app_image" "$release_image:$release_version"
+    skopeo_copy "$app_image" "$release_image:latest"
     log_success "Pushed '$release_image:$release_version' successfully"
   done
 }
 
-log_with_header "Tagging and pushing releases to dockerhub"
+log_with_header "Tagging and pushing release to dockerhub"
 tag_and_push "$DOCKERHUB_IMAGE" "-"
 
 log_with_header "Tagging and pushing release to gitlab registry"
