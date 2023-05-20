@@ -373,7 +373,7 @@ include:
 #
 .release_image:
   stage: release
-  extends: .docker_runner
+  image: registry.gitlab.com/dependabot-gitlab/ci-images/docker-${DOCKER_VERSION}:latest
   variables:
     DOCKERHUB_IMAGE: docker.io/andrcuns/dependabot-gitlab
     GITLAB_IMAGE: $CI_REGISTRY_IMAGE
