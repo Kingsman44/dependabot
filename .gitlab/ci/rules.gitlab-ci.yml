@@ -230,6 +230,7 @@
     - <<: *mr
       changes: *tf_changes
     - <<: *main_parent_pipeline
+      changes: *tf_changes
 
 .rules:tf:deploy:
   rules:
