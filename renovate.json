@@ -2,13 +2,13 @@
   "enabledManagers": [
     "gitlabci",
     "docker-compose",
-    "pre-commit"
+    "pre-commit",
+    "regex"
   ],
   "labels": [
     "dependencies"
   ],
   "docker-compose": {
-    "commitMessagePrefix": "dep:",
     "commitBody": "changelog: dependency",
     "addLabels": [
       "docker"
@@ -22,5 +22,23 @@
   },
   "pre-commit": {
     "commitBody": "changelog: chore"
-  }
+  },
+  "regexManagers": [
+    {
+      "fileMatch": ["\\.gitlab-ci\\.yml"],
+      "matchStrings": ["MOCK_IMAGE: (?<depName>.*?):(?<currentValue>.*?)\\n"],
+      "datasourceTemplate": "docker",
+      "commitBody": "changelog: ci",
+      "addLabels": [
+        "docker"
+      ]
+    },
+    {
+      "fileMatch": ["\\.gitlab-ci\\.yml"],
+      "matchStrings": ["CODACY_VERSION: \"(?<currentValue>.*?)\"\\n"],
+      "depNameTemplate": "codacy/codacy-coverage-reporter",
+      "datasourceTemplate": "github-releases",
+      "commitBody": "changelog: ci"
+    }
+  ]
 }

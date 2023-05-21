@@ -47,7 +47,7 @@ include:
     - *gem_cache
 
 .node_runner:
-  image: registry.gitlab.com/dependabot-gitlab/ci-images/node-18:latest # node image extends ruby so it will have ruby as well
+  image: registry.gitlab.com/dependabot-gitlab/ci-images/node:18 # node image extends ruby so it will have ruby as well
   before_script:
     - !reference [.npm_install, script]
   cache:
@@ -60,9 +60,9 @@ include:
     - *node_cache
 
 .docker_runner:
-  image: registry.gitlab.com/dependabot-gitlab/ci-images/docker-${DOCKER_VERSION}:latest
+  image: registry.gitlab.com/dependabot-gitlab/ci-images/docker:24.0
   services:
-    - name: docker:${DOCKER_VERSION}-dind
+    - name: docker:24.0-dind
       alias: docker
   tags:
     - docker
@@ -107,7 +107,7 @@ include:
 
 .image_builder:
   image:
-    name: registry.gitlab.com/dependabot-gitlab/ci-images/buildkit-0.11:latest
+    name: registry.gitlab.com/dependabot-gitlab/ci-images/buildkit:0.11
     entrypoint: [""]
   stage: build
   before_script:
@@ -128,7 +128,7 @@ include:
 
 .snyk_runner:
   stage: static analysis
-  image: registry.gitlab.com/dependabot-gitlab/ci-images/docker-${DOCKER_VERSION}-snyk-1.11:latest
+  image: registry.gitlab.com/dependabot-gitlab/ci-images/docker-snyk:24.0-1.1159
   extends:
     - .docker_runner
 
@@ -373,7 +373,7 @@ include:
 #
 .release_image:
   stage: release
-  image: registry.gitlab.com/dependabot-gitlab/ci-images/docker-${DOCKER_VERSION}:latest
+  image: registry.gitlab.com/dependabot-gitlab/ci-images/docker:24.0
   variables:
     DOCKERHUB_IMAGE: docker.io/andrcuns/dependabot-gitlab
     GITLAB_IMAGE: $CI_REGISTRY_IMAGE
@@ -385,6 +385,7 @@ include:
   interruptible: false
 
 .gitlab_release:
+  image: registry.gitlab.com/dependabot-gitlab/ci-images/release-cli:0.15
   extends: .ruby_runner
   stage: release
   variables:
