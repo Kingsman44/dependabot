@@ -14,6 +14,9 @@
     ],
     "commitBody": "changelog: chore"
   },
+  "gitlabci": {
+    "commitBody": "changelog: ci"
+  },
   "regexManagers": [
     {
       "fileMatch": [
@@ -49,15 +52,13 @@
       "matchFiles": [
         ".docker-compose.yml"
       ],
-      "commitBody": "changelog: dependency",
       "labels": ["dependencies", "docker"]
     },
     {
       "matchFiles": [
         "\\.gitlab-ci\\.yml"
       ],
-      "groupName": "gitlab-ci",
-      "commitBody": "changelog: ci"
+      "groupName": "gitlab-ci"
     }
   ]
 }
