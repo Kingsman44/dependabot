@@ -21,7 +21,7 @@ variables:
   APP_IMAGE: ${CI_REGISTRY_IMAGE}/dev:${CURRENT_TAG}
   BUNDLER_IMAGE: ${CI_REGISTRY_IMAGE}/dev/bundler:${CURRENT_TAG}
   # Helper images
-  MOCK_IMAGE: thiht/smocker:0.18.1
+  MOCK_IMAGE: thiht/smocker:0.18.2
   # Misc
   CODACY_VERSION: "13.10.7"
   DEPENDENCY_SCANNING_DISABLED: "true"
