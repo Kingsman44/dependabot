@@ -164,19 +164,19 @@ system-test:
 e2e-test-standalone-run:
   extends:
     - .standalone-test
-    - .rules:main-slow
+    - .rules:standalone-test
   needs: [build-bundler-image]
 
 e2e-test-deployment-docker:
   extends:
     - .deploy-test
-    - .rules:main-slow
+    - .rules:deploy-test
   needs: [build-core-image]
 
 migration-test:
   extends:
     - .migration-test
-    - .rules:main-slow
+    - .rules:migration-test
   needs: [build-core-image]
 
 # ======================================================================================================================
