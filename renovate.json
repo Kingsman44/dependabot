@@ -9,6 +9,9 @@
     "dependencies"
   ],
   "pre-commit": {
+    "fileMatch": [
+      ".pre-commit-config.yaml"
+    ],
     "commitBody": "changelog: chore"
   },
   "regexManagers": [
@@ -44,23 +47,17 @@
   "packageRules": [
     {
       "matchFiles": [
-        "\\.gitlab-ci\\.yml"
+        ".docker-compose.yml"
       ],
-      "commitBody": "changelog: ci"
-    },
-    {
-      "matchLanguages": [
-        "docker"
-      ],
-      "addLabels": [
-        "docker"
-      ]
+      "commitBody": "changelog: dependency",
+      "labels": ["dependencies", "docker"]
     },
     {
       "matchFiles": [
-        "^docker-compose\\.yml"
+        "\\.gitlab-ci\\.yml"
       ],
-      "commitBody": "changelog: dependency"
+      "groupName": "gitlab-ci",
+      "commitBody": "changelog: ci"
     }
   ]
 }
