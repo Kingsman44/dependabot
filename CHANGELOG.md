@@ -1,3 +1,33 @@
+## 1.0.0-alpha.7 (2023-05-21)
+
+### 🐞 Bug Fixes (2 changes)
+
+- [Fix missing arm release images](dependabot-gitlab/dependabot@ca3c86815120e541a210468b7f7f96c02c051bb2) by @andrcuns. See merge request dependabot-gitlab/dependabot!2156
+- [Fix project configuration sync from UI](dependabot-gitlab/dependabot@480458f4b4be6e8d6847e36c5741dce9ee35c5ad) by @andrcuns. See merge request dependabot-gitlab/dependabot!2152
+
+### 📦 Dependency updates (1 change)
+
+- [Update docker Docker tag in docker-compose.yml to v24](dependabot-gitlab/dependabot@cfd8944b4ee611387ce42d0edaaf61b0518899c9) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2166
+
+### 🔧 CI changes (10 changes)
+
+- [Use skopeo image for image release job](dependabot-gitlab/dependabot@0fd8f6b0aaa30649f6d5f39252355addb922fd4c) by @andrcuns. See merge request dependabot-gitlab/dependabot!2164
+- [Skip migration test for non-db changes](dependabot-gitlab/dependabot@29bf26964f9a41e43aa62d85596f2a524187382b) by @andrcuns. See merge request dependabot-gitlab/dependabot!2161
+- [Update dependency codacy/codacy-coverage-reporter to v13.13.2](dependabot-gitlab/dependabot@74635d1b814d66182205196d1a50213ddf406d80) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2163
+- [Update thiht/smocker Docker tag to v0.18.2](dependabot-gitlab/dependabot@2ce25e5f9cafe32f372ef60a27a20527620f387a) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2162
+- [Update CI docker images and improve auto version management](dependabot-gitlab/dependabot@b6c7588e7e3c8bcd796b1b9d968b5400a7bced8f) by @andrcuns. See merge request dependabot-gitlab/dependabot!2160
+- [Don't run terraform static checks on app code changes](dependabot-gitlab/dependabot@8a0f051ddb673e2972116408f9011717b0520509) by @andrcuns. See merge request dependabot-gitlab/dependabot!2157
+- [Only build arm images in release pipelines](dependabot-gitlab/dependabot@506752910894189a8bd84fd7d532097ad136af8b) by @andrcuns. See merge request dependabot-gitlab/dependabot!2155
+- [Update ci images](dependabot-gitlab/dependabot@a78c72d98055cad0f10dbb445c832ce481c05ead) by @andrcuns. See merge request dependabot-gitlab/dependabot!2154
+- [Only build all ecosystem images on dependency changes](dependabot-gitlab/dependabot@e7d467666c544353c1fa7d6e5e1661839fe2364e) by @andrcuns. See merge request dependabot-gitlab/dependabot!2153
+- [Improve skopeo command output in release job](dependabot-gitlab/dependabot@0259e555139471207ec00df53edba77b07be3a84) by @andrcuns.
+
+### 🧰 Maintenance (3 changes)
+
+- [Manage docker-compose.yml service image versions with renovate](dependabot-gitlab/dependabot@51597d27f6c93f824d2352a24092df5689121452) by @andrcuns.
+- [Pass REDIS_URL explicitly to sidekiq and filter out empty password entry](dependabot-gitlab/dependabot@bee648f0df697809c3be7fdc4943cd485ac1d59b) by @andrcuns. See merge request dependabot-gitlab/dependabot!2159
+- [Do not fetch configuration twice in projects view](dependabot-gitlab/dependabot@dd44f4e19dc34774c450c50ecdae6b1bb571f118) by @andrcuns. See merge request dependabot-gitlab/dependabot!2158
+
 ## 1.0.0-alpha.6 (2023-05-18)
 
 ### 🐞 Bug Fixes (1 change)
