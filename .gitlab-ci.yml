@@ -23,7 +23,7 @@ variables:
   # Helper images
   MOCK_IMAGE: thiht/smocker:0.18.1
   # Misc
-  CODACY_VERSION: "13.10.7"
+  CODACY_VERSION: "13.13.2"
   DEPENDENCY_SCANNING_DISABLED: "true"
   SAST_DISABLED: "true"
   CODE_QUALITY_DISABLED: "true"
