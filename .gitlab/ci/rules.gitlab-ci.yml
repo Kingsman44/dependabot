@@ -54,6 +54,10 @@
 # ======================================================================================================================
 # Rules
 # ======================================================================================================================
+
+# ---------------------------------------------------------------------------------------------
+# Pre stage and common rules
+# ---------------------------------------------------------------------------------------------
 .rules:dont-interrupt:
   rules:
     - *main
@@ -73,85 +77,9 @@
     - *release
     - *mr
 
-.rules:main-slow:
-  rules:
-    - *main
-    - *release
-    - *merge_train
-    - *mr-run-all-tests
-
-.rules:release:
-  rules:
-    - <<: *fork
-      when: never
-    - *release
-
-.rules:deploy:
-  rules:
-    - <<: *fork
-      when: never
-    - <<: *mr
-      changes: *tf_changes
-    - <<: *mr
-      when: manual
-      allow_failure: true
-    - <<: *main
-      changes: *deploy_changes
-    - <<: *web
-      variables:
-        MANUAL_DEPLOY: "true"
-
-.rules:dependency-scan:
-  rules:
-    - <<: *main
-      changes: *dependency_changes
-    - <<: *merge_train
-      changes: *dependency_changes
-
-.rules:license-scan:
-  rules:
-    - <<: *main
-      changes: *dependency_changes
-    - <<: *merge_train
-      changes: *dependency_changes
-    - <<: *mr
-      changes: *dependency_changes
-      when: manual
-      allow_failure: true
-
-.rules:container-scan:
-  rules:
-    - <<: *main
-      changes: *dependency_changes
-    - <<: *merge_train
-      changes: *dependency_changes
-    - <<: *mr
-      changes: *dependency_changes
-      when: manual
-      allow_failure: true
-
-.rules:migration-test:
-  rules:
-    - <<: *main
-      changes: *db_changes
-    - <<: *merge_train
-      changes: *db_changes
-    - *mr-run-all-tests
-
-.rules:allure-reports:
-  rules:
-    - <<: *fork
-      when: never
-    - *main
-    - *mr
-
-.rules:coverage:
-  rules:
-    - <<: *fork
-      when: never
-    - *main
-    - *mr
-
+# ---------------------------------------------------------------------------------------------
+# Build stage rules
+# ---------------------------------------------------------------------------------------------
 .rules:build-docs:
   rules:
     - <<: *fork
@@ -160,12 +88,6 @@
       changes: *doc_changes
     - <<: *main
       changes: *doc_changes
-    - *release
-
-.rules:release-docs:
-  rules:
-    - <<: *fork
-      when: never
     - *release
 
 .rules:compile-assets:
@@ -211,9 +133,116 @@
         BUILD_PLATFORM: linux/amd64,linux/arm64
     - *web
 
+# ---------------------------------------------------------------------------------------------
+# Static analysis stage rules
+# ---------------------------------------------------------------------------------------------
+.rules:dependency-scan:
+  rules:
+    - <<: *main
+      changes: *dependency_changes
+    - <<: *merge_train
+      changes: *dependency_changes
+
+.rules:license-scan:
+  rules:
+    - <<: *main
+      changes: *dependency_changes
+    - <<: *merge_train
+      changes: *dependency_changes
+    - <<: *mr
+      changes: *dependency_changes
+      when: manual
+      allow_failure: true
+
+.rules:container-scan:
+  rules:
+    - <<: *main
+      changes: *dependency_changes
+    - <<: *merge_train
+      changes: *dependency_changes
+    - <<: *mr
+      changes: *dependency_changes
+      when: manual
+      allow_failure: true
+
+# ---------------------------------------------------------------------------------------------
+# Test stage rules
+# ---------------------------------------------------------------------------------------------
+.rules:migration-test:
+  rules:
+    - <<: *main
+      changes: *db_changes
+    - <<: *merge_train
+      changes: *db_changes
+    - *mr-run-all-tests
+    - *release
+
+.rules:deploy-test:
+  rules:
+    - <<: *main
+      changes: *dependency_changes
+    - <<: *merge_train
+      changes: *dependency_changes
+    - *mr-run-all-tests
+    - *release
+
+.rules:standalone-test:
+  rules:
+    - *main
+    - *release
+    - *merge_train
+    - *mr-run-all-tests
+
+# ---------------------------------------------------------------------------------------------
+# Report stage rules
+# ---------------------------------------------------------------------------------------------
+.rules:allure-reports:
+  rules:
+    - <<: *fork
+      when: never
+    - *main
+    - *mr
+
+.rules:coverage:
+  rules:
+    - <<: *fork
+      when: never
+    - *main
+    - *mr
+
+# ---------------------------------------------------------------------------------------------
+# Release stage rules
+# ---------------------------------------------------------------------------------------------
+.rules:release:
+  rules:
+    - <<: *fork
+      when: never
+    - *release
+
+.rules:release-docs:
+  rules:
+    - <<: *fork
+      when: never
+    - *release
+
 # ----------------------------------------------------------------------------------------------------------------------
-# Deploy rules
+# Deploy stage rules
 # ----------------------------------------------------------------------------------------------------------------------
+.rules:deploy:
+  rules:
+    - <<: *fork
+      when: never
+    - <<: *mr
+      changes: *tf_changes
+    - <<: *mr
+      when: manual
+      allow_failure: true
+    - <<: *main
+      changes: *deploy_changes
+    - <<: *web
+      variables:
+        MANUAL_DEPLOY: "true"
+
 .rules:tf:init:
   rules:
     - when: always
