@@ -10,34 +10,47 @@
     "dependencies"
   ],
   "docker-compose": {
-    "commitBody": "changelog: dependency",
-    "addLabels": [
-      "docker"
-    ]
-  },
-  "gitlabci": {
-    "commitBody": "changelog: ci",
-    "addLabels": [
-      "docker"
-    ]
+    "commitBody": "changelog: dependency"
   },
   "pre-commit": {
     "commitBody": "changelog: chore"
   },
-  "regex": {
-    "commitBody": "changelog: ci"
-  },
   "regexManagers": [
     {
-      "fileMatch": ["\\.gitlab-ci\\.yml"],
-      "matchStrings": ["MOCK_IMAGE: (?<depName>.*?):(?<currentValue>.*?)\\n"],
+      "fileMatch": [
+        "\\.gitlab-ci\\.yml"
+      ],
+      "matchStrings": [
+        "MOCK_IMAGE: (?<depName>.*?):(?<currentValue>.*?)\\n"
+      ],
       "datasourceTemplate": "docker"
     },
     {
-      "fileMatch": ["\\.gitlab-ci\\.yml"],
-      "matchStrings": ["CODACY_VERSION: \"(?<currentValue>.*?)\"\\n"],
+      "fileMatch": [
+        "\\.gitlab-ci\\.yml"
+      ],
+      "matchStrings": [
+        "CODACY_VERSION: \"(?<currentValue>.*?)\"\\n"
+      ],
       "depNameTemplate": "codacy/codacy-coverage-reporter",
       "datasourceTemplate": "github-releases"
+    }
+  ],
+  "packageRules": [
+    {
+      "matchManagers": [
+        "gitlabci",
+        "regex"
+      ],
+      "commitBody": "changelog: ci"
+    },
+    {
+      "matchLanguages": [
+        "docker"
+      ],
+      "addLabels": [
+        "docker"
+      ]
     }
   ]
 }
