@@ -33,12 +33,11 @@ module IndexHelper
   # Open merge requests url
   #
   # @param [Porject] project
-  # @param [String] package_ecosystem
-  # @param [String] directory
+  # @param [Hash] config_entry
   # @return [String]
-  def open_mrs_url(project, package_ecosystem, directory)
-    entry = project.configuration.entry(package_ecosystem: package_ecosystem, directory: directory)
-    labels = entry[:custom_labels] || (["dependencies"] << LANGUAGE_LABELS.fetch(package_ecosystem, package_ecosystem))
+  def open_mrs_url(project, config_entry)
+    ecosystem, directory = config_entry.values_at(:package_ecosystem, :directory)
+    labels = config_entry[:custom_labels] || (["dependencies"] << LANGUAGE_LABELS.fetch(ecosystem, ecosystem))
 
     project_name = project.forked_from_name || project.name
     base_url = "#{AppConfig.gitlab_url}/#{project_name}/-/merge_requests"
