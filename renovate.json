@@ -2,16 +2,12 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "enabledManagers": [
     "gitlabci",
-    "docker-compose",
     "pre-commit",
     "regex"
   ],
   "labels": [
     "dependencies"
   ],
-  "docker-compose": {
-    "commitBody": "changelog: dependency"
-  },
   "pre-commit": {
     "commitBody": "changelog: chore"
   },
@@ -34,13 +30,21 @@
       ],
       "depNameTemplate": "codacy/codacy-coverage-reporter",
       "datasourceTemplate": "github-releases"
+    },
+    {
+      "fileMatch": [
+        "^docker-compose\\.yml"
+      ],
+      "matchStrings": [
+        "image: \\$\\{\\w+:-(?<depName>.*?):(?<currentValue>.*?)\\}"
+      ],
+      "datasourceTemplate": "docker"
     }
   ],
   "packageRules": [
     {
-      "matchManagers": [
-        "gitlabci",
-        "regex"
+      "matchFiles": [
+        "\\.gitlab-ci\\.yml"
       ],
       "commitBody": "changelog: ci"
     },
@@ -51,6 +55,12 @@
       "addLabels": [
         "docker"
       ]
+    },
+    {
+      "matchFiles": [
+        "^docker-compose\\.yml"
+      ],
+      "commitBody": "changelog: dependency"
     }
   ]
 }
