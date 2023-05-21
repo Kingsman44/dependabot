@@ -85,6 +85,6 @@ Rails.application.configure do
                             error_handler: lambda do |method:, _returning:, exception:|
                               Sentry.capture_exception(exception, tags: { method: method })
                             end
-                          }]
+                          }.compact]
                        end
 end
