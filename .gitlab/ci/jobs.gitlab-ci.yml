@@ -47,7 +47,7 @@ include:
     - *gem_cache
 
 .node_runner:
-  image: registry.gitlab.com/dependabot-gitlab/ci-images/node:18 # node image extends ruby so it will have ruby as well
+  image: registry.gitlab.com/dependabot-gitlab/ci-images/node:20 # node image extends ruby so it will have ruby as well
   before_script:
     - !reference [.npm_install, script]
   cache:
