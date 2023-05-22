@@ -149,10 +149,6 @@
       changes: *dependency_changes
     - <<: *merge_train
       changes: *dependency_changes
-    - <<: *mr
-      changes: *dependency_changes
-      when: manual
-      allow_failure: true
 
 .rules:container-scan:
   rules:
@@ -160,10 +156,6 @@
       changes: *dependency_changes
     - <<: *merge_train
       changes: *dependency_changes
-    - <<: *mr
-      changes: *dependency_changes
-      when: manual
-      allow_failure: true
 
 # ---------------------------------------------------------------------------------------------
 # Test stage rules
