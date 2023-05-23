@@ -1,3 +1,20 @@
+## 1.0.0-alpha.8 (2023-05-23)
+
+### 📦 Dependency updates (1 change)
+
+- [Bump dependabot-omnibus from 0.217.0 to 0.218.0](dependabot-gitlab/dependabot@0d89151cd28cc26c71c344703839e494c70ef62c) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2171
+
+### 📦🔧 Development dependency updates (2 changes)
+
+- [Bump vitepress from 1.0.0-alpha.76 to 1.0.0-beta.1](dependabot-gitlab/dependabot@3be036235344f35740a2f0cb9bf9a4a78e997690) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2170
+- [Bump rubocop-performance from 1.17.1 to 1.18.0](dependabot-gitlab/dependabot@5d556f5c8b78153b6f251fa0be64ea48f1e4c421) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2168
+
+### 🔧 CI changes (3 changes)
+
+- [Build arm images only for release](dependabot-gitlab/dependabot@2e33216ad8a1fae2e729db6bc7b9651edbed9760) by @andrcuns.
+- [Fix rules for container and license scan jobs](dependabot-gitlab/dependabot@e5136e9cd4027fd509d540348b6241226abb1768) by @andrcuns. See merge request dependabot-gitlab/dependabot!2169
+- [Update registry.gitlab.com/dependabot-gitlab/ci-images/node Docker tag to v20](dependabot-gitlab/dependabot@5d51537a7209652ffc827c7156de04e40f1ce7cc) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2167
+
 ## 1.0.0-alpha.7 (2023-05-21)
 
 ### 🐞 Bug Fixes (2 changes)
