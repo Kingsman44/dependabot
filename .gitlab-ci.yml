@@ -177,7 +177,6 @@ migration-test:
   extends:
     - .migration-test
     - .rules:migration-test
-  needs: [build-core-image]
 
 # ======================================================================================================================
 # Reporting

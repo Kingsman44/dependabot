@@ -1,25 +1,34 @@
 #!/bin/bash
 
-set -eu
+set -eu -o pipefail
 
 source "$(dirname "$0")/utils.sh"
 
-release_image="registry.gitlab.com/dependabot-gitlab/dependabot:latest"
+release_version=$(cat app/services/version.rb | grep -oP 'VERSION = \K.*' | sed 's/"//g')
 
-log "** Pulling docker images **"
-export BASE_IMAGE="$APP_IMAGE"
-docker compose pull --quiet --include-deps 2>/dev/null
-docker pull --quiet "$release_image"
+function run_migration() {
+  bundle exec rake "db:migrate"
+}
+
+function seed_data() {
+  bundle exec rake "db:seed"
+}
+
+log "** Fetching latest release 'v${release_version}' **"
+git fetch origin tag "v${release_version}" --no-tags
+git worktree add "release" "v${release_version}"
 
 log "** Initializing database from latest release **"
-BASE_IMAGE="$release_image" docker compose run --rm migration 2>/dev/null
-BASE_IMAGE="$release_image" docker compose run --rm migration bundle exec rake "db:seed" 2>/dev/null
+cd "release"
+bundle install && run_migration && seed_data
+mv tmp/development_secret.txt ../tmp/development_secret.txt
+cd ..
 
 log "** Running migrations **"
-docker compose run --rm migration 2>&1
+run_migration
 
 log "** Validate no migrations are pending **"
-docker compose run --rm migration bundle exec rake "dependabot:check_migrations" 2>/dev/null
+bundle exec rake "dependabot:check_migrations"
 
-log "** Running seed data **"
-docker compose run --rm migration bundle exec rake "db:seed" 2>/dev/null
+log "** Running seed data on migrated db **"
+seed_data

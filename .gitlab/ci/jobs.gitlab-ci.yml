@@ -330,9 +330,13 @@ include:
     - .gitlab/script/log-deploy.sh
 
 .migration-test:
-  extends: .deploy-test
-  before_script: []
-  after_script: []
+  extends: .ruby_runner
+  services:
+    - name: bitnami/mongodb:6.0-debian-11
+      alias: mongodb
+  variables:
+    BUNDLE_PATH: $CI_PROJECT_DIR/vendor/bundle
+    MONGODB_URL: mongodb:27017
   script:
     - .gitlab/script/test-migration.sh
 
