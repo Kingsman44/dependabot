@@ -31,7 +31,6 @@ function skopeo_copy() {
 
 function tag_and_push() {
   destination=$1
-  separator=$2
 
   log_info "Pushing core image"
   skopeo_copy "$APP_IMAGE" "$destination:$release_version"
@@ -39,8 +38,8 @@ function tag_and_push() {
   log_success "Pushed '$destination:$release_version' successfully"
 
   for ecosystem in "${ecosystems[@]}"; do
-    local app_image="${CI_REGISTRY_IMAGE}/dev/${ecosystem}:${CURRENT_TAG}"
-    local release_image="${destination}${separator}${ecosystem}"
+    local app_image="${APP_IMAGE_NAME}-${ecosystem}:${CURRENT_TAG}"
+    local release_image="${destination}-${ecosystem}"
 
     log_info "Pushing ${ecosystem} updater image"
     skopeo_copy "$app_image" "$release_image:$release_version"
@@ -50,7 +49,7 @@ function tag_and_push() {
 }
 
 log_with_header "Tagging and pushing release to dockerhub"
-tag_and_push "$DOCKERHUB_IMAGE" "-"
+tag_and_push "$DOCKERHUB_IMAGE"
 
-log_with_header "Tagging and pushing release to gitlab registry"
-tag_and_push "$GITLAB_IMAGE" "/"
+log_with_header "Tagging and pushing release to github registry"
+tag_and_push "$GITHUB_IMAGE"

@@ -23,7 +23,7 @@ dependabot-gitlab is currently in alpha status. It is already suitable for out-o
 Application is packaged as a docker image and is available from following registries:
 
 - [Dockerhub](https://hub.docker.com/r/andrcuns/dependabot-gitlab/tags) - `docker.io/andrcuns/dependabot-gitlab:{{ theme.appImageTag }}`
-- [GitLab](https://gitlab.com/dependabot-gitlab/dependabot/container_registry/1286335) - `registry.gitlab.com/dependabot-gitlab/dependabot:{{ theme.appImageTag }}`
+- [GHCR](https://github.com/dependabot-gitlab/images/pkgs/container/dependabot-gitlab) - `ghcr.io/dependabot-gitlab/dependabot-gitlab:{{ theme.appImageTag }}`
 
 ::: warning
 Because internally application will start updater containers, using `latest` tag is not recommended because updater container can get out of sync with worker container. It is recommended to always use specific version tag instead.

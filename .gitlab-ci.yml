@@ -16,10 +16,13 @@ default:
 
 variables:
   # App tags
-  CURRENT_TAG: ${CI_COMMIT_REF_SLUG}-${CI_COMMIT_SHORT_SHA}
+  CURRENT_TAG: dev-${CI_COMMIT_REF_SLUG}-${CI_COMMIT_SHORT_SHA}
+  LATEST_TAG: dev-${CI_COMMIT_REF_SLUG}-latest
   # App images
-  APP_IMAGE: ${CI_REGISTRY_IMAGE}/dev:${CURRENT_TAG}
-  BUNDLER_IMAGE: ${CI_REGISTRY_IMAGE}/dev/bundler:${CURRENT_TAG}
+  APP_IMAGE_NAME: ${CONTAINER_REGISTRY}/dependabot-gitlab/dependabot-gitlab
+  BUNDLER_IMAGE_NAME: ${APP_IMAGE_NAME}-bundler
+  APP_IMAGE: ${APP_IMAGE_NAME}:${CURRENT_TAG}
+  BUNDLER_IMAGE: ${BUNDLER_IMAGE_NAME}:${CURRENT_TAG}
   # Helper images
   MOCK_IMAGE: thiht/smocker:0.18.2
   # Misc
