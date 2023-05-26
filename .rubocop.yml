@@ -2,6 +2,7 @@ require:
   - rubocop-rails
   - rubocop-performance
   - rubocop-rspec
+  - rubocop-factory_bot
 
 AllCops:
   NewCops: disable
@@ -92,3 +93,8 @@ RSpec/MultipleMemoizedHelpers:
 
 RSpec/ExampleLength:
   Max: 15
+
+RSpec/DescribeClass:
+  Enabled: true
+  Exclude:
+    - spec/e2e/**/*_spec.rb

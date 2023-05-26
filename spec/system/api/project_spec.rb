@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe "project", :system, type: :request, epic: :system, feature: :projects do
+describe "project", :system, type: :request do
   include_context "with system helper"
 
   let(:project) { build(:project) }

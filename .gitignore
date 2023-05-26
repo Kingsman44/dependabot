@@ -22,7 +22,7 @@ reports/
 
 # Ignore integration/e2e test artifacts
 git.store
-helpers
+/helpers
 
 # Ignore IDE
 .idea

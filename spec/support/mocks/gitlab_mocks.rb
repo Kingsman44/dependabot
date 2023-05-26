@@ -101,6 +101,7 @@ module Support
                     directory: "/"
                     schedule:
                       interval: daily
+                      time: "7:55"
         YAML
       end
 

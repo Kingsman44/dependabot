@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-require_relative "mocks"
-require_relative "smocker"
+require_relative "../mocks/gitlab_mocks"
+require_relative "../mocks/smocker"
 require_relative "../api_helper"
 
 RSpec.shared_context "with system helper" do
@@ -10,6 +10,7 @@ RSpec.shared_context "with system helper" do
   include Support::Mocks::Gitlab
 
   let(:mock) { Support::Smocker.new }
+  let(:mock_definitions) { [] }
 
   before do
     mock.reset

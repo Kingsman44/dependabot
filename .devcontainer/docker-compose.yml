@@ -44,6 +44,8 @@ services:
 
   gitlab:
     image: thiht/smocker:0.18.2
+    ports:
+      - 8081:8081
 
 volumes:
   redis-data:
