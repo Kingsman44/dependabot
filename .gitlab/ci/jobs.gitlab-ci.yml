@@ -429,6 +429,7 @@ include:
   stage: deploy
   inherit:
     variables:
+      - APP_IMAGE_NAME
       - CURRENT_TAG
       - MANUAL_DEPLOY
   trigger:
