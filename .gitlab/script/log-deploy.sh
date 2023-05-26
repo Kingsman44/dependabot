@@ -2,8 +2,13 @@
 
 source "$(dirname "$0")/utils.sh"
 
-log_with_header "web container logs"
-docker compose logs --no-log-prefix web
+function print_service_logs() {
+  local service=$1
 
-log_with_header "worker container logs"
-docker compose logs --no-log-prefix worker
+  log_with_header "${service} container logs"
+  docker compose -f ${COMPOSE_PROJECT_NAME:-dependabot} logs --no-log-prefix $service
+}
+
+print_service_logs "migration"
+print_service_logs "web"
+print_service_logs "worker"

@@ -30,5 +30,4 @@ repos:
         pass_filenames: false
         args:
           - --tag=~integration
-          - --tag=~system
         stages: [push]

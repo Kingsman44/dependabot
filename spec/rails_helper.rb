@@ -11,6 +11,7 @@ require_relative "support/simplecov_helper"
 require_relative "support/dependabot_helper"
 require_relative "support/rake_helper"
 require_relative "support/system/system_helper"
+require_relative "support/e2e/e2e_helper"
 require_relative "../config/environment"
 
 require "rspec-sidekiq"
@@ -38,7 +39,15 @@ RSpec.configure do |config|
   config.order = :random
   config.threadsafe = false
 
+  if ENV["WITH_TEST_SETUP"] == "true"
+    config.before(:suite) do
+      Support::E2E::Deployer.call unless ENV["SKIP_E2E_TEST_SETUP"] == "true"
+    end
+  end
+
   config.around do |example|
+    next example.run if example.metadata[:type] == :e2e
+
     env = {
       "SETTINGS__GITLAB_ACCESS_TOKEN" => "test_token",
       "SETTINGS__DEPENDABOT_URL" => "https://dependabot-gitlab.com",
