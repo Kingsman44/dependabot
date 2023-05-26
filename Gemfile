@@ -37,10 +37,10 @@ gem "yabeda-sidekiq", "~> 0.10.0"
 
 group :test do
   gem "capybara", "~> 3.39"
-  gem "debug", "~> 1.8"
   gem "factory_bot_rails", "~> 6.2"
   gem "faker", "~> 3.2"
   gem "httparty", "~> 0.21.0"
+  gem "pry-byebug", "~> 3.10"
   gem "reek", "~> 6.1", require: false
   gem "rspec", "~> 3.12"
   gem "rspec_junit_formatter", "~> 0.6.0"
@@ -57,6 +57,7 @@ end
 
 group :development do
   gem "git", "~> 1.18", require: false
+  gem "pry-rails", "~> 0.3.9"
   gem "semver2", "~> 3.4", require: false
   gem "solargraph", "~> 0.49.0", require: false
   gem "solargraph-rails", "~> 1.1", require: false
