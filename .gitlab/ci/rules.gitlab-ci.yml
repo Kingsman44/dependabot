@@ -266,5 +266,4 @@
   rules:
     - *main_parent_pipeline
     - <<: *mr-build-all-images
-      when: manual
       allow_failure: true
