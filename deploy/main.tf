@@ -274,7 +274,6 @@ resource "helm_release" "dependabot" {
     }),
     yamlencode({
       updater = {
-        imagePattern = "${var.image_registry}/%<package_ecosystem>s:${var.image_tag}"
         resources = {
           requests = {
             cpu    = 1
@@ -303,6 +302,11 @@ resource "helm_release" "dependabot" {
   set {
     name  = "image.tag"
     value = var.image_tag
+  }
+
+  set {
+    name  = "updater.imagePattern"
+    value = "${var.image_registry}-%<package_ecosystem>s:${var.image_tag}"
   }
 
   depends_on = [
