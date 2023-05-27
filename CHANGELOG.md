@@ -1,3 +1,35 @@
+## 1.0.0-alpha.9 (2023-05-27)
+
+### 🔬 Improvements (1 change)
+
+- [Add ability to configure redis key ttl for worker healthcheck](dependabot-gitlab/dependabot@dd4ad21d2c6f9660e68bb5bdc86aa1a969d3ef5b) by @andrcuns. See merge request dependabot-gitlab/dependabot!2181
+
+### 📦 Dependency updates (2 changes)
+
+- [Bump sidekiq_alive from 2.2.1 to 2.2.2](dependabot-gitlab/dependabot@2e79c6bdc286dbcd27008ae3b06e57491a5c5f77) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2177
+- [Bump rails from 7.0.4.3 to 7.0.5](dependabot-gitlab/dependabot@c6862c3658e2e3aed4aeeae746df0c4e6cc3841d) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2176
+
+### 🔧 CI changes (6 changes)
+
+- [Remove duplicate manual definition of deploy job](dependabot-gitlab/dependabot@5492d023b3326e00b796a579d730c08883946d56) by @andrcuns. See merge request dependabot-gitlab/dependabot!2181
+- [Add deploy child pipeline only when images are built](dependabot-gitlab/dependabot@8ef87d97a06e602f5e626210becc9104455aa842) by @andrcuns. See merge request dependabot-gitlab/dependabot!2182
+- [[BREAKING] Remove image publishing to gitlab container registry](dependabot-gitlab/dependabot@e578294ff3b9d62341585d3b536f3974d2f4f213) by @andrcuns.
+- [Remove dependency on application image for migration test](dependabot-gitlab/dependabot@1c251d8256094a741d516ca37cf1e1930c6a2fd4) by @andrcuns. See merge request dependabot-gitlab/dependabot!2175
+- [Update core base image location](dependabot-gitlab/dependabot@578f80a65ebe19c8fc758f02a0c450cc2deea5d0) by @andrcuns. See merge request dependabot-gitlab/dependabot!2174
+- [Build arm images only for release](dependabot-gitlab/dependabot@2e33216ad8a1fae2e729db6bc7b9651edbed9760) by @andrcuns.
+
+### 🧰 Maintenance (3 changes)
+
+- [Reduce amount of specific sidekiq queues](dependabot-gitlab/dependabot@b0feda6185db8c037d89a03574dc036cc1f695b2) by @andrcuns. See merge request dependabot-gitlab/dependabot!2181
+- [Add e2e tests](dependabot-gitlab/dependabot@eb3d7ffddbf586fb41dcee1c517475f31d28f280) by @andrcuns. See merge request dependabot-gitlab/dependabot!2178
+- [Revert transition to debug gem](dependabot-gitlab/dependabot@41644e3e08b2ca6a9c201c4ccc3aaf61a18e3365) by @andrcuns. See merge request dependabot-gitlab/dependabot!2179
+
+### 🚀 Deployment changes (3 changes)
+
+- [Use separate set block for imagePattern value](dependabot-gitlab/dependabot@3a5f1dc4975508b8c4a554351df0de8712177102) by @andrcuns. See merge request dependabot-gitlab/dependabot!2183
+- [Fix incorrect image name for deploy pipeline](dependabot-gitlab/dependabot@d329e2778fd8c93e36f8d699fe1a64ba57931b1c) by @andrcuns. See merge request dependabot-gitlab/dependabot!2180
+- [Bump hashicorp/google from 4.65.2 to 4.66.0 in /deploy](dependabot-gitlab/dependabot@2993a377561dd8399d61dd0be0fd4cc19f2afdf6) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2172
+
 ## 1.0.0-alpha.8 (2023-05-23)
 
 ### 📦 Dependency updates (1 change)
