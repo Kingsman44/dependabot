@@ -14,7 +14,7 @@ describe NotifyReleaseJob, type: :job do
   end
 
   it "queues job in hooks queue" do
-    expect { job.perform_later(*args) }.to have_enqueued_job(job).on_queue("hooks")
+    expect { job.perform_later(*args) }.to have_enqueued_job(job).on_queue("low")
   end
 
   it "triggers updates" do

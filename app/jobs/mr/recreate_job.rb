@@ -4,8 +4,9 @@ module Mr
   # Recreate merge request
   #
   class RecreateJob < ApplicationJob
-    queue_as :hooks
-    sidekiq_options retry: 0
+    queue_as :high
+
+    sidekiq_options retry: false
 
     # Perform merge request recreation
     #
