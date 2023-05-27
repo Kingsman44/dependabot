@@ -31,3 +31,11 @@ repos:
         args:
           - --tag=~integration
         stages: [push]
+      - id: terraform
+        name: Check Terraform code
+        description: Enforce Terraform style guide
+        entry: terraform fmt
+        args: [-write=false, -diff, -check]
+        language: system
+        types: [terraform]
+        exclude: \.lock\.hcl
