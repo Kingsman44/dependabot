@@ -28,7 +28,9 @@ class AppConfig < ApplicationConfig
               sentry_traces_sample_rate: 0.0,
               sentry_ignored_errors: nil,
               # authentication
-              anonymous_access: true
+              anonymous_access: true,
+              # sidekiq health check configuration
+              sidekiq_alive_key_ttl: 60
 
   # Gitlab url with removed trailing slash
   #
