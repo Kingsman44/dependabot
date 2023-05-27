@@ -115,9 +115,7 @@
       variables:
         LATEST_TAG: latest
         BUILD_PLATFORM: linux/amd64,linux/arm64
-    - <<: *mr-build-all-images
-      variables:
-        BUILD_PLATFORM: linux/amd64,linux/arm64
+    - *mr-build-all-images
     - *mr-run-all-tests
     - *merge_train
     - *web
@@ -135,9 +133,7 @@
         BUILD_PLATFORM: linux/amd64,linux/arm64
     - <<: *merge_train
       changes: *dependency_changes
-    - <<: *mr-build-all-images
-      variables:
-        BUILD_PLATFORM: linux/amd64,linux/arm64
+    - *mr-build-all-images
     - *web
 
 # ---------------------------------------------------------------------------------------------
@@ -239,14 +235,14 @@
       when: never
     - <<: *mr
       changes: *tf_changes
-    - <<: *mr
-      when: manual
-      allow_failure: true
     - <<: *main
       changes: *deploy_changes
     - <<: *web
       variables:
         MANUAL_DEPLOY: "true"
+    - <<: *mr-build-all-images
+      when: manual
+      allow_failure: true
 
 .rules:tf:init:
   rules:
@@ -269,6 +265,6 @@
 .rules:tf:deploy:
   rules:
     - *main_parent_pipeline
-    - <<: *mr
+    - <<: *mr-build-all-images
       when: manual
       allow_failure: true
