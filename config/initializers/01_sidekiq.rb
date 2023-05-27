@@ -3,7 +3,6 @@
 Sidekiq.configure_server do |config|
   config.logger = Rails.logger
   config.redis = AppConfig.redis_config
-  config[:queues].push("hooks", "project_registration", "vulnerability_update")
 
   config.on(:startup) do
     Dependabot::Projects::Registration::JobCreator.call

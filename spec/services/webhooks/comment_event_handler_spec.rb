@@ -109,7 +109,7 @@ describe Webhooks::CommentEventHandler, :integration, epic: :services, feature: 
 
       expect { action }.to have_enqueued_job(job)
         .with(project.name, mr_iid, discussion_id)
-        .on_queue("hooks")
+        .on_queue("high")
     end
   end
 end

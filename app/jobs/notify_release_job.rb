@@ -1,8 +1,9 @@
 # frozen_string_literal: true
 
 class NotifyReleaseJob < ApplicationJob
-  queue_as :hooks
-  sidekiq_options retry: 0
+  queue_as :low
+
+  sidekiq_options retry: false
 
   # Trigger package updates
   #

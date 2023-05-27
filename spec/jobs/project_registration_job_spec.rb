@@ -10,7 +10,7 @@ describe ProjectRegistrationJob, epic: :jobs, type: :job, feature: "project regi
   end
 
   it "queues job in project_registration queue" do
-    expect { job.perform_later }.to have_enqueued_job(job).on_queue("project_registration")
+    expect { job.perform_later }.to have_enqueued_job(job).on_queue("low")
   end
 
   it "runs job sync" do

@@ -4,8 +4,9 @@ module Mr
   # Update single merge request based on received webhook event
   #
   class UpdateJob < ApplicationJob
-    queue_as :hooks
-    sidekiq_options retry: 0
+    queue_as :high
+
+    sidekiq_options retry: false
 
     # Perform merge request rebase
     #
