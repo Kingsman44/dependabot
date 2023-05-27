@@ -18,7 +18,7 @@ Sidekiq.configure_server do |config|
   SidekiqAlive.setup do |alive_config|
     alive_config.path = "/healthcheck"
     alive_config.custom_liveness_probe = proc { Mongoid.default_client.database_names.present? }
-    alive_config.time_to_live = 60
+    alive_config.time_to_live = AppConfig.sidekiq_alive_key_ttl
     alive_config.queue_prefix = :healthcheck
     alive_config.shutdown_callback = proc do
       Sidekiq::Queue.all.find { |q| q.name == "#{SidekiqAlive.config.queue_prefix}-#{SidekiqAlive.hostname}" }&.clear
