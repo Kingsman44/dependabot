@@ -15,7 +15,7 @@
       <%= form.text_field :project_name %>
       <%= form.label :access_token, "Access token: (optional)" %>
       <%= form.text_field :access_token %>
-      <%= form.submit "Add" %>
+      <%= form.submit "Add", id: "add_project" %>
     <% end %>
 
     <% flash.each do |type, msg| %>

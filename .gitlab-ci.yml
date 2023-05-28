@@ -168,7 +168,7 @@ rspec system-test:
 playwright e2e-test:
   extends:
     - .e2e-test
-    - .rules:deploy-test
+    - .rules:e2e-test
   needs:
     - job: build-core-image
     - job: build-bundler-image

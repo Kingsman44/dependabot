@@ -1,7 +1,9 @@
-import { test, expect } from "@playwright/test";
+import { test } from "@playwright/test";
+import { ProjectsPage } from "@pages/projects";
 
 test("renders main page", async ({ page }) => {
-  await page.goto("/");
+  const projectsPage = new ProjectsPage(page);
+  await projectsPage.visit();
 
-  await expect(page).toHaveTitle(/Dependabot Gitlab/);
+  await projectsPage.expectPageToBeVisible();
 });
