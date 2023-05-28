@@ -23,22 +23,17 @@ updates:
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: daily
+      interval: weekly
     commit-message:
       trailers:
         - changelog: dev-dependency
     reviewers:
       - andrcuns
     auto-merge: true
-    ignore:
-      - dependency-name: "@types/node"
-        update-types: ["version-update:semver-patch"]
-      - dependency-name: "vue"
-        update-types: ["version-update:semver-patch"]
   - package-ecosystem: terraform
     directory: /deploy
     schedule:
-      interval: daily
+      interval: weekly
     commit-message:
       trailers:
         - changelog: deploy

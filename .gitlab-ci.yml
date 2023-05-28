@@ -23,15 +23,16 @@ variables:
   BUNDLER_IMAGE_NAME: ${APP_IMAGE_NAME}-bundler
   APP_IMAGE: ${APP_IMAGE_NAME}:${CURRENT_TAG}
   BUNDLER_IMAGE: ${BUNDLER_IMAGE_NAME}:${CURRENT_TAG}
-  # Helper images
   MOCK_IMAGE: thiht/smocker:0.18.2
-  # Misc
-  CODACY_VERSION: "13.13.2"
+  # GitLab security templates
   DEPENDENCY_SCANNING_DISABLED: "true"
   SAST_DISABLED: "true"
   CODE_QUALITY_DISABLED: "true"
   LICENSE_MANAGEMENT_DISABLED: "true"
+  # Misc
+  CODACY_VERSION: "13.13.2"
   BUILD_PLATFORM: linux/amd64
+  PLAYWRIGHT_BROWSERS_PATH: $CI_PROJECT_DIR/.local-browsers
 
 include:
   - local: .gitlab/ci/*.gitlab-ci.yml
@@ -164,22 +165,29 @@ rspec system-test:
     - job: cache-dependencies
       optional: true
 
-rspec e2e-test:
+playwright e2e-test:
   extends:
     - .e2e-test
     - .rules:deploy-test
-  needs: [build-core-image]
+  needs:
+    - job: build-core-image
+    - job: build-bundler-image
+    - job: cache-dependencies
+      optional: true
+
+migration-test:
+  extends:
+    - .migration-test
+    - .rules:migration-test
+  needs:
+    - job: cache-dependencies
+      optional: true
 
 standalone-full-run-test:
   extends:
     - .standalone-test
     - .rules:standalone-test
   needs: [build-bundler-image]
-
-migration-test:
-  extends:
-    - .migration-test
-    - .rules:migration-test
 
 # ======================================================================================================================
 # Reporting
@@ -192,8 +200,6 @@ publish-coverage:
     - job: rspec unit-test-standalone
     - job: rspec unit-test-service
     - job: rspec system-test
-    - job: rspec e2e-test
-      optional: true
     - job: cache-dependencies
       optional: true
 
