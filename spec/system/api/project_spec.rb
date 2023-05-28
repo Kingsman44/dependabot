@@ -9,7 +9,7 @@ describe "project", :system, type: :request do
   let(:created_job) { created_project.update_jobs.first }
 
   context "with configuration file", :aggregate_failures do
-    let(:mock_definitions) { [project_mock, hook_mock, set_hook_mock, present_config_mock, raw_config_mock] }
+    let(:mock_definitions) { %i[project hook set_hook present_config raw_config] }
 
     it "adds a project" do
       post_json("/api/projects", { project: project.name })
@@ -23,7 +23,7 @@ describe "project", :system, type: :request do
   end
 
   context "without configuration file", :aggregate_failures do
-    let(:mock_definitions) { [project_mock, hook_mock, set_hook_mock, missing_config_mock] }
+    let(:mock_definitions) { %i[project hook set_hook missing_config] }
 
     it "adds project without configuration" do
       post_json("/api/projects", { project: project.name })

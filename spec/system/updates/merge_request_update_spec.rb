@@ -17,13 +17,13 @@ describe "dependency updates", :system, type: :request do
 
     let(:mock_definitions) do
       [
-        project_mock,
-        branch_head_mock,
-        file_tree_mock,
-        dep_file_mock,
-        branch_mock(dependency: mr.main_dependency),
-        create_commits_mock(dependency: mr.main_dependency),
-        mr_mock(iid: mr.iid, update_to: mr.update_to)
+        { name: :project },
+        { name: :branch_head },
+        { name: :file_tree },
+        { name: :dep_file },
+        { name: :branch, params: { dependency: mr.main_dependency } },
+        { name: :create_commits, params: { dependency: mr.main_dependency } },
+        { name: :mr, params: { iid: mr.iid, update_to: mr.update_to } }
       ]
     end
 

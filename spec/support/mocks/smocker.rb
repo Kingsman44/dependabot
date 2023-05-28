@@ -24,14 +24,14 @@ module Support
       response(resp)
     end
 
-    # Add mock definition
+    # Add mock definitions
     #
-    # @param [String] mock
+    # @param [String] mocks
     # @return [Hash]
-    def add(*mock)
-      return if mock.empty?
+    def add(definition_yml)
+      return if definition_yml.blank?
 
-      resp = self.class.post("/mocks", body: mock.join("\n"), headers: { "content-type" => "application/x-yaml" })
+      resp = self.class.post("/mocks", body: definition_yml, headers: { "content-type" => "application/x-yaml" })
       response(resp)
     end
 
