@@ -7,9 +7,9 @@ include:
 # Runners
 # ======================================================================================================================
 .bundle_install:
+  variables:
+    BUNDLE_PATH: vendor/bundle
   before_script:
-    - unset BUNDLE_APP_CONFIG
-    - bundle config set --local path vendor/bundle
     - bundle install
 
 .npm_install:
