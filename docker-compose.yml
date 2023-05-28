@@ -92,7 +92,7 @@ services:
       - redis-data:/bitnami/redis/data
     environment:
       ALLOW_EMPTY_PASSWORD: ${REDIS_ALLOW_EMPTY_PASSWORD:-yes}
-      REDIS_EXTRA_FLAGS: ${REDIS_EXTRA_FLAGS}
+      REDIS_EXTRA_FLAGS: ${REDIS_EXTRA_FLAGS:-}
 
   mongodb:
     image: ${MONGODB_IMAGE:-bitnami/mongodb:6.0-debian-11}
@@ -100,7 +100,7 @@ services:
       - mongodb-data:/bitnami/mongodb
     environment:
       ALLOW_EMPTY_PASSWORD: ${MONGODB_ALLOW_EMPTY_PASSWORD:-yes}
-      MONGODB_EXTRA_FLAGS: ${MONGODB_EXTRA_FLAGS}
+      MONGODB_EXTRA_FLAGS: ${MONGODB_EXTRA_FLAGS:-}
 
   docker:
     image: ${DOCKER_DIND_IMAGE:-docker:24.0-dind}
