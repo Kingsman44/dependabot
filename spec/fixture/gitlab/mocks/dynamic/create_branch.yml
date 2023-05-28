@@ -1,0 +1,8 @@
+- request:
+    path: /api/v4/projects/{{project_name}}/repository/branches
+    method: POST
+  response:
+    status: 200
+    headers:
+      Content-Type: application/json
+    body: "[]"

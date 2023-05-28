@@ -26,7 +26,7 @@ describe "dependency updates", :system, type: :request do
           },
           "assignees" => %w[
             john
-            jane_smith
+            jane
           ],
           "vulnerability-alerts" => {
             "assignees" => [
@@ -88,21 +88,22 @@ describe "dependency updates", :system, type: :request do
 
       let(:mock_definitions) do
         [
-          project_mock,
-          branch_head_mock,
-          file_tree_mock,
-          dep_file_mock,
-          users_mock,
-          create_branch_mock,
-          commits_mock,
-          labels_mock,
-          mr_check_mock,
-          no_branch_mock(dependency: "faker"),
-          no_branch_mock(dependency: "rubocop"),
-          create_commits_mock(dependency: "faker"),
-          create_commits_mock(dependency: "rubocop"),
-          create_mr_mock(dependency: "faker", iid: 1),
-          create_mr_mock(dependency: "rubocop", iid: 2)
+          { name: :project },
+          { name: :branch_head },
+          { name: :file_tree },
+          { name: :dep_file },
+          { name: :create_branch },
+          { name: :commits },
+          { name: :labels },
+          { name: :mr_check },
+          { name: :user, params: { username: "john" } },
+          { name: :user, params: { username: "jane" } },
+          { name: :no_branch, params: { dependency: "faker" } },
+          { name: :no_branch, params: { dependency: "rubocop" } },
+          { name: :create_commits, params: { dependency: "faker" } },
+          { name: :create_commits, params: { dependency: "rubocop" } },
+          { name: :create_mr, params: { dependency: "faker", iid: 1 } },
+          { name: :create_mr, params: { dependency: "rubocop", iid: 2 } }
         ]
       end
 
@@ -142,15 +143,19 @@ describe "dependency updates", :system, type: :request do
 
       let(:common_mock_definitions) do
         [
-          project_mock,
-          branch_head_mock,
-          file_tree_mock,
-          dep_file_mock,
-          users_mock,
-          mr_check_mock,
-          commits_mock,
-          branch_mock(dependency: mr.main_dependency),
-          find_mr_mock(dependency: mr.main_dependency, id: mr.id, iid: mr.iid, has_conflicts: has_conflicts)
+          { name: :project },
+          { name: :branch_head },
+          { name: :file_tree },
+          { name: :dep_file },
+          { name: :mr_check },
+          { name: :commits },
+          { name: :user, params: { username: "john" } },
+          { name: :user, params: { username: "jane" } },
+          { name: :branch, params: { dependency: mr.main_dependency } },
+          {
+            name: :find_mr,
+            params: { dependency: mr.main_dependency, id: mr.id, iid: mr.iid, has_conflicts: has_conflicts }
+          }
         ]
       end
 
@@ -160,8 +165,8 @@ describe "dependency updates", :system, type: :request do
         let(:mock_definitions) do
           [
             *common_mock_definitions,
-            mr_mock(iid: mr.iid, update_to: mr.update_to), # dependabot pr updater fetching existing mr
-            create_commits_mock(dependency: mr.main_dependency)
+            { name: :mr, params: { iid: mr.iid, update_to: mr.update_to } },
+            { name: :create_commits, params: { dependency: mr.main_dependency } }
           ]
         end
 
@@ -178,7 +183,7 @@ describe "dependency updates", :system, type: :request do
         let(:mock_definitions) do
           [
             *common_mock_definitions,
-            rebase_mock(iid: mr.iid)
+            { name: :rebase, params: { iid: mr.iid } }
           ]
         end
 
@@ -195,18 +200,19 @@ describe "dependency updates", :system, type: :request do
 
       let(:mock_definitions) do
         [
-          project_mock,
-          branch_head_mock,
-          file_tree_mock,
-          dep_file_mock,
-          create_branch_mock,
-          labels_mock,
-          users_mock,
-          mr_check_mock,
-          commits_mock,
-          no_branch_mock(dependency: dependency_name),
-          create_commits_mock(dependency: dependency_name),
-          create_mr_mock(dependency: dependency_name, iid: 1)
+          { name: :project },
+          { name: :branch_head },
+          { name: :file_tree },
+          { name: :dep_file },
+          { name: :create_branch },
+          { name: :labels },
+          { name: :mr_check },
+          { name: :commits },
+          { name: :user, params: { username: "john" } },
+          { name: :user, params: { username: "jane" } },
+          { name: :no_branch, params: { dependency: dependency_name } },
+          { name: :create_commits, params: { dependency: dependency_name } },
+          { name: :create_mr, params: { dependency: dependency_name, iid: 1 } }
         ]
       end
 
@@ -239,18 +245,19 @@ describe "dependency updates", :system, type: :request do
 
         let(:mock_definitions) do
           [
-            project_mock,
-            branch_head_mock,
-            file_tree_mock,
-            dep_file_mock,
-            users_mock,
-            create_branch_mock,
-            labels_mock,
-            mr_check_mock,
-            commits_mock,
-            no_branch_mock(dependency: dependency_name),
-            create_commits_mock(dependency: dependency_name),
-            create_mr_mock(dependency: dependency_name, iid: 1)
+            { name: :project },
+            { name: :branch_head },
+            { name: :file_tree },
+            { name: :dep_file },
+            { name: :create_branch },
+            { name: :labels },
+            { name: :mr_check },
+            { name: :commits },
+            { name: :user, params: { username: "john" } },
+            { name: :user, params: { username: "jane" } },
+            { name: :no_branch, params: { dependency: dependency_name } },
+            { name: :create_commits, params: { dependency: dependency_name } },
+            { name: :create_mr, params: { dependency: dependency_name, iid: 1 } }
           ]
         end
 
@@ -274,14 +281,14 @@ describe "dependency updates", :system, type: :request do
 
         let(:mock_definitions) do
           [
-            project_mock,
-            branch_head_mock,
-            file_tree_mock,
-            dep_file_mock,
-            labels_mock,
-            users_mock(["john"]),
-            create_severity_label_mock("high", "ed9121"),
-            vulnerability_issue_mock
+            { name: :project },
+            { name: :branch_head },
+            { name: :file_tree },
+            { name: :dep_file },
+            { name: :labels },
+            { name: :vulnerability_issue },
+            { name: :user, params: { username: "john" } },
+            { name: :create_severity_label, params: { name: "high", color: "ed9121" } }
           ]
         end
 

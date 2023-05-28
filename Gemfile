@@ -40,6 +40,7 @@ group :test do
   gem "factory_bot_rails", "~> 6.2"
   gem "faker", "~> 3.2"
   gem "httparty", "~> 0.21.0"
+  gem "mustache", "~> 1.1", require: false
   gem "pry-byebug", "~> 3.10"
   gem "reek", "~> 6.1", require: false
   gem "rspec", "~> 3.12"

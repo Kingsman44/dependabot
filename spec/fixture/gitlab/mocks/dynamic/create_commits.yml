@@ -1,0 +1,11 @@
+- request:
+    method: POST
+    path: /api/v4/projects/{{project_name}}/repository/commits
+    body:
+      matcher: ShouldMatch
+      value: ^branch=dependabot-bundler-{{dependency}}.*
+  response:
+    status: 200
+    headers:
+      Content-Type: application/json
+    body: "[]"
