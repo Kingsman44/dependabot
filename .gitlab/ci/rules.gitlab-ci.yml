@@ -116,11 +116,10 @@
       variables: *fork-image-variables
     - <<: *main
       variables:
-        LATEST_TAG: latest
+        LATEST_TAG: latest-main
         BUILD_PLATFORM: linux/amd64,linux/arm64
     - <<: *release
       variables:
-        LATEST_TAG: latest
         BUILD_PLATFORM: linux/amd64,linux/arm64
     - <<: *mr
       changes: *e2e_test_changes
@@ -135,10 +134,9 @@
       variables: *fork-image-variables
     - <<: *main
       variables:
-        LATEST_TAG: latest
+        LATEST_TAG: latest-main
     - <<: *release
       variables:
-        LATEST_TAG: latest
         BUILD_PLATFORM: linux/amd64,linux/arm64
     - *mr-build-all-images
     - *web
