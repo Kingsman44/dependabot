@@ -8,9 +8,9 @@ export class ProjectsPage {
 
   constructor(page: Page) {
     this.page = page;
-    this.projectInput = page.locator("#project_name");
-    this.tokenInput = page.locator("#access_token");
-    this.addButton = page.locator("#add_project");
+    this.projectInput = page.locator("id=project_name");
+    this.tokenInput = page.locator("id=access_token");
+    this.addButton = page.locator("id=add_project");
   }
 
   async visit() {
@@ -23,12 +23,15 @@ export class ProjectsPage {
     await expect(this.tokenInput).toBeVisible();
   }
 
-  async addProject(projectName: string, token: string | undefined) {
-    this.projectInput.fill(projectName);
-    if (token) {
-      this.tokenInput.fill(token);
-    }
+  async expectProjectToBeVisible(projectName: string) {
+    await expect(this.page.getByText(projectName)).toBeVisible();
+  }
 
+  async addProject(projectName: string, token?: string) {
+    await this.projectInput.fill(projectName);
+    if (token) {
+      await this.tokenInput.fill(token);
+    }
     await this.addButton.click();
   }
 }

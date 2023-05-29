@@ -19,6 +19,12 @@ services:
     environment:
       ALLOW_EMPTY_PASSWORD: "yes"
 
+  smocker:
+    image: thiht/smocker:0.18.2
+    ports:
+      - 8080:8080
+      - 8081:8081
+
   dependabot:
     tty: true
     build:
@@ -32,8 +38,8 @@ services:
       REDIS_URL: redis://redis:6379
       MONGODB_URL: mongodb:27017
       MOCK_HOST: gitlab
-      GITLAB_URL: http://gitlab:8080
-      SETTINGS__GITLAB_URL: http://gitlab:8080
+      GITLAB_URL: http://smocker:8080
+      SETTINGS__GITLAB_URL: http://smocker:8080
       SETTINGS__GITLAB_ACCESS_TOKEN: ${SETTINGS__GITLAB_ACCESS_TOKEN:-dev}
       SETTINGS__GITHUB_ACCESS_TOKEN: ${SETTINGS__GITHUB_ACCESS_TOKEN}
     ports:
@@ -41,11 +47,6 @@ services:
     volumes:
       - ..:/home/dependabot/app
     command: bundle exec solargraph socket
-
-  gitlab:
-    image: thiht/smocker:0.18.2
-    ports:
-      - 8081:8081
 
 volumes:
   redis-data:

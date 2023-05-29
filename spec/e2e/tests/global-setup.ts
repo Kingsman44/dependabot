@@ -36,25 +36,27 @@ const composeEnv = {
 
 const composeOpts: compose.IDockerComposeOptions = {
   env: { ...env, ...composeEnv },
-  configAsString: composeYml(),
   composeOptions: ["--project-name", composeProjectName],
   log: false
 };
 
-async function globalSetup() {
-  if (!(env.CI || env.SETUP_E2E_ENVIRONMENT === "true")) {
-    console.log("Skipping E2E environment setup...");
-    return;
-  }
+const setupE2eEnvironment = async () => {
+  const yml = composeYml();
 
   console.log("*** Setting up E2E environment ***");
   console.log("Pulling images...");
-  await compose.pullAll({ ...composeOpts, commandOptions: ["--include-deps", "-q"] });
+  await compose.pullAll({ ...composeOpts, configAsString: yml, commandOptions: ["--include-deps", "-q"] });
   console.log("  successfully pulled images");
 
   console.log("Starting services...");
-  await compose.upAll({ ...composeOpts, commandOptions: ["--wait"] });
+  await compose.upAll({ ...composeOpts, configAsString: yml, commandOptions: ["--wait"] });
   console.log("  successfully started test environment");
+};
+
+async function globalSetup() {
+  if (env.SETUP_E2E_ENVIRONMENT != "true") return console.log("Skipping E2E environment setup...");
+
+  await setupE2eEnvironment();
 }
 
 export default globalSetup;

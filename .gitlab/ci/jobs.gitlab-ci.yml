@@ -308,6 +308,7 @@ include:
     MOCK_HOST: docker
     APP_HOST: docker
     COMPOSE_PROJECT_NAME: dependabot
+    SETUP_E2E_ENVIRONMENT: "true"
   script:
     - npx playwright install chromium
     - npm run "e2e:test"
