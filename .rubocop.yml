@@ -19,6 +19,16 @@ Metrics/BlockLength:
   Exclude:
     - config/environments/*.rb
     - spec/**/*
+    - app/api/v1/**/*
+    - app/api/v2/**/*
+
+Metrics/MethodLength:
+  Enabled: true
+  Max: 15
+  CountAsOne:
+    - array
+    - hash
+    - heredoc
 
 Layout/LineLength:
   Enabled: true
@@ -36,14 +46,6 @@ Lint/RaiseException:
 
 Lint/StructNewOverride:
   Enabled: true
-
-Metrics/MethodLength:
-  Enabled: true
-  Max: 15
-  CountAsOne:
-    - array
-    - hash
-    - heredoc
 
 Lint/MissingSuper:
   Enabled: false
@@ -98,3 +100,8 @@ RSpec/DescribeClass:
   Enabled: true
   Exclude:
     - spec/e2e/**/*_spec.rb
+
+RSpec/ContextWording:
+  Enabled: true
+  Exclude:
+    - spec/api/**/*_spec.rb

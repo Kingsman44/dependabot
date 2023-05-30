@@ -2,4 +2,4 @@
 --profile
 --format documentation
 --require rails_helper
---tag ~system --tag ~e2e
+--tag ~system

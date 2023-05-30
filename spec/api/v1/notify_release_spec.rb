@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Api::NotifyReleaseController, type: :request do
+describe V1::NotifyRelease, type: :request do
   subject(:trigger_update) do
     post_json("/api/notify_release", { name: dependency_name, package_ecosystem: package_ecosystem })
   end
@@ -17,7 +17,7 @@ describe Api::NotifyReleaseController, type: :request do
   it "triggers updates" do
     trigger_update
 
-    expect_status(200)
+    expect_status(201)
     expect_json(triggered: true)
     expect(NotifyReleaseJob).to have_received(:perform_later).with(dependency_name, package_ecosystem)
   end
