@@ -47,8 +47,19 @@ detectors:
       - _
       - e
 
+  UncommunicativeModuleName:
+    accept:
+      - V1
+      - V2
+
   LongParameterList:
     max_params: 6
+
+  MissingSafeMethod:
+    enabled: true
+    exclude:
+      - init_gitlab!
+      - authenticate!
 
 exclude_paths:
   - bin

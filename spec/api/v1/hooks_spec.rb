@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Api::HooksController, :aggregate_failures, type: :request, epic: :controllers, feature: :api, story: :hooks do
+describe V1::Hooks, :aggregate_failures, type: :request do
   subject(:receive_webhook) { post_json("/api/hooks", body, auth_token) }
 
   include_context "with api helper"
@@ -15,11 +15,11 @@ describe Api::HooksController, :aggregate_failures, type: :request, epic: :contr
 
   context "with successful response" do
     before do
-      allow(Webhooks::PushEventHandler).to receive(:call) { project.to_hash }
-      allow(Webhooks::MergeRequestEventHandler).to receive(:call).and_return({ closed_merge_request: true })
+      allow(Webhooks::PushEventHandler).to receive(:call).and_return(nil)
+      allow(Webhooks::MergeRequestEventHandler).to receive(:call).and_return(nil)
       allow(Webhooks::CommentEventHandler).to receive(:call).and_return(nil)
       allow(Webhooks::PipelineEventHandler).to receive(:call).and_return(nil)
-      allow(Webhooks::IssueEventHandler).to receive(:call).and_return({})
+      allow(Webhooks::IssueEventHandler).to receive(:call).and_return(nil)
     end
 
     def params(object)
@@ -32,11 +32,11 @@ describe Api::HooksController, :aggregate_failures, type: :request, epic: :contr
       it "handles event" do
         receive_webhook
 
-        expect_status(200)
-        expect_json(project.to_hash)
+        expect_status(201)
+        expect_json(nil)
         expect(Webhooks::PushEventHandler).to have_received(:call).with(
           project_name: project.name,
-          commits: body[:commits].map { |it| params(it.slice(:added, :modified, :removed)) }
+          commits: body[:commits]
         )
       end
     end
@@ -47,13 +47,13 @@ describe Api::HooksController, :aggregate_failures, type: :request, epic: :contr
       it "handles event" do
         receive_webhook
 
-        expect_status(200)
-        expect_json({ closed_merge_request: true })
+        expect_status(201)
+        expect_json(nil)
         expect(Webhooks::MergeRequestEventHandler).to have_received(:call).with(
-          project_name: "dependabot-gitlab/test",
-          mr_iid: "69",
-          action: "close",
-          merge_status: "can_be_merged"
+          project_name: project.name,
+          mr_iid: body.dig(:object_attributes, :iid),
+          action: body.dig(:object_attributes, :action),
+          merge_status: body.dig(:object_attributes, :merge_status)
         )
       end
     end
@@ -61,16 +61,16 @@ describe Api::HooksController, :aggregate_failures, type: :request, epic: :contr
     context "with comment event" do
       let(:body) { hash("spec/fixture/gitlab/webhooks/comment.json") }
 
-      it "comment event" do
+      it "handles event" do
         receive_webhook
 
-        expect_status(202)
-        expect_json({})
+        expect_status(201)
+        expect_json(nil)
         expect(Webhooks::CommentEventHandler).to have_received(:call).with(
           discussion_id: body.dig(:object_attributes, :discussion_id),
           note: body.dig(:object_attributes, :note),
           project_name: body.dig(:project, :path_with_namespace),
-          mr_iid: body.dig(:merge_request, :iid).to_s
+          mr_iid: body.dig(:merge_request, :iid)
         )
       end
     end
@@ -78,19 +78,19 @@ describe Api::HooksController, :aggregate_failures, type: :request, epic: :contr
     context "with pipeline event" do
       let(:body) { hash("spec/fixture/gitlab/webhooks/pipeline.json") }
 
-      it "pipeline event" do
+      it "handles event" do
         receive_webhook
 
-        expect_status(202)
-        expect_json({})
+        expect_status(201)
+        expect_json(nil)
         expect(Webhooks::PipelineEventHandler).to have_received(:call).with(
           source: body.dig(:object_attributes, :source),
           status: body.dig(:object_attributes, :status),
           project_name: body.dig(:project, :path_with_namespace),
-          mr_iid: body.dig(:merge_request, :iid).to_s,
+          mr_iid: body.dig(:merge_request, :iid),
           merge_status: body.dig(:merge_request, :merge_status),
-          source_project_id: body.dig(:merge_request, :source_project_id).to_s,
-          target_project_id: body.dig(:merge_request, :target_project_id).to_s
+          source_project_id: body.dig(:merge_request, :source_project_id),
+          target_project_id: body.dig(:merge_request, :target_project_id)
         )
       end
     end
@@ -101,11 +101,11 @@ describe Api::HooksController, :aggregate_failures, type: :request, epic: :contr
       it "issue event" do
         receive_webhook
 
-        expect_status(200)
-        expect_json({})
+        expect_status(201)
+        expect_json(nil)
         expect(Webhooks::IssueEventHandler).to have_received(:call).with(
           project_name: body.dig(:project, :path_with_namespace),
-          issue_iid: body.dig(:object_attributes, :iid).to_s
+          issue_iid: body.dig(:object_attributes, :iid)
         )
       end
     end
@@ -129,7 +129,7 @@ describe Api::HooksController, :aggregate_failures, type: :request, epic: :contr
         receive_webhook
 
         expect_status(500)
-        expect_json({ status: 500, error: "Unexpected" })
+        expect_json({ error: "Unexpected" })
         expect(Sentry).to have_received(:capture_exception).with(error)
       end
     end
@@ -141,7 +141,7 @@ describe Api::HooksController, :aggregate_failures, type: :request, epic: :contr
         receive_webhook
 
         expect_status(400)
-        expect_json({ status: 400, error: "Unsupported or missing parameter 'object_kind'" })
+        expect_json(error: "object_kind is missing, project is missing, project[path_with_namespace] is missing")
       end
     end
 
@@ -152,7 +152,7 @@ describe Api::HooksController, :aggregate_failures, type: :request, epic: :contr
         post_json("/api/hooks", body, "wrong_token")
 
         expect_status(401)
-        expect_json({ status: 401, error: "Invalid gitlab authentication token" })
+        expect_json(error: "Invalid gitlab authentication token")
       end
     end
   end

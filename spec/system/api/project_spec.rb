@@ -14,7 +14,7 @@ describe "project", :system, type: :request do
     it "adds a project" do
       post_json("/api/projects", { project: project.name })
 
-      expect_status(200)
+      expect_status(201)
       expect(created_project).to be_truthy
       expect(created_job.package_ecosystem).to eq("bundler")
       expect(created_job.directory).to eq("/")
@@ -25,10 +25,10 @@ describe "project", :system, type: :request do
   context "without configuration file", :aggregate_failures do
     let(:mock_definitions) { %i[project hook set_hook missing_config] }
 
-    it "adds project without configuration" do
+    it "adds a project" do
       post_json("/api/projects", { project: project.name })
 
-      expect_status(200)
+      expect_status(201)
       expect(created_project).to be_truthy
       expect(created_project.configuration).to be_nil
       expect(created_job).to be_nil
