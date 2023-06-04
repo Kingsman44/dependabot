@@ -1,6 +1,9 @@
 # frozen_string_literal: true
 
 module V1
+  # @deprecated
+  #
+  # This API version is deprecated and will be removed in the next major release
   class Hooks < Grape::API
     helpers do
       # Authenticate request against gitlab token

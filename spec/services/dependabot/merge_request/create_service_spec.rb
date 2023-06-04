@@ -184,7 +184,6 @@ describe Dependabot::MergeRequest::CreateService, integration: true, epic: :serv
     end
   end
 
-  # rubocop:disable RSpec/NestedGroups
   describe "non standalone", :aggregate_failures do
     context "with new merge request" do
       let(:existing_mr) { nil }
@@ -395,5 +394,4 @@ describe Dependabot::MergeRequest::CreateService, integration: true, epic: :serv
       end
     end
   end
-  # rubocop:enable RSpec/NestedGroups
 end

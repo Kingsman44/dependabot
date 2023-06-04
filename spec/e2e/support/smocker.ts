@@ -1,6 +1,5 @@
 import { APIRequestContext, request, expect, APIResponse } from "@playwright/test";
-import { debug } from "console";
-import { randomInt, randomUUID } from "crypto";
+import { randomInt } from "crypto";
 import { readFileSync } from "fs";
 import * as Handlebars from "handlebars";
 

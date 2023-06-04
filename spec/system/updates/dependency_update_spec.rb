@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-# rubocop:disable RSpec/NestedGroups
 describe "dependency updates", :system, type: :request do
   include_context "with system helper"
   include_context "with dependabot helper"
@@ -301,4 +300,3 @@ describe "dependency updates", :system, type: :request do
     end
   end
 end
-# rubocop:enable RSpec/NestedGroups

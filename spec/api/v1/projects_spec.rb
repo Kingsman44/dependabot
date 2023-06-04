@@ -15,7 +15,6 @@ end
 describe V1::Projects, :aggregate_failures, type: :request do
   include_context "with api helper"
 
-  # rubocop:disable RSpec/NestedGroups
   describe api_prefix do
     let(:path) { api_prefix }
     let(:project) { build(:project) }
@@ -66,7 +65,6 @@ describe V1::Projects, :aggregate_failures, type: :request do
       end
     end
   end
-  # rubocop:enable RSpec/NestedGroups
 
   describe "#{api_prefix}/:id" do
     let(:path) { api_prefix }
