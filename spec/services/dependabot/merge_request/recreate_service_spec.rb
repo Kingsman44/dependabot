@@ -166,7 +166,6 @@ describe Dependabot::MergeRequest::RecreateService, integration: true do
       end
     end
 
-    # rubocop:disable RSpec/NestedGroups
     context "with unsuccessful dependency update" do
       context "without updated dependency" do
         let(:dependency_state) { Dependabot::Dependencies::UpdateChecker::UPDATE_IMPOSSIBLE }
@@ -220,6 +219,5 @@ describe Dependabot::MergeRequest::RecreateService, integration: true do
         end
       end
     end
-    # rubocop:enable RSpec/NestedGroups
   end
 end

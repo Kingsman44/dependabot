@@ -22,10 +22,6 @@ describe V1::Hooks, :aggregate_failures, type: :request do
       allow(Webhooks::IssueEventHandler).to receive(:call).and_return(nil)
     end
 
-    def params(object)
-      ActionController::Parameters.new(object).permit!
-    end
-
     context "with push event" do
       let(:body) { hash("spec/fixture/gitlab/webhooks/push.json") }
 

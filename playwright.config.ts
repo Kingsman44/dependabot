@@ -18,13 +18,18 @@ export default defineConfig({
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('/')`. */
-    baseURL: `http://${process.env.APP_HOST || "localhost"}:3000`
+    baseURL: `http://${process.env.APP_HOST || "localhost"}:3000`,
+    ...devices["Desktop Chrome"]
   },
   /* Configure projects for major browsers */
   projects: [
     {
-      name: "chromium",
-      use: { ...devices["Desktop Chrome"] }
+      name: "api",
+      testMatch: "api/**/*.spec.ts",
+    },
+    {
+      name: "ui",
+      testMatch: "ui/**/*.spec.ts",
     }
   ]
 });

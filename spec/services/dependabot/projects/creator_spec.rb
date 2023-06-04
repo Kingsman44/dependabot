@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-# rubocop:disable RSpec/NestedGroups
 describe Dependabot::Projects::Creator, integration: true, epic: :services, feature: :dependabot do
   subject(:create_project) { described_class.call(project.name) }
 
@@ -159,4 +158,3 @@ describe Dependabot::Projects::Creator, integration: true, epic: :services, feat
     end
   end
 end
-# rubocop:enable RSpec/NestedGroups

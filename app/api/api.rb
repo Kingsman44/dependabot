@@ -17,4 +17,6 @@ class API < Grape::API
   mount V1::Projects
   mount V1::NotifyRelease
   mount V1::Hooks
+
+  mount V2::API
 end
