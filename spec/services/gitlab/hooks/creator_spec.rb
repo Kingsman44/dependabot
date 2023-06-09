@@ -5,7 +5,7 @@ describe Gitlab::Hooks::Creator, epic: :services, feature: :gitlab do
   let(:project_name) { "project_name" }
   let(:branch) { "master" }
   let(:dependabot_url) { "https://test.com" }
-  let(:hook_url) { "#{AppConfig.dependabot_url}/api/hooks" }
+  let(:hook_url) { "#{AppConfig.dependabot_url}/api/v2/hooks" }
   let(:id) { 1 }
 
   let(:hook_args) do

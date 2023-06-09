@@ -3,7 +3,7 @@
 describe Gitlab::Hooks::Finder, epic: :services, feature: :gitlab do
   let(:gitlab) { instance_double("Gitlab::Client") }
   let(:project_name) { "project name" }
-  let(:hook_url) { "#{AppConfig.dependabot_url}/api/hooks" }
+  let(:hook_url) { "#{AppConfig.dependabot_url}/api/v2/hooks" }
   let(:id) { 1 }
 
   before do

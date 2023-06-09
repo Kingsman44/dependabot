@@ -6,7 +6,7 @@ describe Gitlab::Hooks::Updater, epic: :services, feature: :gitlab do
   let(:branch) { "master" }
   let(:token) { "token" }
   let(:dependabot_url) { "http://test.com" }
-  let(:hook_url) { "#{AppConfig.dependabot_url}/api/hooks" }
+  let(:hook_url) { "#{AppConfig.dependabot_url}/api/v2/hooks" }
   let(:id) { 1 }
 
   before do
