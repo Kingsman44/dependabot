@@ -11,7 +11,7 @@ module Gitlab
         @default_branch = default_branch
         @webhook_id = webhook_id
         @dependabot_url = AppConfig.dependabot_url
-        @hook_url = "#{@dependabot_url}/api/hooks"
+        @hook_url = "#{@dependabot_url}/api/v2/hooks"
       end
 
       private
