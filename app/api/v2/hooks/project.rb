@@ -103,6 +103,7 @@ module V2
         end
         # Object attributes hash can contain different kinds of attributes depending on object kind
         optional :object_attributes, type: Hash do
+          optional :source, types: [String, Hash], desc: "Merge request source branch or pipeline source"
           # (Merge request|issue) attributes
           optional :iid, type: Integer, desc: "Merge request or issue iid"
           optional :action, type: String, desc: "Merge request or issue action"
@@ -112,7 +113,6 @@ module V2
           optional :discussion_id, type: Integer, desc: "Comment discussion id"
           # Pipeline attributes
           optional :status, type: String, desc: "Pipeline status"
-          optional :source, type: String, desc: "Pipeline source"
         end
         optional :merge_request, type: Hash do
           requires :iid, type: Integer, desc: "Merge request iid"
