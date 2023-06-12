@@ -25,7 +25,7 @@ describe Webhooks::SystemHookHandler, integration: true, epic: :services, featur
     end
 
     it "creates new project" do
-      expect(result).to eq(project.to_hash)
+      expect(result).to eq(project)
 
       expect(Dependabot::Projects::Creator).to have_received(:call).with(project.name)
       expect(Cron::JobSync).to have_received(:call).with(project)

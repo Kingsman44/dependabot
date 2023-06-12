@@ -1,6 +1,7 @@
 {
   "name": "dependabot-gitlab",
   "description": "dependabot dependency updates with gitlab integration",
+  "type": "module",
   "scripts": {
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
@@ -13,6 +14,7 @@
   },
   "author": "andrejs",
   "devDependencies": {
+    "@apidevtools/swagger-parser": "^10.1.0",
     "@playwright/test": "^1.35.0",
     "@types/js-yaml": "^4.0.5",
     "@types/node": "^20.3.0",

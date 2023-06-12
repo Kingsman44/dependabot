@@ -21,9 +21,7 @@ module Webhooks
     #
     # @return [Project]
     def project_create
-      Dependabot::Projects::Creator.call(project_name)
-                                   .tap { |project| Cron::JobSync.call(project) }
-                                   .to_hash
+      Dependabot::Projects::Creator.call(project_name).tap { |project| Cron::JobSync.call(project) }
     end
 
     # Remove project on project_destroy event
@@ -34,7 +32,7 @@ module Webhooks
 
       "project removed successfully"
     rescue Mongoid::Errors::DocumentNotFound
-      log(:error, "Project #{project_name} not found!")
+      log(:debug, "Project #{project_name} not found!")
       nil
     end
 
@@ -51,7 +49,7 @@ module Webhooks
 
       "project updated to #{project_name}"
     rescue Mongoid::Errors::DocumentNotFound
-      log(:error, "Project #{old_project_name} not found!")
+      log(:debug, "Project #{old_project_name} not found!")
       nil
     end
 

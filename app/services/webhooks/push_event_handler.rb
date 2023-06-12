@@ -19,9 +19,7 @@ module Webhooks
       return unless modified_config? || deleted_config?
       return clean if deleted_config?
 
-      Dependabot::Projects::Creator.call(project_name)
-                                   .tap { |project| Cron::JobSync.call(project) }
-                                   .to_hash
+      Dependabot::Projects::Creator.call(project_name).tap { |project| Cron::JobSync.call(project) }
     end
 
     private

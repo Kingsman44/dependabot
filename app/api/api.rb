@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class API < Grape::API
-  prefix "api"
-
   format :json
 
   rescue_from :grape_exceptions
@@ -14,9 +12,6 @@ class API < Grape::API
     error!(error, 500)
   end
 
-  mount V1::Projects
-  mount V1::NotifyRelease
-  mount V1::Hooks
-
+  mount V1::API
   mount V2::API
 end

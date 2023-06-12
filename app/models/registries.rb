@@ -11,6 +11,8 @@ class Registries
   # @return [Hash]
   attr_reader :registries
 
+  delegate :empty?, to: :registries
+
   # Return registries matching filter
   #
   # @param [String] filter
@@ -103,6 +105,25 @@ class Registries
           ]
         end.to_h
       end
+    end
+  end
+
+  class Entity < Grape::Entity
+    expose :registries, documentation: { type: "Hash" } do |entity, _options|
+      entity.registries.deep_dup.transform_values { |registry| registry.except(*AUTH_FIELDS) }
+    end
+
+    # Example response used by Swagger
+    #
+    # @return [Hash]
+    def self.example_response
+      {
+        :"docker-gitlab" => {
+          type: "docker-registry",
+          url: "registry.gitlab.com",
+          username: "dependabot-bot"
+        }
+      }
     end
   end
 end

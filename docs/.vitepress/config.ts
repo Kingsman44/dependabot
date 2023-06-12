@@ -1,5 +1,6 @@
 import { defineConfig } from 'vitepress'
 import { env } from 'process'
+import { apiDocs } from './apiDocs'
 
 const version = env['CI_COMMIT_TAG']
 const ref = version || 'main'
@@ -11,6 +12,7 @@ export default defineConfig({
   base: '/dependabot/',
   ignoreDeadLinks: 'localhostLinks',
   themeConfig: {
+    lastUpdated: true,
     appImageTag: (version || 'latest').replace(/^v/, ''),
     appRef: ref,
     outline: [2, 3],
@@ -19,7 +21,7 @@ export default defineConfig({
       copyright: 'This license lets you use and share this software for free, with a trial-length time limit on commercial use.'
     },
     nav: [
-      { text: 'docs', link: '/guide/index.html' },
+      { text: 'Guide', link: '/guide/index.html' },
       {
         text: ref,
         items: [
@@ -75,12 +77,12 @@ export default defineConfig({
         ]
       },
       {
-        text: 'Using',
+        text: 'Interaction',
         collapsible: true,
         items: [
-          { text: 'Rake tasks', link: '/using/rake.html' },
-          { text: 'API reference', link: '/using/api.html' },
-          { text: 'UI', link: '/using/ui.html' }
+          apiDocs(),
+          { text: 'UI', link: '/using/ui.html' },
+          { text: 'Rake tasks', link: '/using/rake.html' }
         ]
       }
     ]

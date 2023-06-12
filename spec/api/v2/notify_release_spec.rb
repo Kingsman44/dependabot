@@ -18,7 +18,7 @@ describe V2::NotifyRelease, type: :request do
     trigger_update
 
     expect_status(201)
-    expect_json(triggered: true)
+    expect_json(dependency_update_triggered: true)
     expect(NotifyReleaseJob).to have_received(:perform_later).with(dependency_name, package_ecosystem)
   end
 end

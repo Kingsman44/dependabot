@@ -25,6 +25,10 @@ RSpec.shared_context("with api helper") do
     expect(JSON.parse(response.body, symbolize_names: true)).to eq(json)
   end
 
+  def expect_entity_response(entity, object)
+    expect(response.body).to eq(entity.represent(object).to_json)
+  end
+
   private
 
   def headers(token)
