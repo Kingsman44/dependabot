@@ -31,11 +31,11 @@ describe V2::Hooks, :aggregate_failures, type: :request do
 
     context "with successful response" do
       before do
-        allow(Webhooks::PushEventHandler).to receive(:call).and_return(nil)
-        allow(Webhooks::MergeRequestEventHandler).to receive(:call).and_return(nil)
-        allow(Webhooks::CommentEventHandler).to receive(:call).and_return(nil)
-        allow(Webhooks::PipelineEventHandler).to receive(:call).and_return(nil)
-        allow(Webhooks::IssueEventHandler).to receive(:call).and_return(nil)
+        allow(Webhooks::PushEventHandler).to receive(:call).and_return(project)
+        allow(Webhooks::MergeRequestEventHandler).to receive(:call).and_return({ closed_merge_request: true })
+        allow(Webhooks::CommentEventHandler).to receive(:call).and_return({ recreate_in_progress: true })
+        allow(Webhooks::PipelineEventHandler).to receive(:call).and_return({ merge_request_accepted: true })
+        allow(Webhooks::IssueEventHandler).to receive(:call).and_return(true)
       end
 
       context "with push event" do
@@ -45,7 +45,7 @@ describe V2::Hooks, :aggregate_failures, type: :request do
           receive_webhook
 
           expect_status(201)
-          expect_json(nil)
+          expect_entity_response(Project::Entity, project)
           expect(Webhooks::PushEventHandler).to have_received(:call).with(
             project_name: project.name,
             commits: body[:commits]
@@ -60,7 +60,7 @@ describe V2::Hooks, :aggregate_failures, type: :request do
           receive_webhook
 
           expect_status(201)
-          expect_json(nil)
+          expect_json({ closed_merge_request: true })
           expect(Webhooks::MergeRequestEventHandler).to have_received(:call).with(
             project_name: project.name,
             mr_iid: body.dig(:object_attributes, :iid),
@@ -77,7 +77,7 @@ describe V2::Hooks, :aggregate_failures, type: :request do
           receive_webhook
 
           expect_status(201)
-          expect_json(nil)
+          expect_json({ recreate_in_progress: true })
           expect(Webhooks::CommentEventHandler).to have_received(:call).with(
             discussion_id: body.dig(:object_attributes, :discussion_id),
             note: body.dig(:object_attributes, :note),
@@ -94,7 +94,7 @@ describe V2::Hooks, :aggregate_failures, type: :request do
           receive_webhook
 
           expect_status(201)
-          expect_json(nil)
+          expect_json({ merge_request_accepted: true })
           expect(Webhooks::PipelineEventHandler).to have_received(:call).with(
             source: body.dig(:object_attributes, :source),
             status: body.dig(:object_attributes, :status),
@@ -110,11 +110,11 @@ describe V2::Hooks, :aggregate_failures, type: :request do
       context "with issue event" do
         let(:body) { hash("spec/fixture/gitlab/webhooks/issue.json") }
 
-        it "issue event" do
+        it "handles issue event" do
           receive_webhook
 
           expect_status(201)
-          expect_json(nil)
+          expect_json({ closed_vulnerability_issue: true })
           expect(Webhooks::IssueEventHandler).to have_received(:call).with(
             project_name: body.dig(:project, :path_with_namespace),
             issue_iid: body.dig(:object_attributes, :iid)
@@ -171,6 +171,21 @@ describe V2::Hooks, :aggregate_failures, type: :request do
           expect_json(error: "Invalid gitlab authentication token")
         end
       end
+
+      context "with invalid event" do
+        let(:body) { { object_kind: "tag_push", project: { path_with_namespace: "project" } } }
+
+        before do
+          allow(Project).to receive(:find_by).and_raise(Mongoid::Errors::DocumentNotFound.new(Project, "not found"))
+        end
+
+        it "returns 400" do
+          receive_webhook
+
+          expect_status(400)
+          expect_json(error: "Event not supported")
+        end
+      end
     end
   end
 
@@ -200,7 +215,7 @@ describe V2::Hooks, :aggregate_failures, type: :request do
       it "does not register project from not allowed namespace", :aggregate_failures do
         receive_webhook
 
-        expect_status(201)
+        expect_status(202)
         expect_json(message: "Skipped, does not match allowed namespace pattern")
       end
     end
@@ -258,7 +273,7 @@ describe V2::Hooks, :aggregate_failures, type: :request do
         it "handles unsupported event" do
           receive_webhook
 
-          expect_status(201)
+          expect_status(202)
           expect_json(message: "Skipped, event not supported")
         end
       end

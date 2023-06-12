@@ -12,6 +12,8 @@ gem "dry-validation", "~> 1.10"
 gem "faraday-retry", "~> 2.0"
 gem "gitlab", "~> 4.19"
 gem "grape", "~> 1.7"
+gem "grape-entity", "~> 1.0"
+gem "grape-swagger", "~> 1.6"
 gem "graphql-client", "~> 0.18.0"
 gem "kubeclient", "~> 4.11"
 gem "lograge", "~> 0.12.0"
@@ -58,6 +60,8 @@ end
 
 group :development do
   gem "git", "~> 1.18", require: false
+  gem "grape-swagger-entity", "~> 0.5.1"
+  gem "grape-swagger-representable", "~> 0.2.2"
   gem "pry-rails", "~> 0.3.9"
   gem "semver2", "~> 3.4", require: false
   gem "solargraph", "~> 0.49.0", require: false

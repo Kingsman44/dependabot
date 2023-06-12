@@ -25,13 +25,13 @@ If `SETTINGS__PROJECT_REGISTRATION` is set to `system_hook`, endpoint `api/proje
 
 ## Manually
 
-## UI
+### UI
 
 Projects can be added via `add project` form from the main page
 
 ### API
 
-Project can be added using [add project](../using/api.md#add-project) api endpoint
+Project can be added using [add project](../api/v2.md#add-new-project) api endpoint
 
 ### Rake task
 

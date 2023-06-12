@@ -18,7 +18,7 @@ describe V2::Projects, :aggregate_failures, type: :request do
         get(path)
 
         expect_status(200)
-        expect(response.body).to eq([project.to_hash].to_json)
+        expect_entity_response(Project::Entity, [project])
       end
     end
 
@@ -36,7 +36,7 @@ describe V2::Projects, :aggregate_failures, type: :request do
           post_json(path, { project_name: project.name, gitlab_access_token: project_access_token })
 
           expect_status(201)
-          expect_json(project.to_hash.deep_symbolize_keys)
+          expect_entity_response(Project::Entity, project)
           expect(Cron::JobSync).to have_received(:call).with(project)
           expect(Dependabot::Projects::Creator).to have_received(:call).with(
             project.name,
@@ -66,14 +66,14 @@ describe V2::Projects, :aggregate_failures, type: :request do
         get("#{path}/#{CGI.escape(project.name)}")
 
         expect_status(200)
-        expect_json(project.to_hash.deep_symbolize_keys)
+        expect_entity_response(Project::Entity, project)
       end
 
       it "returns single project using project id" do
         get("#{path}/#{project.id}")
 
         expect_status(200)
-        expect_json(project.to_hash.deep_symbolize_keys)
+        expect_entity_response(Project::Entity, project)
       end
 
       it "returns 404 when project is not found" do
@@ -102,7 +102,7 @@ describe V2::Projects, :aggregate_failures, type: :request do
         project.reload
 
         expect_status(200)
-        expect_json(project.to_hash.deep_symbolize_keys)
+        expect_entity_response(Project::Entity, project)
         expect(project.name).to eq("updated-name")
         expect(project.configuration.registries).to eq(Registries.new(registries))
       end
@@ -128,7 +128,7 @@ describe V2::Projects, :aggregate_failures, type: :request do
 
         expect(Dependabot::Projects::Creator).to have_received(:call).with(project.name, access_token: nil)
         expect(Cron::JobSync).to have_received(:call).with(project)
-        expect_json(project.to_hash.deep_symbolize_keys)
+        expect_entity_response(Project::Entity, project)
       end
     end
   end

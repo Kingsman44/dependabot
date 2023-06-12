@@ -14,17 +14,25 @@ module V2
         updated_project = Dependabot::Projects::Creator.call(project_name, access_token: access_token)
         Cron::JobSync.call(updated_project)
 
-        updated_project.to_hash
+        updated_project
       end
     end
 
     namespace :projects do
-      desc "List all registered projects"
+      desc "List projects" do
+        detail "Return array of all projects registered for dependency updates"
+        success model: Project::Entity, examples: [Project::Entity.example_response], message: "Successful response"
+        is_array true
+      end
       get do
-        Project.all.map(&:to_hash)
+        present Project.all
       end
 
-      desc "Add new project"
+      desc "Add project" do
+        detail "Register project for dependency updates"
+        success model: Project::Entity, examples: Project::Entity.example_response, message: "Successful response"
+        failure [{ code: 409, message: "Project already exists" }]
+      end
       params do
         requires :project_name, type: String, desc: "Project full path"
         optional :gitlab_access_token, type: String, desc: "Project specific access token"
@@ -32,19 +40,27 @@ module V2
       post do
         project_name = params[:project_name]
         project = project(id: project_name)
-        error!({ error: "Project already exists" }, 409) if project
+        error!("Project already exists", 409) if project
       rescue Mongoid::Errors::DocumentNotFound
         log(:info, "Registering project '#{project_name}'")
-        create_or_sync_project(project_name: project_name, access_token: params[:gitlab_access_token])
+        present create_or_sync_project(project_name: project_name, access_token: params[:gitlab_access_token])
       end
 
       route_param :id, type: String, desc: "Project id or full path" do
-        desc "Return single project"
+        desc "Get project" do
+          detail "Return single project"
+          success model: Project::Entity, examples: Project::Entity.example_response, message: "Successful response"
+          failure [{ code: 404, message: "Project not found" }]
+        end
         get do
-          project.to_hash
+          present project
         end
 
-        desc "Update project attributes"
+        desc "Update project" do
+          detail "Update project attributes"
+          success model: Project::Entity, examples: Project::Entity.example_response, message: "Successful response"
+          failure [{ code: 404, message: "Project not found" }]
+        end
         params do
           optional :name, type: String, desc: "Project name"
           optional :forked_from_id, type: Integer, desc: "Forked from project id"
@@ -52,8 +68,8 @@ module V2
           optional :webhook_id, type: Integer, desc: "Webhook id"
           optional :web_url, type: String, desc: "Web url"
           optional :configuration, type: Hash do
-            optional :updates, type: Array, desc: "Updates configuration"
-            optional :registries, type: Hash, desc: "Private registries configuration"
+            optional :updates, type: Array[JSON], desc: "Updates configuration"
+            optional :registries, type: JSON, desc: "Private registries configuration"
           end
         end
         put do
@@ -66,17 +82,25 @@ module V2
           ))
           project.configuration.update_attributes!(**params[:configuration]) if params[:configuration]
 
-          project.to_hash
+          present project
         end
 
-        desc "Remove project"
+        desc "Remove project" do
+          detail "Remove project from database"
+          success message: "Removed project"
+          failure [{ code: 404, message: "Project not found" }]
+        end
         delete do
           Dependabot::Projects::Remover.call(project)
         end
 
-        desc "Sync project configuration with GitLab"
+        desc "Sync project" do
+          detail "Sync project configuration with GitLab"
+          success model: Project::Entity, examples: Project::Entity.example_response, message: "Successful response"
+          failure [{ code: 404, message: "Project not found" }]
+        end
         post :sync do
-          create_or_sync_project(project_name: project.name)
+          present create_or_sync_project(project_name: project.name)
         end
       end
     end

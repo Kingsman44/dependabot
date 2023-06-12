@@ -9,6 +9,7 @@ include:
 .bundle_install:
   variables:
     BUNDLE_PATH: vendor/bundle
+    BUNDLE_SUPPRESS_INSTALL_USING_MESSAGES: "true"
   before_script:
     - bundle install
 
@@ -57,8 +58,6 @@ include:
 
 .ruby_runner:
   extends: .bundle_install
-  variables:
-    BUNDLE_SUPPRESS_INSTALL_USING_MESSAGES: "true"
   cache:
     - *gem_cache
 
@@ -149,7 +148,6 @@ include:
     - .bundle_install
   variables:
     BUNDLE_FROZEN: "true"
-    BUNDLE_SUPPRESS_INSTALL_USING_MESSAGES: "true"
   before_script:
     - !reference [.npm_install, before_script]
     - npx playwright install chromium
@@ -170,8 +168,16 @@ include:
   stage: compile
   extends:
     - .node_runner
+    - .bundle_install
+  before_script:
+    - !reference [.bundle_install, before_script]
+    - !reference [.npm_install, before_script]
   script:
+    - bundle exec rake "oapi:fetch"
     - npm run "docs:build"
+  cache:
+    - *gem_cache
+    - *node_cache
   artifacts:
     expire_in: 1 day
     paths:

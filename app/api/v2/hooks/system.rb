@@ -32,18 +32,28 @@ module V2
       end
 
       namespace "/hooks/system" do
-        desc "Create or update project based on received system webhook event"
+        desc "Process system hook" do
+          detail "Create or update project based on received system webhook event"
+          success [
+            { model: ::Project::Entity, examples: ::Project::Entity.example_response, message: "Successful response" },
+            { code: 204, message: "Skipped, event not supported|Skipped, does not match allowed namespace pattern" }
+          ]
+        end
         post :project_registration do
-          return { message: "Skipped, event not supported" } unless event_supported?
-          return { message: "Skipped, does not match allowed namespace pattern" } unless allowed_namespace?
+          unless event_supported? && allowed_namespace?
+            msg = event_supported? ? "does not match allowed namespace pattern" : "event not supported"
 
-          {
+            status 202
+            return present({ message: "Skipped, #{msg}" })
+          end
+
+          present({
             message: Webhooks::SystemHookHandler.call(
               event_name: params[:event_name],
               project_name: params[:path_with_namespace],
               old_project_name: params[:old_path_with_namespace]
             )
-          }
+          })
         end
       end
     end

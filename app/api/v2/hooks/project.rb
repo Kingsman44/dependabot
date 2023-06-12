@@ -2,7 +2,7 @@
 
 module V2
   module Hooks
-    class Project < API
+    class Project < API # rubocop:disable Metrics/ClassLength
       helpers do
         include Helpers
 
@@ -11,6 +11,8 @@ module V2
         # @return [void]
         def init_gitlab!
           Gitlab::ClientWithRetry.client_access_token = project.gitlab_access_token
+        rescue Mongoid::Errors::DocumentNotFound
+          ApplicationHelper.log(:warn, "Received webhook for unknown project: #{project_name}")
         end
 
         # Is event supported
@@ -22,14 +24,14 @@ module V2
 
         # Handle push hook event
         #
-        # @return [void]
+        # @return [<Project, nil>]
         def push
           Webhooks::PushEventHandler.call(project_name: project_name, commits: params[:commits])
         end
 
         # Handle merge_request hook event
         #
-        # @return [void]
+        # @return [Hash]
         def merge_request
           return unless %w[close merge reopen approved].include?(params.dig(:object_attributes, :action))
 
@@ -55,7 +57,7 @@ module V2
 
         # Handle pipeline hook event
         #
-        # @return [void]
+        # @return [Hash]
         def pipeline
           Webhooks::PipelineEventHandler.call(
             project_name: project_name,
@@ -70,14 +72,15 @@ module V2
 
         # Handle issue hook event
         #
-        # @return [void]
+        # @return [Hash]
         def issue
           return unless params.dig(:object_attributes, :action) == "close"
 
-          Webhooks::IssueEventHandler.call(
+          result = Webhooks::IssueEventHandler.call(
             project_name: project_name,
             issue_iid: params.dig(:object_attributes, :iid)
           )
+          { closed_vulnerability_issue: result }
         end
 
         # Skip work_item type issue hook events
@@ -97,9 +100,16 @@ module V2
 
         # Push event attributes
         optional :commits, type: Array do
-          requires :added, type: Array
-          requires :modified, type: Array
-          requires :removed, type: Array
+          requires :added, type: Array, desc: "Added files"
+          requires :modified, type: Array, desc: "Modified files"
+          requires :removed, type: Array, desc: "Removed files"
+        end
+        optional :merge_request, type: Hash do
+          requires :iid, type: Integer, desc: "Merge request iid"
+          # only present in pipeline webhhoks
+          optional :merge_status, type: String, desc: "Merge request merge status"
+          optional :source_project_id, type: Integer, desc: "Merge request source project id"
+          optional :target_project_id, type: Integer, desc: "Merge request target project id"
         end
         # Object attributes hash can contain different kinds of attributes depending on object kind
         optional :object_attributes, type: Hash do
@@ -114,20 +124,31 @@ module V2
           # Pipeline attributes
           optional :status, type: String, desc: "Pipeline status"
         end
-        optional :merge_request, type: Hash do
-          requires :iid, type: Integer, desc: "Merge request iid"
-          # only present in pipeline webhhoks
-          optional :merge_status, type: String, desc: "Merge request merge status"
-          optional :source_project_id, type: Integer, desc: "Merge request source project id"
-          optional :target_project_id, type: Integer, desc: "Merge request target project id"
-        end
       end
 
-      desc "Process gitlab webhook"
+      desc "Process project webhook" do
+        detail <<~TXT
+          Perform action based on project webhook event type:
+            - `push`: update project based on changes to dependabot.yml file
+            - `merge_request`: perform various actions based on merge request status
+            - `note`: process dependabot comment commands
+            - `pipeline`: accept and auto merge merge request on successful pipeline
+            - `issue`: update internal status of vulnerability on issue close
+        TXT
+        headers :"X-Gitlab-Token" => {
+          description: "Webhook secret token. Required if SETTINGS__GITLAB_AUTH_TOKEN is set",
+          required: false
+        }
+        success message: "Successful response", examples: { message: "Hook processed message" }
+        failure [
+          { code: 400, message: "Event not supported" },
+          { code: 401, message: "Invalid gitlab authentication token" }
+        ]
+      end
       post :hooks do
-        return unless event_supported?
+        error!("Event not supported", 400) unless event_supported?
 
-        send(params[:object_kind])
+        present send(params[:object_kind])
       end
     end
   end
