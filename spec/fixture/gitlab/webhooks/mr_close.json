@@ -8,6 +8,15 @@
     "iid": 69,
     "state": "closed",
     "action": "close",
-    "merge_status": "can_be_merged"
+    "merge_status": "can_be_merged",
+    "source": {
+      "id": 17993652,
+      "path_with_namespace": "dependabot-gitlab/dependabot",
+      "default_branch": "master"
+    },
+    "target": {
+      "id": 17993652,
+      "default_branch": "main"
+    }
   }
 }

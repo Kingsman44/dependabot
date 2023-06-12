@@ -22,7 +22,7 @@ describe V2::Projects, :aggregate_failures, type: :request do
       end
     end
 
-    context "create" do
+    context "create", :integration do
       let(:project_access_token) { "test-token" }
       let(:creator_return) { project }
 
@@ -57,7 +57,7 @@ describe V2::Projects, :aggregate_failures, type: :request do
     end
   end
 
-  describe "#{api_prefix}/:id" do
+  describe "#{api_prefix}/:id", :integration do
     let(:path) { api_prefix }
     let(:project) { create(:project) }
 

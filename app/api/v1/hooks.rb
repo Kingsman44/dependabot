@@ -133,7 +133,7 @@ module V1
         optional :discussion_id, type: Integer, desc: "Comment discussion id"
         # Pipeline attributes
         optional :status, type: String, desc: "Pipeline status"
-        optional :source, type: String, desc: "Pipeline source"
+        optional :source, types: [String, Hash], desc: "Merge request source branch or pipeline source"
       end
       optional :merge_request, type: Hash do
         requires :iid, type: Integer, desc: "Merge request iid"

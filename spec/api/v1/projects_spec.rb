@@ -66,7 +66,7 @@ describe V1::Projects, :aggregate_failures, type: :request do
     end
   end
 
-  describe "#{api_prefix}/:id" do
+  describe "#{api_prefix}/:id", :integration do
     let(:path) { api_prefix }
     let(:project) { create(:project) }
 
