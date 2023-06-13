@@ -2,7 +2,7 @@
 
 describe V1::NotifyRelease, type: :request do
   subject(:trigger_update) do
-    post_json("/api/notify_release", { name: dependency_name, package_ecosystem: package_ecosystem })
+    api_post("/api/notify_release", { name: dependency_name, package_ecosystem: package_ecosystem })
   end
 
   include_context "with api helper"

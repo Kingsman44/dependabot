@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "../authenticated_endpoint"
+
 api_prefix = "/api/v2/projects"
 
 describe V2::Projects, :aggregate_failures, type: :request do
@@ -9,13 +11,21 @@ describe V2::Projects, :aggregate_failures, type: :request do
     let(:path) { api_prefix }
     let(:project) { build(:project) }
 
+    context "basic auth integraton", :integration do
+      before do
+        api_get(path)
+      end
+
+      it_behaves_like "basic auth endpoint"
+    end
+
     context "get" do
       before do
         allow(Project).to receive(:all).and_return([project])
       end
 
       it "lists registered projects" do
-        get(path)
+        api_get(path)
 
         expect_status(200)
         expect_entity_response(Project::Entity, [project])
@@ -25,6 +35,7 @@ describe V2::Projects, :aggregate_failures, type: :request do
     context "create", :integration do
       let(:project_access_token) { "test-token" }
       let(:creator_return) { project }
+      let(:user) { create(:user) }
 
       before do
         allow(Dependabot::Projects::Creator).to receive(:call) { creator_return }
@@ -33,7 +44,7 @@ describe V2::Projects, :aggregate_failures, type: :request do
 
       context "with new project" do
         it "creates project and jobs" do
-          post_json(path, { project_name: project.name, gitlab_access_token: project_access_token })
+          api_post(path, { project_name: project.name, gitlab_access_token: project_access_token })
 
           expect_status(201)
           expect_entity_response(Project::Entity, project)
@@ -49,7 +60,7 @@ describe V2::Projects, :aggregate_failures, type: :request do
         let(:project) { create(:project) }
 
         it "returns error" do
-          post_json(path, { project_name: project.name })
+          api_post(path, { project_name: project.name })
           expect_status(409)
           expect_json(error: "Project already exists")
         end
@@ -60,24 +71,33 @@ describe V2::Projects, :aggregate_failures, type: :request do
   describe "#{api_prefix}/:id", :integration do
     let(:path) { api_prefix }
     let(:project) { create(:project) }
+    let(:user) { create(:user) }
+
+    context "basic auth integraton" do
+      before do
+        api_get("#{path}/#{project.id}")
+      end
+
+      it_behaves_like "basic auth endpoint"
+    end
 
     context "get" do
       it "returns single project using project name" do
-        get("#{path}/#{CGI.escape(project.name)}")
+        api_get("#{path}/#{CGI.escape(project.name)}")
 
         expect_status(200)
         expect_entity_response(Project::Entity, project)
       end
 
       it "returns single project using project id" do
-        get("#{path}/#{project.id}")
+        api_get("#{path}/#{project.id}")
 
         expect_status(200)
         expect_entity_response(Project::Entity, project)
       end
 
       it "returns 404 when project is not found" do
-        get("#{path}/not-found")
+        api_get("#{path}/not-found")
 
         expect_status(404)
         expect_json(error: 'Document not found for class Project with attributes {:name=>"not-found"}.')
@@ -97,7 +117,7 @@ describe V2::Projects, :aggregate_failures, type: :request do
       end
 
       it "updates project" do
-        put_json("#{path}/#{project.id}", { name: "updated-name", configuration: { registries: registries } })
+        api_put("#{path}/#{project.id}", { name: "updated-name", configuration: { registries: registries } })
 
         project.reload
 
@@ -110,7 +130,7 @@ describe V2::Projects, :aggregate_failures, type: :request do
 
     context "delete" do
       it "removes registered project and jobs" do
-        delete("#{path}/#{project.id}")
+        api_delete("#{path}/#{project.id}")
 
         expect_status(204)
         expect(Project.where(id: project.id).first).to be_nil
@@ -124,7 +144,7 @@ describe V2::Projects, :aggregate_failures, type: :request do
       end
 
       it "syncs project" do
-        post("#{path}/#{project.id}/sync")
+        api_post("#{path}/#{project.id}/sync")
 
         expect(Dependabot::Projects::Creator).to have_received(:call).with(project.name, access_token: nil)
         expect(Cron::JobSync).to have_received(:call).with(project)

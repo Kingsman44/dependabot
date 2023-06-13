@@ -2,6 +2,8 @@
 
 module V2
   class Projects < Grape::API
+    include AuthenticationSetup
+
     helpers do
       include ApplicationHelper
 

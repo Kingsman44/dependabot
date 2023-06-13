@@ -1,6 +1,9 @@
 # frozen_string_literal: true
 
 module V1
+  # @deprecated
+  #
+  # This API version is deprecated and will be removed in the next major release
   class Projects < Grape::API
     helpers do
       include ApplicationHelper
@@ -26,6 +29,8 @@ module V1
     end
 
     namespace :projects do
+      include AuthenticationSetup
+
       route_param :id, type: String, desc: "Project id or full path" do
         desc "Return single project"
         get do
@@ -79,34 +84,33 @@ module V1
         Cron::JobSync.call(project)
         project.to_hash
       end
+    end
 
-      # TODO: move to webhook endpoint in v2
-      namespace :registration do
-        desc "Create project based on system webhook event"
-        params do
-          requires :event_name, type: String, desc: "Event name"
-          optional :path_with_namespace, type: String, desc: "Project full path"
-          optional :old_path_with_namespace, type: String, desc: "Project full path before renaming"
+    namespace "/projects/registration" do
+      desc "Create project based on system webhook event"
+      params do
+        requires :event_name, type: String, desc: "Event name"
+        optional :path_with_namespace, type: String, desc: "Project full path"
+        optional :old_path_with_namespace, type: String, desc: "Project full path before renaming"
+      end
+      post do
+        unless %w[project_create project_destroy project_rename project_transfer].include?(params[:event_name])
+          status 202
+          return { message: "Skipped, event not supported" }
         end
-        post do
-          unless %w[project_create project_destroy project_rename project_transfer].include?(params[:event_name])
-            status 202
-            return { message: "Skipped, event not supported" }
-          end
 
-          unless allowed_namespace?
-            status 202
-            return { message: "Skipped, does not match allowed namespace pattern" }
-          end
-
-          {
-            message: Webhooks::SystemHookHandler.call(
-              event_name: params[:event_name],
-              project_name: params[:path_with_namespace],
-              old_project_name: params[:old_path_with_namespace]
-            )
-          }
+        unless allowed_namespace?
+          status 202
+          return { message: "Skipped, does not match allowed namespace pattern" }
         end
+
+        {
+          message: Webhooks::SystemHookHandler.call(
+            event_name: params[:event_name],
+            project_name: params[:path_with_namespace],
+            old_project_name: params[:old_path_with_namespace]
+          )
+        }
       end
     end
   end

@@ -1,2 +1,2 @@
 # Ignore dynamically generated API docs
-/api/*.md
+/api/v*-endpoints.md

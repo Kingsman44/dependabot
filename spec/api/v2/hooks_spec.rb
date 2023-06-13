@@ -11,7 +11,7 @@ RSpec.shared_examples "project registration system hooks" do
 end
 
 describe V2::Hooks, :aggregate_failures, type: :request do
-  subject(:receive_webhook) { post_json(path, body, auth_token) }
+  subject(:receive_webhook) { api_post(path, body, auth_token) }
 
   include_context "with api helper"
 

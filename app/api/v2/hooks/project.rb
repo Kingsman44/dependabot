@@ -134,6 +134,7 @@ module V2
             - `note`: process dependabot comment commands
             - `pipeline`: accept and auto merge merge request on successful pipeline
             - `issue`: update internal status of vulnerability on issue close
+          See https://docs.gitlab.com/ee/user/project/integrations/webhook_events.html for more details
         TXT
         headers :"X-Gitlab-Token" => {
           description: "Webhook secret token. Required if SETTINGS__GITLAB_AUTH_TOKEN is set",
