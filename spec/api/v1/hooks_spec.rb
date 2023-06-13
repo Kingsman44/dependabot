@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 describe V1::Hooks, :aggregate_failures, type: :request do
-  subject(:receive_webhook) { post_json("/api/hooks", body, auth_token) }
+  subject(:receive_webhook) { api_post("/api/hooks", body, auth_token) }
 
   include_context "with api helper"
 
@@ -145,7 +145,7 @@ describe V1::Hooks, :aggregate_failures, type: :request do
       let(:body) { hash("spec/fixture/gitlab/webhooks/push.json") }
 
       it "returns 401" do
-        post_json("/api/hooks", body, "wrong_token")
+        api_post("/api/hooks", body, "wrong_token")
 
         expect_status(401)
         expect_json(error: "Invalid gitlab authentication token")

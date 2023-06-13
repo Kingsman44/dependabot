@@ -43,7 +43,8 @@ RSpec.configure do |config|
       "SETTINGS__GITLAB_ACCESS_TOKEN" => "test_token",
       "SETTINGS__DEPENDABOT_URL" => "https://dependabot-gitlab.com",
       "SETTINGS__GITLAB_URL" => ENV["GITLAB_URL"] || "http://localhost:8080",
-      "DEPENDABOT_NATIVE_HELPERS_PATH" => Rails.root.join("helpers").to_s
+      "DEPENDABOT_NATIVE_HELPERS_PATH" => Rails.root.join("helpers").to_s,
+      "SETTINGS__ANONYMOUS_ACCESS" => example.metadata[:anonymous_access] ? "true" : "false"
     }
 
     [AppConfig, UpdaterConfig, CredentialsConfig].each { |conf| conf.instance_variable_set(:@instance, nil) }

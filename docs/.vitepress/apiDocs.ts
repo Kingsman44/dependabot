@@ -92,10 +92,9 @@ const apiDocMarkdown = Object.entries(v2Paths).reduce((acc, [type, paths]) => {
 }, "");
 
 export function apiDocs() {
-  writeFileSync("docs/api/v2.md", apiDocMarkdown);
+  writeFileSync("docs/api/v2-endpoints.md", apiDocMarkdown);
 
   return {
-    text: "API Reference",
     link: "/api/v2.html"
   };
 }

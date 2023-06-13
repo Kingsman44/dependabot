@@ -1,8 +1,12 @@
 # frozen_string_literal: true
 
 module V1
+  # @deprecated
+  #
+  # This API version is deprecated and will be removed in the next major release
   class NotifyRelease < Grape::API
-    # TODO: Rename :name to :dependency_name in v2
+    include AuthenticationSetup
+
     desc "Trigger specific dependency update for given package ecosystem across all projects"
     params do
       requires :name, type: String, desc: "Dependency name"

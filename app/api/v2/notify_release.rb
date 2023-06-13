@@ -2,6 +2,8 @@
 
 module V2
   class NotifyRelease < Grape::API
+    include AuthenticationSetup
+
     desc "Update dependency" do
       detail "Trigger specific dependency update for given package ecosystem across all projects"
       success message: "Successfully triggered dependency update", examples: { dependency_update_triggered: true }

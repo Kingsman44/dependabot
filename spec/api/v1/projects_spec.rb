@@ -1,10 +1,12 @@
 # frozen_string_literal: true
 
+require_relative "../authenticated_endpoint"
+
 api_prefix = "/api/projects"
 
 RSpec.shared_examples "successful registration" do
   it "handles event", :aggregate_failures do
-    post_json(path, { event_name: event_name, **request_args })
+    api_post(path, { event_name: event_name, **request_args })
 
     expect_status(201)
     expect_json(message: "success")
@@ -23,9 +25,17 @@ describe V1::Projects, :aggregate_failures, type: :request do
       allow(Project).to receive(:all).and_return([project])
     end
 
+    context "basic auth integraton", :integration do
+      before do
+        api_get(path)
+      end
+
+      it_behaves_like "basic auth endpoint"
+    end
+
     context "get" do
       it "lists registered projects" do
-        get(path)
+        api_get(path)
 
         expect_status(200)
         expect(response.body).to eq([project.to_hash].to_json)
@@ -43,7 +53,7 @@ describe V1::Projects, :aggregate_failures, type: :request do
 
       context "when project is not archived" do
         it "creates project and jobs" do
-          post_json(path, { project: project.name, gitlab_access_token: project_access_token })
+          api_post(path, { project: project.name, gitlab_access_token: project_access_token })
 
           expect_status(201)
           expect(response.body).to eq(project.to_hash.to_json)
@@ -59,7 +69,7 @@ describe V1::Projects, :aggregate_failures, type: :request do
         let(:creator_return) { nil }
 
         it "returns error" do
-          post_json(path, { project: project.name })
+          api_post(path, { project: project.name })
           expect_status(401)
         end
       end
@@ -69,24 +79,33 @@ describe V1::Projects, :aggregate_failures, type: :request do
   describe "#{api_prefix}/:id", :integration do
     let(:path) { api_prefix }
     let(:project) { create(:project) }
+    let(:user) { create(:user) }
+
+    context "basic auth integraton" do
+      before do
+        api_get(path)
+      end
+
+      it_behaves_like "basic auth endpoint"
+    end
 
     context "get" do
       it "returns single project using project name" do
-        get("#{path}/#{CGI.escape(project.name)}")
+        api_get("#{path}/#{CGI.escape(project.name)}")
 
         expect_status(200)
         expect_json(project.to_hash.deep_symbolize_keys)
       end
 
       it "returns single project using project id" do
-        get("#{path}/#{project.id}")
+        api_get("#{path}/#{project.id}")
 
         expect_status(200)
         expect_json(project.to_hash.deep_symbolize_keys)
       end
 
       it "returns 404 when project is not found" do
-        get("#{path}/not-found")
+        api_get("#{path}/not-found")
 
         expect_status(404)
         expect_json(error: 'Document not found for class Project with attributes {:name=>"not-found"}.')
@@ -95,7 +114,7 @@ describe V1::Projects, :aggregate_failures, type: :request do
 
     context "update" do
       it "updates project" do
-        put_json("#{path}/#{project.id}", { name: "updated-name" })
+        api_put("#{path}/#{project.id}", { name: "updated-name" })
 
         project.reload
 
@@ -107,7 +126,7 @@ describe V1::Projects, :aggregate_failures, type: :request do
 
     context "delete" do
       it "removes registered project and jobs" do
-        delete("#{path}/#{project.id}")
+        api_delete("#{path}/#{project.id}")
 
         expect_status(204)
         expect(Project.where(id: project.id).first).to be_nil
@@ -116,6 +135,7 @@ describe V1::Projects, :aggregate_failures, type: :request do
   end
 
   describe "#{api_prefix}/registration" do
+    let(:with_basic_auth) { false }
     let(:path) { "#{api_prefix}/registration" }
     let(:project_name) { "project-name" }
     let(:old_project_name) { "old-project-name" }
@@ -136,7 +156,7 @@ describe V1::Projects, :aggregate_failures, type: :request do
       end
 
       it "does not register project from not allowed namespace", :aggregate_failures do
-        post_json(path, { event_name: event_name, **request_args })
+        api_post(path, { event_name: event_name, **request_args })
 
         expect_status(202)
         expect_json(message: "Skipped, does not match allowed namespace pattern")
@@ -180,14 +200,14 @@ describe V1::Projects, :aggregate_failures, type: :request do
       end
 
       it "handles invalid request" do
-        post_json(path, { "funky" => "object" })
+        api_post(path, { "funky" => "object" })
 
         expect_status(400)
         expect_json(error: "event_name is missing")
       end
 
       it "handles unsupported event" do
-        post_json(path, { event_name: "not_supported" })
+        api_post(path, { event_name: "not_supported" })
 
         expect_status(202)
         expect_json(message: "Skipped, event not supported")

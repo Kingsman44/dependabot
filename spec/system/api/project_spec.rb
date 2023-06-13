@@ -12,7 +12,7 @@ describe "project", :system, type: :request do
     let(:mock_definitions) { %i[project hook set_hook present_config raw_config] }
 
     it "adds a project" do
-      post_json("/api/projects", { project: project.name })
+      api_post("/api/projects", { project: project.name })
 
       expect_status(201)
       expect(created_project).to be_truthy
@@ -26,7 +26,7 @@ describe "project", :system, type: :request do
     let(:mock_definitions) { %i[project hook set_hook missing_config] }
 
     it "adds a project" do
-      post_json("/api/projects", { project: project.name })
+      api_post("/api/projects", { project: project.name })
 
       expect_status(201)
       expect(created_project).to be_truthy

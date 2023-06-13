@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe ProjectsController, :integration, type: :request do
+describe ProjectsController, :integration, :anonymous_access, type: :request do
   include_context "with api helper"
 
   let(:project) { create(:project_with_mr) }
@@ -13,7 +13,7 @@ describe ProjectsController, :integration, type: :request do
 
   context "with #index route" do
     it "returns projects page", :aggregate_failures do
-      get("/projects")
+      api_get("/projects")
 
       expect_status(200)
       expect(response.body).to include(project.name)

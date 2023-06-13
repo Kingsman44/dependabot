@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe JobController, :integration, type: :request, epic: :controllers, feature: "jobs" do
+describe JobController, :integration, :anonymous_access, type: :request do
   include_context "with api helper"
 
   let(:project) { create(:project) }
