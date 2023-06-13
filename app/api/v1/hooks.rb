@@ -130,7 +130,7 @@ module V1
         optional :merge_status, type: String, desc: "Merge request merge status"
         # Comment attributes
         optional :note, type: String, desc: "Comment text"
-        optional :discussion_id, type: Integer, desc: "Comment discussion id"
+        optional :discussion_id, type: String, desc: "Comment discussion id"
         # Pipeline attributes
         optional :status, type: String, desc: "Pipeline status"
         optional :source, types: [String, Hash], desc: "Merge request source branch or pipeline source"
