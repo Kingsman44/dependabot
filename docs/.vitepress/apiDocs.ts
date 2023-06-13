@@ -1,5 +1,4 @@
-import SwaggerParser from "@apidevtools/swagger-parser";
-import { writeFileSync } from "fs";
+import { readFileSync, writeFileSync } from "fs";
 
 const codeBlock = (code: string, type: string = "txt") => {
   let block = "\n```"
@@ -35,9 +34,9 @@ const collapsedSection = (title: string, content: string) => {
 
 const apiMethods = ["get", "post", "put", "delete", "patch"];
 const docsFile = "tmp/api_swagger_doc.json";
-const api = await SwaggerParser.dereference(docsFile);
+const paths = JSON.parse(readFileSync(docsFile, "utf8")).paths;
 
-const v2Paths = Object.entries(api.paths as { [path: string]: any }).reduce((acc, [path, entry]) => {
+const v2Paths = Object.entries(paths as { [path: string]: any }).reduce((acc, [path, entry]) => {
   if (!path.includes("/v2/")) return acc;
 
   const tag = entry[Object.keys(entry)[0]].tags[0];
