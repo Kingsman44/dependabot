@@ -45,3 +45,6 @@ deploy/plan.json
 /playwright-report/
 /playwright/.cache/
 /.local-browsers
+
+# Custom
+.envrc

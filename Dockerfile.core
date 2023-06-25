@@ -4,6 +4,8 @@ FROM ${BASE_IMAGE} as core
 
 FROM core as development
 
+USER root
+
 ARG CODE_DIR=${HOME}/app
 WORKDIR ${CODE_DIR}
 
