@@ -28,16 +28,16 @@ services:
   dependabot:
     tty: true
     build:
-      context: ../
+      context: ${PWD}
       target: development
-      dockerfile: ../Dockerfile.core
+      dockerfile: ${PWD}/Dockerfile.core
       args:
-        BASE_IMAGE: ghcr.io/andrcuns/dependabot-updater-bundler:latest
+        BASE_IMAGE: ghcr.io/dependabot-gitlab/dependabot-updater-bundler:latest
     environment:
       RAILS_ENV: test
       REDIS_URL: redis://redis:6379
       MONGODB_URL: mongodb:27017
-      MOCK_HOST: gitlab
+      MOCK_HOST: smocker
       GITLAB_URL: http://smocker:8080
       SETTINGS__GITLAB_URL: http://smocker:8080
       SETTINGS__GITLAB_ACCESS_TOKEN: ${SETTINGS__GITLAB_ACCESS_TOKEN:-dev}
