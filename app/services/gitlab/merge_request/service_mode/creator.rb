@@ -85,7 +85,6 @@ module Gitlab
             <br />
             You can trigger Dependabot actions by commenting on this MR
 
-            - `#{AppConfig.commands_prefix} rebase` will rebase this MR. Deprecated, use GitLab's native /rebase instead
             - `#{AppConfig.commands_prefix} recreate` will recreate this MR rewriting all the manual changes and resolving conflicts
 
             </details>

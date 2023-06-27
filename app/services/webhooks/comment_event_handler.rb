@@ -46,26 +46,7 @@ module Webhooks
     #
     # @return [Regexp]
     def comment_pattern
-      @comment_pattern ||= /^#{Regexp.quote(AppConfig.commands_prefix)} (?<action>rebase|recreate)/
-    end
-
-    # Trigger merge request rebase (deprecated)
-    #
-    # @return [Hash]
-    def rebase
-      log(:info, "Rebasing mr !#{mr_iid}")
-      gitlab.rebase_merge_request(project_name, mr_iid)
-      reply_status(<<~MSG.strip)
-        :white_check_mark: `dependabot` successfully triggered merge request rebase. :white_check_mark:
-        :warning: This command is deprecated and will be removed in the future. Please use built in GitLab `/rebase` command instead! :warning:
-      MSG
-      resolve_discussion
-
-      { rebase_in_progress: true }
-    rescue StandardError => e
-      log_error(e)
-      reply_status(":x: `dependabot` failed to trigger merge request rebase! `#{e}`")
-      { rebase_in_progress: false }
+      @comment_pattern ||= /^#{Regexp.quote(AppConfig.commands_prefix)} (?<action>recreate)$/
     end
 
     # Trigger merge request recreate
