@@ -8,7 +8,7 @@ describe Github::Vulnerabilities::UpdateJobCreator, epic: :services, feature: :g
       class: "SecurityVulnerabilityUpdateJob",
       description: "Vulnerability database update",
       active_job: true,
-      queue: "vulnerability_update"
+      queue: "low"
     }
   end
 
@@ -35,7 +35,7 @@ describe Github::Vulnerabilities::UpdateJobCreator, epic: :services, feature: :g
 
     context "with already created jobs" do
       before do
-        allow(Sidekiq::Cron::Job).to receive(:find).and_return("job")
+        allow(Sidekiq::Cron::Job).to receive(:find).and_return(Sidekiq::Cron::Job.new(**cron_create_args))
       end
 
       it "skips jobs creation", :aggregate_failures do
@@ -55,7 +55,7 @@ describe Github::Vulnerabilities::UpdateJobCreator, epic: :services, feature: :g
 
     before do
       allow(Sidekiq::Cron::Job).to receive(:destroy)
-      allow(Sidekiq::Cron::Job).to receive(:find).with(job_name).and_return("job")
+      allow(Sidekiq::Cron::Job).to receive(:find).with(job_name).and_return(Sidekiq::Cron::Job.new(**cron_create_args))
     end
 
     it "does not create jobs for package system vulnerability update", :aggregate_failures do

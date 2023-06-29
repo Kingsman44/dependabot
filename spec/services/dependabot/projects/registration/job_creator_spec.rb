@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Dependabot::Projects::Registration::JobCreator, integration: true, epic: :services, feature: :dependabot do
+describe Dependabot::Projects::Registration::JobCreator, :integration do
   let(:cron) { "0/15 * * * *" }
   let(:job_name) { "Project Registration" }
   let(:job_args) do
@@ -9,7 +9,8 @@ describe Dependabot::Projects::Registration::JobCreator, integration: true, epic
       cron: cron,
       class: "ProjectRegistrationJob",
       active_job: true,
-      description: "Automatically register projects for update"
+      description: "Automatically register projects for update",
+      queue: "low"
     }
   end
   let(:registration_job) { Sidekiq::Cron::Job.new(**job_args) }
@@ -77,6 +78,34 @@ describe Dependabot::Projects::Registration::JobCreator, integration: true, epic
       end
     end
 
+    context "with existing job" do
+      context "with unchanged cron" do
+        before do
+          Sidekiq::Cron::Job.create(**job_args)
+
+          allow(Sidekiq::Cron::Job).to receive(:create).and_call_original
+        end
+
+        it "does not update existing job" do
+          described_class.call
+
+          expect(Sidekiq::Cron::Job).not_to have_received(:create)
+        end
+      end
+
+      context "with changed cron" do
+        before do
+          Sidekiq::Cron::Job.create(**job_args, cron: "*/5 * * * *")
+        end
+
+        it "updates existing job" do
+          described_class.call
+
+          expect(job_params(created_job)).to eq(job_params(registration_job))
+        end
+      end
+    end
+
     context "with run on boot set to true" do
       before do
         allow(AppConfig).to receive(:project_registration_run_on_boot?).and_return(true)
@@ -87,32 +116,6 @@ describe Dependabot::Projects::Registration::JobCreator, integration: true, epic
         described_class.call
 
         expect(ProjectRegistrationJob).to have_received(:perform_later)
-      end
-    end
-
-    context "with existing job and unchanged cron" do
-      before do
-        Sidekiq::Cron::Job.create(**job_args)
-
-        allow(Sidekiq::Cron::Job).to receive(:create).and_call_original
-      end
-
-      it "does not update existing job" do
-        described_class.call
-
-        expect(Sidekiq::Cron::Job).not_to have_received(:create)
-      end
-    end
-
-    context "with existing job and changed cron" do
-      before do
-        Sidekiq::Cron::Job.create(**job_args, cron: "*/5 * * * *")
-      end
-
-      it "updates existing job" do
-        described_class.call
-
-        expect(job_params(created_job)).to eq(job_params(registration_job))
       end
     end
   end

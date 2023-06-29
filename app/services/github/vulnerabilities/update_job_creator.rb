@@ -3,13 +3,12 @@
 module Github
   module Vulnerabilities
     class UpdateJobCreator < ApplicationService
-      def initialize
-        @job_name = "Vulnerability database update"
-      end
+      JOB_NAME = "Vulnerability database update"
+      JOB_CLASS = SecurityVulnerabilityUpdateJob
 
       def call
         if CredentialsConfig.github_access_token
-          return if job_exists?
+          return if job_synced?
 
           log(:info, "Creating vulnerability database update job")
           create
@@ -21,38 +20,51 @@ module Github
 
       private
 
-      attr_reader :job_name
-
       # Create vulnerability db update jobs for every supported package ecosystem
       # Updates performed every 12 hours
       #
       # @return [void]
       def create
-        Sidekiq::Cron::Job.create(
-          name: job_name,
-          cron: "0 1/12 * * *",
-          class: "SecurityVulnerabilityUpdateJob",
-          description: "Vulnerability database update",
-          active_job: true,
-          queue: "vulnerability_update"
-        )
+        Sidekiq::Cron::Job.create(job_args)
       end
 
       # Destroy db update jobs
       #
       # @return [void]
       def destroy
-        return unless job_exists?
+        return unless job
 
         log(:info, "Removing vulnerability database update job")
-        Sidekiq::Cron::Job.destroy(job_name)
+        Sidekiq::Cron::Job.destroy(JOB_NAME)
+      end
+
+      # Job has up to date arguments
+      #
+      # @return [Boolean]
+      def job_synced?
+        job&.to_hash&.values_at(:name, :cron, :klass) == job_args.values_at(:name, :cron, :class) &&
+          job&.queue_name_with_prefix == job_args[:queue]
       end
 
       # All db update jobs created and in sync
       #
       # @return [Boolean]
-      def job_exists?
-        Sidekiq::Cron::Job.find(job_name)
+      def job
+        @job ||= Sidekiq::Cron::Job.find(JOB_NAME)
+      end
+
+      # Job arguments
+      #
+      # @return [Hash]
+      def job_args
+        @job_args ||= {
+          name: JOB_NAME,
+          cron: "0 1/12 * * *",
+          class: JOB_CLASS.name,
+          active_job: true,
+          queue: JOB_CLASS.queue_name,
+          description: "Vulnerability database update"
+        }
       end
     end
   end

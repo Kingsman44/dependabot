@@ -5,6 +5,7 @@ module Dependabot
     module Registration
       class JobCreator < ApplicationService
         JOB_NAME = "Project Registration"
+        JOB_CLASS = ProjectRegistrationJob
 
         # Create or destroy project registration job
         #
@@ -25,14 +26,7 @@ module Dependabot
         # @return [void]
         def create
           log(:info, "Creating project registration job")
-          Sidekiq::Cron::Job.create(
-            name: JOB_NAME,
-            cron: cron,
-            class: "ProjectRegistrationJob",
-            active_job: true,
-            queue: "project_registration",
-            description: "Automatically register projects for update"
-          )
+          Sidekiq::Cron::Job.create(job_args)
         end
 
         # Schedule job to run immediatelly
@@ -50,6 +44,14 @@ module Dependabot
           Sidekiq::Cron::Job.destroy(JOB_NAME)
         end
 
+        # Job with synced cron
+        #
+        # @return [Boolean]
+        def job_synced?
+          job&.to_hash&.values_at(:name, :cron, :klass) == job_args.values_at(:name, :cron, :class) &&
+            job&.queue_name_with_prefix == job_args[:queue]
+        end
+
         # Existing job
         #
         # @return [Sidekiq::Cron::Job]
@@ -57,11 +59,18 @@ module Dependabot
           @job ||= Sidekiq::Cron::Job.find(JOB_NAME)
         end
 
-        # Job with synced cron
+        # Job arguments
         #
-        # @return [Boolean]
-        def job_synced?
-          job&.cron&.include?(cron)
+        # @return [Hash]
+        def job_args
+          @job_args ||= {
+            name: JOB_NAME,
+            cron: cron,
+            class: JOB_CLASS.name,
+            active_job: true,
+            queue: JOB_CLASS.queue_name,
+            description: "Automatically register projects for update"
+          }
         end
 
         # Job cron
