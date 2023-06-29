@@ -18,4 +18,15 @@ class User
   validates :username, presence: true, uniqueness: true
 
   index({ remember_token: 1 }, { unique: true })
+
+  class Entity < Grape::Entity
+    expose :username, documentation: { type: String, desc: "Username of registered user" }
+
+    # Example response
+    #
+    # @return [Hash]
+    def self.example_response
+      { username: "user" }
+    end
+  end
 end

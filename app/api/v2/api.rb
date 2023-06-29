@@ -11,12 +11,14 @@ module V2
 
     mount NotifyRelease
     mount Projects
+    mount Users
 
     add_swagger_documentation(
       models: [
         Project::Entity,
         Configuration::Entity,
-        Registries::Entity
+        Registries::Entity,
+        User::Entity
       ]
     )
   end
