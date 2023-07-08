@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Gitlab::Hooks::Creator, epic: :services, feature: :gitlab do
+describe Gitlab::Hooks::Creator do
   let(:gitlab) { instance_double("Gitlab::Client") }
   let(:project_name) { "project_name" }
   let(:branch) { "master" }
@@ -26,7 +26,7 @@ describe Gitlab::Hooks::Creator, epic: :services, feature: :gitlab do
 
   it "creates webhook" do
     aggregate_failures do
-      expect(described_class.call(project_name, branch)).to eq(id)
+      expect(described_class.call(project_name, default_branch: branch)).to eq(id)
       expect(gitlab).to have_received(:add_project_hook).with(project_name, hook_url, hook_args)
     end
   end

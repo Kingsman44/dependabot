@@ -40,9 +40,15 @@ module Dependabot
 
         # Update webhook_id if hook exists on Gitlab but not in local database
         hook_id = (project.webhook_id || Gitlab::Hooks::Finder.call(project_name))
-        return project.webhook_id = Gitlab::Hooks::Updater.call(project_name, default_branch, hook_id) if hook_id
+        if hook_id
+          return project.webhook_id = Gitlab::Hooks::Updater.call(
+            project_name,
+            default_branch: default_branch,
+            webhook_id: hook_id
+          )
+        end
 
-        project.webhook_id = Gitlab::Hooks::Creator.call(project_name, default_branch)
+        project.webhook_id = Gitlab::Hooks::Creator.call(project_name, default_branch: default_branch)
       rescue Gitlab::Error::Forbidden => e
         log_error(e)
       end

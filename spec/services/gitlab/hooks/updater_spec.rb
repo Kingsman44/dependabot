@@ -15,7 +15,7 @@ describe Gitlab::Hooks::Updater, epic: :services, feature: :gitlab do
   end
 
   it "updates existing webhook" do
-    expect(described_class.call(project_name, branch, id)).to eq(id)
+    expect(described_class.call(project_name, default_branch: branch, webhook_id: id)).to eq(id)
     expect(gitlab).to have_received(:edit_project_hook).with(
       project_name,
       id,

@@ -12,6 +12,8 @@ module Dependabot
       end
 
       def call
+        log(:info, "Removing project '#{project.name}' and update cron jobs")
+        remove_webhook
         remove_project
         delete_all_jobs
       end
@@ -30,11 +32,21 @@ module Dependabot
         end
       end
 
+      # Remove project webhook
+      #
+      # @return [void]
+      def remove_webhook
+        return unless project.webhook_id
+
+        Gitlab::Hooks::Remover.call(project.name, project.webhook_id)
+      rescue Gitlab::Error::Error => e
+        log_error(e, message_prefix: "Failed to remove webhook for project #{project.name}")
+      end
+
       # Delete project
       #
       # @return [void]
       def remove_project
-        log(:info, "Removing project: #{project.name}")
         project.destroy
       rescue Mongoid::Errors::DocumentNotFound
         log(:error, "Project #{project.name} doesn't exist!")

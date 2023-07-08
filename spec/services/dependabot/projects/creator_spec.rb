@@ -95,9 +95,13 @@ describe Dependabot::Projects::Creator, integration: true, epic: :services, feat
 
           expect(create_project).to eq(persisted_project)
 
-          expect(Gitlab::Hooks::Updater).to have_received(:call).with(project.name, branch, hook_id)
           expect(Gitlab::Hooks::Creator).not_to have_received(:call)
           expect(Gitlab::Hooks::Finder).not_to have_received(:call)
+          expect(Gitlab::Hooks::Updater).to have_received(:call).with(
+            project.name,
+            default_branch: branch,
+            webhook_id: hook_id
+          )
         end
 
         it "updates existing upstream hook and local webhook id" do
@@ -106,8 +110,12 @@ describe Dependabot::Projects::Creator, integration: true, epic: :services, feat
           expect(create_project).to eq(persisted_project)
           expect(persisted_project.webhook_id).to eq(upstream_hook_id)
 
-          expect(Gitlab::Hooks::Updater).to have_received(:call).with(project.name, branch, hook_id)
           expect(Gitlab::Hooks::Creator).not_to have_received(:call)
+          expect(Gitlab::Hooks::Updater).to have_received(:call).with(
+            project.name,
+            default_branch: branch,
+            webhook_id: hook_id
+          )
         end
       end
 
