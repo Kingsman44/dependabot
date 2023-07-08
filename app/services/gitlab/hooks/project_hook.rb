@@ -6,7 +6,7 @@ module Gitlab
       # @param [String] project_name
       # @param [Integer] webhook_id
       # @param [String] default_branch
-      def initialize(project_name, default_branch = nil, webhook_id = nil)
+      def initialize(project_name, default_branch: nil, webhook_id: nil)
         @project_name = project_name
         @default_branch = default_branch
         @webhook_id = webhook_id

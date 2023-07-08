@@ -2,7 +2,7 @@
 
 FactoryBot.define do
   factory :user do
-    username { Faker::Internet.username }
+    username { Faker::Alphanumeric.alpha(number: 10) }
     password { Faker::Internet.password }
   end
 end
