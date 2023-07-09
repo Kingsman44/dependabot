@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Dependabot::Projects::Remover do
+describe Dependabot::Projects::Remover, :integration do
   let(:project) { create(:project, webhook_id: webhook_id) }
 
   before do
