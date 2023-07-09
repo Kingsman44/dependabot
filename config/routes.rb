@@ -18,5 +18,5 @@ Rails.application.routes.draw do
 
   put "/jobs/:id/execute", to: "job#execute", as: "job_execute"
 
-  resources :projects, only: %i[index create update]
+  resources :projects, only: %i[index create update destroy]
 end

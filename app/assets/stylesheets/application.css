@@ -8,6 +8,10 @@ a.version {
   top: 0;
   right: 0;
 }
+div.button-container {
+  display: flex;
+  justify-content: flex-start;
+}
 form > * {
   display: block;
   margin-top: 8px;
