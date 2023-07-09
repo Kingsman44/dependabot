@@ -8,13 +8,17 @@ module ApplicationHelper
     Gitlab::ClientWithRetry.current
   end
 
+  # :reek:ControlParameter
+
   # Find project by name
   #
-  # @param [String] name
+  # @param [Hash] args
   # @return [Project]
-  def find_project(name)
-    Project.find_by(name: name)
-  rescue Mongoid::Errors::DocumentNotFound
+  def find_project(raise_on_missing: false, **args)
+    Project.find_by(**args)
+  rescue Mongoid::Errors::DocumentNotFound => e
+    raise e if raise_on_missing
+
     nil
   end
 

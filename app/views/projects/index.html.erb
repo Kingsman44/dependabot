@@ -9,6 +9,11 @@
     <a class="version" href="https://dependabot-gitlab.gitlab.io/dependabot"><%= "v#{version}"%></a>
     <%= button_to "Logout", logout_path, method: :delete, title: "Logout user" unless AppConfig.anonymous_access %>
     <h1>Projects</h1>
+    <% flash.each do |type, msg| %>
+      <p>
+        <strong><%= type %></strong>: <%= msg %>
+      </p>
+    <% end %>
 
     <%= form_with url: projects_path, method: :post do |form| %>
       <%= form.label :project_name, "Project path to add:" %>
@@ -18,17 +23,14 @@
       <%= form.submit "Add", id: "add_project" %>
     <% end %>
 
-    <% flash.each do |type, msg| %>
-      <p>
-        <strong><%= type %></strong>: <%= msg %>
-      </p>
-    <% end %>
-
     <% @projects.each do |project| %>
       <header>
         <h2><%= link_to_if project.web_url, project.name, project.web_url %></h2>
       </header>
-      <%= button_to "Sync", project_path(project.id), method: :put, title: "Sync project configuration" %>
+      <div class="button-container">
+        <%= button_to "Sync", project_path(project.id), method: :put, title: "Sync project configuration", style: "margin-right: 5px" %>
+        <%= button_to "Delete", project_path(project.id), method: :delete, title: "Remove project" %>
+      </div>
 
       <table class="blueTable">
         <thead>
