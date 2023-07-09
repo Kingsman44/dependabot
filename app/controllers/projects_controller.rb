@@ -7,7 +7,7 @@ class ProjectsController < ApplicationController
   #
   # @return [void]
   def index
-    @projects = Project.not(configuration: nil).order(name: :asc)
+    @projects = Project.all.order(name: :asc)
   end
 
   # Add new project

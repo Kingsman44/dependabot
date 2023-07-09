@@ -28,7 +28,7 @@ FactoryBot.define do
     configuration { association :configuration, strategy: :build, project_name: name, config_yaml: config_yaml }
 
     after(:build) do |project, _evaluator|
-      project.configuration.updates.each do |conf|
+      project.configuration&.updates&.each do |conf|
         build(
           :update_job,
           project: project,
@@ -40,7 +40,7 @@ FactoryBot.define do
     end
 
     after(:create) do |project, _evaluator|
-      project.configuration.updates.each do |conf|
+      project.configuration&.updates&.each do |conf|
         create(
           :update_job,
           project: project,

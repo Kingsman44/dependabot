@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Github::Vulnerabilities::UpdateJobCreator, epic: :services, feature: :github do
+describe Github::Vulnerabilities::UpdateJobCreator, :integration do
   let(:cron_create_args) do
     {
       name: "Vulnerability database update",
