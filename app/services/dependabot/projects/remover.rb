@@ -3,6 +3,8 @@
 module Dependabot
   module Projects
     class Remover < ApplicationService
+      include ServiceHelpersConcern
+
       def initialize(project)
         if project.is_a?(Project)
           @project = project
@@ -13,6 +15,7 @@ module Dependabot
 
       def call
         log(:info, "Removing project '#{project.name}' and update cron jobs")
+
         remove_webhook
         remove_project
         delete_all_jobs
@@ -38,6 +41,7 @@ module Dependabot
       def remove_webhook
         return unless project.webhook_id
 
+        init_gitlab(project)
         Gitlab::Hooks::Remover.call(project.name, project.webhook_id)
       rescue Gitlab::Error::Error => e
         log_error(e, message_prefix: "Failed to remove webhook for project #{project.name}")
