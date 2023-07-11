@@ -189,24 +189,24 @@ resource "helm_release" "dependabot" {
         enabled = true
       }
       credentials = {
-        gitlab_access_token = var.gitlab_access_token
-        github_access_token = var.github_access_token
-        gitlab_auth_token   = var.gitlab_hooks_auth_token
-        secretKeyBase       = var.secret_key_base
+        gitlab_access_token = sensitive(var.gitlab_access_token)
+        github_access_token = sensitive(var.github_access_token)
+        gitlab_auth_token   = sensitive(var.gitlab_hooks_auth_token)
+        secretKeyBase       = sensitive(var.secret_key_base)
       }
       registriesCredentials = {
-        GITLAB_DOCKER_REGISTRY_TOKEN = var.gitlab_access_token
-        GITLAB_NPM_REGISTRY_TOKEN    = var.gitlab_access_token
-        GITLAB_TF_REGISTRY_TOKEN     = var.gitlab_access_token
-        GITLAB_PYPI_TOKEN            = var.gitlab_access_token
+        GITLAB_DOCKER_REGISTRY_TOKEN = sensitive(var.gitlab_access_token)
+        GITLAB_NPM_REGISTRY_TOKEN    = sensitive(var.gitlab_access_token)
+        GITLAB_TF_REGISTRY_TOKEN     = sensitive(var.gitlab_access_token)
+        GITLAB_PYPI_TOKEN            = sensitive(var.gitlab_access_token)
       }
     }),
     yamlencode({
       env = {
-        sentryDsn           = var.sentry_dsn
+        sentryDsn           = sensitive(var.sentry_dsn)
         dependabotUrl       = "https://${var.dependabot_host}"
-        mongoDbUri          = "mongodb+srv://${var.mongodb_username}:${var.mongodb_password}@${var.mongodb_host}/${var.mongodb_db_name}?retryWrites=true&w=majority&authSource=admin"
-        redisUrl            = var.redis_url
+        mongoDbUri          = "mongodb+srv://${var.mongodb_username}:${sensitive(var.mongodb_password)}@${sensitive(var.mongodb_host)}/${var.mongodb_db_name}?retryWrites=true&w=majority&authSource=admin"
+        redisUrl            = sensitive(var.redis_url)
         redisTimeout        = 3
         commandsPrefix      = "@dependabot-bot"
         updateRetry         = false
@@ -290,7 +290,7 @@ resource "helm_release" "dependabot" {
         enabled = false
         auth = {
           enabled  = true
-          password = var.redis_password
+          password = sensitive(var.redis_password)
         }
       }
       mongodb = {
