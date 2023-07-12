@@ -3,6 +3,7 @@
 module V2
   class Projects < Grape::API
     include AuthenticationSetup
+    include Pagination
 
     helpers do
       include ApplicationHelper
@@ -26,8 +27,11 @@ module V2
         success model: Project::Entity, examples: [Project::Entity.example_response], message: "Successful response"
         is_array true
       end
+      params do
+        use :pagination_params
+      end
       get do
-        present Project.all
+        present paginate_array(Project.all)
       end
 
       desc "Add project" do

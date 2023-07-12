@@ -47,6 +47,16 @@ RSpec.shared_context("with api helper") do
     expect(response.body).to eq(entity.represent(object).to_json)
   end
 
+  def expect_paginated_response(total:, total_pages:)
+    expect(response.headers.to_h).to include(
+      "X-Total" => total.to_s,
+      "X-Total-Pages" => total_pages.to_s,
+      "X-Per-Page" => "25",
+      "X-Page" => "1",
+      "X-Offset" => "0"
+    )
+  end
+
   private
 
   def headers(token)

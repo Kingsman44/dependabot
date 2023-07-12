@@ -1,5 +1,8 @@
 # frozen_string_literal: true
 
+require_relative "../authenticated_endpoint"
+require_relative "../paginated_endpoint"
+
 describe "Users", :integration, type: :request, anonymous_access: true do
   include_context "with api helper"
 
@@ -20,6 +23,15 @@ describe "Users", :integration, type: :request, anonymous_access: true do
 
         expect_status(200)
         expect_entity_response(User::Entity, [user])
+      end
+
+      context "with pagination" do
+        before do
+          allow(User).to receive(:all).and_return([user, build(:user)])
+          api_get(path)
+        end
+
+        it_behaves_like "paginated endpoint", { total: 2, total_pages: 1 }
       end
     end
 
