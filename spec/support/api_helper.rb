@@ -1,18 +1,12 @@
 # frozen_string_literal: true
 
 RSpec.shared_context("with api helper") do
-  let(:with_basic_auth) { true }
-  let(:user) { build(:user) }
+  let(:user) { create(:user) }
+  let(:with_basic_auth) { false }
   let(:basic_auth) { "#{user.username}:#{user.password}" }
 
-  before do |example|
-    next if example.metadata[:integration] # do not stub in integration tests
-
-    allow(User).to receive(:find_by).with(username: user.username).and_return(user) if with_basic_auth
-  end
-
-  def api_get(uri)
-    get(uri, headers: headers(nil))
+  def api_get(uri, body = {})
+    get(uri, params: json(body), headers: headers(nil))
   end
 
   def api_post(uri, body = {}, gitlab_token = nil)
@@ -62,6 +56,7 @@ RSpec.shared_context("with api helper") do
   def headers(token)
     {
       "content_type" => "application/json",
+      # add authorization header only if basic auth is being tested
       "Authorization" => with_basic_auth ? "Basic #{Base64.encode64(basic_auth)}" : nil,
       "X-Gitlab-Token" => token
     }.compact_blank

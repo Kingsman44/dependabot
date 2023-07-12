@@ -151,10 +151,12 @@ describe Gitlab::MergeRequest::Creator, :integration, epic: :services, feature: 
   end
 
   context "without existing older mr", :aggregate_failures do
+    let(:filtered_attributes) { %w[_id created_at updated_at] }
+
     it "creates and persists merge request" do
       expect(creator_call).to eq(mr)
-      expect(MergeRequest.find_by(project: project, id: mr.id).attributes.except("_id")).to eq(
-        mr_db.attributes.except("_id")
+      expect(MergeRequest.find_by(project: project, id: mr.id).attributes.except(*filtered_attributes)).to eq(
+        mr_db.attributes.except(*filtered_attributes)
       )
     end
   end

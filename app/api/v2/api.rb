@@ -12,6 +12,7 @@ module V2
     mount NotifyRelease
     mount Projects
     mount Users
+    mount MergeRequests
 
     add_swagger_documentation(
       models: [
