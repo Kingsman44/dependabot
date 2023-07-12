@@ -3,15 +3,13 @@
 require_relative "../authenticated_endpoint"
 require_relative "../paginated_endpoint"
 
-describe "Users", :integration, type: :request, anonymous_access: true do
+describe "Users", :integration, type: :request do
   include_context "with api helper"
 
   api_prefix = "/api/v2/users"
 
   describe api_prefix do
     let(:path) { api_prefix }
-    let(:user) { build(:user) }
-    let(:with_basic_auth) { false }
 
     context "get" do
       before do
@@ -35,17 +33,19 @@ describe "Users", :integration, type: :request, anonymous_access: true do
       end
     end
 
-    context "create", :integration do
+    context "create" do
       let(:password) { "test-token" }
-      let(:created_user) { User.find_by(username: user.username) }
+      let(:created_user) { User.find_by(username: new_user.username) }
 
       context "with new user" do
+        let(:new_user) { build(:user) }
+
         it "creates user" do
-          api_post(path, { username: user.username, password: user.password })
+          api_post(path, { username: new_user.username, password: new_user.password })
 
           expect_status(201)
-          expect_entity_response(User::Entity, user)
-          expect(created_user.authenticate(user.password)).to be_truthy
+          expect_entity_response(User::Entity, new_user)
+          expect(created_user.authenticate(new_user.password)).to be_truthy
         end
       end
 

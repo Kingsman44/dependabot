@@ -5,14 +5,14 @@ require_relative "../paginated_endpoint"
 
 api_prefix = "/api/v2/projects"
 
-describe V2::Projects, :aggregate_failures, type: :request do
+describe V2::Projects, :aggregate_failures, :integration, type: :request do
   include_context "with api helper"
 
   describe api_prefix do
     let(:path) { api_prefix }
     let(:project) { build(:project) }
 
-    context "basic auth integraton", :integration do
+    context "basic auth integraton" do
       before do
         api_get(path)
       end
@@ -42,7 +42,7 @@ describe V2::Projects, :aggregate_failures, type: :request do
       end
     end
 
-    context "create", :integration do
+    context "create" do
       let(:project_access_token) { "test-token" }
       let(:creator_return) { project }
       let(:user) { create(:user) }
@@ -78,7 +78,7 @@ describe V2::Projects, :aggregate_failures, type: :request do
     end
   end
 
-  describe "#{api_prefix}/:id", :integration do
+  describe "#{api_prefix}/:id" do
     let(:path) { api_prefix }
     let(:project) { create(:project) }
     let(:user) { create(:user) }

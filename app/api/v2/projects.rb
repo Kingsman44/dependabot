@@ -10,7 +10,7 @@ module V2
 
       def project(id: params[:id])
         args = id.match?(/\d+/) ? { id: id } : { name: id }
-        Project.find_by(**args)
+        find_project(raise_on_missing: true, **args)
       end
 
       def create_or_sync_project(project_name: project.name, access_token: nil)
