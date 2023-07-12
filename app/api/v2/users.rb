@@ -3,6 +3,7 @@
 module V2
   class Users < Grape::API
     include AuthenticationSetup
+    include Pagination
 
     helpers do
       include ApplicationHelper
@@ -18,8 +19,11 @@ module V2
         success model: User::Entity, examples: [User::Entity.example_response], message: "Successful response"
         is_array true
       end
+      params do
+        use :pagination_params
+      end
       get do
-        present User.all
+        present paginate_array(User.all)
       end
 
       desc "Add user" do

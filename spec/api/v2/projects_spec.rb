@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "../authenticated_endpoint"
+require_relative "../paginated_endpoint"
 
 api_prefix = "/api/v2/projects"
 
@@ -29,6 +30,15 @@ describe V2::Projects, :aggregate_failures, type: :request do
 
         expect_status(200)
         expect_entity_response(Project::Entity, [project])
+      end
+
+      context "with pagination" do
+        before do
+          allow(Project).to receive(:all).and_return([project, build(:project)])
+          api_get(path)
+        end
+
+        it_behaves_like "paginated endpoint", { total: 2, total_pages: 1 }
       end
     end
 
