@@ -48,7 +48,8 @@ const v2Paths = Object.entries(paths as { [path: string]: any }).reduce((acc, [p
 }, {});
 
 const apiDocMarkdown = Object.entries(v2Paths).reduce((acc, [type, paths]) => {
-  acc += `## ${type}\n\n`;
+  const header = type.split("_").map((word) => word[0].toUpperCase() + word.slice(1)).join(" ");
+  acc += `## ${header}\n\n`;
 
   Object.entries(paths as any)
     .sort()
