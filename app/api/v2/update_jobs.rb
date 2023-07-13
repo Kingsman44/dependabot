@@ -64,7 +64,7 @@ module V2
     namespace :projects do
       helpers APIHelpers
 
-      route_param :id, type: Integer, desc: "Project id or url encoded full path" do
+      route_param :id, type: String, desc: "Project id or url encoded full path" do
         desc "Get all project's update jobs" do
           detail "Return array of project update jobs"
           is_array true
