@@ -180,6 +180,7 @@ include:
     - *node_cache
   artifacts:
     expire_in: 1 day
+    expose_as: docs
     paths:
       - vitepress
 
