@@ -23,7 +23,7 @@ module V2
 
     namespace :merge_requests do
       desc "Get all merge requests" do
-        detail "Return array of merge requests"
+        detail "Return array of all merge requests"
         is_array true
         success model: MergeRequest::Entity,
                 examples: [MergeRequest::Entity.example_response],
@@ -55,8 +55,8 @@ module V2
 
       route_param :id, type: String, desc: "Project id or url encoded full path" do
         namespace :merge_requests do
-          desc "Get all project's merge requests" do
-            detail "Return array of merge requests for project"
+          desc "Get all merge requests" do
+            detail "Return array of merge requests for a project"
             is_array true
             success model: MergeRequest::Entity,
                     examples: [MergeRequest::Entity.example_response],

@@ -17,7 +17,7 @@ module V2
 
     namespace :update_jobs do
       desc "Get all update jobs" do
-        detail "Return array of update jobs"
+        detail "Return array of all update jobs"
         is_array true
         success model: Update::Job::Entity,
                 examples: [Update::Job::Entity.example_response],
@@ -65,8 +65,8 @@ module V2
       helpers APIHelpers
 
       route_param :id, type: String, desc: "Project id or url encoded full path" do
-        desc "Get all project's update jobs" do
-          detail "Return array of project update jobs"
+        desc "Get all update jobs" do
+          detail "Return array of update jobs for a project"
           is_array true
           success model: Update::Job::Entity,
                   examples: [Update::Job::Entity.example_response],

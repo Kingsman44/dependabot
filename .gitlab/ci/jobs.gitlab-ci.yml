@@ -169,6 +169,10 @@ include:
   extends:
     - .node_runner
     - .bundle_install
+  environment:
+    name: docs/$CI_COMMIT_REF_NAME
+    url: https://${CI_PROJECT_NAMESPACE}.gitlab.io/-/${CI_PROJECT_NAME}/-/jobs/${CI_JOB_ID}/artifacts/vitepress/index.html
+    auto_stop_in: 1 day
   before_script:
     - !reference [.bundle_install, before_script]
     - !reference [.npm_install, before_script]
@@ -180,9 +184,7 @@ include:
     - *node_cache
   artifacts:
     expire_in: 1 day
-    expose_as: docs
     paths:
-      - vitepress/index.html
       - vitepress
 
 .compile_assets:
