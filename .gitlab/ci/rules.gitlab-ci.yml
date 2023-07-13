@@ -46,6 +46,7 @@
 .doc_changes: &doc_changes
   - docs/**/*
   - package-lock.json
+  - app/api/v2/**/*.rb
 
 .tf_changes: &tf_changes
   - deploy/*.tf
