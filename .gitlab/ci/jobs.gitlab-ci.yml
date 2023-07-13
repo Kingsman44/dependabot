@@ -183,7 +183,7 @@ include:
     expose_as: docs
     paths:
       - vitepress/index.html
-      - vitepress/**/*
+      - vitepress
 
 .compile_assets:
   stage: compile
