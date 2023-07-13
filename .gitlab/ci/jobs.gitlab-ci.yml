@@ -182,7 +182,8 @@ include:
     expire_in: 1 day
     expose_as: docs
     paths:
-      - vitepress
+      - vitepress/index.html
+      - vitepress/**/*
 
 .compile_assets:
   stage: compile
