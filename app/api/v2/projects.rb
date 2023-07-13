@@ -6,12 +6,7 @@ module V2
     include Pagination
 
     helpers do
-      include ApplicationHelper
-
-      def project(id: params[:id])
-        args = id.match?(/\d+/) ? { id: id } : { name: id }
-        find_project(raise_on_missing: true, **args)
-      end
+      include APIHelpers
 
       def create_or_sync_project(project_name: project.name, access_token: nil)
         updated_project = Dependabot::Projects::Creator.call(project_name, access_token: access_token)

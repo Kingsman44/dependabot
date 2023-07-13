@@ -51,14 +51,7 @@ module V2
     end
 
     namespace :projects do
-      helpers do
-        include ApplicationHelper
-
-        def project(id: params[:id])
-          args = id.match?(/\d+/) ? { id: id } : { name: id }
-          find_project(raise_on_missing: true, **args)
-        end
-      end
+      helpers APIHelpers
 
       route_param :id, type: String, desc: "Project id or full path" do
         namespace :merge_requests do

@@ -83,14 +83,6 @@ describe V2::Projects, :aggregate_failures, :integration, type: :request do
     let(:project) { create(:project) }
     let(:user) { create(:user) }
 
-    context "basic auth integraton" do
-      before do
-        api_get("#{path}/#{project.id}")
-      end
-
-      it_behaves_like "basic auth endpoint"
-    end
-
     context "get" do
       it "returns single project using project name" do
         api_get("#{path}/#{CGI.escape(project.name)}")

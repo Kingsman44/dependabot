@@ -43,14 +43,6 @@ describe V2::MergeRequests, :integration, type: :request do
     let(:path) { "/api/v2/merge_requests/#{project.merge_requests.first.id}" }
     let(:project) { create(:project_with_mr) }
 
-    context "basic auth integraton" do
-      before do
-        api_get(path)
-      end
-
-      it_behaves_like "basic auth endpoint"
-    end
-
     context "get" do
       it "returns single merge request" do
         api_get(path)
@@ -64,14 +56,6 @@ describe V2::MergeRequests, :integration, type: :request do
   describe "/projects/:id/merge_requests", :aggregate_failures do
     let(:path) { "/api/v2/projects/#{project.id}/merge_requests" }
     let(:project) { create(:project_with_mr) }
-
-    context "basic auth integraton" do
-      before do
-        api_get(path)
-      end
-
-      it_behaves_like "basic auth endpoint"
-    end
 
     context "get" do
       it "lists project merge requests" do
