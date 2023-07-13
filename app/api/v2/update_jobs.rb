@@ -16,7 +16,7 @@ module V2
     end
 
     namespace :update_jobs do
-      desc "List all update jobs" do
+      desc "Get all update jobs" do
         detail "Return array of update jobs"
         is_array true
         success model: Update::Job::Entity,
@@ -44,7 +44,7 @@ module V2
 
         desc "Trigger update job" do
           detail "Trigger dependency update job"
-          success message: "Successful response", examples: { message: "Triggered dependency update job" }
+          success message: "Successful response", examples: [{ message: "Triggered dependency update job" }]
         end
         post do
           job = Update::Job.find(params[:id])
@@ -64,8 +64,8 @@ module V2
     namespace :projects do
       helpers APIHelpers
 
-      route_param :id, type: String, desc: "Project id" do
-        desc "List all project update jobs" do
+      route_param :id, type: Integer, desc: "Project id or url encoded full path" do
+        desc "Get all project's update jobs" do
           detail "Return array of project update jobs"
           is_array true
           success model: Update::Job::Entity,
