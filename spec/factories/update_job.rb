@@ -2,6 +2,9 @@
 
 FactoryBot.define do
   factory :update_job, class: "Update::Job" do
+    package_ecosystem { "bundler" }
+    directory { "/" }
+
     project
   end
 end

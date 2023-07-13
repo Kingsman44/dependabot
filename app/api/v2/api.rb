@@ -13,6 +13,7 @@ module V2
     mount Projects
     mount Users
     mount MergeRequests
+    mount UpdateJobs
 
     add_swagger_documentation(
       models: [

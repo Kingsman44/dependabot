@@ -40,5 +40,34 @@ module Update
         &.map { |failure| "- #{failure.message.truncate(100)}" }
         &.join("\n")
     end
+
+    class Entity < Grape::Entity
+      expose :id, documentation: { type: String, desc: "Job id" } do |job, _options|
+        job.id.to_s
+      end
+      expose :project_id, documentation: { type: Integer, desc: "Project ID" } do |job, _options|
+        job.project.id
+      end
+      expose :package_ecosystem, documentation: { type: String, desc: "Package ecosystem" }
+      expose :directory, documentation: { type: String, desc: "Directory" }
+      expose :cron, documentation: { type: String, desc: "Job cron" }
+      expose :last_executed, documentation: { type: DateTime, desc: "Last executed" }
+      expose :last_failures, documentation: { type: String, desc: "Last run failures" }
+
+      # Example response hash
+      #
+      # @return [Hash]
+      def self.example_response
+        {
+          id: "5d5b5c5d5e5f5a5b5c5d5e5f",
+          package_ecosystem: "npm",
+          directory: "/",
+          cron: "5 0 * * 6 UTC",
+          last_executed: DateTime.now,
+          last_failures: "- Failure message",
+          project_id: 1
+        }
+      end
+    end
   end
 end
