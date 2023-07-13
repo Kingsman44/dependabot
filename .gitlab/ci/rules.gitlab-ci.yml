@@ -96,6 +96,8 @@
       when: never
     - <<: *mr
       changes: *doc_changes
+      variables:
+        DOCS_URL_BASE: /-/dependabot/-/jobs/$CI_JOB_ID/artifacts/vitepress
     - <<: *main
       changes: *doc_changes
     - *release
