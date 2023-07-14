@@ -6,5 +6,23 @@ FactoryBot.define do
     directory { "/" }
 
     project
+
+    factory :update_job_with_run, class: "Update::Job" do
+      after(:build) do |update_job|
+        build(
+          :update_log_entry,
+          run: build(:update_run, job: update_job)
+        )
+      end
+
+      after(:create) do |update_job|
+        create(
+          :update_log_entry,
+          run: create(:update_run, job: update_job)
+        )
+
+        update_job.reload
+      end
+    end
   end
 end
