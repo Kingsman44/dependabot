@@ -72,6 +72,96 @@ describe V2::UpdateJobs, :integration, type: :request do
     end
   end
 
+  describe "/update_jobs/:id/runs", :aggregate_failures do
+    let(:path) { "/api/v2/update_jobs/#{update_job.id}/runs" }
+    let(:update_job) { create(:update_job_with_run) }
+    let!(:failed_run) { create(:update_run_with_failures, job: update_job) }
+
+    context "get" do
+      it "returns update job runs" do
+        api_get(path, has_failures: true)
+
+        expect_status(200)
+        expect_entity_response(Update::Run::Entity, [failed_run])
+      end
+
+      context "with pagination" do
+        before do
+          api_get(path)
+        end
+
+        it_behaves_like "paginated endpoint", { total: 2, total_pages: 1 }
+      end
+    end
+  end
+
+  describe "/update_jobs/:id/runs/:run_id", :aggregate_failures do
+    let(:path) { "/api/v2/update_jobs/#{update_job.id}/runs/#{update_run.id}" }
+    let(:update_job) { create(:update_job_with_run) }
+    let(:update_run) { update_job.runs.first }
+
+    context "get" do
+      it "returns update job run" do
+        api_get(path)
+
+        expect_status(200)
+        expect_entity_response(Update::Run::Entity, update_run)
+      end
+    end
+  end
+
+  describe "/update_jobs/:id/runs/:run_id/log_entries", :aggregate_failures do
+    let(:path) { "/api/v2/update_jobs/#{update_job.id}/runs/#{run.id}/log_entries" }
+    let(:update_job) { create(:update_job_with_run) }
+    let(:run) { update_job.runs.first }
+
+    before do
+      create(:update_log_entry, run: run, level: 0)
+    end
+
+    context "get" do
+      it "return update run log entries" do
+        api_get(path, log_level: "INFO")
+
+        expect_status(200)
+        expect_entity_response(Update::LogEntry::Entity, [run.log_entries.first])
+      end
+
+      context "with pagination" do
+        before do
+          api_get(path, log_level: "DEBUG")
+        end
+
+        it_behaves_like "paginated endpoint", { total: 2, total_pages: 1 }
+      end
+    end
+  end
+
+  describe "/update_jobs/:id/runs/:run_id/failures", :aggregate_failures do
+    let(:path) { "/api/v2/update_jobs/#{update_job.id}/runs/#{run.id}/failures" }
+    let(:update_job) { create(:update_job) }
+    let(:run) { create(:update_run_with_failures, job: update_job) }
+
+    context "get" do
+      it "return update run log entries" do
+        api_get(path)
+
+        expect_status(200)
+        expect_entity_response(Update::Failure::Entity, run.failures)
+      end
+
+      context "with pagination" do
+        before do
+          run.save_errors!([{ message: "error", backtrace: "backtrace" }])
+
+          api_get(path)
+        end
+
+        it_behaves_like "paginated endpoint", { total: 2, total_pages: 1 }
+      end
+    end
+  end
+
   describe "/projects/:id/update_jobs", :aggregate_failures do
     let(:path) { "/api/v2/projects/#{project.id}/update_jobs" }
     let(:project) { create(:project) }
