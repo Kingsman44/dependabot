@@ -28,7 +28,7 @@ module Update
 
       expose :timestamp, format_with: :utc, documentation: { type: DateTime, desc: "Log entry timestamp" }
       expose :message, documentation: { type: String, desc: "Log entry message" }
-      expose :level, documentation: { type: String, desc: "Log entry level" } do |entry, _options|
+      expose :level, as: :log_level, documentation: { type: String, desc: "Log entry level" } do |entry, _options|
         LogLevel.to_s(entry.level)
       end
 
@@ -38,7 +38,7 @@ module Update
       def self.example_response
         {
           timestamp: Time.zone.now.utc,
-          level: "INFO",
+          log_level: "INFO",
           message: "Log message"
         }
       end
