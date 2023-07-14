@@ -8,6 +8,8 @@ class LogEntryLevel < Mongoid::Migration
 
       entry.update_attributes!(level: LogLevel.to_numeric(log_level))
     end
+
+    Update::LogEntry.create_indexes
   end
 
   def self.down
@@ -21,5 +23,7 @@ class LogEntryLevel < Mongoid::Migration
 
       entry.update_attributes!(level: const_map.key(log_level))
     end
+
+    Update::LogEntry.collection.database.command({ dropIndexes: "update_log_entries", index: "level_1" })
   end
 end
