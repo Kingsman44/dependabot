@@ -21,5 +21,24 @@ module Update
     belongs_to :run, class_name: "Update::Run"
 
     index({ created_at: 1 }, { expire_after_seconds: UpdaterConfig.expire_run_data })
+
+    class Entity < Grape::Entity
+      format_with(:utc) { |dt| dt&.utc }
+
+      expose :timestamp, format_with: :utc, documentation: { type: DateTime, desc: "Log entry timestamp" }
+      expose :level, documentation: { type: String, desc: "Log entry level" }
+      expose :message, documentation: { type: String, desc: "Log entry message" }
+
+      # Example response hash
+      #
+      # @return [Hash]
+      def self.example_response
+        {
+          timestamp: Time.zone.now.utc,
+          level: "INFO",
+          message: "Log message"
+        }
+      end
+    end
   end
 end
