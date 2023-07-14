@@ -42,6 +42,8 @@ module Update
     end
 
     class Entity < Grape::Entity
+      format_with(:utc) { |dt| dt&.utc }
+
       expose :id, documentation: { type: String, desc: "Job id" } do |job, _options|
         job.id.to_s
       end
@@ -54,8 +56,8 @@ module Update
       expose :package_ecosystem, documentation: { type: String, desc: "Package ecosystem" }
       expose :directory, documentation: { type: String, desc: "Directory" }
       expose :cron, documentation: { type: String, desc: "Job cron" }
-      expose :last_executed, documentation: { type: DateTime, desc: "Last executed" }
-      expose :last_failures, documentation: { type: String, desc: "Last run failures" }
+      expose :last_executed, format_with: :utc, documentation: { type: DateTime, desc: "Last executed" }
+      expose :last_failures, documentation: { type: String, desc: "List of last run truncated failure messages" }
 
       # Example response hash
       #
