@@ -3,5 +3,11 @@
 FactoryBot.define do
   factory :update_run, class: "Update::Run" do
     job { create(:update_job) }
+
+    factory :update_run_with_failures do
+      after(:create) do |update_run|
+        create(:update_failure, run: update_run)
+      end
+    end
   end
 end
