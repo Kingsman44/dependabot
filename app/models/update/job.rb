@@ -66,7 +66,7 @@ module Update
           package_ecosystem: "npm",
           directory: "/",
           cron: "5 0 * * 6 UTC",
-          last_executed: DateTime.now,
+          last_executed: Time.zone.now,
           last_failures: "- Failure message",
           project_id: 1
         }

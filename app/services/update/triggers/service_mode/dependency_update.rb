@@ -38,7 +38,7 @@ module Update
         #
         # @return [void]
         def save_execution_details
-          update_run.update_attributes!(finished_at: DateTime.now)
+          update_run.update_attributes!(finished_at: Time.zone.now)
           update_run.save_errors!(UpdateFailures.fetch)
           update_run.save_log_entries!(UpdateLogs.fetch)
         end

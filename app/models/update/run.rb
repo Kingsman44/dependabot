@@ -60,8 +60,8 @@ module Update
       def self.example_response
         {
           id: "5d5b5c5d5e5f5a5b5c5d5e5f",
-          created_at: DateTime.now.utc,
-          finished_at: DateTime.now.utc,
+          created_at: Time.zone.now.utc,
+          finished_at: Time.zone.now.utc,
           has_failures: true
         }
       end
