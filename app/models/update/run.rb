@@ -19,6 +19,8 @@ module Update
     include Mongoid::Document
     include Mongoid::Timestamps
 
+    field :finished_at, type: DateTime
+
     has_many :log_entries, class_name: "Update::LogEntry"
     has_many :failures, class_name: "Update::Failure"
 
@@ -38,6 +40,31 @@ module Update
     # @return [void]
     def save_errors!(errors)
       Failure.create!(errors.map { |entry| { **entry, run: self } })
+    end
+
+    class Entity < Grape::Entity
+      format_with(:utc) { |dt| dt&.utc }
+
+      expose :id, documentation: { type: String, desc: "Run id" } do |run, _options|
+        run.id.to_s
+      end
+      expose :has_failures, documentation: { type: "Boolean", desc: "Run has failures" } do |run, _options|
+        run.failures.any?
+      end
+      expose :created_at, format_with: :utc, documentation: { type: DateTime, desc: "Run created at" }
+      expose :finished_at, format_with: :utc, documentation: { type: DateTime, desc: "Run finished at" }
+
+      # Example response hash
+      #
+      # @return [Hash]
+      def self.example_response
+        {
+          id: "5d5b5c5d5e5f5a5b5c5d5e5f",
+          created_at: DateTime.now.utc,
+          finished_at: DateTime.now.utc,
+          has_failures: true
+        }
+      end
     end
   end
 end
