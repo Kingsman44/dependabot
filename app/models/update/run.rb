@@ -57,9 +57,7 @@ module Update
       expose :id, documentation: { type: String, desc: "Run id" } do |run, _options|
         run.id.to_s
       end
-      expose :has_failures, documentation: { type: "Boolean", desc: "Run has failures" } do |run, _options|
-        run.failures.any?
-      end
+      expose :failed, documentation: { type: "Boolean", desc: "Run has failures" }
       expose :created_at, format_with: :utc, documentation: { type: DateTime, desc: "Run created at" }
       expose :finished_at, format_with: :utc, documentation: { type: DateTime, desc: "Run finished at" }
 
