@@ -48,6 +48,9 @@ module Update
       expose :project_id, documentation: { type: Integer, desc: "Project ID" } do |job, _options|
         job.project.id
       end
+      expose :project_name, documentation: { type: String, desc: "Project name" } do |job, _options|
+        job.project.name
+      end
       expose :package_ecosystem, documentation: { type: String, desc: "Package ecosystem" }
       expose :directory, documentation: { type: String, desc: "Directory" }
       expose :cron, documentation: { type: String, desc: "Job cron" }
