@@ -12,7 +12,7 @@ class UpdateLogs
 
       fetch.push({
         timestamp: Time.zone.now,
-        level: level,
+        level: LogLevel.to_numeric(level),
         message: msg
       })
     end

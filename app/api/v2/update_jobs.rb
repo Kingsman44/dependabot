@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module V2
-  class UpdateJobs < Grape::API
+  class UpdateJobs < Grape::API # rubocop:disable Metrics/ClassLength
     include AuthenticationSetup
     include Pagination
 
@@ -16,6 +16,12 @@ module V2
     end
 
     namespace :update_jobs do
+      helpers do
+        def update_job
+          @update_job ||= Update::Job.find(params[:id])
+        end
+      end
+
       desc "Get all update jobs" do
         detail "Return array of all update jobs"
         is_array true
@@ -39,7 +45,7 @@ module V2
                   message: "Successful response"
         end
         get do
-          present Update::Job.find(params[:id])
+          present update_job
         end
 
         desc "Trigger update job" do
@@ -47,16 +53,88 @@ module V2
           success message: "Successful response", examples: [{ message: "Triggered dependency update job" }]
         end
         post do
-          job = Update::Job.find(params[:id])
-          project = Project.find(job.project_id)
+          project = Project.find(update_job.project_id)
 
           UpdateRunnerJob.perform_later(
             project_name: project.name,
-            package_ecosystem: job.package_ecosystem,
-            directory: job.directory
+            package_ecosystem: update_job.package_ecosystem,
+            directory: update_job.directory
           )
 
           present({ message: "Triggered dependency update job" })
+        end
+
+        namespace :runs do
+          desc "Get all update job runs" do
+            detail "Return array of all update job runs"
+            is_array true
+            success model: Update::Run::Entity,
+                    examples: [Update::Run::Entity.example_response],
+                    message: "Successful response"
+          end
+          params do
+            use :pagination_params
+            optional :has_failures, type: "Boolean", desc: "Filter by runs with failures"
+          end
+          get do
+            runs = update_job.runs
+            present paginate_array(
+              params[:has_failures].nil? ? runs.all : runs.where(has_failures: params[:has_failures])
+            )
+          end
+
+          route_param :run_id, type: String, desc: "Update run id" do
+            helpers do
+              def update_run
+                update_job.runs.find(params[:run_id])
+              end
+            end
+
+            desc "Get single update job run" do
+              detail "Return single update job run"
+              success model: Update::Run::Entity,
+                      examples: Update::Run::Entity.example_response,
+                      message: "Successful response"
+            end
+            get do
+              present update_run
+            end
+
+            desc "Get update job run failures" do
+              detail "Return array of update job run failures"
+              is_array true
+              success model: Update::Failure::Entity,
+                      examples: [Update::Failure::Entity.example_response],
+                      message: "Successful response"
+            end
+            params do
+              use :pagination_params
+            end
+            get :failures do
+              present paginate_array(update_run.failures.all)
+            end
+
+            desc "Get update job run log entries" do
+              detail "Get all update job run log entries"
+              is_array true
+              success model: Update::LogEntry::Entity,
+                      examples: [Update::LogEntry::Entity.example_response],
+                      message: "Successful response"
+            end
+            params do
+              use :pagination_params
+              optional :log_level,
+                       type: String,
+                       desc: "Return log entries with given log level or above",
+                       default: "INFO",
+                       values: LogLevel.levels.keys
+            end
+            get :log_entries do
+              present paginate_array(
+                update_run.log_entries.where(:level.gte => LogLevel.to_numeric(params[:log_level]))
+              )
+            end
+          end
         end
       end
     end
