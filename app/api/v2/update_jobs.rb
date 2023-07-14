@@ -74,12 +74,12 @@ module V2
           end
           params do
             use :pagination_params
-            optional :has_failures, type: "Boolean", desc: "Filter by runs with failures"
+            optional :has_failures, type: Boolean, desc: "Filter by runs with failures"
           end
           get do
             runs = update_job.runs
             present paginate_array(
-              params[:has_failures].nil? ? runs.all : runs.where(has_failures: params[:has_failures])
+              params[:has_failures].nil? ? runs.all : runs.where(failed: params[:has_failures])
             )
           end
 

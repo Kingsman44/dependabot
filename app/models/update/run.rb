@@ -20,9 +20,10 @@ module Update
     include Mongoid::Timestamps
 
     field :finished_at, type: DateTime
+    field :failed, type: Boolean, default: false
 
     has_many :log_entries, class_name: "Update::LogEntry"
-    has_many :failures, class_name: "Update::Failure"
+    has_many :failures, class_name: "Update::Failure", after_add: :set_status
 
     belongs_to :job, class_name: "Update::Job"
 
@@ -40,6 +41,14 @@ module Update
     # @return [void]
     def save_errors!(errors)
       Failure.create!(errors.map { |entry| { **entry, run: self } })
+    end
+
+    # Set job as failed if there are any failures
+    #
+    # @param [Failure] _failure
+    # @return [void]
+    def set_status(_failure) # rubocop:disable Naming/AccessorMethodName
+      update_attributes!(failed: true)
     end
 
     class Entity < Grape::Entity
