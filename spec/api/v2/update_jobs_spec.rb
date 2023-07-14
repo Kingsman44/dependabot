@@ -122,6 +122,31 @@ describe V2::UpdateJobs, :integration, type: :request do
     end
   end
 
+  describe "/update_jobs/:id/runs/:run_id/failures", :aggregate_failures do
+    let(:path) { "/api/v2/update_jobs/#{update_job.id}/runs/#{run.id}/failures" }
+    let(:update_job) { create(:update_job) }
+    let(:run) { create(:update_run_with_failures, job: update_job) }
+
+    context "get" do
+      it "return update run log entries" do
+        api_get(path)
+
+        expect_status(200)
+        expect_entity_response(Update::Failure::Entity, run.failures)
+      end
+
+      context "with pagination" do
+        before do
+          run.save_errors!([{ message: "error", backtrace: "backtrace" }])
+
+          api_get(path)
+        end
+
+        it_behaves_like "paginated endpoint", { total: 2, total_pages: 1 }
+      end
+    end
+  end
+
   describe "/projects/:id/update_jobs", :aggregate_failures do
     let(:path) { "/api/v2/projects/#{project.id}/update_jobs" }
     let(:project) { create(:project) }

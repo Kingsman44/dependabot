@@ -34,7 +34,7 @@ module Update
     # @param [Array<Hash>] logs
     # @return [void]
     def save_log_entries!(logs)
-      LogEntry.create!(logs.map { |entry| { **entry, run: self } })
+      log_entries << logs.map { |log| LogEntry.new(**log) }
     end
 
     # Persist job errors
@@ -42,7 +42,7 @@ module Update
     # @param [Array<Hash>] errors
     # @return [void]
     def save_errors!(errors)
-      Failure.create!(errors.map { |entry| { **entry, run: self } })
+      failures << errors.map { |error| Failure.new(**error) }
     end
 
     # Set job as failed if there are any failures
