@@ -15,6 +15,8 @@ module Update
   #   @return [Array<LogEntry>]
   # @!attribute failures
   #   @return [Array<Failure>]
+  # @!attribute failed
+  #   @return [Boolean]
   class Run
     include Mongoid::Document
     include Mongoid::Timestamps
@@ -23,7 +25,7 @@ module Update
     field :failed, type: Boolean, default: false
 
     has_many :log_entries, class_name: "Update::LogEntry"
-    has_many :failures, class_name: "Update::Failure", after_add: :set_status
+    has_many :failures, class_name: "Update::Failure", after_add: :mark_failed
 
     belongs_to :job, class_name: "Update::Job"
 
@@ -47,7 +49,7 @@ module Update
     #
     # @param [Failure] _failure
     # @return [void]
-    def set_status(_failure) # rubocop:disable Naming/AccessorMethodName
+    def mark_failed(_failure)
       update_attributes!(failed: true)
     end
 
