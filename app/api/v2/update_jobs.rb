@@ -125,9 +125,11 @@ module V2
               use :pagination_params
               optional :log_level,
                        type: String,
-                       desc: "Return log entries with given log level or above",
                        default: "INFO",
-                       values: LogLevel.levels.keys
+                       values: LogLevel.levels.keys,
+                       desc: <<~DESC
+                         Return log entries with given log level or above, one of `#{LogLevel.levels.keys}`, default: `INFO`
+                       DESC
             end
             get :log_entries do
               present paginate_array(
