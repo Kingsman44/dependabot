@@ -4,12 +4,13 @@ import { apiDocs } from "./apiDocs";
 
 const version = env["CI_COMMIT_TAG"];
 const ref = version || "main";
+const base = env["DOCS_URL_BASE"] || "/dependabot/";
 
 export default defineConfig({
   title: "dependabot-gitlab",
   description: "dependabot dependency updates with gitlab integration",
   outDir: "../vitepress",
-  base: "/dependabot/",
+  base: base,
   ignoreDeadLinks: "localhostLinks",
   themeConfig: {
     lastUpdated: true,
