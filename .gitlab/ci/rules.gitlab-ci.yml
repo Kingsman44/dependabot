@@ -98,6 +98,8 @@
         DOCS_URL_BASE: /-/$CI_PROJECT_NAME/-/jobs/$CI_JOB_ID/artifacts/vitepress
     - <<: *main
       changes: *doc_changes
+      variables:
+        DOCS_URL_BASE: /-/$CI_PROJECT_NAME/-/jobs/$CI_JOB_ID/artifacts/vitepress
     - *release
 
 .rules:compile-assets:
