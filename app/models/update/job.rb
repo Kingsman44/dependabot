@@ -42,17 +42,22 @@ module Update
     end
 
     class Entity < Grape::Entity
+      format_with(:utc) { |dt| dt&.utc }
+
       expose :id, documentation: { type: String, desc: "Job id" } do |job, _options|
         job.id.to_s
       end
       expose :project_id, documentation: { type: Integer, desc: "Project ID" } do |job, _options|
         job.project.id
       end
+      expose :project_name, documentation: { type: String, desc: "Project name" } do |job, _options|
+        job.project.name
+      end
       expose :package_ecosystem, documentation: { type: String, desc: "Package ecosystem" }
       expose :directory, documentation: { type: String, desc: "Directory" }
       expose :cron, documentation: { type: String, desc: "Job cron" }
-      expose :last_executed, documentation: { type: DateTime, desc: "Last executed" }
-      expose :last_failures, documentation: { type: String, desc: "Last run failures" }
+      expose :last_executed, format_with: :utc, documentation: { type: DateTime, desc: "Last executed" }
+      expose :last_failures, documentation: { type: String, desc: "List of last run truncated failure messages" }
 
       # Example response hash
       #
@@ -63,7 +68,7 @@ module Update
           package_ecosystem: "npm",
           directory: "/",
           cron: "5 0 * * 6 UTC",
-          last_executed: DateTime.now,
+          last_executed: Time.zone.now,
           last_failures: "- Failure message",
           project_id: 1
         }
