@@ -17,7 +17,7 @@ module V2
     end
 
     namespace :projects do
-      desc "List projects" do
+      desc "Get all projects" do
         detail "Return array of all projects registered for dependency updates"
         success model: Project::Entity, examples: [Project::Entity.example_response], message: "Successful response"
         is_array true
@@ -47,8 +47,8 @@ module V2
         present create_or_sync_project(project_name: project_name, access_token: params[:gitlab_access_token])
       end
 
-      route_param :id, type: String, desc: "Project id or full path" do
-        desc "Get project" do
+      route_param :id, type: String, desc: "Project id or url encoded full path" do
+        desc "Get single project" do
           detail "Return single project"
           success model: Project::Entity, examples: Project::Entity.example_response, message: "Successful response"
           failure [{ code: 404, message: "Project not found" }]
