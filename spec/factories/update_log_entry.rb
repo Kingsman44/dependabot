@@ -4,7 +4,7 @@ FactoryBot.define do
   factory :update_log_entry, class: "Update::LogEntry" do
     timestamp { Time.zone.now }
     message { "test log message" }
-    level { "debug" }
+    level { 1 }
 
     run { create(:update_run) }
   end
