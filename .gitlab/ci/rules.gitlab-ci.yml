@@ -46,6 +46,7 @@
 .doc_changes: &doc_changes
   - docs/**/*
   - package-lock.json
+  - app/api/v2/**/*.rb
 
 .tf_changes: &tf_changes
   - deploy/*.tf
@@ -91,10 +92,10 @@
 # ---------------------------------------------------------------------------------------------
 .rules:build-docs:
   rules:
-    - <<: *fork
-      when: never
     - <<: *mr
       changes: *doc_changes
+      variables:
+        DOCS_URL_BASE: /-/$CI_PROJECT_NAME/-/jobs/$CI_JOB_ID/artifacts/vitepress
     - <<: *main
       changes: *doc_changes
     - *release
