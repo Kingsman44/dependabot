@@ -11,7 +11,7 @@ class LogEntryLevel < Mongoid::Migration
   end
 
   def self.down
-    require "logger"
+    require "logger/severity"
 
     const_map = Logger::Severity.constants.to_h { |constant| [constant.to_s, Logger::Severity.const_get(constant)] }
 
