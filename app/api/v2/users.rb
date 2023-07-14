@@ -14,7 +14,7 @@ module V2
     end
 
     namespace :users do
-      desc "Get users" do
+      desc "Get all users" do
         detail "Return array of all users"
         success model: User::Entity, examples: [User::Entity.example_response], message: "Successful response"
         is_array true
