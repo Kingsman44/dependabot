@@ -3,9 +3,10 @@
 class LogEntryLevel < Mongoid::Migration
   def self.up
     Update::LogEntry.each do |entry|
-      next if entry.level.is_a?(Integer)
+      log_level = entry.level
+      next if log_level.nil? || log_level.is_a?(Integer)
 
-      entry.update_attributes!(level: LogLevel.to_numeric(entry.level))
+      entry.update_attributes!(level: LogLevel.to_numeric(log_level))
     end
   end
 
@@ -15,9 +16,10 @@ class LogEntryLevel < Mongoid::Migration
     const_map = Logger::Severity.constants.to_h { |constant| [constant.to_s, Logger::Severity.const_get(constant)] }
 
     Update::LogEntry.each do |entry|
-      next unless entry.level.is_a?(Integer)
+      log_level = entry.level
+      next if log_level.nil? || log_level.is_a?(String)
 
-      entry.update_attributes!(level: const_map.key(entry.level))
+      entry.update_attributes!(level: const_map.key(log_level))
     end
   end
 end
