@@ -95,6 +95,21 @@ describe V2::UpdateJobs, :integration, type: :request do
     end
   end
 
+  describe "/update_jobs/:id/runs/:run_id", :aggregate_failures do
+    let(:path) { "/api/v2/update_jobs/#{update_job.id}/runs/#{update_run.id}" }
+    let(:update_job) { create(:update_job_with_run) }
+    let(:update_run) { update_job.runs.first }
+
+    context "get" do
+      it "returns update job run" do
+        api_get(path)
+
+        expect_status(200)
+        expect_entity_response(Update::Run::Entity, update_run)
+      end
+    end
+  end
+
   describe "/update_jobs/:id/runs/:run_id/log_entries", :aggregate_failures do
     let(:path) { "/api/v2/update_jobs/#{update_job.id}/runs/#{run.id}/log_entries" }
     let(:update_job) { create(:update_job_with_run) }
