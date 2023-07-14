@@ -58,7 +58,7 @@ update_job.save!
 
 update_run.save_log_entries!([{
   timestamp: Time.zone.now,
-  level: "debug",
+  level: 0,
   message: "test log message"
 }])
 update_run.save_errors!([{
