@@ -113,6 +113,27 @@ module V2
             get :failures do
               present paginate_array(update_run.failures.all)
             end
+
+            desc "Get update job run log entries" do
+              detail "Get all update job run log entries"
+              is_array true
+              success model: Update::LogEntry::Entity,
+                      examples: [Update::LogEntry::Entity.example_response],
+                      message: "Successful response"
+            end
+            params do
+              use :pagination_params
+              optional :log_level,
+                       type: String,
+                       desc: "Return log entries with given log level or above",
+                       default: "INFO",
+                       values: LogLevel.levels.keys
+            end
+            get :log_entries do
+              present paginate_array(
+                update_run.log_entries.where(:level.gte => LogLevel.to_numeric(params[:log_level]))
+              )
+            end
           end
         end
       end
