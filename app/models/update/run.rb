@@ -15,6 +15,8 @@ module Update
   #   @return [Array<LogEntry>]
   # @!attribute failures
   #   @return [Array<Failure>]
+  # @!attribute failed
+  #   @return [Boolean]
   class Run
     include Mongoid::Document
     include Mongoid::Timestamps
@@ -48,7 +50,8 @@ module Update
     # @param [Failure] _failure
     # @return [void]
     def set_status(_failure) # rubocop:disable Naming/AccessorMethodName
-      update_attributes!(failed: true)
+      self.failed = true
+      save!
     end
 
     class Entity < Grape::Entity
