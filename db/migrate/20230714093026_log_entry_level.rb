@@ -9,7 +9,7 @@ class LogEntryLevel < Mongoid::Migration
       entry.update_attributes!(level: LogLevel.to_numeric(log_level))
     end
 
-    Update::LogEntry.create_indexes
+    Update::LogEntry.collection.indexes.create_one({ level: 1 })
   end
 
   def self.down
