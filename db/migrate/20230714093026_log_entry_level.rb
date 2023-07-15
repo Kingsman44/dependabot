@@ -2,7 +2,7 @@
 
 class LogEntryLevel < Mongoid::Migration
   def self.up
-    Update::LogEntry.each do |entry|
+    Update::LogEntry.no_timeout.batch_size(1000).each do |entry|
       log_level = entry.attributes["level"]
       next if log_level.nil? || log_level.is_a?(Integer)
 
@@ -13,7 +13,7 @@ class LogEntryLevel < Mongoid::Migration
   end
 
   def self.down
-    Update::LogEntry.each do |entry|
+    Update::LogEntry.no_timeout.batch_size(1000) do |entry|
       log_level = entry.attributes["level"]
       next if log_level.nil? || log_level.is_a?(String)
 
