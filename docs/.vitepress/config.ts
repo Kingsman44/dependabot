@@ -55,7 +55,7 @@ export default defineConfig({
           { text: "Getting started", link: "/guide/getting-started.html" },
           { text: "Deploy", link: "/guide/deploy.html" },
           { text: "UI", link: "/guide/ui.html" },
-          { text: "Authentication", link: "/guide/ui.html" }
+          { text: "Authentication", link: "/guide/authentication.md" }
         ]
       },
       {
