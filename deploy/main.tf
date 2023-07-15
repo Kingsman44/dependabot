@@ -247,7 +247,7 @@ resource "helm_release" "dependabot" {
         resources = {
           requests = {
             cpu    = "250m"
-            memory = "512Mi"
+            memory = "768Mi"
           }
         }
         nodeSelector = {
