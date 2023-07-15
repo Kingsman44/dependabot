@@ -218,7 +218,8 @@ resource "helm_release" "dependabot" {
     }),
     yamlencode({
       migrationJob = {
-        enableCleanup = true
+        activeDeadlineSeconds = 600
+        enableCleanup         = true
         resources = {
           requests = {
             cpu    = "250m"
