@@ -1,3 +1,9 @@
+## 1.0.0-alpha.10 (2023-07-15)
+
+### 🧰 Maintenance (1 change)
+
+- [Fix db seed script](dependabot-gitlab/dependabot@d4d803c7df49e48d72bb3bdfcbcc6149d3bd6104) by @andrcuns.
+
 ## 1.0.0-alpha.9 (2023-05-27)
 
 ### 🔬 Improvements (1 change)
