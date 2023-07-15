@@ -31,8 +31,8 @@ Projects can be added via `add project` form from the main page
 
 ### API
 
-Project can be added using [add project](../api/v2.md#add-new-project) api endpoint
+Project can be added using [add project](../api/reference.md#add-new-project) api endpoint
 
 ### Rake task
 
-Projects can be added using [register](../using/rake.md#register-single-project) rake task
+Projects can be added using [register](../administration/rake.md#register-single-project) rake task
