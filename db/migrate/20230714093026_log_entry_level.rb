@@ -3,7 +3,7 @@
 class LogEntryLevel < Mongoid::Migration
   def self.up
     Update::LogEntry.each do |entry|
-      log_level = entry.level
+      log_level = entry.attributes["level"]
       next if log_level.nil? || log_level.is_a?(Integer)
 
       entry.update_attributes!(level: LogLevel.to_numeric(log_level))
@@ -14,7 +14,7 @@ class LogEntryLevel < Mongoid::Migration
 
   def self.down
     Update::LogEntry.each do |entry|
-      log_level = entry.level
+      log_level = entry.attributes["level"]
       next if log_level.nil? || log_level.is_a?(String)
 
       entry.update_attributes!(level: LogLevel.to_s(log_level))
