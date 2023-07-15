@@ -53,7 +53,9 @@ export default defineConfig({
         items: [
           { text: "What is dependabot-gitlab?", link: "/guide/index.html" },
           { text: "Getting started", link: "/guide/getting-started.html" },
-          { text: "Deploy", link: "/guide/deploy.html" }
+          { text: "Deploy", link: "/guide/deploy.html" },
+          { text: "UI", link: "/guide/ui.html" },
+          { text: "Authentication", link: "/guide/ui.html" }
         ]
       },
       {
@@ -80,12 +82,20 @@ export default defineConfig({
         ]
       },
       {
-        text: "Interaction",
+        text: "API",
         collapsible: true,
         items: [
+          { text: "Authentication", link: "/api/authentication.html" },
+          { text: "Pagination", link: "/api/pagination.html" },
           { text: "API Reference", ...apiDocs() },
-          { text: "UI", link: "/using/ui.html" },
-          { text: "Rake tasks", link: "/using/rake.html" }
+        ]
+      },
+      {
+        text: "Administration",
+        collapsible: true,
+        items: [
+          { text: "Rake tasks", link: "/administration/rake.html" },
+          { text: "Background jobs", link: "/administration/background-jobs.html" },
         ]
       }
     ]

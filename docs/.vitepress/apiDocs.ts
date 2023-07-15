@@ -96,6 +96,6 @@ export function apiDocs() {
   writeFileSync("docs/api/v2-endpoints.md", apiDocMarkdown);
 
   return {
-    link: "/api/v2.html"
+    link: "/api/reference.html"
   };
 }
