@@ -55,6 +55,7 @@ project.save!
 project_no_config.save!
 mr.save!
 update_job.save!
+update_run.save!
 
 update_run.save_log_entries!([{
   timestamp: Time.zone.now,

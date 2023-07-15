@@ -25,7 +25,7 @@ module Update
     field :failed, type: Boolean, default: false
 
     has_many :log_entries, class_name: "Update::LogEntry"
-    has_many :failures, class_name: "Update::Failure", after_add: :mark_failed
+    has_many :failures, class_name: "Update::Failure", after_add: :mark_failed!
 
     belongs_to :job, class_name: "Update::Job"
 
@@ -34,7 +34,7 @@ module Update
     # @param [Array<Hash>] logs
     # @return [void]
     def save_log_entries!(logs)
-      log_entries << logs.map { |log| LogEntry.new(**log) }
+      log_entries.create!(logs.map { |entry| { **entry, run: self } })
     end
 
     # Persist job errors
@@ -42,14 +42,14 @@ module Update
     # @param [Array<Hash>] errors
     # @return [void]
     def save_errors!(errors)
-      failures << errors.map { |error| Failure.new(**error) }
+      failures.create!(errors.map { |entry| { **entry, run: self } })
     end
 
     # Set job as failed if there are any failures
     #
     # @param [Failure] _failure
     # @return [void]
-    def mark_failed(_failure)
+    def mark_failed!(_failure)
       update_attributes!(failed: true)
     end
 
