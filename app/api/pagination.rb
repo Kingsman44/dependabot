@@ -6,10 +6,6 @@ module Pagination
       include Grape::Kaminari
 
       helpers do
-        def paginate_array(array)
-          paginate(Kaminari.paginate_array(array))
-        end
-
         params :pagination_params do
           use :pagination, max_per_page: 100
         end
