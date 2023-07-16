@@ -113,14 +113,16 @@ describe V1::Projects, :aggregate_failures, type: :request do
     end
 
     context "update" do
+      let(:new_name) { Faker::Alphanumeric.alpha(number: 10) }
+
       it "updates project" do
-        api_put("#{path}/#{project.id}", { name: "updated-name" })
+        api_put("#{path}/#{project.id}", { name: new_name })
 
         project.reload
 
         expect_status(200)
         expect(response.body).to eq(project.to_hash.to_json)
-        expect(project.name).to eq("updated-name")
+        expect(project.name).to eq(new_name)
       end
     end
 

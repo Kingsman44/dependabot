@@ -26,7 +26,7 @@ module V2
         use :pagination_params
       end
       get do
-        present paginate_array(Project.all)
+        present paginate(Project.all)
       end
 
       desc "Add project" do

@@ -23,7 +23,7 @@ module V2
         use :pagination_params
       end
       get do
-        present paginate_array(User.all)
+        present paginate(User.all)
       end
 
       desc "Add user" do

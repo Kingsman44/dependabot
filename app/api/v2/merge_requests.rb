@@ -34,7 +34,7 @@ module V2
         use :merge_request_params
       end
       get do
-        present paginate_array(MergeRequest.where(**mr_filter_args))
+        present paginate(MergeRequest.where(**mr_filter_args))
       end
 
       route_param :id, type: String, desc: "Merge request id" do
@@ -67,7 +67,7 @@ module V2
             use :merge_request_params
           end
           get do
-            present paginate_array(project.merge_requests.where(**mr_filter_args))
+            present paginate(project.merge_requests.where(**mr_filter_args))
           end
         end
       end
