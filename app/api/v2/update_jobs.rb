@@ -34,7 +34,7 @@ module V2
         use :update_job_params
       end
       get do
-        present paginate_array(job_filter_args.empty? ? Update::Job.all : Update::Job.where(**job_filter_args))
+        present paginate(Update::Job.where(**job_filter_args))
       end
 
       route_param :id, type: String, desc: "Update job id" do
@@ -78,7 +78,7 @@ module V2
           end
           get do
             runs = update_job.runs
-            present paginate_array(
+            present paginate(
               params[:has_failures].nil? ? runs.all : runs.where(failed: params[:has_failures])
             )
           end
@@ -111,7 +111,7 @@ module V2
               use :pagination_params
             end
             get :failures do
-              present paginate_array(update_run.failures.all)
+              present paginate(update_run.failures.all)
             end
 
             desc "Get update job run log entries" do
@@ -132,7 +132,7 @@ module V2
                        DESC
             end
             get :log_entries do
-              present paginate_array(
+              present paginate(
                 update_run.log_entries.where(:level.gte => LogLevel.to_numeric(params[:log_level]))
               )
             end
@@ -158,7 +158,7 @@ module V2
         end
         get :update_jobs do
           update_jobs = project.update_jobs
-          present paginate_array(job_filter_args.empty? ? update_jobs.all : update_jobs.where(**job_filter_args))
+          present paginate(update_jobs.where(**job_filter_args))
         end
       end
     end

@@ -10,7 +10,7 @@ describe V2::Projects, :aggregate_failures, :integration, type: :request do
 
   describe api_prefix do
     let(:path) { api_prefix }
-    let(:project) { build(:project) }
+    let(:project) { create(:project) }
 
     context "basic auth integraton" do
       before do
@@ -22,7 +22,7 @@ describe V2::Projects, :aggregate_failures, :integration, type: :request do
 
     context "get" do
       before do
-        allow(Project).to receive(:all).and_return([project])
+        allow(Project).to receive(:all).and_return(Project.where(id: project.id))
       end
 
       it "lists registered projects" do
@@ -34,7 +34,7 @@ describe V2::Projects, :aggregate_failures, :integration, type: :request do
 
       context "with pagination" do
         before do
-          allow(Project).to receive(:all).and_return([project, build(:project)])
+          allow(Project).to receive(:all).and_return(Project.where(id: project.id).or(id: create(:project).id))
           api_get(path)
         end
 
@@ -53,6 +53,8 @@ describe V2::Projects, :aggregate_failures, :integration, type: :request do
       end
 
       context "with new project" do
+        let(:project) { build(:project) }
+
         it "creates project and jobs" do
           api_post(path, { project_name: project.name, gitlab_access_token: project_access_token })
 
@@ -107,6 +109,7 @@ describe V2::Projects, :aggregate_failures, :integration, type: :request do
     end
 
     context "update" do
+      let(:new_name) { Faker::Alphanumeric.alpha(number: 10) }
       let(:registries) do
         {
           "ghcr" => {
@@ -119,13 +122,13 @@ describe V2::Projects, :aggregate_failures, :integration, type: :request do
       end
 
       it "updates project" do
-        api_put("#{path}/#{project.id}", { name: "updated-name", configuration: { registries: registries } })
+        api_put("#{path}/#{project.id}", { name: new_name, configuration: { registries: registries } })
 
         project.reload
 
         expect_status(200)
         expect_entity_response(Project::Entity, project)
-        expect(project.name).to eq("updated-name")
+        expect(project.name).to eq(new_name)
         expect(project.configuration.registries).to eq(Registries.new(registries))
       end
     end
