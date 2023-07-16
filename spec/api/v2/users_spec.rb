@@ -13,7 +13,7 @@ describe "Users", :integration, type: :request do
 
     context "get" do
       before do
-        allow(User).to receive(:all).and_return([user])
+        allow(User).to receive(:all).and_return(User.where(username: user.username))
       end
 
       it "lists registered users" do
@@ -25,7 +25,10 @@ describe "Users", :integration, type: :request do
 
       context "with pagination" do
         before do
-          allow(User).to receive(:all).and_return([user, build(:user)])
+          allow(User).to receive(:all).and_return(
+            User.where(username: user.username).or(username: create(:user).username)
+          )
+
           api_get(path)
         end
 
