@@ -289,6 +289,9 @@ GEM
     kaminari-grape (1.0.1)
       grape
       kaminari-core (~> 1.0)
+    kaminari-mongoid (1.0.2)
+      kaminari-core (~> 1.0)
+      mongoid
     kramdown (2.4.0)
       rexml
     kramdown-parser-gfm (1.1.0)
@@ -633,6 +636,7 @@ DEPENDENCIES
   grape-swagger-representable (~> 0.2.2)
   graphql-client (~> 0.18.0)
   httparty (~> 0.21.0)
+  kaminari-mongoid (~> 1.0)
   kubeclient (~> 4.11)
   lograge (~> 0.12.0)
   mongoid (~> 8.1)
