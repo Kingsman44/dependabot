@@ -126,6 +126,8 @@
         BUILD_PLATFORM: linux/amd64,linux/arm64
     - <<: *mr
       changes: *e2e_test_changes
+    - <<: *mr
+      changes: *dependency_changes
     - *mr-build-all-images
     - *mr-run-all-tests
     - *merge_train
@@ -179,6 +181,8 @@
       variables: *fork-image-variables
     - <<: *main
       changes: *db_changes
+    - <<: *mr
+      changes: *db_changes
     - <<: *merge_train
       changes: *db_changes
     - *mr-run-all-tests
@@ -189,11 +193,11 @@
     - <<: *fork
       variables: *fork-image-variables
     - <<: *main
+    - <<: *mr-run-all-tests
     - <<: *mr
       changes: *e2e_test_changes
     - <<: *merge_train
       changes: *e2e_test_changes
-    - *mr-run-all-tests
     - *release
 
 .rules:standalone-test:
