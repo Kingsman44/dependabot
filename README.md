@@ -40,9 +40,7 @@ Detailed changes for releases can be found in [CHANGELOG](./CHANGELOG.md) file o
 
 ## Contribution
 
-* Review [contribution](./CONTRIBUTING.md) guidelines
-* Make changes
-* Submit merge request
+* Take a look at [contribution](./CONTRIBUTING.md) guidelines
 
 ## Support
 

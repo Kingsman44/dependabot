@@ -33,10 +33,6 @@ We use GitLab issues to track public bugs. Report a bug by [opening a new issue]
 
 Issues have predefined templates, please use those when submitting a new issues. The more information you provide, the more chance for a certain feature to be implemented or a certain bug to be fixed.
 
-## References
-
-This document was adapted from the basic open-source contribution [template](https://gist.github.com/briandk/3d2e8b3ec8daf5a27a62)
-
 ## Development
 
 Tests are executed using `bundle exec rspec` command. Tests are divided into 3 categories:
@@ -63,3 +59,7 @@ To run `system` tests locally, additional pre-requisites are required:
 [Remote development](https://code.visualstudio.com/docs/devcontainers/containers) is supported via [devcontainer](.devcontainer). It contains all required dependencies to run fully set up environment. To start development, open this repository in VSCode and click on `Reopen in Container` button.
 
 All tests can be executed via `rspec` command. By default, devcontainer is built using `bundle` ecosystem base image, so if trying to run dependency update end-to-end like in a real instance of app, only `gem` updates or updates that do not require native helpers will work.
+
+## References
+
+This document was adapted from the basic open-source contribution [template](https://gist.github.com/briandk/3d2e8b3ec8daf5a27a62)
