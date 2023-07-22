@@ -104,14 +104,16 @@
 
 .rules:compile-assets:
   rules:
-    - *main
-    - *release
+    - <<: *mr
+      changes: *e2e_test_changes
+    - <<: *mr
+      changes: *dependency_changes
     - *mr-build-all-images
     - *mr-run-all-tests
     - *merge_train
+    - *main
+    - *release
     - *web
-    - <<: *mr
-      changes: *e2e_test_changes
 
 .rules:build-core-image:
   rules:
