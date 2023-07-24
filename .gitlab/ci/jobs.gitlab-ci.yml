@@ -108,7 +108,7 @@ include:
 
 .image_builder:
   image:
-    name: registry.gitlab.com/dependabot-gitlab/ci-images/buildkit:0.11
+    name: registry.gitlab.com/dependabot-gitlab/ci-images/buildkit:0.12
     entrypoint: [""]
   stage: build
   retry: 2 # ghcr is rather bad, so we have to retry the build most of the times when all images are built
