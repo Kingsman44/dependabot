@@ -67,7 +67,7 @@ namespace :dependabot do # rubocop:disable Metrics/BlockLength
     Dependabot::Config::Fetcher.call(args[:project], update_cache: true)
 
     ApplicationHelper.log(:info, "Configuration is valid")
-  rescue Dependabot::Config::InvalidConfigurationError => e
+  rescue ContractSchemaError => e
     ApplicationHelper.log(:error, "Configuration not valid: #{e}")
     exit(1)
   end
