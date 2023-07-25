@@ -103,7 +103,7 @@ describe Dependabot::Config::Parser, epic: :services, feature: :configuration do
 
       it "raises invalid updates key error" do
         expect { parsed_config }.to raise_error(
-          Dependabot::Config::InvalidConfigurationError,
+          ContractSchemaError,
           "`updates` key in base configuration `#{base_config.path}` must be a map!"
         )
       end
@@ -230,7 +230,7 @@ describe Dependabot::Config::Parser, epic: :services, feature: :configuration do
 
     it "throws invalid configuration error" do
       expect { parsed_config }.to raise_error(
-        Dependabot::Config::InvalidConfigurationError, /#{invalid_config_error}/
+        ContractSchemaError, /#{invalid_config_error}/
       )
     end
   end
@@ -250,7 +250,7 @@ describe Dependabot::Config::Parser, epic: :services, feature: :configuration do
 
     it "throws invalid format error" do
       expect { parsed_config }.to raise_error(
-        Dependabot::Config::InvalidConfigurationError,
+        ContractSchemaError,
         "key 'schedule.hours.0' has invalid format, must match pattern '^\\d{1,2}-\\d{1,2}$'"
       )
     end
@@ -271,7 +271,7 @@ describe Dependabot::Config::Parser, epic: :services, feature: :configuration do
 
     it "throws invalid format error" do
       expect { parsed_config }.to raise_error(
-        Dependabot::Config::InvalidConfigurationError,
+        ContractSchemaError,
         "key 'schedule.hours.0' has invalid format, first number in range must be smaller or equal than second"
       )
     end
@@ -293,7 +293,7 @@ describe Dependabot::Config::Parser, epic: :services, feature: :configuration do
 
     it "sets reject_external_code: false by default" do
       expect { parsed_config }.to raise_error(
-        Dependabot::Config::InvalidConfigurationError,
+        ContractSchemaError,
         "key 'rebase-strategy.approval' is not allowed"
       )
     end

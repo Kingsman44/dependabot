@@ -4,14 +4,6 @@ require "yaml"
 
 module Dependabot
   module Config
-    class InvalidConfigurationError < StandardError
-      def self.format(result)
-        result.errors.group_by(&:path).map do |path, messages|
-          "key '#{path.join('.')}' #{messages.map(&:dump).join('; ')}"
-        end.join("\n")
-      end
-    end
-
     # rubocop:disable Metrics/ClassLength
     class Parser < ApplicationService
       # @return [Hash<String, Symbol>] mapping for versioning strategies option
@@ -78,7 +70,7 @@ module Dependabot
         result = contract.new.call(conf)
         return if result.success?
 
-        raise(InvalidConfigurationError, InvalidConfigurationError.format(result))
+        raise(ContractSchemaError, ContractSchemaError.format(result))
       end
 
       # Parsed dependabot yml config
@@ -100,7 +92,7 @@ module Dependabot
           return base if base[:updates].nil? || base[:updates].is_a?(Hash)
 
           raise(
-            InvalidConfigurationError,
+            ContractSchemaError,
             "`updates` key in base configuration `#{config_base_filename}` must be a map!"
           )
         end

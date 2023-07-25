@@ -3,21 +3,79 @@
 module Dependabot
   module Config
     module Registries
-      # Type mapping from yml values in config file to values accepted by dependabot core
+      # Type mapping from yml values in config file to values accepted by dependabot core and supported contracts
       #
       # @return [Hash]
       TYPE_MAPPING = {
-        "maven-repository" => { type: "maven_repository", url: "url" },
-        "docker-registry" => { type: "docker_registry", url: "registry" },
-        "npm-registry" => { type: "npm_registry", url: "registry" },
-        "composer-repository" => { type: "composer_repository", url: "registry" },
-        "git" => { type: "git_source", url: "host" },
-        "nuget-feed" => { type: "nuget_feed", url: "url" },
-        "python-index" => { type: "python_index", url: "index-url" },
-        "rubygems-server" => { type: "rubygems_server", url: "host" },
-        "terraform-registry" => { type: "terraform_registry", url: "host" },
-        "hex-organization" => { type: "hex_organization" },
-        "hex-repository" => { type: "hex_repository" }
+        "maven-repository" => {
+          type: "maven_repository",
+          url: "url",
+          contracts: [PrivateRegistries::NoAuthContract, PrivateRegistries::PasswordContract]
+        },
+        "docker-registry" => {
+          type: "docker_registry",
+          url: "registry",
+          contracts: [PrivateRegistries::NoAuthContract, PrivateRegistries::PasswordContract]
+        },
+        "npm-registry" => {
+          type: "npm_registry",
+          url: "registry",
+          contracts: [
+            PrivateRegistries::NoAuthContract,
+            PrivateRegistries::TokenContract,
+            PrivateRegistries::PasswordContract
+          ]
+        },
+        "composer-repository" => {
+          type: "composer_repository",
+          url: "registry",
+          contracts: [PrivateRegistries::NoAuthContract, PrivateRegistries::PasswordContract]
+        },
+        "git" => {
+          type: "git_source",
+          url: "host",
+          contracts: [PrivateRegistries::NoAuthContract, PrivateRegistries::PasswordContract]
+        },
+        "nuget-feed" => {
+          type: "nuget_feed",
+          url: "url",
+          contracts: [
+            PrivateRegistries::NoAuthContract,
+            PrivateRegistries::TokenContract,
+            PrivateRegistries::PasswordContract
+          ]
+        },
+        "python-index" => {
+          type: "python_index",
+          url: "index-url",
+          contracts: [
+            PrivateRegistries::NoAuthContract,
+            PrivateRegistries::TokenContract,
+            PrivateRegistries::PasswordContract
+          ]
+        },
+        "rubygems-server" => {
+          type: "rubygems_server",
+          url: "host",
+          contracts: [
+            PrivateRegistries::NoAuthContract,
+            PrivateRegistries::TokenContract,
+            PrivateRegistries::PasswordContract
+          ]
+        },
+        "terraform-registry" => {
+          type: "terraform_registry",
+          url: "host",
+          contracts: [PrivateRegistries::NoAuthContract, PrivateRegistries::TokenContract]
+        },
+        "hex-organization" => {
+          type: "hex_organization",
+          contracts: [PrivateRegistries::KeyContract]
+        },
+        "hex-repository" => {
+          type: "hex_repository",
+          contracts: [PrivateRegistries::HexPrivateRepositoryContract]
+        }
       }.freeze
 
       # Registries configuration parser
@@ -47,14 +105,17 @@ module Dependabot
         # Update registry hash
         #
         # dependabot-core uses specific credentials hash depending on registry types with keys as strings
+        # validate supported contracts and transform values to dependabot-core format unless all contracts fail
         #
         # @param [Hash] registry
         # @return [Hash]
         def transform_registry_values(registry)
           type = registry[:type]
-          mapped_type = TYPE_MAPPING[type]
+          mapped_type = TYPE_MAPPING[type]&.except(:contracts)
           return warn_unsupported_registry(type) unless mapped_type
-          return warn_incorrect_registry(type) unless registry_config_valid?(registry)
+
+          result = config_validation_result(registry, TYPE_MAPPING[type][:contracts])
+          return warn_incorrect_registry(type, result.reverse.find(&:failure?)) unless result.any?(&:success?)
 
           transformers.fetch(type, transformers["default"]).call(registry, mapped_type).compact
         end
@@ -62,9 +123,13 @@ module Dependabot
         # Log warning for partially configured credentials
         #
         # @param [String] type
+        # @param [Dry::Validation::Result] result
         # @return [nil]
-        def warn_incorrect_registry(type)
-          log(:error, "Got partially or incorrectly configured registry '#{type}'")
+        def warn_incorrect_registry(type, result)
+          log(
+            :error,
+            "Detected schema errors for registry type '#{type}': [#{ContractSchemaError.format(result, '; ')}]"
+          )
           nil
         end
 
@@ -80,15 +145,10 @@ module Dependabot
         # Check if registry credentials block is valid
         #
         # @param [Hash] registry
-        # @return [Boolean]
-        def registry_config_valid?(registry)
-          [
-            PrivateRegistries::NoAuthContract.new.call(registry),
-            PrivateRegistries::TokenContract.new.call(registry),
-            PrivateRegistries::PasswordContract.new.call(registry),
-            PrivateRegistries::KeyContract.new.call(registry),
-            PrivateRegistries::HexPrivateRepositoryContract.new.call(registry)
-          ].any?(&:success?)
+        # @param [Array<Dry::Validation::Contract>] contracts
+        # @return [Array<Dry::Validation::Result>]
+        def config_validation_result(registry, contracts)
+          contracts.map { |contract| contract.new.call(registry) }
         end
 
         # Strip protocol from registries of specific type
