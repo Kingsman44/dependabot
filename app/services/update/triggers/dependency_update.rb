@@ -21,18 +21,18 @@ module Update
           directory: directory
         )
 
-        run_within_context(context) do
+        run_within_context(context, dependency_updates: true) do
           Dependabot::UpdateService.call(
             project_name: project_name,
             package_ecosystem: package_ecosystem,
             directory: directory
           )
+        rescue StandardError => e
+          capture_error(e)
+          raise(e)
         end
 
         UpdateFailures.fetch
-      rescue StandardError => e
-        capture_error(e)
-        raise(e)
       end
 
       private
