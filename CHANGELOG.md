@@ -1,3 +1,46 @@
+## 2.0.0-alpha.2 (2023-07-29)
+
+### 🔬 Improvements (1 change)
+
+- [Improve registry configuration validation and error logging](dependabot-gitlab/dependabot@5a4f34be3aa1ca63d7fecdfc6010ccb16c3c8a15) by @andrcuns. See merge request dependabot-gitlab/dependabot!2275
+
+### 🐞 Bug Fixes (1 change)
+
+- [Correctly persist log entry log level](dependabot-gitlab/dependabot@f4f1efb732737bddfc9e5874832499ad6077069f) by @andrcuns. See merge request dependabot-gitlab/dependabot!2281
+
+### 📦 Dependency updates (5 changes)
+
+- [Bump dependabot-omnibus from 0.223.0 to 0.224.0](dependabot-gitlab/dependabot@6fdc909f5b9970f3761066fe8d8193f9a5e0c223) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2280
+- [Bump lograge from 0.12.0 to 0.13.0](dependabot-gitlab/dependabot@f3e79fb075c62cdd885edea00516bb887f4ce7df) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2279
+- [Bump dependabot-omnibus from 0.221.0 to 0.223.0](dependabot-gitlab/dependabot@9b220dbd9ce26488b3dc5ab97df92254d2079db9) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2277
+- [Bump anyway_config from 2.4.2 to 2.5.0](dependabot-gitlab/dependabot@3b0f822143f12d9f0fd7c107cd0968352236ba4b) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2276
+- [Bump sidekiq_alive from 2.2.2 to 2.2.3](dependabot-gitlab/dependabot@70abb972ed0f618be3dfac648d12ddeb341efd04) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2270
+
+### 📦🔧 Development dependency updates (5 changes)
+
+- [Bump rubocop from 1.54.2 to 1.55.0](dependabot-gitlab/dependabot@a9bc273acdfaedbfb5b01b72206d975bfafa49f5) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2278
+- [Bump vitepress from 1.0.0-beta.5 to 1.0.0-beta.6](dependabot-gitlab/dependabot@d280916632fc0a38d3823d2e2c74c3f9e7e86fdc) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2274
+- [Bump @types/node from 20.4.2 to 20.4.4](dependabot-gitlab/dependabot@088d7d5640869892e0b185dce10bdfe225926216) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2273
+- [Bump @types/node from 20.4.1 to 20.4.2](dependabot-gitlab/dependabot@ebbff9e6e06ed9531c98531244366009cefdeaff) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2268
+- [Bump @playwright/test from 1.35.1 to 1.36.1](dependabot-gitlab/dependabot@743a80f0c6b90a1c456d57417e95ada08a170df2) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2267
+
+### 🔧 CI changes (4 changes)
+
+- [Update registry.gitlab.com/dependabot-gitlab/ci-images/buildkit Docker tag to v0.12](dependabot-gitlab/dependabot@3e399346b59b1daf042bdbb26fa11c1b31fb1883) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2271
+- [Fix rules for compile-assets job](dependabot-gitlab/dependabot@aa2416331367a5bc4a80da7796a060b59d7be59a) by @andrcuns.
+- [Add additional rules for running tests](dependabot-gitlab/dependabot@0597aae4866cde8f061fad0138047bcf59ee2b34) by @andrcuns. See merge request dependabot-gitlab/dependabot!2269
+- [Update quay.io/containers/skopeo Docker tag to v1.13.0](dependabot-gitlab/dependabot@27aa22da2e7d39ac01ad0237db8e6f9217d5cefe) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2264
+
+### 📄 Documentation updates (1 change)
+
+- [Add link to notify release endpoint](dependabot-gitlab/dependabot@6583bc4bb8aaf3472c672c32fe73cf5d277234d6) by @andrcuns.
+
+### 🚀 Deployment changes (3 changes)
+
+- [Bump hashicorp/google from 4.73.1 to 4.74.0 in /deploy](dependabot-gitlab/dependabot@19dc279fdac6e16f0e6bf803d1c417d13956a4d5) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2272
+- [Bump hashicorp/kubernetes from 2.21.1 to 2.22.0 in /deploy](dependabot-gitlab/dependabot@bc92e915187fa4d5cfe2d4dc24084f51df3bcaf3) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2266
+- [Bump hashicorp/google from 4.72.1 to 4.73.1 in /deploy](dependabot-gitlab/dependabot@208763a37903383991ad9f9b28717fdc5d687f38) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2265
+
 ## 2.0.0-alpha.1 (2023-07-16)
 
 ### 🚀 New features (6 changes)
