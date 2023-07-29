@@ -40,8 +40,8 @@ module ApplicationHelper
   # @param [StandardError] error
   # @return [void]
   def capture_error(error)
-    UpdateFailures.add(error)
     log_error(error)
+    UpdateFailures.add(error) if dependency_update_context?
   end
 
   # Log tagged message with execution context
@@ -62,7 +62,7 @@ module ApplicationHelper
     end
 
     Rails.logger.tagged([context_tag, *tags].compact).send(level, message)
-    UpdateLogs.add(level: level, message: message) if context_tag
+    UpdateLogs.add(level: level.to_s, message: message) if dependency_update_context?
   end
 
   # Currently stored execution context
@@ -72,15 +72,25 @@ module ApplicationHelper
     RequestStore.fetch(:context) { [] }.last
   end
 
+  # Process is running within dependency update job context
+  #
+  # @return [Boolean]
+  def dependency_update_context?
+    RequestStore[:dependency_updates]
+  end
+
   # Run block within execution context
   #
   # @param [Hash] context
+  # @param [Boolean] dependency_updates
   # @return [void]
-  def run_within_context(context)
+  def run_within_context(context, dependency_updates: false)
     RequestStore.fetch(:context) { [] }.push(context)
+    RequestStore[:dependency_updates] = dependency_updates
 
     yield
   ensure
+    RequestStore[:dependency_updates] = false
     RequestStore.store[:context].pop
   end
 
@@ -100,5 +110,6 @@ module ApplicationHelper
   module_function :gitlab,
                   :log,
                   :log_error,
-                  :execution_context
+                  :execution_context,
+                  :dependency_update_context?
 end
