@@ -30,7 +30,9 @@ module Gitlab
     #
     # @return [Array]
     def project_labels
-      RequestStore.fetch(:labels) { gitlab.labels(project_name, search: name).auto_paginate.map(&:name) }
+      RequestStore.fetch(:"#{project_name}-labels") do
+        gitlab.labels(project_name, search: name).auto_paginate.map(&:name)
+      end
     end
   end
 end
