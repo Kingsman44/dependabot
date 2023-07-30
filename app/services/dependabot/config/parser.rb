@@ -48,7 +48,8 @@ module Dependabot
               **schedule_options(configuration),
               **auto_merge_options(configuration),
               **rebase_options(configuration),
-              **vulnerability_alert_options(configuration)
+              **vulnerability_alert_options(configuration),
+              **dependency_groups(configuration)
             }.compact
           end
         }
@@ -60,18 +61,6 @@ module Dependabot
       attr_reader :config
       # @return [String] project name
       attr_reader :project
-
-      # Validate config schema
-      #
-      # @param [Dry::Validation::Contract] contract
-      # @param [Hash] config
-      # @return [void]
-      def validate_dependabot_config(contract, conf)
-        result = contract.new.call(conf)
-        return if result.success?
-
-        raise(ContractSchemaError, ContractSchemaError.format(result))
-      end
 
       # Parsed dependabot yml config
       #
@@ -254,6 +243,26 @@ module Dependabot
         }
       end
 
+      # Dependency update groups configuration
+      #
+      # @param [Hash] opts
+      # @return [Hash]
+      def dependency_groups(opts)
+        groups = opts[:groups]
+        return {} unless groups
+
+        validate_groups_config(groups)
+
+        {
+          groups: groups.transform_values do |pattern|
+            {
+              patterns: pattern[:patterns],
+              excluded_patterns: pattern[:"excluded-patterns"]
+            }.compact
+          end
+        }
+      end
+
       # Transform key names
       #
       # @param [<Type>] opts
@@ -276,6 +285,33 @@ module Dependabot
           log(:error, "Unsupported versioning-strategy #{el}")
           nil
         end
+      end
+
+      # Validate config schema
+      #
+      # @param [Dry::Validation::Contract] contract
+      # @param [Hash] config
+      # @return [void]
+      def validate_dependabot_config(contract, conf)
+        result = contract.new.call(conf)
+        return if result.success?
+
+        raise(ContractSchemaError, ContractSchemaError.format(result))
+      end
+
+      # Validate groups config schema
+      #
+      # @param [Hash] groups
+      # @return [void]
+      def validate_groups_config(groups)
+        results = groups.transform_values { |patterns| GroupUpdatesContract.new.call(patterns) }
+        return unless results.values.any?(&:failure?)
+
+        error = results
+                .select { |_name, result| result.failure? }
+                .map { |name, result| "group '#{name}' has schema errors: #{ContractSchemaError.format(result, ', ')}" }
+                .join("\n")
+        raise(ContractSchemaError, error)
       end
     end
     # rubocop:enable Metrics/ClassLength
