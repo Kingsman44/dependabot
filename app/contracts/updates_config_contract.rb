@@ -59,6 +59,7 @@ class UpdatesConfigContract < Dry::Validation::Contract
 
       optional(:"auto-merge") { filled? > bool? | hash? }
       optional(:"rebase-strategy") { filled? > str? | hash? }
+      optional(:groups).filled(:hash)
 
       optional(:registries) { filled? > array? | eql?("*") }
       optional(:assignees).array(:str?)

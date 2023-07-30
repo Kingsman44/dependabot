@@ -298,4 +298,27 @@ describe Dependabot::Config::Parser, epic: :services, feature: :configuration do
       )
     end
   end
+
+  context "with invalid groups configuration" do
+    let(:config_yml) do
+      <<~YAML
+        version: 2
+        updates:
+          - package-ecosystem: bundler
+            directory: "/"
+            schedule:
+              interval: weekly
+            groups:
+              test:
+                invalid-key: ["test"]
+      YAML
+    end
+
+    it "throws contract schema error" do
+      expect { parsed_config }.to raise_error(
+        ContractSchemaError,
+        "group 'test' has schema errors: key 'invalid-key' is not allowed, key 'patterns' is missing"
+      )
+    end
+  end
 end
