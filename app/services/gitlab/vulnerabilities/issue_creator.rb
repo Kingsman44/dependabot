@@ -31,7 +31,7 @@ module Gitlab
         return log(:info, "   vulnerability issue already exists: #{issue.web_url.bright}") if issue
 
         gitlab_issue = gitlab.create_issue(
-          project.name,
+          project.forked_from_name || project.name,
           vulnerability.summary,
           description: issue_body,
           labels: "security,#{severity_label}",
@@ -91,7 +91,7 @@ module Gitlab
       def severity_label
         "severity:#{vulnerability.severity.downcase}".tap do |label|
           LabelCreator.call(
-            project_name: project.name,
+            project_name: project.forked_from_name || project.name,
             name: label,
             color: VULNERABILITY_SEVERITY_LABELS[label]
           )
