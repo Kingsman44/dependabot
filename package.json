@@ -15,7 +15,7 @@
   "devDependencies": {
     "@playwright/test": "^1.36.2",
     "@types/js-yaml": "^4.0.5",
-    "@types/node": "^20.4.4",
+    "@types/node": "^20.4.5",
     "docker-compose": "^0.24.2",
     "handlebars": "^4.7.7",
     "js-yaml": "^4.1.0",
