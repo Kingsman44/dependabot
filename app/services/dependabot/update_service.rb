@@ -87,6 +87,13 @@ module Dependabot
     #
     # @return [void]
     def update
+      group_dependencies
+
+      if config_entry[:groups] && dependency_groups&.none? { |group| !group.dependencies.empty? }
+        log(:warn, "None of the dependencies matched the rules defined in the groups configurations!")
+      end
+
+      # TODO: Perform updates for grouped and ungrouped dependencies once supported
       dependencies.each_with_object({ mr: Set.new, security_mr: Set.new }) do |dep, count|
         # updating dependency is using Dir.chdir so thread needs to be locked
         updated_dep = Semaphore.synchronize { updated_dependency(dep) }
