@@ -253,14 +253,7 @@ module Dependabot
 
         validate_groups_config(groups)
 
-        {
-          groups: groups.transform_values do |pattern|
-            {
-              patterns: pattern[:patterns],
-              excluded_patterns: pattern[:"excluded-patterns"]
-            }.compact
-          end
-        }
+        { groups: groups.deep_transform_keys(&:to_s) }
       end
 
       # Transform key names

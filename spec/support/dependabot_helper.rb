@@ -115,8 +115,8 @@ RSpec.shared_context("with dependabot helper") do
           }
         },
         groups: {
-          frontend: {
-            patterns: ["vuejs"]
+          "frontend" => {
+            "patterns" => ["vuejs"]
           }
         }
       }
