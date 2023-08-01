@@ -224,7 +224,7 @@ describe "dependency updates", :system, type: :request do
 
     context "with existing security vulnerability" do
       let(:dependency_name) { "nokogiri" }
-      let(:vulnerabilities) { [create(:vulnerability)] }
+      let(:vulnerabilities) { create_list(:vulnerability, 1) }
       let(:created_vulnerability_issue) do
         project.open_vulnerability_issues(
           package_ecosystem: package_ecosystem,
