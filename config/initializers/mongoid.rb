@@ -37,3 +37,59 @@ Mongoid.configure do |config|
   config.app_name = "DependabotGitlab"
   config.load_configuration(configuration[ENV["RAILS_ENV"] || "development"])
 end
+
+class DataMigration
+  include Mongoid::Document
+
+  field :version
+  field :background_migration, type: Boolean, default: false
+end
+
+module Mongoid
+  # :reek:InstanceVariableAssumption
+  class Migrator
+    class << self
+      def get_all_versions(background_migration: false)
+        criteria = DataMigration.where(background_migration: background_migration)
+        (background_migration ? criteria : criteria.or(background_migration: nil)).map do |datamigration|
+          datamigration.version.to_i
+        end.sort
+      end
+
+      def rollback_to(migrations_path, target_version, background_migration: false)
+        all_versions = get_all_versions(background_migration: background_migration)
+        rollback_to = all_versions.index(target_version.to_i) + 1
+        rollback_steps = all_versions.size - rollback_to
+        rollback migrations_path, rollback_steps
+      end
+
+      def current_version(background_migration: false)
+        get_all_versions(background_migration: background_migration).max || 0
+      end
+    end
+
+    prepend(Module.new do
+      def initialize(direction, migrations_path, target_version = nil, background_migration: false)
+        super(direction, migrations_path, target_version)
+
+        @background_migration = background_migration
+      end
+
+      def migrated
+        @migrated ||= self.class.get_all_versions(background_migration: @background_migration)
+      end
+
+      def record_version_state_after_migrating(version)
+        @migrated_versions ||= []
+
+        if down?
+          @migrated_versions.delete(version)
+          DataMigration.where(:version => version.to_s, background_migration: @background_migration).first.destroy
+        else
+          @migrated_versions.push(version).sort!
+          DataMigration.create(:version => version.to_s, background_migration: @background_migration)
+        end
+      end
+    end)
+  end
+end
