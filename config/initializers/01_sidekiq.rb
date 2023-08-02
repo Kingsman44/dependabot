@@ -10,6 +10,8 @@ Sidekiq.configure_server do |config|
     LogEntryExpiryUpdater.call
 
     Yabeda::Prometheus::Exporter.start_metrics_server! if AppConfig.metrics
+
+    BackgroundMigrationJob.set(wait: 1.minute).perform_later
   end
 
   require "sidekiq_alive"

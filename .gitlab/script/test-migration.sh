@@ -26,6 +26,7 @@ cd ..
 
 log "** Running migrations **"
 run_migration
+bundle exec rake "db:migrate:background"
 
 log "** Validate no migrations are pending **"
 bundle exec rake "dependabot:check_migrations"

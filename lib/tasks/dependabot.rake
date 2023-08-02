@@ -1,5 +1,14 @@
 # frozen_string_literal: true
 
+namespace :db do
+  namespace :migrate do
+    desc "Run background migrations"
+    task(background: :environment) do
+      BackgroundMigrationJob.perform_now
+    end
+  end
+end
+
 namespace :dependabot do # rubocop:disable Metrics/BlockLength
   desc "Update project dependencies"
   task(:update, %i[project package_ecosystem directory] => :environment) do |_task, args|
