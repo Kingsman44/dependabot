@@ -67,8 +67,8 @@ describe Dependabot::Projects::Registration::Service, integration: true, epic: :
 
   let(:jobs) do
     [
-      Sidekiq::Cron::Job.new(name: "#{project.name}:bundler:/", cron: cron),
-      Sidekiq::Cron::Job.new(name: "#{project.name}:npm:/", cron: cron)
+      Sidekiq::Cron::Job.new(name: "#{project.name}:bundler:/", cron: cron, class: UpdateRunnerJob.to_s),
+      Sidekiq::Cron::Job.new(name: "#{project.name}:npm:/", cron: cron, class: UpdateRunnerJob.to_s)
     ]
   end
 
