@@ -218,12 +218,15 @@ module Dependabot
         # @param [Configuration] config
         # @return [Boolean]
         def jobs_synced?(project_name, config)
-          cron_jobs = all_project_jobs(project_name).map { |job| { name: job.name, cron: job.cron } }
+          cron_jobs = all_project_jobs(project_name).map do |job|
+            { name: job.name, cron: job.cron, class: job.klass }
+          end
 
           configured_jobs = config.updates.map do |conf|
             {
               name: "#{project_name}:#{conf[:package_ecosystem]}:#{conf[:directory]}",
-              cron: conf[:cron]
+              cron: conf[:cron],
+              class: UpdateRunnerJob.to_s
             }
           end
 
