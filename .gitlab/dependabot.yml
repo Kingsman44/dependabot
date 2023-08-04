@@ -20,6 +20,7 @@ updates:
       ignore:
         - dependency-name: "*"
           update-types: ["version-update:semver-major"]
+        - dependency-name: "dependabot-omnibus"
   - package-ecosystem: npm
     directory: /
     schedule:
