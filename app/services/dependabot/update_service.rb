@@ -131,9 +131,33 @@ module Dependabot
 
     # Handle vulnerability issues
     #
-    # @param [Dependabot::Dependencies::UpdatedDependency] updated_dep
+    # @param [Dependabot::Dependencies::UpdatedDependency] updated_dependency
     # @return [void]
-    def handle_vulnerability_issues(_updated_dep); end
+    def handle_vulnerability_issues(updated_dependency)
+      return if DependabotConfig.dry_run?
+
+      if updated_dependency.vulnerable? && !vulnerability_alerts?
+        log(:warn, "  dependency has vulnerability but dependabot was not able to update the version!")
+        return
+      end
+
+      create_vulnerability_issues(updated_dependency) if updated_dependency.vulnerable?
+    end
+
+    def create_vulnerability_issues(updated_dependency)
+      log(:info, "  creating vulnerability issues for dependency")
+      updated_dependency.actual_vulnerabilities.each do |vulnerability|
+        Gitlab::Vulnerabilities::IssueCreator.call(
+          project: project,
+          vulnerability: vulnerability,
+          dependency_file: updated_dependency.dependency_files.reject(&:support_file).first,
+          assignees: config_entry.dig(:vulnerability_alerts, :assignees),
+          confidential: config_entry.dig(:vulnerability_alerts, :confidential)
+        )
+      rescue Gitlab::Error::ResponseError => e
+        log_error(e, message_prefix: "   failed to create issues for vulnerabilities: #{vulnerability.identifiers}")
+      end
+    end
 
     # Close obsolete merge requests
     #

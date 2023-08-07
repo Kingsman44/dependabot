@@ -31,8 +31,6 @@ services:
       context: ${PWD}
       target: development
       dockerfile: ${PWD}/Dockerfile.core
-      args:
-        BASE_IMAGE: ghcr.io/dependabot-gitlab/dependabot-updater-bundler:latest
     environment:
       RAILS_ENV: test
       REDIS_URL: redis://redis:6379
@@ -45,7 +43,7 @@ services:
     ports:
       - 3000:3000
     volumes:
-      - ..:/home/dependabot/app
+      - ..:/app
     command: bundle exec solargraph socket
 
 volumes:

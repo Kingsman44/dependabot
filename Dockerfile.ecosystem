@@ -1,4 +1,4 @@
-ARG BASE_IMAGE=ghcr.io/andrcuns/dependabot-updater-bundler:latest
+ARG BASE_IMAGE=ghcr.io/dependabot-gitlab/dependabot-updater-bundler:latest
 
 FROM ${BASE_IMAGE} as core
 

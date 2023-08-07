@@ -2,7 +2,7 @@
 
 module Github
   module Vulnerabilities
-    class Fetcher < ApplicationService
+    class Fetcher < ApplicationService # rubocop:disable Metrics/ClassLength
       include Graphql
 
       PACKAGE_ECOSYSTEMS = {
@@ -49,30 +49,27 @@ module Github
       GRAPHQL
 
       SecurityVulnerabilityIndex = Graphql.client.parse <<~GRAPHQL
-        query($package_ecosystem: SecurityAdvisoryEcosystem) {
-          securityVulnerabilities(first: 100, ecosystem: $package_ecosystem) {
+        query($advisory_ecosystem: SecurityAdvisoryEcosystem) {
+          securityVulnerabilities(first: 100, ecosystem: $advisory_ecosystem) {
             #{GQL_QUERY}
           }
         }
       GRAPHQL
 
       SecurityVulnerabilityMore = Graphql.client.parse <<~GRAPHQL
-        query($package_ecosystem: SecurityAdvisoryEcosystem, $end_cursor: String) {
-          securityVulnerabilities(first: 100, ecosystem: $package_ecosystem, after: $end_cursor) {
+        query($advisory_ecosystem: SecurityAdvisoryEcosystem, $end_cursor: String) {
+          securityVulnerabilities(first: 100, ecosystem: $advisory_ecosystem, after: $end_cursor) {
             #{GQL_QUERY}
           }
         }
       GRAPHQL
 
-      def self.call(package_ecosystem, &block)
-        new(package_ecosystem).call(&block)
-      end
-
       # Security vulnerability fetcher
       #
       # @param [String] package_ecosystem
       def initialize(package_ecosystem)
-        @ecosystem = PACKAGE_ECOSYSTEMS.fetch(package_ecosystem)
+        @package_ecosystem = package_ecosystem
+        @advisory_ecosystem = PACKAGE_ECOSYSTEMS.fetch(package_ecosystem)
         @max_retries = 1
       end
 
@@ -81,7 +78,7 @@ module Github
 
       # Get vulnerabilities for package_ecosystem
       #
-      # @return [Array]
+      # @return [Array<Vulnerability>]
       def call
         log(:debug, "Fetching vulnerabilities from GitHub advisory database")
 
@@ -91,15 +88,13 @@ module Github
         current = query(page: page)
         page += 1
 
-        vulnerabilities.push(*current.nodes)
-        yield current.nodes if block_given?
+        vulnerabilities.push(*mapped_vulnerabilities(current.nodes))
 
         while current.page_info.has_next_page
           current = query(end_cursor: current.page_info.end_cursor, page: page)
           page += 1
 
-          vulnerabilities.push(*current.nodes)
-          yield current.nodes if block_given?
+          vulnerabilities.push(*mapped_vulnerabilities(current.nodes))
         end
 
         vulnerabilities
@@ -107,7 +102,17 @@ module Github
 
       private
 
-      attr_reader :ecosystem, :max_retries
+      attr_reader :advisory_ecosystem, :package_ecosystem, :max_retries
+
+      # Package manager mapping
+      #
+      # @return [String]
+      def package_manager
+        @package_manager ||= Dependabot::Ecosystem::PACKAGE_ECOSYSTEM_MAPPING.fetch(
+          package_ecosystem,
+          package_ecosystem
+        )
+      end
 
       # Query security vulnerabilities
       #
@@ -116,7 +121,7 @@ module Github
       # @return [Object]
       def query(end_cursor: nil, page: 1)
         schema = end_cursor ? SecurityVulnerabilityMore : SecurityVulnerabilityIndex
-        variables = { package_ecosystem: ecosystem, end_cursor: end_cursor }.compact_blank
+        variables = { advisory_ecosystem: advisory_ecosystem, end_cursor: end_cursor }.compact_blank
 
         log(:debug, "Running graphql query, page: #{page}")
         retry_query_failures do
@@ -141,6 +146,34 @@ module Github
 
           log(:warn, "  graphql query failed with: '#{e}'. Retrying...")
           retry
+        end
+      end
+
+      # Vulnerability object
+      #
+      # @param [Array] nodes
+      # @return [Array<Vulnerability>]
+      def mapped_vulnerabilities(nodes)
+        nodes.map do |node|
+          advisory = node.advisory
+
+          Vulnerability.new(
+            id: advisory.database_id,
+            identifiers: advisory.identifiers.map(&:value),
+            package: node.package.name,
+            package_ecosystem: package_ecosystem,
+            package_manager: package_manager,
+            vulnerable_version_range: node.vulnerable_version_range,
+            severity: node.severity,
+            summary: advisory.summary,
+            description: advisory.description,
+            permalink: advisory.permalink,
+            origin: advisory.origin,
+            references: advisory.references.map(&:url),
+            first_patched_version: node.first_patched_version&.identifier,
+            published_at: advisory.published_at,
+            withdrawn_at: advisory.withdrawn_at
+          )
         end
       end
     end
