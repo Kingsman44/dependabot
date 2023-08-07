@@ -123,9 +123,13 @@ module Dependabot
       #
       # @return [Array<Vulnerability>]
       def vulnerabilities
-        @vulnerabilities ||= Github::Vulnerabilities::LocalContainer
-                             .call(config_entry[:package_ecosystem])
-                             .find { |vulnerability| vulnerability.package == dependency.name }
+        @vulnerabilities ||= if config_entry.dig(:vulnerability_alerts, :enabled)
+                               Github::Vulnerabilities::LocalContainer
+                                 .call(config_entry[:package_ecosystem])
+                                 .find { |vulnerability| vulnerability.package == dependency.name }
+                             else
+                               []
+                             end
       end
 
       # Print skipped message
