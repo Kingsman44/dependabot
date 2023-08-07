@@ -42,11 +42,8 @@ Following configuration options are currently supported based on deploy mode:
 | `auto-merge`                        | :white_check_mark: | :white_check_mark:    |
 | `unsubscribe-from-mr`               | :white_check_mark: | :white_check_mark:    |
 | `vulnerability-alerts`              | :white_check_mark: | :white_check_mark:    |
-| `schedule.interval`                 | :white_check_mark: | :x:                   |
-| `schedule.day`                      | :white_check_mark: | :x:                   |
-| `schedule.time`                     | :white_check_mark: | :x:                   |
-| `schedule.timezone`                 | :white_check_mark: | :x:                   |
-| `schedule.hours`                    | :white_check_mark: | :x:                   |
+| `schedule.*`                        | :white_check_mark: | :x:                   |
+| `groups`                            | :x:                | :x:                   |
 
 ## Default values
 
