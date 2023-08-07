@@ -57,6 +57,12 @@ module Dependabot
     # @return [void]
     def close_obsolete_mrs(_dependency_name); end
 
+    # Close obsolete vulnerability alerts
+    #
+    # @param [Dependabot::Dependencies::UpdatedDependency] dependency
+    # @return [void]
+    def close_obsolete_vulnerability_issues(_updated_dependency); end
+
     # Project
     #
     # @return [Project]
@@ -113,7 +119,8 @@ module Dependabot
         updated_dep = Semaphore.synchronize { updated_dependency(dep) }
         next if update_dependency(updated_dep, count) # go to next dep if mr was created or updated
 
-        handle_vulnerability_issues(updated_dep)
+        create_vulnerability_issues(updated_dep)
+        close_obsolete_vulnerability_issues(updated_dep)
         close_obsolete_mrs(updated_dep.name)
       end
     end
@@ -147,18 +154,15 @@ module Dependabot
     #
     # @param [Dependabot::Dependencies::UpdatedDependency] updated_dependency
     # @return [void]
-    def handle_vulnerability_issues(updated_dependency)
+    def create_vulnerability_issues(updated_dependency)
       return if DependabotConfig.dry_run?
+      return unless updated_dependency.vulnerable?
 
-      if updated_dependency.vulnerable? && !vulnerability_alerts?
-        log(:warn, "  dependency has vulnerability but dependabot was not able to update the version!")
+      unless vulnerability_alerts?
+        log(:warn, "  dependency has vulnerability but vulnerability issue creation is disabled!")
         return
       end
 
-      create_vulnerability_issues(updated_dependency) if updated_dependency.vulnerable?
-    end
-
-    def create_vulnerability_issues(updated_dependency)
       log(:info, "  creating vulnerability issues for dependency")
       updated_dependency.actual_vulnerabilities.each do |vulnerability|
         Gitlab::Vulnerabilities::IssueCreator.call(
