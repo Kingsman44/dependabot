@@ -10,7 +10,7 @@ module Github
       end
 
       def call
-        RequestStore.store[:"#{package_ecosystem}-vulnerabilities"] { fetch_vulnerabilities }
+        RequestStore.fetch(:"#{package_ecosystem}-vulnerabilities") { fetch_vulnerabilities }
       end
 
       private
@@ -26,9 +26,17 @@ module Github
           return []
         end
 
+        if CredentialsConfig.github_access_token.blank?
+          log(:warn, "Missing GitHub access token. Security vulnerabilities will not be detected.")
+          return []
+        end
+
         Github::Vulnerabilities::Fetcher.call(package_ecosystem).select do |vulnerability|
           vulnerability.withdrawn_at.nil?
         end
+      rescue StandardError => e
+        log_error(e, "Failed to fetch vulnerability info. Security vulnerabilities will not be detected")
+        []
       end
     end
   end

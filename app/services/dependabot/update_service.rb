@@ -35,8 +35,8 @@ module Dependabot
     #
     # @return [void]
     def call
-      group_dependencies
       fetch_vulnerabilities
+      group_dependencies
 
       update
     rescue Octokit::TooManyRequests
