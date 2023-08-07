@@ -80,7 +80,7 @@ module Github
       #
       # @return [Array<Vulnerability>]
       def call
-        log(:debug, "Fetching vulnerabilities from GitHub advisory database")
+        log(:info, "Fetching vulnerabilities from GitHub advisory database")
 
         vulnerabilities = []
         page = 1
