@@ -231,26 +231,49 @@ describe Dependabot::Dependencies::UpdateChecker, :integration, epic: :services,
         )
       end
 
-      before do
-        allow(Vulnerability).to receive(:where)
-          .with(
-            package: dependency.name,
-            package_ecosystem: config_entry[:package_ecosystem],
-            withdrawn_at: nil
-          )
-          .and_return([vulnerability])
+      context "with service mode" do
+        before do
+          allow(Vulnerability).to receive(:where)
+            .with(
+              package: dependency.name,
+              package_ecosystem: config_entry[:package_ecosystem],
+              withdrawn_at: nil
+            )
+            .and_return([vulnerability])
+        end
+
+        it "passes advisories to update checker", :aggregate_failures do
+          expect(update_checker.vulnerabilities.first).to eq(vulnerability)
+
+          expect(Dependabot::Bundler::UpdateChecker).to have_received(:new) do |args|
+            advisory = args[:security_advisories].first
+
+            expect(advisory.dependency_name).to eq(dependency.name)
+            expect(advisory.package_manager).to eq(package_manager)
+            expect(advisory.vulnerable_versions).to eq(received_advisory.vulnerable_versions)
+            expect(advisory.safe_versions).to eq(received_advisory.safe_versions)
+          end
+        end
       end
 
-      it "passes advisories to update checker", :aggregate_failures do
-        expect(update_checker.vulnerabilities.first).to eq(vulnerability)
+      context "with standalone mode", :standalone do
+        before do
+          allow(Github::Vulnerabilities::LocalStore).to receive(:call)
+            .with(config_entry[:package_ecosystem])
+            .and_return([vulnerability])
+        end
 
-        expect(Dependabot::Bundler::UpdateChecker).to have_received(:new) do |args|
-          advisory = args[:security_advisories].first
+        it "passes advisories to update checker", :aggregate_failures do
+          expect(update_checker.vulnerabilities.first).to eq(vulnerability)
 
-          expect(advisory.dependency_name).to eq(dependency.name)
-          expect(advisory.package_manager).to eq(package_manager)
-          expect(advisory.vulnerable_versions).to eq(received_advisory.vulnerable_versions)
-          expect(advisory.safe_versions).to eq(received_advisory.safe_versions)
+          expect(Dependabot::Bundler::UpdateChecker).to have_received(:new) do |args|
+            advisory = args[:security_advisories].first
+
+            expect(advisory.dependency_name).to eq(dependency.name)
+            expect(advisory.package_manager).to eq(package_manager)
+            expect(advisory.vulnerable_versions).to eq(received_advisory.vulnerable_versions)
+            expect(advisory.safe_versions).to eq(received_advisory.safe_versions)
+          end
         end
       end
     end
