@@ -41,7 +41,7 @@ Following configuration options are currently supported based on deploy mode:
 | `updater-options`                   | :white_check_mark: | :white_check_mark:    |
 | `auto-merge`                        | :white_check_mark: | :white_check_mark:    |
 | `unsubscribe-from-mr`               | :white_check_mark: | :white_check_mark:    |
-| `vulnerability-alerts`              | :white_check_mark: | :x:                   |
+| `vulnerability-alerts`              | :white_check_mark: | :white_check_mark:    |
 | `schedule.interval`                 | :white_check_mark: | :x:                   |
 | `schedule.day`                      | :white_check_mark: | :x:                   |
 | `schedule.time`                     | :white_check_mark: | :x:                   |

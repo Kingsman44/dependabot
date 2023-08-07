@@ -1,9 +1,5 @@
 # Security updates
 
-::: warning
-Not applicable for standalone mode
-:::
-
 Application supports syncing with [GitHub Advisory Database](https://github.com/advisories) for security vulnerability data retrieval when performing dependency updates.
 
 This feature requires for [github access token](../config/environment.md#access) to be configured.
