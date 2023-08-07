@@ -20,7 +20,7 @@ module Dependabot
 
   # Main entrypoint class for updating dependencies and creating merge requests
   #
-  class UpdateService < UpdateBase
+  class UpdateService < UpdateBase # rubocop:disable Metrics/ClassLength
     include ServiceModeConcern
 
     def initialize(project_name:, package_ecosystem:, directory:, dependency_name: nil)
@@ -35,6 +35,9 @@ module Dependabot
     #
     # @return [void]
     def call
+      fetch_vulnerabilities
+      group_dependencies
+
       update
     rescue Octokit::TooManyRequests
       raise TooManyRequestsError
@@ -47,6 +50,18 @@ module Dependabot
     private
 
     attr_reader :package_ecosystem, :directory, :dependency_name
+
+    # Close obsolete merge requests
+    #
+    # @param [String] dependency_name
+    # @return [void]
+    def close_obsolete_mrs(_dependency_name); end
+
+    # Close obsolete vulnerability alerts
+    #
+    # @param [Dependabot::Dependencies::UpdatedDependency] dependency
+    # @return [void]
+    def close_obsolete_vulnerability_issues(_updated_dependency); end
 
     # Project
     #
@@ -83,12 +98,17 @@ module Dependabot
       Config::Fetcher.call(project_name)
     end
 
+    # Vulnerability alerts enabled
+    #
+    # @return [Boolean]
+    def vulnerability_alerts?
+      config_entry.dig(:vulnerability_alerts, :enabled)
+    end
+
     # Update project dependencies
     #
     # @return [void]
     def update
-      group_dependencies
-
       if config_entry[:groups] && dependency_groups&.none? { |group| !group.dependencies.empty? }
         log(:warn, "None of the dependencies matched the rules defined in the groups configurations!")
       end
@@ -99,7 +119,8 @@ module Dependabot
         updated_dep = Semaphore.synchronize { updated_dependency(dep) }
         next if update_dependency(updated_dep, count) # go to next dep if mr was created or updated
 
-        handle_vulnerability_issues(updated_dep)
+        create_vulnerability_issues(updated_dep)
+        close_obsolete_vulnerability_issues(updated_dep)
         close_obsolete_mrs(updated_dep.name)
       end
     end
@@ -133,18 +154,15 @@ module Dependabot
     #
     # @param [Dependabot::Dependencies::UpdatedDependency] updated_dependency
     # @return [void]
-    def handle_vulnerability_issues(updated_dependency)
+    def create_vulnerability_issues(updated_dependency)
       return if DependabotConfig.dry_run?
+      return unless updated_dependency.vulnerable?
 
-      if updated_dependency.vulnerable? && !vulnerability_alerts?
-        log(:warn, "  dependency has vulnerability but dependabot was not able to update the version!")
+      unless vulnerability_alerts?
+        log(:warn, "  dependency has vulnerability but vulnerability issue creation is disabled!")
         return
       end
 
-      create_vulnerability_issues(updated_dependency) if updated_dependency.vulnerable?
-    end
-
-    def create_vulnerability_issues(updated_dependency)
       log(:info, "  creating vulnerability issues for dependency")
       updated_dependency.actual_vulnerabilities.each do |vulnerability|
         Gitlab::Vulnerabilities::IssueCreator.call(
@@ -158,12 +176,6 @@ module Dependabot
         log_error(e, message_prefix: "   failed to create issues for vulnerabilities: #{vulnerability.identifiers}")
       end
     end
-
-    # Close obsolete merge requests
-    #
-    # @param [String] dependency_name
-    # @return [void]
-    def close_obsolete_mrs(_dependency_name); end
 
     # Check if mr should be created based on limits settings
     #
@@ -185,6 +197,15 @@ module Dependabot
 
       log(:info, "  skipping update of #{dep_type} #{reason}")
       false
+    end
+
+    # Fetch package ecosystem vulnerability info
+    #
+    # @return [void]
+    def fetch_vulnerabilities
+      return unless AppConfig.standalone? && vulnerability_alerts?
+
+      Github::Vulnerabilities::LocalStore.call(package_ecosystem)
     end
   end
 end
