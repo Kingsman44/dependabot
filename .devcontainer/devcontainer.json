@@ -1,9 +1,10 @@
 {
 	"name": "dependabot-dev",
-	"workspaceFolder": "/home/dependabot/app",
+	"workspaceFolder": "/app",
 	"service": "dependabot",
 	"shutdownAction": "stopCompose",
 	"dockerComposeFile": "docker-compose.yml",
+	"postCreateCommand": "bash /app/.gitlab/script/build-core-helpers.sh bundler",
 	"customizations": {
 		"vscode": {
 			"extensions": [

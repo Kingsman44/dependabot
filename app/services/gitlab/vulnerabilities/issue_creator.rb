@@ -39,6 +39,7 @@ module Gitlab
           **assignees_option
         )
         log(:info, "  created security vulnerability issue: #{gitlab_issue.web_url.bright}")
+        return gitlab_issue if standalone?
 
         VulnerabilityIssue.create(
           iid: gitlab_issue.iid,
@@ -53,9 +54,10 @@ module Gitlab
 
       private
 
-      attr_reader :project, :vulnerability, :dependency_file, :assignees, :confidential
+      attr_reader :project, :vulnerability, :dependency_file, :assignees, :confidential, :standalone
 
       delegate :directory, to: :dependency_file
+      delegate :standalone?, to: AppConfig
 
       # Vulnerability issue template
       #
@@ -66,12 +68,20 @@ module Gitlab
 
       # Issue already exists
       #
-      # @return [VulnerabilityIssue]
+      # @return [<VulnerabilityIssue, Gitlab::ObjectifiedHash>]
       def issue
-        @issue ||= project.vulnerability_issues.find_by(
-          directory: directory,
-          vulnerability: vulnerability
-        )
+        @issue ||= if standalone?
+                     gitlab.issues(
+                       project.forked_from_name || project.name,
+                       labels: "security,#{severity_label}",
+                       search: vulnerability.summary
+                     ).tap { |issues| issues.empty? ? nil : issues.first }
+                   else
+                     project.vulnerability_issues.find_by(
+                       directory: directory,
+                       vulnerability: vulnerability
+                     )
+                   end
       rescue Mongoid::Errors::DocumentNotFound
         nil
       end
