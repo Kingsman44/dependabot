@@ -205,7 +205,7 @@ module Dependabot
     def fetch_vulnerabilities
       return unless AppConfig.standalone? && vulnerability_alerts?
 
-      Github::Vulnerabilities::LocalContainer.call(package_ecosystem)
+      Github::Vulnerabilities::LocalStore.call(package_ecosystem)
     end
   end
 end

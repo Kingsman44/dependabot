@@ -4,7 +4,7 @@ module Github
   module Vulnerabilities
     # Local store for package ecosystem vulnerabilities
     #
-    class LocalContainer < ApplicationService
+    class LocalStore < ApplicationService
       def initialize(package_ecosystem)
         @package_ecosystem = package_ecosystem
       end
@@ -35,7 +35,7 @@ module Github
           vulnerability.withdrawn_at.nil?
         end
       rescue StandardError => e
-        log_error(e, "Failed to fetch vulnerability info. Security vulnerabilities will not be detected")
+        log_error(e, message_prefix: "Failed to fetch vulnerabilities. Security vulnerabilities will not be detected")
         []
       end
     end

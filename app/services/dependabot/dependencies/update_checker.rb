@@ -124,7 +124,7 @@ module Dependabot
       # @return [Array<Vulnerability>]
       def vulnerabilities
         @vulnerabilities ||= if config_entry.dig(:vulnerability_alerts, :enabled)
-                               Github::Vulnerabilities::LocalContainer
+                               Github::Vulnerabilities::LocalStore
                                  .call(config_entry[:package_ecosystem])
                                  .select { |vulnerability| vulnerability.package == dependency.name }
                              else
