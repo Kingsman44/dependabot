@@ -31,13 +31,6 @@ module Dependabot
         @project ||= Project.find_by(name: project_name)
       end
 
-      # Vulnerability alerts enabled
-      #
-      # @return [Boolean]
-      def vulnerability_alerts?
-        config_entry.dig(:vulnerability_alerts, :enabled)
-      end
-
       # Handle vulnerability issues
       #
       # @param [Dependabot::Dependencies::UpdatedDependency] updated_dep

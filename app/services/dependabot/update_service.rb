@@ -20,7 +20,7 @@ module Dependabot
 
   # Main entrypoint class for updating dependencies and creating merge requests
   #
-  class UpdateService < UpdateBase
+  class UpdateService < UpdateBase # rubocop:disable Metrics/ClassLength
     include ServiceModeConcern
 
     def initialize(project_name:, package_ecosystem:, directory:, dependency_name: nil)
@@ -35,6 +35,9 @@ module Dependabot
     #
     # @return [void]
     def call
+      group_dependencies
+      fetch_vulnerabilities
+
       update
     rescue Octokit::TooManyRequests
       raise TooManyRequestsError
@@ -47,6 +50,12 @@ module Dependabot
     private
 
     attr_reader :package_ecosystem, :directory, :dependency_name
+
+    # Close obsolete merge requests
+    #
+    # @param [String] dependency_name
+    # @return [void]
+    def close_obsolete_mrs(_dependency_name); end
 
     # Project
     #
@@ -83,12 +92,17 @@ module Dependabot
       Config::Fetcher.call(project_name)
     end
 
+    # Vulnerability alerts enabled
+    #
+    # @return [Boolean]
+    def vulnerability_alerts?
+      config_entry.dig(:vulnerability_alerts, :enabled)
+    end
+
     # Update project dependencies
     #
     # @return [void]
     def update
-      group_dependencies
-
       if config_entry[:groups] && dependency_groups&.none? { |group| !group.dependencies.empty? }
         log(:warn, "None of the dependencies matched the rules defined in the groups configurations!")
       end
@@ -159,12 +173,6 @@ module Dependabot
       end
     end
 
-    # Close obsolete merge requests
-    #
-    # @param [String] dependency_name
-    # @return [void]
-    def close_obsolete_mrs(_dependency_name); end
-
     # Check if mr should be created based on limits settings
     #
     # @param [Hash] mrs
@@ -185,6 +193,15 @@ module Dependabot
 
       log(:info, "  skipping update of #{dep_type} #{reason}")
       false
+    end
+
+    # Fetch package ecosystem vulnerability info
+    #
+    # @return [void]
+    def fetch_vulnerabilities
+      return unless AppConfig.standalone? && vulnerability_alerts?
+
+      Github::Vulnerabilities::LocalContainer.call(package_ecosystem)
     end
   end
 end
