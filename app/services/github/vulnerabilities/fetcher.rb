@@ -3,6 +3,7 @@
 module Github
   module Vulnerabilities
     class Fetcher < ApplicationService # rubocop:disable Metrics/ClassLength
+      using Rainbow
       include Graphql
 
       PACKAGE_ECOSYSTEMS = {
@@ -80,7 +81,7 @@ module Github
       #
       # @return [Array<Vulnerability>]
       def call
-        log(:info, "Fetching vulnerabilities from GitHub advisory database")
+        log(:info, "Fetching #{advisory_ecosystem.bright} vulnerabilities from GitHub advisory database")
 
         vulnerabilities = []
         page = 1
