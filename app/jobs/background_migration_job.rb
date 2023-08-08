@@ -9,10 +9,12 @@ class BackgroundMigrationJob < ApplicationJob
   #
   # @return [void]
   def perform
-    log(:info, "Running background migrations")
-    return log(:info, "No pending migrations") unless migrations_pending?
+    run_within_context({ job: "background-migrations" }) do
+      log(:info, "Running background migrations")
+      return log(:info, "No pending migrations") unless migrations_pending?
 
-    migrator.migrate
+      migrator.migrate
+    end
   end
 
   private
