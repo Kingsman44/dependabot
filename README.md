@@ -1,6 +1,6 @@
 # dependabot-gitlab
 
-**This project is not affiliated with, funded by, or associated with the Dependabot team, GitHub or GitLab**
+:warning: **This project is not affiliated with, funded by, or maintained by the Dependabot team, GitHub or GitLab** :warning:
 
 **This software is Work in Progress: features will appear and disappear, API will be changed, bugs will be introduced, your feedback is always welcome!**
 
@@ -43,13 +43,6 @@ Detailed changes for releases can be found in [CHANGELOG](./CHANGELOG.md) file o
 * Take a look at [contribution](./CONTRIBUTING.md) guidelines
 
 ## Support
-
-### Supported by
-
-[![jetbrains](images/jetbrains.png)](https://www.jetbrains.com/?from=dependabot-gitlab)
-[![gitlab foss](images/gitlab.png)](https://about.gitlab.com/solutions/open-source/)
-
-### Sponsor
 
 If you find this project useful, you can help me cover hosting costs of my `dependabot-gitlab` test instance:
 
