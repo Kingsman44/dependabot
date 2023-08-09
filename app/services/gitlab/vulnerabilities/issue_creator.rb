@@ -5,7 +5,8 @@ module Gitlab
     class IssueCreator < ApplicationService
       using Rainbow
 
-      VULNERABILITY_SEVERITY_LABELS = {
+      VULNERABILITY_ISSUE_LABELS = {
+        "security" => "#eee600",
         "severity:low" => "#00b140",
         "severity:moderate" => "#eee600",
         "severity:high" => "#ed9121",
@@ -23,7 +24,7 @@ module Gitlab
         @project = project
         @vulnerability = vulnerability
         @dependency_file = dependency_file
-        @assignees = Gitlab::UserFinder.call(assignees)
+        @assignees = assignees
         @confidential = confidential
       end
 
@@ -31,10 +32,10 @@ module Gitlab
         return log(:info, "   vulnerability issue already exists: #{issue.web_url.bright}") if issue
 
         gitlab_issue = gitlab.create_issue(
-          project.forked_from_name || project.name,
+          project_name,
           vulnerability.summary,
           description: issue_body,
-          labels: "security,#{severity_label}",
+          labels: labels.compact.join(","),
           confidential: confidential,
           **assignees_option
         )
@@ -54,10 +55,31 @@ module Gitlab
 
       private
 
-      attr_reader :project, :vulnerability, :dependency_file, :assignees, :confidential, :standalone
+      attr_reader :project, :vulnerability, :dependency_file, :assignees, :confidential
 
       delegate :directory, to: :dependency_file
       delegate :standalone?, to: AppConfig
+
+      # Project name for issue creation
+      #
+      # @return [String]
+      def project_name
+        @project_name ||= project.forked_from_name || project.name
+      end
+
+      # Assignee id's
+      #
+      # @return [Array]
+      def assignee_ids
+        @assignee_ids ||= UserFinder.call(assignees)
+      end
+
+      # Severity label
+      #
+      # @return [String]
+      def severity_label
+        @severity_label ||= "severity:#{vulnerability.severity.downcase}"
+      end
 
       # Vulnerability issue template
       #
@@ -66,16 +88,16 @@ module Gitlab
         IssueTemplate.call(vulnerability, dependency_file)
       end
 
-      # Issue already exists
+      # Existing vulnerability issue
       #
       # @return [<VulnerabilityIssue, Gitlab::ObjectifiedHash>]
       def issue
         @issue ||= if standalone?
                      gitlab.issues(
-                       project.forked_from_name || project.name,
+                       project_name,
                        labels: "security,#{severity_label}",
                        search: vulnerability.summary
-                     ).tap { |issues| issues.empty? ? nil : issues.first }
+                     ).then { |issues| issues.empty? ? nil : issues.first }
                    else
                      project.vulnerability_issues.find_by(
                        directory: directory,
@@ -90,21 +112,26 @@ module Gitlab
       #
       # @return [Hash]
       def assignees_option
-        return {} unless assignees
+        return {} unless assignee_ids
 
-        assignees.size == 1 ? { assignee_id: assignees.first } : { assignee_ids: assignees }
+        assignee_ids.size == 1 ? { assignee_id: assignee_ids.first } : { assignee_ids: assignee_ids }
       end
 
-      # Severity label
+      # Vulnerability issue labels
       #
-      # @return [String]
-      def severity_label
-        "severity:#{vulnerability.severity.downcase}".tap do |label|
+      # @return [Array]
+      def labels
+        ["security", "severity:#{vulnerability.severity.downcase}"].map do |label|
           LabelCreator.call(
-            project_name: project.forked_from_name || project.name,
+            project_name: project_name,
             name: label,
-            color: VULNERABILITY_SEVERITY_LABELS[label]
+            color: VULNERABILITY_ISSUE_LABELS[label]
           )
+
+          label
+        rescue Gitlab::Error::Error => e
+          log_error(e, message_prefix: "Failed to create label '#{label}' in project '#{project_name}'")
+          nil
         end
       end
     end
