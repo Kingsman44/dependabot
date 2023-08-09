@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Gitlab::Hooks::Updater, epic: :services, feature: :gitlab do
+describe Gitlab::Hooks::Updater do
   let(:gitlab) { instance_double("Gitlab::Client", edit_project_hook: Gitlab::ObjectifiedHash.new(id: id)) }
   let(:project_name) { "project name" }
   let(:branch) { "master" }

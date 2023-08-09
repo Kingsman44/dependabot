@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Project, :integration, epic: :models do
+describe Project, :integration do
   let(:project) { create(:project, gitlab_access_token: access_token) }
   let(:access_token) { "test-token" }
 

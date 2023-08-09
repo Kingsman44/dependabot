@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Update::Triggers::DependencyUpdate, :integration, feature: "dependency updates" do
+describe Update::Triggers::DependencyUpdate, :integration do
   include ActiveJob::TestHelper
 
   subject(:service) { described_class }

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Update::Routers::MergeRequest::Update, integration: true do
+describe Update::Routers::MergeRequest::Update, :integration do
   subject(:update) do
     described_class.call(
       project_name: project.name,

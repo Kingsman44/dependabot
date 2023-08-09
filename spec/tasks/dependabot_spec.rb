@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe "rake", epic: :tasks do # rubocop:disable RSpec/DescribeClass
+describe "rake" do # rubocop:disable RSpec/DescribeClass
   include_context "with rake helper"
 
   describe "dependabot:update", :standalone do

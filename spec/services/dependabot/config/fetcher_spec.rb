@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Dependabot::Config::Fetcher, epic: :services, feature: :configuration do
+describe Dependabot::Config::Fetcher do
   subject(:fetched_config) { described_class.call(project) }
 
   include_context "with dependabot helper"

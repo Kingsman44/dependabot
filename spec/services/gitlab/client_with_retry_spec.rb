@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Gitlab::ClientWithRetry, epic: :services, feature: :gitlab do
+describe Gitlab::ClientWithRetry do
   subject(:client) { described_class }
 
   include_context "with dependabot helper"

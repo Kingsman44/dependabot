@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Gitlab::Hooks::Finder, epic: :services, feature: :gitlab do
+describe Gitlab::Hooks::Finder do
   let(:gitlab) { instance_double("Gitlab::Client") }
   let(:project_name) { "project name" }
   let(:hook_url) { "#{AppConfig.dependabot_url}/api/v2/hooks" }

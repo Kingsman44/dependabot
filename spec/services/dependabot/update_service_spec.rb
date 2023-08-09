@@ -2,7 +2,7 @@
 
 require "octokit/rate_limit"
 
-describe Dependabot::UpdateService, :integration, epic: :services, feature: :dependabot do
+describe Dependabot::UpdateService, :integration do
   subject(:update_dependencies) do
     described_class.call(
       project_name: project.name,

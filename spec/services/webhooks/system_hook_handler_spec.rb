@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Webhooks::SystemHookHandler, integration: true, epic: :services, feature: :webhooks do
+describe Webhooks::SystemHookHandler, :integration do
   subject(:result) do
     described_class.call(
       event_name: event,

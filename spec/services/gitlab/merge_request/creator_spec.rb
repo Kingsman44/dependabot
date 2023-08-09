@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Gitlab::MergeRequest::Creator, :integration, epic: :services, feature: :gitlab do
+describe Gitlab::MergeRequest::Creator do
   subject(:creator_call) do
     described_class.call(
       project: project,

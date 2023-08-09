@@ -2,7 +2,7 @@
 
 require "tempfile"
 
-describe Dependabot::Config::Parser, epic: :services, feature: :configuration do
+describe Dependabot::Config::Parser do
   subject(:parsed_config) { described_class.call(config_yml, project_name) }
 
   include_context "with dependabot helper"

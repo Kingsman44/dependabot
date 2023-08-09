@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Dependabot::Files::Parser, epic: :services, feature: :dependabot do
+describe Dependabot::Files::Parser do
   include_context "with dependabot helper"
 
   let(:parser) { instance_double("Dependabot::Bundler::FileParser", parse: nil) }

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Dependabot::Dependencies::UpdateChecker, :integration, epic: :services, feature: :dependabot do
+describe Dependabot::Dependencies::UpdateChecker, :integration do
   subject(:update_checker) do
     described_class.call(
       dependency: dependency,

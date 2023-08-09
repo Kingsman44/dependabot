@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe ProjectRegistrationJob, epic: :jobs, type: :job, feature: "project registration" do
+describe ProjectRegistrationJob, type: :job do
   include ActiveJob::TestHelper
 
   subject(:job) { described_class }

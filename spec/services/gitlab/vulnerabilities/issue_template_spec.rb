@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Gitlab::Vulnerabilities::IssueTemplate, epic: :services, feature: :gitlab do
+describe Gitlab::Vulnerabilities::IssueTemplate do
   subject(:actual_template) do
     described_class.call(vulnerability, instance_double(Dependabot::DependencyFile, path: "Gemfile", directory: "/"))
   end

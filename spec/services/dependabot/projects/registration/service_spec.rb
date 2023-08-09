@@ -26,7 +26,7 @@ shared_examples "project removed" do
   end
 end
 
-describe Dependabot::Projects::Registration::Service, integration: true, epic: :services, feature: :dependabot do
+describe Dependabot::Projects::Registration::Service, :integration do
   subject(:sync) { described_class }
 
   let(:gitlab) { instance_double("Gitlab::Client", projects: projects_response) }

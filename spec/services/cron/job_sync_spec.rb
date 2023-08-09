@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Cron::JobSync, integration: true, epic: :services, feature: :cron do
+describe Cron::JobSync, :integration do
   let(:project) { create(:project, config_yaml: config_yaml) }
   let(:config) { project.configuration.updates }
   let(:cron_job_transformer) { ->(job) { { name: job.name, args: job.args, cron: job.cron, klass: job.klass } } }
