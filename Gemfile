@@ -33,6 +33,7 @@ gem "sidekiq", "~> 6.5.8"
 gem "sidekiq_alive", "~> 2.2.3", require: false
 gem "sidekiq-cron", "~> 1.10"
 gem "sprockets-rails", "~> 3.4"
+gem "stackprof", "~> 0.2.25", require: false
 gem "terminal-table", "~> 3.0"
 gem "tzinfo-data", "~> 1.2023"
 gem "warning", "~> 1.3", require: false
