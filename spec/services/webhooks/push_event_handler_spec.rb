@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Webhooks::PushEventHandler, :aggregate_failures, integration: true, epic: :services, feature: :webhooks do
+describe Webhooks::PushEventHandler, :aggregate_failures, :integration do
   subject { described_class }
 
   let(:job) { instance_double("Sidekiq::Cron::Job", name: "#{project.name}:bundler:/", destroy: true) }

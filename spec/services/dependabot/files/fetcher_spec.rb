@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Dependabot::Files::Fetcher, epic: :services, feature: :dependabot do
+describe Dependabot::Files::Fetcher do
   subject do
     described_class.call(
       project_name: project.name,

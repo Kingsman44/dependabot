@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Dependabot::MergeRequest::RecreateService, integration: true do
+describe Dependabot::MergeRequest::RecreateService, :integration do
   subject(:update) do
     described_class.call(
       project_name: project.name,

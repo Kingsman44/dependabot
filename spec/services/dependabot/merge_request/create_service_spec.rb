@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Dependabot::MergeRequest::CreateService, integration: true, epic: :services, feature: :dependabot do
+describe Dependabot::MergeRequest::CreateService, :integration do
   include_context "with dependabot helper"
 
   let(:pr_updater) { instance_double("Dependabot::PullRequestUpdater", update: nil) }

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Gitlab::ConfigFile::Checker, epic: :services, feature: :gitlab do
+describe Gitlab::ConfigFile::Checker do
   subject { described_class.call(project_name, branch) }
 
   let(:gitlab) { instance_double("Gitlab::client") }

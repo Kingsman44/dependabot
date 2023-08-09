@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Dependabot::Dependencies::UpdatedDependency, epic: :services, feature: :dependabot do
+describe Dependabot::Dependencies::UpdatedDependency do
   subject(:updated_dependency) do
     described_class.new(
       dependency: dependency,

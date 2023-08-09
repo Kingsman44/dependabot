@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Dependabot::Config::Registries::Parser, epic: :services, feature: :dependabot do
+describe Dependabot::Config::Registries::Parser do
   subject(:parsed_registries) { described_class.call(registries) }
 
   context "with correctly configured registries" do

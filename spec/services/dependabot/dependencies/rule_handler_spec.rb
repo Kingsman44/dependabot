@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Dependabot::Dependencies::RuleHandler, epic: :services, feature: :dependabot do
+describe Dependabot::Dependencies::RuleHandler do
   subject(:rule_handler_return) do
     described_class.new(
       dependency: dependency,

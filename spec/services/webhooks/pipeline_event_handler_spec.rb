@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Webhooks::PipelineEventHandler, integration: true, epic: :services, feature: :webhooks do
+describe Webhooks::PipelineEventHandler, :integration do
   include_context "with dependabot helper"
 
   let(:gitlab) { instance_double("Gitlab::Client", accept_merge_request: nil) }

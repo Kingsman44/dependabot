@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Dependabot::Projects::Creator, integration: true, epic: :services, feature: :dependabot do
+describe Dependabot::Projects::Creator, :integration do
   subject(:create_project) { described_class.call(project.name) }
 
   let(:config_yaml) do

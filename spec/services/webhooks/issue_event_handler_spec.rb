@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Webhooks::IssueEventHandler, :integration, epic: :services, feature: :webhooks do
+describe Webhooks::IssueEventHandler, :integration do
   subject(:issue_handler) { described_class.call(project_name: project.name, issue_iid: vulnerability_issue.iid) }
 
   let(:status) { "opened" }

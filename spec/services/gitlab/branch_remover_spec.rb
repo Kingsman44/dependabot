@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Gitlab::BranchRemover, epic: :services, feature: :gitlab do
+describe Gitlab::BranchRemover do
   let(:gitlab) { instance_double("Gitlab::Client", delete_branch: "", branch: "") }
   let(:project_name) { "project-name" }
   let(:branch) { "branch-name" }

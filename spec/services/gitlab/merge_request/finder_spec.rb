@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Gitlab::MergeRequest::Finder, epic: :services, feature: :gitlab do
+describe Gitlab::MergeRequest::Finder do
   subject(:mr_finder_return) do
     described_class.call(project: project_name, **search_params)
   end

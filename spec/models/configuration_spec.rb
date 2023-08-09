@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Configuration, :integration, epic: :models do
+describe Configuration, :integration do
   let!(:project) { create(:project, config_yaml: config_yaml) }
 
   let(:persisted_project) { Project.find_by(name: project.name) }

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Cron::Schedule, epic: :services, feature: :configuration do
+describe Cron::Schedule do
   subject(:cron) { described_class }
 
   let(:time) { "2:00" }
