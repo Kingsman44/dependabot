@@ -209,17 +209,19 @@ resource "helm_release" "dependabot" {
     }),
     yamlencode({
       env = {
-        sentryDsn           = sensitive(var.sentry_dsn)
-        dependabotUrl       = "https://${var.dependabot_host}"
-        mongoDbUri          = "mongodb+srv://${var.mongodb_username}:${sensitive(var.mongodb_password)}@${sensitive(var.mongodb_host)}/${var.mongodb_db_name}?retryWrites=true&w=majority&authSource=admin"
-        redisUrl            = sensitive(var.redis_url)
-        redisTimeout        = 3
-        commandsPrefix      = "@dependabot-bot"
-        updateRetry         = false
-        logColor            = true
-        logLevel            = var.log_level
-        sentryIgnoredErrors = ["Redis::CannotConnectError", "Dependabot::PrivateSourceAuthenticationFailure"]
-        expireRunData       = 604800
+        sentryDsn                = sensitive(var.sentry_dsn)
+        dependabotUrl            = "https://${var.dependabot_host}"
+        mongoDbUri               = "mongodb+srv://${var.mongodb_username}:${sensitive(var.mongodb_password)}@${sensitive(var.mongodb_host)}/${var.mongodb_db_name}?retryWrites=true&w=majority&authSource=admin"
+        redisUrl                 = sensitive(var.redis_url)
+        redisTimeout             = 3
+        commandsPrefix           = "@dependabot-bot"
+        updateRetry              = false
+        logColor                 = true
+        logLevel                 = var.log_level
+        sentryIgnoredErrors      = ["Redis::CannotConnectError", "Dependabot::PrivateSourceAuthenticationFailure"]
+        expireRunData            = 604800
+        sentryTracesSampleRate   = "1.0"
+        sentryProfilesSampleRate = "1.0"
       }
     }),
     yamlencode({
