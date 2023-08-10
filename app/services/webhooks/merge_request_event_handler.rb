@@ -19,7 +19,8 @@ module Webhooks
       return reopen_mr if reopened?
       return close_mr if closed?
       return update_ecosystem_mrs if merged?
-      return rebase_mr if approved?
+
+      rebase_mr if approved?
     rescue Mongoid::Errors::DocumentNotFound
       nil
     end
