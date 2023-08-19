@@ -158,13 +158,6 @@
     - <<: *merge_train
       changes: *dependency_changes
 
-.rules:license-scan:
-  rules:
-    - <<: *main
-      changes: *dependency_changes
-    - <<: *merge_train
-      changes: *dependency_changes
-
 .rules:container-scan:
   rules:
     - <<: *fork

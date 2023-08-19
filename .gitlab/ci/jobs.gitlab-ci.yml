@@ -1,7 +1,6 @@
 include:
   - template: Dependency-Scanning.gitlab-ci.yml
   - template: Security/SAST.gitlab-ci.yml
-  - template: Security/License-Scanning.gitlab-ci.yml
 
 # ======================================================================================================================
 # Runners
@@ -252,19 +251,6 @@ include:
 .dependency_scan:
   stage: static analysis
   extends: gemnasium-dependency_scanning
-
-.license_scan:
-  stage: static analysis
-  extends: license_scanning
-  variables:
-    LICENSE_FINDER_CLI_OPTS: --enabled-package-managers=bundler
-  cache:
-    key:
-      prefix: license
-      files:
-        - Gemfile.lock
-    paths:
-      - .gitlab/cache
 
 .container_scan:
   stage: static analysis

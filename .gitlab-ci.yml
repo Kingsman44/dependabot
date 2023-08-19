@@ -123,12 +123,6 @@ dependency-scan:
     - .rules:dependency-scan
   needs: []
 
-license-scan:
-  extends:
-    - .license_scan
-    - .rules:license-scan
-  needs: []
-
 container-scan:
   extends:
     - .container_scan
