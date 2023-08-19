@@ -3,7 +3,7 @@ layout: home
 
 hero:
   name: dependabot-gitlab
-  text: dependabot-core powered dependency management for GitLab
+  text: orchestrator for dependabot-core library to create dependency update merge requests for GitLab projects
   actions:
     - theme: brand
       text: Get Started
