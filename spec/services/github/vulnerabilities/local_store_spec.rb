@@ -9,12 +9,18 @@ describe Github::Vulnerabilities::LocalStore do
     RequestStore.clear!
   end
 
-  it "skips unsupported package ecosystems" do
-    expect(described_class.call("unsupported")).to eq([])
-  end
+  context "without github access token" do
+    before do
+      allow(CredentialsConfig).to receive(:github_access_token).and_return(nil)
+    end
 
-  it "returns empty array without github access token" do
-    expect(described_class.call("npm")).to eq([])
+    it "skips unsupported package ecosystems" do
+      expect(described_class.call("unsupported")).to eq([])
+    end
+
+    it "returns empty array without github access token" do
+      expect(described_class.call("npm")).to eq([])
+    end
   end
 
   context "with github access token" do

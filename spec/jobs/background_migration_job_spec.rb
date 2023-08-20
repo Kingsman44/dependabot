@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 describe BackgroundMigrationJob, type: :job do
-  include ActiveJob::TestHelper
-
   subject(:job) { described_class }
 
   let(:migrations_path) { Rails.root.join("db/migrate/background") }
@@ -20,13 +18,15 @@ describe BackgroundMigrationJob, type: :job do
     allow(migrator).to receive(:migrated) { migrated }
   end
 
-  it "queues job in hooks queue" do
-    expect { job.perform_later }.to have_enqueued_job(job).on_queue("low")
+  it { is_expected.to be_retryable false }
+
+  it "queues job in low queue" do
+    expect { job.perform_later }.to enqueue_sidekiq_job.on("low")
   end
 
   context "with pending migrations" do
     it "performs migrations" do
-      perform_enqueued_jobs { job.perform_later }
+      job.perform_now
 
       expect(migrator).to have_received(:migrate)
     end
@@ -36,7 +36,7 @@ describe BackgroundMigrationJob, type: :job do
     let(:migrated) { [1, 2] }
 
     it "skips migrations" do
-      perform_enqueued_jobs { job.perform_later }
+      job.perform_now
 
       expect(migrator).not_to have_received(:migrate)
     end
