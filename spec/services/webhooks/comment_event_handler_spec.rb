@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 describe Webhooks::CommentEventHandler, :integration do
-  include ActiveJob::TestHelper
-
   subject(:action) do
     described_class.call(
       discussion_id: discussion_id,
@@ -61,12 +59,14 @@ describe Webhooks::CommentEventHandler, :integration do
     let(:project) { create(:project_with_mr) }
     let(:command) { "$dependabot recreate" }
 
-    it "recreates merge request" do
-      ActiveJob::Base.queue_adapter = :test
+    before do
+      allow(Mr::RecreateJob).to receive(:perform_later)
+    end
 
-      expect { action }.to have_enqueued_job(job)
-        .with(project.name, mr_iid, discussion_id)
-        .on_queue("high")
+    it "triggers merge request recreate job" do
+      action
+
+      expect(Mr::RecreateJob).to have_received(:perform_later).with(project.name, mr_iid, discussion_id)
     end
   end
 end

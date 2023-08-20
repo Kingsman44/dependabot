@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 describe UpdateRunnerJob, :integration, type: :job do
-  include ActiveJob::TestHelper
-
   subject(:job) { described_class }
 
   let(:project) { create(:project) }
@@ -20,14 +18,16 @@ describe UpdateRunnerJob, :integration, type: :job do
     allow(Update::Routers::DependencyUpdate).to receive(:call)
   end
 
-  it "queues job" do
-    expect { job.perform_later(args) }.to have_enqueued_job(job)
+  it { is_expected.to be_retryable UpdaterConfig.job_retries }
+
+  it "queues job on default queue" do
+    expect { job.perform_later(args) }.to enqueue_sidekiq_job
       .with(args)
-      .on_queue("default")
+      .on("default")
   end
 
   it "performs enqued job and saves last enqued time", :aggregate_failures do
-    perform_enqueued_jobs { job.perform_later(args) }
+    job.perform_now(args)
 
     expect(Update::Routers::DependencyUpdate).to have_received(:call).with(*args.values)
   end

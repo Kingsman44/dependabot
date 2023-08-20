@@ -147,8 +147,6 @@ describe Webhooks::MergeRequestEventHandler, :integration do
   end
 
   context "with mr merge action", :aggregate_failures do
-    ActiveJob::Base.queue_adapter = :test
-
     let(:action) { "merge" }
 
     before do
