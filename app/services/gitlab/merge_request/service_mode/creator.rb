@@ -8,7 +8,7 @@ module Gitlab
         #
         # @return [Gitlab::ObjectifiedHash]
         def call
-          @mr = super
+          super
           return unless mr
 
           persist_mr
@@ -17,8 +17,6 @@ module Gitlab
         end
 
         private
-
-        attr_reader :mr
 
         # Persist merge request
         #

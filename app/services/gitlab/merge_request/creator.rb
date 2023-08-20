@@ -7,6 +7,7 @@ module Gitlab
 
     class Creator < ApplicationService
       include ServiceModeConcern
+      include Vulnerabilities::Helpers
 
       MR_OPTIONS = %i[
         custom_labels
@@ -18,7 +19,7 @@ module Gitlab
       # @param [Project] project
       # @param [Dependabot::Files::Fetchers::Base] fetcher
       # @param [Hash] config_entry
-      # @param [Dependabot::UpdatedDependency] updated_dependency
+      # @param [Dependabot::Dependencies::UpdatedDependency] updated_dependency
       # @param [Number] target_project_id
       def initialize(project:, fetcher:, config_entry:, updated_dependency:, credentials:, target_project_id:)
         @project = project
@@ -35,7 +36,11 @@ module Gitlab
       #
       # @return [Gitlab::ObjectifiedHash]
       def call
-        gitlab_creator.create
+        @mr = gitlab_creator.create
+        return unless mr
+
+        add_severity_labels if vulnerable?
+        mr
       end
 
       private
@@ -47,7 +52,8 @@ module Gitlab
                   :updated_dependency,
                   :config_entry,
                   :credentials,
-                  :target_project_id
+                  :target_project_id,
+                  :mr
 
       # Gitlab merge request creator
       #
@@ -132,6 +138,20 @@ module Gitlab
         return false unless updated_dependency.auto_mergeable?
 
         config_entry.dig(:auto_merge, :squash).nil? ? false : true
+      end
+
+      # Add vulnerability severity labels
+      #
+      # @return [void]
+      def add_severity_labels
+        labels = updated_dependency.vulnerabilities
+                                   .map { |vuln| "severity:#{vuln.severity.downcase}" }.uniq
+                                   .filter_map { |label| create_vulnerability_label(project.name, label) }
+                                   .join(",")
+
+        gitlab.update_merge_request(project.name, mr.iid, add_labels: labels)
+      rescue Gitlab::Error::Error => e
+        log_error(e, message_prefix: "Failed to add severity labels to merge request #{mr.web_url}")
       end
 
       # MR message footer with available commands
