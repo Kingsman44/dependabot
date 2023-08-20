@@ -1,3 +1,4 @@
+import { test as setup } from '@playwright/test';
 import { v2 as compose } from "docker-compose";
 import { env } from "process";
 import { readFileSync } from "fs";
@@ -53,10 +54,10 @@ const setupE2eEnvironment = async () => {
   console.log("  successfully started test environment");
 };
 
-async function globalSetup() {
+setup("set-up environment", async () => {
+  setup.slow();
+
   if (env.SETUP_E2E_ENVIRONMENT != "true") return console.log("Skipping E2E environment setup...");
 
   await setupE2eEnvironment();
-}
-
-export default globalSetup;
+});
