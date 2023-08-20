@@ -256,7 +256,9 @@ describe "dependency updates", :system, type: :request do
             { name: :user, params: { username: "jane" } },
             { name: :no_branch, params: { dependency: dependency_name } },
             { name: :create_commits, params: { dependency: dependency_name } },
-            { name: :create_mr, params: { dependency: dependency_name, iid: 1 } }
+            { name: :create_mr, params: { dependency: dependency_name, iid: 1 } },
+            { name: :create_severity_label, params: { name: "high", color: "ed9121" } },
+            { name: :update_mr, params: { iid: 1, severity: "high" } }
           ]
         end
 

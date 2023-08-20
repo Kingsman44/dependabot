@@ -5,13 +5,7 @@ module Gitlab
     class IssueCreator < ApplicationService
       using Rainbow
 
-      VULNERABILITY_ISSUE_LABELS = {
-        "security" => "#eee600",
-        "severity:low" => "#00b140",
-        "severity:moderate" => "#eee600",
-        "severity:high" => "#ed9121",
-        "severity:critical" => "#ff0000"
-      }.freeze
+      include Helpers
 
       # Vulnerability issue creator
       #
@@ -35,7 +29,7 @@ module Gitlab
           project_name,
           vulnerability.summary,
           description: issue_body,
-          labels: labels.compact.join(","),
+          labels: issue_labels,
           confidential: confidential,
           **assignees_option
         )
@@ -117,22 +111,13 @@ module Gitlab
         assignee_ids.size == 1 ? { assignee_id: assignee_ids.first } : { assignee_ids: assignee_ids }
       end
 
-      # Vulnerability issue labels
+      # Issue labels
       #
-      # @return [Array]
-      def labels
-        ["security", "severity:#{vulnerability.severity.downcase}"].map do |label|
-          LabelCreator.call(
-            project_name: project_name,
-            name: label,
-            color: VULNERABILITY_ISSUE_LABELS[label]
-          )
-
-          label
-        rescue Gitlab::Error::Error => e
-          log_error(e, message_prefix: "Failed to create label '#{label}' in project '#{project_name}'")
-          nil
-        end
+      # @return [String]
+      def issue_labels
+        ["security", "severity:#{vulnerability.severity.downcase}"]
+          .filter_map { |label| create_vulnerability_label(project_name, label) }
+          .join(",")
       end
     end
   end

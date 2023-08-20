@@ -322,6 +322,14 @@
         {
           "id": 15387020,
           "name": "security"
+        },
+        {
+          "id": 15387021,
+          "name": "severity:high"
+        },
+        {
+          "id": 15387022,
+          "name": "severity:critical"
         }
       ]
 
@@ -398,7 +406,32 @@
         "iid": 1,
         "project_id": 32058529,
         "web_url": "https://gitlab.com/dependabot-gitlab/testing/-/merge_requests/1",
-        "reference": "!2",
+        "reference": "!1",
+        "references": {
+          "short": "!1",
+          "relative": "!1",
+          "full": "dependabot-gitlab/testing!1"
+        }
+      }
+
+# Set labels
+- request:
+    path: /api/v4/projects/dependabot-gitlab%2Ftesting/merge_requests/1
+    method: PUT
+    body:
+      matcher: ShouldContainSubstring
+      value: add_labels=severity%3Ahigh%2Cseverity%3Acritical
+  response:
+    status: 200
+    headers:
+      Content-Type: application/json
+    body: |
+      {
+        "id": 1,
+        "iid": 1,
+        "project_id": 32058529,
+        "web_url": "https://gitlab.com/dependabot-gitlab/testing/-/merge_requests/1",
+        "reference": "!1",
         "references": {
           "short": "!1",
           "relative": "!1",
