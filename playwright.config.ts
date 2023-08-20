@@ -13,8 +13,6 @@ export default defineConfig({
   retries: 0,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
   reporter: [["list"], ["junit", { outputFile: "tmp/playwright.xml" }]],
-  /* Set up environment via docker-compose */
-  globalSetup: require.resolve("./spec/e2e/tests/global-setup.ts"),
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('/')`. */
@@ -24,12 +22,18 @@ export default defineConfig({
   /* Configure projects for major browsers */
   projects: [
     {
+      name: "setup",
+      testMatch: "global-setup\.ts"
+    },
+    {
       name: "api",
       testMatch: "api/**/*.spec.ts",
+      dependencies: ["setup"]
     },
     {
       name: "ui",
       testMatch: "ui/**/*.spec.ts",
+      dependencies: ["setup"]
     }
   ]
 });
