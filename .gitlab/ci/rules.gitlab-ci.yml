@@ -53,6 +53,13 @@
   - deploy/.terraform.lock.hcl
 
 .e2e_test_changes: &e2e_test_changes
+  - app/assets/**/*
+  - app/api/v2/**/*.rb
+  - app/controllers/**/*.rb
+  - app/helpers/**/*.rb
+  - app/models/**/*.rb
+  - app/services/**/*.rb
+  - app/views/**/*.rb
   - spec/e2e/**/*
   - playright.config.ts
 
@@ -104,16 +111,14 @@
 
 .rules:compile-assets:
   rules:
+    - *main
+    - *release
+    - *web
+    - *mr-run-all-tests
     - <<: *mr
       changes: *e2e_test_changes
     - <<: *mr
       changes: *dependency_changes
-    - *mr-build-all-images
-    - *mr-run-all-tests
-    - *merge_train
-    - *main
-    - *release
-    - *web
 
 .rules:build-core-image:
   rules:
@@ -121,7 +126,7 @@
       variables: *fork-image-variables
     - <<: *main
       variables:
-        LATEST_TAG: latest-main
+        LATEST_TAG: main-latest
         BUILD_PLATFORM: linux/amd64,linux/arm64
     - <<: *release
       variables:
@@ -130,9 +135,10 @@
       changes: *e2e_test_changes
     - <<: *mr
       changes: *dependency_changes
-    - *mr-build-all-images
+    - <<: *mr-build-all-images
+      variables:
+        BUILD_PLATFORM: linux/amd64,linux/arm64
     - *mr-run-all-tests
-    - *merge_train
     - *web
 
 .rules:build-ecosystem-images:
@@ -141,11 +147,18 @@
       variables: *fork-image-variables
     - <<: *main
       variables:
-        LATEST_TAG: latest-main
+        LATEST_TAG: main-latest
+        BUILD_PLATFORM: linux/amd64,linux/arm64
     - <<: *release
       variables:
         BUILD_PLATFORM: linux/amd64,linux/arm64
-    - *mr-build-all-images
+    - <<: *mr
+      changes: *e2e_test_changes
+    - <<: *mr
+      changes: *dependency_changes
+    - <<: *mr-build-all-images
+      variables:
+        BUILD_PLATFORM: linux/amd64,linux/arm64
     - *web
 
 # ---------------------------------------------------------------------------------------------
@@ -187,19 +200,23 @@
   rules:
     - <<: *fork
       variables: *fork-image-variables
-    - <<: *main
-    - <<: *mr-run-all-tests
+    - *main
+    - *release
+    - *mr-run-all-tests
     - <<: *mr
       changes: *e2e_test_changes
-    - <<: *merge_train
-      changes: *e2e_test_changes
-    - *release
+    - <<: *mr
+      changes: *dependency_changes
 
 .rules:standalone-test:
   rules:
     - *main
     - *release
     - *mr-run-all-tests
+    - <<: *mr
+      changes: *e2e_test_changes
+    - <<: *mr
+      changes: *dependency_changes
 
 # ---------------------------------------------------------------------------------------------
 # Report stage rules
