@@ -1,5 +1,6 @@
 ---
 categories:
+  breaking: "💥 Breaking changes"
   security: "⚠️ Security updates"
   feature: "🚀 New features"
   improvement: "🔬 Improvements"
