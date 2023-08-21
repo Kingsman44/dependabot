@@ -131,13 +131,13 @@
     - <<: *release
       variables:
         BUILD_PLATFORM: linux/amd64,linux/arm64
+    - <<: *mr-build-all-images
+      variables:
+        BUILD_PLATFORM: linux/amd64,linux/arm64
     - <<: *mr
       changes: *e2e_test_changes
     - <<: *mr
       changes: *dependency_changes
-    - <<: *mr-build-all-images
-      variables:
-        BUILD_PLATFORM: linux/amd64,linux/arm64
     - *mr-run-all-tests
     - *web
 
@@ -152,13 +152,11 @@
     - <<: *release
       variables:
         BUILD_PLATFORM: linux/amd64,linux/arm64
-    - <<: *mr
-      changes: *e2e_test_changes
-    - <<: *mr
-      changes: *dependency_changes
     - <<: *mr-build-all-images
       variables:
         BUILD_PLATFORM: linux/amd64,linux/arm64
+    - <<: *mr
+      changes: *dependency_changes
     - *web
 
 # ---------------------------------------------------------------------------------------------
