@@ -150,7 +150,6 @@ resource "helm_release" "dependabot" {
     yamlencode({
       image = {
         repository = var.image_registry
-        pullPolicy = "Always"
       }
     }),
     yamlencode({
