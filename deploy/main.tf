@@ -234,6 +234,14 @@ resource "helm_release" "dependabot" {
           }
         }
       }
+      backgroundTasksJob = {
+        resources = {
+          requests = {
+            cpu    = "250m"
+            memory = "512Mi"
+          }
+        }
+      }
     }),
     yamlencode({
       project_registration = {
