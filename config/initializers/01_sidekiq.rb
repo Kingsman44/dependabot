@@ -5,13 +5,7 @@ Sidekiq.configure_server do |config|
   config.redis = AppConfig.redis_config
 
   config.on(:startup) do
-    Dependabot::Projects::Registration::JobCreator.call
-    Github::Vulnerabilities::UpdateJobCreator.call
-    LogEntryExpiryUpdater.call
-
     Yabeda::Prometheus::Exporter.start_metrics_server! if AppConfig.metrics
-
-    BackgroundMigrationJob.set(wait: 1.minute).perform_later
   end
 
   require "sidekiq_alive"
