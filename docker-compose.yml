@@ -5,8 +5,7 @@
 version: "3.8"
 
 # Dependabot-gitlab base image
-x-base-image: &base_image
-  "${BASE_IMAGE:-andrcuns/dependabot-gitlab:2.0.0-alpha.3}"
+x-base-image: &base_image "${BASE_IMAGE:-andrcuns/dependabot-gitlab:2.0.0-alpha.3}"
 
 # Option documentation
 # https://gitlab.com/dependabot-gitlab/dependabot/-/blob/master/doc/environment.md
@@ -166,6 +165,17 @@ services:
       timeout: 2s
       retries: 18
       start_period: 5s
+
+  background-tasks:
+    image: *base_image
+    depends_on:
+      - web
+      - worker
+    volumes:
+      - tmp:/home/dependabot/app/tmp
+    environment:
+      <<: *environment_variables
+    command: rails background_tasks:run_post_deploy_tasks
 
 volumes:
   redis-data:

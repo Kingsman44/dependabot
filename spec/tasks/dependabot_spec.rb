@@ -150,7 +150,7 @@ describe "rake" do # rubocop:disable RSpec/DescribeClass
   end
 
   # rubocop:disable RSpec/MessageChain
-  describe "dependabot:check_db" do
+  describe "background_tasks:check_db" do
     before do
       allow(Mongoid).to receive_message_chain("client.database_names.present?")
     end
@@ -160,7 +160,7 @@ describe "rake" do # rubocop:disable RSpec/DescribeClass
     end
   end
 
-  describe "dependabot:check_redis" do
+  describe "background_tasks:check_redis" do
     let(:redis) { instance_double("Redis", ping: "PONG", close: nil) }
 
     before do

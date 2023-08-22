@@ -12,3 +12,4 @@ function print_service_logs() {
 print_service_logs "migration"
 print_service_logs "web"
 print_service_logs "worker"
+print_service_logs "background-tasks"
