@@ -115,6 +115,7 @@
     - *release
     - *web
     - *mr-run-all-tests
+    - *mr-build-all-images
     - <<: *mr
       changes: *e2e_test_changes
     - <<: *mr
