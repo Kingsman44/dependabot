@@ -206,6 +206,9 @@ module Gitlab
 
           title.match?(/#{dep_pattern}/)
         end
+      rescue Gitlab::Error::Error => e
+        log_error(e, message_prefix: "Failed to fetch superseded merge requests for #{project.name}")
+        []
       end
     end
   end

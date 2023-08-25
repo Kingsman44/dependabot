@@ -407,6 +407,7 @@
         "project_id": 32058529,
         "web_url": "https://gitlab.com/dependabot-gitlab/testing/-/merge_requests/1",
         "reference": "!1",
+        "created_at": "2017-04-29T08:46:00Z",
         "references": {
           "short": "!1",
           "relative": "!1",
