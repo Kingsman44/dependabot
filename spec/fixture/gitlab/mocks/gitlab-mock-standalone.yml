@@ -324,10 +324,6 @@
           "name": "security"
         },
         {
-          "id": 15387021,
-          "name": "severity:high"
-        },
-        {
           "id": 15387022,
           "name": "severity:critical"
         }
@@ -430,6 +426,23 @@
           "relative": "!1",
           "full": "dependabot-gitlab/testing!1"
         }
+      }
+
+# Create severity label
+- request:
+    path: /api/v4/projects/dependabot-gitlab%2Ftesting/labels
+    method: POST
+    body:
+      matcher: ShouldContainSubstring
+      value: name=severity%3Ahigh&color=%23ed9121
+  response:
+    status: 200
+    headers:
+      Content-Type: application/json
+    body: |
+      {
+        "id": 15387021,
+        "name": "severity:high"
       }
 
 # Set labels
