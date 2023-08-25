@@ -74,7 +74,6 @@ Like [docker compose](#docker-compose), all configuration is done via [environme
 Due to simple stateless setup, standalone mode does not support many of the more advanced features like:
 
 - security vulnerability detection
-- automatic closure of superseded merge requests
 - merge request commands
 - webhooks
 - UI with managed project list
