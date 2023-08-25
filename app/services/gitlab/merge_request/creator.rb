@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
+# rubocop:disable Metrics/ParameterLists, Metrics/ClassLength
 module Gitlab
   module MergeRequest
     # :reek:LongParameterList
-    # rubocop:disable Metrics/ParameterLists
 
     class Creator < ApplicationService
       include ServiceModeConcern
@@ -40,6 +40,7 @@ module Gitlab
         return unless mr
 
         add_severity_labels if vulnerable?
+        close_superseded_mrs
         mr
       end
 
@@ -54,6 +55,52 @@ module Gitlab
                   :credentials,
                   :target_project_id,
                   :mr
+
+      # MR message footer with available commands
+      #
+      # @return [String]
+      def message_footer; end
+
+      # Add vulnerability severity labels
+      #
+      # @return [void]
+      def add_severity_labels
+        labels = updated_dependency.vulnerabilities
+                                   .map { |vuln| "severity:#{vuln.severity.downcase}" }
+                                   .uniq
+                                   .filter_map { |label| create_vulnerability_label(project.name, label) }
+                                   .join(",")
+
+        gitlab.update_merge_request(project.name, mr.iid, add_labels: labels)
+      rescue Gitlab::Error::Error => e
+        log_error(e, message_prefix: "Failed to add severity labels to merge request #{mr.web_url}")
+      end
+
+      # Close superseded merge requests
+      #
+      # @return [void]
+      def close_superseded_mrs
+        superseded_mrs.each { |superseded_mr| close_superseded_mr(superseded_mr) }
+      end
+
+      # Close superseded merge request
+      #
+      # @param [Gitlab::ObjectifiedHash] superseded_mr
+      # @return [Boolean]
+      def close_superseded_mr(superseded_mr)
+        log(:debug, "Closing superseded merge request #{superseded_mr.web_url}")
+        BranchRemover.call(project.name, superseded_mr.branch)
+        Commenter.call(
+          target_project_id || project.name,
+          superseded_mr.iid,
+          "This merge request has been superseded by #{mr.web_url}"
+        )
+
+        true
+      rescue StandardError => e
+        log_error(e, message_prefix: "Failed to close merge request #{superseded_mr.web_url}")
+        false
+      end
 
       # Gitlab merge request creator
       #
@@ -140,25 +187,47 @@ module Gitlab
         config_entry.dig(:auto_merge, :squash).nil? ? false : true
       end
 
-      # Add vulnerability severity labels
+      # Superseded merge requests
       #
-      # @return [void]
-      def add_severity_labels
-        labels = updated_dependency.vulnerabilities
-                                   .map { |vuln| "severity:#{vuln.severity.downcase}" }.uniq
-                                   .filter_map { |label| create_vulnerability_label(project.name, label) }
-                                   .join(",")
-
-        gitlab.update_merge_request(project.name, mr.iid, add_labels: labels)
+      # @return [Array<Gitlab::ObjectifiedHash>]
+      def superseded_mrs
+        log(:info, "  fetching superseded merge requests")
+        open_dependency_mrs
+          .select { |existing_mr| title_matches?(existing_mr) }
+          .tap { |mrs| log(:debug, "Found #{mrs.count} superseded merge requests") }
       rescue Gitlab::Error::Error => e
-        log_error(e, message_prefix: "Failed to add severity labels to merge request #{mr.web_url}")
+        log_error(e, message_prefix: "Failed to fetch superseded merge requests for #{project.name}")
+        []
       end
 
-      # MR message footer with available commands
+      # Open dependency merge requests
       #
-      # @return [String]
-      def message_footer; end
+      # @return [Array<Gitlab::ObjectifiedHash>]
+      def open_dependency_mrs
+        gitlab.merge_requests(
+          project.name,
+          state: "opened",
+          scope: "created_by_me",
+          in: "title",
+          search: updated_dependency.name,
+          update_before: mr.created_at
+        )
+      end
+
+      # Mr is superseded by existing mr
+      #
+      # @param [Gitlab::ObjectifiedHash] existing_mr
+      # @return [Boolean]
+      def title_matches?(existing_mr)
+        return false if mr.iid == existing_mr.iid
+
+        dep_pattern = "[Bb]ump #{updated_dependency.name}"
+        title = existing_mr.title
+        return title.match?(/(#{dep_pattern}).*(in #{config_entry[:directory]})$/) if config_entry[:directory] != "/"
+
+        title.match?(/#{dep_pattern}/)
+      end
     end
   end
-  # rubocop:enable Metrics/ParameterLists
 end
+# rubocop:enable Metrics/ParameterLists, Metrics/ClassLength
