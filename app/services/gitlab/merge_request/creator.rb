@@ -88,6 +88,7 @@ module Gitlab
       # @param [Gitlab::ObjectifiedHash] superseded_mr
       # @return [Boolean]
       def close_superseded_mr(superseded_mr)
+        log(:debug, "Closing superseded merge request #{superseded_mr.web_url}")
         BranchRemover.call(project.name, superseded_mr.branch)
         Commenter.call(
           target_project_id || project.name,
@@ -190,6 +191,19 @@ module Gitlab
       #
       # @return [Array<Gitlab::ObjectifiedHash>]
       def superseded_mrs
+        log(:info, "  fetching superseded merge requests")
+        open_dependency_mrs
+          .select { |existing_mr| title_matches?(existing_mr) }
+          .tap { |mrs| log(:debug, "Found #{mrs.count} superseded merge requests") }
+      rescue Gitlab::Error::Error => e
+        log_error(e, message_prefix: "Failed to fetch superseded merge requests for #{project.name}")
+        []
+      end
+
+      # Open dependency merge requests
+      #
+      # @return [Array<Gitlab::ObjectifiedHash>]
+      def open_dependency_mrs
         gitlab.merge_requests(
           project.name,
           state: "opened",
@@ -197,18 +211,21 @@ module Gitlab
           in: "title",
           search: updated_dependency.name,
           update_before: mr.created_at
-        ).select do |existing_mr|
-          next if mr.iid == existing_mr.iid
+        )
+      end
 
-          dep_pattern = "[Bb]ump #{updated_dependency.name}"
-          title = existing_mr.title
-          next title.match?(/(#{dep_pattern}).*(in #{config_entry[:directory]})$/) if config_entry[:directory] != "/"
+      # Mr is superseded by existing mr
+      #
+      # @param [Gitlab::ObjectifiedHash] existing_mr
+      # @return [Boolean]
+      def title_matches?(existing_mr)
+        return false if mr.iid == existing_mr.iid
 
-          title.match?(/#{dep_pattern}/)
-        end
-      rescue Gitlab::Error::Error => e
-        log_error(e, message_prefix: "Failed to fetch superseded merge requests for #{project.name}")
-        []
+        dep_pattern = "[Bb]ump #{updated_dependency.name}"
+        title = existing_mr.title
+        return title.match?(/(#{dep_pattern}).*(in #{config_entry[:directory]})$/) if config_entry[:directory] != "/"
+
+        title.match?(/#{dep_pattern}/)
       end
     end
   end

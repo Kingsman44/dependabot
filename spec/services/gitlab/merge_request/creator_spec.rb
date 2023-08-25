@@ -195,7 +195,8 @@ describe Gitlab::MergeRequest::Creator, :integration do
         Gitlab::ObjectifiedHash.new(
           branch: "superseded-branch",
           title: "Bump #{updated_dependency.name} in #{config_entry[:directory]}",
-          iid: Faker::Number.number(digits: 10)
+          iid: Faker::Number.number(digits: 10),
+          web_url: "superseded-mr-url"
         )
       end
 
