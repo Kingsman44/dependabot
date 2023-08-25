@@ -23,7 +23,7 @@ module Gitlab
         # @return [void]
         def close_superseded_mr(superseded_mr)
           closed = super
-          superseded_mr.close! if closed
+          superseded_mr.close if closed
         end
 
         # Persist merge request
