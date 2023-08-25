@@ -106,10 +106,10 @@ include:
     when: always
 
 .image_builder:
-  image:
-    name: registry.gitlab.com/dependabot-gitlab/ci-images/buildkit:0.12
-    entrypoint: [""]
+  extends: .docker_runner
   stage: build
+  variables:
+    QEMU_IMAGE: tonistiigi/binfmt:qemu-v7.0.0
   retry: 2 # ghcr is rather bad, so we have to retry the build most of the times when all images are built
   before_script:
     - source .gitlab/script/utils.sh
@@ -124,6 +124,17 @@ include:
         }
       }
       EOF
+    - |
+      if [[ "${BUILD_PLATFORM}" =~ arm64 ]]; then
+        log_info "Installing latest qemu emulators"
+        docker pull -q ${QEMU_IMAGE};
+        log "Removing existing emulator"
+        docker run --rm --privileged ${QEMU_IMAGE} --uninstall qemu-aarch64,qemu-arm;
+        log "Installing new emulator"
+        docker run --rm --privileged ${QEMU_IMAGE} --install arm64,arm;
+        docker buildx create --use
+        log_success "done!"
+      fi
   script:
     - .gitlab/script/build-image.sh $APP_IMAGE_NAME $CURRENT_TAG $LATEST_TAG $IMAGE_TYPE $UPDATER_IMAGE_NAME_SEPARATOR
 

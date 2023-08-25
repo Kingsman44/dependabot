@@ -27,17 +27,15 @@ fi
 images="$image:$current_tag,$image:$latest_tag"
 
 log_with_header "Building image '$image:$current_tag'"
-buildctl-daemonless.sh build \
-  --frontend dockerfile.v0 \
-  --local context=. \
-  --local dockerfile=. \
-  --opt filename="$dockerfile" \
-  --opt platform="$BUILD_PLATFORM" \
-  --opt build-arg:COMMIT_SHA="$CI_COMMIT_SHA" \
-  --opt build-arg:PROJECT_URL="$CI_PROJECT_URL" \
-  --opt build-arg:VERSION="${CI_COMMIT_TAG:-$current_tag}" \
-  --opt build-arg:BASE_IMAGE="$base_image" \
-  --import-cache type=registry,ref="$image:latest" \
-  --import-cache type=registry,ref="$image:$latest_tag" \
-  --export-cache type=inline \
-  --output type=image,\"name="$images"\",push=true
+docker buildx build \
+  --file "$dockerfile" \
+  --platform="$BUILD_PLATFORM" \
+  --build-arg COMMIT_SHA="$CI_COMMIT_SHA" \
+  --build-arg PROJECT_URL="$CI_PROJECT_URL" \
+  --build-arg VERSION="${CI_COMMIT_TAG:-$current_tag}" \
+  --build-arg BASE_IMAGE="$base_image" \
+  --cache-from type=registry,ref="$image:latest" \
+  --cache-from type=registry,ref="$image:$latest_tag" \
+  --cache-to type=inline \
+  --output type=image,\"name="$images"\",push=true \
+  .
