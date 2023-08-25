@@ -30,7 +30,7 @@ module Gitlab
     #
     # @return [Array]
     def project_labels
-      RequestStore.fetch(:"#{project_name}-labels") do
+      Rails.cache.fetch("#{project_name}-labels", expires_in: 24.hours) do
         gitlab.labels(project_name, search: name).auto_paginate.map(&:name)
       end
     end
