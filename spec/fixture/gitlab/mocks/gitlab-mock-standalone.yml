@@ -398,7 +398,7 @@
       scope: created_by_me
       in: title
       search: git
-      update_before: "2017-04-29T08:46:00Z"
+      created_before: "2017-04-29T08:46:00Z"
   response:
     status: 200
     headers:

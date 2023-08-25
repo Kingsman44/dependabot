@@ -193,7 +193,7 @@ describe Gitlab::MergeRequest::Creator, :integration do
       let(:footer) { nil }
       let(:superseded_mr) do
         Gitlab::ObjectifiedHash.new(
-          branch: "superseded-branch",
+          source_branch: "superseded-branch",
           title: "Bump #{updated_dependency.name} in #{config_entry[:directory]}",
           iid: Faker::Number.number(digits: 10),
           web_url: "superseded-mr-url"
@@ -207,13 +207,13 @@ describe Gitlab::MergeRequest::Creator, :integration do
           scope: "created_by_me",
           in: "title",
           search: updated_dependency.name,
-          update_before: mr.created_at
+          created_before: mr.created_at
         ).and_return([superseded_mr])
       end
 
       it "close old merge request and removes branch" do
         expect(creator_call).to eq(mr)
-        expect(Gitlab::BranchRemover).to have_received(:call).with(project.name, superseded_mr.branch)
+        expect(Gitlab::BranchRemover).to have_received(:call).with(project.name, superseded_mr.source_branch)
         expect(Gitlab::MergeRequest::Commenter).to have_received(:call).with(
           project.name,
           superseded_mr.iid,

@@ -85,11 +85,11 @@ module Gitlab
 
       # Close superseded merge request
       #
-      # @param [Gitlab::ObjectifiedHash] superseded_mr
+      # @param [<Gitlab::ObjectifiedHash, MergeRequest>] superseded_mr
       # @return [Boolean]
       def close_superseded_mr(superseded_mr)
         log(:debug, "Closing superseded merge request #{superseded_mr.web_url}")
-        BranchRemover.call(project.name, superseded_mr.branch)
+        BranchRemover.call(project.name, superseded_mr.source_branch)
         Commenter.call(
           target_project_id || project.name,
           superseded_mr.iid,
@@ -210,7 +210,7 @@ module Gitlab
           scope: "created_by_me",
           in: "title",
           search: updated_dependency.name,
-          update_before: mr.created_at
+          created_before: mr.created_at
         )
       end
 
