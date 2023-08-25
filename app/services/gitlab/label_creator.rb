@@ -12,7 +12,7 @@ module Gitlab
       log(:debug, "Creating label #{name}")
       return log(:debug, "Skipping creation of label '#{name}', already exists!") if exists?
 
-      create_label
+      create_label.name
     end
 
     private
@@ -23,25 +23,37 @@ module Gitlab
     #
     # @return [Boolean]
     def exists?
-      project_labels.include?(name)
+      cached_labels.include?(name) || project_labels.include?(name)
     end
 
     # Create project label
     #
     # @return [String]
     def create_label
-      gitlab.create_label(project_name, name, color)
-      Rails.cache.write("#{project_name}-labels", [*project_labels, name])
-
-      name
+      gitlab.create_label(project_name, name, color).tap do
+        Rails.cache.write("#{project_name}-labels", [*cached_labels, name])
+      end
     end
 
     # Project labels
     #
     # @return [Array]
     def project_labels
+      gitlab.labels(project_name, search: name).auto_paginate.map(&:name).tap do |labels|
+        next if labels.empty?
+
+        Rails.cache.write("#{project_name}-labels", [*cached_labels, *labels])
+      end
+    end
+
+    # Cached labels known to exist
+    # Label creation operation is performed on mr and vulnerability issue creation
+    # by caching the labels we can avoid making unnecessary api calls
+    #
+    # @return [Array]
+    def cached_labels
       Rails.cache.fetch("#{project_name}-labels", expires_in: 24.hours) do
-        gitlab.labels(project_name, search: name).auto_paginate.map(&:name)
+        []
       end
     end
   end
