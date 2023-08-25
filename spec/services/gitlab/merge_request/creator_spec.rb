@@ -56,7 +56,7 @@ describe Gitlab::MergeRequest::Creator, :integration do
   let(:approvers) { [12] }
 
   let(:mr_db) { create_mr(:build, "opened") }
-  let(:mr) { Gitlab::ObjectifiedHash.new(id: mr_db.id, iid: mr_db.iid, web_url: "mr-url") }
+  let(:mr) { Gitlab::ObjectifiedHash.new(id: mr_db.id, iid: mr_db.iid, web_url: "mr-url", created_at: Time.zone.now) }
 
   let(:updated_dependency) do
     Dependabot::Dependencies::UpdatedDependency.new(
@@ -162,27 +162,63 @@ describe Gitlab::MergeRequest::Creator, :integration do
   end
 
   context "with existing older mr", :aggregate_failures do
-    let(:superseded_mr) { create_mr(:build, "opened", "superseded-branch") }
-
     before do
       allow(Gitlab::BranchRemover).to receive(:call)
       allow(Gitlab::MergeRequest::Commenter).to receive(:call)
-
-      create_mr(:create, "closed")
-      create_mr(:create, "opened", "test1")
-
-      superseded_mr.save!
     end
 
-    it "closes old merge request and removes branch" do
-      expect(creator_call).to eq(mr)
-      expect(superseded_mr.reload.state).to eq("closed")
-      expect(Gitlab::BranchRemover).to have_received(:call).with(project.name, superseded_mr.branch)
-      expect(Gitlab::MergeRequest::Commenter).to have_received(:call).with(
-        project.name,
-        superseded_mr.iid,
-        "This merge request has been superseded by #{mr.web_url}"
-      ).once
+    context "with service mode", :aggregate_failures do
+      let(:superseded_mr) { create_mr(:build, "opened", "superseded-branch") }
+
+      before do
+        create_mr(:create, "closed")
+        create_mr(:create, "opened", "test1")
+
+        superseded_mr.save!
+      end
+
+      it "closes old merge request and removes branch" do
+        expect(creator_call).to eq(mr)
+        expect(superseded_mr.reload.state).to eq("closed")
+        expect(Gitlab::BranchRemover).to have_received(:call).with(project.name, superseded_mr.branch)
+        expect(Gitlab::MergeRequest::Commenter).to have_received(:call).with(
+          project.name,
+          superseded_mr.iid,
+          "This merge request has been superseded by #{mr.web_url}"
+        ).once
+      end
+    end
+
+    context "with standalone mode", :standalone do
+      let(:footer) { nil }
+      let(:superseded_mr) do
+        Gitlab::ObjectifiedHash.new(
+          branch: "superseded-branch",
+          title: "Bump #{updated_dependency.name} in #{config_entry[:directory]}",
+          iid: Faker::Number.number(digits: 10)
+        )
+      end
+
+      before do
+        allow(gitlab).to receive(:merge_requests).with(
+          project.name,
+          state: "opened",
+          scope: "created_by_me",
+          in: "title",
+          search: updated_dependency.name,
+          update_before: mr.created_at
+        ).and_return([superseded_mr])
+      end
+
+      it "close old merge request and removes branch" do
+        expect(creator_call).to eq(mr)
+        expect(Gitlab::BranchRemover).to have_received(:call).with(project.name, superseded_mr.branch)
+        expect(Gitlab::MergeRequest::Commenter).to have_received(:call).with(
+          project.name,
+          superseded_mr.iid,
+          "This merge request has been superseded by #{mr.web_url}"
+        ).once
+      end
     end
   end
 end
