@@ -12,11 +12,19 @@ module Gitlab
           return unless mr
 
           persist_mr
-          close_superseded_mrs
           mr
         end
 
         private
+
+        # Close superseded merge request
+        #
+        # @param [MergeRequest] superseded_mr
+        # @return [void]
+        def close_superseded_mr(superseded_mr)
+          closed = super
+          superseded_mr.close if closed
+        end
 
         # Persist merge request
         #
@@ -40,21 +48,6 @@ module Gitlab
             commit_message: gitlab_creator.commit_message,
             target_project_id: target_project_id
           )
-        end
-
-        # Close superseded merge requests
-        #
-        # @return [void]
-        def close_superseded_mrs
-          superseded_mrs.each do |superseded_mr|
-            superseded_mr.close
-            BranchRemover.call(project.name, superseded_mr.branch)
-            Commenter.call(
-              target_project_id || project.name,
-              superseded_mr.iid,
-              "This merge request has been superseded by #{mr.web_url}"
-            )
-          end
         end
 
         # List of open superseded merge requests
