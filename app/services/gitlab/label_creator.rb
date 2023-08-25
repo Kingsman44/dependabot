@@ -10,9 +10,9 @@ module Gitlab
 
     def call
       log(:debug, "Creating label #{name}")
-      return log(:debug, "Skipping label creation, already exists!") if exists?
+      return log(:debug, "Skipping creation of label '#{name}', already exists!") if exists?
 
-      project_labels << gitlab.create_label(project_name, name, color).name
+      create_label
     end
 
     private
@@ -24,6 +24,16 @@ module Gitlab
     # @return [Boolean]
     def exists?
       project_labels.include?(name)
+    end
+
+    # Create project label
+    #
+    # @return [String]
+    def create_label
+      gitlab.create_label(project_name, name, color)
+      Rails.cache.write("#{project_name}-labels", [*project_labels, name])
+
+      name
     end
 
     # Project labels
