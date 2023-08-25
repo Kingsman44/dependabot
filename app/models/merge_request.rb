@@ -26,6 +26,8 @@ class MergeRequest
 
   index({ state: 1, package_ecosystem: 1, directory: 1, iid: -1 })
 
+  alias_method :source_branch, :branch
+
   # Set merge request status to closed
   #
   # @return [void]
