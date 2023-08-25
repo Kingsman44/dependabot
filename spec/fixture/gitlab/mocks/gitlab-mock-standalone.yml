@@ -389,6 +389,23 @@
         "target_branch": "main"
       }
 
+# Fetch superseded mrs
+- request:
+    path: /api/v4/projects/dependabot-gitlab%2Ftesting/merge_requests
+    method: GET
+    query_params:
+      state: opened
+      scope: created_by_me
+      in: title
+      search: git
+      update_before: "2017-04-29T08:46:00Z"
+  response:
+    status: 200
+    headers:
+      Content-Type: application/json
+    body: |
+      []
+
 # Create MR
 - request:
     path: /api/v4/projects/dependabot-gitlab%2Ftesting/merge_requests
