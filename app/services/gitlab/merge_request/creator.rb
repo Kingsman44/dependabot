@@ -68,10 +68,10 @@ module Gitlab
       #
       # @return [void]
       def add_severity_labels
-        return if updated_dependency.vulnerabilities.empty?
+        return unless vulnerable?
 
         log(:debug, "Adding severity labels to merge request")
-        labels = updated_dependency.vulnerabilities
+        labels = updated_dependency.actual_vulnerabilities
                                    .map { |vuln| "severity:#{vuln.severity.downcase}" }
                                    .uniq
                                    .filter_map { |label| create_vulnerability_label(project.name, label) }
