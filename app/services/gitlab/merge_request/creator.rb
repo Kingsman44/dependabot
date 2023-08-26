@@ -9,6 +9,8 @@ module Gitlab
       include ServiceModeConcern
       include Vulnerabilities::Helpers
 
+      using Rainbow
+
       MR_OPTIONS = %i[
         custom_labels
         branch_name_separator
@@ -39,6 +41,7 @@ module Gitlab
         @mr = gitlab_creator.create
         return unless mr
 
+        log(:info, "  created merge request: #{mr.web_url.bright}")
         add_severity_labels if vulnerable?
         close_superseded_mrs
         mr
@@ -65,6 +68,9 @@ module Gitlab
       #
       # @return [void]
       def add_severity_labels
+        return if updated_dependency.vulnerabilities.empty?
+
+        log(:debug, "Adding severity labels to merge request")
         labels = updated_dependency.vulnerabilities
                                    .map { |vuln| "severity:#{vuln.severity.downcase}" }
                                    .uniq
@@ -80,7 +86,9 @@ module Gitlab
       #
       # @return [void]
       def close_superseded_mrs
-        superseded_mrs.each { |superseded_mr| close_superseded_mr(superseded_mr) }
+        superseded_mrs
+          .tap { |mrs| log(:info, "  closing superseded merge requests") unless mrs.empty? }
+          .each { |superseded_mr| close_superseded_mr(superseded_mr) }
       end
 
       # Close superseded merge request
@@ -88,17 +96,15 @@ module Gitlab
       # @param [<Gitlab::ObjectifiedHash, MergeRequest>] superseded_mr
       # @return [Boolean]
       def close_superseded_mr(superseded_mr)
-        log(:debug, "Closing superseded merge request #{superseded_mr.web_url}")
+        iid = superseded_mr.iid
+
         BranchRemover.call(project.name, superseded_mr.source_branch)
-        Commenter.call(
-          target_project_id || project.name,
-          superseded_mr.iid,
-          "This merge request has been superseded by #{mr.web_url}"
-        )
+        Commenter.call(target_project_id || project.name, iid, "This merge request has been superseded by !#{mr.iid}+")
+        log(:info, "    closed merge request !#{iid.to_s.bright}")
 
         true
       rescue StandardError => e
-        log_error(e, message_prefix: "Failed to close merge request #{superseded_mr.web_url}")
+        log_error(e, message_prefix: "Failed to close merge request !#{iid}")
         false
       end
 
@@ -191,10 +197,10 @@ module Gitlab
       #
       # @return [Array<Gitlab::ObjectifiedHash>]
       def superseded_mrs
-        log(:info, "  fetching superseded merge requests")
+        log(:debug, "Fetching superseded merge requests")
         open_dependency_mrs
           .select { |existing_mr| title_matches?(existing_mr) }
-          .tap { |mrs| log(:debug, "Found #{mrs.count} superseded merge requests") }
+          .tap { |mrs| log(:debug, "Merge requests fetched: #{mrs.count}") }
       rescue Gitlab::Error::Error => e
         log_error(e, message_prefix: "Failed to fetch superseded merge requests for #{project.name}")
         []

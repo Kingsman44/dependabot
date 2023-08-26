@@ -255,6 +255,22 @@
           "short_id": "bd101cbf"
         }
       }
+- request:
+    path:
+      matcher: ShouldStartWith
+      value: /api/v4/projects/dependabot-gitlab%2Ftesting/repository/branches/dependabot-bundler-git-1.9.1
+    method: GET
+  response:
+    status: 200
+    headers:
+      Content-Type: application/json
+    body: |
+      {
+        "commit": {
+          "id": "bd101cbfe6c71201abdb03e3193766de42f64560",
+          "short_id": "bd101cbf"
+        }
+      }
 
 # Create branches
 - request:
@@ -400,7 +416,23 @@
     headers:
       Content-Type: application/json
     body: |
-      []
+      [
+        {
+          "id": 0,
+          "iid": 0,
+          "project_id": 32058529,
+          "web_url": "https://gitlab.com/dependabot-gitlab/testing/-/merge_requests/0",
+          "reference": "!0",
+          "created_at": "2017-04-28T08:46:00Z",
+          "title": "Bump git from 1.9.0 to 1.9.1",
+          "source_branch": "dependabot-bundler-git-1.9.1",
+          "references": {
+            "short": "!0",
+            "relative": "!0",
+            "full": "dependabot-gitlab/testing!0"
+          }
+        }
+      ]
 
 # Create MR
 - request:
@@ -483,3 +515,30 @@
       Content-Type: application/json
     body: |
       []
+
+# Remove branch
+- request:
+    path:
+      matcher: ShouldStartWith
+      value: /api/v4/projects/dependabot-gitlab%2Ftesting/repository/branches/dependabot-bundler-git-1.9.1
+    method: DELETE
+  response:
+    status: 200
+    headers:
+      Content-Type: application/json
+    body: |
+      {}
+
+# Add note
+- request:
+    path: /api/v4/projects/dependabot-gitlab%2Ftesting/merge_requests/0/notes
+    method: POST
+    body:
+      matcher: ShouldContainSubstring
+      value: body=This%20merge%20request%20has%20been%20superseded%20by%20%211%2B
+  response:
+    status: 200
+    headers:
+      Content-Type: application/json
+    body: |
+      {}
