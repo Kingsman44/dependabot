@@ -65,7 +65,6 @@ module Dependabot
         @mr = mr_creator.call || return
         gitlab.unsubscribe_from_merge_request(mr.project_id, mr.iid) if config_entry[:unsubscribe_from_mr]
 
-        log(:info, "  created merge request: #{mr.web_url.bright}")
         true
       rescue Gitlab::Error::ResponseError => e
         # dependabot-core will try to create mr in the edge case when mr exists without the branch

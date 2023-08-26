@@ -184,7 +184,7 @@ describe Gitlab::MergeRequest::Creator, :integration do
         expect(Gitlab::MergeRequest::Commenter).to have_received(:call).with(
           project.name,
           superseded_mr.iid,
-          "This merge request has been superseded by #{mr.web_url}"
+          "This merge request has been superseded by !#{mr.iid}+"
         ).once
       end
     end
@@ -217,7 +217,7 @@ describe Gitlab::MergeRequest::Creator, :integration do
         expect(Gitlab::MergeRequest::Commenter).to have_received(:call).with(
           project.name,
           superseded_mr.iid,
-          "This merge request has been superseded by #{mr.web_url}"
+          "This merge request has been superseded by !#{mr.iid}+"
         ).once
       end
     end
