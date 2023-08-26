@@ -30,5 +30,5 @@ Because internally application will start updater containers, using `latest` tag
 :::
 
 ::: tip
-It is possible to deploy version of application built from latest commit of `main` branch by using `latest-main` tag. This tag is updated on every commit to `main` branch and is useful for testing new features or bugfixes before they are released. It is not recommended to use this tag in production as it can contain breaking changes and bugs.
+It is possible to deploy version of application built from latest commit of `main` branch by using `main-latest` tag in `ghcr.io/dependabot-gitlab/dependabot-gitlab` registry. This tag is updated on every commit to `main` branch and is useful for testing new features or bugfixes before they are released. It is not recommended to use this tag in production as it can contain breaking changes and bugs.
 :::
