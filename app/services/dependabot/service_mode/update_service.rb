@@ -52,26 +52,6 @@ module Dependabot
           log_error(e, message_prefix: "   failed to close vulnerability issue")
         end
       end
-
-      # Close obsolete merge requests
-      #
-      # @param [String] dependency_name
-      # @return [void]
-      def close_obsolete_mrs(dependency_name)
-        return if DependabotConfig.dry_run?
-
-        obsolete_mrs = project.open_dependency_merge_requests(dependency_name, directory)
-        return if obsolete_mrs.empty?
-
-        log(:info, "  closing obsolete merge requests")
-        obsolete_mrs.each do |mr|
-          log(:debug, "   closing obsolete merge request !#{mr.iid} because dependency version is up to date")
-          mr.close
-          Gitlab::BranchRemover.call(project_name, mr.branch)
-        rescue Gitlab::Error::ResponseError => e
-          log_error(e, message_prefix: "   failed to close obsolete merge request")
-        end
-      end
     end
   end
 end

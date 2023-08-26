@@ -164,40 +164,6 @@ describe Dependabot::UpdateService, :integration do
     end
   end
 
-  context "with dependency already up to date", :aggregate_failures do
-    let!(:saved_mr) do
-      create(
-        :merge_request,
-        project: project,
-        id: 1,
-        iid: 1,
-        main_dependency: rspec_dep.name,
-        state: "opened",
-        branch: "mr-branch",
-        directory: "/"
-      )
-    end
-
-    let(:updated_rspec) do
-      Dependabot::Dependencies::UpdatedDependency.new(
-        dependency: instance_double(Dependabot::Dependency, name: "rspec"),
-        dependency_files: [instance_double(Dependabot::DependencyFile)],
-        state: Dependabot::Dependencies::UpdateChecker::UP_TO_DATE
-      )
-    end
-
-    before do
-      allow(Gitlab::BranchRemover).to receive(:call)
-    end
-
-    it "closes mr for up to date dependency" do
-      update_dependencies
-
-      expect(saved_mr.reload.state).to eq("closed")
-      expect(Gitlab::BranchRemover).to have_received(:call).with(project.name, saved_mr.branch)
-    end
-  end
-
   context "with disabled mr creation" do
     let(:mr_limit) { 0 }
 

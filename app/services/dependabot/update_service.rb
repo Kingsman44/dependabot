@@ -51,12 +51,6 @@ module Dependabot
 
     attr_reader :package_ecosystem, :directory, :dependency_name
 
-    # Close obsolete merge requests
-    #
-    # @param [String] dependency_name
-    # @return [void]
-    def close_obsolete_mrs(_dependency_name); end
-
     # Close obsolete vulnerability alerts
     #
     # @param [Dependabot::Dependencies::UpdatedDependency] dependency
@@ -121,7 +115,6 @@ module Dependabot
 
         create_vulnerability_issues(updated_dep)
         close_obsolete_vulnerability_issues(updated_dep)
-        close_obsolete_mrs(updated_dep.name)
       end
     end
 
