@@ -1,3 +1,93 @@
+## 2.0.0-alpha.4 (2023-08-27)
+
+### ⚠️ Security updates (1 change)
+
+- [[Security] Bump puma from 6.3.0 to 6.3.1](dependabot-gitlab/dependabot@f2c70886b72dd21b2faa4307fb7e93582dc82bf4) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2321
+
+### 🚀 New features (3 changes)
+
+- [Support closing superseded mrs in standalone mode](dependabot-gitlab/dependabot@c608ad1c24a36498655cc1117b5e575d4ff2761a) by @andrcuns. See merge request dependabot-gitlab/dependabot!2341
+- [Add severity labels to merge requests with vulnerabilities](dependabot-gitlab/dependabot@20cc817c02bc27dfe29ffcde9efd7f185121f308) by @andrcuns. See merge request dependabot-gitlab/dependabot!2324
+- [Add support for vulnerability detection in standalone mode](dependabot-gitlab/dependabot@4708614bf3e2a0fcdd17160171a6b6488d046b2d) by @andrcuns. See merge request dependabot-gitlab/dependabot!2301
+
+### 🔬 Improvements (3 changes)
+
+- [Move background tasks to separate container](dependabot-gitlab/dependabot@8051ffe2067f5a581337c408847133baf03c0f4e) by @andrcuns. See merge request dependabot-gitlab/dependabot!2334
+- [Add support for sentry profiling functionality](dependabot-gitlab/dependabot@5351086967f4b34dcc0726f83cef3670c6baa7da) by @andrcuns. See merge request dependabot-gitlab/dependabot!2310
+- [Log more details for processed vulnerability info](dependabot-gitlab/dependabot@a5b9684af413413e3a448483a13d7262e2fe6194) by @andrcuns. See merge request dependabot-gitlab/dependabot!2307
+
+### 🐞 Bug Fixes (7 changes)
+
+- [Only consider actual vulnerabilities when adding severity labels](dependabot-gitlab/dependabot@0e00fb9d0c7b679de81321fda2ac98c33063fa76) by @andrcuns. See merge request dependabot-gitlab/dependabot!2350
+- [Remove obsolete merge request closing](dependabot-gitlab/dependabot@53386daf562781f97304892ae2a727fed492ea98) by @andrcuns. See merge request dependabot-gitlab/dependabot!2349
+- [Cache labels already known to exist in project](dependabot-gitlab/dependabot@458c72997221afc72350e3448a41cc7eb992148f) by @andrcuns. See merge request dependabot-gitlab/dependabot!2346
+- [Correctly update cached project labels](dependabot-gitlab/dependabot@a771f1fd5456c84e1ee6d91cf14134c57050622e) by @andrcuns. See merge request dependabot-gitlab/dependabot!2345
+- [Correctly fetch source branch name for superseded mr in standalone mode](dependabot-gitlab/dependabot@856564f1da93b24b5b09c04a768f25aa510e3c63) by @andrcuns. See merge request dependabot-gitlab/dependabot!2343
+- [Revert "Merge branch 'dependabot-bundler-dependabot-omnibus-and-faraday-retry-0.226.0' into 'main'"](dependabot-gitlab/dependabot@4f5186ec577dbbec3b4321e8048e793c6b93a89c) by @andrcuns. See merge request dependabot-gitlab/dependabot!2319
+- [Correctly handle label creation for vulnerability issues](dependabot-gitlab/dependabot@df92211e6188b1ffe6195239f359a8e41d8afeb9) by @andrcuns. See merge request dependabot-gitlab/dependabot!2308
+
+### 📦 Dependency updates (6 changes)
+
+- [Bump dependabot-omnibus and faraday-retry](dependabot-gitlab/dependabot@40904e6f2672a23b499e8828d25b76f25d7af839) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2342
+- [Bump mongoid from 8.1.1 to 8.1.2](dependabot-gitlab/dependabot@698beeb6f41125fb0a47e7064b3f72b6cf8e0a43) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2339
+- [Bump anyway_config from 2.5.1 to 2.5.2](dependabot-gitlab/dependabot@8c0cd9091da4e892dd1a66364aa0942ae695f832) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2337
+- [Bump rails from 7.0.7 to 7.0.7.2](dependabot-gitlab/dependabot@e54b437d8c80f17cdbc102177541d6ae7c0362b2) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2335
+- [Bump dependabot-omnibus and faraday-retry](dependabot-gitlab/dependabot@bafd0a580f1fb9d2bdf0396bc46b147dfea6f333) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2316
+- [Bump rails from 7.0.6 to 7.0.7](dependabot-gitlab/dependabot@ae9dc4e0d0b488b3acb2061e6d8a8129dcaa24c8) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2315
+
+### 📦🔧 Development dependency updates (16 changes)
+
+- [Bump rspec-sidekiq from 4.0.1 to 4.0.2](dependabot-gitlab/dependabot@6e712fcd6775392d95992e92995da213c92ae669) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2347
+- [Bump rspec-sidekiq from 4.0.0 to 4.0.1](dependabot-gitlab/dependabot@d0db69827f2f27d7a9ca19ac8993ea16b3595d3f) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2338
+- [Bump rubocop from 1.56.0 to 1.56.1](dependabot-gitlab/dependabot@a55d0bb6c5212b35575d7c96db0a9fc308bd7b67) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2336
+- [Bump vitepress from 1.0.0-beta.7 to 1.0.0-rc.4](dependabot-gitlab/dependabot@52d7c98522f9ca289981709b4dbeb79f8e8e4099) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2328
+- [Bump prettier from 3.0.1 to 3.0.2](dependabot-gitlab/dependabot@8b0edd3d7e6a90e2cadd8336d0fd3af5792dd07a) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2327
+- [Bump @types/node from 20.4.8 to 20.5.1](dependabot-gitlab/dependabot@647cc0864f90c0d4d0813dac581d25ad9ba94694) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2326
+- [Bump @playwright/test from 1.36.2 to 1.37.1](dependabot-gitlab/dependabot@ca5ed39bb67f1fc1116aff04c4eee19b5dc27fec) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2325
+- [Bump rspec-sidekiq from 3.1.0 to 4.0.0](dependabot-gitlab/dependabot@7d6b524638cea26b0038d00d29e3dce847a30de8) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2322
+- [Bump rubocop-performance from 1.18.0 to 1.19.0](dependabot-gitlab/dependabot@519883a8e418d1de0fb253cf80a13290f9836ee8) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2323
+- [Bump faker from 3.2.0 to 3.2.1](dependabot-gitlab/dependabot@d09ce218d856f00f1d79e79391e1e9134941ac03) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2318
+- [Bump rubocop from 1.55.1 to 1.56.0](dependabot-gitlab/dependabot@e4de3cf577088c7467f766806eba48639eae5bcd) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2313
+- [Bump rubocop-rspec from 2.23.1 to 2.23.2](dependabot-gitlab/dependabot@4831419be142494f00c0914a6b26bdb6d3931965) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2314
+- [Bump rubocop-rspec from 2.23.0 to 2.23.1](dependabot-gitlab/dependabot@7b194db3bd6334786f7900714de4f42a5a21346f) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2305
+- [Bump prettier from 3.0.0 to 3.0.1](dependabot-gitlab/dependabot@980b81f7de45f8fdfd753ea853274a5690a98aa4) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2304
+- [Bump handlebars from 4.7.7 to 4.7.8](dependabot-gitlab/dependabot@85474dbcaa445bb400c98593137fb5d337c651d8) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2303
+- [Bump @types/node from 20.4.5 to 20.4.8](dependabot-gitlab/dependabot@35d9fcf50e89b11bc645d09d3f8221f196303b2e) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2302
+
+### 🔧 CI changes (5 changes)
+
+- [Use latest qemu emulators for image building](dependabot-gitlab/dependabot@2e13e9a681e76b69af01b2ffe1cd6f004542b7b3) by @andrcuns. See merge request dependabot-gitlab/dependabot!2344
+- [Fix image build rules order](dependabot-gitlab/dependabot@fce639475f6efe6bb79b555583ebc1fb8c02173b) by @andrcuns.
+- [Update rules for building images and running tests](dependabot-gitlab/dependabot@0cf01de972d40708290da54e05c25f8cac0405e0) by @andrcuns. See merge request dependabot-gitlab/dependabot!2333
+- [Introduce breaking changes changelog category](dependabot-gitlab/dependabot@80975c554aa563834723288f02608cfca0b81181) by @andrcuns. See merge request dependabot-gitlab/dependabot!2332
+- [Remove legacy license scanning job](dependabot-gitlab/dependabot@ab68223ef4e5999fbc23035772fcbdddf96b6a58) by @andrcuns.
+
+### 🧰 Maintenance (7 changes)
+
+- [Improve logging for dependency mr creation process](dependabot-gitlab/dependabot@6e629a386c1f004a3cda44bd8dd7b278c0d350c5) by @andrcuns. See merge request dependabot-gitlab/dependabot!2348
+- [Use rails cache for project label caching](dependabot-gitlab/dependabot@034a26510aad47ac6724c704d2b6754d60d6d0c4) by @andrcuns. See merge request dependabot-gitlab/dependabot!2340
+- [Use project dependencies for global setup in e2e tests](dependabot-gitlab/dependabot@1fbaf3e42cdbb627df7bb7d9213e5a7f41b83ee5) by @andrcuns. See merge request dependabot-gitlab/dependabot!2331
+- [Remove redundant rspec metadata](dependabot-gitlab/dependabot@8f26d85d6854d712156e981ea1909a545d73f143) by @andrcuns. See merge request dependabot-gitlab/dependabot!2309
+- [Explicitly log when local vulnerability db is up to date](dependabot-gitlab/dependabot@ba3c05a7755e25e0217a96f20c73fe98fa8b9b56) by @andrcuns.
+- [Add logger context for background migration job](dependabot-gitlab/dependabot@253227b3edeb47286852f5edd48ffb56fafa28ab) by @andrcuns. See merge request dependabot-gitlab/dependabot!2306
+- [Refactor dependency vulnerability fetching](dependabot-gitlab/dependabot@2ee18be4fd191ff45576a9c23347f07390519904) by @andrcuns. See merge request dependabot-gitlab/dependabot!2298
+
+### 📄 Documentation updates (3 changes)
+
+- [Update documentation on main-latest docker tag usage](dependabot-gitlab/dependabot@8e53fd87757770a1399fd46d5270d62eb803bebe) by @andrcuns.
+- [Document usage of images built from main branch](dependabot-gitlab/dependabot@4d21c4510b5a07777db10be28fc2796175143506) by @andrcuns.
+- [Improve description of what dependabot-gitlab is or isn't](dependabot-gitlab/dependabot@5d814893120c7dde1b4c0bc1dcdb7d4ab30b122c) by @andrcuns.
+
+### 🚀 Deployment changes (7 changes)
+
+- [Reduce resource requests for backgroundTasksJob](dependabot-gitlab/dependabot@ce58f0ec657aca90625affeaf1b6ea913b09fe51) by @andrcuns.
+- [Remove pullPolicy from deployment](dependabot-gitlab/dependabot@5cea10f33d8ba409916ca8bf7a151d285408f960) by @andrcuns.
+- [Bump hashicorp/kubernetes from 2.22.0 to 2.23.0 in /deploy](dependabot-gitlab/dependabot@033df7c5ce480fe67ccbd6b35e6735075d6f82c2) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2330
+- [Bump hashicorp/google from 4.76.0 to 4.78.0 in /deploy](dependabot-gitlab/dependabot@17aaf2149c4c014ba1ca2886d41d38c89ddad84b) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2329
+- [Add sentry profiles and traces sample rates](dependabot-gitlab/dependabot@2235b723a1a86e777b02c855bd491323622ffc0c) by @andrcuns.
+- [Ignore helm release metadata changes](dependabot-gitlab/dependabot@b51319e8206fea4df0322a6f70cc4da0f3695464) by @andrcuns.
+- [Bump hashicorp/google from 4.75.1 to 4.76.0 in /deploy](dependabot-gitlab/dependabot@18336f72cf3a168085da12ad0387ceffd04a20e8) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2300
+
 ## 2.0.0-alpha.3 (2023-08-05)
 
 ### 🐞 Bug Fixes (4 changes)
