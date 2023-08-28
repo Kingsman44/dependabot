@@ -81,7 +81,7 @@ include:
   stage: test
   extends: .ruby_runner
   services:
-    - name: bitnami/redis:7.0-debian-11
+    - name: bitnami/redis:7.2-debian-11
       alias: redis
     - name: bitnami/mongodb:6.0-debian-11
       alias: mongodb
@@ -293,7 +293,7 @@ include:
   services:
     - name: ${MOCK_IMAGE}
       alias: smocker
-    - name: bitnami/redis:7.0-debian-11
+    - name: bitnami/redis:7.2-debian-11
       alias: redis
     - name: bitnami/mongodb:6.0-debian-11
       alias: mongodb
