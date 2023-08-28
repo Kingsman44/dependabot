@@ -69,8 +69,8 @@ namespace :background_tasks do
   task(check_redis: :environment) do
     include ApplicationHelper
 
-    Redis.new(password: ENV["REDIS_PASSWORD"], timeout: 1, reconnect_attempts: 1).tap do |redis|
-      redis.ping
+    RedisClient.config(**AppConfig.redis_config).new_client.with do |redis|
+      redis.call("PING")
       redis.close
     end
     log(:info, "Redis connection functional!")

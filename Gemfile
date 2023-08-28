@@ -25,11 +25,12 @@ gem "puma", "~> 6.3"
 gem "rails", "~> 7.0.7"
 gem "rails-healthcheck", "~> 1.4"
 gem "rainbow", "~> 3.1"
+gem "redis", "~> 5.0"
 gem "request_store", "~> 1.5"
 gem "request_store-sidekiq", "~> 0.1.0"
 gem "sentry-rails", "~> 5.10", require: false
 gem "sentry-sidekiq", "~> 5.5", require: false
-gem "sidekiq", "~> 6.5.8"
+gem "sidekiq", "~> 7.1.2"
 gem "sidekiq_alive", "~> 2.2.3", require: false
 gem "sidekiq-cron", "~> 1.10"
 gem "sprockets-rails", "~> 3.4"
