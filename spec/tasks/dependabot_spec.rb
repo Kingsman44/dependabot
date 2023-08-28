@@ -161,14 +161,17 @@ describe "rake" do # rubocop:disable RSpec/DescribeClass
   end
 
   describe "background_tasks:check_redis" do
-    let(:redis) { instance_double("Redis", ping: "PONG", close: nil) }
+    let(:redis) { instance_double("RedisClient", call: nil, close: nil) }
 
     before do
-      allow(Redis).to receive(:new).and_return(redis)
+      allow(RedisClient).to receive_message_chain("config.new_client.with").and_yield(redis)
     end
 
-    it "passes successfully" do
-      expect { task.invoke }.not_to raise_error
+    it "passes successfully", :aggregate_failure do
+      task.invoke
+
+      expect(redis).to have_received(:call).with("PING")
+      expect(redis).to have_received(:close)
     end
   end
 

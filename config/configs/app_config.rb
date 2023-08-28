@@ -68,9 +68,8 @@ class AppConfig < ApplicationConfig
     @redis_config ||= {
       url: ENV["REDIS_URL"],
       password: ENV["REDIS_PASSWORD"],
-      timeout: (ENV["REDIS_TIMEOUT"] || 1).to_i,
-      reconnect_attempts: 2,
-      logger: DependabotLogger.logger(source: "redis", logdev: :file)
+      timeout: ENV.fetch("REDIS_TIMEOUT", 1).to_i,
+      reconnect_attempts: 2
     }.compact
   end
 
