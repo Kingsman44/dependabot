@@ -140,7 +140,7 @@ include:
 
 .snyk_runner:
   stage: static analysis
-  image: registry.gitlab.com/dependabot-gitlab/ci-images/docker-snyk:24.0-1.1159
+  image: registry.gitlab.com/dependabot-gitlab/ci-images/docker-snyk:24.0-1.1207
   extends:
     - .docker_runner
 
