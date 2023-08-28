@@ -225,20 +225,20 @@ include:
   parallel:
     matrix:
       - IMAGE_TYPE:
-        - npm
-        - gomod
-        - pip
-        - docker
-        - composer
-        - pub
-        - cargo
-        - nuget
-        - maven
-        - gradle
-        - mix
-        - terraform
-        - elm
-        - gitsubmodule
+          - npm
+          - gomod
+          - pip
+          - docker
+          - composer
+          - pub
+          - cargo
+          - nuget
+          - maven
+          - gradle
+          - mix
+          - terraform
+          - elm
+          - gitsubmodule
 
 # ----------------------------------------------------------------------------------------------------------------------
 # 'static analysis' stage
@@ -320,10 +320,10 @@ include:
     - npx playwright install chromium
     - npm run "e2e:test"
   after_script:
-    - |
-      if [ "$CI_JOB_STATUS" == "failed" ]; then
-        .gitlab/script/log-deploy.sh
-      fi
+    - echo -e "\e[0Ksection_start:`date +%s`:my_first_section[collapsed=true]\r\e[0KEnv logs"
+    - .gitlab/script/log-deploy.sh
+    - echo -e "\e[0Ksection_end:`date +%s`:my_first_section\r\e[0K"
+
   cache:
     - *empty_cache
     - *node_cache
