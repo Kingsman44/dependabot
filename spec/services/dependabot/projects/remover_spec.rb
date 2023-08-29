@@ -14,7 +14,7 @@ describe Dependabot::Projects::Remover, :integration do
     it "removes project and webhook" do
       described_class.call(project)
 
-      expect(Gitlab::Hooks::Remover).to have_received(:call).with(project.name, webhook_id)
+      expect(Gitlab::Hooks::Remover).to have_received(:call).with(project.name, webhook_id: webhook_id)
       expect(Cron::JobRemover).to have_received(:call).with(project.name)
       expect(Project.where(id: project.id)).to be_empty
     end
