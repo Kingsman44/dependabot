@@ -42,7 +42,7 @@ module Dependabot
         return unless project.webhook_id
 
         init_gitlab(project)
-        Gitlab::Hooks::Remover.call(project.name, project.webhook_id)
+        Gitlab::Hooks::Remover.call(project.name, webhook_id: project.webhook_id)
       rescue Gitlab::Error::Error => e
         log_error(e, message_prefix: "Failed to remove webhook for project #{project.name}")
       end
