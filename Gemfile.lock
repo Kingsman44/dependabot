@@ -1,3 +1,13 @@
+GIT
+  remote: https://github.com/arturictus/sidekiq_alive.git
+  revision: bd94c3879a6578935f2e89158eff6ba3b3722ce4
+  branch: queue-capsule
+  specs:
+    sidekiq_alive (2.2.3)
+      rack (< 3)
+      sidekiq (>= 5, < 8)
+      webrick (>= 1, < 2)
+
 GEM
   remote: https://rubygems.org/
   specs:
@@ -538,10 +548,6 @@ GEM
       fugit (~> 1.8)
       globalid (>= 1.0.1)
       sidekiq (>= 6)
-    sidekiq_alive (2.2.3)
-      rack (< 3)
-      sidekiq (>= 5, < 8)
-      webrick (>= 1, < 2)
     simplecov (0.22.0)
       docile (~> 1.1)
       simplecov-html (~> 0.11)
@@ -677,7 +683,7 @@ DEPENDENCIES
   sentry-sidekiq (~> 5.5)
   sidekiq (~> 7.1.2)
   sidekiq-cron (~> 1.10)
-  sidekiq_alive (~> 2.2.3)
+  sidekiq_alive (~> 2.2.3)!
   simplecov (~> 0.22.0)
   simplecov-cobertura (~> 2.1.0)
   simplecov-console (~> 0.9.1)
