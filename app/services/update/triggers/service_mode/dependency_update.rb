@@ -38,15 +38,9 @@ module Update
         #
         # @return [void]
         def save_execution_details
-          failures = UpdateFailures.fetch
-
           update_run.update_attributes!(finished_at: Time.zone.now)
-          update_run.save_errors!(failures)
+          update_run.save_errors!(UpdateFailures.fetch)
           update_run.save_log_entries!(UpdateLogs.fetch)
-          return unless AppConfig.metrics?
-
-          Yabeda.jobs.executed_total.increment({ project: project_name }, by: 1)
-          Yabeda.jobs.send("#{failures.any? ? 'failed' : 'success'}_total").increment({ project: project_name }, by: 1)
         end
       end
     end
