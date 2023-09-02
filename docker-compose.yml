@@ -72,6 +72,7 @@ x-environment: &environment_variables
   SETTINGS__PROJECT_REGISTRATION_RUN_ON_BOOT:
   # https://dependabot-gitlab.gitlab.io/dependabot/config/environment.html#metrics
   SETTINGS__METRICS:
+  SETTINGS__METRICS_DIRECT_STORE_PATH: /home/dependabot/app/tmp/prometheus_direct_file_store
   # https://dependabot-gitlab.gitlab.io/dependabot/config/environment.html#sentry
   SENTRY_DSN:
   SETTINGS__SENTRY_TRACES_SAMPLE_RATE:
@@ -121,11 +122,20 @@ services:
       <<: *environment_variables
     command: rails db:migrate
 
+  metrics-cleanup:
+    image: alpine:latest
+    environment:
+      <<: *environment_variables
+    volumes:
+      - tmp:/home/dependabot/app/tmp
+    command: rm -rf ${SETTINGS__METRICS_DIRECT_STORE_PATH}/*.bin
+
   web:
     image: *base_image
     depends_on:
       - redis
       - migration
+      - metrics-cleanup
     volumes:
       - tmp:/home/dependabot/app/tmp
     environment:
@@ -147,6 +157,7 @@ services:
     depends_on:
       - redis
       - migration
+      - metrics-cleanup
     volumes:
       - tmp:/home/dependabot/app/tmp
       - docker-certs-client:/certs/client:ro

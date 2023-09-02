@@ -7,7 +7,7 @@ require "yabeda/prometheus"
 require "yabeda/puma/plugin"
 
 Prometheus::Client.config.data_store = Prometheus::Client::DataStores::DirectFileStore.new(
-  dir: Rails.root.join(AppConfig.metrics_direct_store_path).to_s
+  dir: AppConfig.metrics_direct_store_path
 )
 
 # rubocop:disable Layout/LineLength, Metrics/BlockLength

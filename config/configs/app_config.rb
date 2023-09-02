@@ -18,7 +18,7 @@ class AppConfig < ApplicationConfig
               commands_prefix: "$dependabot",
               # /metrics endpoint
               metrics: false,
-              metrics_direct_store_path: "tmp/prometheus_direct_file_store",
+              metrics_direct_store_path: nil,
               # project registration
               project_registration: "manual",
               project_registration_cron: "0 6 * * *",
@@ -46,6 +46,15 @@ class AppConfig < ApplicationConfig
   # @return [String]
   def dependabot_url
     sanitize_url(super)
+  end
+
+  # Metrics store path
+  #
+  # @return [String]
+  def metrics_direct_store_path
+    return super if super
+
+    Rails.root.join("tmp/prometheus_direct_file_store").to_s
   end
 
   # Deployment integrated with gitlab
