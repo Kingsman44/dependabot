@@ -2,6 +2,10 @@
 
 return unless AppConfig.metrics
 
+require "yabeda/sidekiq"
+require "yabeda/prometheus"
+require "yabeda/puma/plugin"
+
 Prometheus::Client.config.data_store = Prometheus::Client::DataStores::DirectFileStore.new(
   dir: Rails.root.join(AppConfig.metrics_direct_store_path).to_s
 )
