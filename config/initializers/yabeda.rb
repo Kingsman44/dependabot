@@ -29,15 +29,15 @@ Yabeda.configure do
 
   group :jobs do
     counter :executed_total,
-            comment: "A counter of the total number of dependency update jobs executed.",
+            comment: "Total number of dependency update jobs executed in current run",
             tags: %i[project],
             aggregation: :sum
     counter :success_total,
-            comment: "A counter of the total number of dependency update jobs without failures.",
+            comment: "Number of dependency update jobs without failures in current run",
             tags: %i[project],
             aggregation: :sum
     counter :failed_total,
-            comment: "A counter of the total number of dependency update jobs with failures.",
+            comment: "Number of dependency update jobs with failures in current run",
             tags: %i[project],
             aggregation: :sum
   end
