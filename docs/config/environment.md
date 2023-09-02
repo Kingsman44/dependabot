@@ -115,6 +115,7 @@ Not applicable for standalone mode
 :::
 
 - `SETTINGS__METRICS` - enable `/metrics` endpoint for prometheus compatible metrics
+- `SETTINGS__METRICS_DIRECT_STORE_PATH` - metrics store path shared between different containers, default: `${APP_ROOT}/tmp/prometheus_direct_file_store`
 
 ## Sentry
 
