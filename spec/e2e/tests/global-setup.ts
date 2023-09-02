@@ -55,9 +55,8 @@ const setupE2eEnvironment = async () => {
 };
 
 setup("set-up environment", async () => {
+  if (env.SETUP_E2E_ENVIRONMENT != "true") setup.skip();
   setup.slow();
-
-  if (env.SETUP_E2E_ENVIRONMENT != "true") return console.log("Skipping E2E environment setup...");
 
   await setupE2eEnvironment();
 });
