@@ -18,6 +18,7 @@ class AppConfig < ApplicationConfig
               commands_prefix: "$dependabot",
               # /metrics endpoint
               metrics: false,
+              metrics_direct_store_path: "tmp/prometheus_direct_file_store",
               # project registration
               project_registration: "manual",
               project_registration_cron: "0 6 * * *",
