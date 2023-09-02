@@ -128,7 +128,7 @@ services:
       <<: *environment_variables
     volumes:
       - tmp:/home/dependabot/app/tmp
-    command: rm -rf ${SETTINGS__METRICS_DIRECT_STORE_PATH}/*.bin
+    command: rm -rf $${SETTINGS__METRICS_DIRECT_STORE_PATH}/*.bin
 
   web:
     image: *base_image
