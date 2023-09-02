@@ -5,7 +5,7 @@
 version: "3.8"
 
 # Dependabot-gitlab base image
-x-base-image: &base_image "${BASE_IMAGE:-andrcuns/dependabot-gitlab:2.0.0-alpha.4}"
+x-base-image: &base_image "${BASE_IMAGE:-andrcuns/dependabot-gitlab:2.0.0-alpha.5}"
 
 # Option documentation
 # https://gitlab.com/dependabot-gitlab/dependabot/-/blob/master/doc/environment.md
@@ -28,7 +28,7 @@ x-environment: &environment_variables
   #  elm
   #  gitsubmodule
   #
-  SETTINGS__UPDATER_IMAGE_PATTERN: "${UPDATER_IMAGE_PATTERN:-andrcuns/dependabot-gitlab-%<package_ecosystem>s:2.0.0-alpha.4}"
+  SETTINGS__UPDATER_IMAGE_PATTERN: "${UPDATER_IMAGE_PATTERN:-andrcuns/dependabot-gitlab-%<package_ecosystem>s:2.0.0-alpha.5}"
   # Persistance
   REDIS_URL: redis://redis:6379
   MONGODB_URL: mongodb:27017
@@ -72,6 +72,7 @@ x-environment: &environment_variables
   SETTINGS__PROJECT_REGISTRATION_RUN_ON_BOOT:
   # https://dependabot-gitlab.gitlab.io/dependabot/config/environment.html#metrics
   SETTINGS__METRICS:
+  SETTINGS__METRICS_DIRECT_STORE_PATH: /home/dependabot/app/tmp/prometheus_direct_file_store
   # https://dependabot-gitlab.gitlab.io/dependabot/config/environment.html#sentry
   SENTRY_DSN:
   SETTINGS__SENTRY_TRACES_SAMPLE_RATE:
@@ -121,16 +122,26 @@ services:
       <<: *environment_variables
     command: rails db:migrate
 
+  metrics-cleanup:
+    image: *base_image
+    environment:
+      <<: *environment_variables
+    volumes:
+      - tmp:/home/dependabot/app/tmp
+    command: rails background_tasks:metrics_cleanup
+
   web:
     image: *base_image
     depends_on:
       - redis
       - migration
+      - metrics-cleanup
     volumes:
       - tmp:/home/dependabot/app/tmp
     environment:
       <<: *environment_variables
       RAILS_SERVE_STATIC_FILES: "true"
+      YABEDA_SIDEKIQ_COLLECT_CLUSTER_METRICS: "true"
     ports:
       - 3000:3000
     command: rails server
@@ -146,6 +157,7 @@ services:
     depends_on:
       - redis
       - migration
+      - metrics-cleanup
     volumes:
       - tmp:/home/dependabot/app/tmp
       - docker-certs-client:/certs/client:ro

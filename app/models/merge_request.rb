@@ -20,6 +20,7 @@ class MergeRequest
   field :target_branch, type: String
   field :target_project_id, type: String
   field :commit_message, type: String
+  field :fixes_vulnerability, type: Boolean, default: false
   field :web_url, type: String, default: ""
 
   belongs_to :project
@@ -51,6 +52,7 @@ class MergeRequest
     expose :target_project_id, documentation: { type: String, desc: "Target project ID" }
     expose :commit_message, documentation: { type: String, desc: "Commit message" }
     expose :web_url, documentation: { type: String, desc: "Merge Request URL" }
+    expose :fixes_vulnerability, documentation: { type: "Boolean", desc: "Merge request fixes a vulnerability" }
 
     # Example response hash
     #
@@ -71,7 +73,8 @@ class MergeRequest
         target_branch: "main",
         target_project_id: nil,
         commit_message: "Update lodash to version 1.0.1",
-        web_url: "https://gitlab.com/foo/bar/-/merge_requests/1"
+        web_url: "https://gitlab.com/foo/bar/-/merge_requests/1",
+        fixes_vulnerability: false
       }
     end
   end
