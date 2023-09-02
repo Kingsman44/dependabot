@@ -73,6 +73,13 @@ class AppConfig < ApplicationConfig
     }.compact
   end
 
+  # Rails max threads
+  #
+  # @return [Integer]
+  def max_threads
+    ENV.fetch("RAILS_MAX_THREADS", 5)
+  end
+
   private
 
   # Remove trailing slash from url

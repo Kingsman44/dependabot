@@ -38,7 +38,7 @@ gem "stackprof", "~> 0.2.25", require: false
 gem "terminal-table", "~> 3.0"
 gem "tzinfo-data", "~> 1.2023"
 gem "warning", "~> 1.3", require: false
-gem "yabeda-prometheus-mmap", "~> 0.3.0"
+gem "yabeda-prometheus", "~> 0.9.0"
 gem "yabeda-puma-plugin", "~> 0.7.1"
 gem "yabeda-sidekiq", "~> 0.10.0"
 

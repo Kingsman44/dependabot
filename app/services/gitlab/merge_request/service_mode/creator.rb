@@ -46,7 +46,8 @@ module Gitlab
             branch: gitlab_creator.branch_name,
             target_branch: fetcher.source.branch,
             commit_message: gitlab_creator.commit_message,
-            target_project_id: target_project_id
+            target_project_id: target_project_id,
+            fixes_vulnerability: vulnerable?
           )
         end
 
