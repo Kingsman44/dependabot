@@ -5,7 +5,7 @@
 version: "3.8"
 
 # Dependabot-gitlab base image
-x-base-image: &base_image "${BASE_IMAGE:-andrcuns/dependabot-gitlab:2.0.0-alpha.4}"
+x-base-image: &base_image "${BASE_IMAGE:-andrcuns/dependabot-gitlab:2.0.0-alpha.5}"
 
 # Option documentation
 # https://gitlab.com/dependabot-gitlab/dependabot/-/blob/master/doc/environment.md
@@ -28,7 +28,7 @@ x-environment: &environment_variables
   #  elm
   #  gitsubmodule
   #
-  SETTINGS__UPDATER_IMAGE_PATTERN: "${UPDATER_IMAGE_PATTERN:-andrcuns/dependabot-gitlab-%<package_ecosystem>s:2.0.0-alpha.4}"
+  SETTINGS__UPDATER_IMAGE_PATTERN: "${UPDATER_IMAGE_PATTERN:-andrcuns/dependabot-gitlab-%<package_ecosystem>s:2.0.0-alpha.5}"
   # Persistance
   REDIS_URL: redis://redis:6379
   MONGODB_URL: mongodb:27017
@@ -131,6 +131,7 @@ services:
     environment:
       <<: *environment_variables
       RAILS_SERVE_STATIC_FILES: "true"
+      YABEDA_SIDEKIQ_COLLECT_CLUSTER_METRICS: "true"
     ports:
       - 3000:3000
     command: rails server
