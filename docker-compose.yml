@@ -123,12 +123,12 @@ services:
     command: rails db:migrate
 
   metrics-cleanup:
-    image: alpine:latest
+    image: *base_image
     environment:
       <<: *environment_variables
     volumes:
       - tmp:/home/dependabot/app/tmp
-    command: rm -rf $${SETTINGS__METRICS_DIRECT_STORE_PATH}/*.bin
+    command: rails background_tasks:metrics_cleanup
 
   web:
     image: *base_image
