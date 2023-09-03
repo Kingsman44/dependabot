@@ -17,25 +17,11 @@ module Update
           task_name: "update",
           task_args: [project_name, package_ecosystem, directory]
         )
-        increment_job_counter(:success)
-      rescue Container::Failure => e
-        increment_job_counter(:failed)
-        raise e
       end
 
       private
 
       attr_reader :project_name, :package_ecosystem, :directory
-
-      # Record update run for metrics output
-      #
-      # @param [Symbol] result
-      # @return [void]
-      def increment_job_counter(result)
-        return unless AppConfig.metrics?
-
-        MetricsHelper.increment_job_counter(project_name, result)
-      end
     end
   end
 end
