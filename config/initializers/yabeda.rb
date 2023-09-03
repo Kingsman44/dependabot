@@ -1,10 +1,9 @@
 # frozen_string_literal: true
 
-return unless AppConfig.metrics?
+# Load metrics only on web containers
+return if Sidekiq.server? && !AppConfig.metrics?
 
-ENV["YABEDA_SIDEKIQ_DECLARE_PROCESS_METRICS"] = "false"
-# Report cluster metrics from web container only
-ENV["YABEDA_SIDEKIQ_COLLECT_CLUSTER_METRICS"] = Sidekiq.server? ? "false" : "true"
+ENV["YABEDA_SIDEKIQ_COLLECT_CLUSTER_METRICS"] = "true"
 
 require "yabeda/sidekiq"
 require "yabeda/prometheus"
