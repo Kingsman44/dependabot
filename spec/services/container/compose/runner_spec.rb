@@ -36,7 +36,10 @@ describe Container::Compose::Runner do
     {
       "version" => "3.8",
       "x-updater" => {
-        "updater-conf" => "conf"
+        "network_mode" => "host",
+        "environment" => {
+          "SETTINGS__METRICS" => "false"
+        }
       }
     }
   end
