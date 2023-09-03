@@ -97,6 +97,16 @@ namespace :background_tasks do
   task(run_background_migrations: :environment) do
     BackgroundMigrationJob.perform_now
   end
+
+  desc "Cleanup metrics files"
+  task(metrics_cleanup: :environment) do
+    include ApplicationHelper
+
+    log(:info, "Cleaning up metrics files")
+    Dir["#{AppConfig.metrics_direct_store_path}/*.bin"].each do |file_path|
+      File.unlink(file_path)
+    end
+  end
 end
 
 namespace :dependabot do
