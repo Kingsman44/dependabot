@@ -72,7 +72,6 @@ x-environment: &environment_variables
   SETTINGS__PROJECT_REGISTRATION_RUN_ON_BOOT:
   # https://dependabot-gitlab.gitlab.io/dependabot/config/environment.html#metrics
   SETTINGS__METRICS:
-  SETTINGS__METRICS_DIRECT_STORE_PATH: /home/dependabot/app/tmp/prometheus_direct_file_store
   # https://dependabot-gitlab.gitlab.io/dependabot/config/environment.html#sentry
   SENTRY_DSN:
   SETTINGS__SENTRY_TRACES_SAMPLE_RATE:
