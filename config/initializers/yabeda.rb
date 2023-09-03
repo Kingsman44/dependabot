@@ -8,7 +8,6 @@ ENV["YABEDA_SIDEKIQ_COLLECT_CLUSTER_METRICS"] = "true"
 require "yabeda/sidekiq"
 require "yabeda/prometheus"
 
-# rubocop:disable Metrics/BlockLength
 Yabeda.configure do
   group :vulnerabilities do
     gauge :issue_count,
@@ -25,21 +24,6 @@ Yabeda.configure do
           aggregation: :most_recent
   end
 
-  group :jobs do
-    counter :executed_total,
-            comment: "Total number of dependency update jobs executed in current run",
-            tags: %i[project],
-            aggregation: :sum
-    counter :success_total,
-            comment: "Number of dependency update jobs without failures in current run",
-            tags: %i[project],
-            aggregation: :sum
-    counter :failed_total,
-            comment: "Number of dependency update jobs with failures in current run",
-            tags: %i[project],
-            aggregation: :sum
-  end
-
   collect do
     Project.each do |project|
       label = { project: project.name }
@@ -50,4 +34,3 @@ Yabeda.configure do
     end
   end
 end
-# rubocop:enable Metrics/BlockLength
