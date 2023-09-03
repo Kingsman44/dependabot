@@ -10,7 +10,7 @@ Prometheus::Client.config.data_store = Prometheus::Client::DataStores::DirectFil
   dir: AppConfig.metrics_direct_store_path
 )
 
-# rubocop:disable Layout/LineLength, Metrics/BlockLength
+# rubocop:disable Metrics/BlockLength
 Yabeda.configure do
   group :vulnerabilities do
     gauge :issue_count,
@@ -44,10 +44,12 @@ Yabeda.configure do
 
   collect do
     Project.each do |project|
-      vulnerabilities.issue_count.set({ project: project.name }, MetricsHelper.active_vulnerability_issues(project))
-      vulnerabilities.total_count.set({ project: project.name }, MetricsHelper.total_vulnerabilities(project))
-      vulnerabilities.merge_request_count.set({ project: project.name }, MetricsHelper.active_vulnerability_merge_requests(project))
+      label = { project: project.name }
+
+      vulnerabilities.issue_count.set(label, MetricsHelper.active_vulnerability_issues(project))
+      vulnerabilities.total_count.set(label, MetricsHelper.total_vulnerabilities(project))
+      vulnerabilities.merge_request_count.set(label, MetricsHelper.active_vulnerability_merge_requests(project))
     end
   end
 end
-# rubocop:enable Layout/LineLength, Metrics/BlockLength
+# rubocop:enable Metrics/BlockLength

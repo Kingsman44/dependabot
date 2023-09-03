@@ -34,8 +34,7 @@ module Update
       def increment_job_counter(result)
         return unless AppConfig.metrics?
 
-        Yabeda.jobs.executed_total.increment({ project: project_name }, by: 1)
-        Yabeda.jobs.send("#{result}_total").increment({ project: project_name }, by: 1)
+        MetricsHelper.increment_job_counter(project_name, result)
       end
     end
   end

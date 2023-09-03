@@ -25,5 +25,16 @@ module MetricsHelper
     def total_vulnerabilities(project)
       project.vulnerability_issues.count + project.merge_requests.where(fixes_vulnerability: true).count
     end
+
+    # Increment jobs counter
+    #
+    # @param [String] project_name
+    # @param [Symbol] result :failed or :passed
+    # @return [void]
+    def increment_job_counter(project_name, result)
+      label = { project: project_name }
+      Yabeda.jobs.executed_total.increment(label, by: 1)
+      Yabeda.jobs.send("#{result}_total").increment(label, by: 1)
+    end
   end
 end
