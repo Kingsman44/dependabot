@@ -27,9 +27,6 @@ module Update
             package_ecosystem: package_ecosystem,
             directory: directory
           )
-        rescue StandardError => e
-          capture_error(e)
-          raise(e)
         end
 
         UpdateFailures.fetch
