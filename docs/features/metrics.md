@@ -8,9 +8,8 @@ Following metrics are exposed.
 
 ### Generic metrics
 
-* [sidekiq jobs](https://github.com/yabeda-rb/yabeda-sidekiq) related metrics
+* [sidekiq jobs](https://github.com/yabeda-rb/yabeda-sidekiq) - cluster wide job related metrics
 
 ### Custom app metrics
 
 * `vulnerabilities` gauge - number of merge requests with vulnerabilities and number of vulnerability issues per project
-* `jobs` counter - number of passed and failed jobs executed per project
