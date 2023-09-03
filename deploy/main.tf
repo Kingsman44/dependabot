@@ -183,7 +183,8 @@ resource "helm_release" "dependabot" {
               "/api/*",
               "/sidekiq/*",
               "/jobs/*",
-              "/assets/*"
+              "/assets/*",
+              "/metrics"
             ]
           }
         ]
@@ -311,6 +312,19 @@ resource "helm_release" "dependabot" {
       }
       mongodb = {
         enabled = false
+      }
+    }),
+    yamlencode({
+      metrics = {
+        enabled = true
+        cleanupJob = {
+          resources = {
+            requests = {
+              cpu    = "250m"
+              memory = "512Mi"
+            }
+          }
+        }
       }
     })
   ]
