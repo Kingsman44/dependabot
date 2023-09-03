@@ -34,7 +34,13 @@ module Container
           "services" => {
             "updater" => {
               "image" => updater_image,
-              **compose_yml["x-updater"]
+              # Disable metrics for updater containers
+              **compose_yml["x-updater"].tap do |conf|
+                env = conf["environment"]
+                next env["SETTINGS__METRICS"] = "false" if env.is_a?(Hash)
+
+                conf["environment"] = { "SETTINGS__METRICS" => "false" }
+              end
             }
           }
         }
