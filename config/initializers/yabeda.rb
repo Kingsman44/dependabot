@@ -4,11 +4,6 @@ return unless AppConfig.metrics?
 
 require "yabeda/sidekiq"
 require "yabeda/prometheus"
-require "yabeda/puma/plugin"
-
-Prometheus::Client.config.data_store = Prometheus::Client::DataStores::DirectFileStore.new(
-  dir: AppConfig.metrics_direct_store_path
-)
 
 # rubocop:disable Metrics/BlockLength
 Yabeda.configure do
