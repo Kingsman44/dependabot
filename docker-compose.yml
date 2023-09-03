@@ -131,7 +131,6 @@ services:
     environment:
       <<: *environment_variables
       RAILS_SERVE_STATIC_FILES: "true"
-      YABEDA_SIDEKIQ_COLLECT_CLUSTER_METRICS: "true"
     ports:
       - 3000:3000
     command: rails server
@@ -155,8 +154,6 @@ services:
       DOCKER_HOST: tcp://docker:2376
       DOCKER_CERT_PATH: "/certs/client"
       DOCKER_TLS_VERIFY: 1
-      YABEDA_SIDEKIQ_COLLECT_CLUSTER_METRICS: "false"
-      YABEDA_SIDEKIQ_DECLARE_PROCESS_METRICS: "false"
       SETTINGS__UPDATER_TEMPLATE_PATH: ${UPDATER_TEMPLATE_PATH:-docker-compose.yml}
       SETTINGS__SIDEKIQ_ALIVE_KEY_TTL:
     ports:
