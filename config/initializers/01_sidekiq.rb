@@ -18,10 +18,6 @@ Sidekiq.configure_server do |config|
   # Configure sidekiq server
   config.logger = Rails.logger
   config.redis = AppConfig.redis_config
-
-  config.on(:startup) do
-    Yabeda::Prometheus::Exporter.start_metrics_server! if AppConfig.metrics
-  end
 end
 
 Sidekiq.configure_client do |config|
