@@ -55,15 +55,6 @@ class AppConfig < ApplicationConfig
     service_mode? && metrics
   end
 
-  # Metrics store path
-  #
-  # @return [String]
-  def metrics_direct_store_path
-    return super if super
-
-    Rails.root.join("tmp/prometheus_direct_file_store").to_s
-  end
-
   # Deployment integrated with gitlab
   #
   # @return [Boolean]

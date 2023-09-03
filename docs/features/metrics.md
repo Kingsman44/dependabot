@@ -8,7 +8,6 @@ Following metrics are exposed.
 
 ### Generic metrics
 
-* [puma webserver](https://github.com/yabeda-rb/yabeda-puma-plugin#metrics) related metrics
 * [sidekiq jobs](https://github.com/yabeda-rb/yabeda-sidekiq) related metrics
 
 ### Custom app metrics
