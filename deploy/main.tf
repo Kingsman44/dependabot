@@ -317,14 +317,6 @@ resource "helm_release" "dependabot" {
     yamlencode({
       metrics = {
         enabled = true
-        cleanupJob = {
-          resources = {
-            requests = {
-              cpu    = "250m"
-              memory = "512Mi"
-            }
-          }
-        }
       }
     })
   ]

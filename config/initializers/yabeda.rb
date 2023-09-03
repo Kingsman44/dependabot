@@ -2,13 +2,12 @@
 
 return unless AppConfig.metrics?
 
+ENV["YABEDA_SIDEKIQ_DECLARE_PROCESS_METRICS"] = "false"
+# Report cluster metrics from web container only
+ENV["YABEDA_SIDEKIQ_COLLECT_CLUSTER_METRICS"] = Sidekiq.server? ? "false" : "true"
+
 require "yabeda/sidekiq"
 require "yabeda/prometheus"
-require "yabeda/puma/plugin"
-
-Prometheus::Client.config.data_store = Prometheus::Client::DataStores::DirectFileStore.new(
-  dir: AppConfig.metrics_direct_store_path
-)
 
 # rubocop:disable Metrics/BlockLength
 Yabeda.configure do

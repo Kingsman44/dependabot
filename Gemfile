@@ -39,7 +39,6 @@ gem "terminal-table", "~> 3.0"
 gem "tzinfo-data", "~> 1.2023"
 gem "warning", "~> 1.3", require: false
 gem "yabeda-prometheus", "~> 0.9.0", require: false
-gem "yabeda-puma-plugin", "~> 0.7.1", require: false
 gem "yabeda-sidekiq", "~> 0.10.0", require: false
 
 group :test do
