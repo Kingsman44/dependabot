@@ -48,6 +48,13 @@ class AppConfig < ApplicationConfig
     sanitize_url(super)
   end
 
+  # Enable metrics
+  #
+  # @return [Boolean]
+  def metrics?
+    service_mode? && metrics
+  end
+
   # Metrics store path
   #
   # @return [String]

@@ -7,7 +7,7 @@ Rails.application.routes.draw do
   Healthcheck.routes(self)
 
   mount Sidekiq::Web => "/sidekiq", :constraints => Constraints::Auth.new
-  mount Yabeda::Prometheus::Exporter => "/metrics" if AppConfig.metrics
+  mount Yabeda::Prometheus::Exporter => "/metrics" if AppConfig.metrics?
   mount API => "/"
 
   root AppConfig.anonymous_access ? "projects#index" : "sessions#new"

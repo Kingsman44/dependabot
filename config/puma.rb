@@ -22,7 +22,7 @@ environment ENV.fetch("RAILS_ENV", "development")
 pidfile ENV.fetch("PIDFILE", "tmp/pids/server.pid")
 
 # Yabeda metrics
-if AppConfig.metrics
+if AppConfig.metrics?
   activate_control_app
   plugin :yabeda
 end

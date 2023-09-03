@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-return unless AppConfig.metrics
+return unless AppConfig.metrics?
 
 require "yabeda/sidekiq"
 require "yabeda/prometheus"
