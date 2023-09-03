@@ -78,7 +78,8 @@ export default defineConfig({
           { text: "Merge request commands", link: "/features/commands.html" },
           { text: "Automatic merging", link: "/features/auto-merge.html" },
           { text: "Automatic rebasing", link: "/features/auto-rebase.html" },
-          { text: "Release notification", link: "/features/release-notification.html" }
+          { text: "Release notification", link: "/features/release-notification.html" },
+          { text: "Metrics", link: "/features/metrics.html" }
         ]
       },
       {

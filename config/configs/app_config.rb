@@ -18,6 +18,7 @@ class AppConfig < ApplicationConfig
               commands_prefix: "$dependabot",
               # /metrics endpoint
               metrics: false,
+              metrics_direct_store_path: nil,
               # project registration
               project_registration: "manual",
               project_registration_cron: "0 6 * * *",
@@ -47,6 +48,22 @@ class AppConfig < ApplicationConfig
     sanitize_url(super)
   end
 
+  # Enable metrics
+  #
+  # @return [Boolean]
+  def metrics?
+    service_mode? && metrics
+  end
+
+  # Metrics store path
+  #
+  # @return [String]
+  def metrics_direct_store_path
+    return super if super
+
+    Rails.root.join("tmp/prometheus_direct_file_store").to_s
+  end
+
   # Deployment integrated with gitlab
   #
   # @return [Boolean]
@@ -71,6 +88,13 @@ class AppConfig < ApplicationConfig
       timeout: ENV.fetch("REDIS_TIMEOUT", 1).to_i,
       reconnect_attempts: 2
     }.compact
+  end
+
+  # Rails max threads
+  #
+  # @return [Integer]
+  def max_threads
+    ENV.fetch("RAILS_MAX_THREADS", 5)
   end
 
   private
