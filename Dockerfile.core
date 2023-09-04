@@ -45,7 +45,7 @@ RUN set -eux; \
     && make clean; \
     rm -rf ../jemalloc.tar.bz2
 
-ARG DOCKER_VERSION=v23.0.1
+ARG DOCKER_VERSION=v24.0.5
 ARG DOCKER_COMPOSE_VERSION=v2.16.0
 RUN set -eux; \
     mkdir -m 0755 -p /etc/apt/keyrings \
