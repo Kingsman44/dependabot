@@ -1,5 +1,7 @@
 ARG BASE_IMAGE=ghcr.io/dependabot-gitlab/dependabot-updater-core:latest
+ARG DOCKER_VERSION=24.0.5
 
+FROM docker:${DOCKER_VERSION}-cli as docker
 FROM ${BASE_IMAGE} as core
 
 FROM core as development
@@ -45,18 +47,19 @@ RUN set -eux; \
     && make clean; \
     rm -rf ../jemalloc.tar.bz2
 
-ARG DOCKER_VERSION=v24.0.5
-ARG DOCKER_COMPOSE_VERSION=v2.16.0
+# Install docker and compose plugin
+ARG DOCKER_VERSION
 RUN set -eux; \
     mkdir -m 0755 -p /etc/apt/keyrings \
     && curl -fsSL https://download.docker.com/linux/ubuntu/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg \
     && echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu \
     $(lsb_release -cs) stable" | tee /etc/apt/sources.list.d/docker.list > /dev/null; \
     apt-get update && apt-get install -y --no-install-recommends \
-    docker-ce-cli=5:$(echo $DOCKER_VERSION | grep -oP 'v\K[0-9.]+')* \
-    docker-compose-plugin=$(echo $DOCKER_COMPOSE_VERSION | grep -oP 'v\K[0-9.]+')* \
+    docker-ce-cli=5:${DOCKER_VERSION}* \
+    && mkdir -p /usr/libexec/docker/cli-plugins \
     && apt-get autoclean \
     && rm -rf /var/lib/apt/lists/*;
+COPY --from=docker /usr/local/libexec/docker/cli-plugins/docker-compose /usr/libexec/docker/cli-plugins/docker-compose
 
 USER dependabot
 WORKDIR /home/dependabot/app
@@ -72,7 +75,7 @@ RUN set -eux; \
     bundle install \
     && gem clean \
     && bundle clean \
-    && rm -rf vendor/bundle/ruby/3.1.0/cache
+    && rm -rf vendor/bundle/ruby/*/cache
 
 COPY --chown=dependabot:dependabot ./ ./
 

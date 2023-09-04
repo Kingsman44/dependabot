@@ -3,6 +3,7 @@
   "enabledManagers": [
     "gitlabci",
     "pre-commit",
+    "docker",
     "regex"
   ],
   "labels": [
@@ -62,18 +63,8 @@
       "matchStrings": [
         "ARG DOCKER_VERSION=(?<currentValue>.*?)\\n"
       ],
-      "depNameTemplate": "moby/moby",
-      "datasourceTemplate": "github-releases"
-    },
-    {
-      "fileMatch": [
-        "Dockerfile\\.core"
-      ],
-      "matchStrings": [
-        "ARG DOCKER_COMPOSE_VERSION=(?<currentValue>.*?)\\n"
-      ],
-      "depNameTemplate": "docker/compose",
-      "datasourceTemplate": "github-releases"
+      "depNameTemplate": "docker",
+      "datasourceTemplate": "docker"
     },
     {
       "fileMatch": [
@@ -92,12 +83,6 @@
         ".docker-compose.yml"
       ],
       "labels": ["dependencies", "docker"]
-    },
-    {
-      "matchFiles": [
-        "Dockerfile.core"
-      ],
-      "groupName": "dockerfile"
     },
     {
       "matchFiles": [
