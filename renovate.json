@@ -54,6 +54,36 @@
         "image: \\$\\{\\w+:-(?<depName>.*?):(?<currentValue>.*?)\\}"
       ],
       "datasourceTemplate": "docker"
+    },
+    {
+      "fileMatch": [
+        "Dockerfile\\.core"
+      ],
+      "matchStrings": [
+        "ARG DOCKER_VERSION=(?<currentValue>.*?)\\n"
+      ],
+      "depNameTemplate": "moby/moby",
+      "datasourceTemplate": "github-releases"
+    },
+    {
+      "fileMatch": [
+        "Dockerfile\\.core"
+      ],
+      "matchStrings": [
+        "ARG DOCKER_COMPOSE_VERSION=(?<currentValue>.*?)\\n"
+      ],
+      "depNameTemplate": "docker/compose",
+      "datasourceTemplate": "github-releases"
+    },
+    {
+      "fileMatch": [
+        "Dockerfile\\.core"
+      ],
+      "matchStrings": [
+        "ARG JEMALLOC_VERSION=(?<currentValue>.*?)\\n"
+      ],
+      "depNameTemplate": "jemalloc/jemalloc",
+      "datasourceTemplate": "github-releases"
     }
   ],
   "packageRules": [
@@ -62,6 +92,12 @@
         ".docker-compose.yml"
       ],
       "labels": ["dependencies", "docker"]
+    },
+    {
+      "matchFiles": [
+        "Dockerfile.core"
+      ],
+      "groupName": "dockerfile"
     },
     {
       "matchFiles": [
