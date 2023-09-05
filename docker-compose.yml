@@ -156,8 +156,6 @@ services:
       DOCKER_TLS_VERIFY: 1
       SETTINGS__UPDATER_TEMPLATE_PATH: ${UPDATER_TEMPLATE_PATH:-docker-compose.yml}
       SETTINGS__SIDEKIQ_ALIVE_KEY_TTL:
-    ports:
-      - 7433:7433
     command: sidekiq
     healthcheck:
       test: ["CMD", "curl", "-f", "localhost:7433/healthcheck"]
