@@ -132,9 +132,9 @@ include:
         docker run --rm --privileged ${QEMU_IMAGE} --uninstall qemu-aarch64,qemu-arm;
         log "Installing new emulator"
         docker run --rm --privileged ${QEMU_IMAGE} --install arm64,arm;
-        docker buildx create --use
         log_success "done!"
       fi
+    - docker buildx create --use
   script:
     - .gitlab/script/build-image.sh $APP_IMAGE_NAME $CURRENT_TAG $LATEST_TAG $IMAGE_TYPE $UPDATER_IMAGE_NAME_SEPARATOR
 
