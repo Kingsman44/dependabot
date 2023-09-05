@@ -2,7 +2,9 @@
 
 module Constraints
   class Auth
-    # Request has logged in user
+    include AuthHelper
+
+    # Request has logged in user or basic authorization
     #
     # @param [Object] request
     # @return [Boolean]
@@ -10,22 +12,14 @@ module Constraints
       return true if AppConfig.anonymous_access
 
       user_id = request.session[:current_user_id]
-      return false unless user_id
-      return true if find_user(user_id)
+      authorization = request.headers["Authorization"]
+
+      return !!User.find_by(id: user_id) if user_id
+      return authenticate!(authorization) if authorization
 
       false
-    end
-
-    private
-
-    # Find user
-    #
-    # @param [Integer] id
-    # @return [User]
-    def find_user(id)
-      User.find_by(id: id)
-    rescue Mongoid::Errors::DocumentNotFound
-      nil
+    rescue AuthHelper::AuthError, Mongoid::Errors::DocumentNotFound
+      false
     end
   end
 end

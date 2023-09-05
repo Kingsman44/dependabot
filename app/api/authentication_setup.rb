@@ -8,13 +8,8 @@ module AuthenticationSetup
 
         error!("Missing basic authorization", 401) unless headers["Authorization"]
 
-        username, password = headers["Authorization"]
-                             .split(" ").last
-                             .then { |encoded| Base64.decode64(encoded).split(":") }
-
-        user = User.find_by(username: username)
-        error!("Unauthorized", 401) unless user.authenticate(password)
-      rescue Mongoid::Errors::DocumentNotFound
+        AuthHelper.authenticate!(headers["Authorization"])
+      rescue AuthHelper::AuthError
         error!("Unauthorized", 401)
       end
     end
