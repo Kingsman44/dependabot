@@ -1,3 +1,51 @@
+## 3.0.0-alpha.1 (2023-09-06)
+
+### 💥 Breaking changes (4 changes)
+
+- [Use authorization for /metrics endpoint](dependabot-gitlab/dependabot@b3dc4deedecd20cb30e642319d05c719edf1f6e5) by @andrcuns. See merge request dependabot-gitlab/dependabot!2377
+- [Remove puma metrics and direct metrics store](dependabot-gitlab/dependabot@ad8c6cea677992ec4b3daa20d4a8a08a906b69aa) by @andrcuns. See merge request dependabot-gitlab/dependabot!2365
+- [Overhaul prometheus metrics reporting](dependabot-gitlab/dependabot@c65c98b60b626709dca7b5efa69bac74fe143dea) by @andrcuns. See merge request dependabot-gitlab/dependabot!2362
+- [Bump sidekiq from 6.5.8 to 7.1.2](dependabot-gitlab/dependabot@486aae128fc8c651cd9745227a3df1aed304c732) by @andrcuns. See merge request dependabot-gitlab/dependabot!2053
+
+### 🐞 Bug Fixes (1 change)
+
+- [Call webhook removal with correct arguments](dependabot-gitlab/dependabot@859ea2e5c5554db99c2ae7cd3cfdc4d39c8322a0) by @andrcuns. See merge request dependabot-gitlab/dependabot!2357
+
+### 📦 Dependency updates (4 changes)
+
+- [Update dependency moby/moby to v24](dependabot-gitlab/dependabot@87c4053fe0c624d9f9154f3341fec8fc6bc6c888) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2370
+- [Bump grape from 1.7.1 to 1.8.0](dependabot-gitlab/dependabot@09b41e2ac270e6e48bf0e30e9eb9f776f9e29cde) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2361
+- [Bump dependabot-omnibus from 0.228.0 to 0.229.0](dependabot-gitlab/dependabot@2f3f014e502f620d291488049d695651437cd46f) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2360
+- [Bump redis from 5.0.6 to 5.0.7](dependabot-gitlab/dependabot@491654b80e093a809654f695cd4e8c559b71dc25) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2356
+
+### 📦🔧 Development dependency updates (5 changes)
+
+- [Bump prettier from 3.0.2 to 3.0.3](dependabot-gitlab/dependabot@68a0a7ea95dda522911c64a3bc17c2ccce692609) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2374
+- [Bump @types/node from 20.5.7 to 20.5.9](dependabot-gitlab/dependabot@1edac3aac0669c059b3dfbd581cc13379a6f0f38) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2373
+- [Bump rubocop from 1.56.1 to 1.56.2](dependabot-gitlab/dependabot@5d81e89dd854ce6d2bddb179dbb573e7f0dd3787) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2358
+- [Bump vitepress from 1.0.0-rc.4 to 1.0.0-rc.10](dependabot-gitlab/dependabot@4826b317ed5f98e136c72723b60c498c99a3438c) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2355
+- [Bump @types/node from 20.5.1 to 20.5.7](dependabot-gitlab/dependabot@d680f212358366db080d54e108544d01e08b0fc1) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2354
+
+### 🔧 CI changes (5 changes)
+
+- [Always start buildx builder](dependabot-gitlab/dependabot@44efd67419fcb1c49346a481a4fab8c391487e98) by @andrcuns. See merge request dependabot-gitlab/dependabot!2375
+- [Update quay.io/containers/skopeo Docker tag to v1.13.2](dependabot-gitlab/dependabot@0c774e550675bfa1e59ecb282aaf0b6b992051b1) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2368
+- [Automatically manage dockerfile dependencies](dependabot-gitlab/dependabot@dd73c2693fde33878fcb847063395e23537b5136) by @andrcuns. See merge request dependabot-gitlab/dependabot!2367
+- [Bump snyk image](dependabot-gitlab/dependabot@271e851d203b46f985d217f24138a35d375e0ae8) by @andrcuns.
+- [Add collapsed env log output to e2e test job](dependabot-gitlab/dependabot@a79d8c22d49910a1eb0c0aebcbe75aa6d655012f) by @andrcuns.
+
+### 🧰 Maintenance (4 changes)
+
+- [Improve auth code for mounted rack apps](dependabot-gitlab/dependabot@1ca6b839e586ae56482217356acd94ab092650ca) by @andrcuns. See merge request dependabot-gitlab/dependabot!2378
+- [Remove worker healthcheck exposing port](dependabot-gitlab/dependabot@bf65fadf3cfe3c9a2d47b93656eec5311dd4aad2) by @andrcuns. See merge request dependabot-gitlab/dependabot!2376
+- [Fetch docker-compose from docker image](dependabot-gitlab/dependabot@b4ef0c72440f295eb067965557eb6d447bea0c9e) by @andrcuns. See merge request dependabot-gitlab/dependabot!2372
+- [Do not load metrics code in worker containers](dependabot-gitlab/dependabot@bfd9e70f490c01afae29973ed50a039f1ad73683) by @andrcuns. See merge request dependabot-gitlab/dependabot!2366
+
+### 🚀 Deployment changes (2 changes)
+
+- [Bump hashicorp/google from 4.79.0 to 4.80.0 in /deploy](dependabot-gitlab/dependabot@e23bc850ed161a620a888c8cf841223b6d2caa61) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2371
+- [Enable metrics endpoint](dependabot-gitlab/dependabot@0faac6e6825bdee1130a08ae073399d2a4ca3992) by @andrcuns. See merge request dependabot-gitlab/dependabot!2363
+
 ## 2.0.0-alpha.4 (2023-08-27)
 
 ### ⚠️ Security updates (1 change)
