@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>Dependabot Gitlab</title>
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+  </head>
+
+  <body>
+    <h1>New Project</h1>
+    <%= render partial: 'header' %>
+    <% flash.each do |type, msg| %>
+      <p>
+        <strong><%= type %></strong>: <%= msg %>
+      </p>
+    <% end %>
+
+    <%= form_with url: projects_path, method: :post do |form| %>
+      <%= form.label :project_name, "Project path to add:" %>
+      <%= form.text_field :project_name %>
+      <%= form.label :access_token, "Access token: (optional)" %>
+      <%= form.text_field :access_token %>
+      <%= form.submit "Add", id: "add_project" %>
+    <% end %>
+  </body>
+</html>

@@ -27,6 +27,8 @@
 class Project
   include Mongoid::Document
 
+  paginates_per 10
+
   unalias_attribute :id
 
   field :name, type: String

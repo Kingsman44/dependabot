@@ -289,6 +289,9 @@ GEM
     json (2.6.3)
     jsonpath (1.1.2)
       multi_json
+    kaminari-actionview (1.2.2)
+      actionview
+      kaminari-core (= 1.2.2)
     kaminari-core (1.2.2)
     kaminari-grape (1.0.1)
       grape
@@ -645,6 +648,7 @@ DEPENDENCIES
   grape-swagger-representable (~> 0.2.2)
   graphql-client (~> 0.18.0)
   httparty (~> 0.21.0)
+  kaminari-actionview (~> 1.2)
   kaminari-mongoid (~> 1.0)
   kubeclient (~> 4.11)
   lograge (~> 0.13.0)
