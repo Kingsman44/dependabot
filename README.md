@@ -10,6 +10,14 @@
 
 Application documentation can be found at <https://dependabot-gitlab.gitlab.io/dependabot>
 
+## Release versioning
+
+Application versioning follows [Semantic Versioning](https://semver.org/) specification but with `alpha` suffix to indicate that application as whole is not considered stable yet.
+
+* `MAJOR` version is bumped when breaking changes are introduced.
+* `MINOR` version is bumped when new features are added.
+* `PATCH` version is bumped when bugs are fixed.
+
 ## Docker images
 
 ### Core application image
