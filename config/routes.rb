@@ -6,6 +6,10 @@ require "sidekiq/cron/web"
 Rails.application.routes.draw do
   Healthcheck.routes(self)
 
+  concern :paginatable do
+    get "(page/:page)", action: :index, on: :collection, as: ""
+  end
+
   mount AuthHelper.with_auth[Sidekiq::Web], at: "/sidekiq", via: :get
   mount AuthHelper.with_auth[Yabeda::Prometheus::Exporter], at: "/metrics", via: :get if AppConfig.metrics?
   mount API => "/"
@@ -18,5 +22,6 @@ Rails.application.routes.draw do
 
   put "/jobs/:id/execute", to: "job#execute", as: "job_execute"
 
-  resources :projects, only: %i[index create update destroy]
+  get "new_project", to: "projects#new"
+  resources :projects, only: %i[index create update destroy], concerns: :paginatable
 end

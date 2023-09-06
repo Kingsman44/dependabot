@@ -3,11 +3,16 @@
 class ProjectsController < ApplicationController
   before_action :authenticate_user!
 
+  # Render add new project page
+  #
+  # @return [void]
+  def new; end
+
   # Render index projects page
   #
   # @return [void]
   def index
-    @projects = Project.all.order(name: :asc)
+    @projects = Project.order(name: :asc).page params[:page]
   end
 
   # Add new project
@@ -26,7 +31,7 @@ class ProjectsController < ApplicationController
     Cron::JobSync.call(project)
     redirect_to projects_path, notice: "Project added"
   rescue Gitlab::Error::Error => e
-    redirect_to projects_path, alert: e.message
+    redirect_to new_project_path, alert: e.message
   end
 
   # Sync existing project
