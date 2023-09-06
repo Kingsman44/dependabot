@@ -6,8 +6,8 @@ require "sidekiq/cron/web"
 Rails.application.routes.draw do
   Healthcheck.routes(self)
 
-  mount Sidekiq::Web => "/sidekiq", :constraints => Constraints::Auth.new
-  mount Yabeda::Prometheus::Exporter => "/metrics", :constraints => Constraints::Auth.new if AppConfig.metrics?
+  mount AuthHelper.with_auth[Sidekiq::Web], at: "/sidekiq", via: :get
+  mount AuthHelper.with_auth[Yabeda::Prometheus::Exporter], at: "/metrics", via: :get if AppConfig.metrics?
   mount API => "/"
 
   root AppConfig.anonymous_access ? "projects#index" : "sessions#new"

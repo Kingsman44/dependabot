@@ -8,7 +8,7 @@ module AuthenticationSetup
 
         error!("Missing basic authorization", 401) unless headers["Authorization"]
 
-        AuthHelper.authenticate!(headers["Authorization"])
+        AuthHelper.authenticate_basic_auth_base64!(headers["Authorization"])
       rescue AuthHelper::AuthError
         error!("Unauthorized", 401)
       end
