@@ -1,5 +1,5 @@
 # frozen_string_literal: true
 
 class Version
-  VERSION = "2.0.0-alpha.4"
+  VERSION = "3.0.0-alpha.1"
 end
