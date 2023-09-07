@@ -15,11 +15,9 @@
     <% end %>
 
     <%= form_with url: projects_path, method: :post do |form| %>
-      <%= form.label :project_name, "Project path to add:" %>
-      <%= form.text_field :project_name %>
-      <%= form.label :access_token, "Access token: (optional)" %>
-      <%= form.text_field :access_token %>
-      <%= form.submit "Add", id: "add_project" %>
+      <%= form.text_field :project_name, placeholder: "Project path to add:" %>
+      <%= form.text_field :access_token, placeholder: "Access token: (optional)" %>
+      <%= form.submit "Add", id: :add_project %>
     <% end %>
   </body>
 </html>

@@ -12,7 +12,9 @@ class ProjectsController < ApplicationController
   #
   # @return [void]
   def index
-    @projects = Project.order(name: :asc).page params[:page]
+    return @projects = Project.order(name: :asc).page(params[:page]) if params[:project_name].blank?
+
+    @projects = Project.where("$text" => { "$search" => params[:project_name] }).order(name: :asc).page(params[:page])
   end
 
   # Add new project

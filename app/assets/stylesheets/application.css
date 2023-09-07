@@ -31,6 +31,9 @@ input[type=submit] {
   box-shadow: inset 0 0 0 1px #1068bf;
   color: #fff;
 }
+[type="submit"]:hover {
+  background-color: #0056b3;
+}
 header {
   display: flex;
   align-items: baseline;
@@ -115,4 +118,28 @@ table.blueTable thead th:first-child {
   margin-top: 5px;
   font-size: 14px;
   color: #333333;
+}
+
+/* Style for search field */
+input[type="search"] {
+  width: 300px;
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  margin-right: 5px;
+}
+.search-container {
+  display: flex;
+  align-items: center;
+}
+.clear-search {
+  background-color: #ff0000;
+  color: #ffffff;
+  border: none;
+  padding: 8px 12px;
+  text-decoration: none;
+  cursor: pointer;
+}
+.clear-search:hover {
+  background-color: #ff3333;
 }
