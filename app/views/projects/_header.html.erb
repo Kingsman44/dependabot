@@ -1,5 +1,5 @@
 <div class="header-button-container">
-  <%= button_to "home", root_path, method: :get, style: "margin-right: 5px" %>
+  <%= button_to "Home", root_path, method: :get, style: "margin-right: 5px" %>
   <%= button_to "Logout", logout_path, method: :delete, title: "Logout", style: "margin-right: 5px" unless AppConfig.anonymous_access %>
   <%= button_to "v#{version}", "https://dependabot-gitlab.gitlab.io/dependabot", method: :get %>
 </div>
