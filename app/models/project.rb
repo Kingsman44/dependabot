@@ -47,6 +47,7 @@ class Project
 
   index({ id: 1 }, { unique: true })
   index({ name: 1 }, { unique: true })
+  index(name: "text")
 
   # All open merge requests
   #

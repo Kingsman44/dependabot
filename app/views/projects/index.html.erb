@@ -7,8 +7,17 @@
 
   <body>
     <%= render partial: 'header' %>
-    <h1>Registered Projects</h1>
-    <%= button_to "Add new project", new_project_path, title: "Add new project", method: :get, id: "add_new_project" %>
+    <h1>Projects</h1>
+    <%= button_to "Add new project", new_project_path, title: "Add new project", method: :get, id: :add_new_project %>
+    <div class="search-container">
+    <%= form_with url: projects_path, method: :get, id: "search-form" do |form| %>
+      <div>
+        <%= form.search_field :project_name, placeholder: "Project name" %>
+        <%= form.submit "Search", class: "submit-search" %>
+      </div>
+    <% end %>
+    <%= button_to "✖", projects_path, method: :get, class: "clear-search", style: "margin-left: 1px" %>
+    </div>
 
     <% @projects.each do |project| %>
       <%= render partial: 'project_table', locals: { project: project } %>
