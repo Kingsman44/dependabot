@@ -1,3 +1,23 @@
+## 3.1.0-alpha.1 (2023-09-07)
+
+### 🚀 New features (1 change)
+
+- [Add pagination for projects page](dependabot-gitlab/dependabot@2c1221430642665c7939929b71bb51006a8214a2) by @andrcuns. See merge request dependabot-gitlab/dependabot!2380
+
+### 📦 Dependency updates (3 changes)
+
+- [Bump sidekiq_alive from 2.2.3 to 2.3.0](dependabot-gitlab/dependabot@869443117c076ee5be335a878394d16fad0695d1) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2383
+- [Update application version in docker-compose.yml](dependabot-gitlab/dependabot@806e6afd10bf361e76a908824ae97ebaa1e9a39d) by @BBboy01. See merge request dependabot-gitlab/dependabot!2379
+- [Bump sentry-rails and sentry-sidekiq](dependabot-gitlab/dependabot@6cd8294f8ea2135e189d84db24db482ddea82157) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2381
+
+### 📄 Documentation updates (1 change)
+
+- [Update readme with information on release versioning](dependabot-gitlab/dependabot@4af2e5a2cecc418f70f2bd50c132b926b476e15e) by @andrcuns.
+
+### 🚀 Deployment changes (1 change)
+
+- [Add new_project path to ingress configuration](dependabot-gitlab/dependabot@ba14e3165eff0b42236c4135d158af5be65148e0) by @andrcuns.
+
 ## 3.0.0-alpha.1 (2023-09-06)
 
 ### 💥 Breaking changes (4 changes)
