@@ -23,6 +23,10 @@ module Dependabot
   class UpdateService < UpdateBase # rubocop:disable Metrics/ClassLength
     include ServiceModeConcern
 
+    PASSED = "passed"
+    SKIPPED = "skipped"
+    FAILED = "failed"
+
     def initialize(project_name:, package_ecosystem:, directory:, dependency_name: nil)
       super(project_name)
 
@@ -50,6 +54,12 @@ module Dependabot
     private
 
     attr_reader :package_ecosystem, :directory, :dependency_name
+
+    # Close obsolete merge requests
+    #
+    # @param [String] dependency_name
+    # @return [void]
+    def close_obsolete_mrs(_dependency_name); end
 
     # Close obsolete vulnerability alerts
     #
@@ -111,10 +121,12 @@ module Dependabot
       dependencies.each_with_object({ mr: Set.new, security_mr: Set.new }) do |dep, count|
         # updating dependency is using Dir.chdir so thread needs to be locked
         updated_dep = Semaphore.synchronize { updated_dependency(dep) }
-        next if update_dependency(updated_dep, count) # go to next dep if mr was created or updated
+        result = update_dependency(updated_dep, count)
+        next if result == PASSED # go to next dep if mr was created or updated
 
         create_vulnerability_issues(updated_dep)
         close_obsolete_vulnerability_issues(updated_dep)
+        close_obsolete_mrs(updated_dep.name)
       end
     end
 
@@ -122,12 +134,12 @@ module Dependabot
     #
     # @param [Dependabot::Dependencies::UpdatedDependency] dependency
     # @param [Hash] mrs
-    # @return [void]
+    # @return [String]
     def update_dependency(dependency, mrs)
       type = update_type(dependency)
 
-      return unless dependency.updates?
-      return unless create_mr?(mrs, type)
+      return SKIPPED unless dependency.updates?
+      return SKIPPED unless create_mr?(mrs, type)
 
       iid = MergeRequest::CreateService.call(
         project: project,
@@ -136,11 +148,13 @@ module Dependabot
         updated_dependency: dependency,
         credentials: credentials
       )&.iid
+      return SKIPPED unless iid
 
-      mrs[type] << iid if iid
+      mrs[type] << iid
+      PASSED
     rescue StandardError => e
       capture_error(e)
-      nil
+      FAILED
     end
 
     # Handle vulnerability issues
