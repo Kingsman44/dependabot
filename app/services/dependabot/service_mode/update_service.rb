@@ -72,18 +72,19 @@ module Dependabot
       # @param [MergeRequest] merge_request
       # @return [void]
       def close_mr(merge_request)
-        log(:debug, "Closing obsolete merge request !#{merge_request.iid} because dependency version is up to date")
+        iid = merge_request.iid
+        log(:debug, "Closing obsolete merge request !#{iid} because dependency version is up to date")
 
         Gitlab::BranchRemover.call(project_name, merge_request.branch)
         merge_request.close
 
         Gitlab::MergeRequest::Commenter.call(
           project_name,
-          merge_request.iid,
+          iid,
           "This merge request has been closed because the dependency version is up to date."
         )
-      rescue Gitlab::Error::ResponseError => e
-        log_error(e, message_prefix: "Failed to close obsolete merge request")
+      rescue Gitlab::Error::Error => e
+        log_error(e, message_prefix: "Failed to close obsolete merge request: !#{iid}")
       end
     end
   end
