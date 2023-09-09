@@ -10,14 +10,16 @@ Sidekiq.configure_server do |config|
     alive_config.custom_liveness_probe = proc { Mongoid.default_client.database_names.present? }
     alive_config.time_to_live = AppConfig.sidekiq_alive_key_ttl
     alive_config.queue_prefix = :healthcheck
-    alive_config.shutdown_callback = proc do
-      Sidekiq::Queue.all.find { |q| q.name == SidekiqAlive.current_queue }&.clear
-    end
   end
 
   # Configure sidekiq server
   config.logger = Rails.logger
   config.redis = AppConfig.redis_config
+
+  # Remove alive queue on shutdown
+  config.on(:shutdown) do
+    Sidekiq::Queue.all.find { |q| q.name == SidekiqAlive.current_queue }&.clear
+  end
 end
 
 Sidekiq.configure_client do |config|
