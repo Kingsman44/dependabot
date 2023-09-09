@@ -1,3 +1,30 @@
+## 3.2.0-alpha.1 (2023-09-09)
+
+### 🚀 New features (1 change)
+
+- [Add project search](dependabot-gitlab/dependabot@12a238f6a95734c5b99f3acac4129effbf44246a) by @andrcuns. See merge request dependabot-gitlab/dependabot!2384
+
+### 🔬 Improvements (1 change)
+
+- [Update UI texts](dependabot-gitlab/dependabot@37975c170497483e7e5f00cd6528f0249255f8ef) by @andrcuns. See merge request dependabot-gitlab/dependabot!2385
+
+### 🐞 Bug Fixes (2 changes)
+
+- [Correctly handle errors on closing obsolete mrs](dependabot-gitlab/dependabot@fde8bcd8e34734e1ad90eee0fc4a9660a6287e13) by @andrcuns.
+- [Reimplement obsolete merge requests closing](dependabot-gitlab/dependabot@8bf9b1c7d16fa3cfe29ee8a82333fab42e7d951d) by @andrcuns.
+
+### 📦 Dependency updates (1 change)
+
+- [Bump dependabot-omnibus from 0.229.0 to 0.230.0](dependabot-gitlab/dependabot@dd0676695a95116046a4e2633f2a5de64443f790) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2386
+
+### 📦🔧 Development dependency updates (1 change)
+
+- [Bump rubocop-rspec from 2.23.2 to 2.24.0](dependabot-gitlab/dependabot@3bd100eba3cfccc4fdcdf71efcd5626f85ffb9ba) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2387
+
+### 🧰 Maintenance (1 change)
+
+- [Move sidekiq alive queue clearing to separate handler](dependabot-gitlab/dependabot@1627e4ed89e2d0f8dc587d1827607345feb2777a) by @andrcuns.
+
 ## 3.1.0-alpha.1 (2023-09-07)
 
 ### 🚀 New features (1 change)
