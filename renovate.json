@@ -3,7 +3,7 @@
   "enabledManagers": [
     "gitlabci",
     "pre-commit",
-    "docker",
+    "dockerfile",
     "regex"
   ],
   "labels": [
