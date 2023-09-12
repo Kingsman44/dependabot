@@ -13,6 +13,6 @@ class JobController < ApplicationController
       directory: job.directory
     )
 
-    redirect_to projects_path, notice: "Triggered job"
+    redirect_back_or_to projects_path, notice: "Triggered job"
   end
 end
