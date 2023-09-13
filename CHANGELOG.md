@@ -1,3 +1,32 @@
+## 3.3.0-alpha.1 (2023-09-13)
+
+### 🔬 Improvements (1 change)
+
+- [Do not clear search results after triggering job](dependabot-gitlab/dependabot@98d1b5e7adf8f178d92779818a6dbc1caa23aaa9) by @andrcuns. See merge request dependabot-gitlab/dependabot!2396
+
+### 📦 Dependency updates (5 changes)
+
+- [Bump dependabot-omnibus from 0.230.0 to 0.231.0](dependabot-gitlab/dependabot@c79ea27d0463e1925d359652e70755908dd61c7b) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2398
+- [Bump sidekiq from 7.1.3 to 7.1.4](dependabot-gitlab/dependabot@0ad6d7f8498abf7a3cd6dc6de751cffe91e562f2) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2399
+- [Bump anyway_config from 2.5.2 to 2.5.3](dependabot-gitlab/dependabot@15cc27ea445a34c8f1a7041d1e00e635c9674ef9) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2397
+- [Bump sidekiq from 7.1.2 to 7.1.3](dependabot-gitlab/dependabot@beb5853c9268478f5e34a757d8c10d29aa405f08) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2394
+- [Bump rails from 7.0.7.2 to 7.0.8](dependabot-gitlab/dependabot@0c1cf809a3d54df0f943b36e35b6f2862514d26b) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2389
+
+### 📦🔧 Development dependency updates (4 changes)
+
+- [Bump rubocop from 1.56.2 to 1.56.3](dependabot-gitlab/dependabot@7640ed5f6bbdf900ee69c35118180d4f812cf38a) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2395
+- [Bump vitepress from 1.0.0-rc.10 to 1.0.0-rc.12](dependabot-gitlab/dependabot@dedbfd2ef35465e4d43170e718359db059b33684) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2393
+- [Bump @types/node from 20.5.9 to 20.6.0](dependabot-gitlab/dependabot@b5f25127f9eec3127446f35ae4c214fc46683858) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2392
+- [Bump rubocop-rails from 2.20.2 to 2.21.0](dependabot-gitlab/dependabot@be08bd989eebd8e3e77ba866945a9fa696487a2d) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2390
+
+### 🧰 Maintenance (1 change)
+
+- [Move sidekiq alive queue clearing to separate handler](dependabot-gitlab/dependabot@1627e4ed89e2d0f8dc587d1827607345feb2777a) by @andrcuns.
+
+### 🚀 Deployment changes (1 change)
+
+- [Bump hashicorp/google from 4.80.0 to 4.81.0 in /deploy](dependabot-gitlab/dependabot@5604f92a008e3ca08b73976291dd4a2b678ef528) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2391
+
 ## 3.2.0-alpha.1 (2023-09-09)
 
 ### 🚀 New features (1 change)
