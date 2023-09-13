@@ -105,3 +105,6 @@ RSpec/DescribeClass:
 RSpec/ContextWording:
   Exclude:
     - spec/api/**/*_spec.rb
+
+Rails/FindEach:
+  Enabled: false

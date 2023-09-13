@@ -2,7 +2,7 @@
 
 class UpdaterOptions < Mongoid::Migration
   def self.up
-    Project.find_each do |project|
+    Project.all.each do |project|
       project.configuration.updates.each do |entry|
         entry[:updater_options] = {} unless entry[:updater_options]
       end
@@ -12,7 +12,7 @@ class UpdaterOptions < Mongoid::Migration
   end
 
   def self.down
-    Project.find_each do |project|
+    Project.all.each do |project|
       project.configuration.updates.each do |entry|
         entry.delete(:updater_options)
       end
