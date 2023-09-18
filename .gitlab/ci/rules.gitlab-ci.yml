@@ -111,6 +111,7 @@
 
 .rules:compile-assets:
   rules:
+    - *fork
     - *main
     - *release
     - *web
