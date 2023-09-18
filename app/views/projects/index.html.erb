@@ -19,6 +19,7 @@
     <%= button_to "✖", projects_path, method: :get, class: "clear-search", style: "margin-left: 1px" %>
     </div>
 
+    <hr class="solid">
     <% @projects.each do |project| %>
       <%= render partial: 'project_table', locals: { project: project } %>
     <% end %>
