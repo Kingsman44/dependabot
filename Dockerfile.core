@@ -1,5 +1,5 @@
 ARG BASE_IMAGE=ghcr.io/dependabot-gitlab/dependabot-updater-core:latest
-ARG DOCKER_VERSION=24.0.5
+ARG DOCKER_VERSION=24.0.6
 
 FROM docker:${DOCKER_VERSION}-cli as docker
 FROM ${BASE_IMAGE} as core
