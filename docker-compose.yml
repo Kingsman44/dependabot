@@ -78,7 +78,10 @@ x-environment: &environment_variables
   SETTINGS__SENTRY_IGNORED_ERRORS:
 
 # Updater container definition, app dynamically loads this definition when scheduling dependency updater containers
-# If custom volumes or variables are required for dependency update process, it should be placed here
+# If custom volumes or variables are required for dependency update process, it should be placed here.
+# Be aware that any volumes are in the context of the docker (dind) service, if you want to mount local directories,
+# they should be mounted in the dind service first. The local directory in the updater volume should then
+# reference the path inside the dind service.
 x-updater:
   network_mode: "host"
   environment:
