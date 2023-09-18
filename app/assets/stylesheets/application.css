@@ -5,8 +5,8 @@ body {
 }
 div.header-button-container {
   position: absolute;
-  top: 0;
-  right: 0;
+  top: 8px;
+  right: 32px;
   display: flex;
   justify-content: flex-start;
 }
@@ -142,4 +142,11 @@ input[type="search"] {
 }
 .clear-search:hover {
   background-color: #ff3333;
+}
+
+/* Divider */
+hr {
+  margin: 10px 0;
+  border: 0;
+  border-top: 2px solid #ccc;
 }
