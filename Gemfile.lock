@@ -390,7 +390,7 @@ GEM
     psych (5.1.0)
       stringio
     public_suffix (5.0.3)
-    puma (6.3.1)
+    puma (6.4.0)
       nio4r (~> 2.0)
     raabro (1.4.0)
     racc (1.7.1)
@@ -659,7 +659,7 @@ DEPENDENCIES
   mustache (~> 1.1)
   pry-byebug (~> 3.10)
   pry-rails (~> 0.3.9)
-  puma (~> 6.3)
+  puma (~> 6.4)
   rails (~> 7.0.8)
   rails-healthcheck (~> 1.4)
   rainbow (~> 3.1)
