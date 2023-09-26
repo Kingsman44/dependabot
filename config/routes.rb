@@ -10,7 +10,7 @@ Rails.application.routes.draw do
     get "(page/:page)", action: :index, on: :collection, as: ""
   end
 
-  mount AuthHelper.with_auth[Sidekiq::Web], at: "/sidekiq", via: :get
+  mount AuthHelper.with_auth[Sidekiq::Web], at: "/sidekiq"
   mount AuthHelper.with_auth[Yabeda::Prometheus::Exporter], at: "/metrics", via: :get if AppConfig.metrics?
   mount API => "/"
 
