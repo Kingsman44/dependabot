@@ -129,6 +129,7 @@
     - <<: *main
       variables:
         LATEST_TAG: main-latest
+        BUILD_PLATFORM: linux/amd64,linux/arm64
     - <<: *release
       variables:
         BUILD_PLATFORM: linux/amd64,linux/arm64
@@ -149,6 +150,7 @@
     - <<: *main
       variables:
         LATEST_TAG: main-latest
+        BUILD_PLATFORM: linux/amd64,linux/arm64
     - <<: *release
       variables:
         BUILD_PLATFORM: linux/amd64,linux/arm64
