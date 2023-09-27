@@ -27,13 +27,11 @@ module AuthHelper
 
     # Rack app with authentication
     #
-    # @return [Proc]
-    def with_auth
-      lambda do |app|
-        Rack::Builder.new do
-          use Auth
-          run app
-        end
+    # @return [Rack::Builder]
+    def with_auth(app)
+      Rack::Builder.new do
+        use Auth
+        run app
       end
     end
   end
