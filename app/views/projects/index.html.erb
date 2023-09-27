@@ -9,6 +9,7 @@
     <%= render partial: 'header' %>
     <h1>Projects</h1>
     <%= button_to "Add new project", new_project_path, title: "Add new project", method: :get, id: :add_new_project %>
+    <hr class="solid">
     <div class="search-container">
     <%= form_with url: projects_path, method: :get, id: "search-form" do |form| %>
       <div>
@@ -19,7 +20,6 @@
     <%= button_to "✖", projects_path, method: :get, class: "clear-search", style: "margin-left: 1px" %>
     </div>
 
-    <hr class="solid">
     <% @projects.each do |project| %>
       <%= render partial: 'project_table', locals: { project: project } %>
     <% end %>
