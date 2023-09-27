@@ -1,3 +1,52 @@
+## 3.4.0-alpha.1 (2023-09-27)
+
+### 🔬 Improvements (1 change)
+
+- [Add divider to projects page](dependabot-gitlab/dependabot@28e4e299c618f5b1b40c5b4c454b709632c0bee3) by @andrcuns. See merge request dependabot-gitlab/dependabot!2411
+
+### 🐞 Bug Fixes (1 change)
+
+- [Fix sidekiq UI functions not working](dependabot-gitlab/dependabot@b8147a118230bcd472b2cc51187a40bd236d7b82) by @andrcuns. See merge request dependabot-gitlab/dependabot!2420
+
+### 📦 Dependency updates (3 changes)
+
+- [Bump puma from 6.3.1 to 6.4.0](dependabot-gitlab/dependabot@0f54ec3f52f1c1ae49f70414d08cd0e540095dad) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2412
+- [Update docker Docker tag to v24.0.6](dependabot-gitlab/dependabot@f36ca7cf5638745725a8bef1de2dec24a8a76b5d) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2405
+- [Bump dependabot-omnibus from 0.231.0 to 0.232.0](dependabot-gitlab/dependabot@d04dd1638e5e171651293b9862c016b1199b59bf) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2401
+
+### 📦🔧 Development dependency updates (10 changes)
+
+- [Bump vitepress from 1.0.0-rc.14 to 1.0.0-rc.20](dependabot-gitlab/dependabot@cbb5d628d0036ce6b892d299dfebbf79a5b6288e) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2419
+- [Bump @types/node from 20.6.2 to 20.6.5](dependabot-gitlab/dependabot@1583e238e497dceaf073a60357adab897bd86b1b) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2418
+- [Bump @playwright/test from 1.38.0 to 1.38.1](dependabot-gitlab/dependabot@2425643e4ca436850359b8891022f85dfc45cf63) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2417
+- [Bump rubocop-rspec from 2.24.0 to 2.24.1](dependabot-gitlab/dependabot@4e1dcdf62a18d688a925198d838185008788b54a) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2413
+- [Bump @types/js-yaml from 4.0.5 to 4.0.6](dependabot-gitlab/dependabot@b3b278ea7f5d599f52b4dd495419c1197826271c) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2408
+- [Bump @types/node from 20.6.0 to 20.6.2](dependabot-gitlab/dependabot@f777782651e08bf7409fb3357b1e72198a45d3cd) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2409
+- [Bump vitepress from 1.0.0-rc.12 to 1.0.0-rc.14](dependabot-gitlab/dependabot@5c63c9b37626ba6ddbb5f2172e8f460407a20c78) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2410
+- [Bump @playwright/test from 1.37.1 to 1.38.0](dependabot-gitlab/dependabot@a5e69772c79471edacc5236f61d3d066b3f22aaf) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2407
+- [Bump rubocop-performance from 1.19.0 to 1.19.1](dependabot-gitlab/dependabot@a53578b63f7044e306f09bc28d3d9ef4a2a5a46f) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2404
+- [Bump rubocop-rails from 2.21.0 to 2.21.1](dependabot-gitlab/dependabot@c0ba5379c96c93028bb08300ccf1de182dd61264) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2402
+
+### 🔧 CI changes (4 changes)
+
+- [Build arm images from main branch](dependabot-gitlab/dependabot@dbce8d13a7282baacf1687031d4df5f65299b509) by @andrcuns.
+- [Update registry.gitlab.com/dependabot-gitlab/ci-images/release-cli Docker tag to v0.16](dependabot-gitlab/dependabot@99bbdbd07ca90ae92fcfa58c759e29ae0ecdc740) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2415
+- [Update quay.io/containers/skopeo Docker tag to v1.13.3](dependabot-gitlab/dependabot@e3db1523b36e3fe472883d4c7c4107a1e2e4c54d) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2414
+- [Compile assets in forked pipelines](dependabot-gitlab/dependabot@82733d9c363ee1fc02fef0a8d9d43eec8ad71746) by @andrcuns.
+
+### 🧰 Maintenance (1 change)
+
+- [Move divider after add new project button](dependabot-gitlab/dependabot@159a611007d7929e6283ce31dcc18ba424a4d7ca) by @andrcuns. See merge request dependabot-gitlab/dependabot!2421
+
+### 📄 Documentation updates (1 change)
+
+- [Add more information about mounting volumes inside the updater](dependabot-gitlab/dependabot@fa6d949330b605c0e10e8faa759543d1f3c5a7c8) by @jerbob92. See merge request dependabot-gitlab/dependabot!2403
+
+### 🚀 Deployment changes (2 changes)
+
+- [Bump hashicorp/google from 4.82.0 to 4.83.0 in /deploy](dependabot-gitlab/dependabot@494a6ba50884617b129ff3ac373c7973ca0353ae) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2416
+- [Bump hashicorp/google from 4.81.0 to 4.82.0 in /deploy](dependabot-gitlab/dependabot@6d3f1fcd5b37d7f57b0f5ac10e6af81537f958bb) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2406
+
 ## 3.3.0-alpha.1 (2023-09-13)
 
 ### 🔬 Improvements (1 change)
