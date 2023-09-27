@@ -27,7 +27,7 @@ module AuthHelper
 
     # Rack app with authentication
     #
-    # @return [Proc]
+    # @return [Rack::Builder]
     def with_auth(app)
       Rack::Builder.new do
         use Auth
