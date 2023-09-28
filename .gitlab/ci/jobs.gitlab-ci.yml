@@ -83,7 +83,7 @@ include:
   services:
     - name: bitnami/redis:7.2-debian-11
       alias: redis
-    - name: bitnami/mongodb:6.0-debian-11
+    - name: bitnami/mongodb:7.0-debian-11
       alias: mongodb
   variables:
     REDIS_URL: redis://redis:6379
@@ -295,7 +295,7 @@ include:
       alias: smocker
     - name: bitnami/redis:7.2-debian-11
       alias: redis
-    - name: bitnami/mongodb:6.0-debian-11
+    - name: bitnami/mongodb:7.0-debian-11
       alias: mongodb
   variables:
     MOCK_HOST: smocker
@@ -337,7 +337,7 @@ include:
 .migration-test:
   extends: .ruby_runner
   services:
-    - name: bitnami/mongodb:6.0-debian-11
+    - name: bitnami/mongodb:7.0-debian-11
       alias: mongodb
   variables:
     BUNDLE_PATH: $CI_PROJECT_DIR/vendor/bundle

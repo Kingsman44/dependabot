@@ -97,7 +97,7 @@ services:
       REDIS_EXTRA_FLAGS: ${REDIS_EXTRA_FLAGS:-}
 
   mongodb:
-    image: ${MONGODB_IMAGE:-bitnami/mongodb:6.0-debian-11}
+    image: ${MONGODB_IMAGE:-bitnami/mongodb:7.0-debian-11}
     volumes:
       - mongodb-data:/bitnami/mongodb
     environment:
