@@ -75,6 +75,12 @@ describe Dependabot::Projects::Creator, :integration do
       end
     end
 
+    context "with id instead of project name" do
+      it "raises argument error" do
+        expect { described_class.call("1234") }.to raise_error("Project name must be full path of the project")
+      end
+    end
+
     context "with hook creation disabled" do
       around do |example|
         with_env("SETTINGS__CREATE_PROJECT_HOOK" => "false") { example.run }
