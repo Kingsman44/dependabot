@@ -15,6 +15,8 @@ module Dependabot
       #
       # @return [Project] response info
       def call
+        validate_project_name_provided
+
         Gitlab::ClientWithRetry.client_access_token = access_token if access_token
 
         validate_project_exists
@@ -31,6 +33,13 @@ module Dependabot
       private
 
       attr_reader :project_name, :access_token
+
+      # Validate project name and not project id is provided
+      #
+      # @return [void]
+      def validate_project_name_provided
+        raise ArgumentError, "Project name must be full path of the project" if project_name.match?(/^\d+$/)
+      end
 
       # Save webhook if dependabot url is configured
       #
