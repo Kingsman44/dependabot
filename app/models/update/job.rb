@@ -36,9 +36,9 @@ module Update
     # @return [String]
     def last_failures
       runs.last
-        &.failures
-        &.map { |failure| "- #{failure.message.truncate(100)}" }
-        &.join("\n")
+          &.failures
+          &.map { |failure| "- #{failure.message.truncate(100)}" }
+          &.join("\n")
     end
 
     class Entity < Grape::Entity
