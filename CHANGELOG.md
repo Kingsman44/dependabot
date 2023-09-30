@@ -1,3 +1,18 @@
+## 3.5.0-alpha.1 (2023-09-30)
+
+### 🔬 Improvements (2 changes)
+
+- [Add explicit responses for skipped webhook event handling](dependabot-gitlab/dependabot@36b7658aa8a12cbf95e0b59e815d8afb10e8fa2b) by @andrcuns. See merge request dependabot-gitlab/dependabot!2425
+- [Add validation for project name parameter](dependabot-gitlab/dependabot@02ce911d273fcbe5674d13b6595dc3838a234f51) by @andrcuns. See merge request dependabot-gitlab/dependabot!2423
+
+### 📦 Dependency updates (1 change)
+
+- [Update bitnami/mongodb Docker tag to v7](dependabot-gitlab/dependabot@83f3a07921ead958a1f3264914e8aaeedc832c85) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2422
+
+### 📦🔧 Development dependency updates (1 change)
+
+- [Bump rubocop from 1.56.3 to 1.56.4](dependabot-gitlab/dependabot@504ddc45e75dc594931cd996838266789737ed05) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2424
+
 ## 3.4.0-alpha.1 (2023-09-27)
 
 ### 🔬 Improvements (1 change)
