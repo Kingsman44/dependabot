@@ -21,7 +21,12 @@ module Webhooks
     end
 
     def call
-      return unless actionable? && mr&.auto_merge
+      return skip_response("Not a merge request pipeline") unless mr_event?
+      return skip_response("Pipeline failed") unless success?
+      return skip_response("Merge request cannot be merged") unless can_merge?
+      return skip_response("Project is a fork") if fork?
+      return skip_response("Merge request not found") unless mr
+      return skip_response("Auto merge is not enabled") unless mr.auto_merge
 
       accept
     end
@@ -46,13 +51,6 @@ module Webhooks
       { merge_request_accepted: true }
     rescue Gitlab::Error::MethodNotAllowed => e
       raise "Failed to accept merge request !#{mr_iid}. Error: #{e.message}"
-    end
-
-    # Is event actionable
-    #
-    # @return [Boolean]
-    def actionable?
-      mr_event? && !fork? && success? && can_merge?
     end
 
     # Is a merge request pipeline

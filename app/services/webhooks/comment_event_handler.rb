@@ -29,7 +29,7 @@ module Webhooks
     #
     # @return [Hash]
     def invalid_command
-      response("Comment did not match command pattern '#{comment_pattern}'")
+      skip_response("Comment did not match command pattern '#{comment_pattern}'")
     end
 
     # Raise error if merge request is not managed by dependabot

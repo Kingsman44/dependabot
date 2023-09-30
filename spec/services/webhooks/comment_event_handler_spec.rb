@@ -26,7 +26,7 @@ describe Webhooks::CommentEventHandler, :integration do
     let(:message) { "Comment did not match command pattern '(?-mix:^\\$dependabot (?<action>recreate)$)'" }
 
     it "skips action" do
-      expect(action).to eq({ message: message })
+      expect(action).to eq({ message: message, skipped: true })
     end
   end
 
