@@ -18,7 +18,7 @@ describe Webhooks::IssueEventHandler, :integration do
     let(:status) { "closed" }
 
     it "skips status update" do
-      expect(issue_handler).to be_nil
+      expect(issue_handler).to eq({ message: "Vulnerability issue not found", skipped: true })
     end
   end
 end

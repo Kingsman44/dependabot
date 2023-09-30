@@ -51,27 +51,29 @@ describe Webhooks::PipelineEventHandler, :integration do
 
   context "with non actionable conditions" do
     it "skips merge if project is not registered" do
-      expect(event_result(name: "doesnt_exist")).to eq(nil)
+      expect(event_result(name: "doesnt_exist")).to eq({ message: "Merge request not found", skipped: true })
     end
 
     it "skips merge if mr is not found" do
-      expect(event_result(iid: 333)).to eq(nil)
+      expect(event_result(iid: 333)).to eq({ message: "Merge request not found", skipped: true })
     end
 
     it "skips merge if pipeline is not successful" do
-      expect(event_result(status: "failed")).to eq(nil)
+      expect(event_result(status: "failed")).to eq({ message: "Pipeline failed", skipped: true })
     end
 
     it "skips merge if pipeline is not merge request event" do
-      expect(event_result(source: "branch")).to eq(nil)
+      expect(event_result(source: "branch")).to eq({ message: "Not a merge request pipeline", skipped: true })
     end
 
     it "skips merge if mr cannot be merged" do
-      expect(event_result(merge: "cannot_be_merged")).to eq(nil)
+      expect(event_result(merge: "cannot_be_merged")).to eq({
+        message: "Merge request cannot be merged", skipped: true
+      })
     end
 
     it "skips merge if forked mr pipeline" do
-      expect(event_result(target_project_id: 2)).to eq(nil)
+      expect(event_result(target_project_id: 2)).to eq({ message: "Project is a fork", skipped: true })
     end
   end
 
@@ -79,7 +81,7 @@ describe Webhooks::PipelineEventHandler, :integration do
     let(:auto_merge) { false }
 
     it "skips merge" do
-      expect(event_result).to eq(nil)
+      expect(event_result).to eq({ message: "Auto merge is not enabled", skipped: true })
     end
   end
 end

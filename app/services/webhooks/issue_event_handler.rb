@@ -15,7 +15,7 @@ module Webhooks
     end
 
     def call
-      return unless vulnerability_issue
+      return skip_response("Vulnerability issue not found") unless vulnerability_issue
 
       vulnerability_issue.close
     end

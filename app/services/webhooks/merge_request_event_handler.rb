@@ -22,7 +22,7 @@ module Webhooks
 
       rebase_mr if approved?
     rescue Mongoid::Errors::DocumentNotFound
-      nil
+      skip_response("Merge request not found")
     end
 
     private

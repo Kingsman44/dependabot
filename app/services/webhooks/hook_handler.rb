@@ -17,12 +17,12 @@ module Webhooks
       @project ||= Project.find_by(name: project_name)
     end
 
-    # Response message
+    # Response for skipped processing
     #
-    # @param [String] message
+    # @param [String] reason
     # @return [Hash]
-    def response(message)
-      { message: message }
+    def skip_response(reason)
+      { skipped: true, message: reason }
     end
   end
 end

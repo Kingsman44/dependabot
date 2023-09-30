@@ -142,7 +142,7 @@ describe Webhooks::MergeRequestEventHandler, :integration do
     end
 
     it "skips non existing mrs" do
-      expect(described_class.call(**args, mr_iid: 2)).to be_nil
+      expect(described_class.call(**args, mr_iid: 2)).to eq({ message: "Merge request not found", skipped: true })
     end
   end
 
