@@ -23,7 +23,7 @@ variables:
   BUNDLER_IMAGE_NAME: ${APP_IMAGE_NAME}-bundler
   APP_IMAGE: ${APP_IMAGE_NAME}:${CURRENT_TAG}
   BUNDLER_IMAGE: ${BUNDLER_IMAGE_NAME}:${CURRENT_TAG}
-  MOCK_IMAGE: thiht/smocker:0.18.2
+  MOCK_IMAGE: thiht/smocker:0.18.3
   # GitLab security templates
   DEPENDENCY_SCANNING_DISABLED: "true"
   SAST_DISABLED: "true"
