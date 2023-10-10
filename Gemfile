@@ -7,7 +7,7 @@ ruby "~> 3.1"
 gem "anyway_config", "~> 2.5"
 gem "bcrypt", "~> 3.1"
 gem "bootsnap", ">= 1.4.2", require: false
-gem "dependabot-omnibus", "~> 0.232.0"
+gem "dependabot-omnibus", "~> 0.233.0"
 gem "dry-validation", "~> 1.10"
 gem "faraday-retry", "~> 2.2"
 gem "gitlab", "~> 4.19"
