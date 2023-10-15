@@ -178,6 +178,10 @@ describe Dependabot::UpdateService, :integration do
       )
     end
 
+    let(:gitlab) do
+      instance_double(Gitlab::Client)
+    end
+
     let(:updated_rspec) do
       Dependabot::Dependencies::UpdatedDependency.new(
         dependency: instance_double(Dependabot::Dependency, name: "rspec"),
@@ -187,18 +191,38 @@ describe Dependabot::UpdateService, :integration do
     end
 
     before do
+      allow(Gitlab::ClientWithRetry).to receive(:current) { gitlab }
       allow(Gitlab::BranchRemover).to receive(:call)
       allow(Gitlab::MergeRequest::Commenter).to receive(:call)
+      allow(gitlab).to receive(:merge_request).with(project.name, saved_mr.iid).and_return(
+        Gitlab::ObjectifiedHash.new({ "state" => state })
+      )
     end
 
-    it "closes mr for up to date dependency" do
-      update_dependencies
+    context "with correct mr state in application" do
+      let(:state) { "opened" }
 
-      expect(saved_mr.reload.state).to eq("closed")
-      expect(Gitlab::BranchRemover).to have_received(:call).with(project.name, saved_mr.branch)
-      expect(Gitlab::MergeRequest::Commenter).to have_received(:call).with(
-        project.name, saved_mr.iid, "This merge request has been closed because the dependency version is up to date."
-      )
+      it "closes merge request in GitLab" do
+        update_dependencies
+
+        expect(saved_mr.reload.state).to eq("closed")
+        expect(Gitlab::BranchRemover).to have_received(:call).with(project.name, saved_mr.branch)
+        expect(Gitlab::MergeRequest::Commenter).to have_received(:call).with(
+          project.name, saved_mr.iid, "This merge request has been closed because the dependency version is up to date."
+        )
+      end
+    end
+
+    context "with mr already merged" do
+      let(:state) { "merged" }
+
+      it "does not close merge request in GitLab" do
+        update_dependencies
+
+        expect(saved_mr.reload.state).to eq("closed")
+        expect(Gitlab::BranchRemover).not_to have_received(:call)
+        expect(Gitlab::MergeRequest::Commenter).not_to have_received(:call)
+      end
     end
   end
 
@@ -433,7 +457,7 @@ describe Dependabot::UpdateService, :integration do
     let(:dependency_name) { "rspec" }
     let(:gitlab) do
       instance_double(
-        "Gitlab::client",
+        "Gitlab::Client",
         project: Gitlab::ObjectifiedHash.new({ "forked_from_project" => { "id" => 1 } })
       )
     end
