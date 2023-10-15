@@ -74,6 +74,7 @@ module Dependabot
       def close_mr(merge_request)
         iid = merge_request.iid
         log(:debug, "Closing obsolete merge request !#{iid} because dependency version is up to date")
+        return unless mr_state_in_sync?(merge_request)
 
         Gitlab::BranchRemover.call(project_name, merge_request.branch)
         merge_request.close
@@ -85,6 +86,24 @@ module Dependabot
         )
       rescue Gitlab::Error::Error => e
         log_error(e, message_prefix: "Failed to close obsolete merge request: !#{iid}")
+      end
+
+      # Check if merge request state is in sync with GitLab
+      #
+      # @param [MergeRequest] merge_request
+      # @return [Boolean]
+      def mr_state_in_sync?(merge_request)
+        iid = merge_request.iid
+        mr = gitlab.merge_request(project_name, iid)
+
+        if mr.state != "opened"
+          # This should not happen if webhooks are set up
+          log(AppConfig.integrated? ? :warn : :debug, "  merge request !#{iid} state is not in sync with GitLab")
+          merge_request.close
+          return false
+        end
+
+        true
       end
     end
   end
