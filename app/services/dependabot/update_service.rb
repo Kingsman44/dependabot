@@ -125,8 +125,7 @@ module Dependabot
         next if result == PASSED # go to next dep if mr was created or updated
 
         create_vulnerability_issues(updated_dep)
-        close_obsolete_vulnerability_issues(updated_dep)
-        close_obsolete_mrs(updated_dep.name)
+        close_obsolete_entities(updated_dep)
       end
     end
 
@@ -182,6 +181,17 @@ module Dependabot
       rescue Gitlab::Error::ResponseError => e
         log_error(e, message_prefix: "   failed to create issues for vulnerabilities: #{vulnerability.identifiers}")
       end
+    end
+
+    # Close obsolete vulnerability issues and mrs
+    #
+    # @param [Dependabot::Dependencies::UpdatedDependency] updated_dep
+    # @return [void]
+    def close_obsolete_entities(updated_dep)
+      close_obsolete_vulnerability_issues(updated_dep)
+      # because current obsolete mr logic detection does not compare versions,
+      # close all previous mr's only when update checker reports dependency being up to date
+      close_obsolete_mrs(updated_dep.name) if updated_dep.up_to_date?
     end
 
     # Check if mr should be created based on limits settings
