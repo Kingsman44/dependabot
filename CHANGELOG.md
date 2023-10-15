@@ -1,3 +1,33 @@
+## 3.6.0-alpha.1 (2023-10-15)
+
+### 🐞 Bug Fixes (2 changes)
+
+- [Do not add obsolete merge request comments to merged mrs](dependabot-gitlab/dependabot@fb530de08dafb0eaad7ae7896c1e6d3b89643a2f) by @andrcuns. See merge request dependabot-gitlab/dependabot!2443
+- [Only close obsolete merge requests if dependency is up to date](dependabot-gitlab/dependabot@bfed947de539c1e7a94a304a3a2dac36cf3b5774) by @andrcuns. See merge request dependabot-gitlab/dependabot!2444
+
+### 📦 Dependency updates (6 changes)
+
+- [Bump dependabot-omnibus from 0.233.0 to 0.234.0](dependabot-gitlab/dependabot@ad0e80db1f64742dde4811a0cb85256a7227a4aa) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2441
+- [Bump sentry-sidekiq and sentry-rails](dependabot-gitlab/dependabot@02ce4482365812554baf5e912ee18304f7ebc02b) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2439
+- [Bump lograge from 0.13.0 to 0.14.0](dependabot-gitlab/dependabot@32d1da60820cc2f88cc07739a8dbdad8236c1102) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2437
+- [Bump dependabot-omnibus from 0.232.0 to 0.233.0](dependabot-gitlab/dependabot@49948135b65b57b90db0dc9a2fc4d9b77524f4cb) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2432
+- [Bump sidekiq from 7.1.5 to 7.1.6](dependabot-gitlab/dependabot@f916cca66fd28451048227b7d5a07e1bef511ee6) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2436
+- [Bump sidekiq from 7.1.4 to 7.1.5](dependabot-gitlab/dependabot@b4560eed79b29e859403aa5fc89f6fd2ea74e8c9) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2429
+
+### 📦🔧 Development dependency updates (6 changes)
+
+- [Bump rubocop from 1.57.0 to 1.57.1](dependabot-gitlab/dependabot@c8e9f17640fb02d05325b7b92f092d0c3171571b) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2442
+- [Bump rubocop from 1.56.4 to 1.57.0](dependabot-gitlab/dependabot@a435b6ef52c638a47b4e3d624d8426f66cce55a9) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2440
+- [Bump @types/node from 20.8.0 to 20.8.4](dependabot-gitlab/dependabot@838f64dd69ed4d3371290f151d4c56d7a96bff68) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2434
+- [[Security] Bump postcss from 8.4.30 to 8.4.31](dependabot-gitlab/dependabot@f08fbac206b47190959f448729f29c45af33e800) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2435
+- [Bump @types/node from 20.6.5 to 20.8.0](dependabot-gitlab/dependabot@d736cfad7c2ef6da2d6f28c43ecda6448a61955b) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2428
+- [Bump rubocop-rails from 2.21.1 to 2.21.2](dependabot-gitlab/dependabot@7a5ed86e1039cd68e62c564e92fdccd43390d615) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2426
+
+### 🚀 Deployment changes (2 changes)
+
+- [Bump hashicorp/google from 4.84.0 to 5.0.0 in /deploy](dependabot-gitlab/dependabot@e9d5e04471431262ea43616af68c5af1199ba067) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2433
+- [Bump hashicorp/google from 4.83.0 to 4.84.0 in /deploy](dependabot-gitlab/dependabot@f450724d211caad4552606ac989e230f95147d9f) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2427
+
 ## 3.5.0-alpha.1 (2023-09-30)
 
 ### 🔬 Improvements (2 changes)
