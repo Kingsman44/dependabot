@@ -15,7 +15,7 @@
   "author": "andrejs",
   "devDependencies": {
     "@playwright/test": "^1.39.0",
-    "@types/js-yaml": "^4.0.6",
+    "@types/js-yaml": "^4.0.8",
     "@types/node": "^20.8.6",
     "docker-compose": "^0.24.2",
     "handlebars": "^4.7.8",
