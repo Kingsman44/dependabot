@@ -21,7 +21,7 @@ RUN set -eux; \
 COPY --chown=dependabot:dependabot ./ ./
 
 # Smoke test image
-RUN SETTINGS__GITLAB_ACCESS_TOKEN=token bundle exec rake about
+RUN SETTINGS__GITLAB_ACCESS_TOKEN=token bundle exec rails about
 
 ARG COMMIT_SHA
 ARG PROJECT_URL
