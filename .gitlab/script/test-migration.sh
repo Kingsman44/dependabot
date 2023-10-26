@@ -8,7 +8,7 @@ release_version=$(cat app/services/version.rb | grep -oP 'VERSION = \K.*' | sed 
 
 function run_migration() {
   bundle exec rake "db:migrate"
-  bundle exec rake "db:migrate:background"
+  bundle exec rake "background_tasks:run_background_migrations"
 }
 
 function seed_data() {
@@ -25,10 +25,8 @@ bundle install && run_migration && seed_data
 mv tmp/development_secret.txt ../tmp/development_secret.txt
 cd ..
 
-# TODO: Move to run_migration function after next release
 log "** Running migrations **"
-bundle exec rake "db:migrate"
-bundle exec rake "background_tasks:run_background_migrations"
+run_migration
 
 log "** Validate no migrations are pending **"
 bundle exec rake "background_tasks:check_migrations"
