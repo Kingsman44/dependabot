@@ -113,7 +113,7 @@ namespace :dependabot do
     log(:error, "Update run contained errors, marking as failed!")
     exit(1)
   rescue StandardError => e
-    log_error(e) if e.is_a?(ArgumentError)
+    log_error(e)
 
     exit(1)
   end
@@ -121,7 +121,9 @@ namespace :dependabot do
   desc "Recreate merge request"
   task(:recreate_mr, %i[project mr_iid discussion_id] => :environment) do |_task, args|
     Update::Triggers::MergeRequestRecreate.call(args[:project], args[:mr_iid], args[:discussion_id])
-  rescue StandardError
+  rescue StandardError => e
+    log_error(e)
+
     exit(1)
   end
 
