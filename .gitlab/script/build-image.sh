@@ -12,7 +12,7 @@ app_image_name=$1
 current_tag=$2
 latest_tag=$3
 image_type=$4
-updater_image_separator="${5:--}"
+updater_image_separator="${5:-/}"
 
 base_image="ghcr.io/dependabot-gitlab/dependabot-updater-$image_type:$(dependabot_version)"
 

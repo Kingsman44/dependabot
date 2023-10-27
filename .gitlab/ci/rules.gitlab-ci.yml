@@ -63,11 +63,6 @@
   - spec/e2e/**/*
   - playright.config.ts
 
-.fork-image-variables: &fork-image-variables
-  APP_IMAGE_NAME: $CI_REGISTRY_IMAGE
-  BUNDLER_IMAGE_NAME: $CI_REGISTRY_IMAGE/bundler
-  UPDATER_IMAGE_NAME_SEPARATOR: /
-
 # ======================================================================================================================
 # Rules
 # ======================================================================================================================
@@ -125,7 +120,6 @@
 .rules:build-core-image:
   rules:
     - <<: *fork
-      variables: *fork-image-variables
     - <<: *main
       variables:
         LATEST_TAG: main-latest
@@ -146,7 +140,6 @@
 .rules:build-ecosystem-images:
   rules:
     - <<: *fork
-      variables: *fork-image-variables
     - <<: *main
       variables:
         LATEST_TAG: main-latest
@@ -174,7 +167,6 @@
 .rules:container-scan:
   rules:
     - <<: *fork
-      variables: *fork-image-variables
     - <<: *main
       changes: *dependency_changes
     - <<: *merge_train
@@ -186,7 +178,6 @@
 .rules:migration-test:
   rules:
     - <<: *fork
-      variables: *fork-image-variables
     - <<: *main
       changes: *db_changes
     - <<: *mr
@@ -199,7 +190,6 @@
 .rules:e2e-test:
   rules:
     - <<: *fork
-      variables: *fork-image-variables
     - *main
     - *release
     - *mr-run-all-tests
