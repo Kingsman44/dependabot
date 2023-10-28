@@ -22,6 +22,7 @@ module Dependabot
   #
   class UpdateService < UpdateBase # rubocop:disable Metrics/ClassLength
     include ServiceModeConcern
+    using Rainbow
 
     PASSED = "passed"
     SKIPPED = "skipped"
@@ -164,12 +165,12 @@ module Dependabot
       return if DependabotConfig.dry_run?
       return unless updated_dependency.vulnerable?
 
+      log(:info, "Creating vulnerability issues for #{updated_dependency.name.bright}")
       unless vulnerability_alerts?
         log(:warn, "  dependency has vulnerability but vulnerability issue creation is disabled!")
         return
       end
 
-      log(:info, "  creating vulnerability issues for dependency")
       updated_dependency.actual_vulnerabilities.each do |vulnerability|
         Gitlab::Vulnerabilities::IssueCreator.call(
           project: project,
@@ -178,8 +179,9 @@ module Dependabot
           assignees: config_entry.dig(:vulnerability_alerts, :assignees),
           confidential: config_entry.dig(:vulnerability_alerts, :confidential)
         )
+        log(:info, "  created issue for vulnerability: #{vulnerability.identifiers}")
       rescue Gitlab::Error::ResponseError => e
-        log_error(e, message_prefix: "   failed to create issues for vulnerabilities: #{vulnerability.identifiers}")
+        log_error(e, message_prefix: "  failed to create issues for vulnerabilities: #{vulnerability.identifiers}")
       end
     end
 

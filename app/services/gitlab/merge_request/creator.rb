@@ -86,9 +86,10 @@ module Gitlab
       #
       # @return [void]
       def close_superseded_mrs
-        superseded_mrs
-          .tap { |mrs| log(:info, "  closing superseded merge requests") unless mrs.empty? }
-          .each { |superseded_mr| close_superseded_mr(superseded_mr) }
+        return if superseded_mrs.empty?
+
+        log(:info, "Closing superseded merge requests for #{updated_dependency.name.bright}")
+        superseded_mrs.each { |superseded_mr| close_superseded_mr(superseded_mr) }
       end
 
       # Close superseded merge request
@@ -100,11 +101,11 @@ module Gitlab
 
         BranchRemover.call(project.name, superseded_mr.source_branch)
         Commenter.call(target_project_id || project.name, iid, "This merge request has been superseded by !#{mr.iid}+")
-        log(:info, "    closed merge request !#{iid.to_s.bright}")
+        log(:info, "  closed merge request !#{iid}")
 
         true
       rescue StandardError => e
-        log_error(e, message_prefix: "Failed to close merge request !#{iid}")
+        log_error(e, message_prefix: "  failed to close merge request !#{iid}")
         false
       end
 
