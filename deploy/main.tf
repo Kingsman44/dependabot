@@ -329,7 +329,7 @@ resource "helm_release" "dependabot" {
 
   set {
     name  = "updater.imagePattern"
-    value = "${var.image_registry}-%<package_ecosystem>s:${var.image_tag}"
+    value = "${var.image_registry}/%<package_ecosystem>s:${var.image_tag}"
   }
 
   depends_on = [
