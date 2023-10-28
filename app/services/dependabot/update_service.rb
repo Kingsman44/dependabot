@@ -179,7 +179,6 @@ module Dependabot
           assignees: config_entry.dig(:vulnerability_alerts, :assignees),
           confidential: config_entry.dig(:vulnerability_alerts, :confidential)
         )
-        log(:info, "  created issue for vulnerability: #{vulnerability.identifiers}")
       rescue Gitlab::Error::ResponseError => e
         log_error(e, message_prefix: "  failed to create issues for vulnerabilities: #{vulnerability.identifiers}")
       end
