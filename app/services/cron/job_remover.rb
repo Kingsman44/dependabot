@@ -11,11 +11,18 @@ module Cron
     # @return [void]
     def call
       log(:info, "Removing all dependency update jobs for project: #{project_name}")
-      ProjectJobFinder.call(project_name).each(&:destroy)
+      cron_jobs.each(&:destroy)
     end
 
     private
 
     attr_reader :project_name
+
+    # Sidekiq cron jobs
+    #
+    # @return [Array<Sidekiq::Cron::Job>]
+    def cron_jobs
+      Sidekiq::Cron::Job.all.select { |job| job.name.match?(/^#{project_name}:.*/) }
+    end
   end
 end

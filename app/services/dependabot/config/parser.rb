@@ -219,10 +219,9 @@ module Dependabot
         return {} unless opts[:schedule]
 
         {
-          cron: Cron::Schedule.call(
-            entry: "#{project}-#{opts[:"package-ecosystem"]}-#{opts[:directory]}",
-            **opts[:schedule]
-          )
+          cron: Schedule.new(
+            entry: "#{project}-#{opts[:"package-ecosystem"]}-#{opts[:directory]}", **opts[:schedule]
+          ).to_s
         }
       end
 
