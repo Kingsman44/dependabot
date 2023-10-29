@@ -106,7 +106,7 @@ module Container
       #
       # @return [void]
       def stream_log
-        client.watch_pod_log(pod_name, namespace) { |line| puts line.strip } # rubocop:disable Rails/Output
+        client.watch_pod_log(pod_name, namespace) { |line| puts line.strip }
       rescue Kubeclient::HttpError => e
         log_error(e, message_prefix: "Failed to attach updater container log, update output will not be streamed")
       end

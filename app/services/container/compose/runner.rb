@@ -98,7 +98,7 @@ module Container
             stdin.close
           end
 
-          out.each { |line| puts line.strip } if print_output # rubocop:disable Rails/Output
+          out.each { |line| puts line.strip } if print_output
           next if wait_thr.value.success?
 
           handle_command_failure(err.read, wait_thr.value.exitstatus)
