@@ -21,7 +21,7 @@ git worktree add "release" "v${release_version}"
 
 log "** Initializing database from latest release **"
 (cd "release" && bundle install && run_migration && seed_data)
-cp release/tmp/development_secret.txt tmp/local_secret.txt # TODO: Update this to use the new secret file after release
+cp release/tmp/local_secret.txt tmp/local_secret.txt
 
 log "** Running migrations **"
 run_migration
