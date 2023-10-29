@@ -90,9 +90,12 @@ module Dependabot
       def config
         @config ||= begin
           branch = DependabotConfig.config_branch || default_branch
-          return unless Gitlab::ConfigFile::Checker.call(project_name, branch)
+          return unless Config::Checker.call(project_name, branch)
 
           Config::Fetcher.call(project_name, branch: branch, update_cache: true)
+        rescue Gitlab::Error::BadRequest
+          log_error("Project #{project_name} does not have repository!")
+          nil
         end
       end
 

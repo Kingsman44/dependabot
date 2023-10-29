@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-describe Dependabot::Config::Registries::Parser do
-  subject(:parsed_registries) { described_class.call(registries) }
+describe Dependabot::Options::Registries do
+  subject(:parsed_registries) { described_class.new(registries).transform }
 
   context "with correctly configured registries" do
     let(:registries) do

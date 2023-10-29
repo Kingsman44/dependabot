@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Gitlab::ConfigFile::Checker do
+describe Dependabot::Config::Checker do
   subject { described_class.call(project_name, branch) }
 
   let(:gitlab) { instance_double("Gitlab::client") }

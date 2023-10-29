@@ -214,12 +214,12 @@ describe Dependabot::Projects::Registration::Service, :integration do
     context "with out of sync configuration" do
       let(:updated_config) do
         project.configuration.clone.tap do |conf|
-          conf.registries = Dependabot::Config::Registries::Parser.call({
+          conf.registries = Dependabot::Options::Registries.new({
             maven: {
               type: "maven-repository",
               url: "https://gitlab.com/api/v4/projects/1/packages/maven"
             }
-          })
+          }).transform
         end
       end
 

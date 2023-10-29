@@ -7,21 +7,23 @@ describe Dependabot::Config::Fetcher do
 
   let(:project) { "project" }
   let(:default_branch) { "main" }
+  let(:config_file) { DependabotConfig.config_filename }
   let(:config) { Configuration.new(updates: updates_config, registries: registries) }
 
   let(:gitlab) do
-    instance_double("Gitlab::Client", project: Gitlab::ObjectifiedHash.new(default_branch: default_branch))
+    instance_double("Gitlab::Client",
+                    project: Gitlab::ObjectifiedHash.new(default_branch: default_branch),
+                    file_contents: raw_config)
   end
 
   before do
     allow(Gitlab::ClientWithRetry).to receive(:current) { gitlab }
-    allow(Gitlab::ConfigFile::Fetcher).to receive(:call) { raw_config }
   end
 
   context "without custom branch configuration" do
     it "fetches config from default branch" do
       expect(fetched_config).to eq(config)
-      expect(Gitlab::ConfigFile::Fetcher).to have_received(:call).with(project, default_branch)
+      expect(gitlab).to have_received(:file_contents).with(project, config_file, default_branch)
     end
   end
 
@@ -34,7 +36,7 @@ describe Dependabot::Config::Fetcher do
 
     it "fetches config from configured branch" do
       expect(fetched_config).to eq(config)
-      expect(Gitlab::ConfigFile::Fetcher).to have_received(:call).with(project, branch)
+      expect(gitlab).to have_received(:file_contents).with(project, config_file, branch)
     end
   end
 end
