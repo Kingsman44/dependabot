@@ -30,6 +30,7 @@ log_with_header "Building image '$image:$current_tag'"
 docker buildx build \
   --file "$dockerfile" \
   --platform="$BUILD_PLATFORM" \
+  --provenance "false" \
   --build-arg COMMIT_SHA="$CI_COMMIT_SHA" \
   --build-arg PROJECT_URL="$CI_PROJECT_URL" \
   --build-arg VERSION="${CI_COMMIT_TAG:-$current_tag}" \
