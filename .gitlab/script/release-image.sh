@@ -38,7 +38,7 @@ function tag_and_push() {
   log_success "Pushed '$destination:$release_version' successfully"
 
   for ecosystem in "${ecosystems[@]}"; do
-    local app_image="${APP_IMAGE_NAME}-${ecosystem}:${CURRENT_TAG}"
+    local app_image="${APP_IMAGE_NAME}/${ecosystem}:${CURRENT_TAG}"
     local release_image="${destination}-${ecosystem}"
 
     log_info "Pushing ${ecosystem} updater image"

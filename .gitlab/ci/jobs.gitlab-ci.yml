@@ -406,8 +406,9 @@ include:
     entrypoint: [""]
   variables:
     DOCKERHUB_IMAGE: docker.io/andrcuns/dependabot-gitlab
-    GITHUB_IMAGE: $APP_IMAGE_NAME
+    GITHUB_IMAGE: ${CONTAINER_REGISTRY}/dependabot-gitlab/dependabot-gitlab
   before_script:
+    - echo "$CI_REGISTRY_PASSWORD" | skopeo login --username $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
     - echo "$CONTAINER_REGISTRY_PASSWORD" | skopeo login --username $CONTAINER_REGISTRY_USER --password-stdin $CONTAINER_REGISTRY
     - echo "$DOCKERHUB_PASSWORD" | skopeo login --username "$DOCKERHUB_USERNAME" --password-stdin docker.io
   script:
