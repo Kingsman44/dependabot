@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class Finder
+class BaseFinder
   include ApplicationHelper
 
   def self.find(...)
