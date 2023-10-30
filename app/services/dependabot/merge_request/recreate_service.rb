@@ -59,7 +59,7 @@ module Dependabot
 
       # Updated dependency
       #
-      # @return [Dependabot::Dependencies::UpdatedDependency]
+      # @return [Dependabot::UpdatedDependency]
       def updated_dep
         @updated_dep ||= dependencies.first.then do |dependency|
           Semaphore.synchronize { updated_dependency(dependency) }

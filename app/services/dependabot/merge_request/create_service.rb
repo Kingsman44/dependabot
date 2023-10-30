@@ -15,7 +15,7 @@ module Dependabot
       # @param [Dependabot::Files::Fetchers::Base] fetcher
       # @param [Project] project
       # @param [Hash] config_entry
-      # @param [Dependabot::Dependencies::UpdatedDependency] updated_dependency
+      # @param [Dependabot::UpdatedDependency] updated_dependency
       # @param [Array] credentials
       # @param [Boolean] recreate
       def initialize(fetcher:, project:, config_entry:, updated_dependency:, credentials:, recreate: false)

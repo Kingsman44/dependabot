@@ -50,10 +50,10 @@ module Dependabot
           :info,
           "  skipping #{dependency.name.bright} update due to ignored versions rule: #{checker.ignored_versions}"
         )
-        dependency_container(state: SKIPPED)
+        dependency_container(state: UpdatedDependency::SKIPPED)
       rescue StandardError => e
         capture_error(e)
-        dependency_container(state: ERROR, error: e)
+        dependency_container(state: UpdatedDependency::ERROR, error: e)
       end
 
       private
@@ -137,7 +137,7 @@ module Dependabot
       # @return [nil]
       def skipped
         log(:debug, "Skipping '#{name}' due to allow rules: #{config_entry[:allow]}")
-        dependency_container(state: SKIPPED)
+        dependency_container(state: UpdatedDependency::SKIPPED)
       end
 
       # Print up to date message
@@ -145,7 +145,7 @@ module Dependabot
       # @return [nil]
       def up_to_date
         log(:info, "  #{name} is up to date")
-        dependency_container(state: UP_TO_DATE)
+        dependency_container(state: UpdatedDependency::UP_TO_DATE)
       end
 
       # Print update impossible message
@@ -156,7 +156,7 @@ module Dependabot
         unless checker.conflicting_dependencies.empty?
           log(:warn, "  following conflicting dependencies are present: #{checker.conflicting_dependencies}")
         end
-        dependency_container(state: UPDATE_IMPOSSIBLE)
+        dependency_container(state: UpdatedDependency::UPDATE_IMPOSSIBLE)
       end
 
       # Get filtered updated dependencies
@@ -196,7 +196,7 @@ module Dependabot
       # UpdatedDependency container
       #
       # @param [Hash] **args
-      # @return [Dependabot::Dependencies::UpdatedDependency]
+      # @return [Dependabot::UpdatedDependency]
       def dependency_container(**args)
         UpdatedDependency.new(
           dependency: dependency,

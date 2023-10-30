@@ -59,7 +59,7 @@ describe Gitlab::MergeRequest::Creator, :integration do
   let(:mr) { Gitlab::ObjectifiedHash.new(id: mr_db.id, iid: mr_db.iid, web_url: "mr-url", created_at: Time.zone.now) }
 
   let(:updated_dependency) do
-    Dependabot::Dependencies::UpdatedDependency.new(
+    Dependabot::UpdatedDependency.new(
       dependency: dependency,
       dependency_files: [instance_double(Dependabot::DependencyFile)],
       state: Dependabot::Dependencies::UpdateChecker::HAS_UPDATES,

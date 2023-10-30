@@ -83,7 +83,7 @@ describe Dependabot::MergeRequest::CreateService, :integration do
   end
 
   let(:updated_dependency) do
-    Dependabot::Dependencies::UpdatedDependency.new(
+    Dependabot::UpdatedDependency.new(
       dependency: dependency,
       dependency_files: [instance_double(Dependabot::DependencyFile)],
       state: Dependabot::Dependencies::UpdateChecker::HAS_UPDATES,

@@ -58,7 +58,7 @@ module Dependabot
 
     # Array of dependencies to update
     #
-    # @return [Dependabot::Dependencies::UpdatedDependency]
+    # @return [Dependabot::UpdatedDependency]
     def updated_dependency(dependency)
       Dependencies::UpdateChecker.call(
         dependency: dependency,
