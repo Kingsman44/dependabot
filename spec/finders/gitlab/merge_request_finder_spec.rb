@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
-describe Gitlab::MergeRequest::Finder do
+describe Gitlab::MergeRequestFinder do
   subject(:mr_finder_return) do
-    described_class.call(project: project_name, **search_params)
+    described_class.find(project: project_name, **search_params)
   end
 
   include_context "with dependabot helper"

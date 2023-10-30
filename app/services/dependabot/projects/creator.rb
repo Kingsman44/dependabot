@@ -48,7 +48,7 @@ module Dependabot
         return unless AppConfig.dependabot_url && AppConfig.create_project_hook
 
         # Update webhook_id if hook exists on Gitlab but not in local database
-        hook_id = (project.webhook_id || Gitlab::Hooks::Finder.call(project_name))
+        hook_id = (project.webhook_id || Gitlab::WebhookFinder.find(project_name))
         if hook_id
           return project.webhook_id = Gitlab::Hooks::Updater.call(
             project_name,

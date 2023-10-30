@@ -2,7 +2,7 @@
 
 module Gitlab
   module Hooks
-    class Creator < ProjectHook
+    class Creator < Base
       # Add project hooks
       #
       # @return [Integer]

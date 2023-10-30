@@ -139,9 +139,9 @@ describe Gitlab::MergeRequest::Creator, :integration do
   end
 
   before do
-    allow(Gitlab::UserFinder).to receive(:call).with(config_entry[:assignees]) { assignees }
-    allow(Gitlab::UserFinder).to receive(:call).with(config_entry[:reviewers]) { reviewers }
-    allow(Gitlab::UserFinder).to receive(:call).with(config_entry[:approvers]) { approvers }
+    allow(Gitlab::UserFinder).to receive(:find).with(config_entry[:assignees]) { assignees }
+    allow(Gitlab::UserFinder).to receive(:find).with(config_entry[:reviewers]) { reviewers }
+    allow(Gitlab::UserFinder).to receive(:find).with(config_entry[:approvers]) { approvers }
     allow(Dependabot::PullRequestCreator).to receive(:new).with(**creator_args) { pr_creator }
 
     allow(Gitlab::ClientWithRetry).to receive(:current) { gitlab }

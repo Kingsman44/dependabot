@@ -2,7 +2,7 @@
 
 module Gitlab
   module Hooks
-    class Updater < ProjectHook
+    class Updater < Base
       # Update existing webhook
       #
       # @return [Integer]

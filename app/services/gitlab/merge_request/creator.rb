@@ -132,28 +132,28 @@ module Gitlab
       #
       # @return [Array<Number>]
       def assignees
-        UserFinder.call(config_entry[:assignees])
+        UserFinder.find(config_entry[:assignees])
       end
 
       # Get reviewer ids
       #
       # @return [Array<Number>]
       def reviewers
-        UserFinder.call(config_entry[:reviewers])
+        UserFinder.find(config_entry[:reviewers])
       end
 
       # Get approver ids
       #
       # @return [Array<Number>]
       def approvers
-        UserFinder.call(config_entry[:approvers])
+        UserFinder.find(config_entry[:approvers])
       end
 
       # Milestone id
       #
       # @return [Integer]
       def milestone_id
-        MilestoneFinder.call(project, config_entry[:milestone])
+        MilestoneFinder.find(project, config_entry[:milestone])
       end
 
       # Merge request specific options from config

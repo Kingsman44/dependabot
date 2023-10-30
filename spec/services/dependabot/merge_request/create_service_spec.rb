@@ -130,13 +130,13 @@ describe Dependabot::MergeRequest::CreateService, :integration do
 
   before do
     allow(Gitlab::ClientWithRetry).to receive(:current) { gitlab }
-    allow(Gitlab::MergeRequest::Finder).to receive(:call).with(
+    allow(Gitlab::MergeRequestFinder).to receive(:find).with(
       project: project.name,
       source_branch: source_branch,
       target_branch: fetcher.source.branch,
       state: "opened"
     ).and_return(existing_mr)
-    allow(Gitlab::MergeRequest::Finder).to receive(:call).with(
+    allow(Gitlab::MergeRequestFinder).to receive(:find).with(
       project: project.name,
       source_branch: source_branch,
       target_branch: fetcher.source.branch,
@@ -202,13 +202,13 @@ describe Dependabot::MergeRequest::CreateService, :integration do
         before do
           config_entry[:fork] = true
 
-          allow(Gitlab::MergeRequest::Finder).to receive(:call).with(
+          allow(Gitlab::MergeRequestFinder).to receive(:find).with(
             project: target_project_id,
             source_branch: source_branch,
             target_branch: fetcher.source.branch,
             state: "closed"
           ).and_return(closed_mr)
-          allow(Gitlab::MergeRequest::Finder).to receive(:call).with(
+          allow(Gitlab::MergeRequestFinder).to receive(:find).with(
             project: target_project_id,
             source_branch: source_branch,
             target_branch: fetcher.source.branch,
@@ -385,7 +385,7 @@ describe Dependabot::MergeRequest::CreateService, :integration do
         let(:gitlab_error) { Gitlab::Error::ServiceUnavailable.new(response_mock) }
 
         before do
-          allow(Gitlab::MergeRequest::Finder).to receive(:call).and_return(nil)
+          allow(Gitlab::MergeRequestFinder).to receive(:find).and_return(nil)
         end
 
         it "raises initial error" do

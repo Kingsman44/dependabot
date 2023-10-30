@@ -48,12 +48,19 @@ describe Dependabot::Projects::Creator, :integration do
     allow(Gitlab::ClientWithRetry).to receive(:current) { gitlab }
     allow(Gitlab::Hooks::Creator).to receive(:call) { hook_id }
     allow(Gitlab::Hooks::Updater).to receive(:call) { hook_id }
-    allow(Gitlab::Hooks::Finder).to receive(:call) { upstream_hook_id }
 
     allow(gitlab).to receive(:project).with(project.name) { gitlab_project }
     allow(gitlab).to receive(:file_contents)
       .with(project.name, DependabotConfig.config_filename, branch)
       .and_return(config_yaml)
+    allow(gitlab).to receive(:project_hooks).with(project.name).and_return(
+      instance_double(
+        "Gitlab::PaginatedResponse",
+        auto_paginate: [
+          Gitlab::ObjectifiedHash.new(id: upstream_hook_id, url: "#{AppConfig.dependabot_url}/api/v2/hooks")
+        ]
+      )
+    )
 
     allow(Dependabot::Config::Checker).to receive(:call).with(project.name, branch) { config_exists? }
   end
@@ -106,7 +113,6 @@ describe Dependabot::Projects::Creator, :integration do
           expect(create_project).to eq(persisted_project)
 
           expect(Gitlab::Hooks::Creator).not_to have_received(:call)
-          expect(Gitlab::Hooks::Finder).not_to have_received(:call)
           expect(Gitlab::Hooks::Updater).to have_received(:call).with(
             project.name,
             default_branch: branch,
