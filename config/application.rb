@@ -12,13 +12,13 @@ require "action_view/railtie"
 # you've limited to :test, :development, or :production.
 Bundler.require(*Rails.groups)
 
-require_relative "dependabot_logger"
+require_relative "custom_logger"
 
 module DependabotGitlab
   class Application < Rails::Application
     Rainbow.enabled = AppConfig.log_color
 
-    logger = ActiveSupport::TaggedLogging.new(DependabotLogger.logger(source: "dependabot"))
+    logger = ActiveSupport::TaggedLogging.new(CustomLogger.logger(source: "dependabot"))
 
     config.load_defaults 7.0
     config.active_job.queue_adapter = :sidekiq
@@ -26,7 +26,7 @@ module DependabotGitlab
     config.log_level = AppConfig.log_level
     config.logger = logger
 
-    config.mongoid.logger = DependabotLogger.logger(source: "mongodb", logdev: :file)
+    config.mongoid.logger = CustomLogger.logger(source: "mongodb", logdev: :file)
 
     config.lograge.enabled = true
     config.lograge.base_controller_class = ["ActionController::API", "ActionController::Base"]
