@@ -52,6 +52,6 @@ module IndexHelper
   #
   # @return [String]
   def version
-    Version::VERSION
+    Version.fetch
   end
 end

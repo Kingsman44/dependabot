@@ -8,7 +8,7 @@ class ReleaseHelper
   private_instance_methods :new
 
   def initialize(version)
-    @version_file_name = "app/services/version.rb"
+    @version_file_name = "VERSION"
     @compose_file_name = "docker-compose.yml"
     @version = version
   end
@@ -39,10 +39,10 @@ class ReleaseHelper
     logger.info("Updating version.rb and docker-compose.yml file")
 
     new_version = ref_to.to_s.delete("v")
-    updated_version_rb = version_file_contents.gsub(ref_from, new_version)
+    updated_version_file = version_file_contents.gsub(ref_from, new_version)
     updated_compose_yml = compose_file_contents.gsub(ref_from, new_version)
 
-    File.write(version_file_name, updated_version_rb, mode: "w")
+    File.write(version_file_name, updated_version_file, mode: "w")
     File.write(compose_file_name, updated_compose_yml, mode: "w")
   end
 
@@ -83,7 +83,7 @@ class ReleaseHelper
   #
   # @return [String]
   def version_file_contents
-    @version_file_contents ||= File.read(@version_file_name)
+    @version_file_contents ||= File.read(version_file_name)
   end
 
   # Compose file contents
@@ -97,7 +97,7 @@ class ReleaseHelper
   #
   # @return [String]
   def ref_from
-    @ref_from ||= version_file_contents.match(/VERSION = "#{Util::VERSION_REGEX}"/)[1]
+    @ref_from ||= version_file_contents.strip
   end
 
   # New version
