@@ -4,7 +4,7 @@ require "rainbow/refinement"
 
 # Common logger class
 #
-class DependabotLogger
+class CustomLogger
   LOG_COLORS = {
     "DEBUG" => :magenta,
     "INFO" => :green,
