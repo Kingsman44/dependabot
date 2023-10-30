@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+# Log level mapper
+#
 class LogLevel
   class << self
     # Level mapping

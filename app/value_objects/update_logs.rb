@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+# Thread local global log entry store
+#
 class UpdateLogs
   class << self
     # Capture log entry

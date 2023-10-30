@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+# Thread local global error store
+#
 class UpdateFailures
   class << self
     # Capture update job error
