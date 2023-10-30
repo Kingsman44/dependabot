@@ -129,7 +129,7 @@ module Dependabot
       #
       # @return [Gitlab::ObjectifiedHash]
       def find_mr(state)
-        Gitlab::MergeRequest::Finder.call(
+        Gitlab::MergeRequestFinder.find(
           project: target_project_id || fetcher.source.repo,
           source_branch: mr_creator.branch_name,
           target_branch: fetcher.source.branch,
