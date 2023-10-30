@@ -6,6 +6,4 @@ class ApplicationService
   def self.call(...)
     new(...).call
   end
-
-  delegate :logger, to: :Rails
 end

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-config = Dependabot::Config::Parser.call(<<~YAML, "test-project")
+config = Dependabot::Options::All.new(<<~YAML, "test-project").transform
   version: 2
   registries:
     dockerhub:

@@ -4,9 +4,7 @@ require "graphql/client"
 require "graphql/client/http"
 
 module Github
-  module Graphql
-    class QueryError < StandardError; end
-
+  module GraphqlHelper
     GITHUB_GQL_API_ENDPOINT = "https://api.github.com/graphql"
 
     HTTPAdapter = GraphQL::Client::HTTP.new(GITHUB_GQL_API_ENDPOINT) do

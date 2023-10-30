@@ -2,8 +2,8 @@
 
 require "tempfile"
 
-describe Dependabot::Config::Parser do
-  subject(:parsed_config) { described_class.call(config_yml, project_name) }
+describe Dependabot::Options::All do
+  subject(:parsed_config) { described_class.new(config_yml, project_name).transform }
 
   include_context "with dependabot helper"
 

@@ -46,12 +46,16 @@ describe Dependabot::Projects::Creator, :integration do
 
   before do
     allow(Gitlab::ClientWithRetry).to receive(:current) { gitlab }
-    allow(gitlab).to receive(:project).with(project.name) { gitlab_project }
-    allow(Gitlab::ConfigFile::Checker).to receive(:call).with(project.name, branch) { config_exists? }
-    allow(Gitlab::ConfigFile::Fetcher).to receive(:call).with(project.name, branch) { config_yaml }
     allow(Gitlab::Hooks::Creator).to receive(:call) { hook_id }
     allow(Gitlab::Hooks::Updater).to receive(:call) { hook_id }
     allow(Gitlab::Hooks::Finder).to receive(:call) { upstream_hook_id }
+
+    allow(gitlab).to receive(:project).with(project.name) { gitlab_project }
+    allow(gitlab).to receive(:file_contents)
+      .with(project.name, DependabotConfig.config_filename, branch)
+      .and_return(config_yaml)
+
+    allow(Dependabot::Config::Checker).to receive(:call).with(project.name, branch) { config_exists? }
   end
 
   context "with dependabot url configured" do
@@ -142,7 +146,7 @@ describe Dependabot::Projects::Creator, :integration do
 
           expect(create_project).to eq(persisted_project)
           expect(persisted_project.configuration.entry(package_ecosystem: "bundler")).to eq(
-            Dependabot::Config::Parser.call(config_yaml, project.name)[:updates].first
+            Dependabot::Options::All.new(config_yaml, project.name).transform[:updates].first
           )
         end
       end

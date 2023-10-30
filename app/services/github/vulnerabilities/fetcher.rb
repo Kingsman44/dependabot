@@ -3,8 +3,10 @@
 module Github
   module Vulnerabilities
     class Fetcher < ApplicationService # rubocop:disable Metrics/ClassLength
+      class QueryError < StandardError; end
+
       using Rainbow
-      include Graphql
+      include GraphqlHelper
 
       PACKAGE_ECOSYSTEMS = {
         Dependabot::Ecosystem::BUNDLER => "RUBYGEMS",
@@ -49,7 +51,7 @@ module Github
         }
       GRAPHQL
 
-      SecurityVulnerabilityIndex = Graphql.client.parse <<~GRAPHQL
+      SecurityVulnerabilityIndex = GraphqlHelper.client.parse <<~GRAPHQL
         query($advisory_ecosystem: SecurityAdvisoryEcosystem) {
           securityVulnerabilities(first: 100, ecosystem: $advisory_ecosystem) {
             #{GQL_QUERY}
@@ -57,7 +59,7 @@ module Github
         }
       GRAPHQL
 
-      SecurityVulnerabilityMore = Graphql.client.parse <<~GRAPHQL
+      SecurityVulnerabilityMore = GraphqlHelper.client.parse <<~GRAPHQL
         query($advisory_ecosystem: SecurityAdvisoryEcosystem, $end_cursor: String) {
           securityVulnerabilities(first: 100, ecosystem: $advisory_ecosystem, after: $end_cursor) {
             #{GQL_QUERY}

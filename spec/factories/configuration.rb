@@ -3,7 +3,7 @@
 FactoryBot.define do
   factory :configuration do
     transient do
-      parsed_config { Dependabot::Config::Parser.call(config_yaml, project_name) }
+      parsed_config { Dependabot::Options::All.new(config_yaml, project_name).transform }
       project_name { Faker::Alphanumeric.unique.alpha(number: 15) }
       config_yaml { "" }
     end

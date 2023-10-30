@@ -5,6 +5,8 @@ module Dependabot
     class MissingConfigurationError < StandardError; end
 
     class Fetcher < ApplicationService
+      using Rainbow
+
       # @param [String] project_name
       # @param [String] branch
       # @param [Boolean] update_cache
@@ -18,27 +20,33 @@ module Dependabot
       #
       # @return [Configuration]
       def call
-        cache_key = "#{project_name}-#{default_branch}-configuration"
-        raw_config = Rails.cache.fetch(cache_key, expires_in: 12.hours, force: update_cache) do
-          raw = Gitlab::ConfigFile::Fetcher.call(project_name, default_branch)
-          raw || raise(
-            MissingConfigurationError,
-            "#{DependabotConfig.config_filename} not present in #{project_name}'s branch #{branch}"
-          )
-        end
-
-        ::Configuration.new(**Parser.call(raw_config, project_name))
+        ::Configuration.new(**Options::All.new(raw_config, project_name).transform)
       end
 
       private
 
-      attr_reader :project_name, :branch, :update_cache, :find_by
+      attr_reader :project_name, :update_cache, :cache_key
 
-      # Default branch
+      delegate :config_filename, to: DependabotConfig
+
+      # Branch to fetch configuration from
       #
       # @return [String]
-      def default_branch
-        @default_branch ||= branch || gitlab.project(project_name).default_branch
+      def branch
+        @branch ||= gitlab.project(project_name).default_branch
+      end
+
+      # Get dependabot.yml file contents
+      #
+      # @return [String]
+      def raw_config
+        cache_key = "#{project_name}-#{branch}-configuration"
+        Rails.cache.fetch(cache_key, expires_in: 12.hours, force: update_cache) do
+          log(:info, "Fetching configuration for #{project_name.bright} from #{branch.bright}")
+          gitlab.file_contents(project_name, config_filename, branch)
+        end
+      rescue Gitlab::Error::NotFound
+        raise(MissingConfigurationError, "#{config_filename} not present in #{project_name}'s branch #{branch}")
       end
     end
   end
