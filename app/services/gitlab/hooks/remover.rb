@@ -2,7 +2,7 @@
 
 module Gitlab
   module Hooks
-    class Remover < ProjectHook
+    class Remover < Base
       # Update existing webhook
       #
       # @return [Integer]

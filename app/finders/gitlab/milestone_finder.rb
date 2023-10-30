@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Gitlab
-  class MilestoneFinder < BaseFinder
+  class MilestoneFinder < FinderBase
     def initialize(project, milestone_title)
       @project = project
       @milestone_title = milestone_title

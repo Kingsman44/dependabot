@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Gitlab
-  class MergeRequestFinder < BaseFinder
+  class MergeRequestFinder < FinderBase
     # @param [String] project
     # @param [String] source_branch>
     # @param [String] target_branch

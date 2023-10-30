@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Gitlab
-  class UserFinder < BaseFinder
+  class UserFinder < FinderBase
     # @param [Array<String>] usernames
     def initialize(usernames)
       @usernames = usernames

@@ -2,7 +2,7 @@
 
 module Gitlab
   module Hooks
-    class ProjectHook < ApplicationService
+    class Base < ApplicationService
       # @param [String] project_name
       # @param [Integer] webhook_id
       # @param [String] default_branch

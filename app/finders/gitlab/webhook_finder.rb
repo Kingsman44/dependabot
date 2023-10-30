@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Gitlab
-  class WebhookFinder < BaseFinder
+  class WebhookFinder < FinderBase
     def initialize(project_name)
       @project_name = project_name
     end
