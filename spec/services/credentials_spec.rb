@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Dependabot::Credentials, type: :config do
+describe Credentials, type: :config do
   subject(:credentials) { described_class.call(project_gitlab_token) }
 
   let(:gitlab_token) { global_gitlab_token }

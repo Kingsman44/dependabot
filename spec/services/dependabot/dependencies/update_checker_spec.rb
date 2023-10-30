@@ -24,7 +24,7 @@ describe Dependabot::Dependencies::UpdateChecker, :integration do
   let(:can_update_none_unlock) { true }
   let(:versioning_strategy) { :bump_versions }
   let(:can_update) { true }
-  let(:credentials) { [*Dependabot::Credentials.call(nil), *registries.values] }
+  let(:credentials) { [*Credentials.call(nil), *registries.values] }
   let(:advisories) { [] }
 
   let(:skipped_dep) do

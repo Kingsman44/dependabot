@@ -35,7 +35,7 @@ describe Dependabot::UpdateService, :integration do
 
   let(:config) { project.configuration }
   let(:config_entry) { config.entry(package_ecosystem: "bundler") }
-  let(:credentials) { [*Dependabot::Credentials.call(nil), *registries.values] }
+  let(:credentials) { [*Credentials.call(nil), *registries.values] }
 
   let(:branch) { "master" }
   let(:dependency_name) { nil }
