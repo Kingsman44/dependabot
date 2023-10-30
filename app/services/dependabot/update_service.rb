@@ -64,7 +64,7 @@ module Dependabot
 
     # Close obsolete vulnerability alerts
     #
-    # @param [Dependabot::Dependencies::UpdatedDependency] dependency
+    # @param [Dependabot::UpdatedDependency] dependency
     # @return [void]
     def close_obsolete_vulnerability_issues(_updated_dependency); end
 
@@ -90,7 +90,7 @@ module Dependabot
 
     # Update type, security fix or dependency bump
     #
-    # @param [Dependabot::Dependencies::UpdatedDependency] dependency
+    # @param [Dependabot::UpdatedDependency] dependency
     # @return [Symbol]
     def update_type(dependency)
       dependency.vulnerable ? :security_mr : :mr
@@ -132,7 +132,7 @@ module Dependabot
 
     # Create dependency update merge request
     #
-    # @param [Dependabot::Dependencies::UpdatedDependency] dependency
+    # @param [Dependabot::UpdatedDependency] dependency
     # @param [Hash] mrs
     # @return [String]
     def update_dependency(dependency, mrs)
@@ -159,7 +159,7 @@ module Dependabot
 
     # Handle vulnerability issues
     #
-    # @param [Dependabot::Dependencies::UpdatedDependency] updated_dependency
+    # @param [Dependabot::UpdatedDependency] updated_dependency
     # @return [void]
     def create_vulnerability_issues(updated_dependency)
       return if DependabotConfig.dry_run?
@@ -186,7 +186,7 @@ module Dependabot
 
     # Close obsolete vulnerability issues and mrs
     #
-    # @param [Dependabot::Dependencies::UpdatedDependency] updated_dep
+    # @param [Dependabot::UpdatedDependency] updated_dep
     # @return [void]
     def close_obsolete_entities(updated_dep)
       close_obsolete_vulnerability_issues(updated_dep)

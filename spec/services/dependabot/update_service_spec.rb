@@ -53,7 +53,7 @@ describe Dependabot::UpdateService, :integration do
   let(:dependencies) { [rspec_dep, config_dep] }
 
   let(:updated_rspec) do
-    Dependabot::Dependencies::UpdatedDependency.new(
+    Dependabot::UpdatedDependency.new(
       dependency: instance_double(Dependabot::Dependency, name: "rspec"),
       dependency_files: [instance_double(Dependabot::DependencyFile)],
       state: Dependabot::Dependencies::UpdateChecker::HAS_UPDATES,
@@ -65,7 +65,7 @@ describe Dependabot::UpdateService, :integration do
   end
 
   let(:updated_config) do
-    Dependabot::Dependencies::UpdatedDependency.new(
+    Dependabot::UpdatedDependency.new(
       dependency: dependency,
       dependency_files: [instance_double(Dependabot::DependencyFile)],
       state: Dependabot::Dependencies::UpdateChecker::HAS_UPDATES,
@@ -183,7 +183,7 @@ describe Dependabot::UpdateService, :integration do
     end
 
     let(:updated_rspec) do
-      Dependabot::Dependencies::UpdatedDependency.new(
+      Dependabot::UpdatedDependency.new(
         dependency: instance_double(Dependabot::Dependency, name: "rspec"),
         dependency_files: [instance_double(Dependabot::DependencyFile)],
         state: Dependabot::Dependencies::UpdateChecker::UP_TO_DATE
@@ -246,7 +246,7 @@ describe Dependabot::UpdateService, :integration do
     let(:rails_dep) { instance_double("Dependabot::Dependency", name: "rails") }
 
     let(:updated_puma) do
-      Dependabot::Dependencies::UpdatedDependency.new(
+      Dependabot::UpdatedDependency.new(
         dependency: instance_double(Dependabot::Dependency, name: "puma"),
         dependency_files: [instance_double(Dependabot::DependencyFile)],
         state: Dependabot::Dependencies::UpdateChecker::HAS_UPDATES,
@@ -258,7 +258,7 @@ describe Dependabot::UpdateService, :integration do
     end
 
     let(:updated_rails) do
-      Dependabot::Dependencies::UpdatedDependency.new(
+      Dependabot::UpdatedDependency.new(
         dependency: instance_double(Dependabot::Dependency, name: "rails"),
         dependency_files: [instance_double(Dependabot::DependencyFile)],
         state: Dependabot::Dependencies::UpdateChecker::HAS_UPDATES,
@@ -386,7 +386,7 @@ describe Dependabot::UpdateService, :integration do
     let(:vulnerabilities) { [vulnerability] }
 
     let(:updated_dep) do
-      Dependabot::Dependencies::UpdatedDependency.new(
+      Dependabot::UpdatedDependency.new(
         dependency_files: [dependency_file],
         state: Dependabot::Dependencies::UpdateChecker::UPDATE_IMPOSSIBLE,
         vulnerabilities: vulnerabilities,

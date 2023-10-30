@@ -54,7 +54,7 @@ describe Dependabot::MergeRequest::RecreateService, :integration do
   let(:dependency_name) { "config" }
 
   let(:updated_dependency) do
-    Dependabot::Dependencies::UpdatedDependency.new(
+    Dependabot::UpdatedDependency.new(
       dependency: dependency,
       dependency_files: [instance_double(Dependabot::DependencyFile)],
       state: dependency_state,

@@ -28,7 +28,7 @@ describe Dependabot::Dependencies::UpdateChecker, :integration do
   let(:advisories) { [] }
 
   let(:skipped_dep) do
-    Dependabot::Dependencies::UpdatedDependency.new(
+    Dependabot::UpdatedDependency.new(
       dependency: dependency,
       dependency_files: fetcher.files,
       state: Dependabot::Dependencies::UpdateChecker::SKIPPED,
@@ -38,7 +38,7 @@ describe Dependabot::Dependencies::UpdateChecker, :integration do
   end
 
   let(:up_to_date_dep) do
-    Dependabot::Dependencies::UpdatedDependency.new(
+    Dependabot::UpdatedDependency.new(
       dependency: dependency,
       dependency_files: fetcher.files,
       state: Dependabot::Dependencies::UpdateChecker::UP_TO_DATE,
@@ -48,7 +48,7 @@ describe Dependabot::Dependencies::UpdateChecker, :integration do
   end
 
   let(:update_impossible_dep) do
-    Dependabot::Dependencies::UpdatedDependency.new(
+    Dependabot::UpdatedDependency.new(
       dependency: dependency,
       dependency_files: fetcher.files,
       state: Dependabot::Dependencies::UpdateChecker::UPDATE_IMPOSSIBLE,
@@ -156,7 +156,7 @@ describe Dependabot::Dependencies::UpdateChecker, :integration do
 
   context "when dependency can be updated" do
     let(:updated_deps) do
-      Dependabot::Dependencies::UpdatedDependency.new(
+      Dependabot::UpdatedDependency.new(
         dependency: dependency,
         dependency_files: fetcher.files,
         state: Dependabot::Dependencies::UpdateChecker::HAS_UPDATES,

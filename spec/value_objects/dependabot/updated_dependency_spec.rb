@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Dependabot::Dependencies::UpdatedDependency do
+describe Dependabot::UpdatedDependency do
   subject(:updated_dependency) do
     described_class.new(
       dependency: dependency,

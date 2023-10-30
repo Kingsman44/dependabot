@@ -34,7 +34,7 @@ module Dependabot
 
       # Close obsolete vulnerability alerts
       #
-      # @param [Dependabot::Dependencies::UpdatedDependency] dependency
+      # @param [Dependabot::UpdatedDependency] dependency
       # @return [void]
       def close_obsolete_vulnerability_issues(dependency)
         vulnerability_issues = project.open_vulnerability_issues(

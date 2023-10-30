@@ -21,7 +21,7 @@ module Gitlab
       # @param [Project] project
       # @param [Dependabot::Files::Fetchers::Base] fetcher
       # @param [Hash] config_entry
-      # @param [Dependabot::Dependencies::UpdatedDependency] updated_dependency
+      # @param [Dependabot::UpdatedDependency] updated_dependency
       # @param [Number] target_project_id
       def initialize(project:, fetcher:, config_entry:, updated_dependency:, credentials:, target_project_id:)
         @project = project
