@@ -65,7 +65,7 @@ module Gitlab
       #
       # @return [Array]
       def assignee_ids
-        @assignee_ids ||= UserFinder.call(assignees)
+        @assignee_ids ||= UserFinder.find(assignees)
       end
 
       # Severity label

@@ -32,7 +32,7 @@ describe Gitlab::Vulnerabilities::IssueCreator, :integration do
 
   before do
     allow(Gitlab::ClientWithRetry).to receive(:current) { gitlab }
-    allow(Gitlab::UserFinder).to receive(:call).with(assignees).and_return(assignee_ids)
+    allow(Gitlab::UserFinder).to receive(:find).with(assignees).and_return(assignee_ids)
     allow(Gitlab::Vulnerabilities::IssueTemplate).to receive(:call)
       .with(vulnerability, dependency_file)
       .and_return(issue_body)

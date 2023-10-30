@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Gitlab
-  class MilestoneFinder < ApplicationService
+  class MilestoneFinder < BaseFinder
     def initialize(project, milestone_title)
       @project = project
       @milestone_title = milestone_title
@@ -10,7 +10,7 @@ module Gitlab
     # Fetch milestone id
     #
     # @return [Integer]
-    def call
+    def find
       return unless milestone_title
       return milestone_cache[milestone_title] if milestone_cache[milestone_title]
 

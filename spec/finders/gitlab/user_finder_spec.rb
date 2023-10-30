@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 describe Gitlab::UserFinder do
-  subject(:user_finder_return) { described_class.call(usernames) }
+  subject(:user_finder_return) { described_class.find(usernames) }
 
   let(:gitlab) { instance_double("Gitlab::Client", user_search: [user1, user2]) }
   let(:user1) { Gitlab::ObjectifiedHash.new(id: 1, username: "test") }
