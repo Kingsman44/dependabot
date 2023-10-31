@@ -21,7 +21,7 @@ module Dependabot
 
     # Main entrypoint class for updating dependencies and creating merge requests
     #
-    class Runner < Base # rubocop:disable Metrics/ClassLength
+    class Runner < Base
       include ServiceModeConcern
       using Rainbow
 
@@ -92,13 +92,6 @@ module Dependabot
         Config::Fetcher.call(project_name)
       end
 
-      # Vulnerability alerts enabled
-      #
-      # @return [Boolean]
-      def vulnerability_alerts?
-        config_entry.dig(:vulnerability_alerts, :enabled)
-      end
-
       # Update project dependencies
       #
       # @return [void]
@@ -113,7 +106,7 @@ module Dependabot
           # go to next dep if mr was created or updated
           next if create_dependency_update_mr(updated_dependency, created_mrs)
 
-          create_vulnerability_issues(updated_dependency)
+          Operation::VulnerabilityIssueCreator.call(project, updated_dependency, config_entry)
           close_obsolete_entities(updated_dependency)
         end
       end
@@ -140,33 +133,6 @@ module Dependabot
       rescue StandardError => e
         capture_error(e)
         nil
-      end
-
-      # Handle vulnerability issues
-      #
-      # @param [Dependabot::UpdatedDependency] updated_dependency
-      # @return [void]
-      def create_vulnerability_issues(updated_dependency)
-        return if DependabotConfig.dry_run?
-        return unless updated_dependency.vulnerable?
-
-        log(:info, "Creating vulnerability issues for #{updated_dependency.name.bright}")
-        unless vulnerability_alerts?
-          log(:warn, "  dependency has vulnerability but vulnerability issue creation is disabled!")
-          return
-        end
-
-        updated_dependency.actual_vulnerabilities.each do |vulnerability|
-          Gitlab::Vulnerabilities::IssueCreator.call(
-            project: project,
-            vulnerability: vulnerability,
-            dependency_file: updated_dependency.dependency_files.reject(&:support_file).first,
-            assignees: config_entry.dig(:vulnerability_alerts, :assignees),
-            confidential: config_entry.dig(:vulnerability_alerts, :confidential)
-          )
-        rescue Gitlab::Error::ResponseError => e
-          log_error(e, message_prefix: "  failed to create issues for vulnerabilities: #{vulnerability.identifiers}")
-        end
       end
 
       # Close obsolete vulnerability issues and mrs
