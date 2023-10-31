@@ -27,7 +27,7 @@ module Dependabot
         Dependabot::FileFetchers.for_package_manager(config_entry[:package_manager]).new(
           credentials: credentials,
           repo_contents_path: repo_contents_path,
-          source: Dependabot::DependabotSource.call(
+          source: Dependabot::SourceWrapper.call(
             repo: project_name,
             branch: config_entry[:branch],
             directory: config_entry[:directory]

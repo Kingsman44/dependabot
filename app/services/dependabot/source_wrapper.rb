@@ -3,7 +3,7 @@
 module Dependabot
   # Wrapper around Dependabot::Source
   #
-  class DependabotSource < ApplicationService
+  class SourceWrapper < ApplicationService
     attr_reader :repo, :directory, :branch
 
     # @param [String] repo
