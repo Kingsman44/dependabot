@@ -24,5 +24,12 @@ module Dependabot
       GIT => "submodules",
       MIX => "hex"
     }.freeze
+
+    PACKAGE_MANAGER_MAPPING = {
+      "npm_and_yarn" => NPM,
+      "go_modules" => GO,
+      "submodules" => GIT,
+      "hex" => MIX
+    }.freeze
   end
 end

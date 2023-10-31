@@ -23,6 +23,8 @@ module Dependabot
     #
     class Runner < Base
       include ServiceModeConcern
+      include ConfigHelper
+
       using Rainbow
 
       def initialize(project_name:, package_ecosystem:, directory:, dependency_name: nil)
@@ -53,18 +55,6 @@ module Dependabot
 
       attr_reader :package_ecosystem, :directory, :dependency_name
 
-      # Close obsolete merge requests
-      #
-      # @param [String] dependency_name
-      # @return [void]
-      def close_obsolete_mrs(_dependency_name); end
-
-      # Close obsolete vulnerability alerts
-      #
-      # @param [Dependabot::UpdatedDependency] dependency
-      # @return [void]
-      def close_obsolete_vulnerability_issues(_updated_dependency); end
-
       # Project
       #
       # @return [Project]
@@ -92,6 +82,15 @@ module Dependabot
         Config::Fetcher.call(project_name)
       end
 
+      # Fetch package ecosystem vulnerability info
+      #
+      # @return [void]
+      def fetch_vulnerabilities
+        return unless vulnerability_alerts?(config_entry)
+
+        Github::Vulnerabilities::LocalStore.call(package_ecosystem)
+      end
+
       # Update project dependencies
       #
       # @return [void]
@@ -106,8 +105,12 @@ module Dependabot
           # go to next dep if mr was created or updated
           next if create_dependency_update_mr(updated_dependency, created_mrs)
 
-          Operation::VulnerabilityIssueCreator.call(project, updated_dependency, config_entry)
-          close_obsolete_entities(updated_dependency)
+          Operations::VulnerabilityIssueCreation.call(project, updated_dependency, config_entry)
+          Operations::ObsoleteEntityCleanup.call(
+            project: project,
+            updated_dependency: updated_dependency,
+            directory: directory
+          )
         end
       end
 
@@ -135,17 +138,6 @@ module Dependabot
         nil
       end
 
-      # Close obsolete vulnerability issues and mrs
-      #
-      # @param [Dependabot::UpdatedDependency] updated_dep
-      # @return [void]
-      def close_obsolete_entities(updated_dep)
-        close_obsolete_vulnerability_issues(updated_dep)
-        # because current obsolete mr logic detection does not compare versions,
-        # close all previous mr's only when update checker reports dependency being up to date
-        close_obsolete_mrs(updated_dep.name) if updated_dep.up_to_date?
-      end
-
       # Check if mr should be created based on limits settings
       #
       # @param [Hash] mrs
@@ -166,15 +158,6 @@ module Dependabot
 
         log(:info, "  skipping update of #{dep_type} #{reason}")
         false
-      end
-
-      # Fetch package ecosystem vulnerability info
-      #
-      # @return [void]
-      def fetch_vulnerabilities
-        return unless AppConfig.standalone? && vulnerability_alerts?
-
-        Github::Vulnerabilities::LocalStore.call(package_ecosystem)
       end
     end
   end

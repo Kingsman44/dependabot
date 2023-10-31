@@ -48,13 +48,13 @@ describe Dependabot::Update::Runner, :integration do
     Gitlab::ObjectifiedHash.new(iid: 1)
   end
 
-  let(:rspec_dep) { instance_double("Dependabot::Dependency", name: "rspec") }
-  let(:config_dep) { instance_double("Dependabot::Dependency", name: "config") }
+  let(:rspec_dep) { instance_double(Dependabot::Dependency, name: "rspec", package_manager: package_manager) }
+  let(:config_dep) { instance_double(Dependabot::Dependency, name: "config", package_manager: package_manager) }
   let(:dependencies) { [rspec_dep, config_dep] }
 
   let(:updated_rspec) do
     Dependabot::UpdatedDependency.new(
-      dependency: instance_double(Dependabot::Dependency, name: "rspec"),
+      dependency: instance_double(Dependabot::Dependency, name: "rspec", package_manager: "bundler"),
       dependency_files: [instance_double(Dependabot::DependencyFile)],
       state: Dependabot::UpdatedDependency::HAS_UPDATES,
       updated_dependencies: ["updated_rspec"],
@@ -184,7 +184,7 @@ describe Dependabot::Update::Runner, :integration do
 
     let(:updated_rspec) do
       Dependabot::UpdatedDependency.new(
-        dependency: instance_double(Dependabot::Dependency, name: "rspec"),
+        dependency: instance_double(Dependabot::Dependency, name: "rspec", package_manager: package_manager),
         dependency_files: [instance_double(Dependabot::DependencyFile)],
         state: Dependabot::UpdatedDependency::UP_TO_DATE
       )
@@ -242,12 +242,12 @@ describe Dependabot::Update::Runner, :integration do
     let(:second_mr) { Gitlab::ObjectifiedHash.new(iid: 2) }
     let(:third_mr) { Gitlab::ObjectifiedHash.new(iid: 3) }
 
-    let(:puma_dep) { instance_double("Dependabot::Dependency", name: "puma") }
-    let(:rails_dep) { instance_double("Dependabot::Dependency", name: "rails") }
+    let(:puma_dep) { instance_double(Dependabot::Dependency, name: "puma", package_manager: package_manager) }
+    let(:rails_dep) { instance_double(Dependabot::Dependency, name: "rails", package_manager: package_manager) }
 
     let(:updated_puma) do
       Dependabot::UpdatedDependency.new(
-        dependency: instance_double(Dependabot::Dependency, name: "puma"),
+        dependency: instance_double(Dependabot::Dependency, name: "puma", package_manager: package_manager),
         dependency_files: [instance_double(Dependabot::DependencyFile)],
         state: Dependabot::UpdatedDependency::HAS_UPDATES,
         updated_dependencies: ["updated_puma"],
@@ -259,7 +259,7 @@ describe Dependabot::Update::Runner, :integration do
 
     let(:updated_rails) do
       Dependabot::UpdatedDependency.new(
-        dependency: instance_double(Dependabot::Dependency, name: "rails"),
+        dependency: instance_double(Dependabot::Dependency, name: "rails", package_manager: package_manager),
         dependency_files: [instance_double(Dependabot::DependencyFile)],
         state: Dependabot::UpdatedDependency::HAS_UPDATES,
         updated_dependencies: ["updated_rails"],
