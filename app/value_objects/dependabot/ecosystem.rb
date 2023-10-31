@@ -2,6 +2,9 @@
 
 module Dependabot
   # :reek:TooManyConstants
+
+  # Supported dependabot ecosystems
+  #
   class Ecosystem
     BUNDLER = "bundler"
     COMPOSER = "composer"
