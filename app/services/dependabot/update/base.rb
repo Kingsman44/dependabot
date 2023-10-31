@@ -57,10 +57,11 @@ module Dependabot
         end
       end
 
-      # Array of dependencies to update
+      # Update dependency and return updated dependency container
       #
+      # @param [Dependabot::Dependency] dependency
       # @return [Dependabot::UpdatedDependency]
-      def updated_dependency(dependency)
+      def update_dependency(dependency)
         Update::Checker.call(
           dependency: dependency,
           dependency_files: fetcher.files,

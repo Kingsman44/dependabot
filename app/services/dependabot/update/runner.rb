@@ -21,13 +21,11 @@ module Dependabot
 
     # Main entrypoint class for updating dependencies and creating merge requests
     #
-    class Runner < Base # rubocop:disable Metrics/ClassLength
+    class Runner < Base
       include ServiceModeConcern
-      using Rainbow
+      include ConfigHelper
 
-      PASSED = "passed"
-      SKIPPED = "skipped"
-      FAILED = "failed"
+      using Rainbow
 
       def initialize(project_name:, package_ecosystem:, directory:, dependency_name: nil)
         super(project_name)
@@ -57,27 +55,12 @@ module Dependabot
 
       attr_reader :package_ecosystem, :directory, :dependency_name
 
-      # Close obsolete merge requests
-      #
-      # @param [String] dependency_name
-      # @return [void]
-      def close_obsolete_mrs(_dependency_name); end
-
-      # Close obsolete vulnerability alerts
-      #
-      # @param [Dependabot::UpdatedDependency] dependency
-      # @return [void]
-      def close_obsolete_vulnerability_issues(_updated_dependency); end
-
       # Project
       #
       # @return [Project]
       def project
         @project ||= fetch_config.then do |config|
-          fork_id = if config_entry(config)[:fork]
-                      gitlab.project(project_name).to_h.dig("forked_from_project",
-                                                            "id")
-                    end
+          fork_id = (gitlab.project(project_name).to_h.dig("forked_from_project", "id") if config_entry(config)[:fork])
           Project.new(name: project_name, configuration: config, forked_from_id: fork_id)
         end
       end
@@ -92,26 +75,20 @@ module Dependabot
         }
       end
 
-      # Update type, security fix or dependency bump
-      #
-      # @param [Dependabot::UpdatedDependency] dependency
-      # @return [Symbol]
-      def update_type(dependency)
-        dependency.vulnerable ? :security_mr : :mr
-      end
-
       # Project configuration fetched from gitlab
       #
-      # @return [Config]
+      # @return [Configuration]
       def fetch_config
         Config::Fetcher.call(project_name)
       end
 
-      # Vulnerability alerts enabled
+      # Fetch package ecosystem vulnerability info
       #
-      # @return [Boolean]
-      def vulnerability_alerts?
-        config_entry.dig(:vulnerability_alerts, :enabled)
+      # @return [void]
+      def fetch_vulnerabilities
+        return unless vulnerability_alerts?(config_entry)
+
+        Github::Vulnerabilities::LocalStore.call(package_ecosystem)
       end
 
       # Update project dependencies
@@ -123,80 +100,42 @@ module Dependabot
         end
 
         # TODO: Perform updates for grouped and ungrouped dependencies once supported
-        dependencies.each_with_object({ mr: Set.new, security_mr: Set.new }) do |dep, count|
-          # updating dependency is using Dir.chdir so thread needs to be locked
-          updated_dep = Semaphore.synchronize { updated_dependency(dep) }
-          result = update_dependency(updated_dep, count)
-          next if result == PASSED # go to next dep if mr was created or updated
+        dependencies.each_with_object({ mr: Set.new, security_mr: Set.new }) do |dependency, created_mrs|
+          updated_dependency = update_dependency(dependency)
+          # go to next dep if mr was created or updated
+          next if create_dependency_update_mr(updated_dependency, created_mrs)
 
-          create_vulnerability_issues(updated_dep)
-          close_obsolete_entities(updated_dep)
+          Operations::VulnerabilityIssueCreation.call(project, updated_dependency, config_entry)
+          Operations::ObsoleteEntityCleanup.call(
+            project: project,
+            updated_dependency: updated_dependency,
+            directory: directory
+          )
         end
       end
 
-      # Create dependency update merge request
+      # Create or update dependency update merge request
+      # Return iid of mr if created or updated
       #
-      # @param [Dependabot::UpdatedDependency] dependency
+      # @param [Dependabot::UpdatedDependency] updated_dependency
       # @param [Hash] mrs
-      # @return [String]
-      def update_dependency(dependency, mrs)
-        type = update_type(dependency)
-
-        return SKIPPED unless dependency.updates?
-        return SKIPPED unless create_mr?(mrs, type)
+      # @return [<Integer, nil>]
+      def create_dependency_update_mr(updated_dependency, mrs)
+        type = updated_dependency.vulnerable? ? :security_mr : :mr
+        return unless create_mr?(mrs, type)
+        return unless updated_dependency.updates?
 
         iid = MergeRequest::CreateService.call(
           project: project,
           fetcher: fetcher,
           config_entry: config_entry,
-          updated_dependency: dependency,
+          updated_dependency: updated_dependency,
           credentials: credentials
         )&.iid
-        return SKIPPED unless iid
-
-        mrs[type] << iid
-        PASSED
+        mrs[type] << iid if iid
       rescue StandardError => e
         capture_error(e)
-        FAILED
-      end
-
-      # Handle vulnerability issues
-      #
-      # @param [Dependabot::UpdatedDependency] updated_dependency
-      # @return [void]
-      def create_vulnerability_issues(updated_dependency)
-        return if DependabotConfig.dry_run?
-        return unless updated_dependency.vulnerable?
-
-        log(:info, "Creating vulnerability issues for #{updated_dependency.name.bright}")
-        unless vulnerability_alerts?
-          log(:warn, "  dependency has vulnerability but vulnerability issue creation is disabled!")
-          return
-        end
-
-        updated_dependency.actual_vulnerabilities.each do |vulnerability|
-          Gitlab::Vulnerabilities::IssueCreator.call(
-            project: project,
-            vulnerability: vulnerability,
-            dependency_file: updated_dependency.dependency_files.reject(&:support_file).first,
-            assignees: config_entry.dig(:vulnerability_alerts, :assignees),
-            confidential: config_entry.dig(:vulnerability_alerts, :confidential)
-          )
-        rescue Gitlab::Error::ResponseError => e
-          log_error(e, message_prefix: "  failed to create issues for vulnerabilities: #{vulnerability.identifiers}")
-        end
-      end
-
-      # Close obsolete vulnerability issues and mrs
-      #
-      # @param [Dependabot::UpdatedDependency] updated_dep
-      # @return [void]
-      def close_obsolete_entities(updated_dep)
-        close_obsolete_vulnerability_issues(updated_dep)
-        # because current obsolete mr logic detection does not compare versions,
-        # close all previous mr's only when update checker reports dependency being up to date
-        close_obsolete_mrs(updated_dep.name) if updated_dep.up_to_date?
+        nil
       end
 
       # Check if mr should be created based on limits settings
@@ -219,15 +158,6 @@ module Dependabot
 
         log(:info, "  skipping update of #{dep_type} #{reason}")
         false
-      end
-
-      # Fetch package ecosystem vulnerability info
-      #
-      # @return [void]
-      def fetch_vulnerabilities
-        return unless AppConfig.standalone? && vulnerability_alerts?
-
-        Github::Vulnerabilities::LocalStore.call(package_ecosystem)
       end
     end
   end
