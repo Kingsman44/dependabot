@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
 module Dependabot
-  module Dependencies
+  module Update
     module ServiceMode
-      module UpdateChecker
+      module Checker
         # List of advisories for dependency
         #
         # @return [Array<Vulnerability>]

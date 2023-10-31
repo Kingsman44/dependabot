@@ -3,7 +3,7 @@
 require "dependabot/config/update_config"
 
 module Dependabot
-  module Dependencies
+  module Update
     # Allow/ignore rule handling
     #
     class RuleHandler

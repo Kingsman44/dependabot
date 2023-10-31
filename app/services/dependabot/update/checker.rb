@@ -1,21 +1,15 @@
 # frozen_string_literal: true
 
 module Dependabot
-  module Dependencies
+  module Update
     # :reek:TooManyStatements
 
     # Checker class for new version availability
     #
-    class UpdateChecker < ApplicationService # rubocop:disable Metrics/ClassLength
+    class Checker < ApplicationService # rubocop:disable Metrics/ClassLength
       using Rainbow
 
       include ServiceModeConcern
-
-      HAS_UPDATES = 1
-      UP_TO_DATE = 2
-      UPDATE_IMPOSSIBLE = 3
-      SKIPPED = 4
-      ERROR = 5
 
       # @param [Dependabot::Dependency] dependency
       # @param [Array<Dependabot::DependencyFile>] dependency_files
@@ -167,7 +161,7 @@ module Dependabot
         updated_dependencies = checker.updated_dependencies(requirements_to_unlock: requirements_to_unlock)
 
         dependency_container(
-          state: HAS_UPDATES,
+          state: UpdatedDependency::HAS_UPDATES,
           updated_dependencies: updated_dependencies,
           updated_files: updated_files(updated_dependencies)
         )

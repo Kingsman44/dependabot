@@ -48,7 +48,7 @@ describe Dependabot::MergeRequest::RecreateService, :integration do
   let(:registries) { project.configuration.registries }
   let(:credentials) { [*Credentials.call(nil), *registries.select(".*")] }
   let(:update_to_versions) { updated_dependency.current_versions.gsub("config-", "") }
-  let(:dependency_state) { Dependabot::Dependencies::UpdateChecker::HAS_UPDATES }
+  let(:dependency_state) { Dependabot::UpdatedDependency::HAS_UPDATES }
   let(:branch) { "update-branch" }
   let(:discussion_id) { 123 }
   let(:dependency_name) { "config" }
@@ -98,7 +98,7 @@ describe Dependabot::MergeRequest::RecreateService, :integration do
       )
       .and_return(dependencies)
 
-    allow(Dependabot::Dependencies::UpdateChecker).to receive(:call)
+    allow(Dependabot::Update::Checker).to receive(:call)
       .with(
         dependency: dependency,
         dependency_files: fetcher.files,
@@ -139,7 +139,7 @@ describe Dependabot::MergeRequest::RecreateService, :integration do
     end
 
     context "with unsuccessfull update" do
-      let(:dependency_state) { Dependabot::Dependencies::UpdateChecker::UPDATE_IMPOSSIBLE }
+      let(:dependency_state) { Dependabot::UpdatedDependency::UPDATE_IMPOSSIBLE }
 
       it "raises error" do
         expect { update }.to raise_error("Dependency update is impossible!")
@@ -168,7 +168,7 @@ describe Dependabot::MergeRequest::RecreateService, :integration do
 
     context "with unsuccessful dependency update" do
       context "without updated dependency" do
-        let(:dependency_state) { Dependabot::Dependencies::UpdateChecker::UPDATE_IMPOSSIBLE }
+        let(:dependency_state) { Dependabot::UpdatedDependency::UPDATE_IMPOSSIBLE }
 
         it "responds with unable to update error" do
           update
@@ -188,7 +188,7 @@ describe Dependabot::MergeRequest::RecreateService, :integration do
       end
 
       context "with dependency already up to date" do
-        let(:dependency_state) { Dependabot::Dependencies::UpdateChecker::UP_TO_DATE }
+        let(:dependency_state) { Dependabot::UpdatedDependency::UP_TO_DATE }
 
         it "responds with dependency up to date error" do
           update
@@ -198,7 +198,7 @@ describe Dependabot::MergeRequest::RecreateService, :integration do
       end
 
       context "with failed dependency update" do
-        let(:dependency_state) { Dependabot::Dependencies::UpdateChecker::ERROR }
+        let(:dependency_state) { Dependabot::UpdatedDependency::ERROR }
 
         it "responds with dependency failed to update dependecy error" do
           update
@@ -209,7 +209,7 @@ describe Dependabot::MergeRequest::RecreateService, :integration do
 
       context "with dependency not found" do
         before do
-          allow(Dependabot::Dependencies::UpdateChecker).to receive(:call).and_return(nil)
+          allow(Dependabot::Update::Checker).to receive(:call).and_return(nil)
         end
 
         it "responds with dependency not found error" do

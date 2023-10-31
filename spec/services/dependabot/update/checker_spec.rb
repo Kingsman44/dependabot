@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Dependabot::Dependencies::UpdateChecker, :integration do
+describe Dependabot::Update::Checker, :integration do
   subject(:update_checker) do
     described_class.call(
       dependency: dependency,
@@ -31,7 +31,7 @@ describe Dependabot::Dependencies::UpdateChecker, :integration do
     Dependabot::UpdatedDependency.new(
       dependency: dependency,
       dependency_files: fetcher.files,
-      state: Dependabot::Dependencies::UpdateChecker::SKIPPED,
+      state: Dependabot::UpdatedDependency::SKIPPED,
       vulnerable: vulnerable,
       auto_merge_rules: auto_merge_rules
     )
@@ -41,7 +41,7 @@ describe Dependabot::Dependencies::UpdateChecker, :integration do
     Dependabot::UpdatedDependency.new(
       dependency: dependency,
       dependency_files: fetcher.files,
-      state: Dependabot::Dependencies::UpdateChecker::UP_TO_DATE,
+      state: Dependabot::UpdatedDependency::UP_TO_DATE,
       vulnerable: vulnerable,
       auto_merge_rules: auto_merge_rules
     )
@@ -51,7 +51,7 @@ describe Dependabot::Dependencies::UpdateChecker, :integration do
     Dependabot::UpdatedDependency.new(
       dependency: dependency,
       dependency_files: fetcher.files,
-      state: Dependabot::Dependencies::UpdateChecker::UPDATE_IMPOSSIBLE,
+      state: Dependabot::UpdatedDependency::UPDATE_IMPOSSIBLE,
       vulnerable: vulnerable,
       auto_merge_rules: auto_merge_rules
     )
@@ -89,7 +89,7 @@ describe Dependabot::Dependencies::UpdateChecker, :integration do
       config_entry: config_entry
     ).and_return(updated_files)
 
-    allow(Dependabot::Dependencies::RuleHandler).to receive(:new).with(
+    allow(Dependabot::Update::RuleHandler).to receive(:new).with(
       dependency: dependency,
       checker: checker,
       config_entry: config_entry
@@ -159,7 +159,7 @@ describe Dependabot::Dependencies::UpdateChecker, :integration do
       Dependabot::UpdatedDependency.new(
         dependency: dependency,
         dependency_files: fetcher.files,
-        state: Dependabot::Dependencies::UpdateChecker::HAS_UPDATES,
+        state: Dependabot::UpdatedDependency::HAS_UPDATES,
         updated_files: updated_files,
         updated_dependencies: updated_dependencies,
         vulnerable: checker.vulnerable?,

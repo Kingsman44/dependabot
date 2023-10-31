@@ -56,7 +56,7 @@ describe Dependabot::UpdateService, :integration do
     Dependabot::UpdatedDependency.new(
       dependency: instance_double(Dependabot::Dependency, name: "rspec"),
       dependency_files: [instance_double(Dependabot::DependencyFile)],
-      state: Dependabot::Dependencies::UpdateChecker::HAS_UPDATES,
+      state: Dependabot::UpdatedDependency::HAS_UPDATES,
       updated_dependencies: ["updated_rspec"],
       updated_files: [],
       vulnerable: false,
@@ -68,7 +68,7 @@ describe Dependabot::UpdateService, :integration do
     Dependabot::UpdatedDependency.new(
       dependency: dependency,
       dependency_files: [instance_double(Dependabot::DependencyFile)],
-      state: Dependabot::Dependencies::UpdateChecker::HAS_UPDATES,
+      state: Dependabot::UpdatedDependency::HAS_UPDATES,
       updated_dependencies: ["updated_config"],
       updated_files: [],
       vulnerable: false,
@@ -123,7 +123,7 @@ describe Dependabot::UpdateService, :integration do
       )
       .and_return(dependencies)
 
-    allow(Dependabot::Dependencies::UpdateChecker).to receive(:call)
+    allow(Dependabot::Update::Checker).to receive(:call)
       .with(
         dependency: rspec_dep,
         dependency_files: fetcher.files,
@@ -133,7 +133,7 @@ describe Dependabot::UpdateService, :integration do
       )
       .and_return(updated_rspec)
 
-    allow(Dependabot::Dependencies::UpdateChecker).to receive(:call)
+    allow(Dependabot::Update::Checker).to receive(:call)
       .with(
         dependency: config_dep,
         dependency_files: fetcher.files,
@@ -186,7 +186,7 @@ describe Dependabot::UpdateService, :integration do
       Dependabot::UpdatedDependency.new(
         dependency: instance_double(Dependabot::Dependency, name: "rspec"),
         dependency_files: [instance_double(Dependabot::DependencyFile)],
-        state: Dependabot::Dependencies::UpdateChecker::UP_TO_DATE
+        state: Dependabot::UpdatedDependency::UP_TO_DATE
       )
     end
 
@@ -249,7 +249,7 @@ describe Dependabot::UpdateService, :integration do
       Dependabot::UpdatedDependency.new(
         dependency: instance_double(Dependabot::Dependency, name: "puma"),
         dependency_files: [instance_double(Dependabot::DependencyFile)],
-        state: Dependabot::Dependencies::UpdateChecker::HAS_UPDATES,
+        state: Dependabot::UpdatedDependency::HAS_UPDATES,
         updated_dependencies: ["updated_puma"],
         updated_files: [],
         vulnerable: true,
@@ -261,7 +261,7 @@ describe Dependabot::UpdateService, :integration do
       Dependabot::UpdatedDependency.new(
         dependency: instance_double(Dependabot::Dependency, name: "rails"),
         dependency_files: [instance_double(Dependabot::DependencyFile)],
-        state: Dependabot::Dependencies::UpdateChecker::HAS_UPDATES,
+        state: Dependabot::UpdatedDependency::HAS_UPDATES,
         updated_dependencies: ["updated_rails"],
         updated_files: [],
         vulnerable: false,
@@ -270,7 +270,7 @@ describe Dependabot::UpdateService, :integration do
     end
 
     before do
-      allow(Dependabot::Dependencies::UpdateChecker).to receive(:call)
+      allow(Dependabot::Update::Checker).to receive(:call)
         .with(
           dependency: puma_dep,
           dependency_files: fetcher.files,
@@ -280,7 +280,7 @@ describe Dependabot::UpdateService, :integration do
         )
         .and_return(updated_puma)
 
-      allow(Dependabot::Dependencies::UpdateChecker).to receive(:call)
+      allow(Dependabot::Update::Checker).to receive(:call)
         .with(
           dependency: rails_dep,
           dependency_files: fetcher.files,
@@ -388,7 +388,7 @@ describe Dependabot::UpdateService, :integration do
     let(:updated_dep) do
       Dependabot::UpdatedDependency.new(
         dependency_files: [dependency_file],
-        state: Dependabot::Dependencies::UpdateChecker::UPDATE_IMPOSSIBLE,
+        state: Dependabot::UpdatedDependency::UPDATE_IMPOSSIBLE,
         vulnerabilities: vulnerabilities,
         vulnerable: vulnerable,
         dependency: instance_double(
@@ -403,7 +403,7 @@ describe Dependabot::UpdateService, :integration do
     let(:dependencies) { [updated_dep] }
 
     before do
-      allow(Dependabot::Dependencies::UpdateChecker).to receive(:call).and_return(updated_dep)
+      allow(Dependabot::Update::Checker).to receive(:call).and_return(updated_dep)
       allow(Gitlab::Vulnerabilities::IssueCreator).to receive(:call)
     end
 

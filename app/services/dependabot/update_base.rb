@@ -60,7 +60,7 @@ module Dependabot
     #
     # @return [Dependabot::UpdatedDependency]
     def updated_dependency(dependency)
-      Dependencies::UpdateChecker.call(
+      Update::Checker.call(
         dependency: dependency,
         dependency_files: fetcher.files,
         config_entry: config_entry,
