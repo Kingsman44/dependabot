@@ -15,7 +15,7 @@ describe UpdateRunnerJob, :integration, type: :job do
   end
 
   before do
-    allow(Update::Routers::DependencyUpdate).to receive(:call)
+    allow(Job::Routers::DependencyUpdate).to receive(:call)
   end
 
   it { is_expected.to be_retryable UpdaterConfig.job_retries }
@@ -29,6 +29,6 @@ describe UpdateRunnerJob, :integration, type: :job do
   it "performs enqued job and saves last enqued time", :aggregate_failures do
     job.perform_now(args)
 
-    expect(Update::Routers::DependencyUpdate).to have_received(:call).with(*args.values)
+    expect(Job::Routers::DependencyUpdate).to have_received(:call).with(*args.values)
   end
 end

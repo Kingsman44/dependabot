@@ -8,7 +8,7 @@ describe Mr::RecreateJob, type: :job do
   let(:discussion_id) { 123 }
 
   before do
-    allow(Update::Routers::MergeRequest::Recreate).to receive(:call)
+    allow(Job::Routers::MergeRequest::Recreate).to receive(:call)
   end
 
   it { is_expected.to be_retryable false }
@@ -16,7 +16,7 @@ describe Mr::RecreateJob, type: :job do
   it "performs enqued job" do
     job.perform_now(project_name, mr_iid, discussion_id)
 
-    expect(Update::Routers::MergeRequest::Recreate).to have_received(:call).with(
+    expect(Job::Routers::MergeRequest::Recreate).to have_received(:call).with(
       project_name: project_name,
       mr_iid: mr_iid,
       discussion_id: discussion_id

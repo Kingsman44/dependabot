@@ -228,7 +228,7 @@ module Dependabot
     # @return [Boolean]
     def satisfies_rule?(rules)
       updated_dependencies.any? do |dep|
-        conditions = Dependencies::RuleHandler.version_conditions(to_previous_version(dep), rules)
+        conditions = Update::RuleHandler.version_conditions(to_previous_version(dep), rules)
         next false if conditions.empty?
 
         conditions.any? do |condition|

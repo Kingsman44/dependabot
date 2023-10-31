@@ -8,7 +8,7 @@ describe NotifyReleaseJob, type: :job do
   let(:args) { [dependency_name, package_ecosystem] }
 
   before do
-    allow(Update::Routers::NotifyRelease).to receive(:call)
+    allow(Job::Routers::NotifyRelease).to receive(:call)
   end
 
   it { is_expected.to be_retryable false }
@@ -20,6 +20,6 @@ describe NotifyReleaseJob, type: :job do
   it "triggers updates" do
     job.perform_now(*args)
 
-    expect(Update::Routers::NotifyRelease).to have_received(:call).with(dependency_name, package_ecosystem)
+    expect(Job::Routers::NotifyRelease).to have_received(:call).with(dependency_name, package_ecosystem)
   end
 end

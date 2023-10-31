@@ -62,7 +62,7 @@ describe Gitlab::MergeRequest::Creator, :integration do
     Dependabot::UpdatedDependency.new(
       dependency: dependency,
       dependency_files: [instance_double(Dependabot::DependencyFile)],
-      state: Dependabot::Dependencies::UpdateChecker::HAS_UPDATES,
+      state: Dependabot::UpdatedDependency::HAS_UPDATES,
       updated_dependencies: updated_dependencies,
       updated_files: updated_files,
       vulnerable: false,

@@ -23,7 +23,7 @@ class UpdateRunnerJob < ApplicationJob
     )
 
     run_within_context(job_context) do
-      Update::Routers::DependencyUpdate.call(project_name, package_ecosystem, directory)
+      Job::Routers::DependencyUpdate.call(project_name, package_ecosystem, directory)
     end
   end
 end

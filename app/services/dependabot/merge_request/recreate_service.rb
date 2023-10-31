@@ -2,7 +2,7 @@
 
 module Dependabot
   module MergeRequest
-    class RecreateService < UpdateBase
+    class RecreateService < Update::Base
       using Rainbow
 
       include ServiceHelpersConcern

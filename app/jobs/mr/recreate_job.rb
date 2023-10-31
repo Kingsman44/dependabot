@@ -16,7 +16,7 @@ module Mr
     # @return [void]
     def perform(project_name, mr_iid, discussion_id = nil)
       run_within_context({ job: "mr-update", project: project_name, mr: "!#{mr_iid}" }) do
-        Update::Routers::MergeRequest::Recreate.call(
+        Job::Routers::MergeRequest::Recreate.call(
           project_name: project_name,
           mr_iid: mr_iid,
           discussion_id: discussion_id

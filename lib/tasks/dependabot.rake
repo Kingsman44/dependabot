@@ -107,7 +107,7 @@ namespace :dependabot do
     blank_keys = %i[project package_ecosystem directory].reject { |key| args[key] }
     raise(ArgumentError, "#{blank_keys} must not be blank") unless blank_keys.empty?
 
-    errors = Update::Triggers::DependencyUpdate.call(args[:project], args[:package_ecosystem], args[:directory])
+    errors = Job::Triggers::DependencyUpdate.call(args[:project], args[:package_ecosystem], args[:directory])
     next if errors.empty?
 
     log(:error, "Update run contained errors, marking as failed!")
@@ -120,7 +120,7 @@ namespace :dependabot do
 
   desc "Recreate merge request"
   task(:recreate_mr, %i[project mr_iid discussion_id] => :environment) do |_task, args|
-    Update::Triggers::MergeRequestRecreate.call(args[:project], args[:mr_iid], args[:discussion_id])
+    Job::Triggers::MergeRequestRecreate.call(args[:project], args[:mr_iid], args[:discussion_id])
   rescue StandardError => e
     log_error(e)
 
@@ -131,7 +131,7 @@ namespace :dependabot do
   task(:notify_release, %i[dependency_name package_ecosystem] => :environment) do |_task, args|
     include ApplicationHelper
 
-    Update::Triggers::NotifyRelease.call(args[:dependency_name], args[:package_ecosystem])
+    Job::Triggers::NotifyRelease.call(args[:dependency_name], args[:package_ecosystem])
   rescue StandardError => e
     log_error(e)
 
