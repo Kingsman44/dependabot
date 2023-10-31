@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Update
+module Job
   module Triggers
     class MergeRequestRecreate < ApplicationService
       def initialize(project_name, mr_iid, discussion_id = nil)

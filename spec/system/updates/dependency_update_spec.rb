@@ -72,7 +72,7 @@ describe "dependency updates", :system, type: :request do
   end
 
   describe "with trigger service flow" do
-    subject(:service) { Update::Triggers::DependencyUpdate }
+    subject(:service) { Job::Triggers::DependencyUpdate }
 
     context "with dependency update job", :aggregate_failures do
       let(:args) do

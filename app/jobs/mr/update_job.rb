@@ -15,7 +15,7 @@ module Mr
     # @return [void]
     def perform(project_name, mr_iid)
       run_within_context({ job: "mr-update", project: project_name, mr: "!#{mr_iid}" }) do
-        Update::Routers::MergeRequest::Update.call(
+        Job::Routers::MergeRequest::Update.call(
           project_name: project_name,
           mr_iid: mr_iid
         )

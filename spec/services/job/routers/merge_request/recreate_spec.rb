@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Update::Routers::MergeRequest::Recreate, :integration do
+describe Job::Routers::MergeRequest::Recreate, :integration do
   subject(:recreate) do
     described_class.call(
       project_name: project.name,

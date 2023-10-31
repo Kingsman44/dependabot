@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Update
+module Job
   module Triggers
     # Dependency update trigger class called in updater container
     #

@@ -14,13 +14,13 @@ describe "rake" do # rubocop:disable RSpec/DescribeClass
     end
 
     before do
-      allow(Update::Triggers::DependencyUpdate).to receive(:call).and_return(errors)
+      allow(Job::Triggers::DependencyUpdate).to receive(:call).and_return(errors)
     end
 
     it "runs updates for project" do
       task.invoke(*args.values)
 
-      expect(Update::Triggers::DependencyUpdate).to have_received(:call).with(
+      expect(Job::Triggers::DependencyUpdate).to have_received(:call).with(
         args[:project],
         args[:package_ecosystem],
         args[:directory]
@@ -51,13 +51,13 @@ describe "rake" do # rubocop:disable RSpec/DescribeClass
     end
 
     before do
-      allow(Update::Triggers::MergeRequestRecreate).to receive(:call)
+      allow(Job::Triggers::MergeRequestRecreate).to receive(:call)
     end
 
     it "Recrates merge request" do
       task.invoke(*args.values)
 
-      expect(Update::Triggers::MergeRequestRecreate).to have_received(:call).with(
+      expect(Job::Triggers::MergeRequestRecreate).to have_received(:call).with(
         args[:project],
         args[:mr_iid],
         args[:discussion_id]
@@ -74,13 +74,13 @@ describe "rake" do # rubocop:disable RSpec/DescribeClass
     end
 
     before do
-      allow(Update::Triggers::NotifyRelease).to receive(:call)
+      allow(Job::Triggers::NotifyRelease).to receive(:call)
     end
 
     it "Triggers update for specific dependency" do
       task.invoke(*args.values)
 
-      expect(Update::Triggers::NotifyRelease).to have_received(:call).with(
+      expect(Job::Triggers::NotifyRelease).to have_received(:call).with(
         args[:dependency_name],
         args[:package_ecosystem]
       )

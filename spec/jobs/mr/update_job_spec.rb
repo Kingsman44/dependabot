@@ -7,7 +7,7 @@ describe Mr::UpdateJob, type: :job do
   let(:mr_iid) { 1 }
 
   before do
-    allow(Update::Routers::MergeRequest::Update).to receive(:call)
+    allow(Job::Routers::MergeRequest::Update).to receive(:call)
   end
 
   it { is_expected.to be_retryable false }
@@ -15,7 +15,7 @@ describe Mr::UpdateJob, type: :job do
   it "performs enqued job" do
     job.perform_now(project_name, mr_iid)
 
-    expect(Update::Routers::MergeRequest::Update).to have_received(:call).with(
+    expect(Job::Routers::MergeRequest::Update).to have_received(:call).with(
       project_name: project_name,
       mr_iid: mr_iid
     )

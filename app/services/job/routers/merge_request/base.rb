@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Update
+module Job
   module Routers
     module MergeRequest
       class Base < ApplicationService

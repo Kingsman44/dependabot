@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Update::Triggers::MergeRequestRecreate do
+describe Job::Triggers::MergeRequestRecreate do
   let(:project_name) { "project_name" }
   let(:mr_iid) { "mr_iid" }
   let(:discussion_id) { 123 }

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Update::Routers::NotifyRelease do
+describe Job::Routers::NotifyRelease do
   let(:dependency_name) { "rspec" }
   let(:package_ecosystem) { "bundler" }
   let(:container_runner_class) { Container::Compose::Runner }

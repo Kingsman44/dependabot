@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Update::Routers::DependencyUpdate do
+describe Job::Routers::DependencyUpdate do
   let(:project_name) { "project_name" }
   let(:package_ecosystem) { "package_ecosystem" }
   let(:directory) { "directory" }

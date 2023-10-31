@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Update::Triggers::DependencyUpdate, :integration do
+describe Job::Triggers::DependencyUpdate, :integration do
   subject(:service) { described_class }
 
   let(:project) { create(:project) }
