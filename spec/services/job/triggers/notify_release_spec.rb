@@ -13,14 +13,14 @@ describe Job::Triggers::NotifyRelease do
 
   before do
     allow(Project).to receive(:all).and_return([project])
-    allow(Dependabot::UpdateService).to receive(:call)
+    allow(Dependabot::Update::Runner).to receive(:call)
   end
 
   context "with valid existing project" do
     it "triggers updates" do
       trigger_update
 
-      expect(Dependabot::UpdateService).to have_received(:call).with(
+      expect(Dependabot::Update::Runner).to have_received(:call).with(
         dependency_name: dependency_name,
         package_ecosystem: package_ecosystem,
         directory: "/",
@@ -35,13 +35,13 @@ describe Job::Triggers::NotifyRelease do
     it "does not trigger updates" do
       trigger_update
 
-      expect(Dependabot::UpdateService).not_to have_received(:call)
+      expect(Dependabot::Update::Runner).not_to have_received(:call)
     end
   end
 
   context "with errors during update" do
     before do
-      allow(Dependabot::UpdateService).to receive(:call).and_raise(StandardError)
+      allow(Dependabot::Update::Runner).to receive(:call).and_raise(StandardError)
     end
 
     it "fails update run" do

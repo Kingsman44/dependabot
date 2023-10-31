@@ -21,7 +21,7 @@ module Job
           }
 
           run_within_context(context) do
-            Dependabot::UpdateService.call(
+            Dependabot::Update::Runner.call(
               dependency_name: dependency_name,
               package_ecosystem: package_ecosystem,
               directory: config[:directory],

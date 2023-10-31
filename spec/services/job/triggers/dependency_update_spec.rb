@@ -16,13 +16,13 @@ describe Job::Triggers::DependencyUpdate, :integration do
   end
 
   before do
-    allow(Dependabot::UpdateService).to receive(:call)
+    allow(Dependabot::Update::Runner).to receive(:call)
   end
 
   it "runs dependency updates and saves last enqued time", :aggregate_failures do
     service.call(*args.values)
 
-    expect(Dependabot::UpdateService).to have_received(:call).with(**args)
+    expect(Dependabot::Update::Runner).to have_received(:call).with(**args)
     expect(update_run.created_at).not_to be_nil
   end
 end

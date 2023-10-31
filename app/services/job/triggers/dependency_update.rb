@@ -22,7 +22,7 @@ module Job
         )
 
         run_within_context(context, dependency_updates: true) do
-          Dependabot::UpdateService.call(
+          Dependabot::Update::Runner.call(
             project_name: project_name,
             package_ecosystem: package_ecosystem,
             directory: directory

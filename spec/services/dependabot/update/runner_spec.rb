@@ -2,7 +2,7 @@
 
 require "octokit/rate_limit"
 
-describe Dependabot::UpdateService, :integration do
+describe Dependabot::Update::Runner, :integration do
   subject(:update_dependencies) do
     described_class.call(
       project_name: project.name,
@@ -344,7 +344,7 @@ describe Dependabot::UpdateService, :integration do
 
       it "handles error" do
         expect { update_dependencies }.to raise_error(
-          Dependabot::TooManyRequestsError,
+          Dependabot::Update::TooManyRequestsError,
           "GitHub API rate limit exceeded! See: https://docs.github.com/en/rest/overview/resources-in-the-rest-api#rate-limiting"
         )
       end
@@ -354,7 +354,7 @@ describe Dependabot::UpdateService, :integration do
       let(:error) { Dependabot::UnexpectedExternalCode }
 
       it "handles error" do
-        expect { update_dependencies }.to raise_error(Dependabot::ExternalCodeExecutionError, <<~MSG)
+        expect { update_dependencies }.to raise_error(Dependabot::Update::ExternalCodeExecutionError, <<~MSG)
           Unexpected external code execution detected.
           Option 'insecure-external-code-execution' must be set to 'allow' for entry:
             package_ecosystem - '#{package_manager}'
