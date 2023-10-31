@@ -25,10 +25,6 @@ module Dependabot
       include ServiceModeConcern
       using Rainbow
 
-      PASSED = "passed"
-      SKIPPED = "skipped"
-      FAILED = "failed"
-
       def initialize(project_name:, package_ecosystem:, directory:, dependency_name: nil)
         super(project_name)
 
@@ -74,10 +70,7 @@ module Dependabot
       # @return [Project]
       def project
         @project ||= fetch_config.then do |config|
-          fork_id = if config_entry(config)[:fork]
-                      gitlab.project(project_name).to_h.dig("forked_from_project",
-                                                            "id")
-                    end
+          fork_id = (gitlab.project(project_name).to_h.dig("forked_from_project", "id") if config_entry(config)[:fork])
           Project.new(name: project_name, configuration: config, forked_from_id: fork_id)
         end
       end
@@ -92,17 +85,9 @@ module Dependabot
         }
       end
 
-      # Update type, security fix or dependency bump
-      #
-      # @param [Dependabot::UpdatedDependency] dependency
-      # @return [Symbol]
-      def update_type(dependency)
-        dependency.vulnerable ? :security_mr : :mr
-      end
-
       # Project configuration fetched from gitlab
       #
-      # @return [Config]
+      # @return [Configuration]
       def fetch_config
         Config::Fetcher.call(project_name)
       end
@@ -123,42 +108,38 @@ module Dependabot
         end
 
         # TODO: Perform updates for grouped and ungrouped dependencies once supported
-        dependencies.each_with_object({ mr: Set.new, security_mr: Set.new }) do |dep, count|
-          # updating dependency is using Dir.chdir so thread needs to be locked
-          updated_dep = Semaphore.synchronize { updated_dependency(dep) }
-          result = update_dependency(updated_dep, count)
-          next if result == PASSED # go to next dep if mr was created or updated
+        dependencies.each_with_object({ mr: Set.new, security_mr: Set.new }) do |dependency, created_mrs|
+          updated_dependency = update_dependency(dependency)
+          # go to next dep if mr was created or updated
+          next if create_dependency_update_mr(updated_dependency, created_mrs)
 
-          create_vulnerability_issues(updated_dep)
-          close_obsolete_entities(updated_dep)
+          create_vulnerability_issues(updated_dependency)
+          close_obsolete_entities(updated_dependency)
         end
       end
 
-      # Create dependency update merge request
+      # Create or update dependency update merge request
+      # Return iid of mr if created or updated
       #
-      # @param [Dependabot::UpdatedDependency] dependency
+      # @param [Dependabot::UpdatedDependency] updated_dependency
       # @param [Hash] mrs
-      # @return [String]
-      def update_dependency(dependency, mrs)
-        type = update_type(dependency)
-
-        return SKIPPED unless dependency.updates?
-        return SKIPPED unless create_mr?(mrs, type)
+      # @return [<Integer, nil>]
+      def create_dependency_update_mr(updated_dependency, mrs)
+        type = updated_dependency.vulnerable? ? :security_mr : :mr
+        return unless create_mr?(mrs, type)
+        return unless updated_dependency.updates?
 
         iid = MergeRequest::CreateService.call(
           project: project,
           fetcher: fetcher,
           config_entry: config_entry,
-          updated_dependency: dependency,
+          updated_dependency: updated_dependency,
           credentials: credentials
         )&.iid
-        return SKIPPED unless iid
-
-        mrs[type] << iid
-        PASSED
+        mrs[type] << iid if iid
       rescue StandardError => e
         capture_error(e)
-        FAILED
+        nil
       end
 
       # Handle vulnerability issues

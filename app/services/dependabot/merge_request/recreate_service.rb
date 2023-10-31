@@ -60,10 +60,8 @@ module Dependabot
       # Updated dependency
       #
       # @return [Dependabot::UpdatedDependency]
-      def updated_dep
-        @updated_dep ||= dependencies.first.then do |dependency|
-          Semaphore.synchronize { updated_dependency(dependency) }
-        end
+      def updated_dependency
+        @updated_dependency ||= update_dependency(dependencies.first)
       end
 
       # Main dependency name
@@ -77,18 +75,20 @@ module Dependabot
       #
       # @return [Boolean]
       def same_version?
-        mr.update_to == updated_dep.current_versions
+        mr.update_to == updated_dependency.current_versions
       end
 
       # Recreate merge request
       #
       # @return [void]
       def recreate_mr
-        raise("Dependency '#{dependency_name}' not found in manifest file!") unless updated_dep
-        raise("Dependency update failed due to error. Error: #{updated_dep.error.message}") if updated_dep.errored?
-        raise("Dependency already up to date!") if updated_dep.up_to_date?
-        raise("Dependency update is impossible!") if updated_dep.update_impossible?
+        # rubocop:disable Layout/LineLength
+        raise("Dependency '#{dependency_name}' not found in manifest file!") unless updated_dependency
+        raise("Dependency update failed due to error. Error: #{updated_dependency.error.message}") if updated_dependency.errored?
+        raise("Dependency already up to date!") if updated_dependency.up_to_date?
+        raise("Dependency update is impossible!") if updated_dependency.update_impossible?
         raise("Newer dependency version exists, trigger dependency updates to create new mr!") unless same_version?
+        # rubocop:enable Layout/LineLength
 
         Dependabot::PullRequestUpdater.new(
           credentials: credentials,
@@ -96,7 +96,7 @@ module Dependabot
           base_commit: fetcher.commit,
           old_commit: mr.commit_message,
           pull_request_number: mr.iid,
-          files: updated_dep.updated_files,
+          files: updated_dependency.updated_files,
           provider_metadata: { target_project_id: mr.target_project_id }
         ).update
       end
