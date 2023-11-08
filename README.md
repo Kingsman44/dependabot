@@ -1,6 +1,6 @@
 # dependabot-gitlab
 
-:warning: **This project is not affiliated with, funded by, or maintained by the Dependabot team, GitHub or GitLab** :warning:
+**This project is not affiliated with, funded by, or developed by the Dependabot team, GitHub or GitLab**
 
 **This software is Work in Progress: features will appear and disappear, API will be changed, bugs will be introduced, your feedback is always welcome!**
 
