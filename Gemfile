@@ -43,7 +43,7 @@ gem "yabeda-prometheus", "~> 0.9.0", require: false
 gem "yabeda-sidekiq", "~> 0.10.0", require: false
 
 group :test do
-  gem "factory_bot_rails", "~> 6.2"
+  gem "factory_bot_rails", "~> 6.4"
   gem "faker", "~> 3.2"
   gem "httparty", "~> 0.21.0"
   gem "mustache", "~> 1.1", require: false
