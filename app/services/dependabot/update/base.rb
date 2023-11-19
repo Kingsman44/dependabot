@@ -7,6 +7,8 @@ module Dependabot
     # Base class for dependency updater implementations
     #
     class Base < ApplicationService
+      using Rainbow
+
       def initialize(project_name)
         @project_name = project_name
         @ungrouped_dependencies = []
