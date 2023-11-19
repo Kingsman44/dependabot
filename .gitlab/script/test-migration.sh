@@ -4,7 +4,7 @@ set -eu -o pipefail
 
 source "$(dirname "$0")/utils.sh"
 
-release_version=$(cat app/services/version.rb | grep -oP 'VERSION = \K.*' | sed 's/"//g')
+release_version=$(cat VERSION)
 
 function run_migration() {
   bundle exec rake "db:migrate"
