@@ -23,7 +23,7 @@ RSpec.shared_context("with dependabot helper") do
   let(:source) do
     Dependabot::Source.new(
       provider: "gitlab",
-      hostname: URI(AppConfig.gitlab_url),
+      hostname: URI(AppConfig.gitlab_url).host,
       api_endpoint: "#{AppConfig.gitlab_url}/api/v4",
       repo: project_name,
       directory: "/",
