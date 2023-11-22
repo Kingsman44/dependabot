@@ -30,7 +30,7 @@ describe Dependabot::MergeRequest::CreateService, :integration do
       commit: "commit",
       source: Dependabot::Source.new(
         provider: "gitlab",
-        hostname: URI(AppConfig.gitlab_url),
+        hostname: URI(AppConfig.gitlab_url).host,
         api_endpoint: "#{AppConfig.gitlab_url}/api/v4",
         repo: project.name,
         directory: "/",
