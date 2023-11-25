@@ -28,7 +28,3 @@ Application is packaged as a docker image and is available from following regist
 ::: warning
 Because internally application will start updater containers, using `latest` tag is not recommended because updater container can get out of sync with worker container. It is recommended to always use specific version tag instead.
 :::
-
-::: tip
-It is possible to deploy version of application built from latest commit of `main` branch by using `main-latest` tag in `ghcr.io/dependabot-gitlab/dependabot-gitlab` registry. This tag is updated on every commit to `main` branch and is useful for testing new features or bugfixes before they are released. It is not recommended to use this tag in production as it can contain breaking changes and bugs.
-:::
