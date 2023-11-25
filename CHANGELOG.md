@@ -1,3 +1,36 @@
+## 3.9.0-alpha.1 (2023-11-25)
+
+### 🐞 Bug Fixes (1 change)
+
+- [Fix confusing log entry about unsupported ecosystem for vulnerability detection](dependabot-gitlab/dependabot@3b91bd07eaa38cc841adc72c64eadded3907aa89) by @andrcuns. See merge request dependabot-gitlab/dependabot!2518
+
+### 📦 Dependency updates (2 changes)
+
+- [Bump mongoid from 8.1.3 to 8.1.4](dependabot-gitlab/dependabot@169c277a184ddcc372c0e9e5ad8854cbf73f78bb) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2525
+- [Bump dependabot-omnibus from 0.236.0 to 0.237.0](dependabot-gitlab/dependabot@b1f857c3481487b93ffc97c95c84cd8868b890bd) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2523
+
+### 📦🔧 Development dependency updates (7 changes)
+
+- [Bump factory_bot_rails from 6.4.0 to 6.4.2](dependabot-gitlab/dependabot@16033c01412e126bf5e7238eed65023187320f45) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2527
+- [Bump spring from 4.1.2 to 4.1.3](dependabot-gitlab/dependabot@6a70161fd59bf0bb4b0cb29688bb3ac805199dc3) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2526
+- [Bump rspec-rails from 6.0.3 to 6.1.0](dependabot-gitlab/dependabot@928c89ab61e952ac7d42fe3ad827041f1f643a78) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2524
+- [Bump @types/node from 20.8.10 to 20.9.2](dependabot-gitlab/dependabot@90c88c0e96eedaff92568c4a06e43711cf0427bc) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2521
+- [Bump vitepress from 1.0.0-rc.25 to 1.0.0-rc.29](dependabot-gitlab/dependabot@88332d452b6ebdb82ae11ed3785aacb994961f52) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2522
+- [Bump @playwright/test from 1.39.0 to 1.40.0](dependabot-gitlab/dependabot@e81f30ffa59c7188c5c1df530bb9f275d12ea510) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2520
+- [Bump rubocop-rails from 2.22.1 to 2.22.2](dependabot-gitlab/dependabot@0b5db41c9940a87bb92beb6f2a76bcd2c8872d4b) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2517
+
+### 🔧 CI changes (1 change)
+
+- [Update standalone version bump task](dependabot-gitlab/dependabot@aa8dc0960bbfb1a4b88d860c7e02a07301cbcf15) by @andrcuns. See merge request dependabot-gitlab/dependabot!2529
+
+### 📄 Documentation updates (1 change)
+
+- [Remove main-latest tag mention from docs](dependabot-gitlab/dependabot@5df1bb45613a3a8e872abe4d7bfd7721302c0c87) by @andrcuns.
+
+### 🚀 Deployment changes (1 change)
+
+- [Bump hashicorp/google from 5.5.0 to 5.6.0 in /deploy](dependabot-gitlab/dependabot@b3607851a64644193205f2a8375e16f76d80e1a1) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2519
+
 ## 3.8.0-alpha.1 (2023-11-19)
 
 ### 🐞 Bug Fixes (1 change)
