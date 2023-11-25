@@ -4,6 +4,9 @@ require_relative "util"
 
 class StandaloneReleaseHelper
   CI_FILE = ".gitlab-ci.yml"
+  TEMPLATE_FILE = "templates/template.yml"
+  README = "README.md"
+
   PROJECT = "dependabot-gitlab/dependabot-standalone"
 
   def initialize(version)
@@ -18,13 +21,11 @@ class StandaloneReleaseHelper
   def update
     logger.info("Updating dependabot-standalone image version")
 
-    gitlab.edit_file(
-      PROJECT,
-      CI_FILE,
-      branch,
-      updated_gitlab_ci,
-      "Update dependabot-gitlab version to #{version}\n\nchangelog: dependency"
-    )
+    gitlab.create_commit(PROJECT,
+                         branch,
+                         "Update dependabot-gitlab version to #{version}\n\nchangelog: dependency",
+                         update_actions)
+
     gitlab.create_tag(PROJECT, version, "main")
   end
 
@@ -34,24 +35,34 @@ class StandaloneReleaseHelper
 
   attr_reader :version, :branch
 
-  # gitlab-ci.yml file contents
-  #
-  # @return [String]
-  def gitlab_ci
-    @gitlab_ci ||= gitlab.file_contents(PROJECT, CI_FILE, branch)
-  end
-
   # Version currently defined
   #
   # @return [String]
   def current_version
-    @current_version ||= gitlab_ci.match(/DEPENDABOT_GITLAB_VERSION: (?<tag>\S+)/)[:tag]
+    @current_version ||= updateable_files[CI_FILE].match(/DEPENDABOT_GITLAB_VERSION: (?<tag>\S+)/)[:tag]
   end
 
-  # Updated .gitlab-ci.yml file
+  # Files to update app version numbers
   #
-  # @return [String]
-  def updated_gitlab_ci
-    @updated_gitlab_ci ||= gitlab_ci.gsub(current_version, version)
+  # @return [Hash]
+  def updateable_files
+    @updateable_files ||= {
+      CI_FILE => gitlab.file_contents(PROJECT, CI_FILE, branch),
+      TEMPLATE_FILE => gitlab.file_contents(PROJECT, TEMPLATE_FILE, branch),
+      README => gitlab.file_contents(PROJECT, README, branch)
+    }
+  end
+
+  # Updated files
+  #
+  # @return [Hash]
+  def update_actions
+    updateable_files.map do |path, file|
+      {
+        action: "update",
+        file_path: path,
+        content: file.gsub(current_version, version)
+      }
+    end
   end
 end
