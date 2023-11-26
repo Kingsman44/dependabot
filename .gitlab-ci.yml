@@ -36,13 +36,13 @@ variables:
   # Manual web triggers
   VERSION_COMPONENT:
     description: The component of the version to increment.
-    value: ""
+    value: "none"
     options:
       - "major"
       - "minor"
       - "patch"
       - "pre"
-      - ""
+      - "none"
   DEPLOY:
     description: Trigger a deployment.
     value: "false"

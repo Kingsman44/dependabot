@@ -20,7 +20,7 @@
 .manual_deploy: &manual_deploy
   if: '$DEPLOY == "true"'
 .version_update: &version_update
-  if: '$CI_PIPELINE_SOURCE == "web" && $VERSION_COMPONENT != ""'
+  if: '$CI_PIPELINE_SOURCE == "web" && $VERSION_COMPONENT != "none"'
 
 .deploy_changes: &deploy_changes
   - app/**/*
