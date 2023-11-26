@@ -35,11 +35,20 @@ variables:
   PLAYWRIGHT_BROWSERS_PATH: $CI_PROJECT_DIR/.local-browsers
   # Manual web triggers
   VERSION_COMPONENT:
+    description: The component of the version to increment.
     value: ""
-    description: "The component of the version to increment. One of: major, minor, patch, pre"
-  MANUAL_DEPLOY:
+    options:
+      - "major"
+      - "minor"
+      - "patch"
+      - "pre"
+      - ""
+  DEPLOY:
+    description: Trigger a deployment.
     value: "false"
-    description: "Whether to deploy manually or automatically. One of: true, false"
+    options:
+      - "true"
+      - "false"
 
 include:
   - local: .gitlab/ci/*.gitlab-ci.yml

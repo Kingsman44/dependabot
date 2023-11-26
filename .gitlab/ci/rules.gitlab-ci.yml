@@ -18,7 +18,7 @@
 .main_parent_pipeline: &main_parent_pipeline
   if: '$CI_PIPELINE_SOURCE == "parent_pipeline" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
 .manual_deploy: &manual_deploy
-  if: '$MANUAL_DEPLOY == "true"'
+  if: '$DEPLOY == "true"'
 .version_update: &version_update
   if: '$CI_PIPELINE_SOURCE == "web" && $VERSION_COMPONENT != ""'
 
