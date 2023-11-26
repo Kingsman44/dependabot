@@ -38,9 +38,9 @@ module Dependabot
       #
       # @return [String]
       def local_config
-        return unless config_local_filename && File.exist?(config_local_filename)
+        return unless config_local_filename && ::File.exist?(config_local_filename)
 
-        File.read(config_local_filename)
+        ::File.read(config_local_filename)
       end
 
       # Get dependabot.yml file contents

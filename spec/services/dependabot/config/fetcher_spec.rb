@@ -39,4 +39,34 @@ describe Dependabot::Config::Fetcher do
       expect(gitlab).to have_received(:file_contents).with(project, config_file, branch)
     end
   end
+
+  context "with local config" do
+    let(:local_config_file) { "spec/fixture/gitlab/responses/dependabot.yml" }
+
+    let(:local_config) do
+      File.read("spec/fixture/gitlab/responses/dependabot.yml").then do |conf|
+        Configuration.new(**Dependabot::Options::All.new(conf, project).transform)
+      end
+    end
+
+    let(:response_mock) do
+      Gitlab::ObjectifiedHash.new(
+        code: 404,
+        parsed_response: "Not found",
+        request: { base_uri: "gitlab.com", path: "/file_contents" }
+      )
+    end
+
+    before do
+      allow(DependabotConfig).to receive(:config_local_filename)
+        .and_return(local_config_file)
+      allow(gitlab).to receive(:file_contents)
+        .with(project, DependabotConfig.config_filename, default_branch)
+        .and_raise(Gitlab::Error::NotFound.new(response_mock))
+    end
+
+    it "fetches config from local file" do
+      expect(fetched_config).to eq(local_config)
+    end
+  end
 end
