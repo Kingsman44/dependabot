@@ -1,8 +1,16 @@
 # Configuration
 
-By default, configuration should be placed in `.gitlab/dependabot.yml` file in the project repository.
+## Configuration file location
 
-It is possible to define local configuration file that will be used if no configuration file is found in project repository. This can be useful if you want to use same configuration for multiple projects sharing same directory structure and package managers. See [configuration file](./environment.md#configuration-file) section for more details.
+There are several configuration options that affect final dependency update configuration.
+
+By default, primary configuration should be placed in `.gitlab/dependabot.yml` file in the project repository.
+
+It is possible to define local configuration file that will be used if no configuration file is found in project repository. This can be useful if you want to use same configuration for multiple projects sharing same directory structure and package managers.
+
+See [configuration file](./environment.md#configuration-file) section for more details about configuration file locations.
+
+## GitHub configuration
 
 `dependabot-gitlab` strives to achieve parity with all upstream options of GitHub native implementations, so majority of options described in github documentation are valid. For full list of options, see:
 
@@ -47,7 +55,7 @@ Following configuration options are currently supported based on deploy mode:
 | `schedule.*`                        | :white_check_mark: | :x:                   |
 | `groups`                            | :x:                | :x:                   |
 
-## Default values
+## Defaults
 
 Some of the options have default values. Other options without a default value simply do not add additional desired effect.
 
@@ -91,7 +99,9 @@ updates:
     unsubscribe-from-mr: 'default: false'
 ```
 
-## Fork
+## Options
+
+### Fork
 
 It is possible to update dependencies from a forked project and create merge requests back to target project in order to not expose CI environment variables to updated dependencies right away.
 
@@ -101,7 +111,7 @@ For this option to work, project must be a fork and option must be present on to
 fork: true
 ```
 
-## Registries
+### Registries
 
 `dependabot-gitlab` supports registries just like the github native version: [configuring private registries](https://docs.github.com/en/code-security/supply-chain-security/keeping-your-dependencies-updated-automatically/configuration-options-for-dependency-updates#configuration-options-for-private-registries)
 
@@ -118,7 +128,7 @@ registries:
 
 In following example, environment variables `PRIVATE_DOCKER_USERNAME` and `PRIVATE_DOCKER_PASSWORD` will be used.
 
-### Gitlab maven package registry
+#### Gitlab maven package registry
 
 To [authenticate](https://docs.gitlab.com/ee/user/packages/maven_repository/#authenticate-with-a-personal-access-token-in-maven) to Gitlab Package Registry, `SETTINGS__GITLAB_ACCESS_TOKEN` is used automatically if the configured gitlab host matches the host of maven package registry. Only `type` and `url` needs to be present in registry configuration.
 
@@ -132,7 +142,7 @@ maven-gitlab:
 
 - `project_id` - id number of project
 
-### Gitlab npm package registry
+#### Gitlab npm package registry
 
 For npm gitlab registry to work, 2 entries have to be present in configuration
 
@@ -150,7 +160,7 @@ npm-gitlab-instance:
 - `project_id` - id number of project
 - `GITLAB_NPM_REGISTRY_TOKEN` - environment variable name with token injected within `dependabot-gitlab` container
 
-### Gitlab python package registry
+#### Gitlab python package registry
 
 ```yaml
 python-gitlab:
@@ -177,7 +187,7 @@ url = "https://token_name:${GITLAB_PYPI_TOKEN}@gitlab.com/api/v4/projects/:proje
 verify_ssl = true
 ```
 
-### Gitlab terraform registry
+#### Gitlab terraform registry
 
 ```yaml
 terraform-gitlab:
@@ -188,9 +198,9 @@ terraform-gitlab:
 
 - `GITLAB_TF_REGISTRY_TOKEN` - environment variable name with token injected within `dependabot-gitlab` container
 
-## Schedule
+### Schedule
 
-### Random schedule
+#### Random schedule
 
 If `time` value is not provided, random time value will be set. \
 If `day` value is not provided for `weekly` interval, random day of the week will be set.
@@ -205,14 +215,14 @@ schedule:
 
 will set random hour between hours 9 and 17.
 
-### Interval types
+#### Interval types
 
 Unlike [github native](https://docs.github.com/en/code-security/supply-chain-security/keeping-your-dependencies-updated-automatically/configuration-options-for-dependency-updates#scheduleinterval), `schedule.interval` supports 2 different daily interval types:
 
 - `daily` - runs every day
 - `weekday` - runs on weekdays, Mon-Fri
 
-## Allow/ignore
+### Allow/ignore
 
 Multiple global allow options will be combined. Following options will result in updating only direct production dependencies:
 
@@ -222,7 +232,7 @@ allow:
   - dependency-type: production
 ```
 
-## Rebase-strategy
+### Rebase-strategy
 
 Rebase strategy supports 3 options:
 
@@ -242,7 +252,7 @@ rebase-strategy:
   on-approval: false
 ```
 
-### Rebase on mr approval
+#### Rebase on mr approval
 
 It is possible to trigger automatic rebase/recreate of merge request when it is approved. If `strategy` is omitted, it is set to `auto` by default.
 Approval option is limited only to rebase, it will not recreate merge request if it has conflicts because it can lead to unwanted loss of local changes.
@@ -252,7 +262,7 @@ rebase-strategy:
   on-approval: true
 ```
 
-### Rebase with assignee
+#### Rebase with assignee
 
 It is possible to configure auto rebase/recreate of merge request only when it has a specific assignee.
 
@@ -267,7 +277,7 @@ rebase-strategy:
 
 - `with-assignee` - assignee username
 
-## Automatic merge
+### Automatic merge
 
 Automatically accept merge request and set it to merge when pipeline succeeds. In order for this function to work, following criteria must be met:
 
@@ -280,7 +290,7 @@ Automatically accept merge request and set it to merge when pipeline succeeds. I
 auto-merge: true
 ```
 
-### Squash
+#### Squash
 
 Because gitlab does not automatically set squash option to `true` for merge requests when squashing is required in project settings, it has to be set manually in order to avoid error `This project requires squashing commits when merge requests are accepted. Try again.` when performing auto merging.
 
@@ -289,7 +299,7 @@ auto-merge:
   squash: true
 ```
 
-### Allow/ignore
+#### Allow/ignore
 
 `auto-merge` key can be configured with optional `allow` or `ignore` rules that function same way as global [ignore](https://docs.github.com/en/code-security/supply-chain-security/keeping-your-dependencies-updated-automatically/configuration-options-for-dependency-updates#ignore). Both `allow` and `ignore` support `dependency-name`, `versions` and `update-types` parameters.\
 If only `ignore` parameter is set, it is implied that all other dependencies are allowed to be automatically merged.
@@ -306,7 +316,7 @@ auto-merge:
       update-types: ["version-update:semver-major"]
 ```
 
-## Approvers
+### Approvers
 
 In addition to setting merge request [reviewer](https://docs.gitlab.com/ee/user/project/merge_requests/getting_started.html#reviewer) via `reviewers` keyword, `approvers` keyword also exists.
 
@@ -319,7 +329,7 @@ approvers:
 
 Approvers must be defined using gitlab `username`. Any other identifiers like email handle or full name are not supported.
 
-## Commit message
+### Commit message
 
 It is possible to add custom git trailers to commit messages. For example to include commits in Gitlab built in [changelog](https://docs.gitlab.com/ee/api/repositories.html#add-changelog-data-to-a-changelog-file) generation functionality. Multiple git trailers can be added as array of key value pairs.
 
@@ -330,7 +340,7 @@ commit-message:
     - approved-by: "someone"
 ```
 
-### Security commit trailers
+#### Security commit trailers
 
 It is possible to pass different changelog trailers for security merge requests.
 
@@ -340,7 +350,7 @@ commit-message:
     - changelog: "security"
 ```
 
-### Development dependency commit trailers
+#### Development dependency commit trailers
 
 Similar to development dependency commit message prefix, it is possible to pass different commit trailers to development dependencies.
 
@@ -350,7 +360,7 @@ commit-message:
     - changelog: "development-dependencies"
 ```
 
-## Updater options
+### Updater options
 
 It is possible to pass custom options to internal `dependabot-core` classes. Hash defined under `updater-options` is passed to following classes:
 
@@ -365,7 +375,7 @@ updater-options:
   goprivate: "custom-value"
 ```
 
-## Vulnerability alerts
+### Vulnerability alerts
 
 [vulnerability alerts](../features/security-updates.md#vulnerability-alerts) are configured via `vulnerability-alerts` key.
 In addition to enabling and disabling the feature, optional assignees can be configured as well as issue confidentiality.
@@ -383,7 +393,7 @@ updates:
         - john_doe
 ```
 
-## Max branch name length
+### Max branch name length
 
 It is possible to limit maximum branch name length using option `max-length` under `pull-request-branch-name` key.
 
@@ -392,7 +402,7 @@ pull-request-branch-name:
   max-length: 40
 ```
 
-## Open pull requests limits
+### Open pull requests limits
 
 Options `open-pull-requests-limit` and `open-security-pull-requests-limit` sets the maximum limit of respective open merge requests. There are 3 types of values that are accepted:
 
@@ -400,7 +410,7 @@ Options `open-pull-requests-limit` and `open-security-pull-requests-limit` sets 
 - `0` disables mr creation
 - `positive value` sets the maximum amount of open merge requests
 
-## MR notifications
+### MR notifications
 
 By default, user tied to api token used by application, will be subscribed to all notifications in created dependency update merge request. This behavior can be changed by `unsubscribe-from-mr` option:
 
