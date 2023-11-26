@@ -27,13 +27,22 @@ module Dependabot
 
       attr_reader :project_name, :update_cache, :cache_key
 
-      delegate :config_filename, to: DependabotConfig
+      delegate :config_filename, :local_config_filename, to: DependabotConfig
 
       # Branch to fetch configuration from
       #
       # @return [String]
       def branch
         @branch ||= gitlab.project(project_name).default_branch
+      end
+
+      # Local dependabot.yml configuration
+      #
+      # @return [String]
+      def local_config
+        return unless local_config_filename && File.exist?(local_config_filename)
+
+        File.read(local_config_filename)
       end
 
       # Get dependabot.yml file contents
@@ -46,6 +55,8 @@ module Dependabot
           gitlab.file_contents(project_name, config_filename, branch)
         end
       rescue Gitlab::Error::NotFound
+        return local_config if local_config
+
         raise(MissingConfigurationError, "#{config_filename} not present in #{project_name}'s branch #{branch}")
       end
     end

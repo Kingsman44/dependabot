@@ -74,8 +74,12 @@ token set in gitlab webhook configuration will be ignored
 ### Configuration file
 
 - `SETTINGS__CONFIG_BASE_FILENAME` - path to base configuration file that will be merged with project specific `dependabot.yml` configuration file
-- `SETTINGS__CONFIG_FILENAME` - custom configuration file location, default: `.gitlab/dependabot.yml`
+- `SETTINGS__CONFIG_FILENAME` - custom configuration file location in project repository, default: `.gitlab/dependabot.yml`
 - `SETTINGS__CONFIG_BRANCH` - custom branch to fetch `dependabot.yml`. This option does not affect target branch where dependabot checks for manifest files and raises merge requests against. For that, [target-branch](https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file#target-branch) option in configuration file itself must be used
+- `SETTINGS__LOCAL_CONFIG_FILENAME` - local configuration file location, will be used if no configuration file is found in project repository
+  ::: warning
+  This configuration will be applied to all projects that do not have `dependabot.yml` configuration file in repository. This can lead to unexpected behavior if you have projects with different package managers and different folder structures.
+  :::
 
 ### Service
 
