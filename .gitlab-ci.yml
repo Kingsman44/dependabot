@@ -33,6 +33,13 @@ variables:
   CODACY_VERSION: "13.13.15"
   BUILD_PLATFORM: linux/amd64
   PLAYWRIGHT_BROWSERS_PATH: $CI_PROJECT_DIR/.local-browsers
+  # Manual web triggers
+  VERSION_COMPONENT:
+    value: ""
+    description: "The component of the version to increment. One of: major, minor, patch, pre"
+  MANUAL_DEPLOY:
+    value: "false"
+    description: "Whether to deploy manually or automatically. One of: true, false"
 
 include:
   - local: .gitlab/ci/*.gitlab-ci.yml
@@ -231,6 +238,11 @@ pages:
   needs:
     - build-docs
     - release-image
+
+bump-version:
+  extends:
+    - .bump_version
+    - .rules:bump-version
 
 # ======================================================================================================================
 # Deploy Stage
