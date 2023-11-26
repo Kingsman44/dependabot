@@ -10,7 +10,7 @@ class StandaloneReleaseHelper
   PROJECT = "dependabot-gitlab/dependabot-standalone"
 
   def initialize(version)
-    @version = SemVer.parse(version).format(Util::VERSION_FORMAT_PATTERN)
+    @ver = SemVer.parse(version)
     @branch = "main"
   end
 
@@ -26,14 +26,28 @@ class StandaloneReleaseHelper
                          "Update dependabot-gitlab version to #{version}\n\nchangelog: dependency",
                          update_actions)
 
-    gitlab.create_tag(PROJECT, version, "main")
+    gitlab.create_tag(PROJECT, semver_version, "main")
   end
 
   private
 
   include Util
 
-  attr_reader :version, :branch
+  attr_reader :ver, :branch
+
+  # Version number
+  #
+  # @return [String]
+  def version
+    @version ||= ver.format(VERSION_FORMAT_PATTERN)
+  end
+
+  # Semver compatible version
+  #
+  # @return [String]
+  def semver_version
+    @semver_version ||= ver.format("%M.%m.%p")
+  end
 
   # Version currently defined
   #
@@ -61,7 +75,7 @@ class StandaloneReleaseHelper
       {
         action: "update",
         file_path: path,
-        content: file.gsub(current_version, version)
+        content: file.gsub(current_version, path == README ? semver_version : version)
       }
     end
   end
