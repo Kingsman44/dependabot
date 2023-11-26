@@ -5,6 +5,7 @@ class DependabotConfig < ApplicationConfig
 
   attr_config :config_branch,
               :config_base_filename,
+              :config_local_filename,
               config_filename: ".gitlab/dependabot.yml",
               dry_run: false
 end
