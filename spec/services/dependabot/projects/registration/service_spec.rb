@@ -84,8 +84,7 @@ describe Dependabot::Projects::Registration::Service, :integration do
     allow(Dependabot::Config::Fetcher).to receive(:call)
       .with(
         gitlab_project.path_with_namespace,
-        branch: gitlab_project.default_branch,
-        update_cache: true
+        branch: gitlab_project.default_branch
       )
       .and_return(project.configuration)
   end
