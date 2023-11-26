@@ -16,7 +16,7 @@ export default defineConfig({
     lastUpdated: true,
     appImageTag: (version || "latest").replace(/^v/, ""),
     appRef: ref,
-    outline: [2, 3],
+    outline: [2, 4],
     footer: {
       message:
         'Released under the <a href="https://gitlab.com/dependabot-gitlab/dependabot/-/blob/main/LICENSE">The Prosperity Public License 2.0.0</a>.',
