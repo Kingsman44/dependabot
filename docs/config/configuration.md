@@ -1,6 +1,8 @@
 # Configuration
 
-By default, configuration should be placed in `.gitlab/dependabot.yml` file.
+By default, configuration should be placed in `.gitlab/dependabot.yml` file in the project repository.
+
+It is possible to define local configuration file that will be used if no configuration file is found in project repository. This can be useful if you want to use same configuration for multiple projects sharing same directory structure and package managers. See [configuration file](./environment.md#configuration-file) section for more details.
 
 `dependabot-gitlab` strives to achieve parity with all upstream options of GitHub native implementations, so majority of options described in github documentation are valid. For full list of options, see:
 
