@@ -1,3 +1,13 @@
+## 3.9.1-alpha.1 (2023-11-26)
+
+### 🔧 CI changes (1 change)
+
+- [Add version update job](dependabot-gitlab/dependabot@46ad713f5d96d5d44904e7ac4cf4d40635d59525) by @andrcuns. See merge request dependabot-gitlab/dependabot!2530
+
+### 📄 Documentation updates (1 change)
+
+- [Remove main-latest tag mention from docs](dependabot-gitlab/dependabot@5df1bb45613a3a8e872abe4d7bfd7721302c0c87) by @andrcuns.
+
 ## 3.9.0-alpha.1 (2023-11-25)
 
 ### 🐞 Bug Fixes (1 change)
