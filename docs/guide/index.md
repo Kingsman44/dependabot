@@ -11,11 +11,11 @@ It is an app for automatically managing dependency updates.
 `dependabot-gitlab` uses [dependabot-core](https://github.com/dependabot/dependabot-core) for dependency update logic and adds additional functionality to integrate these updates with GitLab.
 
 ::: warning
-dependabot-gitlab is not affiliated with, funded by, or associated with the Dependabot team or GitHub
+dependabot-gitlab project is not affiliated with, funded by, or developed by the Dependabot team, GitHub or GitLab
 :::
 
 ::: warning
-dependabot-gitlab is currently in alpha status. It is already suitable for out-of-the-box dependency updates, but the config options and api might still have breaking changes between minor releases
+dependabot-gitlab is still considered in alpha status. It is already suitable for out-of-the-box dependency updates, but bugs and breaking changes are still expected between releases
 :::
 
 ## Distribution
