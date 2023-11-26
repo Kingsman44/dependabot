@@ -1,3 +1,10 @@
+## 3.9.2-alpha.1 (2023-11-26)
+
+### 🔧 CI changes (2 changes)
+
+- [Add pre-defined options to manual web pipelines](dependabot-gitlab/dependabot@a354f4d411338882c3d0d52eb2000f96484678ba) by @andrcuns.
+- [Tag standalone repo with clean semver](dependabot-gitlab/dependabot@8e6b0b00c18891846c7091ce01a0f30f512ccb3b) by @andrcuns. See merge request dependabot-gitlab/dependabot!2531
+
 ## 3.9.1-alpha.1 (2023-11-26)
 
 ### 🔧 CI changes (1 change)
