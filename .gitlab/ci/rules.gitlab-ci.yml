@@ -19,6 +19,8 @@
   if: '$CI_PIPELINE_SOURCE == "parent_pipeline" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
 .manual_deploy: &manual_deploy
   if: '$MANUAL_DEPLOY == "true"'
+.version_update: &version_update
+  if: '$CI_PIPELINE_SOURCE == "web" && $VERSION_COMPONENT != ""'
 
 .deploy_changes: &deploy_changes
   - app/**/*
@@ -106,6 +108,8 @@
 
 .rules:compile-assets:
   rules:
+    - <<: *version_update
+      when: never
     - *fork
     - *main
     - *release
@@ -119,6 +123,8 @@
 
 .rules:build-core-image:
   rules:
+    - <<: *version_update
+      when: never
     - <<: *fork
     - <<: *main
       variables:
@@ -139,6 +145,8 @@
 
 .rules:build-ecosystem-images:
   rules:
+    - <<: *version_update
+      when: never
     - <<: *fork
     - <<: *main
       variables:
@@ -241,23 +249,29 @@
       when: never
     - *release
 
+.rules:bump-version:
+  rules:
+    - <<: *fork
+      when: never
+    - *version_update
+
 # ----------------------------------------------------------------------------------------------------------------------
 # Deploy stage rules
 # ----------------------------------------------------------------------------------------------------------------------
 .rules:deploy:
   rules:
+    - <<: *version_update
+      when: never
     - <<: *fork
       when: never
     - <<: *mr
       changes: *tf_changes
     - <<: *main
       changes: *deploy_changes
-    - <<: *web
-      variables:
-        MANUAL_DEPLOY: "true"
     - <<: *mr-build-all-images
       when: manual
       allow_failure: true
+    - <<: *manual_deploy
 
 .rules:tf:init:
   rules:

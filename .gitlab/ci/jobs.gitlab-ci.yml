@@ -453,6 +453,20 @@ include:
     paths:
       - public
 
+.bump_version:
+  extends: .ruby_runner
+  stage: release
+  variables:
+    GIT_PUSH_TOKEN: $GITLAB_ACCESS_TOKEN
+  before_script:
+    - source .gitlab/script/utils.sh
+    - setup_git
+  script:
+    - bundle exec rake "release:app[$VERSION_COMPONENT]"
+    - git push origin $CI_COMMIT_BRANCH
+    - git push origin --tags
+  interruptible: false
+
 # ----------------------------------------------------------------------------------------------------------------------
 # deploy stage
 #
@@ -462,7 +476,6 @@ include:
     variables:
       - APP_IMAGE_NAME
       - CURRENT_TAG
-      - MANUAL_DEPLOY
   trigger:
     include: .gitlab/ci/deploy/main.gitlab-ci.yml
     strategy: depend
