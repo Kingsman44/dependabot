@@ -61,8 +61,6 @@ describe Dependabot::Projects::Creator, :integration do
         ]
       )
     )
-
-    allow(Dependabot::Config::Checker).to receive(:call).with(project.name, branch) { config_exists? }
   end
 
   context "with dependabot url configured" do
@@ -173,7 +171,19 @@ describe Dependabot::Projects::Creator, :integration do
   end
 
   context "without config file in repository" do
-    let(:config_exists?) { false }
+    let(:response_mock) do
+      Gitlab::ObjectifiedHash.new(
+        code: 404,
+        parsed_response: "Not found",
+        request: { base_uri: "gitlab.com", path: "/file_contents" }
+      )
+    end
+
+    before do
+      allow(gitlab).to receive(:file_contents)
+        .with(project.name, DependabotConfig.config_filename, branch)
+        .and_raise(Gitlab::Error::NotFound.new(response_mock))
+    end
 
     it "creates new project with empty config" do
       create_project
