@@ -40,6 +40,7 @@ module Dependabot
       def local_config
         return unless config_local_filename && ::File.exist?(config_local_filename)
 
+        log(:debug, "Using local '#{config_local_filename}' configuration")
         ::File.read(config_local_filename)
       end
 
@@ -50,6 +51,7 @@ module Dependabot
         log(:info, "Fetching configuration for #{project_name.bright} from #{branch.bright}")
         gitlab.file_contents(project_name, config_filename, branch)
       rescue Gitlab::Error::NotFound
+        log(:debug, "Configuration '#{config_filename}' not found!")
         return local_config if local_config
 
         raise(MissingConfigurationError, "#{config_filename} not present in #{project_name}'s branch #{branch}")
