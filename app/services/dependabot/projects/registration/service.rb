@@ -195,8 +195,7 @@ module Dependabot
         def configuration(project)
           Config::Fetcher.call(
             project.path_with_namespace,
-            branch: DependabotConfig.config_branch || project.default_branch,
-            update_cache: true
+            branch: DependabotConfig.config_branch || project.default_branch
           )
         rescue Config::MissingConfigurationError
           nil
