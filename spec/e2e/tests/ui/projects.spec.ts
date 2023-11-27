@@ -40,7 +40,6 @@ test("adds new project without specific token", async ({ page }) => {
     { name: "project" },
     { name: "hook" },
     { name: "set_hook" },
-    { name: "present_config" },
     { name: "raw_config" }
   ];
 
@@ -59,7 +58,6 @@ test("adds new project with specific token", async ({ page }) => {
     { name: "project" },
     { name: "hook" },
     { name: "set_hook" },
-    { name: "present_config" },
     { name: "raw_config" }
   ];
   const token = "token";
