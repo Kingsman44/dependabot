@@ -40,7 +40,6 @@ test("adds new project with specific token", async ({ request }) => {
     { name: "project" },
     { name: "hook" },
     { name: "set_hook" },
-    { name: "present_config" },
     { name: "raw_config" }
   ]);
 
