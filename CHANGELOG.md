@@ -1,3 +1,33 @@
+## 3.10.0-alpha.1 (2023-11-29)
+
+### 🚀 New features (1 change)
+
+- [Add option to delay auto-merge attempt](dependabot-gitlab/dependabot@964fabe3b79712eb43a4bc02667246dfa227ee23) by @andrcuns. See merge request dependabot-gitlab/dependabot!2539
+
+### 📦 Dependency updates (1 change)
+
+- [Bump sentry-rails and sentry-sidekiq](dependabot-gitlab/dependabot@c6eb051783be47e25d33fdf232df6ba35b4917d8) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2537
+
+### 📦🔧 Development dependency updates (3 changes)
+
+- [Bump vue from 3.3.8 to 3.3.9](dependabot-gitlab/dependabot@96bc4d2a4807ef6f32f25b56666f19ceeee47f28) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2534
+- [Bump vitepress from 1.0.0-rc.29 to 1.0.0-rc.31](dependabot-gitlab/dependabot@942f9ae863fbf7f5cc5f30f1a04783c484878041) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2533
+- [Bump @types/node from 20.9.2 to 20.10.0](dependabot-gitlab/dependabot@f83a42d9d639b267a0d0459ad1edb3dbe6c8f0bb) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2532
+
+### 🔧 CI changes (3 changes)
+
+- [Update snyk cli version for container job](dependabot-gitlab/dependabot@13f3c7d92f2e0a8de460a0dea735ebd1b19353fb) by @andrcuns.
+- [Use none instead of empty script for no-op version update](dependabot-gitlab/dependabot@3fe6e1ec4b44899567ec47761c6fa0ba28ea29af) by @andrcuns.
+- [Add pre-defined options to manual web pipelines](dependabot-gitlab/dependabot@a354f4d411338882c3d0d52eb2000f96484678ba) by @andrcuns.
+
+### 📄 Documentation updates (1 change)
+
+- [Slightly improve warning messages in main documentation page](dependabot-gitlab/dependabot@3e57ad989a81239eab78b486e00dedb6f75f1e2f) by @andrcuns.
+
+### 🚀 Deployment changes (1 change)
+
+- [Bump hashicorp/google from 5.6.0 to 5.7.0 in /deploy](dependabot-gitlab/dependabot@38aba72f91f3869adbc31789bbaebb842e613a3b) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2535
+
 ## 3.9.2-alpha.1 (2023-11-26)
 
 ### 🔧 CI changes (2 changes)
