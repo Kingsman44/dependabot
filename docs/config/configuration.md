@@ -299,6 +299,15 @@ auto-merge:
   squash: true
 ```
 
+#### Delay
+
+In `standalone` mode or if application is not integrated with webhooks, auto merging is performed by setting merge request to merge once pipeline succeeds. This often leads to `Method not allowed` error if pipeline has not yet started. To avoid this, it is possible to set delay in seconds before merge request is set to merge.
+
+```yaml
+auto-merge:
+  delay: 10
+```
+
 #### Allow/ignore
 
 `auto-merge` key can be configured with optional `allow` or `ignore` rules that function same way as global [ignore](https://docs.github.com/en/code-security/supply-chain-security/keeping-your-dependencies-updated-automatically/configuration-options-for-dependency-updates#ignore). Both `allow` and `ignore` support `dependency-name`, `versions` and `update-types` parameters.\
