@@ -111,6 +111,7 @@ module Dependabot
       def accept_mr
         return unless mr && updated_dependency.auto_mergeable?
 
+        delay_auto_merge
         gitlab.accept_merge_request(
           mr.project_id,
           mr.iid,
@@ -217,6 +218,18 @@ module Dependabot
       def update_mr?
         recreate || rebase_all? || (rebase? && mr["has_conflicts"])
       end
+
+      # Delay auto merging
+      #
+      # @return [void]
+      def delay_auto_merge
+        delay = config_entry.dig(:auto_merge, :delay)
+        return unless delay
+
+        log(:info, "  delaying auto merge attempt for #{delay} seconds")
+        sleep(delay)
+      end
+
       # rubocop:enable Metrics/ClassLength, Metrics/ParameterLists
     end
   end
