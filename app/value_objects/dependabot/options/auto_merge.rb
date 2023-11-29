@@ -19,7 +19,8 @@ module Dependabot
 
         {
           auto_merge: {
-            squash: auto_merge[:squash].nil? ? false : true,
+            squash: auto_merge[:squash].present?,
+            delay: auto_merge[:delay],
             allow: transform_rule_options(auto_merge[:allow]),
             ignore: transform_rule_options(auto_merge[:ignore])
           }.compact
