@@ -1,8 +1,9 @@
 ## 3.10.0-alpha.1 (2023-11-29)
 
-### 🚀 New features (1 change)
+### 🚀 New features (2 changes)
 
 - [Add option to delay auto-merge attempt](dependabot-gitlab/dependabot@964fabe3b79712eb43a4bc02667246dfa227ee23) by @andrcuns. See merge request dependabot-gitlab/dependabot!2539
+- [Support for local configuration file ](dependabot-gitlab/dependabot@fdb9a8088dcb7e6345c96521c686d9bf678729e5) by @andrcuns. See merge request dependabot-gitlab/dependabot!2536
 
 ### 📦 Dependency updates (1 change)
 
