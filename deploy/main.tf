@@ -222,7 +222,8 @@ resource "helm_release" "dependabot" {
         sentryIgnoredErrors      = ["Redis::CannotConnectError", "Dependabot::PrivateSourceAuthenticationFailure"]
         expireRunData            = 604800
         sentryTracesSampleRate   = "1.0"
-        sentryProfilesSampleRate = "1.0"
+        sentryProfilesSampleRate = "1.0",
+        logLevel                 = "debug"
       }
     }),
     yamlencode({
