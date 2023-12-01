@@ -16,8 +16,8 @@ Sidekiq.configure_server do |config|
   config.logger = Rails.logger
   config.redis = AppConfig.redis_config
 
-  # Remove alive queue on shutdown
-  config.on(:shutdown) do
+  # Remove alive queue on :quiet event
+  config.on(:quiet) do
     Sidekiq::Queue.all.find { |q| q.name == SidekiqAlive.current_queue }&.clear
   end
 end
