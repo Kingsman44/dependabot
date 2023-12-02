@@ -13,14 +13,7 @@ updates:
         - changelog: security
     reviewers:
       - andrcuns
-    ignore:
-      - dependency-name: "sidekiq"
-        update-types: ["version-update:semver-major"]
-    auto-merge:
-      ignore:
-        - dependency-name: "*"
-          update-types: ["version-update:semver-major"]
-        - dependency-name: "dependabot-omnibus"
+    auto-merge: false
   - package-ecosystem: npm
     directory: /
     schedule:
@@ -30,7 +23,7 @@ updates:
         - changelog: dev-dependency
     reviewers:
       - andrcuns
-    auto-merge: true
+    auto-merge: false
   - package-ecosystem: terraform
     directory: /deploy
     schedule:
@@ -40,4 +33,4 @@ updates:
         - changelog: deploy
     reviewers:
       - andrcuns
-    auto-merge: true
+    auto-merge: false
