@@ -2,6 +2,7 @@
 
 module Util
   VERSION_FORMAT_PATTERN = "%M.%m.%p%s"
+  CLEAN_SEMVER_PATTERN = "%M.%m.%p"
   VERSION_REGEX = /(\d+\.\d+\.\d+(-alpha\.\d+)?)/
 
   # Gitlab client
