@@ -33,18 +33,22 @@ module Dependabot
         # @return [String]
         attr_reader :directory
 
+        # :reek:TooManyStatements
+
         # Close obsolete vulnerability issues
         #
         # @return [void]
         def close_obsolete_vulnerability_issues
+          dep_name = updated_dependency.name
+          log(:debug, "Checking for obsolete vulnerability issues for #{dep_name}")
           obsolete_issues = project.open_vulnerability_issues(
             package_ecosystem: package_ecosystem,
             directory: directory,
-            package: updated_dependency.name
+            package: dep_name
           ).reject { |issue| issue.vulnerability.vulnerable?(updated_dependency.version) }
-          return log(:info, "  no obsolete issues found") if obsolete_issues.empty?
+          return log(:debug, "No obsolete issues found") if obsolete_issues.empty?
 
-          log(:info, "Closing obsolete vulnerability issues for #{updated_dependency.name.bright}")
+          log(:info, "Closing obsolete vulnerability issues for #{dep_name.bright}")
           obsolete_issues.each do |issue|
             Gitlab::Vulnerabilities::IssueCloser.call(issue)
             log(:info, "  closed obsolete issue !#{issue.iid}")
@@ -57,10 +61,12 @@ module Dependabot
         #
         # @return [void]
         def close_obsolete_mrs
-          obsolete_mrs = project.open_dependency_merge_requests(updated_dependency.name, directory)
-          return if obsolete_mrs.empty?
+          dep_name = updated_dependency.name
+          log(:debug, "Checking for obsolete merge requests for #{dep_name}")
+          obsolete_mrs = project.open_dependency_merge_requests(dep_name, directory)
+          return log(:debug, "No obsolete merge requests found") if obsolete_mrs.empty?
 
-          log(:info, "Closing obsolete merge requests for #{updated_dependency.name.bright}")
+          log(:info, "Closing obsolete merge requests for #{dep_name.bright}")
           obsolete_mrs.each { |mr| close_mr(mr) }
         end
 
