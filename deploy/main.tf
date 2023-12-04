@@ -140,12 +140,6 @@ resource "helm_release" "dependabot" {
 
   timeout = 300
 
-  lifecycle {
-    ignore_changes = [
-      metadata
-    ]
-  }
-
   values = [
     yamlencode({
       image = {
