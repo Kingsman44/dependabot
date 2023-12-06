@@ -68,7 +68,7 @@ group :development do
   gem "grape-swagger-representable", "~> 0.2.2"
   gem "pry-rails", "~> 0.3.9"
   gem "semver2", "~> 3.4", require: false
-  gem "solargraph", "~> 0.49.0", require: false
+  gem "solargraph", "~> 0.50.0", require: false
   gem "solargraph-rails", "~> 1.1", require: false
   gem "spring", "~> 4.1.3", require: false
   gem "spring-commands-rspec", "~> 1.0.4", require: false
