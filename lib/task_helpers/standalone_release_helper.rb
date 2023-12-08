@@ -60,7 +60,7 @@ class StandaloneReleaseHelper
   #
   # @return [String]
   def current_standalone_version
-    @current_standalone_version ||= Semver.parse(current_app_version).format(CLEAN_SEMVER_PATTERN)
+    @current_standalone_version ||= SemVer.parse(current_app_version).format(CLEAN_SEMVER_PATTERN)
   end
 
   # Files to update app version numbers
