@@ -1,3 +1,39 @@
+## 3.11.0-alpha.1 (2023-12-08)
+
+### 🐞 Bug Fixes (1 change)
+
+- [Do not spam no obsolete issues found messages to info](dependabot-gitlab/dependabot@6f10a601d5a0014d851bb1640204a72947001ede) by @andrcuns. See merge request dependabot-gitlab/dependabot!2542
+
+### 📦 Dependency updates (2 changes)
+
+- [Bump dependabot-omnibus from 0.237.0 to 0.238.0](dependabot-gitlab/dependabot@388b8532d8fdeef292b7599273174a7addd83d52) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2555
+- [Bump sentry-rails and sentry-sidekiq](dependabot-gitlab/dependabot@3f1d468474c50475be36ff22c8d1633abf204905) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2551
+
+### 📦🔧 Development dependency updates (5 changes)
+
+- [Bump rubocop from 1.57.2 to 1.58.0](dependabot-gitlab/dependabot@19f863c67b717deb9d2eaf0f9c8f05fec3dcdaaa) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2543
+- [Bump solargraph from 0.49.0 to 0.50.0](dependabot-gitlab/dependabot@81390a774b71477eddb0233a9773512a360e05bb) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2553
+- [Bump vue from 3.3.9 to 3.3.10](dependabot-gitlab/dependabot@60d9a3848a4fa110f9b8939ceacb0801d283defb) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2550
+- [Bump @types/node from 20.10.0 to 20.10.3](dependabot-gitlab/dependabot@05759c85ea1a9d9a79aec24e51bfbe097aafeae8) by @dependabot-bot.
+- [Bump @playwright/test from 1.40.0 to 1.40.1](dependabot-gitlab/dependabot@0a91ae08dc617bfb6bde899f86463aef74d6e36a) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2548
+
+### 🔧 CI changes (5 changes)
+
+- [Skip arm64 builds for nuget ecosystem](dependabot-gitlab/dependabot@15cd6e44f84ac094e1fae56439b125d1a4f21c50) by @andrcuns. See merge request dependabot-gitlab/dependabot!2555
+- [Update quay.io/containers/skopeo Docker tag to v1.14.0](dependabot-gitlab/dependabot@ce42b6675d20bbd0d2ec14dba1fde046870b954b) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2554
+- [Correctly update standalone repo release version numbers in README](dependabot-gitlab/dependabot@6a034090ce67e20c526719ba73310f252ccee0fd) by @andrcuns. See merge request dependabot-gitlab/dependabot!2544
+- [Update registry.gitlab.com/dependabot-gitlab/ci-images/helm-terraform Docker tag to v3.13](dependabot-gitlab/dependabot@a9c57f266001dad70280915b5f356c00562c3846) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2545
+- [Update terraform version for deployment pipeline](dependabot-gitlab/dependabot@d474995e9ef51123c6c66f48972b90b7e3f67bb5) by @andrcuns.
+
+### 🧰 Maintenance (1 change)
+
+- [Remove custom callback for sidekiq-alive queue removal](dependabot-gitlab/dependabot@fa3d53722ab25a2eccc3838f13f271040d8472cb) by @andrcuns.
+
+### 🚀 Deployment changes (2 changes)
+
+- [Bump hashicorp/helm from 2.11.0 to 2.12.1 in /deploy](dependabot-gitlab/dependabot@e13c33fba3d9dd43252fbd3fc329ca77f4a44262) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2546
+- [Bump hashicorp/kubernetes from 2.23.0 to 2.24.0 in /deploy](dependabot-gitlab/dependabot@e288a5e17d15b7584166f903405460356bedb1f3) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2547
+
 ## 3.10.0-alpha.1 (2023-11-29)
 
 ### 🚀 New features (2 changes)
