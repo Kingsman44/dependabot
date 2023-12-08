@@ -1,3 +1,12 @@
+GIT
+  remote: https://github.com/arturictus/sidekiq_alive.git
+  revision: 6e828220ae82f461b6405aef387f48f516aa2539
+  branch: quiet-mode
+  specs:
+    sidekiq_alive (2.3.1)
+      gserver (~> 0.0.1)
+      sidekiq (>= 5, < 8)
+
 GEM
   remote: https://rubygems.org/
   specs:
@@ -287,6 +296,7 @@ GEM
     graphql-client (0.18.0)
       activesupport (>= 3.0)
       graphql
+    gserver (0.0.1)
     http (5.1.1)
       addressable (~> 2.8)
       http-cookie (~> 1.0)
@@ -586,10 +596,6 @@ GEM
       fugit (~> 1.8)
       globalid (>= 1.0.1)
       sidekiq (>= 6)
-    sidekiq_alive (2.3.1)
-      rack (< 3)
-      sidekiq (>= 5, < 8)
-      webrick (>= 1, < 2)
     simplecov (0.22.0)
       docile (~> 1.1)
       simplecov-html (~> 0.11)
@@ -721,7 +727,7 @@ DEPENDENCIES
   sentry-sidekiq (~> 5.15)
   sidekiq (~> 7.2.0)
   sidekiq-cron (~> 1.11)
-  sidekiq_alive (~> 2.3.1)
+  sidekiq_alive (~> 2.3.1)!
   simplecov (~> 0.22.0)
   simplecov-cobertura (~> 2.1.0)
   simplecov-console (~> 0.9.1)
