@@ -676,7 +676,7 @@ DEPENDENCIES
   anyway_config (~> 2.5)
   bcrypt (~> 3.1)
   bootsnap (>= 1.4.2)
-  dependabot-omnibus (~> 0.238.0)
+  dependabot-omnibus (= 0.238.0)
   dry-validation (~> 1.10)
   factory_bot_rails (~> 6.4)
   faker (~> 3.2)
