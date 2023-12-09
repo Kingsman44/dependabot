@@ -1,6 +1,6 @@
 GIT
   remote: https://github.com/arturictus/sidekiq_alive.git
-  revision: c12d0e409b2f120d60de58a95b7f41b6fa702848
+  revision: 76958187752947c81c4bed09d6777275251b1294
   branch: quiet-mode
   specs:
     sidekiq_alive (2.3.1)
