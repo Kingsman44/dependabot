@@ -11,16 +11,19 @@ require "sentry-sidekiq"
 
 # rubocop:disable Metrics/BlockLength
 Sentry.init do |config|
+  logger = CustomLogger.logger(source: "sentry", logdev: :file)
+
   config.enabled_environments = ["production"]
   config.release = "dependabot-gitlab@#{ENV['APP_VERSION']}"
   config.skip_rake_integration = true
-  config.logger = CustomLogger.logger(source: "sentry", logdev: :file)
+  config.logger = logger
   config.traces_sample_rate = AppConfig.sentry_traces_sample_rate
   config.profiles_sample_rate = AppConfig.sentry_profiles_sample_rate
   config.excluded_exceptions += AppConfig.sentry_ignored_errors if AppConfig.sentry_ignored_errors
 
   config.traces_sampler = lambda do |sampling_context|
-    puts JSON.pretty_generate(sampling_context)
+    logger.info("Sentry sampling context: #{sampling_context}")
+
     op = sampling_context.dig(:transaction_context, :op)
     transaction_name = op[:name]
 
