@@ -189,25 +189,10 @@ resource "helm_release" "dependabot" {
       auth = {
         enabled = true
       }
-      credentials = {
-        gitlab_access_token = sensitive(var.gitlab_access_token)
-        github_access_token = sensitive(var.github_access_token)
-        gitlab_auth_token   = sensitive(var.gitlab_hooks_auth_token)
-        secretKeyBase       = sensitive(var.secret_key_base)
-      }
-      registriesCredentials = {
-        GITLAB_DOCKER_REGISTRY_TOKEN = sensitive(var.gitlab_access_token)
-        GITLAB_NPM_REGISTRY_TOKEN    = sensitive(var.gitlab_access_token)
-        GITLAB_TF_REGISTRY_TOKEN     = sensitive(var.gitlab_access_token)
-        GITLAB_PYPI_TOKEN            = sensitive(var.gitlab_access_token)
-      }
     }),
     yamlencode({
       env = {
-        sentryDsn                = sensitive(var.sentry_dsn)
         dependabotUrl            = "https://${var.dependabot_host}"
-        mongoDbUri               = "mongodb+srv://${var.mongodb_username}:${sensitive(var.mongodb_password)}@${sensitive(var.mongodb_host)}/${var.mongodb_db_name}?retryWrites=true&w=majority&authSource=admin"
-        redisUrl                 = sensitive(var.redis_url)
         redisTimeout             = 3
         commandsPrefix           = "@dependabot-bot"
         updateRetry              = false
@@ -324,6 +309,64 @@ resource "helm_release" "dependabot" {
   set {
     name  = "updater.imagePattern"
     value = "${var.image_registry}/%<package_ecosystem>s:${var.image_tag}"
+  }
+
+  # App credentials
+  set_sensitive {
+    name  = "credentials.gitlab_access_token"
+    value = var.gitlab_access_token
+  }
+
+  set_sensitive {
+    name  = "credentials.github_access_token"
+    value = var.github_access_token
+  }
+
+  set_sensitive {
+    name  = "credentials.gitlab_auth_token"
+    value = var.gitlab_hooks_auth_token
+  }
+
+  set_sensitive {
+    name  = "credentials.secretKeyBase"
+    value = var.secret_key_base
+  }
+
+  # Registry credentials
+  set_sensitive {
+    name  = "registriesCredentials.GITLAB_DOCKER_REGISTRY_TOKEN"
+    value = var.gitlab_access_token
+  }
+
+  set_sensitive {
+    name  = "registriesCredentials.GITLAB_NPM_REGISTRY_TOKEN"
+    value = var.gitlab_access_token
+  }
+
+  set_sensitive {
+    name  = "registriesCredentials.GITLAB_TF_REGISTRY_TOKEN"
+    value = var.gitlab_access_token
+  }
+
+  set_sensitive {
+    name  = "registriesCredentials.GITLAB_PYPI_TOKEN"
+    value = var.gitlab_access_token
+  }
+
+  # Env
+  set_sensitive {
+    name  = "env.sentryDsn"
+    value = var.sentry_dsn
+  }
+
+  set_sensitive {
+    name  = "env.mongoDbUri"
+    value = "mongodb+srv://${var.mongodb_username}:${var.mongodb_password}@${var.mongodb_host}/${var.mongodb_db_name}?retryWrites=true&w=majority&authSource=admin"
+  }
+
+  set_sensitive {
+    name  = "env.redisUrl"
+    value = var.redis_url
   }
 
   depends_on = [
