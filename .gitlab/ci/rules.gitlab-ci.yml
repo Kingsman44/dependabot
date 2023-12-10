@@ -269,7 +269,6 @@
     - <<: *main
       changes: *deploy_changes
     - <<: *mr-build-all-images
-      when: manual
       allow_failure: true
     - <<: *manual_deploy
 
@@ -296,3 +295,4 @@
     - *main_parent_pipeline
     - <<: *mr-build-all-images
       allow_failure: true
+      when: manual # allows to override variables on manual deploy
