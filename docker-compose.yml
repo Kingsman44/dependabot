@@ -75,6 +75,7 @@ x-environment: &environment_variables
   # https://dependabot-gitlab.gitlab.io/dependabot/config/environment.html#sentry
   SENTRY_DSN:
   SETTINGS__SENTRY_TRACES_SAMPLE_RATE:
+  SETTINGS__SENTRY_PROFILES_SAMPLE_RATE:
   SETTINGS__SENTRY_IGNORED_ERRORS:
 
 # Updater container definition, app dynamically loads this definition when scheduling dependency updater containers
