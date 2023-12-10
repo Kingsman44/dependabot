@@ -20,6 +20,7 @@ Sentry.init do |config|
   config.excluded_exceptions += AppConfig.sentry_ignored_errors if AppConfig.sentry_ignored_errors
 
   config.traces_sampler = lambda do |sampling_context|
+    puts JSON.pretty_generate(sampling_context)
     op = sampling_context.dig(:transaction_context, :op)
     transaction_name = op[:name]
 
