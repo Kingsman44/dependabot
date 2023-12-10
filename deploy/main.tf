@@ -211,7 +211,7 @@ resource "helm_release" "dependabot" {
         redisTimeout             = 3
         commandsPrefix           = "@dependabot-bot"
         updateRetry              = false
-        logColor                 = true
+        logColor                 = false
         logLevel                 = var.log_level
         sentryIgnoredErrors      = ["Redis::CannotConnectError", "Dependabot::PrivateSourceAuthenticationFailure"]
         expireRunData            = 604800
