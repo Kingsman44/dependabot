@@ -2,9 +2,10 @@ import { v2 as compose } from "docker-compose";
 import { env } from "process";
 import { readFileSync } from "fs";
 import yaml from "js-yaml";
+import { user } from "./user";
 
 const composeProjectName = env.COMPOSE_PROJECT_NAME || "dependabot";
-const mockImage = env.MOCK_IMAGE || "thiht/smocker:0.18.2";
+const mockImage = env.MOCK_IMAGE || "thiht/smocker:0.18.5";
 const imageTag = env.CURRENT_TAG || "latest";
 const imageName = env.APP_IMAGE_NAME;
 const baseImage = imageName ? `${imageName}:${imageTag}` : undefined;
@@ -31,7 +32,8 @@ const composeEnv = {
   SETTINGS__GITLAB_ACCESS_TOKEN: "e2e-test",
   SETTINGS__GITHUB_ACCESS_TOKEN: env.GITHUB_ACCESS_TOKEN_TEST,
   SETTINGS__LOG_COLOR: "true",
-  REDIS_EXTRA_FLAGS: "--protected-mode no"
+  REDIS_EXTRA_FLAGS: "--protected-mode no",
+  SETTINGS__ANONYMOUS_ACCESS: "false"
 };
 
 const composeOpts: compose.IDockerComposeOptions = {
@@ -41,14 +43,19 @@ const composeOpts: compose.IDockerComposeOptions = {
 };
 
 export const setupE2eEnvironment = async () => {
+  const options = { ...composeOpts, configAsString: composeYml };
   console.log("*** Setting up E2E environment ***");
   console.log("Pulling images...");
-  await compose.pullAll({ ...composeOpts, configAsString: composeYml, commandOptions: ["--include-deps", "-q"] });
+  await compose.pullAll({ ...options, commandOptions: ["--include-deps", "-q"] });
   console.log("  successfully pulled images");
 
   console.log("Starting services...");
-  await compose.upAll({ ...composeOpts, configAsString: composeYml, commandOptions: ["--wait"] });
+  await compose.upAll({ ...options, commandOptions: ["--wait"] });
   console.log("  successfully started test environment");
+
+  console.log(`Creating test user '${user.name}'...`);
+  await compose.exec("web", `bundle exec rake dependabot:create_user[${user.name},${user.password}]`, options);
+  console.log("  successfully created test user");
 };
 
 export const teardownE2eEnvironment = async () => {
@@ -56,4 +63,4 @@ export const teardownE2eEnvironment = async () => {
   console.log("Stopping services...");
   await compose.stop({ ...composeOpts, configAsString: composeYml });
   console.log("  successfully stopped test environment");
-}
+};

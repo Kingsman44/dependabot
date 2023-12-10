@@ -3,6 +3,7 @@
 require_relative "boot"
 
 require "rails"
+require "action_cable"
 require "active_model/railtie"
 require "active_job/railtie"
 require "action_controller/railtie"
@@ -20,7 +21,7 @@ module DependabotGitlab
 
     logger = ActiveSupport::TaggedLogging.new(CustomLogger.logger(source: "dependabot"))
 
-    config.load_defaults 7.0
+    config.load_defaults 7.1
     config.active_job.queue_adapter = :sidekiq
 
     config.log_level = AppConfig.log_level

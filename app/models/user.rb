@@ -19,7 +19,7 @@ class User
   has_secure_password
   has_secure_token :remember_token, on: :create
 
-  validates :username, presence: true, uniqueness: true
+  validates! :username, presence: true, uniqueness: { message: "'%<value>s' has already been taken" }
 
   index({ remember_token: 1 }, { unique: true })
 
