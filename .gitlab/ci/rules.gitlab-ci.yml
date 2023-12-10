@@ -269,7 +269,6 @@
     - <<: *main
       changes: *deploy_changes
     - <<: *mr-build-all-images
-      when: manual
       allow_failure: true
     - <<: *manual_deploy
 
@@ -279,6 +278,8 @@
 
 .rules:tf:build:
   rules:
+    - <<: *mr-build-all-images
+      when: never
     - <<: *mr
       changes: *tf_changes
 
@@ -296,3 +297,4 @@
     - *main_parent_pipeline
     - <<: *mr-build-all-images
       allow_failure: true
+      when: manual # allows to override variables on manual deploy
