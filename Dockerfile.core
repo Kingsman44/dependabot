@@ -82,8 +82,8 @@ COPY --chown=dependabot:dependabot ./ ./
 
 # Precompile bootsnap code for faster boot times
 RUN set -eux; \
-    bundle exec bootsnap precompile app/; \
-    SETTINGS__GITLAB_ACCESS_TOKEN=token bundle exec rails about
+    bundle exec bootsnap precompile app/ lib/; \
+    SECRET_KEY_BASE_DUMMY=1 SETTINGS__GITLAB_ACCESS_TOKEN=token bundle exec rails about
 
 ARG COMMIT_SHA
 ARG PROJECT_URL

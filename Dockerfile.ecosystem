@@ -14,14 +14,17 @@ ENV BUNDLE_PATH=vendor/bundle \
 COPY --chown=dependabot:dependabot Gemfile Gemfile.lock ./
 RUN set -eux; \
     bundle install \
+    && bundle exec bootsnap precompile --gemfile \
     && gem clean \
     && bundle clean \
     && rm -rf vendor/bundle/ruby/3.1.0/cache
 
 COPY --chown=dependabot:dependabot ./ ./
 
-# Smoke test image
-RUN SETTINGS__GITLAB_ACCESS_TOKEN=token bundle exec rails about
+# Precompile bootsnap code for faster boot times
+RUN set -eux; \
+    bundle exec bootsnap precompile app/ lib/; \
+    SECRET_KEY_BASE_DUMMY=1 SETTINGS__GITLAB_ACCESS_TOKEN=token bundle exec rails about
 
 ARG COMMIT_SHA
 ARG PROJECT_URL
