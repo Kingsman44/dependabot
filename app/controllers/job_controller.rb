@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "active_record/type"
+
 class JobController < ApplicationController
   before_action :authenticate_user!
 
@@ -18,18 +20,13 @@ class JobController < ApplicationController
   def toggle
     job_name = job.name
     cron_job = Sidekiq::Cron::Job.find(job_name)
+    enabled = ActiveRecord::Type::Boolean.new.cast(params.require(:enabled))
 
-    if params[:enabled] == "true"
-      success = cron_job.enable!
-      raise("Failed to enable cron job #{job_name}") unless success
+    success = enabled ? cron_job.enable! : cron_job.disable!
+    raise("Failed to toggle cron job #{job_name} state to enabled=#{enabled}") unless success
 
-      job.update!(enabled: true) && log(:debug, "Enabled cron job '#{job_name}'")
-    else
-      success = cron_job.disable!
-      raise("Failed to disable cron job #{job_name}") unless success
-
-      job.update!(enabled: false) && log(:debug, "Disabled cron job '#{job_name}'")
-    end
+    job.update!(enabled: enabled)
+    log(:info, "Set cron job '#{job_name}' state: enabled=#{enabled}")
 
     head :no_content
   end

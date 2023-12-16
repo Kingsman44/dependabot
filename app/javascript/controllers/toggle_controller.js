@@ -11,7 +11,7 @@ export default class extends Controller {
     fetch(url, {
       method: "PUT",
       headers: {
-        "X-CSRF-Token": document.querySelector("meta[name=csrf-token]").content,
+        "X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content,
         "Content-Type": "application/json"
       },
       body: JSON.stringify({ enabled: enabled })
