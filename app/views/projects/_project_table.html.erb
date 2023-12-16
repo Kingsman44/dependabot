@@ -56,7 +56,12 @@
               %>
             </td>
             <td>
-              <%= button_to "Execute", job_execute_path(job.id), method: :put, title: "Execute job now" %>
+              <%= button_to "Execute",
+                            job_execute_path(job.id),
+                            method: :put,
+                            title: "Execute job now",
+                            data: { testid: "#{project_name}-#{ecosystem}-#{directory}-execute" }
+              %>
             </td>
           </tr>
         <% end %>

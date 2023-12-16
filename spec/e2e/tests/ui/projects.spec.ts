@@ -2,8 +2,10 @@ import { test } from "@playwright/test";
 import { SignInPage } from "@pages/signIn";
 import { ProjectsPage } from "@pages/projects";
 import { NewProjectPage } from "@pages/newProject";
-import { Smocker } from "@support/smocker";
+import { Smocker } from "@support/mocks/smocker";
+import { mocks } from "@support/mocks/mocks";
 import { user } from "@support/user";
+
 import randomstring from "randomstring";
 
 let smocker: Smocker;
@@ -39,9 +41,8 @@ test("renders new project page", async ({ page }) => {
 test("adds new project without specific token", async ({ page }) => {
   const projectsPage = new ProjectsPage(page);
   const newProjectPage = new NewProjectPage(page);
-  const mockDefinition = [{ name: "project" }, { name: "hook" }, { name: "set_hook" }, { name: "raw_config" }];
 
-  await smocker.add(mockDefinition);
+  await smocker.add(mocks.registerProject);
   await projectsPage.goToNewProject();
   await newProjectPage.addProject(projectName);
 
@@ -52,10 +53,9 @@ test("adds new project without specific token", async ({ page }) => {
 test("adds new project with specific token", async ({ page }) => {
   const projectsPage = new ProjectsPage(page);
   const newProjectPage = new NewProjectPage(page);
-  const mockDefinition = [{ name: "project" }, { name: "hook" }, { name: "set_hook" }, { name: "raw_config" }];
   const token = "token";
 
-  await smocker.add(mockDefinition);
+  await smocker.add(mocks.registerProject);
   await projectsPage.goToNewProject();
   await newProjectPage.addProject(projectName, token);
 

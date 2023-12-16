@@ -34,19 +34,33 @@ module Update
 
     # Last run of the job
     #
+    # @return [Run]
+    def last_run
+      @last_run ||= runs.last
+    end
+
+    # Last run of the job
+    #
     # @return [DateTime]
     def last_executed
-      runs.last&.created_at
+      last_run&.created_at
+    end
+
+    # Last finished run of the job
+    #
+    # @return [DateTime]
+    def last_finished
+      last_run&.finished_at
     end
 
     # Truncated failures of last run
     #
     # @return [String]
     def last_failures
-      runs.last
-          &.failures
-          &.map { |failure| "- #{failure.message.truncate(100)}" }
-          &.join("\n")
+      last_run
+        &.failures
+        &.map { |failure| "- #{failure.message.truncate(100)}" }
+        &.join("\n")
     end
 
     class Entity < Grape::Entity
@@ -67,6 +81,7 @@ module Update
       expose :directory, documentation: { type: String, desc: "Directory" }
       expose :cron, documentation: { type: String, desc: "Job cron" }
       expose :last_executed, format_with: :utc, documentation: { type: DateTime, desc: "Last executed" }
+      expose :last_finished, format_with: :utc, documentation: { type: DateTime, desc: "Last finished" }
       expose :last_failures, documentation: { type: String, desc: "List of last run truncated failure messages" }
 
       # Example response hash
@@ -81,6 +96,7 @@ module Update
           enabled: true,
           cron: "5 0 * * 6 UTC",
           last_executed: Time.zone.now,
+          last_finished: Time.zone.now,
           last_failures: "- Failure message",
           project_id: 1
         }
