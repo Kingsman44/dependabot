@@ -6,9 +6,11 @@ require_relative "../paginated_endpoint"
 describe V2::UpdateJobs, :integration, type: :request do
   include_context "with api helper"
 
+  let(:project) { create(:project) }
+  let(:update_job) { project.update_jobs.first }
+
   describe "/update_jobs", :aggregate_failures do
     let(:path) { "/api/v2/update_jobs" }
-    let(:update_job) { create(:update_job, package_ecosystem: Faker::Alphanumeric.alpha(number: 10)) }
 
     context "basic auth integraton" do
       before do
@@ -19,6 +21,10 @@ describe V2::UpdateJobs, :integration, type: :request do
     end
 
     context "get" do
+      let(:update_job) do
+        create(:update_job, project: project, package_ecosystem: Faker::Alphanumeric.alpha(number: 10))
+      end
+
       it "returns all update jobs" do
         api_get(path, package_ecosystem: update_job.package_ecosystem)
 
@@ -28,7 +34,12 @@ describe V2::UpdateJobs, :integration, type: :request do
 
       context "with pagination" do
         before do
-          create(:update_job, project: update_job.project, package_ecosystem: update_job.package_ecosystem)
+          create(
+            :update_job,
+            project: update_job.project,
+            package_ecosystem: update_job.package_ecosystem,
+            directory: "/#{Faker::Alphanumeric.alpha(number: 10)}"
+          )
 
           api_get(path, package_ecosystem: update_job.package_ecosystem)
         end
@@ -40,7 +51,6 @@ describe V2::UpdateJobs, :integration, type: :request do
 
   describe "/update_jobs/:id", :aggregate_failures do
     let(:path) { "/api/v2/update_jobs/#{update_job.id}" }
-    let(:update_job) { create(:update_job) }
 
     context "get" do
       it "returns single update job" do
@@ -52,8 +62,6 @@ describe V2::UpdateJobs, :integration, type: :request do
     end
 
     context "post" do
-      let(:project) { update_job.project }
-
       before do
         allow(UpdateRunnerJob).to receive(:perform_later)
       end
@@ -74,10 +82,14 @@ describe V2::UpdateJobs, :integration, type: :request do
 
   describe "/update_jobs/:id/runs", :aggregate_failures do
     let(:path) { "/api/v2/update_jobs/#{update_job.id}/runs" }
-    let(:update_job) { create(:update_job_with_run) }
+
     let!(:failed_run) { create(:update_run_with_failures, job: update_job) }
 
     context "get" do
+      before do
+        create(:update_run, job: update_job)
+      end
+
       it "returns update job runs" do
         api_get(path, has_failures: true)
 
@@ -97,10 +109,14 @@ describe V2::UpdateJobs, :integration, type: :request do
 
   describe "/update_jobs/:id/runs/:run_id", :aggregate_failures do
     let(:path) { "/api/v2/update_jobs/#{update_job.id}/runs/#{update_run.id}" }
-    let(:update_job) { create(:update_job_with_run) }
-    let(:update_run) { update_job.runs.first }
+
+    let!(:update_run) { create(:update_run, job: update_job) }
 
     context "get" do
+      before do
+        create(:update_run_with_failures, job: update_job)
+      end
+
       it "returns update job run" do
         api_get(path)
 
@@ -112,10 +128,10 @@ describe V2::UpdateJobs, :integration, type: :request do
 
   describe "/update_jobs/:id/runs/:run_id/log_entries", :aggregate_failures do
     let(:path) { "/api/v2/update_jobs/#{update_job.id}/runs/#{run.id}/log_entries" }
-    let(:update_job) { create(:update_job_with_run) }
-    let(:run) { update_job.runs.first }
+    let(:run) { create(:update_run, job: update_job) }
 
     before do
+      create(:update_log_entry, run: run)
       create(:update_log_entry, run: run, level: 0)
     end
 
@@ -139,7 +155,6 @@ describe V2::UpdateJobs, :integration, type: :request do
 
   describe "/update_jobs/:id/runs/:run_id/failures", :aggregate_failures do
     let(:path) { "/api/v2/update_jobs/#{update_job.id}/runs/#{run.id}/failures" }
-    let(:update_job) { create(:update_job) }
     let(:run) { create(:update_run_with_failures, job: update_job) }
 
     context "get" do
@@ -164,8 +179,6 @@ describe V2::UpdateJobs, :integration, type: :request do
 
   describe "/projects/:id/update_jobs", :aggregate_failures do
     let(:path) { "/api/v2/projects/#{project.id}/update_jobs" }
-    let(:project) { create(:project) }
-    let(:update_job) { project.update_jobs.first }
 
     context "get" do
       it "returns all update jobs for project" do

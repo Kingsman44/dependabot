@@ -2,9 +2,10 @@ import { Locator, Page, expect } from "@playwright/test";
 
 export class NewProjectPage {
   readonly page: Page;
-  readonly projectInput: Locator;
-  readonly tokenInput: Locator;
-  readonly addButton: Locator;
+
+  private readonly projectInput: Locator;
+  private readonly tokenInput: Locator;
+  private readonly addButton: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -24,6 +25,8 @@ export class NewProjectPage {
   }
 
   async addProject(projectName: string, token?: string) {
+    await this.expectPageToBeVisible();
+
     await this.projectInput.fill(projectName);
     if (token) {
       await this.tokenInput.fill(token);

@@ -23,6 +23,7 @@ Rails.application.routes.draw do
   delete "logout", to: "sessions#destroy"
 
   put "/jobs/:id/execute", to: "job#execute", as: "job_execute"
+  put "/jobs/:id/toggle", to: "job#toggle", as: "job_toggle"
 
   get "new_project", to: "projects#new"
   resources :projects, only: %i[index create update destroy], concerns: :paginatable

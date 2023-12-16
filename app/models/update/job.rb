@@ -3,6 +3,8 @@
 module Update
   # Dependency update job
   #
+  # @!attribute name
+  #   @return [String]
   # @!attribute package_ecosystem
   #   @return [String]
   # @!attribute directory
@@ -16,13 +18,19 @@ module Update
   class Job
     include Mongoid::Document
 
+    field :name, type: String
     field :package_ecosystem, type: String
     field :directory, type: String
     field :cron, type: String
+    field :enabled, type: Boolean, default: true
 
     belongs_to :project
 
     has_many :runs, class_name: "Update::Run", dependent: :destroy
+
+    validates! :name, presence: true, uniqueness: { message: "'%<value>s' has already been taken" }
+
+    index({ name: 1 }, { unique: true })
 
     # Last run of the job
     #
@@ -53,6 +61,8 @@ module Update
       expose :project_name, documentation: { type: String, desc: "Project name" } do |job, _options|
         job.project.name
       end
+      expose :name, documentation: { type: String, desc: "Job name" }
+      expose :enabled, documentation: { type: "Boolean", desc: "Job enabled" }
       expose :package_ecosystem, documentation: { type: String, desc: "Package ecosystem" }
       expose :directory, documentation: { type: String, desc: "Directory" }
       expose :cron, documentation: { type: String, desc: "Job cron" }
@@ -65,8 +75,10 @@ module Update
       def self.example_response
         {
           id: "5d5b5c5d5e5f5a5b5c5d5e5f",
+          name: "project_name:package_ecosystem:directory",
           package_ecosystem: "npm",
           directory: "/",
+          enabled: true,
           cron: "5 0 * * 6 UTC",
           last_executed: Time.zone.now,
           last_failures: "- Failure message",

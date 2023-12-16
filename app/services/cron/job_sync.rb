@@ -57,17 +57,19 @@ module Cron
     def save_project_job(opts)
       package_ecosystem = opts[:package_ecosystem]
       directory = opts[:directory]
+      name = cron_job_name(package_ecosystem, directory)
 
       Sidekiq::Cron::Job.new(
-        name: cron_job_name(package_ecosystem, directory),
+        name: name,
         cron: opts[:cron],
         class: UpdateRunnerJob.to_s,
         args: { "project_name" => project.name, "package_ecosystem" => package_ecosystem, "directory" => directory },
         active_job: true,
         description: "Update #{package_ecosystem} dependencies for #{project.name} in #{directory}"
-      ).tap(&:save)
+      ).save
 
       Update::Job.find_or_create_by(
+        name: name,
         project: project,
         package_ecosystem: package_ecosystem,
         directory: directory
