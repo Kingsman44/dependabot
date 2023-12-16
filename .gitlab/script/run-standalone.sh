@@ -36,6 +36,7 @@ command time -o time.txt -f "%e" docker run --rm -i \
   -e SETTINGS__STANDALONE=true \
   -e SETTINGS__LOG_LEVEL=debug \
   -e SETTINGS__LOG_COLOR=true \
+  -e SECRET_KEY_BASE=secret \
   --network $network \
   $BUNDLER_IMAGE \
   rake 'dependabot:update[dependabot-gitlab/testing,bundler,/]'

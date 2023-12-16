@@ -16,6 +16,7 @@ gem "grape-entity", "~> 1.0"
 gem "grape-kaminari", "~> 0.4.5"
 gem "grape-swagger", "~> 2.0"
 gem "graphql-client", "~> 0.18.0"
+gem "importmap-rails", "~> 1.2"
 gem "kaminari-actionview", "~> 1.2"
 gem "kaminari-mongoid", "~> 1.0"
 gem "kubeclient", "~> 4.11"
@@ -36,13 +37,16 @@ gem "sidekiq_alive", "~> 2.3.1", require: false, github: "arturictus/sidekiq_ali
 gem "sidekiq-cron", "~> 1.12"
 gem "sprockets-rails", "~> 3.4"
 gem "stackprof", "~> 0.2.25", require: false
+gem "stimulus-rails", "~> 1.3"
 gem "terminal-table", "~> 3.0"
+gem "turbo-rails", "~> 1.5"
 gem "tzinfo-data", "~> 1.2023"
 gem "warning", "~> 1.3", require: false
 gem "yabeda-prometheus", "~> 0.9.0", require: false
 gem "yabeda-sidekiq", "~> 0.10.0", require: false
 
 group :test do
+  gem "debug", "~> 1.9"
   gem "factory_bot_rails", "~> 6.4"
   gem "faker", "~> 3.2"
   gem "httparty", "~> 0.21.0"

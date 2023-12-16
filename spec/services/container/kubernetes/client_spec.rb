@@ -7,6 +7,8 @@ describe Container::Kubernetes::Client do
 
   before do
     allow(Kubeclient::Client).to receive(:new).and_return(kubeclient)
+
+    allow(File).to receive(:exist?).and_call_original
     allow(File).to receive(:exist?).with("/var/run/secrets/kubernetes.io/serviceaccount/ca.crt").and_return(true)
   end
 

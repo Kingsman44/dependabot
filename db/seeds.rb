@@ -42,6 +42,7 @@ mr = MergeRequest.find_or_initialize_by(
 )
 
 update_job = Update::Job.new(
+  name: "#{project}:bundler:/",
   project: project,
   package_ecosystem: "bundler",
   directory: "/",

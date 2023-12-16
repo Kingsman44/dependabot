@@ -1,12 +1,17 @@
 import { Locator, Page, expect } from "@playwright/test";
 
 export class ProjectsPage {
-  readonly page: Page;
-  readonly newProjectButton: Locator;
+  private readonly page: Page;
+
+  private readonly newProjectButton: Locator;
+  private readonly searchInput: Locator;
+  private readonly searchButton: Locator;
 
   constructor(page: Page) {
     this.page = page;
     this.newProjectButton = page.locator("id=add_new_project");
+    this.searchInput = page.locator("id=search-input");
+    this.searchButton = page.locator("id=search-submit");
   }
 
   async visit() {
@@ -14,7 +19,7 @@ export class ProjectsPage {
   }
 
   async expectPageToBeVisible() {
-    await expect(this.page).toHaveTitle(/Dependabot Gitlab/);
+    await expect(this.page).toHaveTitle(/Dependabot GitLab/);
     await expect(this.newProjectButton).toBeVisible();
   }
 
@@ -24,5 +29,16 @@ export class ProjectsPage {
 
   async expectProjectToBeVisible(projectName: string) {
     await expect(this.page.getByText(projectName)).toBeVisible();
+  }
+
+  async searchForProject(projectName: string) {
+    await this.searchInput.fill(projectName);
+    await this.searchButton.click();
+  }
+
+  async setUpdateJobState(projectName: string, ecosystem: string, directory: string, state: boolean) {
+    const checkbox = this.page.locator(`data-testid=${projectName}-${ecosystem}-${directory}-toggle`);
+
+    await checkbox.setChecked(state)
   }
 }
