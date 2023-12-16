@@ -36,6 +36,7 @@
               <%= check_box_tag "toggle",
                                 job_toggle_path(job.id),
                                 job.enabled,
+                                autocomplete: :off,
                                 data: {
                                   action: "toggle#change",
                                   toggle_target: "toggle",

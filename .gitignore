@@ -48,3 +48,4 @@ deploy/plan.json
 
 # Custom
 .envrc
+.byebug_history
