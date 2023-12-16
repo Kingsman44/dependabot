@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
-import { Smocker } from "@support/smocker";
+import { Smocker } from "@support/mocks/smocker";
+import { mocks } from "@support/mocks/mocks";
 import { user } from "@support/user";
 
 import randomstring from "randomstring";
@@ -14,6 +15,7 @@ test.beforeEach(async () => {
   smocker = await new Smocker(projectName).init();
 
   await smocker.reset();
+  await smocker.add(mocks.registerProject);
 });
 
 test.afterEach(async () => {
@@ -22,8 +24,6 @@ test.afterEach(async () => {
 });
 
 test("adds new project without specific token", async ({ request }) => {
-  await smocker.add([{ name: "project" }, { name: "hook" }, { name: "set_hook" }, { name: "raw_config" }]);
-
   const response = await request.post("/api/v2/projects", {
     headers: authHeader,
     data: { project_name: projectName }
@@ -35,8 +35,6 @@ test("adds new project without specific token", async ({ request }) => {
 });
 
 test("adds new project with specific token", async ({ request }) => {
-  await smocker.add([{ name: "project" }, { name: "hook" }, { name: "set_hook" }, { name: "raw_config" }]);
-
   const response = await request.post("/api/v2/projects", {
     headers: authHeader,
     data: { project_name: projectName, gitlab_access_token: "token" }

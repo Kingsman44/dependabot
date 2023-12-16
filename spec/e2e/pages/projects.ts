@@ -41,4 +41,10 @@ export class ProjectsPage {
 
     await checkbox.setChecked(state)
   }
+
+  async triggerUpdateJob(projectName: string, ecosystem: string, directory: string) {
+    const button = this.page.locator(`data-testid=${projectName}-${ecosystem}-${directory}-execute`);
+
+    await button.click();
+  }
 }

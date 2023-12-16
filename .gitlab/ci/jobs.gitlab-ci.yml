@@ -323,6 +323,7 @@ include:
     APP_HOST: docker
     COMPOSE_PROJECT_NAME: dependabot
     SETUP_E2E_ENVIRONMENT: "true"
+    UPDATER_IMAGE_PATTERN: ${APP_IMAGE_NAME}/%<package_ecosystem>s:${CURRENT_TAG}
   script:
     - npx playwright install chromium
     - npm run "e2e:test"

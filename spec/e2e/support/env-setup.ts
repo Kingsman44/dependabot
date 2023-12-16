@@ -6,9 +6,8 @@ import { user } from "./user";
 
 const composeProjectName = env.COMPOSE_PROJECT_NAME || "dependabot";
 const mockImage = env.MOCK_IMAGE || "thiht/smocker:0.18.5";
-const imageTag = env.CURRENT_TAG || "latest";
-const imageName = env.APP_IMAGE_NAME;
-const baseImage = imageName ? `${imageName}:${imageTag}` : undefined;
+const baseImage = env.APP_IMAGE || env.BASE_IMAGE;
+const updaterImagePattern = env.UPDATER_IMAGE_PATTERN;
 
 const composeYml = (() => {
   const yml = yaml.load(readFileSync("docker-compose.yml") as any) as any;
@@ -26,13 +25,13 @@ const composeYml = (() => {
 
 const composeEnv = {
   BASE_IMAGE: baseImage,
-  UPDATER_IMAGE_PATTERN: imageName ? `${imageName}-%<package_ecosystem>s:${imageTag}` : undefined,
+  UPDATER_IMAGE_PATTERN: updaterImagePattern,
+  REDIS_EXTRA_FLAGS: "--protected-mode no",
   SETTINGS__GITLAB_URL: "http://gitlab:8080",
   SETTINGS__DEPENDABOT_URL: "http://dependabot-gitlab.com",
   SETTINGS__GITLAB_ACCESS_TOKEN: "e2e-test",
   SETTINGS__GITHUB_ACCESS_TOKEN: env.GITHUB_ACCESS_TOKEN_TEST,
   SETTINGS__LOG_COLOR: "true",
-  REDIS_EXTRA_FLAGS: "--protected-mode no",
   SETTINGS__ANONYMOUS_ACCESS: "false"
 };
 

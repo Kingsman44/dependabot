@@ -40,6 +40,14 @@ export class Smocker {
   async verify() {
     const response = await this.context.post("/sessions/verify");
     this.checkResponse(response);
+
+    const responseJson = await response.json();
+    const { verified, all_used, failures, unused } = responseJson.mocks;
+    const message = ["Mock verify failed"];
+    if (failures) message.push(`- failures: ${JSON.stringify(failures, null, 2)}`);
+    if (unused) message.push(`- unused: ${JSON.stringify(unused, null, 2)}`);
+
+    expect({ verified, all_used}, message.join("\n")).toEqual({ verified: true, all_used: true });
   }
 
   async dispose() {
@@ -58,13 +66,13 @@ export class Smocker {
       project_name: this.projectName,
       id: randomInt(1000000),
       iid: randomInt(1000000)
-    }
+    };
   }
 
   private definitionYml(definitions: Array<{ name: string; type?: string; params?: {} }>) {
     const definitionYmls = definitions.map((definition) => {
       const fileName = `spec/fixture/${definition.type || "gitlab"}/mocks/dynamic/${definition.name}.yml`;
-      const template = Handlebars.compile(readFileSync(fileName).toString());
+      const template = Handlebars.compile(readFileSync(fileName).toString(), { noEscape: true });
 
       return template({ ...this.defaultMockParams(), ...definition.params });
     });
