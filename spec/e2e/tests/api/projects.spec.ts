@@ -12,10 +12,10 @@ const authHeader = user.basicAuthHeader;
 
 test.beforeEach(async () => {
   projectName = randomstring.generate({ length: 10, charset: "alphabetic" });
-  smocker = await new Smocker(projectName).init();
+  smocker = await new Smocker().init();
 
   await smocker.reset();
-  await smocker.add(mocks.registerProject);
+  await smocker.add(mocks.registerProject(projectName));
 });
 
 test.afterEach(async () => {

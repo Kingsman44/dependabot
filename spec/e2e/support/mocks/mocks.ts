@@ -30,17 +30,27 @@ reusable dynamic mock definitions
   params: params to be interpolated in the mock definition
 */
 export const mocks = {
-  registerProject: [{ name: "project" }, { name: "hook" }, { name: "set_hook" }, { name: "raw_config" }],
-  updateDependencies: [
-    { name: "branch_head" },
-    { name: "file_tree" },
-    { name: "create_branch" },
-    { name: "commits" },
-    { name: "labels" },
-    { name: "mr_check" },
-    { name: "no_branch", params: { dependency: "faker" } },
-    { name: "create_commits", params: { dependency: "faker" } },
-    { name: "create_mr", params: { dependency: "faker", iid: 1 } },
-    { name: "dep_file", params: { gemfile: btoa(gemFile), gemfile_lock: btoa(lockFile) } }
-  ]
+  registerProject: (projectName: string) => {
+    return {
+      projectName: projectName,
+      definitions: [{ name: "project" }, { name: "hook" }, { name: "set_hook" }, { name: "raw_config" }]
+    };
+  },
+  updateDependencies: (projectName: string) => {
+    return {
+      projectName: projectName,
+      definitions: [
+        { name: "branch_head" },
+        { name: "file_tree" },
+        { name: "create_branch" },
+        { name: "commits" },
+        { name: "labels" },
+        { name: "mr_check" },
+        { name: "no_branch", params: { dependency: "faker" } },
+        { name: "create_commits", params: { dependency: "faker" } },
+        { name: "create_mr", params: { dependency: "faker", iid: 1 } },
+        { name: "dep_file", params: { gemfile: btoa(gemFile), gemfile_lock: btoa(lockFile) } }
+      ]
+    };
+  }
 };

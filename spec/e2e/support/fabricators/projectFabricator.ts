@@ -3,26 +3,35 @@ import { Smocker } from "../mocks/smocker";
 import { mocks } from "../mocks/mocks";
 
 export class ProjectFabricator {
-  readonly headers: { [key: string]: string };
-
-  request: APIRequestContext;
+  private _initialized: boolean;
+  private _headers: { [key: string]: string };
+  private _smocker: Smocker;
+  private _request: APIRequestContext;
 
   constructor(request: APIRequestContext, user) {
-    this.request = request;
-    this.headers = {
+    this._initialized = false;
+    this._request = request;
+    this._smocker = new Smocker();
+    this._headers = {
       "Content-Type": "application/json",
       ...user.basicAuthHeader
     };
   }
 
-  async create(projectName: string, options: { token?: string, reset?: boolean } = { reset: true }) {
-    const smocker = await new Smocker(projectName).init();
+  public get smocker() {
+    this.init();
 
-    if (options.reset) await smocker.reset();
-    await smocker.add(mocks.registerProject);
+    return this._smocker;
+  }
 
-    const response = await this.request.post("/api/v2/projects", {
-      headers: this.headers,
+  async create(projectName: string, options: { token?: string; reset?: boolean } = { reset: true }) {
+    await this.init();
+
+    if (options.reset) await this.smocker.reset();
+    await this.smocker.add(mocks.registerProject(projectName));
+
+    const response = await this._request.post("/api/v2/projects", {
+      headers: this._headers,
       data: { project_name: projectName, gitlab_access_token: options?.token }
     });
     const responseJson = await response.json();
@@ -31,7 +40,14 @@ export class ProjectFabricator {
     return responseJson;
   }
 
-  errorIfNotOk(response: APIResponse) {
+  private errorIfNotOk(response: APIResponse) {
     expect(response.ok(), `Expected response to be ok, but was ${response.status()}`).toBeTruthy();
+  }
+
+  private async init() {
+    if (this._initialized) return;
+
+    await this._smocker.init();
+    this._initialized = true;
   }
 }

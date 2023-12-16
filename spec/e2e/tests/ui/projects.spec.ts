@@ -13,7 +13,7 @@ let projectName: string;
 
 test.beforeEach(async ({ page }) => {
   projectName = randomstring.generate({ length: 10, charset: "alphabetic" });
-  smocker = await new Smocker(projectName).init();
+  smocker = await new Smocker().init();
 
   await smocker.reset();
 
@@ -42,7 +42,7 @@ test("adds new project without specific token", async ({ page }) => {
   const projectsPage = new ProjectsPage(page);
   const newProjectPage = new NewProjectPage(page);
 
-  await smocker.add(mocks.registerProject);
+  await smocker.add(mocks.registerProject(projectName));
   await projectsPage.goToNewProject();
   await newProjectPage.addProject(projectName);
 
@@ -55,7 +55,7 @@ test("adds new project with specific token", async ({ page }) => {
   const newProjectPage = new NewProjectPage(page);
   const token = "token";
 
-  await smocker.add(mocks.registerProject);
+  await smocker.add(mocks.registerProject(projectName));
   await projectsPage.goToNewProject();
   await newProjectPage.addProject(projectName, token);
 
