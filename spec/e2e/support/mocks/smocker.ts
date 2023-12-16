@@ -5,13 +5,11 @@ import Handlebars from "handlebars";
 
 export class Smocker {
   readonly baseUrl: string;
-  readonly projectName: string;
   readonly headers: { headers: { [key: string]: string } };
 
   context: APIRequestContext;
 
-  constructor(projectName: string) {
-    this.projectName = projectName;
+  constructor() {
     this.baseUrl = `http://${process.env.MOCK_HOST || "localhost"}:8081`;
     this.headers = { headers: { "Content-Type": "application/x-yaml" } };
   }
@@ -27,8 +25,8 @@ export class Smocker {
     this.checkResponse(response);
   }
 
-  async add(definitions: Array<{ name: string; type?: string; params?: {} }>) {
-    const yaml = this.definitionYml(definitions);
+  async add(params: { projectName: string; definitions: Array<{ name: string; type?: string; params?: {} }> }) {
+    const yaml = this.definitionYml(params.projectName, params.definitions);
 
     const response = await this.context.post("/mocks", {
       ...this.headers,
@@ -47,7 +45,7 @@ export class Smocker {
     if (failures) message.push(`- failures: ${JSON.stringify(failures, null, 2)}`);
     if (unused) message.push(`- unused: ${JSON.stringify(unused, null, 2)}`);
 
-    expect({ verified, all_used}, message.join("\n")).toEqual({ verified: true, all_used: true });
+    expect({ verified, all_used }, message.join("\n")).toEqual({ verified: true, all_used: true });
   }
 
   async dispose() {
@@ -61,20 +59,20 @@ export class Smocker {
     ).toBeTruthy();
   }
 
-  private defaultMockParams() {
+  private defaultMockParams(projectName: string) {
     return {
-      project_name: this.projectName,
+      project_name: projectName,
       id: randomInt(1000000),
       iid: randomInt(1000000)
     };
   }
 
-  private definitionYml(definitions: Array<{ name: string; type?: string; params?: {} }>) {
+  private definitionYml(projectName: string, definitions: Array<{ name: string; type?: string; params?: {} }>) {
     const definitionYmls = definitions.map((definition) => {
       const fileName = `spec/fixture/${definition.type || "gitlab"}/mocks/dynamic/${definition.name}.yml`;
       const template = Handlebars.compile(readFileSync(fileName).toString(), { noEscape: true });
 
-      return template({ ...this.defaultMockParams(), ...definition.params });
+      return template({ ...this.defaultMockParams(projectName), ...definition.params });
     });
 
     return definitionYmls.join("\n");

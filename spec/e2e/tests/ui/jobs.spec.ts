@@ -15,11 +15,10 @@ let smocker: Smocker;
 
 test.beforeEach(async ({ page, request }) => {
   projectName = randomstring.generate({ length: 10, charset: "alphabetic" });
-  smocker = await new Smocker(projectName).init();
-  await smocker.reset();
 
   const projectFabricator = new ProjectFabricator(request, user);
-  await projectFabricator.create(projectName, { reset: false });
+  await projectFabricator.create(projectName);
+  smocker = projectFabricator.smocker;
 
   const signInPage = new SignInPage(page);
   await signInPage.visit();
@@ -48,7 +47,7 @@ test("disables dependency update job", async ({ request }) => {
 test("executes dependency update job", async ({ request }) => {
   test.slow(); // this spec is executing dependency update job which also requires pulling docker image
 
-  smocker.add(mocks.updateDependencies);
+  smocker.add(mocks.updateDependencies(projectName));
 
   await projectsPage.triggerUpdateJob(projectName, "bundler", "/");
 
