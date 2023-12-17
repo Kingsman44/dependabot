@@ -48,8 +48,6 @@ module Webhooks
       merge_train? ? add_to_merge_train : merge
 
       { merge_request_accepted: true }
-    rescue Gitlab::Error::MethodNotAllowed => e
-      raise "Failed to accept merge request !#{mr_iid}. Error: #{e.message}"
     end
 
     # Accept mr and merge immediately
@@ -58,6 +56,8 @@ module Webhooks
     def merge
       g_mr = gitlab.accept_merge_request(project_name, mr_iid, squash: mr.squash).to_h
       raise "Failed to accept merge request !#{mr_iid}. Error: #{g_mr['merge_error']}" if g_mr["merge_error"].present?
+    rescue Gitlab::Error::MethodNotAllowed => e
+      raise "Failed to accept merge request !#{mr_iid}. Error: #{e.message}"
     end
 
     # Add mr to merge train
@@ -65,6 +65,11 @@ module Webhooks
     # @return [void]
     def add_to_merge_train
       gitlab.add_merge_request_to_merge_train(project_name, mr_iid, squash: mr.squash)
+    rescue Gitlab::Error::BadRequest => e
+      # TODO: Handle pipeline event from merge train pipeline
+      # Currently there is no way to distinguish between merge train pipeline and normal merge request pipeline
+      # This causes to trigger adding to merge train pipeline based on the result of merge train pipeline itself
+      log(:debug, "Failed to add merge request to merge train !#{mr_iid}. Error: #{e.message}")
     end
 
     # Is a merge request pipeline
