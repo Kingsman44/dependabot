@@ -1,4 +1,13 @@
 GIT
+  remote: https://github.com/andrcuns/gitlab.git
+  revision: bb0a63dc749f0c72bd06128c761c7f331a5752ec
+  branch: merge-trains-endpoint
+  specs:
+    gitlab (4.19.0)
+      httparty (~> 0.20)
+      terminal-table (>= 1.5.1)
+
+GIT
   remote: https://github.com/arturictus/sidekiq_alive.git
   revision: 76958187752947c81c4bed09d6777275251b1294
   branch: quiet-mode
@@ -268,9 +277,6 @@ GEM
     git (1.18.0)
       addressable (~> 2.8)
       rchardet (~> 1.8)
-    gitlab (4.19.0)
-      httparty (~> 0.20)
-      terminal-table (>= 1.5.1)
     globalid (1.2.1)
       activesupport (>= 6.1)
     grape (2.0.0)
@@ -700,7 +706,7 @@ DEPENDENCIES
   faker (~> 3.2)
   faraday-retry (~> 2.2)
   git (~> 1.18)
-  gitlab (~> 4.19)
+  gitlab (~> 4.19)!
   grape (~> 2.0)
   grape-entity (~> 1.0)
   grape-kaminari (~> 0.4.5)
