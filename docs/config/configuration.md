@@ -292,6 +292,15 @@ Automatically accept merge request and set it to merge when pipeline succeeds. I
 auto-merge: true
 ```
 
+#### Merge train
+
+In order to support [merge trains](https://docs.gitlab.com/ee/ci/pipelines/merge_trains.html) it is possible to set `auto-merge` to `merge-train` value. This will automatically add merge request to merge train queue instead of merging it immediately. This option requires [merge trains](https://docs.gitlab.com/ee/ci/pipelines/merge_trains.html#enable-merge-trains) feature to be enabled in project settings.
+
+```yaml
+auto-merge:
+  merge-train: true
+```
+
 #### Squash
 
 Because gitlab does not automatically set squash option to `true` for merge requests when squashing is required in project settings, it has to be set manually in order to avoid error `This project requires squashing commits when merge requests are accepted. Try again.` when performing auto merging.

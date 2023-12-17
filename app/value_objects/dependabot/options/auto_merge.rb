@@ -21,6 +21,7 @@ module Dependabot
           auto_merge: {
             squash: auto_merge[:squash].present?,
             delay: auto_merge[:delay],
+            merge_train: auto_merge[:"merge-train"].present?,
             allow: transform_rule_options(auto_merge[:allow]),
             ignore: transform_rule_options(auto_merge[:ignore])
           }.compact
