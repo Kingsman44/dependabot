@@ -3,11 +3,7 @@
 # :reek:InstanceVariableAssumption
 
 class GrapeLogging < Grape::Middleware::Base
-  class << self
-    def logger
-      @logger ||= CustomLogger.logger(source: "api")
-    end
-  end
+  include ApplicationHelper
 
   def before
     @start_time = Time.zone.now
@@ -22,6 +18,6 @@ class GrapeLogging < Grape::Middleware::Base
       duration: (Time.zone.now - @start_time) * 1000
     }
 
-    self.class.logger.info(::Lograge.formatter.call(attributes)) && nil
+    log(:info, ::Lograge.formatter.call(attributes))
   end
 end
