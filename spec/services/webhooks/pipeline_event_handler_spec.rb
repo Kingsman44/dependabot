@@ -8,10 +8,25 @@ describe Webhooks::PipelineEventHandler, :integration do
   let(:project) do
     create(
       :project_with_mr,
-      auto_merge: auto_merge,
+      auto_merge: auto_merge.present?,
       state: "opened",
-      update_from: "test-0.1"
+      update_from: "test-0.1",
+      config_yaml: config_yaml
     )
+  end
+
+  let(:config_yaml) do
+    {
+      "version" => 2,
+      "updates" => [{
+        "package-ecosystem" => "bundler",
+        "directory" => "/",
+        "schedule" => {
+          "interval" => "weekly"
+        },
+        "auto-merge" => auto_merge
+      }]
+    }.to_yaml
   end
 
   let(:merge_request) { project.merge_requests.first }
@@ -43,9 +58,28 @@ describe Webhooks::PipelineEventHandler, :integration do
   end
 
   context "with actionable conditions" do
-    it "accepts merge request" do
-      expect(event_result).to eq({ merge_request_accepted: true })
-      expect(gitlab).to have_received(:accept_merge_request).with(project.name, merge_request.iid, squash: false)
+    context "with merge train" do
+      let(:auto_merge) { { "merge-train" => true } }
+
+      before do
+        allow(gitlab).to receive(:add_merge_request_to_merge_train)
+      end
+
+      it "adds merge request to merge train" do
+        expect(event_result).to eq({ merge_request_accepted: true })
+        expect(gitlab).to have_received(:add_merge_request_to_merge_train).with(
+          project.name,
+          merge_request.iid,
+          squash: false
+        )
+      end
+    end
+
+    context "without merge train" do
+      it "accepts merge request" do
+        expect(event_result).to eq({ merge_request_accepted: true })
+        expect(gitlab).to have_received(:accept_merge_request).with(project.name, merge_request.iid, squash: false)
+      end
     end
   end
 

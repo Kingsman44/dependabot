@@ -153,15 +153,36 @@ describe Dependabot::MergeRequest::CreateService, :integration do
     let(:existing_mr) { nil }
 
     context "with auto-merge" do
-      it "creates merge request and sets to be merged automatically" do
-        expect(create_mr).to eq(mr)
-        expect(mr_creator).to have_received(:call)
-        expect(gitlab).to have_received(:accept_merge_request).with(
-          mr.project_id,
-          mr.iid,
-          merge_when_pipeline_succeeds: true,
-          squash: false
-        )
+      context "with merge train" do
+        let(:auto_merge) { { "merge-train" => true } }
+
+        before do
+          allow(gitlab).to receive(:add_merge_request_to_merge_train)
+        end
+
+        it "creates merge request and adds to merge train" do
+          create_mr
+
+          expect(gitlab).to have_received(:add_merge_request_to_merge_train).with(
+            mr.project_id,
+            mr.iid,
+            when_pipeline_succeeds: true,
+            squash: false
+          )
+        end
+      end
+
+      context "without merge train" do
+        it "creates merge request and sets to be merged automatically" do
+          expect(create_mr).to eq(mr)
+          expect(mr_creator).to have_received(:call)
+          expect(gitlab).to have_received(:accept_merge_request).with(
+            mr.project_id,
+            mr.iid,
+            merge_when_pipeline_succeeds: true,
+            squash: false
+          )
+        end
       end
     end
 
