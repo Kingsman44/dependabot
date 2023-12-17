@@ -17,7 +17,8 @@ describe Mr::UpdateJob, type: :job do
 
     expect(Job::Routers::MergeRequest::Update).to have_received(:call).with(
       project_name: project_name,
-      mr_iid: mr_iid
+      mr_iid: mr_iid,
+      ecosystem_update: false
     )
   end
 end

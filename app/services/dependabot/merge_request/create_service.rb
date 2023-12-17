@@ -214,7 +214,7 @@ module Dependabot
         base = "skipping merge request #{mr.web_url.bright} update"
         reason = if rebase_none?
                    "rebase strategy is set to #{'none'.bold}"
-                 elsif !(rebase? && mr["has_conflicts"])
+                 elsif !(rebase_auto? && mr["has_conflicts"])
                    "mr has no conflicts and rebase strategy is set to #{'auto'.bold}"
                  else
                    "mr is up to date"
@@ -226,29 +226,29 @@ module Dependabot
       # Automatically rebase MRs with conflicts only
       #
       # @return [Boolean]
-      def rebase?
-        rebase_strategy == "auto"
+      def rebase_auto?
+        rebase_strategy == Options::Rebase::AUTO
       end
 
       # Automatically rebase all mr's
       #
       # @return [Boolean]
       def rebase_all?
-        rebase_strategy == "all"
+        rebase_strategy == Options::Rebase::ALL
       end
 
       # Do not perform rebase/recreate
       #
       # @return [Boolean]
       def rebase_none?
-        rebase_strategy == "none"
+        rebase_strategy == Options::Rebase::NONE
       end
 
       # Check if mr should be updated
       #
       # @return [Boolean]
       def update_mr?
-        recreate || rebase_all? || (rebase? && mr["has_conflicts"])
+        recreate || rebase_all? || (mr["has_conflicts"] && !rebase_none?)
       end
 
       # Delay auto merging

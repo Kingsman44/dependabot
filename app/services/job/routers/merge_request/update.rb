@@ -3,6 +3,8 @@
 module Job
   module Routers
     module MergeRequest
+      # :reek:InstanceVariableAssumption
+
       # Merge request update router
       #
       # Perform merge request rebase or fall back to recreation when conflicts are present
@@ -10,16 +12,29 @@ module Job
       class Update < Base
         using Rainbow
 
+        SKIP_DETAILS = {
+          closed: { level: :warn, reason: "Merge request is not in opened state!" },
+          assignee_not_matched: { level: :warn, reason: "Merge request assignee doesn't match configured one!" },
+          strategy: { level: :info, reason: "Rebase strategy is 'auto' and no conflicts present" }
+        }.freeze
+
+        def initialize(project_name:, mr_iid:, ecosystem_update: false)
+          super(project_name: project_name, mr_iid: mr_iid)
+          @ecosystem_update = ecosystem_update
+        end
+
         def call
-          super
-
           log(:info, "Running update for merge request #{web_url.bright}".strip)
-          return skip_mr unless updateable?
+          if skip_details
+            return log(skip_details[:level], "  skipped merge request #{loggable_mr_iid}. #{skip_details[:reason]}")
+          end
 
-          gitlab_mr["has_conflicts"] ? recreate_mr : rebase_mr
+          conflicts? ? recreate_mr : rebase_mr
         end
 
         private
+
+        attr_reader :ecosystem_update
 
         delegate :configuration, to: :project, prefix: true
 
@@ -53,6 +68,17 @@ module Job
           @gitlab_mr ||= gitlab.merge_request(project_name, mr_iid)
         end
 
+        # Skipping details based on conditions
+        #
+        # @return [Hash]
+        def skip_details # rubocop:disable Metrics/CyclomaticComplexity
+          return @details if @details
+          return @details = SKIP_DETAILS[:closed] if gitlab_mr.state != "opened"
+          return @details = SKIP_DETAILS[:assignee_not_matched] if rebase_assignee && rebase_assignee != mr_assignee
+
+          @details = SKIP_DETAILS[:strategy] if ecosystem_update && (rebase_auto? && !conflicts?)
+        end
+
         # Emphasized loggable mr iid
         #
         # @return [String]
@@ -69,17 +95,15 @@ module Job
           gitlab_mr.state == "opened" && (!rebase_assignee || rebase_assignee == mr_assignee)
         end
 
-        # Log mr update skipped
-        #
-        # @return [void]
-        def skip_mr
-          details = if gitlab_mr.state != "opened"
-                      "Merge request is not in opened state!"
-                    else
-                      "Merge request assignee doesn't match configured one!"
-                    end
+        def conflicts?
+          gitlab_mr["has_conflicts"]
+        end
 
-          log(:warn, "  skipped merge request #{loggable_mr_iid}. #{details}")
+        # Rebase strategy is set to auto
+        #
+        # @return [Boolean]
+        def rebase_auto?
+          config_entry.dig(:rebase_strategy, :strategy) == Dependabot::Options::Rebase::AUTO
         end
 
         # Rebase merge request
