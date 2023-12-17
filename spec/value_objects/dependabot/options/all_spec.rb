@@ -36,6 +36,7 @@ describe Dependabot::Options::All do
     it "sets auto-merge rules" do
       expect(parsed_config[:updates].first[:auto_merge]).to eq({
         squash: true,
+        merge_train: false,
         allow: [{ dependency_name: "test" }],
         ignore: [{ dependency_name: "test-2" }]
       })

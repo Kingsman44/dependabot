@@ -10,7 +10,7 @@ gem "bootsnap", ">= 1.4.2", require: false
 gem "dependabot-omnibus", "0.238.0"
 gem "dry-validation", "~> 1.10"
 gem "faraday-retry", "~> 2.2"
-gem "gitlab", "~> 4.19"
+gem "gitlab", "~> 4.19", github: "andrcuns/gitlab", branch: "merge-trains-endpoint"
 gem "grape", "~> 2.0"
 gem "grape-entity", "~> 1.0"
 gem "grape-kaminari", "~> 0.4.5"
