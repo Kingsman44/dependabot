@@ -14,6 +14,7 @@ updates:
     reviewers:
       - andrcuns
     auto-merge:
+      merge-train: true
       ignore:
         - dependency-name: "*"
           update-types: ["version-update:semver-major"]
@@ -26,7 +27,8 @@ updates:
         - changelog: dev-dependency
     reviewers:
       - andrcuns
-    auto-merge: true
+    auto-merge:
+      merge-train: true
   - package-ecosystem: terraform
     directory: /deploy
     schedule:
@@ -36,4 +38,5 @@ updates:
         - changelog: deploy
     reviewers:
       - andrcuns
-    auto-merge: true
+    auto-merge:
+      merge-train: true
