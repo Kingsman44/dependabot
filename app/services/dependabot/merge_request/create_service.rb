@@ -44,6 +44,7 @@ module Dependabot
         # update existing mr if nothing was created
         update_mr unless create_mr
 
+        approve_mr
         accept_mr
         mr
       end
@@ -103,6 +104,18 @@ module Dependabot
       def rebase_mr
         gitlab.rebase_merge_request(target_project_id || project.name, mr.iid)
         log(:info, "  rebased merge request #{mr.web_url.bright}")
+      end
+
+      # Approve merge request
+      #
+      # @return [void]
+      def approve_mr
+        return unless mr && config_entry[:auto_approve]
+
+        gitlab.approve_merge_request(mr.project_id, mr.iid)
+        log(:info, "  approved merge request")
+      rescue Gitlab::Error => e
+        log_error(e, message_prefix: "  failed to approve merge request")
       end
 
       # Accept merge request and set to merge automatically

@@ -50,6 +50,7 @@ Following configuration options are currently supported based on deploy mode:
 | `fork`                              | :white_check_mark: | :white_check_mark:    |
 | `updater-options`                   | :white_check_mark: | :white_check_mark:    |
 | `auto-merge`                        | :white_check_mark: | :white_check_mark:    |
+| `auto-approve`                      | :white_check_mark: | :white_check_mark:    |
 | `unsubscribe-from-mr`               | :white_check_mark: | :white_check_mark:    |
 | `vulnerability-alerts`              | :white_check_mark: | :white_check_mark:    |
 | `schedule.*`                        | :white_check_mark: | :x:                   |
@@ -83,6 +84,7 @@ updates:
     versioning-strategy: 'default: "auto"'
     rebase-strategy: 'default: "auto"'
     auto-merge: 'default: false'
+    auto-approve: 'default: false'
     fork: 'default: false'
     vendor: 'default: false'
     insecure-external-code-execution: 'default: false'
@@ -337,6 +339,14 @@ approvers:
 ```
 
 Approvers must be defined using gitlab `username`. Any other identifiers like email handle or full name are not supported.
+
+### Automatic approval
+
+Automatically approve dependency update merge request. Bot user must be able to approve merge requests and option preventing merge request author from approving their own merge request must be disabled.
+
+```yaml
+auto-approve: true
+```
 
 ### Commit message
 
