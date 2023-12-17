@@ -161,7 +161,8 @@ describe Webhooks::MergeRequestEventHandler, :integration do
         expect(merge_request.reload.state).to eq("merged")
         expect(Mr::UpdateJob).to have_received(:perform_later).with(
           project.name,
-          open_merge_request.iid
+          open_merge_request.iid,
+          ecosystem_update: true
         )
       end
     end

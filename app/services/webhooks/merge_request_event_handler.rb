@@ -88,7 +88,7 @@ module Webhooks
 
       log(:info, "Triggering open mr update for #{project_name}=>#{mr.package_ecosystem}=>#{mr.directory}")
       updateable_mrs.each do |merge_request|
-        Mr::UpdateJob.perform_later(project_name, merge_request.iid)
+        Mr::UpdateJob.perform_later(project_name, merge_request.iid, ecosystem_update: true)
       end
 
       true
