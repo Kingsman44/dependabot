@@ -45,12 +45,26 @@ module Webhooks
     # @return [Hash]
     def accept
       log(:info, "Accepting merge request !#{mr_iid}")
-      g_mr = gitlab.accept_merge_request(project_name, mr_iid, squash: mr.squash).to_h
-      raise "Failed to accept merge request !#{mr_iid}. Error: #{g_mr['merge_error']}" if g_mr["merge_error"].present?
+      merge_train? ? add_to_merge_train : merge
 
       { merge_request_accepted: true }
     rescue Gitlab::Error::MethodNotAllowed => e
       raise "Failed to accept merge request !#{mr_iid}. Error: #{e.message}"
+    end
+
+    # Accept mr and merge immediately
+    #
+    # @return [void]
+    def merge
+      g_mr = gitlab.accept_merge_request(project_name, mr_iid, squash: mr.squash).to_h
+      raise "Failed to accept merge request !#{mr_iid}. Error: #{g_mr['merge_error']}" if g_mr["merge_error"].present?
+    end
+
+    # Add mr to merge train
+    #
+    # @return [void]
+    def add_to_merge_train
+      gitlab.add_merge_request_to_merge_train(project_name, mr_iid, squash: mr.squash)
     end
 
     # Is a merge request pipeline
@@ -79,6 +93,15 @@ module Webhooks
     # @return [Boolean]
     def fork?
       source_project_id != target_project_id
+    end
+
+    # Merge train option set?
+    #
+    # @return [Boolean]
+    def merge_train?
+      project.configuration
+             .entry(package_ecosystem: mr.package_ecosystem, directory: mr.directory)
+             .dig(:auto_merge, :merge_train)
     end
 
     # Merge request
