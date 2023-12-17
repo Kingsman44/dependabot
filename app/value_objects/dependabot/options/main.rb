@@ -45,6 +45,7 @@ module Dependabot
           open_security_merge_requests_limit: opts[:"open-security-pull-requests-limit"] || 10,
           updater_options: opts[:"updater-options"] || {},
           unsubscribe_from_mr: opts[:"unsubscribe-from-mr"],
+          auto_approve: opts[:"auto-approve"],
           **insecure_code_execution_options,
           **schedule_options
         }

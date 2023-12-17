@@ -9,8 +9,7 @@ describe Dependabot::MergeRequest::CreateService, :integration do
     instance_double(
       "Gitlab::Client",
       rebase_merge_request: nil,
-      accept_merge_request: nil,
-      unsubscribe_from_merge_request: nil
+      accept_merge_request: nil
     )
   end
 
@@ -49,6 +48,7 @@ describe Dependabot::MergeRequest::CreateService, :integration do
           "interval" => "weekly"
         },
         "auto-merge" => auto_merge,
+        "auto-approve" => auto_approve,
         "unsubscribe-from-mr" => unsubscribe
       }]
     }.to_yaml
@@ -65,6 +65,7 @@ describe Dependabot::MergeRequest::CreateService, :integration do
   let(:credentials) { Credentials.call(nil) }
   let(:auto_merge) { true }
   let(:unsubscribe) { false }
+  let(:auto_approve) { false }
 
   let(:existing_mr) { mr }
   let(:closed_mr) { nil }
@@ -177,6 +178,10 @@ describe Dependabot::MergeRequest::CreateService, :integration do
     context "with unsubscribe_from_mr set to true" do
       let(:unsubscribe) { true }
 
+      before do
+        allow(gitlab).to receive(:unsubscribe_from_merge_request)
+      end
+
       it "unsubscribes from merge request" do
         expect(create_mr).to eq(mr)
         expect(gitlab).to have_received(:unsubscribe_from_merge_request).with(mr.project_id, mr.iid)
@@ -187,6 +192,20 @@ describe Dependabot::MergeRequest::CreateService, :integration do
   describe "non standalone", :aggregate_failures do
     context "with new merge request" do
       let(:existing_mr) { nil }
+
+      context "with auto-approve" do
+        let(:auto_approve) { true }
+
+        before do
+          allow(gitlab).to receive(:approve_merge_request)
+        end
+
+        it "automatically approves created merge request" do
+          create_mr
+
+          expect(gitlab).to have_received(:approve_merge_request).with(mr.project_id, mr.iid)
+        end
+      end
 
       context "without fork" do
         it "gets created in same project" do

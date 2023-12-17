@@ -75,6 +75,7 @@ class UpdatesConfigContract < Dry::Validation::Contract
       optional(:"insecure-external-code-execution").filled(:string)
       optional(:"updater-options").hash
       optional(:"unsubscribe-from-mr").filled(:bool?)
+      optional(:"auto-approve").filled(:bool?)
     end
   end
 
