@@ -520,6 +520,24 @@
             "required": [
               "strategy"
             ]
+          },
+          "registries": {
+            "anyOf": [
+              {
+                "const": "*"
+              },
+              {
+                "type": "array",
+                "description": "Allowed registry names from top level registries definition.",
+                "items": {
+                  "type": "string",
+                  "examples": [
+                    "npm",
+                    "docker"
+                  ]
+                }
+              }
+            ]
           }
         }
       },
