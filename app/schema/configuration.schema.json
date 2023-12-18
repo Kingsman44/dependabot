@@ -523,6 +523,7 @@
           }
         }
       },
+      "minItems": 1,
       "required": [
         "package-ecosystem",
         "directory"
