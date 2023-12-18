@@ -6,9 +6,8 @@
       "type": "object",
       "properties": {
         "dependency-type": {
-          "type": "string",
           "description": "Type of dependency",
-          "examples": [
+          "enum": [
             "direct",
             "indirect",
             "all",
@@ -26,45 +25,41 @@
       }
     },
     "ignore": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "properties": {
-          "dependency-name": {
+      "type": "object",
+      "properties": {
+        "dependency-name": {
+          "type": "string",
+          "description": "Name of the dependency.",
+          "examples": [
+            "lodash"
+          ]
+        },
+        "versions": {
+          "type": "array",
+          "items": {
             "type": "string",
-            "description": "Name of the dependency.",
+            "description": "Use to ignore specific versions or ranges of versions.",
             "examples": [
-              "lodash"
+              "^1.0.0",
+              ">~> 2.0"
             ]
-          },
-          "versions": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "description": "Use to ignore specific versions or ranges of versions.",
-              "examples": [
-                "^1.0.0",
-                ">~> 2.0"
-              ]
-            }
-          },
-          "update-types": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "description": "Use to ignore types of updates, such as semver major, minor, or patch updates on version updates.",
-              "examples": [
-                "version-update:semver-major",
-                "version-update:semver-minor",
-                "version-update:semver-patch"
-              ]
-            }
           }
         },
-        "required": [
-          "dependency-name"
-        ]
-      }
+        "update-types": {
+          "type": "array",
+          "items": {
+            "description": "Use to ignore types of updates, such as semver major, minor, or patch updates on version updates.",
+            "enum": [
+              "version-update:semver-major",
+              "version-update:semver-minor",
+              "version-update:semver-patch"
+            ]
+          }
+        }
+      },
+      "required": [
+        "dependency-name"
+      ]
     }
   },
   "type": "object",
@@ -124,9 +119,8 @@
         "type": "object",
         "properties": {
           "package-ecosystem": {
-            "type": "string",
             "description": "Package ecosystem name.",
-            "examples": [
+            "enum": [
               "npm",
               "pip",
               "maven",
@@ -150,18 +144,16 @@
             "type": "object",
             "properties": {
               "interval": {
-                "type": "string",
                 "description": "Schedule interval.",
-                "examples": [
+                "enum": [
                   "daily",
                   "weekly",
                   "monthly"
                 ]
               },
               "day": {
-                "type": "string",
                 "description": "Day of the week to run the schedule.",
-                "examples": [
+                "enum": [
                   "monday",
                   "tuesday",
                   "wednesday",
@@ -259,9 +251,7 @@
                   "items": {
                     "type": "object",
                     "description": "Commit message trailers for development dependencies.",
-                    "additionalProperties": {
-                      "type": "string"
-                    },
+                    "additionalProperties": true,
                     "examples": [
                       {
                         "Changelog": "dependencies-dev"
@@ -415,9 +405,8 @@
             ]
           },
           "versioning-strategy": {
-            "type": "string",
             "description": "Versioning strategy to use when updating dependencies.",
-            "examples": [
+            "enum": [
               "auto",
               "lockfile-only",
               "widen",
@@ -452,73 +441,88 @@
             ]
           },
           "auto-merge": {
-            "type": "object",
-            "properties": {
-              "squash": {
+            "anyOf": [
+              {
                 "type": "boolean",
-                "description": "Set squash option to true for merge request.",
+                "description": "Enable or disable auto merge for merge request.",
                 "examples": [
                   true
                 ]
               },
-              "delay": {
-                "type": "integer",
-                "description": "Delay in seconds before setting 'Merge when pipeline succeeds' option.",
-                "examples": [
-                  10
-                ]
-              },
-              "merge-train": {
-                "type": "boolean",
-                "description": "Add merge request to merge train instead of merging directly.",
-                "examples": [
-                  true
-                ]
-              },
-              "allow": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/definitions/allow"
-                }
-              },
-              "ignore": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/definitions/ignore"
+              {
+                "squash": {
+                  "type": "boolean",
+                  "description": "Set squash option to true for merge request.",
+                  "examples": [
+                    true
+                  ]
+                },
+                "delay": {
+                  "type": "integer",
+                  "description": "Delay in seconds before setting 'Merge when pipeline succeeds' option.",
+                  "examples": [
+                    10
+                  ]
+                },
+                "merge-train": {
+                  "type": "boolean",
+                  "description": "Add merge request to merge train instead of merging directly.",
+                  "examples": [
+                    true
+                  ]
+                },
+                "allow": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/allow"
+                  }
+                },
+                "ignore": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/ignore"
+                  }
                 }
               }
-            },
-            "required": []
+            ]
           },
           "rebase-strategy": {
-            "type": "object",
-            "properties": {
-              "strategy": {
-                "type": "string",
+            "anyOf": [
+              {
                 "description": "Rebase strategy to use for merge request updates.",
-                "examples": [
+                "enum": [
                   "auto",
                   "all",
                   "none"
                 ]
               },
-              "on-approval": {
-                "type": "boolean",
-                "description": "Rebase merge request on approval.",
-                "examples": [
-                  true
-                ]
-              },
-              "with-assignee": {
-                "type": "string",
-                "description": "Define specific assignee that allows to automatically rebase merge request.",
-                "examples": [
-                  "dependabot"
-                ]
+              {
+                "type": "object",
+                "properties": {
+                  "strategy": {
+                    "description": "Rebase strategy to use for merge request updates.",
+                    "enum": [
+                      "auto",
+                      "all",
+                      "none"
+                    ]
+                  },
+                  "on-approval": {
+                    "type": "boolean",
+                    "description": "Rebase merge request on approval.",
+                    "examples": [
+                      true
+                    ]
+                  },
+                  "with-assignee": {
+                    "type": "string",
+                    "description": "Define specific assignee that allows to automatically rebase merge request.",
+                    "examples": [
+                      "dependabot"
+                    ]
+                  }
+                }
               }
-            },
-            "required": [
-              "strategy"
             ]
           },
           "registries": {
