@@ -95,8 +95,8 @@ module Dependabot
         errors = JSON::Validator.fully_validate(schema, config)
         return if errors.empty?
 
-        raise(Schemas::SchemaValidationError, errors.sort.join("\n"))
-      rescue Schemas::SchemaValidationError => e
+        raise(Schemas::ValidationError, errors.sort.join("\n"))
+      rescue Schemas::ValidationError => e
         raise("Validation for #{config_filename} failed:\n#{e.message}") if ENV["RAISE_ON_SCHEMA_ERROR"]
 
         msg = "Json schema validation for #{config_filename} failed. "\

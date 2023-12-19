@@ -39,7 +39,7 @@ describe Dependabot::Options::Registries do
     end
   end
 
-  context "with partially configured credentials" do
+  context "with invalid registry configurations" do
     let(:registries) do
       {
         maven: {
@@ -50,11 +50,26 @@ describe Dependabot::Options::Registries do
           type: "npm-registry",
           url: "https://npm.pkg.github.com",
           username: "test"
+        },
+        npm_invalid: {
+          type: "npm-registry",
+          url: "https://npm.pkg.github.com",
+          auth_token: "test"
+        },
+        hex: {
+          type: "hex-organization",
+          key: "key"
+        },
+        hex_repo: {
+          repo: "private-repo",
+          url: "https://private-repo.example.com",
+          "auth-key": "key",
+          "public-key-fingerprint": "fingerprint"
         }
       }
     end
 
-    it "filters out incorrect partial credentials" do
+    it "filters out incorrect configurations" do
       expect(parsed_registries).to eq(
         {
           "maven" => {
