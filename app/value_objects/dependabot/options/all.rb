@@ -5,8 +5,6 @@ require "pathname"
 
 module Dependabot
   module Options
-    class ConfigurationValidationError < StandardError; end
-
     # :reek:MissingSafeMethod
 
     # All options contained in dependabot configuration file
@@ -20,7 +18,7 @@ module Dependabot
       def initialize(config, project)
         @config = config
         @project = project
-        @schema = Rails.root.join("config/schemas/configuration.schema.json").to_s
+        @schema = Schemas.configuration_schema
         @config_filename = Pathname.new(DependabotConfig.config_filename).basename.to_s
       end
 
@@ -30,9 +28,9 @@ module Dependabot
       #
       # @return [Array<Hash>]
       def transform
+        validate!(merged_config)
         validate_config_options(DependabotConfigContract, merged_config)
         validate_config_options(UpdatesConfigContract, merged_config.slice(:updates))
-        validate!(merged_config)
 
         {
           registries: Registries.new(merged_config[:registries]).transform,
@@ -97,9 +95,9 @@ module Dependabot
         errors = JSON::Validator.fully_validate(schema, config)
         return if errors.empty?
 
-        raise(ConfigurationValidationError, errors.join("\n"))
-      rescue ConfigurationValidationError => e
-        raise("Validation for #{config_filename} failed\n#{e}") if ENV["RAISE_ON_SCHEMA_ERROR"]
+        raise(Schemas::SchemaValidationError, errors.sort.join("\n"))
+      rescue Schemas::SchemaValidationError => e
+        raise("Validation for #{config_filename} failed:\n#{e.message}") if ENV["RAISE_ON_SCHEMA_ERROR"]
 
         msg = "Json schema validation for #{config_filename} failed. "\
         "This will cause application failure in future releases. "\

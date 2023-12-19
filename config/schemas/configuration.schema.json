@@ -121,19 +121,21 @@
           "package-ecosystem": {
             "description": "Package ecosystem name.",
             "enum": [
+              "bundler",
               "npm",
+              "gomod",
               "pip",
+              "docker",
+              "composer",
+              "pub",
+              "cargo",
+              "nuget",
               "maven",
               "gradle",
-              "yarn",
-              "composer",
-              "nuget",
-              "gomod",
-              "cargo",
-              "bundler",
-              "gitsubmodule",
+              "mix",
+              "terraform",
               "elm",
-              "mix"
+              "gitsubmodule"
             ]
           },
           "directory": {
@@ -543,13 +545,13 @@
               }
             ]
           }
-        }
+        },
+        "required": [
+          "package-ecosystem",
+          "directory"
+        ]
       },
-      "minItems": 1,
-      "required": [
-        "package-ecosystem",
-        "directory"
-      ]
+      "minItems": 1
     }
   },
   "required": [
