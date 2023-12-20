@@ -7,81 +7,6 @@ module Dependabot
     class Registries # rubocop:disable Metrics/ClassLength
       include ApplicationHelper
 
-      # Type mapping from yml values in config file to values accepted by dependabot core and supported contracts
-      #
-      # @return [Hash]
-      TYPE_MAPPING = {
-        "maven-repository" => {
-          type: "maven_repository",
-          url: "url",
-          contracts: [PrivateRegistries::NoAuthContract, PrivateRegistries::PasswordContract]
-        },
-        "docker-registry" => {
-          type: "docker_registry",
-          url: "registry",
-          contracts: [PrivateRegistries::NoAuthContract, PrivateRegistries::PasswordContract]
-        },
-        "npm-registry" => {
-          type: "npm_registry",
-          url: "registry",
-          contracts: [
-            PrivateRegistries::NoAuthContract,
-            PrivateRegistries::TokenContract,
-            PrivateRegistries::PasswordContract
-          ]
-        },
-        "composer-repository" => {
-          type: "composer_repository",
-          url: "registry",
-          contracts: [PrivateRegistries::NoAuthContract, PrivateRegistries::PasswordContract]
-        },
-        "git" => {
-          type: "git_source",
-          url: "host",
-          contracts: [PrivateRegistries::NoAuthContract, PrivateRegistries::PasswordContract]
-        },
-        "nuget-feed" => {
-          type: "nuget_feed",
-          url: "url",
-          contracts: [
-            PrivateRegistries::NoAuthContract,
-            PrivateRegistries::TokenContract,
-            PrivateRegistries::PasswordContract
-          ]
-        },
-        "python-index" => {
-          type: "python_index",
-          url: "index-url",
-          contracts: [
-            PrivateRegistries::NoAuthContract,
-            PrivateRegistries::TokenContract,
-            PrivateRegistries::PasswordContract
-          ]
-        },
-        "rubygems-server" => {
-          type: "rubygems_server",
-          url: "host",
-          contracts: [
-            PrivateRegistries::NoAuthContract,
-            PrivateRegistries::TokenContract,
-            PrivateRegistries::PasswordContract
-          ]
-        },
-        "terraform-registry" => {
-          type: "terraform_registry",
-          url: "host",
-          contracts: [PrivateRegistries::NoAuthContract, PrivateRegistries::TokenContract]
-        },
-        "hex-organization" => {
-          type: "hex_organization",
-          contracts: [PrivateRegistries::KeyContract]
-        },
-        "hex-repository" => {
-          type: "hex_repository",
-          contracts: [PrivateRegistries::HexPrivateRepositoryContract]
-        }
-      }.freeze
-
       # Registries options
       #
       # @param [Hash] registries
@@ -106,6 +31,13 @@ module Dependabot
       # @return [Hash]
       attr_reader :registries
 
+      delegate :registries_token_schema,
+               :registries_no_auth_schema,
+               :registries_hex_schema,
+               :registries_key_schema,
+               :registries_password_schema,
+               to: Schemas
+
       # Update registry hash
       #
       # dependabot-core uses specific credentials hash depending on registry types with keys as strings
@@ -115,10 +47,10 @@ module Dependabot
       # @return [Hash]
       def transform_registry_values(registry)
         type = registry[:type]
-        mapped_type = TYPE_MAPPING[type]&.except(:contracts)
+        mapped_type = type_mapping[type]&.except(:schemas)
         return warn_unsupported_registry(type) unless mapped_type
 
-        result = config_validation_result(registry, TYPE_MAPPING[type][:contracts])
+        result = config_validation_result(registry, type_mapping[type][:schemas])
         return warn_incorrect_registry(type, result.reverse.find(&:failure?)) unless result.any?(&:success?)
 
         transformers.fetch(type, transformers["default"]).call(registry, mapped_type).compact
@@ -127,12 +59,12 @@ module Dependabot
       # Log warning for partially configured credentials
       #
       # @param [String] type
-      # @param [Dry::Validation::Result] result
+      # @param [Schemas::ValidationResult] result
       # @return [nil]
       def warn_incorrect_registry(type, result)
         log(
           :error,
-          "Detected schema errors for registry type '#{type}': [#{ContractSchemaError.format(result, '; ')}]"
+          "Detected schema errors for registry type '#{type}': [#{result.error_message('; ')}]"
         )
         nil
       end
@@ -149,10 +81,10 @@ module Dependabot
       # Check if registry credentials block is valid
       #
       # @param [Hash] registry
-      # @param [Array<Dry::Validation::Contract>] contracts
-      # @return [Array<Dry::Validation::Result>]
-      def config_validation_result(registry, contracts)
-        contracts.map { |contract| contract.new.call(registry) }
+      # @param [Array<Hash>] schemas
+      # @return [Array<Schemas::ValidationResult>]
+      def config_validation_result(registry, schemas)
+        schemas.map { |schema| Schemas::ValidationResult.new(JSON::Validator.fully_validate(schema, registry)) }
       end
 
       # Strip protocol from registries of specific type
@@ -166,6 +98,67 @@ module Dependabot
         return url unless %w[npm-registry docker-registry terraform-registry].include?(type)
 
         url.gsub(%r{https?://}, "")
+      end
+
+      # Type mapping from yml values in config file to supported schemas
+      #
+      # @return [Hash]
+      def type_mapping
+        @type_mapping ||= {
+          "maven-repository" => {
+            type: "maven_repository",
+            url: "url",
+            schemas: [registries_no_auth_schema, registries_password_schema]
+          },
+          "docker-registry" => {
+            type: "docker_registry",
+            url: "registry",
+            schemas: [registries_no_auth_schema, registries_password_schema]
+          },
+          "npm-registry" => {
+            type: "npm_registry",
+            url: "registry",
+            schemas: [registries_no_auth_schema, registries_token_schema, registries_password_schema]
+          },
+          "composer-repository" => {
+            type: "composer_repository",
+            url: "registry",
+            schemas: [registries_no_auth_schema, registries_password_schema]
+          },
+          "git" => {
+            type: "git_source",
+            url: "host",
+            contracts: [registries_no_auth_schema, registries_password_schema]
+          },
+          "nuget-feed" => {
+            type: "nuget_feed",
+            url: "url",
+            schemas: [registries_no_auth_schema, registries_token_schema, registries_password_schema]
+          },
+          "python-index" => {
+            type: "python_index",
+            url: "index-url",
+            schemas: [registries_no_auth_schema, registries_token_schema, registries_password_schema]
+          },
+          "rubygems-server" => {
+            type: "rubygems_server",
+            url: "host",
+            schemas: [registries_no_auth_schema, registries_token_schema, registries_password_schema]
+          },
+          "terraform-registry" => {
+            type: "terraform_registry",
+            url: "host",
+            schemas: [registries_no_auth_schema, registries_token_schema]
+          },
+          "hex-organization" => {
+            type: "hex_organization",
+            schemas: [registries_key_schema]
+          },
+          "hex-repository" => {
+            type: "hex_repository",
+            schemas: [registries_hex_schema]
+          }
+        }
       end
 
       # :reek:DuplicateMethodCall
