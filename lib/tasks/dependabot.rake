@@ -171,11 +171,11 @@ namespace :dependabot do
   end
 
   desc "Validate config file"
-  task(:validate, [:project] => :environment) do |_task, args|
+  task(:validate, %i[project branch] => :environment) do |_task, args|
     include ApplicationHelper
 
     log(:info, "Validating config '#{DependabotConfig.config_filename}'")
-    Dependabot::Config::Fetcher.call(args[:project], update_cache: true)
+    Dependabot::Config::Fetcher.call(args[:project], branch: args[:branch] || DependabotConfig.config_branch)
 
     log(:info, "Configuration is valid")
   rescue ContractSchemaError => e
