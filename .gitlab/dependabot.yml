@@ -13,6 +13,7 @@ updates:
         - changelog: security
     reviewers:
       - andrcuns
+    auto-approve: true
     auto-merge:
       merge-train: true
       ignore:
@@ -27,6 +28,7 @@ updates:
         - changelog: dev-dependency
     reviewers:
       - andrcuns
+    auto-approve: true
     auto-merge:
       merge-train: true
   - package-ecosystem: terraform
@@ -38,5 +40,6 @@ updates:
         - changelog: deploy
     reviewers:
       - andrcuns
+    auto-approve: true
     auto-merge:
       merge-train: true
