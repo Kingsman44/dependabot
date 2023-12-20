@@ -1,6 +1,8 @@
 import { defineConfig } from "vitepress";
 import { env } from "process";
 import { apiDocs } from "./apiDocs";
+import { resolve } from "path";
+import { copyFileSync } from "fs";
 
 const version = env["CI_COMMIT_TAG"];
 const ref = version || "main";
@@ -88,7 +90,7 @@ export default defineConfig({
         items: [
           { text: "Authentication", link: "/api/authentication.html" },
           { text: "Pagination", link: "/api/pagination.html" },
-          { text: "API Reference", ...apiDocs() },
+          { text: "API Reference", ...apiDocs() }
         ]
       },
       {
@@ -96,9 +98,14 @@ export default defineConfig({
         collapsible: true,
         items: [
           { text: "Rake tasks", link: "/administration/rake.html" },
-          { text: "Background jobs", link: "/administration/background-jobs.html" },
+          { text: "Background jobs", link: "/administration/background-jobs.html" }
         ]
       }
     ]
+  },
+  buildEnd: () => {
+    const source = resolve(__dirname, "../../config/schemas/configuration.schema.json");
+    const target = resolve(__dirname, "../../vitepress/dependabot-gitlab-schema.json");
+    copyFileSync(source, target);
   }
 });
