@@ -4,7 +4,7 @@ source "https://rubygems.org"
 
 ruby "~> 3.1"
 
-gem "anyway_config", "~> 2.5"
+gem "anyway_config", "~> 2.6"
 gem "bcrypt", "~> 3.1"
 gem "bootsnap", ">= 1.4.2", require: false
 gem "dependabot-omnibus", "0.238.0"
