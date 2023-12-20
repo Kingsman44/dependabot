@@ -10,6 +10,10 @@ It is possible to define local configuration file that will be used if no config
 
 See [configuration file](./environment.md#configuration-file) section for more details about configuration file locations.
 
+## JSON schema
+
+It is possible to use `json schema` to help validate configuration file. It is available at [dependabot-gitlab-schema](/dependabot-gitlab-schema.json).
+
 ## GitHub configuration
 
 `dependabot-gitlab` strives to achieve parity with all upstream options of GitHub native implementations, so majority of options described in github documentation are valid. For full list of options, see:
