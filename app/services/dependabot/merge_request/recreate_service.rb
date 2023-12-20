@@ -40,6 +40,7 @@ module Dependabot
       private
 
       delegate :package_ecosystem, :directory, to: :mr
+      delegate :configuration, to: :project, prefix: :project
 
       attr_reader :project_name, :mr_iid, :discussion_id
 

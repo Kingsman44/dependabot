@@ -48,7 +48,7 @@ module Dependabot
       rescue Dependabot::UnexpectedExternalCode
         raise ExternalCodeExecutionError.new(package_ecosystem, directory)
       ensure
-        FileUtils.rm_r(repo_contents_path, force: true, secure: true) if repo_contents_path
+        FileUtils.rm_r(repo_contents_path, force: true, secure: true) if project.configuration && repo_contents_path
       end
 
       private
@@ -59,9 +59,18 @@ module Dependabot
       #
       # @return [Project]
       def project
-        @project ||= fetch_config.then do |config|
-          fork_id = (gitlab.project(project_name).to_h.dig("forked_from_project", "id") if config_entry(config)[:fork])
-          Project.new(name: project_name, configuration: config, forked_from_id: fork_id)
+        @project ||= Project.new(name: project_name)
+      end
+
+      # Project configuration
+      #
+      # @return [Configuration]
+      def project_configuration
+        @project_configuration ||= fetch_config.then do |config|
+          fork_id = config.forked ? gitlab.project(project_name).to_h.dig("forked_from_project", "id") : nil
+
+          project.forked_from_id = fork_id
+          project.configuration = config
         end
       end
 

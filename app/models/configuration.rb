@@ -9,6 +9,7 @@
 class Configuration
   include Mongoid::Document
 
+  field :forked, type: Boolean, default: false
   field :updates, type: Array, default: []
   field :registries, type: Registries, default: Registries.new({})
 
@@ -75,8 +76,10 @@ class Configuration
   end
 
   class Entity < Grape::Entity
+    expose :forked,
+           documentation: { type: "Boolean", desc: "Forked project" }
     expose :updates,
-           :documentation => { :type => "Array", :desc => "Array of configuration updates" },
+           documentation: { type: "Array", desc: "Array of configuration updates" },
            unless: ->(config, _options) { config.updates.empty? }
     expose :registries,
            using: Registries::Entity,
@@ -115,7 +118,8 @@ class Configuration
             }
           }
         ],
-        registries: Registries::Entity.example_response
+        registries: Registries::Entity.example_response,
+        forked: false
       }
     end
   end
