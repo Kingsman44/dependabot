@@ -1,3 +1,66 @@
+## 3.12.0-alpha.1 (2023-12-21)
+
+### 🚀 New features (4 changes)
+
+- [Add json schema for dependabot.yml configuration file](dependabot-gitlab/dependabot@eb64902ed02212fb2bb0fc2724b6383c0cdf5a6e) by @andrcuns. See merge request dependabot-gitlab/dependabot!2582
+- [Support auto-merge via merge-train endpoints ](dependabot-gitlab/dependabot@c75b184d386bf1192f85a1348d8bf25eef6f349f) by @andrcuns. See merge request dependabot-gitlab/dependabot!2574
+- [Add option to automatically approve dependency update merge request](dependabot-gitlab/dependabot@4ca74d03a6cc89ba31aa1be6d0d9cf04c6e726ce) by @andrcuns. See merge request dependabot-gitlab/dependabot!2573
+- [Add option to disable job within UI](dependabot-gitlab/dependabot@adefc527d3cdeb66c28e8966ed32838df9130490) by @andrcuns. See merge request dependabot-gitlab/dependabot!2560
+
+### 🐞 Bug Fixes (7 changes)
+
+- [Fix local configuration variable name and improve error handling](dependabot-gitlab/dependabot@2912c1ecbc24aed51e95793df16ca09c1154e0a0) by @andrcuns. See merge request dependabot-gitlab/dependabot!2589
+- [Correctly handle project not found errors](dependabot-gitlab/dependabot@a58134215040ab37518c177d50d785a37f744568) by @andrcuns. See merge request dependabot-gitlab/dependabot!2584
+- [Correctly handle missing configuration](dependabot-gitlab/dependabot@0f98d7ea654bc248a1a24838cb6b31a94ce33323) by @andrcuns. See merge request dependabot-gitlab/dependabot!2584
+- [Fix configuration validation task](dependabot-gitlab/dependabot@0a19be80ca9aeefae4837a7bb9716b17d362a04e) by @andrcuns. See merge request dependabot-gitlab/dependabot!2583
+- [Add missing api request logging](dependabot-gitlab/dependabot@b2c75c4bd4c79edf81b6d10dbf7bf7eb98e69364) by @andrcuns. See merge request dependabot-gitlab/dependabot!2579
+- [Do not trigger rebase for all ecosystem mrs with rebase strategy - auto](dependabot-gitlab/dependabot@6c54a3d26e9de6a44f6ee62cf31520a6e0b163f3) by @andrcuns. See merge request dependabot-gitlab/dependabot!2575
+- [Fix re-enabling dependency update job](dependabot-gitlab/dependabot@70c2852489166c8f5e745ce82eeec716f3912aa7) by @andrcuns. See merge request dependabot-gitlab/dependabot!2569
+
+### 📦 Dependency updates (4 changes)
+
+- [Bump sentry-rails from 5.15.0 to 5.15.2](dependabot-gitlab/dependabot@b18ea2d06ae4aa9dceb6bb1be50057f600674f1f) by @andrcuns. See merge request dependabot-gitlab/dependabot!2586
+- [Bump sentry-sidekiq from 5.15.0 to 5.15.2](dependabot-gitlab/dependabot@9539c66f1859dbf4d493e9bc054bd9a4d91b8b22) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2587
+- [Bump anyway_config from 2.5.4 to 2.6.0](dependabot-gitlab/dependabot@dd8444ef758c513bcc559ee060209f50d898ea12) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2585
+- [Bump sidekiq-cron from 1.11.0 to 1.12.0](dependabot-gitlab/dependabot@eed73a0410a92928ac2cbe97a2afa223572ffe6c) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2556
+
+### 📦🔧 Development dependency updates (9 changes)
+
+- [Bump vue from 3.3.11 to 3.3.12](dependabot-gitlab/dependabot@158ab8f112e067d9c6e7b7b4eae89e9ca26fcfe7) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2577
+- [Bump vitepress from 1.0.0-rc.31 to 1.0.0-rc.32](dependabot-gitlab/dependabot@9b329ba3d70d9536989de31937be186d11e47cdc) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2576
+- [Bump rubocop-rails from 2.22.2 to 2.23.0](dependabot-gitlab/dependabot@04f8d98c50d39bf1bff7941ddc87bc18166a9320) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2572
+- [Bump rubocop-performance from 1.19.1 to 1.20.0](dependabot-gitlab/dependabot@ade77abda666ecde8b9052acb029fced08cfd6ee) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2571
+- [Bump rubocop from 1.58.0 to 1.59.0](dependabot-gitlab/dependabot@10ba8ffea3051868cc4d7ace3f13da290b803e80) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2566
+- [Bump prettier from 3.1.0 to 3.1.1](dependabot-gitlab/dependabot@f7243090495aee896605ab795143e056a7f1ae5b) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2563
+- [Bump vue from 3.3.10 to 3.3.11](dependabot-gitlab/dependabot@c7e851460d5d3a0b2777f844ef043a96d001bf02) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2564
+- [[Security] Bump vite from 5.0.2 to 5.0.7](dependabot-gitlab/dependabot@c1a5d171d81c88f2c9819275937e4e71b06277bf) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2565
+- [Bump @types/node from 20.10.3 to 20.10.4](dependabot-gitlab/dependabot@534d73c580e6f7f99b59f363b02b5cd0d0323864) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2562
+
+### 🔧 CI changes (2 changes)
+
+- [Improve E2E test environment setup](dependabot-gitlab/dependabot@8ec3ebaeae1aae611a3d87b13d464f0cc84c78d1) by @andrcuns. See merge request dependabot-gitlab/dependabot!2560
+- [Add environment stop to e2e tests](dependabot-gitlab/dependabot@f2434c5aa79f69fc142c4d0cf88d4851b86b0250) by @andrcuns. See merge request dependabot-gitlab/dependabot!2557
+
+### 🧰 Maintenance (7 changes)
+
+- [Use default logger for api request logging](dependabot-gitlab/dependabot@1469e90c6d24e832b4a0054ea3de5c41d0e48a05) by @andrcuns. See merge request dependabot-gitlab/dependabot!2580
+- [Ignore error caused by merge train pipeline event](dependabot-gitlab/dependabot@f0487b6267620f517d36d0f49ca1c745225fa368) by @andrcuns. See merge request dependabot-gitlab/dependabot!2578
+- [Refactor e2e test mocking setup](dependabot-gitlab/dependabot@d65d595dc27b4fe13b4768902ea8e38e0b6125f0) by @andrcuns. See merge request dependabot-gitlab/dependabot!2570
+- [Add dependency update e2e test](dependabot-gitlab/dependabot@e543aad772b952cce041be9aa51fe87ae628fa62) by @andrcuns. See merge request dependabot-gitlab/dependabot!2568
+- [Add missing bootsnap to ecosystem images](dependabot-gitlab/dependabot@d7dba93f6859227872cc4f10c7db8d7681783142) by @andrcuns.
+- [Precompile bootsnap code for faster boot time](dependabot-gitlab/dependabot@26da5ed5ba995c020893e5da9660388c95fa2281) by @andrcuns. See merge request dependabot-gitlab/dependabot!2567
+- [Improve sentry sample rate configuration](dependabot-gitlab/dependabot@0abebd71ba370ab7a9a5bc52192554ca8d9f423f) by @andrcuns. See merge request dependabot-gitlab/dependabot!2558
+
+### 📄 Documentation updates (1 change)
+
+- [Add badges to main README](dependabot-gitlab/dependabot@fc21865d461fee659202a7b23d638c379310c37e) by @andrcuns.
+
+### 🚀 Deployment changes (3 changes)
+
+- [Bump hashicorp/google from 5.8.0 to 5.10.0 in /deploy](dependabot-gitlab/dependabot@c339c6f76c20f12c7f9606555455d1e808ddabbb) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2588
+- [Bump hashicorp/google from 5.7.0 to 5.8.0 in /deploy](dependabot-gitlab/dependabot@439a61a00b87943b0b747e81c314dbc6f3788b2e) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2561
+- [Explicitly set sensitive values via set_sensitive method](dependabot-gitlab/dependabot@e16cd8deca8f211e06427c6bd7cb295fcf905f59) by @andrcuns. See merge request dependabot-gitlab/dependabot!2559
+
 ## 3.11.0-alpha.1 (2023-12-08)
 
 ### 🐞 Bug Fixes (1 change)
