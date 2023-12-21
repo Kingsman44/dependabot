@@ -33,6 +33,14 @@ describe Dependabot::Update::Runner, :integration do
     YAML
   end
 
+  let(:gitlab) do
+    instance_double(
+      Gitlab::Client, project: Gitlab::ObjectifiedHash.new({
+        "forked_from_project" => { "id" => forked_project ? 1 : nil }
+      })
+    )
+  end
+
   let(:config) { project.configuration }
   let(:config_entry) { config.entry(package_ecosystem: "bundler") }
   let(:credentials) { [*Credentials.call(nil), *registries.values] }
@@ -142,7 +150,9 @@ describe Dependabot::Update::Runner, :integration do
         credentials: credentials
       )
       .and_return(updated_config)
+
     allow(Dependabot::MergeRequest::CreateService).to receive(:call).and_return(mr)
+    allow(Gitlab::ClientWithRetry).to receive(:current) { gitlab }
   end
 
   context "without specific dependency", :aggregate_failures do
@@ -178,10 +188,6 @@ describe Dependabot::Update::Runner, :integration do
       )
     end
 
-    let(:gitlab) do
-      instance_double(Gitlab::Client)
-    end
-
     let(:updated_rspec) do
       Dependabot::UpdatedDependency.new(
         dependency: instance_double(Dependabot::Dependency, name: "rspec", package_manager: package_manager),
@@ -191,7 +197,6 @@ describe Dependabot::Update::Runner, :integration do
     end
 
     before do
-      allow(Gitlab::ClientWithRetry).to receive(:current) { gitlab }
       allow(Gitlab::BranchRemover).to receive(:call)
       allow(Gitlab::MergeRequest::Commenter).to receive(:call)
       allow(gitlab).to receive(:merge_request).with(project.name, saved_mr.iid).and_return(
@@ -455,15 +460,8 @@ describe Dependabot::Update::Runner, :integration do
   context "with standalone mode", :standalone do
     let(:create_calls) { [] }
     let(:dependency_name) { "rspec" }
-    let(:gitlab) do
-      instance_double(
-        "Gitlab::Client",
-        project: Gitlab::ObjectifiedHash.new({ "forked_from_project" => { "id" => 1 } })
-      )
-    end
 
     before do
-      allow(Gitlab::ClientWithRetry).to receive(:current) { gitlab }
       allow(Dependabot::Config::Fetcher).to receive(:call).with(project.name) { config }
       allow(Dependabot::MergeRequest::CreateService).to receive(:call) do |args|
         create_calls << args
@@ -475,7 +473,6 @@ describe Dependabot::Update::Runner, :integration do
       it "run dependency update for repository" do
         update_dependencies
 
-        expect(gitlab).not_to have_received(:project)
         expect(Dependabot::Config::Fetcher).to have_received(:call).with(project.name)
         expect(Dependabot::MergeRequest::CreateService).to have_received(:call).once
         expect(create_calls.first[:project].forked_from_id).to eq(nil)

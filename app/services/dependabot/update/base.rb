@@ -18,6 +18,8 @@ module Dependabot
 
       attr_reader :project_name, :ungrouped_dependencies
 
+      # :nocov:
+
       # Project
       #
       # @return [Project]
@@ -31,6 +33,8 @@ module Dependabot
       def project_configuration
         raise("Implement #{self.class}#project_configuration")
       end
+
+      # :nocov:
 
       # Perform dependency grouping if groups are configured
       #
