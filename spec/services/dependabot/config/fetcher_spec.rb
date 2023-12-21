@@ -41,8 +41,6 @@ describe Dependabot::Config::Fetcher do
   end
 
   context "with local config" do
-    let(:local_config_file) { "spec/fixture/gitlab/responses/dependabot.yml" }
-
     let(:local_config) do
       File.read("spec/fixture/gitlab/responses/dependabot.yml").then do |conf|
         Configuration.new(**Dependabot::Options::All.new(conf, project).transform)
@@ -65,8 +63,20 @@ describe Dependabot::Config::Fetcher do
         .and_raise(Gitlab::Error::NotFound.new(response_mock))
     end
 
-    it "fetches config from local file" do
-      expect(fetched_config).to eq(local_config)
+    context "when file exists" do
+      let(:local_config_file) { "spec/fixture/gitlab/responses/dependabot.yml" }
+
+      it "fetches config from local file" do
+        expect(fetched_config).to eq(local_config)
+      end
+    end
+
+    context "when file does not exist" do
+      let(:local_config_file) { "spec/fixture/gitlab/responses/dependabot.yml.not_found" }
+
+      it "raises MissingConfigurationError" do
+        expect { fetched_config }.to raise_error(Dependabot::MissingConfigurationError)
+      end
     end
   end
 end

@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
 module Dependabot
-  module Config
-    class MissingConfigurationError < StandardError; end
+  class MissingConfigurationError < StandardError; end
 
+  module Config
     class Fetcher < ApplicationService
       using Rainbow
 

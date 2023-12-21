@@ -197,7 +197,7 @@ module Dependabot
             project.path_with_namespace,
             branch: DependabotConfig.config_branch || project.default_branch
           )
-        rescue Config::MissingConfigurationError
+        rescue MissingConfigurationError
           nil
         end
 
