@@ -17,6 +17,10 @@ module Dependabot
           super
         end
 
+        private
+
+        delegate :configuration, to: :project, prefix: :project
+
         # Fetch up to date config if app is not integrated
         #
         # @return [void]

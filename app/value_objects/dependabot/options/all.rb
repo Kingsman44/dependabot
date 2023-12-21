@@ -33,6 +33,7 @@ module Dependabot
         validate_config_options(UpdatesConfigContract, merged_config.slice(:updates))
 
         {
+          forked: yml[:fork],
           registries: Registries.new(merged_config[:registries]).transform,
           updates: merged_config[:updates].map do |configuration|
             {
@@ -47,7 +48,7 @@ module Dependabot
               **DependencyGroups.new(configuration).transform
             }.compact
           end
-        }
+        }.compact
       end
 
       private

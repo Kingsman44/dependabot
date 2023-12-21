@@ -16,9 +16,9 @@ module Dependabot
 
       private
 
-      delegate :configuration, to: :project, prefix: :project
-
       attr_reader :project_name, :ungrouped_dependencies
+
+      # :nocov:
 
       # Project
       #
@@ -26,6 +26,15 @@ module Dependabot
       def project
         raise("Implement #{self.class}#project")
       end
+
+      # Project configuration
+      #
+      # @return [Configuration]
+      def project_configuration
+        raise("Implement #{self.class}#project_configuration")
+      end
+
+      # :nocov:
 
       # Perform dependency grouping if groups are configured
       #
@@ -117,8 +126,8 @@ module Dependabot
       #
       # @param [Configuration] config
       # @return [Hash]
-      def config_entry(config = project_configuration)
-        @config_entry ||= config
+      def config_entry
+        @config_entry ||= project_configuration
                           .entry(package_ecosystem: package_ecosystem, directory: directory)
                           .tap { |entry| raise_missing_entry_error unless entry }
       end
