@@ -117,7 +117,7 @@ describe Dependabot::Projects::Registration::Service, :integration do
   context "with non existing project" do
     context "without configuration" do
       before do
-        allow(Dependabot::Config::Fetcher).to receive(:call).and_raise(Dependabot::Config::MissingConfigurationError)
+        allow(Dependabot::Config::Fetcher).to receive(:call).and_raise(Dependabot::MissingConfigurationError)
       end
 
       it_behaves_like "project registration skipped"
@@ -145,7 +145,7 @@ describe Dependabot::Projects::Registration::Service, :integration do
 
     context "without config" do
       before do
-        allow(Dependabot::Config::Fetcher).to receive(:call).and_raise(Dependabot::Config::MissingConfigurationError)
+        allow(Dependabot::Config::Fetcher).to receive(:call).and_raise(Dependabot::MissingConfigurationError)
         allow(Dependabot::Projects::Remover).to receive(:call)
       end
 
