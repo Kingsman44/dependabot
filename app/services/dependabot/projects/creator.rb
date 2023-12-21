@@ -91,7 +91,7 @@ module Dependabot
         @config ||= begin
           branch = DependabotConfig.config_branch || default_branch
           Config::Fetcher.call(project_name, branch: branch)
-        rescue Config::MissingConfigurationError
+        rescue MissingConfigurationError
           log(:debug, "Project #{project_name} does not have configuration!")
           nil
         rescue Gitlab::Error::BadRequest
