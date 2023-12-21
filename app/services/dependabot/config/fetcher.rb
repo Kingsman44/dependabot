@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
 module Dependabot
-  module Config
-    class MissingConfigurationError < StandardError; end
+  class MissingConfigurationError < StandardError; end
 
+  module Config
     class Fetcher < ApplicationService
       using Rainbow
 
@@ -38,9 +38,11 @@ module Dependabot
       #
       # @return [String]
       def local_config
-        return unless config_local_filename && ::File.exist?(config_local_filename)
+        unless ::File.exist?(config_local_filename)
+          raise(MissingConfigurationError, "Local configuration file #{config_local_filename} not found!")
+        end
 
-        log(:debug, "Using local '#{config_local_filename}' configuration")
+        log(:info, "Found local configuration file #{config_local_filename.bright}")
         ::File.read(config_local_filename)
       end
 
@@ -48,11 +50,15 @@ module Dependabot
       #
       # @return [String]
       def raw_config
-        log(:info, "Fetching configuration for #{project_name.bright} from #{branch.bright}")
+        log(:info, <<~INFO.strip)
+          Fetching configuration file #{config_filename.bright} from branch #{branch.bright} for project #{project_name.bright}
+        INFO
         gitlab.file_contents(project_name, config_filename, branch)
       rescue Gitlab::Error::NotFound
-        log(:debug, "Configuration '#{config_filename}' not found!")
-        return local_config if local_config
+        if config_local_filename
+          log(:info, "Configuration file #{config_filename.bright} not found, attempting to use local configuration!")
+          return local_config
+        end
 
         raise(MissingConfigurationError, "#{config_filename} not present in #{project_name}'s branch #{branch}")
       end
