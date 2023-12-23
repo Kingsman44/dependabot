@@ -1,0 +1,22 @@
+input[type="search"] {
+  width: 300px;
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  margin-right: 5px;
+}
+.search-container {
+  display: flex;
+  align-items: center;
+}
+.clear-search {
+  background-color: #ff0000;
+  color: #ffffff;
+  border: none;
+  padding: 8px 12px;
+  text-decoration: none;
+  cursor: pointer;
+}
+.clear-search:hover {
+  background-color: #ff3333;
+}
