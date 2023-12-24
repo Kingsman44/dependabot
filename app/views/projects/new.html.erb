@@ -1,7 +1,7 @@
 <% provide(:title, "New Project") %>
 
-<h1>New Project</h1>
-<%= render partial: 'header' %>
+<%= render partial: 'header', locals: { page: "New Project" } %>
+<h2>New Project</h1>
 <% flash.each do |type, msg| %>
   <p>
     <strong><%= type %></strong>: <%= msg %>
