@@ -1,5 +1,8 @@
-<div class="header-button-container">
-  <%= button_to "Home", root_path, method: :get %>
-  <%= button_to "v#{version}", "https://dependabot-gitlab.gitlab.io/dependabot", method: :get, style: "margin-left: 5px" %>
-  <%= button_to "Logout", logout_path, method: :delete, title: "Logout", style: "margin-left: 5px" unless AppConfig.anonymous_access %>
-</div>
+<% klazz = %w[btn btn-primary btn-sm] %>
+
+<nav aria-label="breadcrumb" class="border-bottom position-sticky">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><%= link_to "Home", root_path %></li>
+    <li class="breadcrumb-item active" aria-current="page"><%= page %></li>
+  </ol>
+</nav>

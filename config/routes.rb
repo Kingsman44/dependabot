@@ -9,7 +9,7 @@ Rails.application.routes.draw do
   Healthcheck.routes(self)
 
   concern :paginatable do
-    get "(page/:page)", action: :index, on: :collection, as: ""
+    get "(page/:page)", action: :projects_table, on: :collection, as: ""
   end
 
   mount Sidekiq::Web, at: "/sidekiq"
@@ -26,5 +26,6 @@ Rails.application.routes.draw do
   put "/jobs/:id/toggle", to: "job#toggle", as: "job_toggle"
 
   get "new_project", to: "projects#new"
-  resources :projects, only: %i[index create update destroy], concerns: :paginatable
+  get "projects_table", to: "projects#table", concerns: :paginatable
+  resources :projects, only: %i[index create update destroy]
 end
