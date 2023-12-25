@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 import { env } from "process";
 
-const setupEnv = env.SETUP_E2E_ENVIRONMENT == "true"
+const setupEnv = env.SETUP_E2E_ENVIRONMENT == "true";
 const setup = [
   {
     name: "setup",
@@ -16,7 +16,7 @@ const setup = [
 const projects = [
   {
     name: "save-screenshot",
-    testMatch: "save-screenshot.ts",
+    testMatch: "save-screenshot.ts"
   },
   {
     name: "api",
@@ -27,7 +27,7 @@ const projects = [
     name: "ui",
     testMatch: "ui/**/*.spec.ts",
     dependencies: setupEnv ? ["setup", "save-screenshot"] : ["save-screenshot"]
-  },
+  }
 ];
 
 /**
@@ -44,7 +44,11 @@ export default defineConfig({
   /* Do not run tests in parallel because of mock server */
   workers: 1,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
-  reporter: [["list"], ["junit", { outputFile: "tmp/playwright.xml" }], ["allure-playwright", { outputFolder: "tmp/allure-results" }]],
+  reporter: [
+    ["list"],
+    ["junit", { outputFile: "tmp/playwright.xml" }],
+    ["allure-playwright", { outputFolder: "tmp/allure-results", detail: false }]
+  ],
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('/')`. */
