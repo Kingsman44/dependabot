@@ -5,14 +5,12 @@
   <div class="container-fluid mt-2">
     <div class="d-flex justify-content-between">
       <h2>Projects</h2>
-      <%=
-        button_to "New project",
-                  new_project_path,
-                  title: "New project",
-                  method: :get,
-                  id: :add_new_project,
-                  class: "btn btn-primary"
-      %>
+      <div class="dropdown">
+        <button type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown">
+          New project
+        </button>
+        <%= render partial: "add_project" %>
+      </div>
     </div>
     <div data-controller="projects" data-projects-url-value=<%= projects_table_path %>>
       <div class="row bottom-border mt-3">

@@ -3,11 +3,6 @@
 class ProjectsController < ApplicationController
   before_action :authenticate_user!
 
-  # Render add new project page
-  #
-  # @return [void]
-  def new; end
-
   # Render index projects page
   #
   # @return [void]

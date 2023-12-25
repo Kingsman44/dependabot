@@ -26,6 +26,5 @@ Rails.application.routes.draw do
   put "/jobs/:id/toggle", to: "job#toggle", as: "job_toggle"
 
   resources :projects, only: %i[index create update destroy]
-  get "/projects/new", to: "projects#new", as: "new_project"
   get "/projects/table", to: "projects#table", concerns: :paginatable, as: "projects_table"
 end
