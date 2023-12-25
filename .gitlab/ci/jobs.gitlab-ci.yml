@@ -250,7 +250,7 @@ include:
   stage: static analysis
   extends:
     - .snyk_runner
-    - .ruby_runner
+    - .node_runner
   variables:
     CHECK_APP_VULNERABILITIES: "false"
   script:
@@ -363,7 +363,7 @@ include:
 #
 .coverage:
   stage: report
-  extends: .ruby_runner
+  extends: .node_runner
   variables:
     MAX_ROWS: 5
     OUTPUT_STYLE: block
@@ -372,7 +372,7 @@ include:
   when: always
   before_script:
     - .gitlab/script/download-coverage.sh
-    - !reference [.ruby_runner, before_script]
+    - !reference [.node_runner, before_script]
   script:
     - bundle exec rake "ci:merge_coverage"
     - |
@@ -415,6 +415,7 @@ include:
   stage: release
   variables:
     CHANGELOG_FILE: release_notes.md
+    RAILS_ENV: production # workaround to skip js runtime check
   script:
     - bundle exec rake "release:changelog[$CI_COMMIT_TAG,$CHANGELOG_FILE]"
   release:
@@ -423,14 +424,14 @@ include:
   interruptible: false
 
 .update_chart:
-  extends: .ruby_runner
+  extends: .node_runner
   stage: release
   script:
     - bundle exec rake "release:chart[$CI_COMMIT_TAG]"
   interruptible: false
 
 .update_standalone:
-  extends: .ruby_runner
+  extends: .node_runner
   stage: release
   script:
     - bundle exec rake "release:standalone[$CI_COMMIT_TAG]"
