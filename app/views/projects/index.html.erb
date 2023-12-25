@@ -1,20 +1,49 @@
 <% provide(:title, "Dependabot GitLab") %>
 
-<%= render partial: 'header' %>
-<h1>Projects</h1>
-<%= button_to "Add new project", new_project_path, title: "Add new project", method: :get, id: :add_new_project %>
-<hr class="solid">
-<div class="search-container">
-<%= form_with url: projects_path, method: :get, id: "search-form" do |form| %>
-  <div>
-    <%= form.search_field :project_name, placeholder: "Project name", id: "search-input" %>
-    <%= form.submit "Search", class: "submit-search", id: "search-submit" %>
+<%= render partial: 'header', locals: { page: "Projects" } %>
+<div class="container-fluid mt-2">
+  <div class="d-flex justify-content-between">
+    <h2>Projects</h2>
+    <%=
+      button_to "New project",
+                new_project_path,
+                title: "New project",
+                method: :get,
+                id: :add_new_project,
+                class: "btn btn-primary"
+    %>
   </div>
-<% end %>
-<%= button_to "✖", projects_path, method: :get, class: "clear-search", style: "margin-left: 1px" %>
+  <div data-controller="projects" data-projects-url-value=<%= projects_table_path %>>
+    <div class="row bottom-border mt-3">
+      <ul class="nav nav-tabs bottom-border-0">
+        <li class="nav-item" role="presentation">
+          <button class="nav-link project-tab active" id="active-tab" data-bs-toggle="tab" data-bs-target="#active" type="button" data-action="projects#selectTab">Active</button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link project-tab" id="inactive-tab" data-bs-toggle="tab" data-bs-target="#inactive" type="button" data-action="projects#selectTab">Inactive</button>
+        </li>
+        <li>
+          <%= form_with url: projects_table_path,
+                        method: :get,
+                        id: "filter-form",
+                        data: { action: "projects#filter" },
+                        class: "form-control border-0 py-0 ps-4 mt-1" do |form| %>
+          <%= form.search_field :project_name, placeholder: "Filter by name", id: "search-input", class: "rounded-1" %>
+          <% end %>
+        </li>
+      </ul>
+    </div>
+    <div class="tab-content" id="myTabContent">
+      <div class="tab-pane fade show active" id="active" role="tabpanel" data-projects-target="tabPane">
+        <div class="spinner-border mt-3" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+      </div>
+      <div class="tab-pane fade" id="inactive" role="tabpanel" data-projects-target="tabPane">
+        <div class="spinner-border mt-3" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
-
-<% @projects.each do |project| %>
-  <%= render partial: 'project_table', locals: { project: project } %>
-<% end %>
-<%= paginate @projects %>

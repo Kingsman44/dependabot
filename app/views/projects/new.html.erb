@@ -1,15 +1,22 @@
 <% provide(:title, "New Project") %>
 
-<h1>New Project</h1>
-<%= render partial: 'header' %>
-<% flash.each do |type, msg| %>
-  <p>
-    <strong><%= type %></strong>: <%= msg %>
-  </p>
-<% end %>
-
-<%= form_with url: projects_path, method: :post do |form| %>
-  <%= form.text_field :project_name, placeholder: "Full project path" %>
-  <%= form.text_field :access_token, placeholder: "Access token: (optional)" %>
-  <%= form.submit "Add", id: :add_project %>
-<% end %>
+<%= render partial: 'header', locals: { page: "New Project" } %>
+<main class="form-signin w-100 mx-auto mt-5" style="max-width: 330px">
+  <h1 class="h3 mb-3 fw-normal">Add New Project</h1>
+  <%= form_with url: projects_path, method: :post do |f| %>
+    <div class="form-floating">
+      <%= f.text_field :project_name, class: "form-control", placeholder: "Full project path" %>
+      <%= f.label "Full project path" %>
+    </div>
+    <div class="form-floating">
+      <%= f.password_field :access_token, class: "form-control mt-1", placeholder: "Access token: (optional)" %>
+      <%= f.label "Access token: (optional)" %>
+    </div>
+    <%= f.submit "Add", id: :add_project, class: "btn btn-primary w-100 py-2 mt-3" %>
+  <% end %>
+  <% flash.each do |type, msg| %>
+    <p>
+      <strong><%= type %></strong>: <%= msg %>
+    </p>
+  <% end %>
+</main>

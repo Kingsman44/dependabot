@@ -213,6 +213,13 @@ publish-coverage:
     - job: cache-dependencies
       optional: true
 
+publish-e2e-report:
+  extends:
+    - .e2e-report
+    - .rules:e2e-test
+  needs: [playwright e2e-test]
+  when: always
+
 # ======================================================================================================================
 # Release Stage
 # ======================================================================================================================

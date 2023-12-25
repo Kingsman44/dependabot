@@ -5,13 +5,11 @@ export class ProjectsPage {
 
   private readonly newProjectButton: Locator;
   private readonly searchInput: Locator;
-  private readonly searchButton: Locator;
 
   constructor(page: Page) {
     this.page = page;
     this.newProjectButton = page.locator("id=add_new_project");
     this.searchInput = page.locator("id=search-input");
-    this.searchButton = page.locator("id=search-submit");
   }
 
   async visit() {
@@ -33,13 +31,13 @@ export class ProjectsPage {
 
   async searchForProject(projectName: string) {
     await this.searchInput.fill(projectName);
-    await this.searchButton.click();
+    await this.searchInput.press("Enter");
   }
 
   async setUpdateJobState(projectName: string, ecosystem: string, directory: string, state: boolean) {
     const checkbox = this.page.locator(`data-testid=${projectName}-${ecosystem}-${directory}-toggle`);
 
-    await checkbox.setChecked(state)
+    await checkbox.setChecked(state);
   }
 
   async triggerUpdateJob(projectName: string, ecosystem: string, directory: string) {

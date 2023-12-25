@@ -7,7 +7,7 @@ FROM core as production
 WORKDIR /home/dependabot/app
 
 ENV BUNDLE_PATH=vendor/bundle \
-    BUNDLE_WITHOUT="development:test" \
+    BUNDLE_WITHOUT="development:test:assets" \
     RAILS_ENV=production
 
 # Copy gemfile first so cache can be reused
