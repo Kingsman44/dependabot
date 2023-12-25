@@ -9,9 +9,8 @@ require "active_job/railtie"
 require "action_controller/railtie"
 require "action_view/railtie"
 
-# Require the gems listed in Gemfile, including any gems
-# you've limited to :test, :development, or :production.
-Bundler.require(*Rails.groups)
+# Do not require assets group gems in production
+Bundler.require(*(Rails.env.production? ? Rails.groups : Rails.groups + %w[assets]))
 
 require_relative "custom_logger"
 
