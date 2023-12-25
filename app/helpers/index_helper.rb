@@ -54,4 +54,12 @@ module IndexHelper
   def version
     Version.fetch
   end
+
+  # Attributes for pagination
+  #
+  # @param [Boolean] remote
+  # @return [Hash]
+  def pagination_attributes(remote)
+    { class: "page-link", data: { remote: remote, action: "projects#selectPage" } }
+  end
 end
