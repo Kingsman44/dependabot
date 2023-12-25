@@ -1,8 +1,8 @@
+import { Page } from "@playwright/test";
 import { allure } from "allure-playwright";
-import { test } from '@playwright/test';
 
-test.afterEach(async ({ page }) => {
+export const saveScreenshot = async (page: Page) => {
   await allure.attachment("screenshot", await page.screenshot(), {
     contentType: "image/png"
   });
-});
+};

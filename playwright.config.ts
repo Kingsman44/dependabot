@@ -15,10 +15,6 @@ const setup = [
 ];
 const projects = [
   {
-    name: "save-screenshot",
-    testMatch: "save-screenshot.ts"
-  },
-  {
     name: "api",
     testMatch: "api/**/*.spec.ts",
     dependencies: setupEnv ? ["setup"] : []
@@ -26,7 +22,7 @@ const projects = [
   {
     name: "ui",
     testMatch: "ui/**/*.spec.ts",
-    dependencies: setupEnv ? ["setup", "save-screenshot"] : ["save-screenshot"]
+    dependencies: setupEnv ? ["setup"] : []
   }
 ];
 
