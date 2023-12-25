@@ -41,7 +41,6 @@ deploy/plan.json
 
 # Ignore Playwright
 /tests-examples/
-/test-results/
 /playwright-report/
 /playwright/.cache/
 /.local-browsers
