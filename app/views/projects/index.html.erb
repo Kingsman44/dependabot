@@ -23,8 +23,12 @@
           <button class="nav-link project-tab" id="inactive-tab" data-bs-toggle="tab" data-bs-target="#inactive" type="button" data-action="projects#selectTab">Inactive</button>
         </li>
         <li>
-          <%= form_with url: projects_path, method: :get, id: "filter-form", class: "form-control border-0 py-0 ps-4 mt-1" do |form| %>
-            <%= form.search_field :project_name, placeholder: "Filter by name", id: "filter-input", class: "rounded-1" %>
+          <%= form_with url: projects_table_path,
+                        method: :get,
+                        id: "filter-form",
+                        data: { action: "projects#filter" },
+                        class: "form-control border-0 py-0 ps-4 mt-1" do |form| %>
+          <%= form.search_field :project_name, placeholder: "Filter by name", id: "filter-input", class: "rounded-1" %>
           <% end %>
         </li>
       </ul>

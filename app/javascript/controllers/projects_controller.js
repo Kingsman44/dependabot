@@ -6,6 +6,8 @@ export default class extends Controller {
   static values = { url: String };
 
   connect() {
+    document.getElementById("filter-form").reset();
+
     this.renderProjectsTable(`${this.urlValue}?active=true`, "active");
   }
 
@@ -19,7 +21,18 @@ export default class extends Controller {
     event.preventDefault();
 
     const url = event.target.getAttribute("href");
-    this.renderProjectsTable(url, this.activeTabPane().id);
+    this.renderProjectsTable(url, this.currentlyActiveTabPane().id);
+  }
+
+  filter(event) {
+    event.preventDefault();
+
+    const active = this.currentlyActiveTabPane().id === "active";
+    const form = event.target;
+    const formData = new FormData(form);
+    const params = new URLSearchParams([...formData.entries(), ["active", active]]).toString();
+    const uri = form.getAttribute("action");
+    this.renderProjectsTable(`${uri}?${params}`, this.currentlyActiveTabPane().id);
   }
 
   renderProjectsTable(url, id) {
@@ -38,7 +51,7 @@ export default class extends Controller {
     return this.tabPaneTargets.find((tabPane) => tabPane.id === id);
   }
 
-  activeTabPane() {
+  currentlyActiveTabPane() {
     return this.tabPaneTargets.find((tabPane) => tabPane.classList.contains("active"));
   }
 }
