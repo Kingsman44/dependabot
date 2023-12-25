@@ -1,7 +1,7 @@
 <% provide(:title, "New Project") %>
 
 <%= render partial: 'header', locals: { page: "New Project" } %>
-<main class="form-signin w-100 mx-auto mt-5" style="max-width: 330px">
+<main class="w-100 mx-auto mt-5" style="max-width: 330px">
   <h1 class="h3 mb-3 fw-normal">Add New Project</h1>
   <%= form_with url: projects_path, method: :post do |f| %>
     <div class="form-floating">
