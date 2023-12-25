@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
 require "open3"
+require "rainbow"
 
 class FullContainerScan # rubocop:disable Metrics/ClassLength
-  include ApplicationHelper
   using Rainbow
 
   Rainbow.enabled = true
@@ -17,13 +17,14 @@ class FullContainerScan # rubocop:disable Metrics/ClassLength
   def initialize(app_image, check_app_vulnerabilities: true)
     @app_image = app_image
     @check_app_vulnerabilities = check_app_vulnerabilities.to_s.match?(/true|1/)
+    @logger = Logger.new($stdout)
   end
 
   # Run full container scan
   #
   # @return [FullContainerScan]
   def run
-    log(:info, "Running vulnerability container scan for image: #{app_image.underline}".magenta)
+    logger.info("Running vulnerability container scan for image: #{app_image.underline}".magenta)
 
     run_scan
 
@@ -42,7 +43,7 @@ class FullContainerScan # rubocop:disable Metrics/ClassLength
 
   private
 
-  attr_reader :app_image, :check_app_vulnerabilities
+  attr_reader :app_image, :check_app_vulnerabilities, :logger
 
   # Unique and sorted vulnerabilities
   #
@@ -99,12 +100,12 @@ class FullContainerScan # rubocop:disable Metrics/ClassLength
   #
   # @return [void]
   def log_base_vulnerabilities
-    log(:info, "Checking for Dockerfile vulnerabilities!".magenta)
-    return log(:info, " no Dockerfile vulnerabilities found!".green) if vulnerabilities.empty?
+    logger.info("Checking for Dockerfile vulnerabilities!".magenta)
+    return logger.info(" no Dockerfile vulnerabilities found!".green) if vulnerabilities.empty?
 
-    log(:info, " following Dockerfile vulnerabilities found!".yellow)
+    logger.info(" following Dockerfile vulnerabilities found!".yellow)
     vulnerabilities.each do |vulnerability|
-      log(:info, <<~MSG)
+      logger.info(<<~MSG)
 
         #{message(vulnerability: vulnerability).strip}
           Image layer: #{vulnerability[:dockerfileInstruction]}
@@ -118,12 +119,12 @@ class FullContainerScan # rubocop:disable Metrics/ClassLength
   #
   # @return [void]
   def log_app_vulnerabilities
-    log(:info, "Checking for base image vulnerabilities!".magenta)
+    logger.info("Checking for base image vulnerabilities!".magenta)
     if applications.empty? || applications.all? { |app| app[:vulnerabilities].empty? }
-      return log(:info, " no base image vulnerabilities found!".green)
+      return logger.info(" no base image vulnerabilities found!".green)
     end
 
-    log(:info, " following base image vulnerabilities found!".yellow)
+    logger.info(" following base image vulnerabilities found!".yellow)
     applications.each do |app|
       vulnerabilities = app[:vulnerabilities]
       next if vulnerabilities.empty?
@@ -132,7 +133,7 @@ class FullContainerScan # rubocop:disable Metrics/ClassLength
       msg << "#{'Target file:'.bold} #{app[:targetFile]}"
 
       vulnerabilities.each { |vulnerability| msg << message(vulnerability: vulnerability) }
-      log(:info, "\n#{msg.join("\n")}")
+      logger.info("\n#{msg.join("\n")}")
     end
   end
 
