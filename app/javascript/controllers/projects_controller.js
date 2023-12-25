@@ -6,10 +6,11 @@ export default class extends Controller {
   static values = { url: String };
 
   errorHtml = `
-    <div class="alert alert-danger mt-3" role="alert">
-      <strong>Oops, something went wrong! Refresh at will!</strong>
+    <div class="alert alert-danger alert-dismissible fade show mt-3" role="alert" id="projects-fetch-alert">
+      <strong>Oops, something went wrong!</strong>
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>
-  `
+  `;
 
   connect() {
     document.getElementById("filter-form").reset();
@@ -57,7 +58,12 @@ export default class extends Controller {
         return response.text();
       })
       .then((html) => (this.tabPane(id).innerHTML = html))
-      .catch((error) => ((this.tabPane(id).innerHTML = this.errorHtml)));
+      .catch(() => {
+        this.tabPane(id).innerHTML = this.errorHtml;
+
+        const alert = document.getElementById("projects-fetch-alert");
+        alert.addEventListener("closed.bs.alert", () => location.reload());
+      });
   }
 
   tabPane(id) {
