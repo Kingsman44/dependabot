@@ -15,7 +15,7 @@ export class NewProjectPage {
   }
 
   async visit() {
-    await this.page.goto("/new_project");
+    await this.page.goto("/projects/new");
   }
 
   async expectPageToBeVisible() {
