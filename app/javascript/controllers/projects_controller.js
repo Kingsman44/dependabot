@@ -1,21 +1,29 @@
 import { Controller } from "@hotwired/stimulus";
 
-// Connects to data-controller="toggle"
+// Connects to data-controller="projects"
 export default class extends Controller {
   static targets = ["tabPane"];
   static values = { url: String };
 
   connect() {
-    this.fetchTabPane("#active");
+    this.renderProjectsTable(`${this.urlValue}?active=true`, "active");
   }
 
   selectTab({ target }) {
-    const id = target.getAttribute("data-bs-target");
-    this.fetchTabPane(id);
+    const id = target.getAttribute("data-bs-target").replace("#", "");
+    const url = `${this.urlValue}?active=${id === "active"}`;
+    this.renderProjectsTable(url, id);
   }
 
-  fetchTabPane(id) {
-    fetch(`${this.urlValue}?active=${id === "#active"}`, {
+  selectPage(event) {
+    event.preventDefault();
+
+    const url = event.target.getAttribute("href");
+    this.renderProjectsTable(url, this.activeTabPane().id);
+  }
+
+  renderProjectsTable(url, id) {
+    fetch(url, {
       method: "GET",
       headers: {
         "X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content,
@@ -27,6 +35,10 @@ export default class extends Controller {
   }
 
   tabPane(id) {
-    return this.tabPaneTargets.find((tabPane) => `#${tabPane.id}` === id);
+    return this.tabPaneTargets.find((tabPane) => tabPane.id === id);
+  }
+
+  activeTabPane() {
+    return this.tabPaneTargets.find((tabPane) => tabPane.classList.contains("active"));
   }
 }
