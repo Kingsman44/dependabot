@@ -5,7 +5,6 @@ import { ProjectsPage } from "@pages/projects";
 import { Smocker } from "@support/mocks/smocker";
 import { mocks } from "@support/mocks/mocks";
 import { user } from "@support/user";
-import { saveScreenshot } from "@support/allure-screenshot";
 import { ProjectFabricator } from "@support/fabricators/projectFabricator";
 
 import randomstring from "randomstring";
@@ -30,9 +29,8 @@ test.beforeEach(async ({ page, request }) => {
   await projectsPage.expectProjectToBeVisible(projectName);
 });
 
-test.afterEach(async ({ page }) => {
+test.afterEach(async () => {
   await smocker.dispose();
-  await saveScreenshot(page);
 });
 
 test("disables dependency update job", async ({ request }) => {

@@ -5,7 +5,6 @@ import { NewProjectPage } from "@pages/newProject";
 import { Smocker } from "@support/mocks/smocker";
 import { mocks } from "@support/mocks/mocks";
 import { user } from "@support/user";
-import { saveScreenshot } from "@support/allure-screenshot";
 
 import randomstring from "randomstring";
 
@@ -23,10 +22,9 @@ test.beforeEach(async ({ page }) => {
   await signInPage.signIn(user.name, user.password);
 });
 
-test.afterEach(async ({ page }) => {
+test.afterEach(async () => {
   await smocker.verify();
   await smocker.dispose();
-  await saveScreenshot(page);
 });
 
 test("renders main page", async ({ page }) => {
