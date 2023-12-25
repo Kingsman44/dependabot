@@ -6,20 +6,20 @@
     <%= button_to "Sync", project_path(project.id), method: :put, title: "Sync project configuration", class: "btn btn-success btn-sm" %>
     <%= button_to "Delete", project_path(project.id), method: :delete, title: "Remove project", class: "btn btn-danger btn-sm" %>
   </div>
-  <table class="blueTable mt-1">
-    <thead>
+  <table class="table table-striped mt-1">
+    <thead class="table-light">
       <tr>
-        <th>Enabled</th>
-        <th>Package ecosystem</th>
-        <th>Directory</th>
-        <th>Cron</th>
-        <th>Last executed</th>
-        <th>Last execution errors</th>
-        <th>Open merge requests</th>
-        <th>Actions</th>
+        <th scope="col">Enabled</th>
+        <th scope="col">Package ecosystem</th>
+        <th scope="col">Directory</th>
+        <th scope="col">Cron</th>
+        <th scope="col">Last executed</th>
+        <th scope="col">Last execution errors</th>
+        <th scope="col">Open merge requests</th>
+        <th scope="col">Actions</th>
       </tr>
     </thead>
-    <tbody>
+    <tbody class="table-group-divider">
       <% if project.update_jobs.empty? %>
         <tr>
           <td>No jobs configured</td>
