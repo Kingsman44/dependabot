@@ -7,7 +7,6 @@ ruby "~> 3.1"
 gem "anyway_config", "~> 2.6"
 gem "bcrypt", "~> 3.1"
 gem "bootsnap", ">= 1.4.2", require: false
-gem "bootstrap", "~> 5.3"
 gem "dartsass-sprockets", "~> 3.0"
 gem "dependabot-omnibus", "0.238.0"
 gem "dry-validation", "~> 1.10"
@@ -79,4 +78,8 @@ group :development do
   gem "solargraph-rails", "~> 1.1", require: false
   gem "spring", "~> 4.1.3", require: false
   gem "spring-commands-rspec", "~> 1.0.4", require: false
+end
+
+group :assets do
+  gem "bootstrap", "~> 5.3"
 end
