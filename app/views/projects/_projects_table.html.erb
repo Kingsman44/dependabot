@@ -3,7 +3,7 @@
     <h2><%= link_to_if project.web_url, project.name, project.web_url %></h2>
   </header>
   <div class="btn-group" role="group">
-    <%= button_to "Sync", project_path(project.id), method: :put, title: "Sync project configuration", class: "btn btn-success btn-sm" %>
+    <%= button_to "Sync", project_path(project.id), method: :put, title: "Sync project configuration", class: "btn btn-primary btn-sm" %>
     <%= button_to "Delete", project_path(project.id), method: :delete, title: "Remove project", class: "btn btn-danger btn-sm" %>
   </div>
   <table class="table table-striped mt-1">
