@@ -5,6 +5,12 @@ export default class extends Controller {
   static targets = ["tabPane"];
   static values = { url: String };
 
+  errorHtml = `
+    <div class="alert alert-danger mt-3" role="alert">
+      <strong>Oops, something went wrong! Refresh at will!</strong>
+    </div>
+  `
+
   connect() {
     document.getElementById("filter-form").reset();
 
@@ -43,8 +49,15 @@ export default class extends Controller {
         "Content-Type": "application/json"
       }
     })
-      .then((response) => response.text())
-      .then((html) => (this.tabPane(id).innerHTML = html));
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Oops, something went wrong!");
+        }
+
+        return response.text();
+      })
+      .then((html) => (this.tabPane(id).innerHTML = html))
+      .catch((error) => ((this.tabPane(id).innerHTML = this.errorHtml)));
   }
 
   tabPane(id) {
