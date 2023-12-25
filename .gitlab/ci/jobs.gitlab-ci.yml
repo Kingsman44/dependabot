@@ -78,7 +78,7 @@ include:
 
 .rspec_runner:
   stage: test
-  extends: .ruby_runner
+  extends: .node_runner
   services:
     - name: bitnami/redis:7.2-debian-11
       alias: redis
@@ -94,8 +94,6 @@ include:
     COV_DIR: reports/coverage/${CI_JOB_NAME}
   script:
     - bundle exec rspec ${RSPEC_TAGS} --format documentation --format RspecJunitFormatter --out tmp/rspec.xml
-  cache:
-    - *gem_cache
   artifacts:
     reports:
       junit: tmp/rspec.xml
