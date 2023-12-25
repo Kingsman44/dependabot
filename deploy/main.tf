@@ -178,8 +178,7 @@ resource "helm_release" "dependabot" {
               "/sidekiq/*",
               "/jobs/*",
               "/assets/*",
-              "/metrics",
-              "/new_project"
+              "/metrics"
             ]
           }
         ]
