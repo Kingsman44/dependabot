@@ -313,7 +313,7 @@ include:
     - *browser_cache
   artifacts:
     paths:
-      - tmp/allure-report
+      - tmp/allure-results
     reports:
       junit: tmp/playwright.xml
     expire_in: 1 day
