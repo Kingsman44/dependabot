@@ -65,7 +65,7 @@ USER dependabot
 WORKDIR /home/dependabot/app
 
 ENV BUNDLE_PATH=vendor/bundle \
-    BUNDLE_WITHOUT="development:test" \
+    BUNDLE_WITHOUT="development:test:assets" \
     LD_PRELOAD=/usr/lib/libjemalloc.so \
     RAILS_ENV=production
 

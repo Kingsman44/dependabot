@@ -12,10 +12,6 @@ include:
   before_script:
     - bundle install
 
-.npm_install:
-  before_script:
-    - npm ci --cache .npm
-
 .gem_cache: &gem_cache
   key:
     files:
@@ -62,9 +58,12 @@ include:
 
 .node_runner:
   image: registry.gitlab.com/dependabot-gitlab/ci-images/node:20
-  extends: .npm_install
+  extends: .bundle_install
+  before_script:
+    - npm ci --cache .npm
+    - !reference [.bundle_install, before_script]
   cache:
-    - *empty_cache
+    - *gem_cache
     - *node_cache
 
 .docker_runner:
@@ -155,14 +154,10 @@ include:
   stage: .pre
   extends:
     - .node_runner
-    - .bundle_install
   variables:
     BUNDLE_FROZEN: "true"
-  before_script:
-    - !reference [.npm_install, before_script]
-    - npx playwright install chromium
   script:
-    - !reference [.bundle_install, before_script]
+    - npx playwright install chromium
   cache:
     - <<: *gem_cache
       policy: pull-push
@@ -176,22 +171,14 @@ include:
 #
 .build_docs:
   stage: compile
-  extends:
-    - .node_runner
-    - .bundle_install
+  extends: .node_runner
   environment:
     name: docs/$CI_COMMIT_REF_NAME
     url: https://${CI_PROJECT_NAMESPACE}.gitlab.io/-/${CI_PROJECT_NAME}/-/jobs/${CI_JOB_ID}/artifacts/vitepress/index.html
     auto_stop_in: 1 day
-  before_script:
-    - !reference [.bundle_install, before_script]
-    - !reference [.npm_install, before_script]
   script:
     - bundle exec rake "oapi:fetch"
     - npm run "docs:build"
-  cache:
-    - *gem_cache
-    - *node_cache
   artifacts:
     expire_in: 1 day
     paths:
@@ -199,7 +186,7 @@ include:
 
 .compile_assets:
   stage: compile
-  extends: .ruby_runner
+  extends: .node_runner
   script:
     - bundle exec rake assets:precompile
   artifacts:
