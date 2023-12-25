@@ -337,7 +337,8 @@ include:
     - echo -e "\e[0Ksection_end:`date +%s`:log_deploy\r\e[0K"
     - echo -e "\e[0Ksection_start:`date +%s`:generate_report[collapsed=true]\r\e[0KAllure Test Report"
     - |
-      docker run --rm -v $CI_PROJECT_DIR/tmp:/report tobix/allure-cli generate --clean -o /report/allure-report /report/allure-results
+      docker run --rm -v $CI_PROJECT_DIR/tmp:/report tobix/allure-cli \
+        generate --single-file -c -o /report/allure-report /report/allure-results
     - echo -e "\e[0Ksection_end:`date +%s`:generate_report\r\e[0K"
   cache:
     - *empty_cache
