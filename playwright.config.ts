@@ -15,15 +15,19 @@ const setup = [
 ];
 const projects = [
   {
+    name: "save-screenshot",
+    testMatch: "save-screenshot.ts",
+  },
+  {
     name: "api",
     testMatch: "api/**/*.spec.ts",
-    dependencies: setupEnv ? ["setup"] : []
+    dependencies: setupEnv ? ["setup", "save-screenshot"] : ["save-screenshot"]
   },
   {
     name: "ui",
     testMatch: "ui/**/*.spec.ts",
-    dependencies: setupEnv ? ["setup"] : []
-  }
+    dependencies: setupEnv ? ["setup", "save-screenshot"] : ["save-screenshot"]
+  },
 ];
 
 /**
@@ -40,7 +44,7 @@ export default defineConfig({
   /* Do not run tests in parallel because of mock server */
   workers: 1,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
-  reporter: [["list"], ["junit", { outputFile: "tmp/playwright.xml" }]],
+  reporter: [["list"], ["junit", { outputFile: "tmp/playwright.xml" }], ["allure-playwright", { outputFolder: "tmp/allure-results" }]],
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('/')`. */
