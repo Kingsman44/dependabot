@@ -382,6 +382,7 @@ include:
         --language ruby
   cache:
     - *gem_cache
+    - *node_cache
     - *coverage_cache
   artifacts:
     expire_in: 1 day
