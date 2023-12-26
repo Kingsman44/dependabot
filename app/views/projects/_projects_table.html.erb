@@ -36,15 +36,18 @@
             <% next log(:error, "Tried to render job entry but missing configuration entry for project '#{project_name}=>#{ecosystem}=>#{directory}'") unless config_entry %>
             <tr>
               <td>
-                <%= check_box_tag "toggle",
-                                  job_toggle_path(job.id),
-                                  job.enabled,
-                                  autocomplete: :off,
-                                  data: {
-                                    action: "job#toggle",
-                                    testid: "#{project_name}-#{ecosystem}-#{directory}-toggle"
-                                  }
-                %>
+                <div class="form-check form-switch">
+                  <%= check_box_tag "toggle",
+                                    job_toggle_path(job.id),
+                                    job.enabled,
+                                    autocomplete: :off,
+                                    class: "form-check-input",
+                                    data: {
+                                      action: "job#toggle",
+                                      testid: "#{project_name}-#{ecosystem}-#{directory}-toggle"
+                                    }
+                  %>
+                </div>
               </td>
               <td><%= ecosystem %></td>
               <td><%= directory %></td>
