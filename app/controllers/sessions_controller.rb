@@ -17,7 +17,8 @@ class SessionsController < ApplicationController
     user = find_user(username: params[:username])
 
     unless user.present? && user.authenticate(params[:password])
-      return redirect_to(sign_in_path, alert: "Invalid username or password!")
+      flash[:danger] = "Invalid username or password!"
+      return redirect_to(sign_in_path)
     end
 
     login(user)
