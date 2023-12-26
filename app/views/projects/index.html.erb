@@ -3,7 +3,7 @@
 <%= render partial: "header", locals: { page: "Projects" } %>
 <% flash.each do |message_type, message| %>
   <div class="mx-5">
-    <%= render partial: "alert", locals: { alert_type: message_type, message: message } %>
+    <%= render partial: "shared/alert", locals: { alert_type: message_type, message: message } %>
   </div>
 <% end %>
 <div class="d-flex mx-5">

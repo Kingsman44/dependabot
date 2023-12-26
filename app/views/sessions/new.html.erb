@@ -2,6 +2,9 @@
 <% provide(:body_attributes, 'class="bg-body-tertiary"'.html_safe) %>
 
 <main class="form-signin w-100 mx-auto mt-5" style="max-width: 330px">
+  <% flash.each do |message_type, message| %>
+    <%= render partial: "shared/alert", locals: { alert_type: message_type, message: message } %>
+  <% end %>
   <h1 class="h3 mb-3 fw-normal">Please sign in</h1>
   <%= form_with url: sign_in_path do |f| %>
     <div class="form-floating">
@@ -17,10 +20,5 @@
       <%= f.check_box :remember_me, class: "form-check-input" %>
     </div>
     <%= f.submit "Sign in", id: :sign_in, class: "btn btn-primary w-100 py-2" %>
-  <% end %>
-  <% flash.each do |type, msg| %>
-    <p>
-      <strong><%= type %></strong>: <%= msg %>
-    </p>
   <% end %>
 </main>
