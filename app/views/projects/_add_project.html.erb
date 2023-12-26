@@ -13,9 +13,11 @@
           <div class="mb-4">
             <%= f.password_field :access_token, class: "form-floating form-control", placeholder: "Access token: (optional)" %>
           </div>
-          <div>
-            <%= f.submit "Add", id: :add_project, class: "btn btn-primary" %>
-            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <div class="d-flex">
+            <div class="ms-auto">
+              <button type="button" class="btn btn-outline-secondary me-1" data-bs-dismiss="modal">Cancel</button>
+              <%= f.submit "Add", id: :add_project, class: "btn btn-primary" %>
+            </div>
           </div>
         <% end %>
       </div>

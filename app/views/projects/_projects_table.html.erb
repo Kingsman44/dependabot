@@ -2,10 +2,12 @@
   <header>
     <h2><%= link_to_if project.web_url, project.name, project.web_url %></h2>
   </header>
-  <div class="btn-group" role="group">
-    <%= button_to "Sync", project_path(project.id), method: :put, title: "Sync project configuration", class: "btn btn-primary btn-sm" %>
-    <%= button_to "Delete", project_path(project.id), method: :delete, title: "Remove project", class: "btn btn-danger btn-sm" %>
+  <div class="d-flex">
+    <%= button_to "Sync", project_path(project.id), method: :put, title: "Sync project configuration", class: "btn btn-primary btn-sm me-1" %>
+    <button type="button" class="btn btn-danger btn-sm" id="delete-project" data-bs-toggle="modal" data-bs-target="#delete-project-modal-<%= project.id %>">Delete</button>
   </div>
+  <%# TODO: remove hacky modal duplicates when single project page is implemented %>
+  <%= render partial: "delete_project", locals: { id: project.id } %>
   <table class="table table-striped mt-1">
     <thead class="table-light">
       <tr>
