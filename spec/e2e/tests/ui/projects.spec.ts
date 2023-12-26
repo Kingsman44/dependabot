@@ -1,7 +1,6 @@
 import { test } from "@playwright/test";
 import { SignInPage } from "@pages/signIn";
 import { ProjectsPage } from "@pages/projects";
-import { NewProjectPage } from "@pages/newProject";
 import { Smocker } from "@support/mocks/smocker";
 import { mocks } from "@support/mocks/mocks";
 import { user } from "@support/user";
@@ -32,19 +31,11 @@ test("renders main page", async ({ page }) => {
   await projectsPage.expectPageToBeVisible();
 });
 
-test("renders new project page", async ({ page }) => {
-  const newProjectPage = new NewProjectPage(page);
-  await newProjectPage.visit();
-  await newProjectPage.expectPageToBeVisible();
-});
-
 test("adds new project without specific token", async ({ page }) => {
   const projectsPage = new ProjectsPage(page);
-  const newProjectPage = new NewProjectPage(page);
 
   await smocker.add(mocks.registerProject(projectName));
-  await projectsPage.goToNewProject();
-  await newProjectPage.addProject(projectName);
+  await projectsPage.addProject(projectName);
 
   await projectsPage.searchForProject(projectName);
   await projectsPage.expectProjectToBeVisible(projectName);
@@ -52,12 +43,10 @@ test("adds new project without specific token", async ({ page }) => {
 
 test("adds new project with specific token", async ({ page }) => {
   const projectsPage = new ProjectsPage(page);
-  const newProjectPage = new NewProjectPage(page);
   const token = "token";
 
   await smocker.add(mocks.registerProject(projectName));
-  await projectsPage.goToNewProject();
-  await newProjectPage.addProject(projectName, token);
+  await projectsPage.addProject(projectName, token);
 
   await projectsPage.searchForProject(projectName);
   await projectsPage.expectProjectToBeVisible(projectName);

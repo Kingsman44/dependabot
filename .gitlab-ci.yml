@@ -204,6 +204,14 @@ publish-coverage:
     - job: cache-dependencies
       optional: true
 
+publish-e2e-report:
+  extends:
+    - .e2e-report
+    - .rules:e2e-test-report
+  needs:
+    - job: playwright e2e-test
+      optional: true
+
 # ======================================================================================================================
 # Release Stage
 # ======================================================================================================================

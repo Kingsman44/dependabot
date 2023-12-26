@@ -1,0 +1,9 @@
+<%= form_with url: projects_path, method: :post, class: "dropdown-menu p-4" do |f| %>
+  <div class="mb-3">
+    <%= f.text_field :project_name, class: "form-floating form-control-sm", placeholder: "Full project path" %>
+  </div>
+  <div class="mb-3">
+    <%= f.password_field :access_token, class: "form-floating form-control-sm", placeholder: "Access token: (optional)" %>
+  </div>
+  <%= f.submit "Add", id: :add_project, class: "btn btn-primary" %>
+<% end %>

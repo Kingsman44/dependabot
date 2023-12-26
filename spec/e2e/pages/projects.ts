@@ -5,13 +5,17 @@ export class ProjectsPage {
 
   private readonly newProjectButton: Locator;
   private readonly searchInput: Locator;
-  private readonly searchButton: Locator;
+  private readonly projectInput: Locator;
+  private readonly tokenInput: Locator;
+  private readonly addButton: Locator;
 
   constructor(page: Page) {
     this.page = page;
-    this.newProjectButton = page.locator("id=add_new_project");
+    this.newProjectButton = page.locator("id=new-project");
     this.searchInput = page.locator("id=search-input");
-    this.searchButton = page.locator("id=search-submit");
+    this.projectInput = page.locator("id=project_name");
+    this.tokenInput = page.locator("id=access_token");
+    this.addButton = page.locator("id=add_project");
   }
 
   async visit() {
@@ -23,23 +27,29 @@ export class ProjectsPage {
     await expect(this.newProjectButton).toBeVisible();
   }
 
-  async goToNewProject() {
-    await this.newProjectButton.click();
-  }
-
   async expectProjectToBeVisible(projectName: string) {
     await expect(this.page.getByText(projectName)).toBeVisible();
   }
 
+  async addProject(projectName: string, token?: string) {
+    await this.newProjectButton.click();
+
+    await this.projectInput.fill(projectName);
+    if (token) {
+      await this.tokenInput.fill(token);
+    }
+    await this.addButton.click();
+  }
+
   async searchForProject(projectName: string) {
     await this.searchInput.fill(projectName);
-    await this.searchButton.click();
+    await this.searchInput.press("Enter");
   }
 
   async setUpdateJobState(projectName: string, ecosystem: string, directory: string, state: boolean) {
     const checkbox = this.page.locator(`data-testid=${projectName}-${ecosystem}-${directory}-toggle`);
 
-    await checkbox.setChecked(state)
+    await checkbox.setChecked(state);
   }
 
   async triggerUpdateJob(projectName: string, ecosystem: string, directory: string) {

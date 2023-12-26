@@ -1,23 +1,26 @@
 <% provide(:title, "Sign in") %>
-<h1>Sign In</h1>
+<% provide(:body_attributes, 'class="bg-body-tertiary"'.html_safe) %>
 
-<%= form_with url: sign_in_path do |f| %>
-<%= f.label :Username %>
-<%= f.text_field :username %>
-
-<%= f.label :Password %>
-<%= f.password_field :password %>
-
-<div>
-  <%= f.label :remember_me %>
-  <%= f.check_box :remember_me %>
-</div>
-
-<%= f.submit "Sign in", id: :sign_in %>
-<% end %>
-
-<% flash.each do |type, msg| %>
-  <p>
-    <strong><%= type %></strong>: <%= msg %>
-  </p>
-<% end %>
+<main class="form-signin w-100 mx-auto mt-5" style="max-width: 330px">
+  <h1 class="h3 mb-3 fw-normal">Please sign in</h1>
+  <%= form_with url: sign_in_path do |f| %>
+    <div class="form-floating">
+      <%= f.text_field :username, class: "form-control", placeholder: "Username" %>
+      <%= f.label :Username %>
+    </div>
+    <div class="form-floating">
+      <%= f.password_field :password, class: "form-control mt-1", placeholder: "Password" %>
+      <%= f.label :Password %>
+    </div>
+    <div class="form-check text-start my-3">
+      <%= f.label :remember_me, class: "form-check-label" %>
+      <%= f.check_box :remember_me, class: "form-check-input" %>
+    </div>
+    <%= f.submit "Sign in", id: :sign_in, class: "btn btn-primary w-100 py-2" %>
+  <% end %>
+  <% flash.each do |type, msg| %>
+    <p>
+      <strong><%= type %></strong>: <%= msg %>
+    </p>
+  <% end %>
+</main>

@@ -6,6 +6,18 @@ FROM ${BASE_IMAGE} as core
 
 FROM core as development
 
+ARG NODE_MAJOR=20
+
+# Install Node.js
+RUN set -eux; \
+    apt-get update; \
+    mkdir -p /etc/apt/keyrings; \
+    curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key | gpg --dearmor -o /etc/apt/keyrings/nodesource.gpg
+
+RUN set -eux; \
+    echo "deb [signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesource.com/node_$NODE_MAJOR.x nodistro main" | tee /etc/apt/sources.list.d/nodesource.list; \
+    apt-get update && apt-get install nodejs -y
+
 ARG CODE_DIR=${HOME}/app
 WORKDIR ${CODE_DIR}
 
@@ -65,7 +77,7 @@ USER dependabot
 WORKDIR /home/dependabot/app
 
 ENV BUNDLE_PATH=vendor/bundle \
-    BUNDLE_WITHOUT="development:test" \
+    BUNDLE_WITHOUT="development:test:assets" \
     LD_PRELOAD=/usr/lib/libjemalloc.so \
     RAILS_ENV=production
 
