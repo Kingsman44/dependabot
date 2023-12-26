@@ -15,7 +15,7 @@ describe JobController, :integration, :anonymous_access, type: :request do
     it "enqueues dependency update job", :aggregate_failures do
       put("/jobs/#{update_job.id}/execute")
 
-      expect_status(302)
+      expect_status(200)
       expect(UpdateRunnerJob).to have_received(:perform_later).with(
         project_name: project.name,
         package_ecosystem: update_job.package_ecosystem,
@@ -51,7 +51,7 @@ describe JobController, :integration, :anonymous_access, type: :request do
       let(:initial_status) { "disabled" }
 
       it "disables update job", :aggregate_failures do
-        expect_status(204)
+        expect_status(200)
         expect(Sidekiq::Cron::Job.find(job_name).status).to eq("enabled")
         expect(update_job.reload.enabled).to eq(true)
       end
@@ -61,7 +61,7 @@ describe JobController, :integration, :anonymous_access, type: :request do
       let(:initial_status) { "enabled" }
 
       it "disables update job", :aggregate_failures do
-        expect_status(204)
+        expect_status(200)
         expect(Sidekiq::Cron::Job.find(job_name).status).to eq("disabled")
         expect(update_job.reload.enabled).to eq(false)
       end
