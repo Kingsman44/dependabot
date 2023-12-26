@@ -26,6 +26,7 @@ include:
 
 .node_cache: &node_cache
   key:
+    prefix: node
     files:
       - package-lock.json
   paths:
@@ -34,6 +35,7 @@ include:
 
 .browser_cache: &browser_cache
   key:
+    prefix: playwright
     files:
       - package-lock.json
   paths:
