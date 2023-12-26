@@ -20,8 +20,11 @@ class ProjectsController < ApplicationController
                         .where(query).order(name: :asc)
                         .page(params[:page])
                end
+    return render partial: "empty_content" if projects.empty?
 
     render partial: "projects_table", locals: { projects: projects }
+  rescue StandardError => e
+    render partial: "shared/alert", locals: { alert_type: "danger", message: "Oops, something went wrong: #{e}" }
   end
 
   # Add new project
