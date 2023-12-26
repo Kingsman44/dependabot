@@ -139,15 +139,6 @@ dependency-scan:
     - .rules:dependency-scan
   needs: []
 
-container-scan:
-  extends:
-    - .container_scan
-    - .rules:container-scan
-  needs:
-    - job: build-core-image
-    - job: cache-dependencies
-      optional: true
-
 # ======================================================================================================================
 # Test Stage
 # ======================================================================================================================

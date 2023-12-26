@@ -272,16 +272,6 @@ include:
   stage: static analysis
   extends: gemnasium-dependency_scanning
 
-.container_scan:
-  stage: static analysis
-  extends:
-    - .snyk_runner
-    - .ruby_runner
-  variables:
-    CHECK_APP_VULNERABILITIES: "false"
-  script:
-    - bundle exec rake "ci:container_scan[$APP_IMAGE,$CHECK_APP_VULNERABILITIES]"
-
 # ----------------------------------------------------------------------------------------------------------------------
 # test stage
 #
