@@ -21,7 +21,7 @@
         <th scope="col">Actions</th>
       </tr>
     </thead>
-    <tbody class="table-group-divider">
+    <tbody class="table-group-divider" data-controller="job">
       <% if project.update_jobs.empty? %>
         <tr>
           <td colspan="8">No jobs configured</td>
@@ -34,15 +34,14 @@
             <% directory = job.directory %>
             <% config_entry = project.configuration.entry(package_ecosystem: ecosystem, directory: directory) %>
             <% next log(:error, "Tried to render job entry but missing configuration entry for project '#{project_name}=>#{ecosystem}=>#{directory}'") unless config_entry %>
-            <tr data-controller="toggle">
+            <tr>
               <td>
                 <%= check_box_tag "toggle",
                                   job_toggle_path(job.id),
                                   job.enabled,
                                   autocomplete: :off,
                                   data: {
-                                    action: "toggle#change",
-                                    toggle_target: "toggle",
+                                    action: "job#toggle",
                                     testid: "#{project_name}-#{ecosystem}-#{directory}-toggle"
                                   }
                 %>
@@ -59,13 +58,13 @@
                 %>
               </td>
               <td>
-                <%= button_to "Execute",
-                              job_execute_path(job.id),
-                              method: :put,
-                              title: "Execute job now",
-                              data: { testid: "#{project_name}-#{ecosystem}-#{directory}-execute" },
-                              class: "btn btn-primary btn-sm"
-                %>
+                <button class="btn btn-primary btn-sm"
+                        data-action="job#execute"
+                        data-testid="<%= "#{project_name}-#{ecosystem}-#{directory}-execute"%>"
+                        data-url="<%= job_execute_path(job.id) %>"
+                >
+                  Execute
+                </button>
               </td>
             </tr>
           <% end %>
