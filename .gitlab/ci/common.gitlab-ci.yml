@@ -1,5 +1,8 @@
 .dont-interrupt:
   stage: .pre
   image: alpine:latest
-  interruptible: false
+  variables:
+    GIT_STRATEGY: none
   script: echo "I make sure this pipeline is not canceled!"
+  cache: {}
+  interruptible: false
