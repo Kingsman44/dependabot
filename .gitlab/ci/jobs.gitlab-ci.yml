@@ -26,6 +26,7 @@ include:
 
 .node_cache: &node_cache
   key:
+    prefix: node
     files:
       - package-lock.json
   paths:
@@ -34,6 +35,7 @@ include:
 
 .browser_cache: &browser_cache
   key:
+    prefix: playwright
     files:
       - package-lock.json
   paths:
@@ -269,16 +271,6 @@ include:
 .dependency_scan:
   stage: static analysis
   extends: gemnasium-dependency_scanning
-
-.container_scan:
-  stage: static analysis
-  extends:
-    - .snyk_runner
-    - .ruby_runner
-  variables:
-    CHECK_APP_VULNERABILITIES: "false"
-  script:
-    - bundle exec rake "ci:container_scan[$APP_IMAGE,$CHECK_APP_VULNERABILITIES]"
 
 # ----------------------------------------------------------------------------------------------------------------------
 # test stage
