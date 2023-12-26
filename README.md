@@ -62,3 +62,9 @@ Detailed changes for releases can be found in [CHANGELOG](./CHANGELOG.md) file o
 If you find this project useful, you can help me cover hosting costs of my `dependabot-gitlab` test instance:
 
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/B0B1CI3AV)
+
+## Attributions
+
+UI of this project is built with the help of following icons:
+
+* <a href="https://www.flaticon.com/free-icons/empty" title="empty icons">Empty icons created by smashingstocks - Flaticon</a>
