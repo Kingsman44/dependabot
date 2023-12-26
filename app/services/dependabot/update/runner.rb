@@ -21,9 +21,13 @@ module Dependabot
 
     # Main entrypoint class for updating dependencies and creating merge requests
     #
-    class Runner < Base
+    class Runner < Base # rubocop:disable Metrics/ClassLength
       include ServiceModeConcern
       include ConfigHelper
+
+      UPDATE_PERFORMED = "updated-or-created"
+      LIMIT_REACHED = "limit-reached"
+      SYSTEM_FAILURE = "system-failure"
 
       using Rainbow
 
@@ -113,17 +117,26 @@ module Dependabot
       #
       # @return [void]
       def update
-        if config_entry[:groups] && dependency_groups&.none? { |group| !group.dependencies.empty? }
-          log(:warn, "None of the dependencies matched the rules defined in the groups configurations!")
-        end
-
-        # TODO: Perform updates for grouped and ungrouped dependencies once supported
+        # TODO: Perform updates for grouped and ungrouped dependencies once supported in dependabot-core
+        # check_group_rules
         dependencies.each_with_object({ mr: Set.new, security_mr: Set.new }) do |dependency, created_mrs|
           updated_dependency = update_dependency(dependency)
-          # go to next dep if mr was created or updated
-          next if create_dependency_update_mr(updated_dependency, created_mrs)
+
+          result = create_dependency_update_mr(updated_dependency, created_mrs)
+          # go to next dep if
+          # * new mr was created
+          # * existing mr was updated
+          next if result == UPDATE_PERFORMED
 
           Operations::VulnerabilityIssueCreation.call(project, updated_dependency, config_entry)
+          # skip obsolete entity cleanup if
+          # * limit was reached, because it's possible that open mr exists if overall limit got reduced
+          # * uknown error occured, which could lead to closing open mr
+          #
+          # in all other cases result should be nil which indicates there is nothing to update
+          # and obsolete entities should be cleaned up
+          next if result
+
           Operations::ObsoleteEntityCleanup.call(
             project: project,
             updated_dependency: updated_dependency,
@@ -132,15 +145,25 @@ module Dependabot
         end
       end
 
+      # Check group rules
+      # Placeholder for future implementation
+      #
+      # @return [void]
+      def check_group_rules
+        return unless config_entry[:groups] && dependency_groups&.none? { |group| !group.dependencies.empty? }
+
+        log(:warn, "None of the dependencies matched the rules defined in the groups configurations!")
+      end
+
       # Create or update dependency update merge request
       # Return iid of mr if created or updated
       #
       # @param [Dependabot::UpdatedDependency] updated_dependency
       # @param [Hash] mrs
-      # @return [<Integer, nil>]
+      # @return [<String, nil>]
       def create_dependency_update_mr(updated_dependency, mrs)
         type = updated_dependency.vulnerable? ? :security_mr : :mr
-        return unless create_mr?(mrs, type)
+        return LIMIT_REACHED unless create_mr?(mrs, type)
         return unless updated_dependency.updates?
 
         iid = MergeRequest::CreateService.call(
@@ -150,10 +173,14 @@ module Dependabot
           updated_dependency: updated_dependency,
           credentials: credentials
         )&.iid
-        mrs[type] << iid if iid
+
+        if iid
+          mrs[type] << iid
+          UPDATE_PERFORMED
+        end
       rescue StandardError => e
         capture_error(e)
-        nil
+        SYSTEM_FAILURE
       end
 
       # Check if mr should be created based on limits settings
