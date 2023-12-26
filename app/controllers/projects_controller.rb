@@ -3,18 +3,25 @@
 class ProjectsController < ApplicationController
   before_action :authenticate_user!
 
-  # Render add new project page
-  #
-  # @return [void]
-  def new; end
-
   # Render index projects page
   #
   # @return [void]
-  def index
-    return @projects = Project.order(name: :asc).page(params[:page]) if params[:project_name].blank?
+  def index; end
 
-    @projects = Project.where("$text" => { "$search" => params[:project_name] }).order(name: :asc).page(params[:page])
+  # Render projects table
+  #
+  # @return [void]
+  def table
+    query = params[:active] == "true" ? { configuration: { "$ne" => nil } } : { configuration: nil }
+    projects = if params[:project_name].blank?
+                 Project.where(query).order(name: :asc).page(params[:page])
+               else
+                 Project.where("$text" => { "$search" => params[:project_name] })
+                        .where(query).order(name: :asc)
+                        .page(params[:page])
+               end
+
+    render partial: "projects_table", locals: { projects: projects }
   end
 
   # Add new project
