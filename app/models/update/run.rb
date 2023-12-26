@@ -21,6 +21,9 @@ module Update
     include Mongoid::Document
     include Mongoid::Timestamps
 
+    SUCCESS = "success"
+    FAILED = "failed"
+
     field :finished_at, type: DateTime
     field :failed, type: Boolean, default: false
 

@@ -39,6 +39,9 @@ class Project
   field :web_url, type: String
   field :gitlab_access_token, type: EncryptedString
 
+  field :last_run_status, type: String
+  field :last_update_run_at, type: DateTime
+
   has_many :merge_requests, dependent: :destroy
   has_many :vulnerability_issues, dependent: :destroy
   has_many :update_jobs, class_name: "Update::Job", dependent: :destroy
