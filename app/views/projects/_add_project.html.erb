@@ -1,9 +1,24 @@
-<%= form_with url: projects_path, method: :post, class: "dropdown-menu p-4" do |f| %>
-  <div class="mb-3">
-    <%= f.text_field :project_name, class: "form-floating form-control-sm", placeholder: "Full project path" %>
+<div class="modal fade" id="newProjectModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="exampleModalLabel">Add new project</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <%= form_with url: projects_path, method: :post do |f| %>
+          <div class="mb-3">
+            <%= f.text_field :project_name, class: "form-floating form-control", placeholder: "Full project path" %>
+          </div>
+          <div class="mb-4">
+            <%= f.password_field :access_token, class: "form-floating form-control", placeholder: "Access token: (optional)" %>
+          </div>
+          <div>
+            <%= f.submit "Add", id: :add_project, class: "btn btn-primary" %>
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          </div>
+        <% end %>
+      </div>
+    </div>
   </div>
-  <div class="mb-3">
-    <%= f.password_field :access_token, class: "form-floating form-control-sm", placeholder: "Access token: (optional)" %>
-  </div>
-  <%= f.submit "Add", id: :add_project, class: "btn btn-primary" %>
-<% end %>
+</div>

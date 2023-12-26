@@ -1,17 +1,22 @@
 <% provide(:title, "Dependabot GitLab") %>
 
 <%= render partial: 'header', locals: { page: "Projects" } %>
+<% flash.each do |message_type, message| %>
+  <div class="mx-5">
+    <%= render partial: "alert", locals: { alert_type: message_type, message: message } %>
+  </div>
+<% end %>
 <div class="d-flex mx-5">
   <div class="container-fluid mt-2">
     <div class="d-flex justify-content-between">
-      <h2>Projects</h2>
-      <div class="dropdown">
-        <button type="button" class="btn btn-primary dropdown-toggle" id="new-project" data-bs-toggle="dropdown">
-          New project
-        </button>
-        <%= render partial: "add_project" %>
+      <div>
+        <h2>Projects</h2>
+      </div>
+      <div>
+        <button type="button" class="btn btn-primary" id="new-project" data-bs-toggle="modal" data-bs-target="#newProjectModal">New project</button>
       </div>
     </div>
+    <%= render partial: "add_project" %>
     <div data-controller="projects" data-projects-url-value=<%= projects_table_path %>>
       <div class="row bottom-border mt-3">
         <ul class="nav nav-tabs bottom-border-0">

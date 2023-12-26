@@ -32,15 +32,15 @@ class ProjectsController < ApplicationController
     access_token = params[:access_token].presence
 
     existing_project = find_project(name: project_name)
-    return redirect_to(projects_path, notice: "Project already added!") if existing_project
+    return notify_warning("Project already exists!") if existing_project
 
     project = Dependabot::Projects::Creator.call(params.require(:project_name), access_token: access_token)
-    return redirect_to(projects_path, notice: "Empty project added") unless project.configuration
+    return notify_warning("Project without configuration added!") unless project.configuration
 
     Cron::JobSync.call(project)
-    redirect_to projects_path, notice: "Project added"
-  rescue Gitlab::Error::Error => e
-    redirect_to new_project_path, alert: e.message
+    notify_success("Project added successfully!")
+  rescue StandardError => e
+    notify_error(e)
   end
 
   # Sync existing project
@@ -52,7 +52,9 @@ class ProjectsController < ApplicationController
     updated_project = Dependabot::Projects::Creator.call(project.name, access_token: project.gitlab_access_token)
     Cron::JobSync.call(updated_project)
 
-    redirect_to projects_path, notice: "Project updated"
+    notify_success("Project synced successfully!")
+  rescue StandardError => e
+    notify_error(e)
   end
 
   # Delete existing project
@@ -62,6 +64,37 @@ class ProjectsController < ApplicationController
     project = find_project(id: params.require(:id))
     Dependabot::Projects::Remover.call(project)
 
-    redirect_to projects_path, notice: "Project removed"
+    notify_success("Project deleted successfully!")
+  rescue StandardError => e
+    notify_error(e)
+  end
+
+  private
+
+  # Add success notification
+  #
+  # @param [String] message
+  # @return [void]
+  def notify_success(message)
+    flash[:success] = message
+    redirect_to projects_path
+  end
+
+  # Add warning notification
+  #
+  # @param [String] message
+  # @return [void]
+  def notify_warning(message)
+    flash[:warning] = message
+    redirect_to projects_path
+  end
+
+  # Handle error
+  #
+  # @param [StandardError] error
+  # @return [void]
+  def notify_error(error)
+    flash[:danger] = "Oops, something went wrong: #{error.message}"
+    redirect_to projects_path
   end
 end
