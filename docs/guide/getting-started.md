@@ -30,7 +30,13 @@ updates:
 Setting up github access token is optional but due to very low rate limit for anonymous users, it is highly recommended for updates to work properly.
   - [GitHub Docs](https://docs.github.com/en/github/authenticating-to-github/creating-a-personal-access-token)
 
-## Step 3: Start the app
+## Step 3: Run the app
+
+### Stateless mode
+
+Check out [standalone-mode](./standalone-mode.md) guide for details on how to add simple GitLab CI job to run dependency updates.
+
+### Service mode
 
 Save gitlab url to environment variable `SETTINGS__GITLAB_URL`:
 
@@ -56,6 +62,6 @@ Start app using [docker compose](https://docs.docker.com/compose/):
 curl -s https://gitlab.com/dependabot-gitlab/dependabot/-/raw/{{ theme.appRef }}/docker-compose.yml | docker compose -f - up -d
 ```
 
-## Step 4: Add project
+#### Add project
 
-Go to [http://localhost:3000](http://localhost:3000) and use `Add` button to add project to the list of projects that will be updated.
+Go to [http://localhost:3000](http://localhost:3000) and use `New project` button to add project to the list of projects that will be updated.
