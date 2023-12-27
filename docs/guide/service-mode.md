@@ -32,6 +32,10 @@ It is possible to use [docker-compose.yml](https://gitlab.com/dependabot-gitlab/
 docker compose up -d
 ```
 
+::: info
+Application internally uses [docker-in-docker](https://www.howtogeek.com/devops/how-and-why-to-run-docker-inside-docker/) setup to start `updater` containers. When debugging issues with failures to download docker images, take note that nothing is shared with the host machine and all docker images are downloaded inside `worker` container.
+:::
+
 ### Custom docker-compose.yml
 
 By default, `core` docker image will contain a copy of [docker-compose.yml](https://gitlab.com/dependabot-gitlab/dependabot/-/blob/main/docker-compose.yml) file which is used by app to dynamically start `updater` containers.
@@ -62,18 +66,3 @@ services:
       <<: *environment_variables
       SETTINGS__UPDATER_TEMPLATE_PATH: /home/dependabot/app/docker-compose.yml
 ```
-
-## Standalone
-
-Application can be used in a stateless cli like mode. This mode is most useful to run dependency updates from [Gitlab CI](https://docs.gitlab.com/ee/ci/).
-
-[dependabot-gitlab/dependabot-standalone](https://gitlab.com/dependabot-gitlab/dependabot-standalone) describes the best way to run dependency updates from gitlab ci.
-
-Like [docker compose](#docker-compose), all configuration is done via [environment variables](../config/environment.md).
-
-Due to simple stateless setup, standalone mode does not support many of the more advanced features like:
-
-- security vulnerability detection
-- merge request commands
-- webhooks
-- UI with managed project list
