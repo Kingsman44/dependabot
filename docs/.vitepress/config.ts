@@ -56,7 +56,8 @@ export default defineConfig({
         items: [
           { text: "What is dependabot-gitlab?", link: "/guide/index.html" },
           { text: "Getting started", link: "/guide/getting-started.html" },
-          { text: "Deploy", link: "/guide/deploy.html" },
+          { text: "Standalone mode", link: "/guide/standalone-mode.html" },
+          { text: "Service mode", link: "/guide/service-mode.html" },
           { text: "UI", link: "/guide/ui.html" },
           { text: "Authentication", link: "/guide/authentication.md" }
         ]
