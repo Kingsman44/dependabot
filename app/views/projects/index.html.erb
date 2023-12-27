@@ -18,13 +18,13 @@
     </div>
     <%= render partial: "add_project" %>
     <div data-controller="projects" data-projects-url-value=<%= projects_table_path %>>
-      <div class="row bottom-border mt-3">
+      <div class="row bottom-border mt-3 mb-3">
         <ul class="nav nav-tabs bottom-border-0">
           <li class="nav-item" role="presentation">
-            <button class="nav-link project-tab active" id="active-tab" data-bs-toggle="tab" data-bs-target="#active" type="button" data-action="projects#selectTab">Active</button>
+            <button class="nav-link project-tab active" title="Active projects" id="active-tab" data-bs-toggle="tab" data-bs-target="#active" type="button" data-action="projects#selectTab">Active</button>
           </li>
           <li class="nav-item" role="presentation">
-            <button class="nav-link project-tab" id="inactive-tab" data-bs-toggle="tab" data-bs-target="#inactive" type="button" data-action="projects#selectTab">Inactive</button>
+            <button class="nav-link project-tab" title="Projects without configuration" id="inactive-tab" data-bs-toggle="tab" data-bs-target="#inactive" type="button" data-action="projects#selectTab">Inactive</button>
           </li>
           <li class="ms-auto">
             <%= form_with url: projects_table_path,
