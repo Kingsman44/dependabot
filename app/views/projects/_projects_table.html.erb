@@ -48,7 +48,8 @@
                   <td><%= ecosystem %></td>
                   <td><%= directory %></td>
                   <td><%= job.cron %></td>
-                  <td><%= job.last_executed&.to_formatted_s(:long) %>
+                  <% last_executed = job.last_executed %>
+                  <td><%= "#{time_ago_in_words(last_executed)} ago" if last_executed %>
                   <td><%= job.last_failures %></td>
                   <td>
                     <%=
