@@ -62,6 +62,6 @@ Start app using [docker compose](https://docs.docker.com/compose/):
 curl -s https://gitlab.com/dependabot-gitlab/dependabot/-/raw/{{ theme.appRef }}/docker-compose.yml | docker compose -f - up -d
 ```
 
-Add project
+#### Add project
 
 Go to [http://localhost:3000](http://localhost:3000) and use `New project` button to add project to the list of projects that will be updated.
