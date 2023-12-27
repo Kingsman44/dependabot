@@ -16,7 +16,7 @@ Gitlab access token configured for the application must have at least a maintain
 
 ### System webhook
 
-If `SETTINGS__PROJECT_REGISTRATION` is set to `system_hook`, endpoint `api/project/registration` endpoint is enabled which listens for following [system hook](https://docs.gitlab.com/ee/system_hooks/system_hooks.html) events to automatically register projects:
+If `SETTINGS__PROJECT_REGISTRATION` is set to `system_hook`, endpoint `api/project/registration` endpoint is enabled which listens for following [system hook](https://docs.gitlab.com/ee/system_hooks/system_hooks.html) events to automatically add/update/remove projects:
 
 - `project_create`
 - `project_destroy`
