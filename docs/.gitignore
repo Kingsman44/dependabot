@@ -1,2 +1,3 @@
 # Ignore dynamically generated API docs
 /api/v*-endpoints.md
+/guide/*-images.md
