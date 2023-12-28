@@ -4,9 +4,9 @@ import { resolve } from "path";
 import { copyFileSync } from "fs";
 
 import { apiDocs } from "./apiDocs";
+import { imageDocs } from "./imageDocs";
 
-const version = env["CI_COMMIT_TAG"];
-const ref = version || "main";
+const ref = env["CI_COMMIT_TAG"] || "main";
 const base = env["DOCS_URL_BASE"] || "/dependabot/";
 
 export default defineConfig({
@@ -17,7 +17,6 @@ export default defineConfig({
   ignoreDeadLinks: "localhostLinks",
   themeConfig: {
     lastUpdated: true,
-    appImageTag: (version || "latest").replace(/^v/, ""),
     appRef: ref,
     outline: [2, 4],
     search: {
@@ -30,7 +29,7 @@ export default defineConfig({
         "This license lets you use and share this software for free, with a trial-length time limit on commercial use."
     },
     nav: [
-      { text: "Guide", link: "/guide/index.html" },
+      { text: "Guide", ...imageDocs() },
       {
         text: ref,
         items: [
