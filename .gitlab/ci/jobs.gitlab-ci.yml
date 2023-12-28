@@ -312,7 +312,7 @@ include:
     when: always
 
 .migration-test:
-  extends: .ruby_runner
+  extends: .node_runner
   services:
     - name: bitnami/mongodb:7.0-debian-11
       alias: mongodb
