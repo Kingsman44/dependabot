@@ -452,11 +452,12 @@ include:
       - public
 
 .bump_version:
-  extends: .ruby_runner
+  extends: .node_runner
   stage: release
   variables:
     GIT_PUSH_TOKEN: $GITLAB_ACCESS_TOKEN
   before_script:
+    - !reference [.node_runner, before_script]
     - source .gitlab/script/utils.sh
     - setup_git
   script:
