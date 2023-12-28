@@ -71,6 +71,7 @@ export default defineConfig({
         items: [
           { text: "Configuration file", link: "/config/configuration.html" },
           { text: "Common configuration", link: "/config/common-configuration.html" },
+          { text: "Local configuration", link: "/config/local-configuration.html" },
           { text: "Environment variables", link: "/config/environment.html" },
           { text: "Webhooks", link: "/config/webhooks.html" },
           { text: "Adding projects", link: "/config/adding-projects.html" }
