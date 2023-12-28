@@ -20,6 +20,9 @@ export default defineConfig({
     appImageTag: (version || "latest").replace(/^v/, ""),
     appRef: ref,
     outline: [2, 4],
+    search: {
+      provider: "local"
+    },
     footer: {
       message:
         'Released under the <a href="https://gitlab.com/dependabot-gitlab/dependabot/-/blob/main/LICENSE">The Prosperity Public License 2.0.0</a>.',
@@ -68,6 +71,7 @@ export default defineConfig({
         items: [
           { text: "Configuration file", link: "/config/configuration.html" },
           { text: "Common configuration", link: "/config/common-configuration.html" },
+          { text: "Local configuration", link: "/config/local-configuration.html" },
           { text: "Environment variables", link: "/config/environment.html" },
           { text: "Webhooks", link: "/config/webhooks.html" },
           { text: "Adding projects", link: "/config/adding-projects.html" }
