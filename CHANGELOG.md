@@ -1,3 +1,54 @@
+## 3.13.0-alpha.1 (2023-12-28)
+
+### 🔬 Improvements (6 changes)
+
+- [Use separate cards for each project on projects page](dependabot-gitlab/dependabot@f4166d3ea799df16f60eea04f64e8258c2bae977) by @andrcuns. See merge request dependabot-gitlab/dependabot!2609
+- [Improve job state toggle switch component](dependabot-gitlab/dependabot@460af425515929fad73429d053ac98fa4de2d1c9) by @andrcuns. See merge request dependabot-gitlab/dependabot!2606
+- [Add alert for invalid login](dependabot-gitlab/dependabot@8118bd49dad8a4902163942fda78ee8fae381772) by @andrcuns. See merge request dependabot-gitlab/dependabot!2600
+- [Add confirmation modal for project deletion](dependabot-gitlab/dependabot@ee8f6a638f78a0f1f86c47e62df288d1a5680f50) by @andrcuns. See merge request dependabot-gitlab/dependabot!2600
+- [Use modal for adding projects and improve error handling](dependabot-gitlab/dependabot@395bbf985aeb4ab9dab1861db9e3730dd0c7ba8b) by @andrcuns. See merge request dependabot-gitlab/dependabot!2600
+- [Refactor UI to use bootstrap for styling ](dependabot-gitlab/dependabot@fb20c5ca4adc0a03f6f3dad3c95ae01754d67545) by @andrcuns. See merge request dependabot-gitlab/dependabot!2593
+
+### 🐞 Bug Fixes (3 changes)
+
+- [Fix error notifications in projects page](dependabot-gitlab/dependabot@aa1de67be312f05ece32c1dab1d14e55e31f45cd) by @andrcuns. See merge request dependabot-gitlab/dependabot!2608
+- [Fix cases when open merge requests are incorectly considered as obsolete](dependabot-gitlab/dependabot@85aa7ce98373e713c0c2ce07076fc61e730e0bba) by @andrcuns. See merge request dependabot-gitlab/dependabot!2607
+- [Fix notification rendering on job trigger](dependabot-gitlab/dependabot@da4c405b9b3be568fa30da8070354a33ddf87226) by @andrcuns. See merge request dependabot-gitlab/dependabot!2604
+
+### 📦 Dependency updates (2 changes)
+
+- [Bump tzinfo-data from 1.2023.3 to 1.2023.4](dependabot-gitlab/dependabot@b4cf77c15d0c53749474cfb9492e7ac3860c1224) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2591
+- [Bump anyway_config from 2.6.0 to 2.6.1](dependabot-gitlab/dependabot@0f5cf3d8d61a8c4b87513ca3510693ec7dc5f776) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2590
+
+### 📦🔧 Development dependency updates (5 changes)
+
+- [Bump rubocop-rails from 2.23.0 to 2.23.1](dependabot-gitlab/dependabot@ec3e1fee2c8615a287a7d4cbcc2cb25abc9903c2) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2598
+- [Bump rubocop-performance from 1.20.0 to 1.20.1](dependabot-gitlab/dependabot@498370089ed9efdaf84ca9b6a5999e309e6f1880) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2597
+- [Bump vue from 3.3.12 to 3.3.13](dependabot-gitlab/dependabot@d300e388e29ced322dd527c9ef2bba7ae4aa3652) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2596
+- [Bump @types/node from 20.10.4 to 20.10.5](dependabot-gitlab/dependabot@cf1285d586192954324aa5e2908f8e0388bc55d4) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2595
+- [Bump debug from 1.9.0 to 1.9.1](dependabot-gitlab/dependabot@53db1e78ef0c5583f1ac4c15f981a653f0972718) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2592
+
+### 🔧 CI changes (4 changes)
+
+- [Remove git clone and cache from don-interrupt job](dependabot-gitlab/dependabot@a2f195bc9fdffb530957c60267364babb98955c1) by @andrcuns. See merge request dependabot-gitlab/dependabot!2601
+- [Remove custom container scan job](dependabot-gitlab/dependabot@621e311a261daaaaa86b1d5595ce0e9cd9295730) by @andrcuns. See merge request dependabot-gitlab/dependabot!2599
+- [Add prefix to package-lock related caches](dependabot-gitlab/dependabot@ced679aa986f3759ce678ce9e1615d91a3f0b51f) by @andrcuns. See merge request dependabot-gitlab/dependabot!2599
+- [Add e2e test report](dependabot-gitlab/dependabot@bde9f791ed6a95497f796597b2537cddc882c957) by @andrcuns. See merge request dependabot-gitlab/dependabot!2594
+
+### 🧰 Maintenance (4 changes)
+
+- [Render last execution time as time ago](dependabot-gitlab/dependabot@fa33fc0b1fb4c5b1cd36fc9a7bc3fd8dbdc23953) by @andrcuns. See merge request dependabot-gitlab/dependabot!2611
+- [Store last run status and finish time on project model](dependabot-gitlab/dependabot@e05a869119347f2a22c96886cf25d4247f6d1720) by @andrcuns. See merge request dependabot-gitlab/dependabot!2605
+- [Fix empty-folder image path](dependabot-gitlab/dependabot@e5bc4160030eadd916c4f00856f09a9ec628ff4c) by @andrcuns. See merge request dependabot-gitlab/dependabot!2603
+- [Improve error message in project table view ](dependabot-gitlab/dependabot@6ad169092ac9392975ca08e45b61dba2d0b0777c) by @andrcuns. See merge request dependabot-gitlab/dependabot!2602
+
+### 📄 Documentation updates (4 changes)
+
+- [Update docker image info on index page](dependabot-gitlab/dependabot@668cfccf15e3a25c53d61ed96fbac7e49c1c465d) by @andrcuns. See merge request dependabot-gitlab/dependabot!2612
+- [Add separate section for local configuration file](dependabot-gitlab/dependabot@6c4e3237e68ef3193d5705f561647b5520236a2e) by @andrcuns. See merge request dependabot-gitlab/dependabot!2612
+- [Add search bar to documentation site](dependabot-gitlab/dependabot@b71280f66bddde8430e46756bb77fe595655e387) by @andrcuns. See merge request dependabot-gitlab/dependabot!2612
+- [Improve documentation on how to get started](dependabot-gitlab/dependabot@613ba90a122cf42086adf272b90ceee26a61cc75) by @andrcuns. See merge request dependabot-gitlab/dependabot!2610
+
 ## 3.12.0-alpha.1 (2023-12-21)
 
 ### 🚀 New features (4 changes)
