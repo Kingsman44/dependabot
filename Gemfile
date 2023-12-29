@@ -69,7 +69,7 @@ group :test do
 end
 
 group :development do
-  gem "git", "~> 1.18", require: false
+  gem "git", "~> 1.19", require: false
   gem "grape-swagger-entity", "~> 0.5.2"
   gem "grape-swagger-representable", "~> 0.2.2"
   gem "pry-rails", "~> 0.3.9"
