@@ -1,3 +1,9 @@
+## 3.13.1-alpha.1 (2023-12-29)
+
+### 📦 Dependency updates (1 change)
+
+- [Bump dependabot-omnibus from 0.238.0 to 0.239.0](dependabot-gitlab/dependabot@3d6313f3cbde23bdb54a6cb5f4fd7fee2da9c4b4) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2613
+
 ## 3.13.0-alpha.1 (2023-12-28)
 
 ### 🔬 Improvements (6 changes)
