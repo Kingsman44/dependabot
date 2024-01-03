@@ -13,7 +13,7 @@ module V1
         gitlab_auth_token = CredentialsConfig.gitlab_auth_token
         return unless gitlab_auth_token
 
-        gitlab_token = headers["X-Gitlab-Token"] || ""
+        gitlab_token = headers["x-gitlab-token"] || ""
         return if ActiveSupport::SecurityUtils.secure_compare(gitlab_token, gitlab_auth_token)
 
         error!("Invalid gitlab authentication token", 401)
