@@ -43,11 +43,11 @@ RSpec.shared_context("with api helper") do
 
   def expect_paginated_response(total:, total_pages:)
     expect(response.headers.to_h).to include(
-      "X-Total" => total.to_s,
-      "X-Total-Pages" => total_pages.to_s,
-      "X-Per-Page" => "25",
-      "X-Page" => "1",
-      "X-Offset" => "0"
+      "x-total" => total.to_s,
+      "x-total-pages" => total_pages.to_s,
+      "x-per-page" => "25",
+      "x-page" => "1",
+      "x-offset" => "0"
     )
   end
 
@@ -57,8 +57,8 @@ RSpec.shared_context("with api helper") do
     {
       "content_type" => "application/json",
       # add authorization header only if basic auth is being tested
-      "Authorization" => with_basic_auth ? "Basic #{Base64.encode64(basic_auth)}" : nil,
-      "X-Gitlab-Token" => token
+      "authorization" => with_basic_auth ? "Basic #{Base64.encode64(basic_auth)}" : nil,
+      "x-gitlab-token" => token
     }.compact_blank
   end
 end
