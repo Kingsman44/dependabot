@@ -6,9 +6,9 @@ module AuthenticationSetup
       before do
         next if AppConfig.anonymous_access
 
-        error!("Missing basic authorization", 401) unless headers["Authorization"]
+        error!("Missing basic authorization", 401) unless headers["authorization"]
 
-        AuthHelper.authenticate_basic_auth_base64!(headers["Authorization"])
+        AuthHelper.authenticate_basic_auth_base64!(headers["authorization"])
       rescue AuthHelper::AuthError
         error!("Unauthorized", 401)
       end
