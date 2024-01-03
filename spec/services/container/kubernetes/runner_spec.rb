@@ -32,7 +32,7 @@ describe Container::Kubernetes::Runner do
     double(
       Container::Kubernetes::Client,
       create_pod: pod,
-      watch_pod_log: nil,
+      get_pod_log: nil,
       delete_pod: nil
     )
   end
@@ -78,6 +78,7 @@ describe Container::Kubernetes::Runner do
     allow(runner).to receive(:sleep)
     allow(pod).to receive_message_chain("status.phase").and_return("Pending", "Running", "Running", result) # rubocop:disable RSpec/MessageChain
     allow(client).to receive(:get_pod).with(pod_name, namespace).and_return(pod)
+    allow($stdout).to receive(:puts)
   end
 
   around do |example|
@@ -89,7 +90,7 @@ describe Container::Kubernetes::Runner do
       runner.call
 
       expect(client).to have_received(:create_pod) { |arg| expect(arg.to_h).to eq(pod_hash) }
-      expect(client).to have_received(:watch_pod_log).with(pod_name, namespace)
+      expect(client).to have_received(:get_pod_log).with(pod_name, namespace)
       expect(client).to have_received(:delete_pod)
     end
   end
@@ -98,10 +99,10 @@ describe Container::Kubernetes::Runner do
     let(:result) { "Failed" }
 
     it "raises Container::Failure", :aggregate_failures do
-      expect { runner.call }.to raise_error(
-        Container::Failure,
-        "Updater pod did not finish successfully, phase: 'Failed'"
-      )
+      expect { runner.call }.to raise_error(Container::Failure, <<~ERR)
+        Updater pod did not finish successfully.
+        Expected pod phase to be 'Succeeded', got: '#{result}'
+      ERR
       expect(client).to have_received(:delete_pod)
     end
   end

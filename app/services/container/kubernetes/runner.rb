@@ -17,6 +17,7 @@ module Container
         run_updater
         wait_for_completion
       ensure
+        print_log
         delete_pod
       end
 
@@ -73,7 +74,6 @@ module Container
 
         log(:info, "Waiting for updater container to start")
         wait_for_startup(pod)
-        stream_log
       end
 
       # Get updater pod
@@ -100,15 +100,17 @@ module Container
           pod = updater_pod
           sleep(1)
         end
+        log(:info, "Updater container started successfully")
       end
 
-      # Stream updater container log
+      # Print updater container log
       #
       # @return [void]
-      def stream_log
-        client.watch_pod_log(pod_name, namespace) { |line| puts line.strip }
-      rescue Kubeclient::HttpError => e
-        log_error(e, message_prefix: "Failed to attach updater container log, update output will not be streamed")
+      def print_log
+        log(:info, "Fetching updater container log")
+        puts client.get_pod_log(pod_name, namespace) # rubocop:disable Rails/Output
+      rescue StandardError => e
+        log_error(e, message_prefix: "Failed to fetch updater container log")
       end
 
       # Wait for pod finish status
@@ -117,23 +119,31 @@ module Container
       def wait_for_completion
         phase = updater_pod.status.phase
 
-        log(:debug, "Waiting for updater pod completion")
+        log(:info, "Waiting for updater pod completion")
         while phase == "Running"
           log(:debug, "  pod is still running, waiting...")
-          sleep(1)
+          sleep(5)
           phase = updater_pod.status.phase
         end
         return if phase == "Succeeded"
 
-        raise(Failure, "Updater pod did not finish successfully, phase: '#{phase}'")
+        raise(Failure, <<~ERR)
+          Updater pod did not finish successfully.
+          Expected pod phase to be 'Succeeded', got: '#{phase}'
+        ERR
       end
 
       # Delete updater pod
       #
       # @return [void]
       def delete_pod
-        log(:debug, "Deleting pod '#{pod_name}'")
-        client.delete_pod(pod_name, namespace) if UpdaterConfig.delete_updater_container?
+        unless UpdaterConfig.delete_updater_container?
+          log(:info, "Skipping updater pod deletion due to container delete option set to 'false'")
+          return
+        end
+
+        log(:info, "Deleting pod '#{pod_name}'")
+        client.delete_pod(pod_name, namespace)
       rescue StandardError => e
         log_error(e, message_prefix: "Failed to delete updater pod '#{pod_name}'")
       end
