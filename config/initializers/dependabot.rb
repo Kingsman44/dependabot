@@ -121,10 +121,21 @@ module Dependabot
       credentials.map do |cred|
         cred.each_with_object({}) do |(key, value), hsh|
           next hsh[key] = value unless ::Registries::AUTH_FIELDS.any? { |name| name == key }
+          next hsh[key] = sanitize_registry(value) if key == ::Registries::REGISTRY_FIELD
 
           hsh[key] = "*****"
         end
       end
+    end
+
+    # Replace sensitive part in registry url
+    #
+    # @param [String] registry
+    # @return [String]
+    def self.sanitize_registry(registry)
+      return registry unless registry.match?(/.+:.+@.+/)
+
+      registry.gsub(/:.+@/, ":*****@")
     end
   end
 

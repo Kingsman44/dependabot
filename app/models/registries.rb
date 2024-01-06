@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
 class Registries
-  AUTH_FIELDS = %w[token key password].freeze
+  AUTH_FIELDS = %w[token key password registry].freeze
+  REGISTRY_FIELD = "registry"
   SECRET_PATTERN = /\${{([^{}]+)}}/
 
   def initialize(registries)
