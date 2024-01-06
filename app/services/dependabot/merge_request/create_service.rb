@@ -4,6 +4,7 @@ module Dependabot
   # :reek:InstanceVariableAssumption
   # :reek:RepeatedConditional
   # :reek:LongParameterList
+  # :reek:TooManyMethods
 
   # rubocop:disable Metrics/ClassLength, Metrics/ParameterLists
   module MergeRequest
@@ -11,6 +12,9 @@ module Dependabot
       include ServiceModeConcern
 
       using Rainbow
+
+      CREATED = "created"
+      UPDATED = "updated"
 
       # @param [Dependabot::Files::Fetchers::Base] fetcher
       # @param [Project] project
@@ -42,7 +46,7 @@ module Dependabot
         end
 
         # update existing mr if nothing was created
-        update_mr unless create_mr
+        @result = create_mr || update_mr
 
         approve_mr
         accept_mr
@@ -56,7 +60,8 @@ module Dependabot
                   :updated_dependency,
                   :config_entry,
                   :credentials,
-                  :recreate
+                  :recreate,
+                  :result
 
       # Create mr and return true if created
       #
@@ -66,7 +71,7 @@ module Dependabot
         @mr = mr_creator.call || return
         gitlab.unsubscribe_from_merge_request(mr.project_id, mr.iid) if config_entry[:unsubscribe_from_mr]
 
-        true
+        CREATED
       rescue Gitlab::Error::ResponseError => e
         # dependabot-core will try to create mr in the edge case when mr exists without the branch
         return if e.is_a?(Gitlab::Error::Conflict)
@@ -74,7 +79,7 @@ module Dependabot
         raise(e) unless mr
 
         capture_error(e)
-        true
+        CREATED
       end
 
       # Update existing merge request
@@ -94,6 +99,8 @@ module Dependabot
           provider_metadata: { target_project_id: target_project_id }
         ).update
         log(:info, "  recreated merge request #{mr.web_url.bright}")
+
+        UPDATED
       rescue Gitlab::Error::ResponseError => e
         capture_error(e)
       end
@@ -110,7 +117,7 @@ module Dependabot
       #
       # @return [void]
       def approve_mr
-        return unless mr && config_entry[:auto_approve]
+        return if skip_approve?
 
         gitlab.approve_merge_request(mr.project_id, mr.iid)
         log(:info, "  approved merge request")
@@ -170,6 +177,17 @@ module Dependabot
         )
       end
 
+      # Delay auto merging
+      #
+      # @return [void]
+      def delay_auto_merge
+        delay = config_entry.dig(:auto_merge, :delay)
+        return unless delay
+
+        log(:info, "  delaying auto merge attempt for #{delay} seconds")
+        sleep(delay)
+      end
+
       # Target project id
       #
       # @return [Integer]
@@ -205,6 +223,13 @@ module Dependabot
       # @return [String]
       def rebase_strategy
         @rebase_strategy ||= config_entry.dig(:rebase_strategy, :strategy)
+      end
+
+      # Username for token used
+      #
+      # @return [String]
+      def token_username
+        @token_username ||= gitlab.user.username
       end
 
       # Explicit message for skipping mr update
@@ -251,15 +276,24 @@ module Dependabot
         recreate || rebase_all? || (mr["has_conflicts"] && !rebase_none?)
       end
 
-      # Delay auto merging
+      # Skip auto approve
       #
-      # @return [void]
-      def delay_auto_merge
-        delay = config_entry.dig(:auto_merge, :delay)
-        return unless delay
+      # @return [Boolean]
+      def skip_approve?
+        return true unless config_entry[:auto_approve] && mr
+        return false if result == CREATED # approve without checking if mr was created
+        return true if approved?
 
-        log(:info, "  delaying auto merge attempt for #{delay} seconds")
-        sleep(delay)
+        false
+      end
+
+      # Check if mr is already approved
+      #
+      # @return [Boolean]
+      def approved?
+        gitlab.merge_request_approval_state(project.name, mr.iid).rules.any? do |rule|
+          rule.to_h.dig("approved_by", "username") == token_username
+        end
       end
 
       # rubocop:enable Metrics/ClassLength, Metrics/ParameterLists
