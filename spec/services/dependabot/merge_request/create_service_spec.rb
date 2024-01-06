@@ -9,7 +9,9 @@ describe Dependabot::MergeRequest::CreateService, :integration do
     instance_double(
       "Gitlab::Client",
       rebase_merge_request: nil,
-      accept_merge_request: nil
+      accept_merge_request: nil,
+      merge_request_approval_state: nil,
+      user: nil
     )
   end
 
@@ -210,10 +212,9 @@ describe Dependabot::MergeRequest::CreateService, :integration do
     end
   end
 
+  # rubocop:disable RSpec/NestedGroups
   describe "non standalone", :aggregate_failures do
     context "with new merge request" do
-      let(:existing_mr) { nil }
-
       context "with auto-approve" do
         let(:auto_approve) { true }
 
@@ -221,10 +222,33 @@ describe Dependabot::MergeRequest::CreateService, :integration do
           allow(gitlab).to receive(:approve_merge_request)
         end
 
-        it "automatically approves created merge request" do
-          create_mr
+        context "with created merge request" do
+          let(:existing_mr) { nil }
 
-          expect(gitlab).to have_received(:approve_merge_request).with(mr.project_id, mr.iid)
+          it "automatically approves created merge request" do
+            create_mr
+
+            expect(gitlab).to have_received(:approve_merge_request).with(mr.project_id, mr.iid)
+          end
+        end
+
+        context "with updated merge request" do
+          let(:create_mr_return) { nil }
+
+          before do
+            allow(gitlab).to receive(:user).and_return(Gitlab::ObjectifiedHash.new({ "username" => "test" }))
+            allow(gitlab).to receive(:merge_request_approval_state).and_return(Gitlab::ObjectifiedHash.new({
+              "rules" => [{ "approved_by" => { "username" => "test" } }]
+            }))
+          end
+
+          it "skips already approved merge request" do
+            create_mr
+
+            expect(gitlab).to have_received(:user)
+            expect(gitlab).to have_received(:merge_request_approval_state)
+            expect(gitlab).not_to have_received(:approve_merge_request)
+          end
         end
       end
 
@@ -434,4 +458,5 @@ describe Dependabot::MergeRequest::CreateService, :integration do
       end
     end
   end
+  # rubocop:enable RSpec/NestedGroups
 end
