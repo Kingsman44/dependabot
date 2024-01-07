@@ -238,7 +238,7 @@ describe Dependabot::MergeRequest::CreateService, :integration do
           before do
             allow(gitlab).to receive(:user).and_return(Gitlab::ObjectifiedHash.new({ "username" => "test" }))
             allow(gitlab).to receive(:merge_request_approval_state).and_return(Gitlab::ObjectifiedHash.new({
-              "rules" => [{ "approved_by" => { "username" => "test" } }]
+              "rules" => [{ "approved_by" => [{ "username" => "test" }] }]
             }))
           end
 

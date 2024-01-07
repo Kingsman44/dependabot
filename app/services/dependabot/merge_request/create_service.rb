@@ -292,7 +292,7 @@ module Dependabot
       # @return [Boolean]
       def approved?
         gitlab.merge_request_approval_state(project.name, mr.iid).rules.any? do |rule|
-          rule.to_h.dig("approved_by", "username") == token_username
+          rule.approved_by.any? { |user| user.username == token_username }
         end
       end
 
