@@ -82,7 +82,7 @@ Rails.application.configure do
                             read_timeout: 0.2,
                             write_timeout: 0.2,
                             reconnect_attempts: 1,
-                            error_handler: lambda do |method:, _returning:, exception:|
+                            error_handler: lambda do |method:, returning:, exception:| # rubocop:disable Lint/UnusedBlockArgument
                               Sentry.capture_exception(exception, tags: { method: method })
                             end
                           }.compact]
