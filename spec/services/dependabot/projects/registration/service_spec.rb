@@ -49,7 +49,7 @@ describe Dependabot::Projects::Registration::Service, :integration do
     YAML
   end
 
-  let(:cron) { "00 01 * * * UTC" }
+  let(:cron) { "0 1 * * * UTC" }
   let(:default_branch) { "main" }
   let(:archived) { false }
 
