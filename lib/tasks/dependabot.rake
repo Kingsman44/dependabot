@@ -128,10 +128,10 @@ namespace :dependabot do
   end
 
   desc "Trigger updates for specific dependency"
-  task(:notify_release, %i[dependency_name package_ecosystem] => :environment) do |_task, args|
+  task(:notify_release, %i[dependency_name package_ecosystem project_name] => :environment) do |_task, args|
     include ApplicationHelper
 
-    Job::Triggers::NotifyRelease.call(args[:dependency_name], args[:package_ecosystem])
+    Job::Triggers::NotifyRelease.call(args[:dependency_name], args[:package_ecosystem], args[:project_name])
   rescue StandardError => e
     log_error(e)
 

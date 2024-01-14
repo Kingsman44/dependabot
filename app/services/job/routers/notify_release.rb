@@ -7,9 +7,10 @@ module Job
 
       include ServiceHelpersConcern
 
-      def initialize(dependency_name, package_ecosystem)
+      def initialize(dependency_name, package_ecosystem, project_name)
         @dependency_name = dependency_name
         @package_ecosystem = package_ecosystem
+        @project_name = project_name
       end
 
       def call
@@ -18,14 +19,14 @@ module Job
           container_runner_class.call(
             package_ecosystem: package_ecosystem,
             task_name: "notify_release",
-            task_args: [dependency_name, package_ecosystem]
+            task_args: [dependency_name, package_ecosystem, project_name]
           )
         end
       end
 
       private
 
-      attr_reader :dependency_name, :package_ecosystem
+      attr_reader :dependency_name, :package_ecosystem, :project_name
     end
   end
 end
