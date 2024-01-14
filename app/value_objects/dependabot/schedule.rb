@@ -20,7 +20,7 @@ module Dependabot
     #
     # @return [String]
     def to_s
-      cron_time = time.split(":").yield_self { |arr| "#{arr[1]} #{arr[0]}" }
+      cron_time = time.split(":").yield_self { |arr| "#{arr[1].delete_prefix('0')} #{arr[0].delete_prefix('0')}" }
       return "#{cron_time} * * #{day} #{timezone}" if interval == "weekly"
       return "#{cron_time} 1 * * #{timezone}" if interval == "monthly"
       return "#{cron_time} * * 1-5 #{timezone}" if interval == "weekday"

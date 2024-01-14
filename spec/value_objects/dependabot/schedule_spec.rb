@@ -9,11 +9,11 @@ describe Dependabot::Schedule do
   let(:entry_b) { "b-docker-/" }
 
   it "parses daily schedule configuration" do
-    expect(cron.new(entry: entry_a, interval: "daily", day: day, time: time).to_s).to eq("00 2 * * * UTC")
+    expect(cron.new(entry: entry_a, interval: "daily", day: day, time: time).to_s).to eq("0 2 * * * UTC")
   end
 
   it "parses monthly schedule configuration" do
-    expect(cron.new(entry: entry_a, interval: "monthly", day: day, time: time).to_s).to eq("00 2 1 * * UTC")
+    expect(cron.new(entry: entry_a, interval: "monthly", day: day, time: time).to_s).to eq("0 2 1 * * UTC")
   end
 
   it "generates randon cron hour in specific range" do
