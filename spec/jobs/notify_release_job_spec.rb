@@ -5,7 +5,8 @@ describe NotifyReleaseJob, type: :job do
 
   let(:dependency_name) { "rspec" }
   let(:package_ecosystem) { "bundler" }
-  let(:args) { [dependency_name, package_ecosystem] }
+  let(:project_name) { "project" }
+  let(:args) { [dependency_name, package_ecosystem, project_name] }
 
   before do
     allow(Job::Routers::NotifyRelease).to receive(:call)
@@ -20,6 +21,6 @@ describe NotifyReleaseJob, type: :job do
   it "triggers updates" do
     job.perform_now(*args)
 
-    expect(Job::Routers::NotifyRelease).to have_received(:call).with(dependency_name, package_ecosystem)
+    expect(Job::Routers::NotifyRelease).to have_received(:call).with(dependency_name, package_ecosystem, project_name)
   end
 end

@@ -2,12 +2,13 @@
 
 describe Job::Triggers::NotifyRelease do
   subject(:trigger_update) do
-    described_class.call(dependency_name, package_ecosystem)
+    described_class.call(dependency_name, package_ecosystem, project_name)
   end
 
   let(:dependency_name) { "rspec" }
   let(:package_ecosystem) { "bundler" }
   let(:directory) { "/" }
+  let(:project_name) { nil }
 
   let(:project) { build(:project) }
 
@@ -36,6 +37,26 @@ describe Job::Triggers::NotifyRelease do
       trigger_update
 
       expect(Dependabot::Update::Runner).not_to have_received(:call)
+    end
+  end
+
+  context "with specific project name" do
+    let(:project_name) { project.name }
+
+    before do
+      project.save!
+    end
+
+    it "triggers updates" do
+      trigger_update
+
+      expect(Project).not_to have_received(:all)
+      expect(Dependabot::Update::Runner).to have_received(:call).with(
+        dependency_name: dependency_name,
+        package_ecosystem: package_ecosystem,
+        directory: "/",
+        project_name: project.name
+      )
     end
   end
 

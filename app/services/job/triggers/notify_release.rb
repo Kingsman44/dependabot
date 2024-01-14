@@ -5,9 +5,10 @@ module Job
     class NotifyRelease < ApplicationService
       using Rainbow
 
-      def initialize(dependency_name, package_ecosystem)
+      def initialize(dependency_name, package_ecosystem, project_name)
         @dependency_name = dependency_name
         @package_ecosystem = package_ecosystem
+        @project_name = project_name
       end
 
       def call
@@ -38,13 +39,13 @@ module Job
 
       private
 
-      attr_reader :dependency_name, :package_ecosystem
+      attr_reader :dependency_name, :package_ecosystem, :project_name
 
       # Configurations for ecosystem
       #
       # @return [Array]
       def configurations
-        @configurations ||= ::Project.all.map do |project|
+        (project_name ? ::Project.where(name: project_name) : ::Project.all).map do |project|
           configs = project.configuration&.entries(package_ecosystem: package_ecosystem)
           next if configs.blank?
 

@@ -5,15 +5,16 @@ module V2
     include AuthenticationSetup
 
     desc "Update dependency" do
-      detail "Trigger specific dependency update for given package ecosystem across all projects"
+      detail "Trigger specific dependency update for given package ecosystem across projects"
       success message: "Successfully triggered dependency update", examples: { dependency_update_triggered: true }
     end
     params do
       requires :dependency_name, type: String, desc: "Dependency name"
       requires :package_ecosystem, type: String, desc: "Package ecosystem"
+      optional :project_name, type: String, desc: "Specific project to trigger update for"
     end
     post :notify_release do
-      NotifyReleaseJob.perform_later(params[:dependency_name], params[:package_ecosystem])
+      NotifyReleaseJob.perform_later(params[:dependency_name], params[:package_ecosystem], params[:project_name])
 
       present({ dependency_update_triggered: true })
     end
