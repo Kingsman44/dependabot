@@ -1,3 +1,31 @@
+## 3.13.3-alpha.1 (2024-01-14)
+
+### 🔬 Improvements (1 change)
+
+- [Allow to notify release for specific project](dependabot-gitlab/dependabot@055f4f38d83b56d55fc89bf67381cc136666d89f) by @andrcuns. See merge request dependabot-gitlab/dependabot!2650
+
+### 🐞 Bug Fixes (1 change)
+
+- [Fix incorrectly named keyword argument in redis cache error handler](dependabot-gitlab/dependabot@88ba93d9f3de40eb751faf09c3e6bc3968c0843c) by @andrcuns. See merge request dependabot-gitlab/dependabot!2645
+
+### 📦 Dependency updates (5 changes)
+
+- [Bump bootsnap from 1.17.0 to 1.17.1](dependabot-gitlab/dependabot@745a8f891e0643c7cce97b97ac39dee294cb10cb) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2647
+- [Bump sentry-sidekiq and sentry-rails](dependabot-gitlab/dependabot@908ecf68b972deb9f6f70fbb62709307cec8f4da) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2644
+- [Bump sentry-rails and sentry-sidekiq](dependabot-gitlab/dependabot@c3729f035f49d366518004398ed6866a3b55cf16) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2643
+- [Bump anyway_config from 2.6.1 to 2.6.2](dependabot-gitlab/dependabot@695aba60102c8bdfb9a7c91a0ff7bd589deb0b5b) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2642
+- [Bump puma from 6.4.1 to 6.4.2](dependabot-gitlab/dependabot@8042727e3b47c3ee54323627513dae044b3defe9) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2640
+
+### 📦🔧 Development dependency updates (3 changes)
+
+- [Bump git from 1.19.0 to 1.19.1](dependabot-gitlab/dependabot@f6b6af8572a00719216c377c0976bd110d369a48) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2652
+- [Bump faker from 3.2.2 to 3.2.3](dependabot-gitlab/dependabot@cd69cb764c324602aebccad4e7b2288fceab930a) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2649
+- [Bump rubocop-performance from 1.20.1 to 1.20.2](dependabot-gitlab/dependabot@68093f23f8d31f9f226981ea4b83b5479367d7bd) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2641
+
+### 🧰 Maintenance (1 change)
+
+- [Strip leading zeros from cron expressions](dependabot-gitlab/dependabot@b9c99a82a8b6bc29667580b671f43b4f591b6701) by @andrcuns. See merge request dependabot-gitlab/dependabot!2651
+
 ## 3.13.2-alpha.1 (2024-01-08)
 
 ### 🔬 Improvements (1 change)
