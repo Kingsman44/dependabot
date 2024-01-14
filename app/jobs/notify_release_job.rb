@@ -9,8 +9,9 @@ class NotifyReleaseJob < ApplicationJob
   #
   # @param [String] name
   # @param [String] package_ecosystem
+  # @param [String] project_name
   # @return [void]
-  def perform(dependency_name, package_ecosystem)
-    Job::Routers::NotifyRelease.call(dependency_name, package_ecosystem)
+  def perform(dependency_name, package_ecosystem, project_name)
+    Job::Routers::NotifyRelease.call(dependency_name, package_ecosystem, project_name)
   end
 end

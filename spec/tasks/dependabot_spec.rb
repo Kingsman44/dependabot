@@ -69,7 +69,8 @@ describe "rake" do # rubocop:disable RSpec/DescribeClass
     let(:args) do
       {
         dependency_name: "rspec",
-        package_ecosystem: "bundler"
+        package_ecosystem: "bundler",
+        project_name: "test-project"
       }
     end
 
@@ -82,7 +83,8 @@ describe "rake" do # rubocop:disable RSpec/DescribeClass
 
       expect(Job::Triggers::NotifyRelease).to have_received(:call).with(
         args[:dependency_name],
-        args[:package_ecosystem]
+        args[:package_ecosystem],
+        args[:project_name]
       )
     end
   end

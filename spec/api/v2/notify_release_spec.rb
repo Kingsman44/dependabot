@@ -6,13 +6,18 @@ api_path = "/api/v2/notify_release"
 
 describe V2::NotifyRelease, type: :request do
   subject(:trigger_update) do
-    api_post(api_path, { dependency_name: dependency_name, package_ecosystem: package_ecosystem })
+    api_post(api_path, {
+      dependency_name: dependency_name,
+      package_ecosystem: package_ecosystem,
+      project_name: project_name
+    })
   end
 
   include_context "with api helper"
 
   let(:dependency_name) { "rspec" }
   let(:package_ecosystem) { "bundler" }
+  let(:project_name) { "project" }
 
   before do
     allow(NotifyReleaseJob).to receive(:perform_later)
@@ -29,7 +34,7 @@ describe V2::NotifyRelease, type: :request do
       it "triggers updates" do
         expect_status(201)
         expect_json(dependency_update_triggered: true)
-        expect(NotifyReleaseJob).to have_received(:perform_later).with(dependency_name, package_ecosystem)
+        expect(NotifyReleaseJob).to have_received(:perform_later).with(dependency_name, package_ecosystem, project_name)
       end
     end
   end
