@@ -40,7 +40,7 @@ describe Job::Triggers::NotifyRelease do
     end
   end
 
-  context "with specific project name" do
+  context "with specific project name", :integration do
     let(:project_name) { project.name }
 
     before do

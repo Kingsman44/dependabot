@@ -27,8 +27,8 @@ module Update
     field :finished_at, type: DateTime
     field :failed, type: Boolean, default: false
 
-    has_many :log_entries, class_name: "Update::LogEntry"
-    has_many :failures, class_name: "Update::Failure", after_add: :mark_failed!
+    has_many :log_entries, class_name: "Update::LogEntry", dependent: :destroy
+    has_many :failures, class_name: "Update::Failure", after_add: :mark_failed!, dependent: :destroy
 
     belongs_to :job, class_name: "Update::Job"
 
