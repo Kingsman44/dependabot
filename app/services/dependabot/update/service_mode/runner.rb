@@ -13,6 +13,7 @@ module Dependabot
         def call
           init_gitlab(project)
           sync_config
+          persist_dependency_files
 
           super
         end
@@ -35,6 +36,17 @@ module Dependabot
         # @return [Project]
         def project
           @project ||= Project.find_by(name: project_name)
+        end
+
+        # Save list of processed dependency files
+        #
+        # @return [void]
+        def persist_dependency_files
+          dep_files = fetcher.files.map(&:name)
+
+          project.update_jobs
+                 .find_by(package_ecosystem: package_ecosystem, directory: directory)
+                 .update_attributes!(dependency_files: dep_files)
         end
 
         # No-op method to skip vulnerability fetching in service mode

@@ -83,7 +83,8 @@ describe "dependency updates", :system, type: :request do
         }
       end
 
-      let(:update_run) { Update::Run.where(job: project.update_jobs.first).last }
+      let(:update_job) { project.update_jobs.first }
+      let(:update_run) { Update::Run.where(job: update_job).last }
 
       let(:mock_definitions) do
         [
@@ -112,7 +113,9 @@ describe "dependency updates", :system, type: :request do
         expect(mrs.map(&:main_dependency)).to eq(%w[faker rubocop])
         expect(mrs.find { |mr| mr.main_dependency == "faker" }.auto_merge).to eq(true)
         expect(mrs.find { |mr| mr.main_dependency == "rubocop" }.auto_merge).to eq(false)
+        expect(update_job.reload.dependency_files).to eq(["Gemfile", "Gemfile.lock"])
         expect(update_run.log_entries).not_to be_empty
+
         expect_all_mocks_called
       end
     end

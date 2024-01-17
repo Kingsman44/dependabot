@@ -23,6 +23,7 @@ module Update
     field :directory, type: String
     field :cron, type: String
     field :enabled, type: Boolean, default: true
+    field :dependency_files, type: Array, default: []
 
     belongs_to :project
 
@@ -83,6 +84,7 @@ module Update
       expose :last_executed, format_with: :utc, documentation: { type: DateTime, desc: "Last executed" }
       expose :last_finished, format_with: :utc, documentation: { type: DateTime, desc: "Last finished" }
       expose :last_failures, documentation: { type: String, desc: "List of last run truncated failure messages" }
+      expose :dependency_files, documentation: { type: "Array", desc: "Array of processed dependency files" }
 
       # Example response hash
       #
@@ -98,7 +100,8 @@ module Update
           last_executed: Time.zone.now,
           last_finished: Time.zone.now,
           last_failures: "- Failure message",
-          project_id: 1
+          project_id: 1,
+          dependency_files: ["package.json"]
         }
       end
     end
