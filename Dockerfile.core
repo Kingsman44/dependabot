@@ -6,6 +6,8 @@ FROM ${BASE_IMAGE} as core
 
 FROM core as development
 
+USER root
+
 ARG NODE_MAJOR=20
 
 # Install Node.js
@@ -18,14 +20,10 @@ RUN set -eux; \
     echo "deb [signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesource.com/node_$NODE_MAJOR.x nodistro main" | tee /etc/apt/sources.list.d/nodesource.list; \
     apt-get update && apt-get install nodejs -y
 
-ARG CODE_DIR=${HOME}/app
+USER dependabot
+
+ARG CODE_DIR=/home/dependabot/app
 WORKDIR ${CODE_DIR}
-
-ENV BUNDLE_PATH=${HOME}/.bundle \
-    BUNDLE_BIN=${HOME}/.bundle/bin
-
-# Create directory for volume containing VS Code extensions, to avoid reinstalling on image rebuilds
-RUN mkdir -p "${HOME}/.vscode-server" "${HOME}/.vscode-server-insiders"
 
 # Copy gemfile first so cache can be reused
 COPY --chown=dependabot:dependabot Gemfile Gemfile.lock ${CODE_DIR}/
