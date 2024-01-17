@@ -17,7 +17,9 @@ RSpec.shared_context("with dependabot helper") do
   let(:auto_merge_rules) { { squash: false } }
 
   let(:fetcher) do
-    instance_double("Dependabot::FileFetcher", files: "files", source: source, commit: "commit")
+    instance_double(
+      "Dependabot::FileFetcher", files: updated_files, source: source, commit: "commit"
+    )
   end
 
   let(:source) do
