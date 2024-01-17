@@ -1,17 +1,16 @@
 {
 	"name": "dependabot-dev",
-	"workspaceFolder": "/app",
+	"workspaceFolder": "/home/dependabot/app",
 	"service": "dependabot",
 	"shutdownAction": "stopCompose",
 	"dockerComposeFile": "docker-compose.yml",
-	"postCreateCommand": "bash /app/.gitlab/script/build-core-helpers.sh bundler",
+	"postCreateCommand": "bash /home/dependabot/app/.gitlab/script/build-core-helpers.sh bundler",
 	"customizations": {
 		"vscode": {
 			"extensions": [
-				"rebornix.ruby",
 				"castwide.solargraph",
-				"groksrc.ruby",
-				"k--kato.intellij-idea-keybindings"
+				"shopify.ruby-lsp",
+				"ms-azuretools.vscode-docker"
 			],
 			"settings": {
 				"terminal.integrated.profiles.linux": {
