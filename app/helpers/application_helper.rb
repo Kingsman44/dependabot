@@ -32,7 +32,7 @@ module ApplicationHelper
 
     msg = message_prefix ? "#{message_prefix}, error: #{error}" : error.message
     log(:error, msg)
-    log(:debug, error.backtrace.join("\n")) if error.backtrace
+    log(:error, error.backtrace.join("\n")) if error.backtrace
   end
 
   # Save dependency update error
