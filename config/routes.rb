@@ -23,9 +23,11 @@ Rails.application.routes.draw do
   delete "logout", to: "sessions#destroy"
 
   resources :projects, only: %i[index create update destroy] do
-    resources :jobs, only: [] do
-      put "execute", on: :member
-      put "toggle", on: :member
+    scope module: :update do
+      resources :jobs, only: [] do
+        put "execute", on: :member
+        put "toggle", on: :member
+      end
 
       resources :runs, only: [:show]
     end
