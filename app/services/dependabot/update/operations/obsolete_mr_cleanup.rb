@@ -5,20 +5,19 @@ module Dependabot
     module Operations
       # Obsolete vulnerability issue and merge request cleanup
       #
-      class ObsoleteEntityCleanup < ApplicationService
+      class ObsoleteMrCleanup < ApplicationService
         using Rainbow
 
-        def initialize(project:, updated_dependency:, directory:)
+        def initialize(project, updated_dependency, directory)
           @project = project
           @updated_dependency = updated_dependency
           @directory = directory
         end
 
         def call
-          return if DependabotConfig.dry_run?
-          return if AppConfig.standalone?
+          return if DependabotConfig.dry_run? || AppConfig.standalone?
+          return unless updated_dependency.up_to_date?
 
-          close_obsolete_vulnerability_issues
           close_obsolete_mrs
         end
 
@@ -32,30 +31,6 @@ module Dependabot
         attr_reader :updated_dependency
         # @return [String]
         attr_reader :directory
-
-        # :reek:TooManyStatements
-
-        # Close obsolete vulnerability issues
-        #
-        # @return [void]
-        def close_obsolete_vulnerability_issues
-          dep_name = updated_dependency.name
-          log(:debug, "Checking for obsolete vulnerability issues for #{dep_name}")
-          obsolete_issues = project.open_vulnerability_issues(
-            package_ecosystem: package_ecosystem,
-            directory: directory,
-            package: dep_name
-          ).reject { |issue| issue.vulnerability.vulnerable?(updated_dependency.version) }
-          return log(:debug, "No obsolete issues found") if obsolete_issues.empty?
-
-          log(:info, "Closing obsolete vulnerability issues for #{dep_name.bright}")
-          obsolete_issues.each do |issue|
-            Gitlab::Vulnerabilities::IssueCloser.call(issue)
-            log(:info, "  closed obsolete issue !#{issue.iid}")
-          rescue Gitlab::Error::ResponseError => e
-            log_error(e, message_prefix: "  failed to close obsolete issue !#{issue.iid}")
-          end
-        end
 
         # Close obsolete merge requests
         #
@@ -107,14 +82,6 @@ module Dependabot
           end
 
           true
-        end
-
-        # Dependency package ecosystem
-        #
-        # @return [String]
-        def package_ecosystem
-          Ecosystem::PACKAGE_MANAGER_MAPPING.fetch(updated_dependency.package_manager,
-                                                   updated_dependency.package_manager)
         end
       end
     end

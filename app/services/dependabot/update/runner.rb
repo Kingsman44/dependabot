@@ -21,7 +21,7 @@ module Dependabot
 
     # Main entrypoint class for updating dependencies and creating merge requests
     #
-    class Runner < Base # rubocop:disable Metrics/ClassLength
+    class Runner < Base
       include ServiceModeConcern
       include ConfigHelper
 
@@ -129,19 +129,13 @@ module Dependabot
           next if result == UPDATE_PERFORMED
 
           Operations::VulnerabilityIssueCreation.call(project, updated_dependency, config_entry)
-          # skip obsolete entity cleanup if
+          Operations::ObsoleteVulnerabilityIssueCleanup.call(project, updated_dependency, config_entry)
+          # skip obsolete mr cleanup if
           # * limit was reached, because it's possible that open mr exists if overall limit got reduced
           # * uknown error occured, which could lead to closing open mr
-          #
-          # in all other cases result should be nil which indicates there is nothing to update
-          # and obsolete entities should be cleaned up
           next if result
 
-          Operations::ObsoleteEntityCleanup.call(
-            project: project,
-            updated_dependency: updated_dependency,
-            directory: directory
-          )
+          Operations::ObsoleteMrCleanup.call(project, updated_dependency, directory)
         end
       end
 
