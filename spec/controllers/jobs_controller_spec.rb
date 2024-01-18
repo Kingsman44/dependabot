@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe JobController, :integration, :anonymous_access, type: :request do
+describe JobsController, :integration, :anonymous_access, type: :request do
   include_context "with api helper"
 
   let(:project) { create(:project) }

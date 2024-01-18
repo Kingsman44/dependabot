@@ -1,18 +1,18 @@
 <% projects.each do |project| %>
   <div class="card mb-2">
-    <div class="card-header">
+    <h5 class="card-header">
       <%= link_to_if project.web_url, project.name, project.web_url %>
-    </div>
+    </h5>
     <div class="card-body px-0 pt-0">
       <table class="table table-striped mx-0">
         <thead class="table-light">
           <tr>
             <th scope="col">Enabled</th>
+            <th scope="col">Status</th>
             <th scope="col">Package ecosystem</th>
             <th scope="col">Directory</th>
             <th scope="col">Cron</th>
-            <th scope="col">Last executed</th>
-            <th scope="col">Last execution errors</th>
+            <th scope="col">Executed</th>
             <th scope="col">Open merge requests</th>
             <th scope="col">Actions</th>
           </tr>
@@ -34,7 +34,7 @@
                   <td>
                     <div class="form-check form-switch">
                       <%= check_box_tag "toggle",
-                                        job_toggle_path(job.id),
+                                        toggle_project_job_path(project.id, job.id),
                                         job.enabled,
                                         autocomplete: :off,
                                         class: "form-check-input",
@@ -45,12 +45,12 @@
                       %>
                     </div>
                   </td>
+                  <td><%= job.last_run_status %>
                   <td><%= ecosystem %></td>
                   <td><%= directory %></td>
                   <td><%= job.cron %></td>
                   <% last_executed = job.last_executed %>
                   <td><%= "#{time_ago_in_words(last_executed)} ago" if last_executed %>
-                  <td><%= job.last_failures %></td>
                   <td>
                     <%=
                       mrs = open_merge_requests(project, job.package_ecosystem, job.directory).length
@@ -58,12 +58,15 @@
                     %>
                   </td>
                   <td>
-                    <button class="btn btn-primary btn-sm"
-                            data-action="job#execute"
-                            data-testid="<%= "#{project_name}-#{ecosystem}-#{directory}-execute"%>"
-                            data-url="<%= job_execute_path(job.id) %>"
-                    >
-                      Execute
+                    <div class="d-flex">
+                      <button class="btn btn-primary btn-sm me-1"
+                              data-action="job#execute"
+                              data-testid="<%= "#{project_name}-#{ecosystem}-#{directory}-execute"%>"
+                              data-url="<%= execute_project_job_path(project.id, job.id) %>"
+                      >
+                        Execute
+                      </button>
+                      <%= button_to "View Logs", project_job_run_path(project.id, job.id, job.last_run.id), method: :get, title: "View job logs", class: "btn btn-primary btn-sm" %>
                     </button>
                   </td>
                 </tr>
