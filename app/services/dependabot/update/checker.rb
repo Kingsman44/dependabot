@@ -157,6 +157,7 @@ module Dependabot
       #
       # @return [Dependabot::UpdatedDependency]
       def updated_dependency
+        log(:debug, "Update checker ignore conditions: #{checker.ignored_versions}")
         log(:info, "  updating #{name} => #{checker.latest_version.to_s.bright}")
         updated_dependencies = checker.updated_dependencies(requirements_to_unlock: requirements_to_unlock)
 
