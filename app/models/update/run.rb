@@ -17,15 +17,19 @@ module Update
   #   @return [Array<Failure>]
   # @!attribute failed
   #   @return [Boolean]
+  # @!attribute status
+  #   @return [String]
   class Run
     include Mongoid::Document
     include Mongoid::Timestamps
 
     SUCCESS = "success"
     FAILED = "failed"
+    RUNNING = "running"
 
     field :finished_at, type: DateTime
     field :failed, type: Boolean, default: false
+    field :status, type: String
 
     has_many :log_entries, class_name: "Update::LogEntry", dependent: :destroy
     has_many :failures, class_name: "Update::Failure", after_add: :mark_failed!, dependent: :destroy

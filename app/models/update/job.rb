@@ -54,6 +54,13 @@ module Update
       last_run&.finished_at
     end
 
+    # Last update run status
+    #
+    # @return [String]
+    def last_run_status
+      last_run&.status
+    end
+
     # Truncated failures of last run
     #
     # @return [String]
