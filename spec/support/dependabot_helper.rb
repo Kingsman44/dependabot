@@ -115,11 +115,6 @@ RSpec.shared_context("with dependabot helper") do
           trailers: {
             changelog: "dep"
           }
-        },
-        groups: {
-          "frontend" => {
-            "patterns" => ["vuejs"]
-          }
         }
       }
     ]

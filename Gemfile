@@ -9,7 +9,6 @@ gem "bcrypt", "~> 3.1"
 gem "bootsnap", ">= 1.4.2", require: false
 gem "dartsass-sprockets", "~> 3.1"
 gem "dependabot-omnibus", "0.239.0"
-gem "dry-validation", "~> 1.10"
 gem "faraday-retry", "~> 2.2"
 gem "gitlab", "~> 4.19", github: "andrcuns/gitlab", branch: "merge-trains-endpoint"
 gem "grape", "~> 2.0"

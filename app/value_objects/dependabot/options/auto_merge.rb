@@ -15,8 +15,6 @@ module Dependabot
         return {} unless auto_merge
         return { auto_merge: { squash: false } } if auto_merge == true
 
-        validate_config_options(AutoMergeConfigContract, { "auto-merge": auto_merge })
-
         {
           auto_merge: {
             squash: auto_merge[:squash].present?,

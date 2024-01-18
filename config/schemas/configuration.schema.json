@@ -4,6 +4,7 @@
   "definitions": {
     "allow": {
       "type": "object",
+      "additionalProperties": false,
       "properties": {
         "dependency-type": {
           "description": "Type of dependency",
@@ -26,6 +27,7 @@
     },
     "ignore": {
       "type": "object",
+      "additionalProperties": false,
       "properties": {
         "dependency-name": {
           "type": "string",
@@ -63,6 +65,7 @@
     }
   },
   "type": "object",
+  "additionalProperties": false,
   "properties": {
     "version": {
       "type": "integer",
@@ -80,6 +83,7 @@
     },
     "vulnerability-alerts": {
       "type": "object",
+      "additionalProperties": false,
       "properties": {
         "enabled": {
           "type": "boolean",
@@ -117,6 +121,7 @@
       "description": "List of ecosystem configurations.",
       "items": {
         "type": "object",
+        "additionalProperties": false,
         "properties": {
           "package-ecosystem": {
             "description": "Package ecosystem name.",
@@ -144,6 +149,7 @@
           },
           "schedule": {
             "type": "object",
+            "additionalProperties": false,
             "properties": {
               "interval": {
                 "description": "Schedule interval.",
@@ -186,6 +192,7 @@
               "hours": {
                 "type": "string",
                 "description": "Specified hours to randomly run the schedule.",
+                "format": "hours",
                 "examples": [
                   "9-17"
                 ]
@@ -197,6 +204,7 @@
           },
           "commit-message": {
             "type": "object",
+            "additionalProperties": false,
             "properties": {
               "include": {
                 "type": "string",
@@ -232,34 +240,34 @@
                       "Changelog": "dependencies"
                     }
                   ]
-                },
-                "trailers-security": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "description": "Commit message trailers for security updates.",
-                    "additionalProperties": {
-                      "type": "string"
-                    },
-                    "examples": [
-                      {
-                        "Changelog": "security"
-                      }
-                    ]
-                  }
-                },
-                "trailers-development": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "description": "Commit message trailers for development dependencies.",
-                    "additionalProperties": true,
-                    "examples": [
-                      {
-                        "Changelog": "dependencies-dev"
-                      }
-                    ]
-                  }
+                }
+              },
+              "trailers-security": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "description": "Commit message trailers for security updates.",
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "examples": [
+                    {
+                      "Changelog": "security"
+                    }
+                  ]
+                }
+              },
+              "trailers-development": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "description": "Commit message trailers for development dependencies.",
+                  "additionalProperties": true,
+                  "examples": [
+                    {
+                      "Changelog": "dependencies-dev"
+                    }
+                  ]
                 }
               }
             }
@@ -278,6 +286,7 @@
           },
           "pull-request-branch-name": {
             "type": "object",
+            "additionalProperties": false,
             "properties": {
               "separator": {
                 "type": "string",
@@ -304,6 +313,7 @@
           },
           "vulnerability-alerts": {
             "type": "object",
+            "additionalProperties": false,
             "properties": {
               "enabled": {
                 "type": "boolean",
@@ -452,37 +462,41 @@
                 ]
               },
               {
-                "squash": {
-                  "type": "boolean",
-                  "description": "Set squash option to true for merge request.",
-                  "examples": [
-                    true
-                  ]
-                },
-                "delay": {
-                  "type": "integer",
-                  "description": "Delay in seconds before setting 'Merge when pipeline succeeds' option.",
-                  "examples": [
-                    10
-                  ]
-                },
-                "merge-train": {
-                  "type": "boolean",
-                  "description": "Add merge request to merge train instead of merging directly.",
-                  "examples": [
-                    true
-                  ]
-                },
-                "allow": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/definitions/allow"
-                  }
-                },
-                "ignore": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/definitions/ignore"
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "squash": {
+                    "type": "boolean",
+                    "description": "Set squash option to true for merge request.",
+                    "examples": [
+                      true
+                    ]
+                  },
+                  "delay": {
+                    "type": "integer",
+                    "description": "Delay in seconds before setting 'Merge when pipeline succeeds' option.",
+                    "examples": [
+                      10
+                    ]
+                  },
+                  "merge-train": {
+                    "type": "boolean",
+                    "description": "Add merge request to merge train instead of merging directly.",
+                    "examples": [
+                      true
+                    ]
+                  },
+                  "allow": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/definitions/allow"
+                    }
+                  },
+                  "ignore": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/definitions/ignore"
+                    }
                   }
                 }
               }
@@ -500,6 +514,7 @@
               },
               {
                 "type": "object",
+                "additionalProperties": false,
                 "properties": {
                   "strategy": {
                     "description": "Rebase strategy to use for merge request updates.",
@@ -555,6 +570,7 @@
     }
   },
   "required": [
+    "version",
     "updates"
   ]
 }

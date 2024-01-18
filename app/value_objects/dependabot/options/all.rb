@@ -29,8 +29,6 @@ module Dependabot
       # @return [Array<Hash>]
       def transform
         validate!(merged_config)
-        validate_config_options(DependabotConfigContract, merged_config)
-        validate_config_options(UpdatesConfigContract, merged_config.slice(:updates))
 
         {
           forked: yml[:fork],
@@ -73,7 +71,8 @@ module Dependabot
           return {} unless base
           return base if base[:updates].nil? || base[:updates].is_a?(Hash)
 
-          raise(ContractSchemaError, "`updates` key in base configuration `#{config_base_filename}` must be a map!")
+          raise(Schemas::ValidationError,
+                "`updates` key in base configuration `#{config_base_filename}` must be a map!")
         end
       end
 
@@ -96,16 +95,7 @@ module Dependabot
         errors = JSON::Validator.fully_validate(schema, config)
         return if errors.empty?
 
-        raise(Schemas::ValidationError, errors.sort.join("\n"))
-      rescue Schemas::ValidationError => e
-        raise("Validation for #{config_filename} failed:\n#{e.message}") if ENV["RAISE_ON_SCHEMA_ERROR"]
-
-        msg = "Json schema validation for #{config_filename} failed. "\
-        "This will cause application failure in future releases. "\
-        "If You think that this is a bug, please submit an issue at: https://gitlab.com/dependabot-gitlab/dependabot/-/issues"\
-        "\nerrors:\n#{e}"
-
-        ApplicationHelper.log(:error, msg)
+        raise(Schemas::ValidationError, "Validation for #{config_filename} failed:\n#{errors.sort.join("\n")}")
       end
     end
   end

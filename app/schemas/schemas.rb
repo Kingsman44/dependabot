@@ -99,5 +99,27 @@ module Schemas
         File.read(Rails.root.join("config/schemas/registries/token.schema.json").to_s)
       )
     end
+
+    # Validator for hours input in schedule
+    #
+    # @return [void]
+    def hours_validator
+      lambda do |hours|
+        pattern = "^\\d{1,2}-\\d{1,2}$"
+
+        if !Regexp.new(pattern).match?(hours)
+          raise JSON::Schema::CustomFormatError,
+                "has invalid format, must match pattern '#{pattern}'"
+        elsif hours.split("-").yield_self { |num| num[0].to_i >= num[1].to_i }
+          raise JSON::Schema::CustomFormatError,
+                "has invalid format, first number in range must be smaller or equal than second"
+        elsif hours.split("-").any? { |num| num.to_i <= 0 && num.to_i >= 23 }
+          raise JSON::Schema::CustomFormatError,
+                "has invalid format, hours must be between 0 and 23"
+        end
+      end
+    end
   end
 end
+
+JSON::Validator.register_format_validator("hours", Schemas.hours_validator)
