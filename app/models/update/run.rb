@@ -17,6 +17,8 @@ module Update
   #   @return [Array<Failure>]
   # @!attribute failed
   #   @return [Boolean]
+  # @!attribute status
+  #   @return [String]
   class Run
     include Mongoid::Document
     include Mongoid::Timestamps
