@@ -7,6 +7,8 @@ module Dependabot
     # Allow/ignore rule handling
     #
     class RuleHandler
+      include ApplicationHelper
+
       # @return [Hash<String, Proc>] handlers for type allow rules
       TYPE_HANDLERS = {
         "all" => proc { true },
@@ -72,7 +74,10 @@ module Dependabot
       # @param [Hash<Symbol, String>] rule
       # @return [Boolean]
       def matches_type?(rule)
-        TYPE_HANDLERS[rule.fetch(:dependency_type, "direct")].call(dependency, checker)
+        log(:debug, "Evaluating dependency type rule #{rule} for #{dependency.name}")
+        TYPE_HANDLERS[rule.fetch(:dependency_type, "direct")].call(dependency, checker).tap do |result|
+          log(:debug, "Rule evaluated to '#{result}'")
+        end
       end
 
       # Matches defined dependency name
@@ -80,7 +85,10 @@ module Dependabot
       # @param [Hash<Symbol, String>] rule
       # @return [Boolean]
       def matches_name?(rule)
-        Dependabot::Config::UpdateConfig.wildcard_match?(rule[:dependency_name], dependency.name)
+        log(:debug, "Evaluating dependency name rule #{rule[:dependency_name]} for #{dependency.name}")
+        Dependabot::Config::UpdateConfig.wildcard_match?(rule[:dependency_name], dependency.name).tap do |result|
+          log(:debug, "Rule evaluated to '#{result}'")
+        end
       end
 
       # Dependency specific allow rules
