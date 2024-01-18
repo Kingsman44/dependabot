@@ -2,7 +2,7 @@
 
 require "active_record/type"
 
-class JobController < ApplicationController
+class JobsController < ApplicationController
   before_action :authenticate_user!
 
   def execute
