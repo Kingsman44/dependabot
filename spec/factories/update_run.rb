@@ -5,6 +5,8 @@ FactoryBot.define do
     job { create(:update_job) }
 
     factory :update_run_with_failures do
+      status { Update::Run::FAILED }
+
       after(:create) do |update_run|
         create(:update_failure, run: update_run)
       end
