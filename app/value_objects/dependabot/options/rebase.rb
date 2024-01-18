@@ -18,8 +18,6 @@ module Dependabot
         strategy = opts[:"rebase-strategy"] || AUTO
         return { rebase_strategy: { strategy: strategy } } if strategy.is_a?(String)
 
-        validate_config_options(RebaseStrategyConfigContract, { "rebase-strategy": strategy })
-
         {
           rebase_strategy: {
             strategy: strategy[:strategy] || AUTO,
