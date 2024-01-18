@@ -22,9 +22,14 @@ Rails.application.routes.draw do
   post "sign_in", to: "sessions#create"
   delete "logout", to: "sessions#destroy"
 
-  put "/jobs/:id/execute", to: "job#execute", as: "job_execute"
-  put "/jobs/:id/toggle", to: "job#toggle", as: "job_toggle"
+  resources :projects, only: %i[index create update destroy] do
+    resources :jobs, only: [] do
+      put "execute", on: :member
+      put "toggle", on: :member
 
-  resources :projects, only: %i[index create update destroy]
+      resources :runs, only: [:show]
+    end
+  end
+
   get "/projects/table", to: "projects#table", concerns: :paginatable, as: "projects_table"
 end
