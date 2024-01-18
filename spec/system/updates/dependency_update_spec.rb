@@ -48,14 +48,7 @@ describe "dependency updates", :system, type: :request do
   let(:ignored_deps) do
     [
       { "dependency-name" => "rspec-retry" },
-      {
-        "dependency-name" => "nokogiri",
-        "update-types" => [
-          "version-update:semver-patch",
-          "version-update:semver-minor",
-          "version-update:semver-major"
-        ]
-      }
+      { "dependency-name" => "nokogiri" }
     ]
   end
 
@@ -129,6 +122,51 @@ describe "dependency updates", :system, type: :request do
         directory: directory,
         dependency_name: dependency_name
       )
+    end
+
+    context "with specific ignore rules" do
+      let(:mock_definitions) do
+        [
+          { name: :project },
+          { name: :branch_head },
+          { name: :file_tree },
+          { name: :dep_file },
+          { name: :create_branch },
+          { name: :commits },
+          { name: :labels },
+          { name: :mr_check },
+          { name: :user, params: { username: "john" } },
+          { name: :user, params: { username: "jane" } },
+          { name: :no_branch, params: { dependency: "rspec-retry" } },
+          { name: :create_commits, params: { dependency: "rspec-retry" } },
+          { name: :create_mr, params: { dependency: "rspec-retry", iid: 1 } }
+        ]
+      end
+
+      let(:ignored_deps) do
+        [
+          { "dependency-name" => "nokogiri" },
+          {
+            "dependency-name" => "rspec-retry",
+            "update-types" => ["version-update:semver-major", "version-update:semver-minor"]
+          },
+          {
+            "dependency-name" => "rubocop",
+            "update-types" => ["version-update:semver-major", "version-update:semver-minor"]
+          },
+          {
+            "dependency-name" => "faker",
+            "update-types" => ["version-update:semver-major"]
+          }
+        ]
+      end
+
+      it "correctly evaluates ignore rules" do
+        expect(update_dependencies).to eq({ mr: Set[1], security_mr: Set.new })
+        expect(mrs.map(&:main_dependency)).to eq(["rspec-retry"])
+
+        expect_all_mocks_called
+      end
     end
 
     context "with existing mr" do
