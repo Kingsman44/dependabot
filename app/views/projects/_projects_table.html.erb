@@ -67,7 +67,7 @@
                         Execute
                       </button>
                       <%= button_to "View Logs",
-                                    project_job_run_path(project.id, job.id, job.last_run.id),
+                                    project_run_path(project.id, job.last_run.id),
                                     method: :get,
                                     title: "View job logs",
                                     class: "btn btn-primary btn-sm" if job.last_run
