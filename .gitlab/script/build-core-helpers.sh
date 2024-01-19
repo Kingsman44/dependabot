@@ -22,7 +22,7 @@ done
 log_success "success!\n"
 
 log "** Building native helpers **"
-export DEPENDABOT_NATIVE_HELPERS_PATH="helpers"
+export DEPENDABOT_NATIVE_HELPERS_PATH="${DEPENDABOT_NATIVE_HELPERS_PATH:-helpers}"
 for helper in "${helpers[@]}"; do
   log_info "building $helper"
 

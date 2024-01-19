@@ -4,7 +4,7 @@
 	"service": "dependabot",
 	"shutdownAction": "stopCompose",
 	"dockerComposeFile": "docker-compose.yml",
-	"postCreateCommand": "bash /home/dependabot/app/.gitlab/script/build-core-helpers.sh bundler",
+	"postCreateCommand": "bash ${containerWorkspaceFolder}/.devcontainer/setup.sh ${containerWorkspaceFolder}",
 	"customizations": {
 		"vscode": {
 			"extensions": [
@@ -24,10 +24,7 @@
 				"solargraph.externalServer": {
 					"host": "localhost",
 					"port": 7658
-				},
-				"ruby.intellisense": false,
-				"ruby.useLanguageServer": false,
-				"ruby.codeCompletion": false
+				}
 			}
 		}
 	}

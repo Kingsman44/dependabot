@@ -37,6 +37,7 @@ services:
       MONGODB_URL: mongodb:27017
       MOCK_HOST: smocker
       GITLAB_URL: http://smocker:8080
+      DISABLE_SIDEKIQ_ALIVE: "true"
       SETTINGS__GITLAB_URL: http://smocker:8080
       SETTINGS__GITLAB_ACCESS_TOKEN: ${SETTINGS__GITLAB_ACCESS_TOKEN:-dev}
       SETTINGS__GITHUB_ACCESS_TOKEN: ${SETTINGS__GITHUB_ACCESS_TOKEN}
@@ -44,10 +45,12 @@ services:
       - 3000:3000
     volumes:
       - ..:/home/dependabot/app
-      - ruby-lsp:/home/dependabot/app/.ruby-lsp
+      - browsers:/home/dependabot/.cache/ms-playwright
+      - npm:/home/dependabot/.cache/npm
     command: bundle exec solargraph socket
 
 volumes:
   redis-data:
   mongodb-data:
-  ruby-lsp:
+  browsers:
+  npm:

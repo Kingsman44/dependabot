@@ -32,4 +32,4 @@ docker run -d \
   ${MOCK_IMAGE}
 
 log "** Setting mock expectations **"
-script/set-mock.sh deploy docker
+set_mock deploy docker

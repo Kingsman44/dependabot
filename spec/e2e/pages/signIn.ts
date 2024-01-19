@@ -19,12 +19,15 @@ export class SignInPage {
   }
 
   async expectPageToBeVisible() {
-    await expect(this.signInButton).toBeVisible();
-    await expect(this.signInButton).toBeVisible();
+    await expect(this.usernameInput).toBeVisible();
+    await expect(this.passwordInput).toBeVisible();
     await expect(this.signInButton).toBeVisible();
   }
 
   async signIn(username: string, password: string) {
+    if (!this.page.url().includes("/sign_in")) {
+      return;
+    }
     await this.expectPageToBeVisible();
 
     await this.usernameInput.fill(username);

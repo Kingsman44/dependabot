@@ -22,7 +22,7 @@ docker run -d \
   ${MOCK_IMAGE}
 
 log "** Setting mock expectations **"
-script/set-mock.sh standalone docker
+set_mock standalone docker
 
 log_with_header "Running standalone gem dependency updates"
 log "** Pulling image '${BUNDLER_IMAGE}' **"
