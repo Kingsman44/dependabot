@@ -57,9 +57,10 @@ RUN set -eux; \
     mkdir -p ${HOME}/log && \
     echo "#!/bin/bash" > ${APP_START_SCRIPT} && \
     echo "set -e" >> ${APP_START_SCRIPT} && \
-    echo "bundle exec sidekiq > ${HOME}/log/sidekiq.log 2>&1 &" >> ${APP_START_SCRIPT} && \
-    echo "bundle exec rails server > ${HOME}/log/puma.log 2>&1 &" >> ${APP_START_SCRIPT} && \
-    echo "sleep 5 && echo \"Started dependabot-giltab! Logging to '${HOME}/log' directory.\"" >> ${APP_START_SCRIPT} && \
+    echo "bundle exec sidekiq > ${CODE_DIR}/log/sidekiq.log 2>&1 &" >> ${APP_START_SCRIPT} && \
+    echo "bundle exec rails server > ${CODE_DIR}/log/puma.log 2>&1 &" >> ${APP_START_SCRIPT} && \
+    echo "sleep 5 && echo \"Started dependabot-giltab! Logging to '${CODE_DIR}/log' directory.\"" >> ${APP_START_SCRIPT} && \
+    echo "[ \"\${1}\" == \"tail\" ] && tail -f ${CODE_DIR}/log/puma.log || exit" >> ${APP_START_SCRIPT} && \
     chmod +x ${APP_START_SCRIPT} && \
     echo "alias start_app='bash ${APP_START_SCRIPT}'" >> ${HOME}/.bash_aliases
 

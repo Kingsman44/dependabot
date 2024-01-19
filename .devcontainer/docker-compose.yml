@@ -38,6 +38,7 @@ services:
       MOCK_HOST: smocker
       GITLAB_URL: http://smocker:8080
       DISABLE_SIDEKIQ_ALIVE: "true"
+      WITH_SERVICE: ${WITH_SERVICE:-false}
       SETTINGS__GITLAB_URL: http://smocker:8080
       SETTINGS__GITLAB_ACCESS_TOKEN: ${SETTINGS__GITLAB_ACCESS_TOKEN:-dev}
       SETTINGS__GITHUB_ACCESS_TOKEN: ${SETTINGS__GITHUB_ACCESS_TOKEN}
@@ -47,7 +48,7 @@ services:
       - ..:/home/dependabot/app
       - browsers:/home/dependabot/.cache/ms-playwright
       - npm:/home/dependabot/.cache/npm
-    command: bundle exec solargraph socket
+    command: /home/dependabot/app/.devcontainer/entrypoint.sh
 
 volumes:
   redis-data:
