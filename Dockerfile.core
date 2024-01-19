@@ -9,6 +9,10 @@ FROM core as development
 USER root
 
 ARG NODE_MAJOR=20
+ARG HOME=/home/dependabot
+ARG CODE_DIR=${HOME}/app
+ENV DEPENDABOT_NATIVE_HELPERS_PATH=${HOME}/.cache/helpers \
+    APP_START_SCRIPT=${HOME}/start_app.sh
 
 # Install Node.js
 RUN set -eux; \
@@ -20,12 +24,50 @@ RUN set -eux; \
     echo "deb [signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesource.com/node_$NODE_MAJOR.x nodistro main" | tee /etc/apt/sources.list.d/nodesource.list; \
     apt-get update && apt-get install nodejs -y
 
+# Install browser system deps
+RUN set -eux; \
+    apt-get install -y --no-install-recommends libglib2.0-0 \
+    libnss3 \
+    libnspr4 \
+    libdbus-1-3 \
+    libatk1.0-0 \
+    libatk-bridge2.0-0 \
+    libcups2 \
+    libdrm2 \
+    libxcb1 \
+    libxkbcommon0 \
+    libatspi2.0-0 \
+    libx11-6 \
+    libxcomposite1 \
+    libxdamage1 \
+    libxext6 \
+    libxfixes3 \
+    libxrandr2 \
+    libgbm1 \
+    libpango-1.0-0 \
+    libcairo2 \
+    libasound2
+
 USER dependabot
 
-ARG CODE_DIR=/home/dependabot/app
 WORKDIR ${CODE_DIR}
 
-# Copy gemfile first so cache can be reused
+# Add app startup script
+RUN set -eux; \
+    mkdir -p ${HOME}/log && \
+    echo "#!/bin/bash" > ${APP_START_SCRIPT} && \
+    echo "set -e" >> ${APP_START_SCRIPT} && \
+    echo "bundle exec sidekiq > ${HOME}/log/sidekiq.log 2>&1 &" >> ${APP_START_SCRIPT} && \
+    echo "bundle exec rails server > ${HOME}/log/puma.log 2>&1 &" >> ${APP_START_SCRIPT} && \
+    echo "sleep 5 && echo \"Started dependabot-giltab! Logging to '${HOME}/log' directory.\"" >> ${APP_START_SCRIPT} && \
+    chmod +x ${APP_START_SCRIPT} && \
+    echo "alias start_app='bash ${APP_START_SCRIPT}'" >> ${HOME}/.bash_aliases
+
+# Create folders for mounting
+RUN mkdir -p ${HOME}/.cache/ms-playwright && \
+    mkdir -p ${HOME}/.cache/npm
+
+# Install gems
 COPY --chown=dependabot:dependabot Gemfile Gemfile.lock ${CODE_DIR}/
 RUN bundle install
 

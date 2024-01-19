@@ -49,16 +49,23 @@ Following prerequisites are required to run tests locally:
 - Running instance of mongodb (by default on `mongodb://localhost:27017`)
 - Running instance of redis (by default on `redis://localhost:6379`)
 
-To run `system` tests locally, additional pre-requisites are required:
-
-- instance of [mock](https://github.com/Thiht/smocker) server is required (by default on `http://localhost:8080`). Can be started via [shell script](scripts/start-mock.sh)
-- installed native dependabot-core helpers. Can be installed via [shell script](.gitlab/script/build-core-helpers.sh)
-
 ### Devcontainer
+
+This is prefered way for running system tests (`bundle exec rspec --tag system`) and E2E tests (`npm run e2e:test`).
 
 [Remote development](https://code.visualstudio.com/docs/devcontainers/containers) is supported via [devcontainer](.devcontainer). It contains all required dependencies to run fully set up environment. To start development, open this repository in VSCode and click on `Reopen in Container` button.
 
 All tests can be executed via `rspec` command. By default, devcontainer is built using `bundle` ecosystem base image, so if trying to run dependency update end-to-end like in a real instance of app, only `gem` updates or updates that do not require native helpers will work.
+
+#### E2E tests
+
+To run E2E tests, web and sidekiq process needs to be started first. This can be done by running following command in devcontainer:
+
+```bash
+start_app
+```
+
+App logs can be found in `/home/dependabot/log` directory.
 
 ## References
 
