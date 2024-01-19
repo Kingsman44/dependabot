@@ -1,5 +1,7 @@
 #!/bin/bash
 
+set -e
+
 workspace=$1
 
 source "${workspace}/.gitlab/script/utils.sh"

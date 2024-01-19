@@ -1,0 +1,16 @@
+#!/bin/bash
+
+# This script starts development environment used in .devcontainer setup.
+
+set -e
+
+action="$1"
+compose_file=".devcontainer/docker-compose.yml"
+
+export WITH_SERVICE="true"
+
+if [ "$action" == "start" ]; then
+  docker compose -f "$compose_file" up --build --wait
+else
+  docker compose -f "$compose_file" down
+fi
