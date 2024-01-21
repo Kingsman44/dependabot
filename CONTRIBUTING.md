@@ -49,6 +49,22 @@ Following prerequisites are required to run tests locally:
 - Running instance of mongodb (by default on `mongodb://localhost:27017`)
 - Running instance of redis (by default on `redis://localhost:6379`)
 
+### Docker Compose
+
+It is possible to start fully functional test environment via `docker compose`. Environment exposes web page on port `3000`. This environment is most useful for running e2e tests.
+
+To start environment, run following command:
+
+```bash
+bin/dev-env start
+```
+
+To stop environment, run following command:
+
+```bash
+bin/dev-env stop
+```
+
 ### Devcontainer
 
 This is prefered way for running system tests (`bundle exec rspec --tag system`) and E2E tests (`npm run e2e:test`).
