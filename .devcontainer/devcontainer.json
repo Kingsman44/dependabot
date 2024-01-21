@@ -10,7 +10,9 @@
 			"extensions": [
 				"castwide.solargraph",
 				"shopify.ruby-lsp",
-				"ms-azuretools.vscode-docker"
+				"ms-azuretools.vscode-docker",
+				"ms-playwright.playwright",
+				"kaiwood.endwise"
 			],
 			"settings": {
 				"terminal.integrated.profiles.linux": {
