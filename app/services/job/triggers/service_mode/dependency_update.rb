@@ -5,7 +5,7 @@ module Job
     module ServiceMode
       module DependencyUpdate
         def call
-          create_update_run
+          update_run.update_attributes!(status: Update::Run::RUNNING)
 
           super
         ensure
@@ -37,20 +37,23 @@ module Job
         def update_run
           @update_run ||= Update::Run.create!(job: update_job)
         end
-        alias_method :create_update_run, :update_run
 
         # Persist execution errors
         #
         # @return [void]
         def save_execution_details
           finished_at = Time.zone.now
+          failures = UpdateFailures.fetch
 
-          update_run.update_attributes!(finished_at: finished_at)
-          update_run.save_errors!(UpdateFailures.fetch)
+          update_run.update_attributes!(
+            finished_at: finished_at,
+            status: failures.empty? ? Update::Run::SUCCESS : Update::Run::FAILED
+          )
+          update_run.save_errors!(failures)
           update_run.save_log_entries!(UpdateLogs.fetch)
 
           project.update_attributes!(last_update_run_at: finished_at)
-          project.update_attributes!(last_run_status: update_run.failed ? Update::Run::FAILED : Update::Run::SUCCESS)
+          project.update_attributes!(last_run_status: failures.empty? ? Update::Run::SUCCESS : Update::Run::FAILED)
         end
       end
     end
