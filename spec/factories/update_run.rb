@@ -10,6 +10,7 @@ FactoryBot.define do
 
       after(:create) do |update_run|
         create(:update_failure, run: update_run)
+        create(:update_log_entry, run: update_run)
       end
     end
   end
