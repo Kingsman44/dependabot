@@ -74,13 +74,13 @@ module V2
           end
           params do
             use :pagination_params
+            optional :status, type: String, desc: "Filter by run status: success|failed|running"
             optional :has_failures, type: Boolean, desc: "Filter by runs with failures"
           end
           get do
             runs = update_job.runs
-            present paginate(
-              params[:has_failures].nil? ? runs.all : runs.where(failed: params[:has_failures])
-            )
+            status = params[:status] || params[:has_failures] ? Update::Run::FAILED : nil
+            present paginate(status ? runs.where(status: status) : runs.all)
           end
 
           route_param :run_id, type: String, desc: "Update run id" do

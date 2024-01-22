@@ -1,6 +1,6 @@
 <% provide(:title, "Dependabot GitLab") %>
 
-<%= render partial: "header", locals: { page: "Projects" } %>
+<%= render partial: "shared/header", locals: { pages: ["Projects"] } %>
 <% flash.each do |message_type, message| %>
   <div class="mx-5">
     <%= render partial: "shared/alert", locals: { alert_type: message_type, message: message } %>
