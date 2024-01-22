@@ -2,7 +2,7 @@
 
 require "cgi"
 
-module IndexHelper
+module ViewsHelper
   LANGUAGE_LABELS = {
     "nuget" => ".NET",
     "cargo" => "rust",
@@ -61,5 +61,16 @@ module IndexHelper
   # @return [Hash]
   def pagination_attributes(remote)
     { class: "page-link", data: { remote: remote, action: "projects#selectPage" } }
+  end
+
+  # Status icon for update run
+  #
+  # @param [String] status
+  # @return [String]
+  def status_icon(status)
+    {
+      Update::Run::SUCCESS => image_tag("status-success.svg", class: "status-icon"),
+      Update::Run::FAILED => image_tag("status-failed.svg", class: "status-icon")
+    }.fetch(status, nil)
   end
 end
