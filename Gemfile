@@ -53,12 +53,12 @@ group :test do
   gem "httparty", "~> 0.21.0"
   gem "mustache", "~> 1.1", require: false
   gem "pry-byebug", "~> 3.10"
-  gem "reek", "~> 6.2", require: false
+  gem "reek", "~> 6.3", require: false
   gem "rspec", "~> 3.12"
   gem "rspec_junit_formatter", "~> 0.6.0"
   gem "rspec-rails", "~> 6.1.1"
   gem "rspec-sidekiq", "~> 4.1", require: false
-  gem "rubocop", "~> 1.59.0", require: false
+  gem "rubocop", "~> 1.60.2", require: false
   gem "rubocop-performance", "~> 1.20.2", require: false
   gem "rubocop-rails", "~> 2.23", require: false
   gem "rubocop-rspec", "~> 2.26", require: false
