@@ -25,6 +25,11 @@ export default class extends Controller {
       .then((html) => {
         const header = this.header();
         header.insertAdjacentHTML("afterend", html);
+
+        window.scrollTo({
+          top: 0,
+          behavior: "smooth"
+        });
       });
   }
 
