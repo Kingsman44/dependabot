@@ -7,6 +7,8 @@ module Dependabot
     # Checker class for new version availability
     #
     class Checker < ApplicationService # rubocop:disable Metrics/ClassLength
+      class UpdateImpossible < StandardError; end
+
       using Rainbow
 
       include ServiceModeConcern
@@ -146,6 +148,8 @@ module Dependabot
       #
       # @return [nil]
       def update_impossible
+        UpdateFailures.add(UpdateImpossible.new("Update for #{name} is impossible"))
+
         log(:warn, "  update for #{name} is impossible")
         unless checker.conflicting_dependencies.empty?
           log(:warn, "  following conflicting dependencies are present: #{checker.conflicting_dependencies}")

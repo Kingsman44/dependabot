@@ -25,6 +25,7 @@ module Update
 
     SUCCESS = "success"
     FAILED = "failed"
+    WARNING = "warning"
     RUNNING = "running"
 
     field :finished_at, type: DateTime
