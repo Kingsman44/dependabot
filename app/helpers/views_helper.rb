@@ -71,7 +71,8 @@ module ViewsHelper
     {
       Update::Run::SUCCESS => image_tag("status-success.svg", class: "status-icon", title: "success", **args),
       Update::Run::FAILED => image_tag("status-failed.svg", class: "status-icon", title: "failed", **args),
-      Update::Run::RUNNING => image_tag("status-running.svg", class: "status-icon", title: "running", **args)
+      Update::Run::RUNNING => image_tag("status-running.svg", class: "status-icon", title: "running", **args),
+      Update::Run::WARNING => image_tag("status-warning.svg", class: "status-icon", title: "running", **args)
     }.fetch(status, nil)
   end
 end

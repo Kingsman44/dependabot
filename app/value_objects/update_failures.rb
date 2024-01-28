@@ -10,10 +10,27 @@ class UpdateFailures
     # @return [void]
     def add(error)
       fetch.push({
+        class: error.class,
         message: error.message,
         backtrace: error.backtrace
       })
     end
+
+    # General update failures
+    #
+    # @return [Array]
+    def update_failures
+      fetch.reject { |error| error[:class] == Dependabot::Update::Checker::UpdateImpossible }
+    end
+
+    # Failures with update impossible errors
+    #
+    # @return [Array]
+    def update_impossible_failures
+      fetch.select { |error| error[:class] == Dependabot::Update::Checker::UpdateImpossible }
+    end
+
+    private
 
     # Current failures
     #

@@ -29,7 +29,7 @@ module Job
           )
         end
 
-        UpdateFailures.fetch
+        UpdateFailures.update_failures
       end
 
       private

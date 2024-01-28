@@ -38,22 +38,40 @@ module Job
           @update_run ||= Update::Run.create!(job: update_job)
         end
 
-        # Persist execution errors
+        # Persist execution details
         #
         # @return [void]
         def save_execution_details
           finished_at = Time.zone.now
-          failures = UpdateFailures.fetch
+          failures = UpdateFailures.update_failures
+          impossible_updates = UpdateFailures.update_impossible_failures
+          status = if !failures.empty?
+                     Update::Run::FAILED
+                   elsif !impossible_updates.empty?
+                     Update::Run::WARNING
+                   else
+                     Update::Run::SUCCESS
+                   end
 
-          update_run.update_attributes!(
-            finished_at: finished_at,
-            status: failures.empty? ? Update::Run::SUCCESS : Update::Run::FAILED
-          )
-          update_run.save_errors!(failures)
+          update_run_details(finished_at, status, failures)
+          update_project_details(finished_at, status)
+        end
+
+        # Update run details
+        #
+        # @param [Time] finished_at
+        # @param [String] status
+        # @param [Array] errors
+        # @return [void]
+        def update_run_details(finished_at, status, errors)
+          update_run.update_attributes!(finished_at: finished_at, status: status)
+          update_run.save_errors!(errors)
           update_run.save_log_entries!(UpdateLogs.fetch)
+        end
 
+        def update_project_details(finished_at, status)
           project.update_attributes!(last_update_run_at: finished_at)
-          project.update_attributes!(last_run_status: failures.empty? ? Update::Run::SUCCESS : Update::Run::FAILED)
+          project.update_attributes!(last_run_status: status)
         end
       end
     end
