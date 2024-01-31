@@ -228,10 +228,7 @@
 
 .rules:e2e-test-report:
   rules:
-    - <<: *main
-      when: on_failure
-    - <<: *mr
-      when: on_failure
+    - !reference [.rules:e2e-test, rules]
 
 # ---------------------------------------------------------------------------------------------
 # Release stage rules

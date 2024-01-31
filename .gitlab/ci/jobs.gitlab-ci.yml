@@ -381,15 +381,12 @@ include:
     entrypoint: [""]
   variables:
     GIT_STRATEGY: none
-  environment:
-    name: e2e-report/${CI_COMMIT_REF_NAME}
-    url: https://${CI_PROJECT_NAMESPACE}.gitlab.io/-/${CI_PROJECT_NAME}/-/jobs/${CI_JOB_ID}/artifacts/tmp/allure-report/index.html
-    auto_stop_in: 1 day
   script:
     - allure generate --single-file -c -o tmp/allure-report tmp/allure-results
   artifacts:
+    expose_as: Allure Report
     paths:
-      - tmp/allure-report
+      - tmp/allure-report/index.html
     expire_in: 1 day
     when: always
 
