@@ -20,7 +20,7 @@ module Dependabot
     #
     # @return [String]
     def to_s
-      cron_time = time.split(":").yield_self { |arr| "#{arr[1].delete_prefix('0')} #{arr[0].delete_prefix('0')}" }
+      cron_time = time.split(":").yield_self { |arr| "#{strip_leading_zero(arr[1])} #{strip_leading_zero(arr[0])}" }
       return "#{cron_time} * * #{day} #{timezone}" if interval == "weekly"
       return "#{cron_time} 1 * * #{timezone}" if interval == "monthly"
       return "#{cron_time} * * 1-5 #{timezone}" if interval == "weekday"
@@ -93,6 +93,16 @@ module Dependabot
     # @return [Integer]
     def random_day
       random.rand(0..6)
+    end
+
+    # Strip unnecessary leading zero from time component
+    #
+    # @param [String] time
+    # @return [String]
+    def strip_leading_zero(time)
+      return time if time.size == 1
+
+      time.delete_prefix("0")
     end
   end
 end
