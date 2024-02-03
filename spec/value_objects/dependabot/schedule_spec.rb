@@ -3,17 +3,16 @@
 describe Dependabot::Schedule do
   subject(:cron) { described_class }
 
-  let(:time) { "2:00" }
   let(:day) { "sunday" }
   let(:entry_a) { "a-bundler-/" }
   let(:entry_b) { "b-docker-/" }
 
   it "parses daily schedule configuration" do
-    expect(cron.new(entry: entry_a, interval: "daily", day: day, time: time).to_s).to eq("0 2 * * * UTC")
+    expect(cron.new(entry: entry_a, interval: "daily", day: day, time: "2:00").to_s).to eq("0 2 * * * UTC")
   end
 
   it "parses monthly schedule configuration" do
-    expect(cron.new(entry: entry_a, interval: "monthly", day: day, time: time).to_s).to eq("0 2 1 * * UTC")
+    expect(cron.new(entry: entry_a, interval: "monthly", day: day, time: "0:10").to_s).to eq("10 0 1 * * UTC")
   end
 
   it "generates randon cron hour in specific range" do
