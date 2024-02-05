@@ -54,7 +54,7 @@ group :test do
   gem "mustache", "~> 1.1", require: false
   gem "pry-byebug", "~> 3.10"
   gem "reek", "~> 6.3", require: false
-  gem "rspec", "~> 3.12"
+  gem "rspec", "~> 3.13"
   gem "rspec_junit_formatter", "~> 0.6.0"
   gem "rspec-rails", "~> 6.1.1"
   gem "rspec-sidekiq", "~> 4.1", require: false
