@@ -128,7 +128,7 @@ module Dependabot
           "git" => {
             type: "git_source",
             url: "host",
-            contracts: [registries_no_auth_schema, registries_password_schema]
+            schemas: [registries_no_auth_schema, registries_password_schema]
           },
           "nuget-feed" => {
             type: "nuget_feed",
