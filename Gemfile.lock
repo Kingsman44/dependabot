@@ -509,7 +509,7 @@ GEM
     rdoc (6.6.2)
       psych (>= 4.0.0)
     recursive-open-struct (1.1.3)
-    redis (5.0.8)
+    redis (5.1.0)
       redis-client (>= 0.17.0)
     redis-client (0.19.1)
       connection_pool
@@ -749,7 +749,7 @@ DEPENDENCIES
   rails (~> 7.1.3)
   rails-healthcheck (~> 1.4)
   rainbow (~> 3.1)
-  redis (~> 5.0)
+  redis (~> 5.1)
   reek (~> 6.3)
   request_store (~> 1.5)
   request_store-sidekiq (~> 0.1.0)
