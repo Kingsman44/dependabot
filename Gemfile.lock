@@ -9,7 +9,7 @@ GIT
 
 GIT
   remote: https://github.com/arturictus/sidekiq_alive.git
-  revision: 76958187752947c81c4bed09d6777275251b1294
+  revision: 6fe2b7a5b95dc35d608dd7a2954ca2d188b879da
   branch: quiet-mode
   specs:
     sidekiq_alive (2.3.1)
@@ -511,7 +511,7 @@ GEM
     recursive-open-struct (1.1.3)
     redis (5.1.0)
       redis-client (>= 0.17.0)
-    redis-client (0.19.1)
+    redis-client (0.20.0)
       connection_pool
     reek (6.3.0)
       dry-schema (~> 1.13.0)
