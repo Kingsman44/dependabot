@@ -2,7 +2,6 @@
 
 require "dependabot/pull_request_updater"
 
-Dependabot::Utils.register_always_clone("go_modules")
 Dependabot.logger = CustomLogger.logger(source: "dependabot-core", logdev: :file)
 
 # Dependabot patches
