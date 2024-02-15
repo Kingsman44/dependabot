@@ -17,11 +17,15 @@ class Registries
   # Return registries matching filter
   #
   # @param [String] filter
-  # @return [Array<Hash>]
+  # @return [Array<Dependabot::Credential>]
   def select(filter)
     registries
       .select { |name, _registry| name.match?(filter) }
-      .map { |name, registry| registry.map { |key, value| [key, env_value(name, key, value)] }.to_h }
+      .map do |name, registry|
+        cred = registry.map { |key, value| [key, env_value(name, key, value)] }.to_h
+
+        Dependabot::Credential.new(cred)
+      end
   end
 
   # Convert object to database compatible form

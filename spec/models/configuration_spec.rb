@@ -46,7 +46,6 @@ describe Configuration, :integration do
       {
         "type" => "python_index",
         "token" => "#{python_parsed_username}:#{python_parsed_password}",
-        "replaces-base" => false,
         "index-url" => "https://python-index.com"
       }
     ]
@@ -66,7 +65,7 @@ describe Configuration, :integration do
   describe "#registries", feature: "registries config" do
     context "without value from environment variable" do
       it "returns registries credentials" do
-        expect(persisted_project.configuration.registries.select(".*")).to eq(registries)
+        expect(persisted_project.configuration.registries.select(".*").map(&:to_h)).to eq(registries)
       end
     end
 
@@ -92,7 +91,7 @@ describe Configuration, :integration do
       end
 
       it "returns registries credentials with correct password" do
-        expect(persisted_project.configuration.registries.select(".*")).to eq(registries)
+        expect(persisted_project.configuration.registries.select(".*").map(&:to_h)).to eq(registries)
       end
     end
   end

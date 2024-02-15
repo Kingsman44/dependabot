@@ -134,7 +134,7 @@ module Dependabot
 
       # Combined credentials
       #
-      # @return [Array<Hash>]
+      # @return [Array<Dependabot::Credential>]
       def credentials
         @credentials ||= [
           *Credentials.call(project.gitlab_access_token),

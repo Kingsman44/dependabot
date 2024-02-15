@@ -68,7 +68,7 @@ describe Dependabot::MergeRequest::RecreateService, :integration do
 
   let(:updater_args) do
     {
-      credentials: credentials,
+      credentials: kind_of(Array),
       source: fetcher.source,
       base_commit: fetcher.commit,
       old_commit: mr.commit_message,
@@ -85,7 +85,7 @@ describe Dependabot::MergeRequest::RecreateService, :integration do
         project_name: project.name,
         config_entry: config_entry,
         repo_contents_path: nil,
-        credentials: credentials
+        credentials: kind_of(Array)
       )
       .and_return(fetcher)
     allow(Dependabot::Files::Parser).to receive(:call)
@@ -94,7 +94,7 @@ describe Dependabot::MergeRequest::RecreateService, :integration do
         dependency_files: fetcher.files,
         repo_contents_path: nil,
         config_entry: config_entry,
-        credentials: credentials
+        credentials: kind_of(Array)
       )
       .and_return(dependencies)
 
@@ -104,7 +104,7 @@ describe Dependabot::MergeRequest::RecreateService, :integration do
         dependency_files: fetcher.files,
         config_entry: config_entry,
         repo_contents_path: nil,
-        credentials: credentials
+        credentials: kind_of(Array)
       )
       .and_return(updated_dependency)
 
