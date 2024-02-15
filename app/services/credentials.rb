@@ -9,7 +9,7 @@ class Credentials < ApplicationService
 
   # Get credentials
   #
-  # @return [Array<Hash>]
+  # @return [Array<Dependabot::Credential>]
   def call
     [
       github_credentials,
@@ -23,7 +23,7 @@ class Credentials < ApplicationService
 
   # Get github credentials
   #
-  # @return [Hash]
+  # @return [Dependabot::Credential]
   def github_credentials
     token = CredentialsConfig.github_access_token
     if token.blank?
@@ -31,23 +31,23 @@ class Credentials < ApplicationService
       return
     end
 
-    {
+    Dependabot::Credential.new({
       "type" => "git_source",
       "host" => "github.com",
       "username" => "x-access-token",
       "password" => token
-    }
+    })
   end
 
   # Get gitlab credentials
   #
-  # @return [Hash]
+  # @return [Dependabot::Credential]
   def gitlab_credentials
-    {
+    Dependabot::Credential.new({
       "type" => "git_source",
       "host" => URI(AppConfig.gitlab_url).host,
       "username" => "x-access-token",
       "password" => gitlab_access_token || CredentialsConfig.gitlab_access_token
-    }
+    })
   end
 end

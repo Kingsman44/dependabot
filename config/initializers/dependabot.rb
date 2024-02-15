@@ -118,7 +118,7 @@ module Dependabot
     # @return [Hash]
     def self.sanitize_auth_fields(credentials)
       credentials.map do |cred|
-        cred.each_with_object({}) do |(key, value), hsh|
+        cred.to_h.each_with_object({}) do |(key, value), hsh|
           next hsh[key] = value unless ::Registries::AUTH_FIELDS.any? { |name| name == key }
           next hsh[key] = sanitize_registry(value) if key == ::Registries::REGISTRY_FIELD
 
