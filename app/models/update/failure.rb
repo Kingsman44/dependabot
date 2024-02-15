@@ -11,13 +11,14 @@ module Update
   class Failure
     include Mongoid::Document
 
-    field :class, type: String
+    field :klass, type: String
     field :message, type: String
     field :backtrace, type: String
 
     belongs_to :run, class_name: "Update::Run"
 
     class Entity < Grape::Entity
+      expose :klass, documentation: { type: String, desc: "Failure class" }
       expose :message, documentation: { type: String, desc: "Failure message" }
       expose :backtrace, documentation: { type: String, desc: "Failure backtrace" }
 
@@ -26,6 +27,7 @@ module Update
       # @return [Hash]
       def self.example_response
         {
+          klass: "StandardError",
           message: "Error message",
           backtrace: "Full error backtrace"
         }
