@@ -120,7 +120,7 @@ services:
     depends_on:
       - mongodb
     volumes:
-      - tmp:/home/dependabot/app/tmp
+      - cache:/home/dependabot/app/tmp/cache
     environment:
       <<: *environment_variables
     command: rails db:migrate
@@ -131,7 +131,7 @@ services:
       - redis
       - migration
     volumes:
-      - tmp:/home/dependabot/app/tmp
+      - cache:/home/dependabot/app/tmp/cache
     environment:
       <<: *environment_variables
       RAILS_SERVE_STATIC_FILES: "true"
@@ -151,7 +151,7 @@ services:
       - redis
       - migration
     volumes:
-      - tmp:/home/dependabot/app/tmp
+      - cache:/home/dependabot/app/tmp/cache
       - docker-certs-client:/certs/client:ro
     environment:
       <<: *environment_variables
@@ -174,7 +174,7 @@ services:
       - web
       - worker
     volumes:
-      - tmp:/home/dependabot/app/tmp
+      - cache:/home/dependabot/app/tmp/cache
     environment:
       <<: *environment_variables
     command: rails background_tasks:run_post_deploy_tasks
@@ -182,7 +182,7 @@ services:
 volumes:
   redis-data:
   mongodb-data:
-  tmp:
+  cache:
   docker-images:
   docker-certs-ca:
   docker-certs-client:
