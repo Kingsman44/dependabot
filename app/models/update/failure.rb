@@ -11,6 +11,7 @@ module Update
   class Failure
     include Mongoid::Document
 
+    field :class, type: String
     field :message, type: String
     field :backtrace, type: String
 
