@@ -39,7 +39,7 @@ describe Credentials, type: :config do
 
   context "with gitlab credentials" do
     it "contains gitlab credentials" do
-      expect(credentials).to eq([gitlab_creds])
+      expect(credentials.map(&:to_h)).to eq([gitlab_creds])
     end
   end
 
@@ -47,7 +47,7 @@ describe Credentials, type: :config do
     let(:github_token) { "token" }
 
     it "contains github credentials" do
-      expect(credentials).to eq([github_creds, gitlab_creds])
+      expect(credentials.map(&:to_h)).to eq([github_creds, gitlab_creds])
     end
   end
 
@@ -56,7 +56,7 @@ describe Credentials, type: :config do
     let(:gitlab_token) { project_gitlab_token }
 
     it "overrides global gitlab access token" do
-      expect(credentials).to eq([gitlab_creds])
+      expect(credentials.map(&:to_h)).to eq([gitlab_creds])
     end
   end
 end
