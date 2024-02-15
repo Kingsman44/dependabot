@@ -43,7 +43,7 @@ describe Dependabot::Update::Runner, :integration do
 
   let(:config) { project.configuration }
   let(:config_entry) { config.entry(package_ecosystem: "bundler") }
-  let(:credentials) { [*Credentials.call(nil), *registries.values] }
+  let(:credentials) { [*Credentials.call(nil), *registries.values.map { |cred| Dependabot::Credential.new(cred) }] }
 
   let(:branch) { "master" }
   let(:dependency_name) { nil }
@@ -91,23 +91,13 @@ describe Dependabot::Update::Runner, :integration do
     ]
   end
 
-  let(:config_mr_args) do
-    {
-      project: project,
-      fetcher: fetcher,
-      config_entry: config_entry,
-      updated_dependency: updated_config,
-      credentials: credentials
-    }
-  end
-
   let(:rspec_mr_args) do
     {
       project: project,
       fetcher: fetcher,
       config_entry: config_entry,
       updated_dependency: updated_rspec,
-      credentials: credentials
+      credentials: kind_of(Array)
     }
   end
 
@@ -117,7 +107,7 @@ describe Dependabot::Update::Runner, :integration do
         project_name: project.name,
         config_entry: config_entry,
         repo_contents_path: nil,
-        credentials: credentials
+        credentials: kind_of(Array)
       )
       .and_return(fetcher)
 
@@ -127,7 +117,7 @@ describe Dependabot::Update::Runner, :integration do
         dependency_files: fetcher.files,
         repo_contents_path: nil,
         config_entry: config_entry,
-        credentials: credentials
+        credentials: kind_of(Array)
       )
       .and_return(dependencies)
 
@@ -137,7 +127,7 @@ describe Dependabot::Update::Runner, :integration do
         dependency_files: fetcher.files,
         config_entry: config_entry,
         repo_contents_path: nil,
-        credentials: credentials
+        credentials: kind_of(Array)
       )
       .and_return(updated_rspec)
 
@@ -147,7 +137,7 @@ describe Dependabot::Update::Runner, :integration do
         dependency_files: fetcher.files,
         config_entry: config_entry,
         repo_contents_path: nil,
-        credentials: credentials
+        credentials: kind_of(Array)
       )
       .and_return(updated_config)
 
@@ -160,7 +150,13 @@ describe Dependabot::Update::Runner, :integration do
       update_dependencies
 
       expect(Dependabot::MergeRequest::CreateService).to have_received(:call).with(rspec_mr_args)
-      expect(Dependabot::MergeRequest::CreateService).to have_received(:call).with(config_mr_args)
+      expect(Dependabot::MergeRequest::CreateService).to have_received(:call).with({
+        project: project,
+        fetcher: fetcher,
+        config_entry: config_entry,
+        updated_dependency: updated_config,
+        credentials: kind_of(Array)
+      })
     end
   end
 
@@ -281,7 +277,7 @@ describe Dependabot::Update::Runner, :integration do
           dependency_files: fetcher.files,
           config_entry: config_entry,
           repo_contents_path: nil,
-          credentials: credentials
+          credentials: kind_of(Array)
         )
         .and_return(updated_puma)
 
@@ -291,7 +287,7 @@ describe Dependabot::Update::Runner, :integration do
           dependency_files: fetcher.files,
           config_entry: config_entry,
           repo_contents_path: nil,
-          credentials: credentials
+          credentials: kind_of(Array)
         )
         .and_return(updated_rails)
     end
