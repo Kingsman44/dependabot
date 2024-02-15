@@ -275,8 +275,6 @@
 
 .rules:tf:build:
   rules:
-    - <<: *mr-build-all-images
-      when: never
     - <<: *mr
       changes: *tf_changes
 
