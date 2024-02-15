@@ -7,8 +7,7 @@
   policy: pull
 
 default:
-  image: registry.gitlab.com/dependabot-gitlab/ci-images/helm-terraform:3.14-1.5
-  interruptible: true
+  image: registry.gitlab.com/dependabot-gitlab/ci-images/helm-opentofu:3.14-1.6
   cache: *cache
 
 variables:
@@ -29,17 +28,21 @@ variables:
 .init:
   stage: .pre
   script:
-    - gitlab-terraform init
+    - gitlab-tofu init
   cache:
     <<: *cache
     policy: pull-push
+  artifacts:
+    expire_in: 1 day
+    paths:
+      - $TF_ROOT/.terraform.lock.hcl
 
 .build:
   stage: build
   resource_group: $TF_STATE_NAME
   script:
-    - gitlab-terraform plan
-    - gitlab-terraform plan-json
+    - gitlab-tofu plan
+    - gitlab-tofu plan-json
   artifacts:
     reports:
       terraform: $TF_ROOT/plan.json
@@ -47,12 +50,12 @@ variables:
 .fmt:
   stage: static analysis
   script:
-    - gitlab-terraform fmt
+    - gitlab-tofu fmt
 
 .validate:
   stage: static analysis
   script:
-    - gitlab-terraform validate
+    - gitlab-tofu validate
 
 .deploy:
   stage: deploy
@@ -61,6 +64,6 @@ variables:
     name: $TF_STATE_NAME
     url: https://$TF_VAR_dependabot_host
   script:
-    - gitlab-terraform plan
-    - gitlab-terraform apply
+    - gitlab-tofu plan
+    - gitlab-tofu apply
   interruptible: false
