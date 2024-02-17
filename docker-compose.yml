@@ -90,7 +90,7 @@ x-updater:
 
 services:
   redis:
-    image: ${REDIS_IMAGE:-bitnami/redis:7.2-debian-11}
+    image: ${REDIS_IMAGE:-bitnami/redis:7.2.4-debian-11-r19}
     volumes:
       - redis-data:/bitnami/redis/data
     environment:
@@ -98,7 +98,7 @@ services:
       REDIS_EXTRA_FLAGS: ${REDIS_EXTRA_FLAGS:-}
 
   mongodb:
-    image: ${MONGODB_IMAGE:-bitnami/mongodb:7.0-debian-11}
+    image: ${MONGODB_IMAGE:-bitnami/mongodb:7.0.4-debian-11-r4}
     volumes:
       - mongodb-data:/bitnami/mongodb
     environment:
