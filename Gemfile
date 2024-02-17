@@ -33,7 +33,7 @@ gem "request_store", "~> 1.6"
 gem "request_store-sidekiq", "~> 0.1.0"
 gem "sentry-rails", "~> 5.16", require: false
 gem "sentry-sidekiq", "~> 5.16", require: false
-gem "sidekiq", "~> 7.2.1"
+gem "sidekiq", "~> 7.2.2"
 gem "sidekiq_alive", "~> 2.4.0", require: false
 gem "sidekiq-cron", "~> 1.12"
 gem "sprockets-rails", "~> 3.4"
