@@ -678,7 +678,7 @@ GEM
     toml-rb (2.2.0)
       citrus (~> 3.0, > 3.0)
     trailblazer-option (0.1.2)
-    turbo-rails (2.0.2)
+    turbo-rails (2.0.3)
       actionpack (>= 6.0.0)
       activejob (>= 6.0.0)
       railties (>= 6.0.0)
