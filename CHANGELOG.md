@@ -1,3 +1,23 @@
+## 3.14.1-alpha.1 (2024-02-26)
+
+### 📦 Dependency updates (4 changes)
+
+- [Bump dependabot-omnibus from 0.244.0 to 0.245.0](dependabot-gitlab/dependabot@b3815c9ca211b950676f5c32a60e37908b1a7aa4) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2751
+- [Bump turbo-rails from 2.0.3 to 2.0.4](dependabot-gitlab/dependabot@f530ebf1d31c5cffd35a663a9b4ee7246d722157) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2750
+- [Bump rails from 7.1.3 to 7.1.3.2](dependabot-gitlab/dependabot@e5686f3ef96cc3f9637856c77253bd2f2966e7e2) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2749
+- [Update bitnami/mongodb Docker tag to v7.0.5](dependabot-gitlab/dependabot@97d2ae20bbf47d29dd2f7e4a40e8b2964243342e) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2742
+
+### 📦🔧 Development dependency updates (4 changes)
+
+- [Bump docker-compose from 0.24.3 to 0.24.6](dependabot-gitlab/dependabot@32d47e9a9f91d1ab8d307056c117fbf35b10f02d) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2753
+- [Bump @types/node from 20.11.17 to 20.11.20](dependabot-gitlab/dependabot@84f78a414d94004578f47fe74a421d32c229ab24) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2752
+- [Bump vitepress from 1.0.0-rc.42 to 1.0.0-rc.44](dependabot-gitlab/dependabot@4973497b987ac8a318fb69bc91224b855393e352) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2747
+- [Bump allure-playwright from 2.12.0 to 2.12.2](dependabot-gitlab/dependabot@447c210e14fe817d14e12313b0aec3284f3a6d11) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2745
+
+### 🔧 CI changes (1 change)
+
+- [Update quay.io/containers/skopeo Docker tag to v1.14.2](dependabot-gitlab/dependabot@aeb099a67746a288a2b45cc2ea9957b771d6d972) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2743
+
 ## 3.14.0-alpha.1 (2024-02-17)
 
 ### 🚀 New features (1 change)
