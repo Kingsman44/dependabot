@@ -487,9 +487,10 @@
                     ]
                   },
                   "allow": {
+                    "$comment": "Allow rule uses same extended options as ignore rule when used in auto-merge.",
                     "type": "array",
                     "items": {
-                      "$ref": "#/definitions/allow"
+                      "$ref": "#/definitions/ignore"
                     }
                   },
                   "ignore": {
