@@ -5,4 +5,8 @@
     status: 200
     headers:
       Content-Type: application/json
-    body: "[]"
+    body: |
+      {
+        "name": "feature-branch",
+        "protected": false
+      }

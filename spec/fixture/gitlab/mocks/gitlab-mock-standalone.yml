@@ -286,7 +286,10 @@
     headers:
       Content-Type: application/json
     body: |
-      []
+      {
+        "name": "feature-branch",
+        "protected": false
+      }
 
 # Fetch commits
 - request:
@@ -315,7 +318,9 @@
     headers:
       Content-Type: application/json
     body: |
-      []
+      {
+        "id": "c5d8e8e2b2f3"
+      }
 
 # Fetch labels
 - request:
@@ -514,7 +519,12 @@
     headers:
       Content-Type: application/json
     body: |
-      []
+      {
+        "id": 1,
+        "name": "dependency-updates",
+        "approvals_required": 1,
+        "user_ids": [3]
+      }
 
 # Remove branch
 - request:
