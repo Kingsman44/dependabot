@@ -5,7 +5,7 @@ describe Dependabot::UpdatedDependency do
     described_class.new(
       dependency: dependency,
       dependency_files: [instance_double(Dependabot::DependencyFile)],
-      state: Dependabot::UpdatedDependency::HAS_UPDATES,
+      state: Dependabot::UpdatedDependency::HAS_UPDATES, # rubocop:disable Rails/DescribedClass
       updated_dependencies: updated_dependencies,
       updated_files: updated_files,
       vulnerable: false,

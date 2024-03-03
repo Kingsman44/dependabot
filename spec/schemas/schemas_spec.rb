@@ -9,7 +9,7 @@ RSpec.describe Schemas do
 
   it "schema error message does not contain UUID" do
     errors = JSON::Validator.fully_validate(described_class.configuration_schema, { "version" => 2 })
-    validation_error = Schemas::ValidationError.new(errors.join("\n"))
+    validation_error = Schemas::ValidationError.new(errors.join("\n")) # rubocop:disable Rails/DescribedClass
 
     expect(validation_error.message).to eq("The property '#/' did not contain a required property of 'updates'")
   end
