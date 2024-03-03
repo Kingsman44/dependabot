@@ -8,4 +8,7 @@
     status: 200
     headers:
       Content-Type: application/json
-    body: "[]"
+    body: |
+      {
+        "id": "c5d8e8e2b2f3"
+      }
