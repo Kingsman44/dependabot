@@ -78,13 +78,17 @@ describe Dependabot::MergeRequest::RecreateService, :integration do
     }
   end
 
+  let(:repo_contents_path) do
+    Rails.root.join("tmp", "repo-contents", project.name).to_s
+  end
+
   before do
     allow(Gitlab::ClientWithRetry).to receive(:current) { gitlab }
     allow(Dependabot::Files::Fetcher).to receive(:call)
       .with(
         project_name: project.name,
         config_entry: config_entry,
-        repo_contents_path: nil,
+        repo_contents_path: repo_contents_path,
         credentials: kind_of(Array)
       )
       .and_return(fetcher)
@@ -92,7 +96,7 @@ describe Dependabot::MergeRequest::RecreateService, :integration do
       .with(
         source: fetcher.source,
         dependency_files: fetcher.files,
-        repo_contents_path: nil,
+        repo_contents_path: repo_contents_path,
         config_entry: config_entry,
         credentials: kind_of(Array)
       )
@@ -103,7 +107,7 @@ describe Dependabot::MergeRequest::RecreateService, :integration do
         dependency: dependency,
         dependency_files: fetcher.files,
         config_entry: config_entry,
-        repo_contents_path: nil,
+        repo_contents_path: repo_contents_path,
         credentials: kind_of(Array)
       )
       .and_return(updated_dependency)

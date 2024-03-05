@@ -24,4 +24,7 @@ bundle exec rake db:create_indexes
 log_success "success!"
 echo ""
 
+bash ${workspace}/.gitlab/script/add-mock-certs.sh
+echo ""
+
 log_success "Setup completed! To start web server and sidekiq process, run 'start_app' command in the terminal."

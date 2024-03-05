@@ -101,12 +101,16 @@ describe Dependabot::Update::Runner, :integration do
     }
   end
 
+  let(:repo_contents_path) do
+    Rails.root.join("tmp", "repo-contents", project.name).to_s
+  end
+
   before do
     allow(Dependabot::Files::Fetcher).to receive(:call)
       .with(
         project_name: project.name,
         config_entry: config_entry,
-        repo_contents_path: nil,
+        repo_contents_path: repo_contents_path,
         credentials: kind_of(Array)
       )
       .and_return(fetcher)
@@ -115,7 +119,7 @@ describe Dependabot::Update::Runner, :integration do
       .with(
         source: fetcher.source,
         dependency_files: fetcher.files,
-        repo_contents_path: nil,
+        repo_contents_path: repo_contents_path,
         config_entry: config_entry,
         credentials: kind_of(Array)
       )
@@ -126,7 +130,7 @@ describe Dependabot::Update::Runner, :integration do
         dependency: rspec_dep,
         dependency_files: fetcher.files,
         config_entry: config_entry,
-        repo_contents_path: nil,
+        repo_contents_path: repo_contents_path,
         credentials: kind_of(Array)
       )
       .and_return(updated_rspec)
@@ -136,7 +140,7 @@ describe Dependabot::Update::Runner, :integration do
         dependency: config_dep,
         dependency_files: fetcher.files,
         config_entry: config_entry,
-        repo_contents_path: nil,
+        repo_contents_path: repo_contents_path,
         credentials: kind_of(Array)
       )
       .and_return(updated_config)
@@ -276,7 +280,7 @@ describe Dependabot::Update::Runner, :integration do
           dependency: puma_dep,
           dependency_files: fetcher.files,
           config_entry: config_entry,
-          repo_contents_path: nil,
+          repo_contents_path: repo_contents_path,
           credentials: kind_of(Array)
         )
         .and_return(updated_puma)
@@ -286,7 +290,7 @@ describe Dependabot::Update::Runner, :integration do
           dependency: rails_dep,
           dependency_files: fetcher.files,
           config_entry: config_entry,
-          repo_contents_path: nil,
+          repo_contents_path: repo_contents_path,
           credentials: kind_of(Array)
         )
         .and_return(updated_rails)

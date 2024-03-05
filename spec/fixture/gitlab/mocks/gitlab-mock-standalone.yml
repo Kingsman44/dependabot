@@ -1,7 +1,7 @@
 # Fetch project
 - request:
     method: GET
-    path: /api/v4/projects/dependabot-gitlab%2Ftesting
+    path: /api/v4/projects/testing
   response:
     status: 200
     headers:
@@ -17,7 +17,7 @@
 # Fetch config file
 - request:
     method: GET
-    path: /api/v4/projects/dependabot-gitlab%2Ftesting/repository/files/.gitlab%2Fdependabot.yml/raw
+    path: /api/v4/projects/testing/repository/files/.gitlab%2Fdependabot.yml/raw
   response:
     status: 200
     headers:
@@ -54,109 +54,6 @@
             separator: "-"
           rebase-strategy: auto
           milestone: 0.0.1
-
-# Get main branch HEAD
-- request:
-    method: GET
-    path: /api/v4/projects/dependabot-gitlab%2Ftesting/repository/branches/main
-  response:
-    status: 200
-    headers:
-      Content-Type: application/json
-    body: |
-      {
-        "name": "main",
-        "commit": {
-          "id": "d522b9716589980822850be63025b767f0d78768",
-          "short_id": "d522b971"
-        }
-      }
-
-# Get file tree
-- request:
-    method: GET
-    path: /api/v4/projects/dependabot-gitlab%2Ftesting/repository/tree
-  response:
-    status: 200
-    headers:
-      Content-Type: application/json
-    body: |
-      [
-        {
-          "id": "e0598ccd894fcc4b439de335a5debe58ca58c3d1",
-          "name": ".gitlab",
-          "type": "tree",
-          "path": ".gitlab",
-          "mode": "040000"
-        },
-        {
-          "id": "0fa78ba25aee3ed6f754c01441b7eb3d8897c3f7",
-          "name": "Gemfile",
-          "type": "blob",
-          "path": "Gemfile",
-          "mode": "100644"
-        },
-        {
-          "id": "c385e8593f517c93a25360a064a11fd8bb8f9353",
-          "name": "Gemfile.lock",
-          "type": "blob",
-          "path": "Gemfile.lock",
-          "mode": "100644"
-        },
-        {
-          "id": "2b573b36cb17a7bc4e123215ebc90e6851cecc2f",
-          "name": "README.md",
-          "type": "blob",
-          "path": "README.md",
-          "mode": "100644"
-        }
-      ]
-
-# Get dependency files
-- request:
-    path: /api/v4/projects/dependabot-gitlab%2Ftesting/repository/files/Gemfile
-    method: GET
-    query_params:
-      ref: d522b9716589980822850be63025b767f0d78768
-  response:
-    status: 200
-    headers:
-      Content-Type: application/json
-    body: |
-      {
-        "file_name": "Gemfile",
-        "file_path": "Gemfile",
-        "size": 133,
-        "encoding": "base64",
-        "content_sha256": "5c7ebbeff2fe8fd21c8af05f2c137c7b33d5c5ebc35cd152c0ccf771ba7b53eb",
-        "ref": "d522b9716589980822850be63025b767f0d78768",
-        "blob_id": "0fa78ba25aee3ed6f754c01441b7eb3d8897c3f7",
-        "commit_id": "d522b9716589980822850be63025b767f0d78768",
-        "last_commit_id": "a561e142fb670429c9661ecafc581acc6a5d16d2",
-        "content": "IyBmcm96ZW5fc3RyaW5nX2xpdGVyYWw6IHRydWUKCnNvdXJjZSAiaHR0cHM6Ly9ydWJ5Z2Vtcy5vcmciCgpnZW0gImZha2VyIiwgIn4+IDEuOSIKZ2VtICJnaXQiLCAifj4gMS44LjAiCmdlbSAicnVib2NvcCIsICJ+PiAxLjE5LjEiCg=="
-      }
-- request:
-    path: /api/v4/projects/dependabot-gitlab%2Ftesting/repository/files/Gemfile.lock
-    method: GET
-    query_params:
-      ref: d522b9716589980822850be63025b767f0d78768
-  response:
-    status: 200
-    headers:
-      Content-Type: application/json
-    body: |
-      {
-        "file_name": "Gemfile.lock",
-        "file_path": "Gemfile.lock",
-        "size": 870,
-        "encoding": "base64",
-        "content_sha256": "253572af01fdebfe6a9ecda792f1070cfb6ea8f3a8d9d1d860c5d685837c574d",
-        "ref": "d522b9716589980822850be63025b767f0d78768",
-        "blob_id": "c385e8593f517c93a25360a064a11fd8bb8f9353",
-        "commit_id": "d522b9716589980822850be63025b767f0d78768",
-        "last_commit_id": "a561e142fb670429c9661ecafc581acc6a5d16d2",
-        "content": "R0VNCiAgcmVtb3RlOiBodHRwczovL3J1YnlnZW1zLm9yZy8KICBzcGVjczoKICAgIGFzdCAoMi40LjIpCiAgICBjb25jdXJyZW50LXJ1YnkgKDEuMS45KQogICAgZmFrZXIgKDEuOS42KQogICAgICBpMThuICg+PSAwLjcpCiAgICBnaXQgKDEuOC4wKQogICAgICByY2hhcmRldCAofj4gMS44KQogICAgaTE4biAoMS44LjExKQogICAgICBjb25jdXJyZW50LXJ1YnkgKH4+IDEuMCkKICAgIHBhcmFsbGVsICgxLjIxLjApCiAgICBwYXJzZXIgKDMuMC4zLjIpCiAgICAgIGFzdCAofj4gMi40LjEpCiAgICByYWluYm93ICgzLjAuMCkKICAgIHJjaGFyZGV0ICgxLjguMCkKICAgIHJlZ2V4cF9wYXJzZXIgKDIuMi4wKQogICAgcmV4bWwgKDMuMi41KQogICAgcnVib2NvcCAoMS4xOS4xKQogICAgICBwYXJhbGxlbCAofj4gMS4xMCkKICAgICAgcGFyc2VyICg+PSAzLjAuMC4wKQogICAgICByYWluYm93ICg+PSAyLjIuMiwgPCA0LjApCiAgICAgIHJlZ2V4cF9wYXJzZXIgKD49IDEuOCwgPCAzLjApCiAgICAgIHJleG1sCiAgICAgIHJ1Ym9jb3AtYXN0ICg+PSAxLjkuMSwgPCAyLjApCiAgICAgIHJ1YnktcHJvZ3Jlc3NiYXIgKH4+IDEuNykKICAgICAgdW5pY29kZS1kaXNwbGF5X3dpZHRoICg+PSAxLjQuMCwgPCAzLjApCiAgICBydWJvY29wLWFzdCAoMS4xNS4wKQogICAgICBwYXJzZXIgKD49IDMuMC4xLjEpCiAgICBydWJ5LXByb2dyZXNzYmFyICgxLjExLjApCiAgICB1bmljb2RlLWRpc3BsYXlfd2lkdGggKDIuMS4wKQoKUExBVEZPUk1TCiAgeDg2XzY0LWRhcndpbi0yMAoKREVQRU5ERU5DSUVTCiAgZmFrZXIgKH4+IDEuOSkKICBnaXQgKH4+IDEuOC4wKQogIHJ1Ym9jb3AgKH4+IDEuMTkuMSkKCkJVTkRMRUQgV0lUSAogICAyLjIuMzEK"
-      }
 
 # Find users
 - request:
@@ -210,7 +107,7 @@
 
 # Find milestone
 - request:
-    path: /api/v4/projects/dependabot-gitlab%2Ftesting/milestones
+    path: /api/v4/projects/testing/milestones
     method: GET
     query_params:
       title: "0.0.1"
@@ -229,7 +126,7 @@
 - request:
     path:
       matcher: ShouldStartWith
-      value: /api/v4/projects/dependabot-gitlab%2Ftesting/repository/branches/dependabot-bundler-git
+      value: /api/v4/projects/testing/repository/branches/dependabot-bundler-git
     method: GET
   response:
     status: 404
@@ -242,7 +139,7 @@
 - request:
     path:
       matcher: ShouldStartWith
-      value: /api/v4/projects/dependabot-gitlab%2Ftesting/repository/branches/dependabot-bundler-rubocop
+      value: /api/v4/projects/testing/repository/branches/dependabot-bundler-rubocop
     method: GET
   response:
     status: 200
@@ -258,7 +155,7 @@
 - request:
     path:
       matcher: ShouldStartWith
-      value: /api/v4/projects/dependabot-gitlab%2Ftesting/repository/branches/dependabot-bundler-git-1.9.1
+      value: /api/v4/projects/testing/repository/branches/dependabot-bundler-git-1.9.1
     method: GET
   response:
     status: 200
@@ -274,13 +171,12 @@
 
 # Create branches
 - request:
-    path: /api/v4/projects/dependabot-gitlab%2Ftesting/repository/branches
+    path: /api/v4/projects/testing/repository/branches
     method: POST
     query_params:
       branch:
         matcher: ShouldStartWith
         value: dependabot-bundler-git
-      ref: d522b9716589980822850be63025b767f0d78768
   response:
     status: 200
     headers:
@@ -293,7 +189,7 @@
 
 # Fetch commits
 - request:
-    path: /api/v4/projects/dependabot-gitlab%2Ftesting/repository/commits
+    path: /api/v4/projects/testing/repository/commits
     method: GET
   response:
     status: 200
@@ -308,7 +204,7 @@
 
 # Create commit
 - request:
-    path: /api/v4/projects/dependabot-gitlab%2Ftesting/repository/commits
+    path: /api/v4/projects/testing/repository/commits
     method: POST
     body:
       matcher: ShouldMatch
@@ -324,7 +220,7 @@
 
 # Fetch labels
 - request:
-    path: /api/v4/projects/dependabot-gitlab%2Ftesting/labels
+    path: /api/v4/projects/testing/labels
     method: GET
   response:
     status: 200
@@ -352,7 +248,7 @@
 
 # Check if MR exists
 - request:
-    path: /api/v4/projects/dependabot-gitlab%2Ftesting/merge_requests
+    path: /api/v4/projects/testing/merge_requests
     method: GET
     query_params:
       state: closed
@@ -363,7 +259,7 @@
     body: |
       []
 - request:
-    path: /api/v4/projects/dependabot-gitlab%2Ftesting/merge_requests
+    path: /api/v4/projects/testing/merge_requests
     method: GET
     query_params:
       source_branch:
@@ -394,7 +290,7 @@
         }
       ]
 - request:
-    path: /api/v4/projects/dependabot-gitlab%2Ftesting/merge_requests/2
+    path: /api/v4/projects/testing/merge_requests/2
     method: GET
   response:
     status: 200
@@ -408,7 +304,7 @@
 
 # Fetch superseded mrs
 - request:
-    path: /api/v4/projects/dependabot-gitlab%2Ftesting/merge_requests
+    path: /api/v4/projects/testing/merge_requests
     method: GET
     query_params:
       state: opened
@@ -441,7 +337,7 @@
 
 # Create MR
 - request:
-    path: /api/v4/projects/dependabot-gitlab%2Ftesting/merge_requests
+    path: /api/v4/projects/testing/merge_requests
     method: POST
     body:
       matcher: ShouldContainSubstring
@@ -467,7 +363,7 @@
 
 # Create severity label
 - request:
-    path: /api/v4/projects/dependabot-gitlab%2Ftesting/labels
+    path: /api/v4/projects/testing/labels
     method: POST
     body:
       matcher: ShouldContainSubstring
@@ -484,7 +380,7 @@
 
 # Set labels
 - request:
-    path: /api/v4/projects/dependabot-gitlab%2Ftesting/merge_requests/1
+    path: /api/v4/projects/testing/merge_requests/1
     method: PUT
     body:
       matcher: ShouldContainSubstring
@@ -509,7 +405,7 @@
 
 # Set approvals
 - request:
-    path: /api/v4/projects/dependabot-gitlab%2Ftesting/merge_requests/1/approval_rules
+    path: /api/v4/projects/testing/merge_requests/1/approval_rules
     method: POST
     body:
       matcher: ShouldContainSubstring
@@ -530,7 +426,7 @@
 - request:
     path:
       matcher: ShouldStartWith
-      value: /api/v4/projects/dependabot-gitlab%2Ftesting/repository/branches/dependabot-bundler-git-1.9.1
+      value: /api/v4/projects/testing/repository/branches/dependabot-bundler-git-1.9.1
     method: DELETE
   response:
     status: 200
@@ -541,7 +437,7 @@
 
 # Add note
 - request:
-    path: /api/v4/projects/dependabot-gitlab%2Ftesting/merge_requests/0/notes
+    path: /api/v4/projects/testing/merge_requests/0/notes
     method: POST
     body:
       matcher: ShouldContainSubstring

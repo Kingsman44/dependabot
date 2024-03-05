@@ -117,9 +117,7 @@ module Dependabot
       #
       # @return [String]
       def repo_contents_path
-        return @repo_contents_path if defined?(@repo_contents_path)
-
-        @repo_contents_path = DependabotCoreHelper.repo_contents_path(project_name, config_entry)
+        @repo_contents_path ||= Rails.root.join("tmp", "repo-contents", project_name).to_s
       end
 
       # Config entry for specific package ecosystem and directory

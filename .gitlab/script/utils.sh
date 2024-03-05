@@ -39,6 +39,19 @@ function setup_buildx() {
   docker buildx create --use --bootstrap
 }
 
+function setup_git_user() {
+  log "Setting up git user"
+  if [ -z "${GITLAB_USER_EMAIL}" ]; then
+    log_error "GITLAB_USER_EMAIL is not present!"
+    log_error "Using default email 'ci@example.com'"
+    log_error "You may need to remove valid user validation under 'Repository > Push rules' settings"
+    GITLAB_USER_EMAIL="ci@example.com"
+  fi
+  git config --global user.name "CI"
+  git config --global user.email "$GITLAB_USER_EMAIL"
+  log_success "Successfully set git user to 'CI <$GITLAB_USER_EMAIL>'"
+}
+
 function setup_git() {
   local ref=${CI_MERGE_REQUEST_SOURCE_BRANCH_NAME:-$CI_COMMIT_BRANCH}
 
@@ -55,16 +68,7 @@ function setup_git() {
 
   log_info "Configuring git"
 
-  log "Setting up git user"
-  if [ -z "${GITLAB_USER_EMAIL}" ]; then
-    log_error "GITLAB_USER_EMAIL is not present!"
-    log_error "Using default email 'ci@example.com'"
-    log_error "You may need to remove valid user validation under 'Repository > Push rules' settings"
-    GITLAB_USER_EMAIL="ci@example.com"
-  fi
-  git config --global user.name "CI"
-  git config --global user.email "$GITLAB_USER_EMAIL"
-  log_success "Successfully set git user to 'CI <$GITLAB_USER_EMAIL>'"
+  setup_git_user
 
   log_info "Setting origin to 'gitlab.com/${CI_MERGE_REQUEST_SOURCE_PROJECT_PATH:-$CI_PROJECT_PATH}'"
   git remote set-url origin "https://git-push-token:${GIT_PUSH_TOKEN}@gitlab.com/${CI_MERGE_REQUEST_SOURCE_PROJECT_PATH:-$CI_PROJECT_PATH}.git"
@@ -77,10 +81,10 @@ function setup_git() {
 
 function set_mock() {
   local mock="${1}"
-  local host="${2:-gitlab}"
+  local host="${2:-smocker}"
 
   mocks="$(cat spec/fixture/gitlab/mocks/gitlab-mock-${mock}.yml)"
-  curl -s -X POST \
+  curl -X POST \
     --header "content-type: application/x-yaml" \
     --data "$mocks" \
     "http://${host}:8081/mocks?reset=true"
