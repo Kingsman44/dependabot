@@ -1,8 +1,10 @@
 # frozen_string_literal: true
 
 require "mustache"
+require "git"
 
 require_relative "../mocks/smocker"
+require_relative "../mocks/gogs"
 require_relative "../api_helper"
 
 RSpec.shared_context "with system helper" do
@@ -10,11 +12,31 @@ RSpec.shared_context "with system helper" do
 
   let(:project_name) { "project-name" }
   let(:mock) { Support::Smocker.new }
+  let(:gogs) { Support::Gogs.new }
   let(:mock_definitions) { [] }
 
   before do
     mock.reset
     mock.add(definition_yml)
+  end
+
+  def prepare_git_repo
+    git_url = gogs.create_git_repo(project_name)
+    gemfiles = Dir.glob(Rails.root.join("spec/fixture/gemfiles/*"))
+
+    Dir.mktmpdir do |dir|
+      repo_path = File.join(dir, "repo")
+      git = Git.clone(git_url, repo_path)
+      if git.config("user.name").blank?
+        git.config("user.name", "test")
+        git.config("user.email", "test@example.com")
+      end
+
+      FileUtils.cp(gemfiles, repo_path)
+      git.add(all: true)
+      git.commit("Add dependency files")
+      git.push
+    end
   end
 
   def expect_all_mocks_called
@@ -44,7 +66,7 @@ RSpec.shared_context "with system helper" do
         raise("Invalid mock definition: #{definition}")
       end
 
-      dynamic_params = params.merge({ project_name: project_name })
+      dynamic_params = params.merge({ project_name: project_name.gsub("/", "%2F") })
       dynamic_params[:id] = Faker::Number.number(digits: 10) unless dynamic_params[:id]
       dynamic_params[:iid] = Faker::Number.number(digits: 5) unless dynamic_params[:iid]
       if name == :dep_file

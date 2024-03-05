@@ -50,6 +50,7 @@ group :test do
   gem "debug", "~> 1.9"
   gem "factory_bot_rails", "~> 6.4"
   gem "faker", "~> 3.2"
+  gem "git", "~> 1.19", require: false
   gem "httparty", "~> 0.21.0"
   gem "mustache", "~> 1.1", require: false
   gem "pry-byebug", "~> 3.10"
@@ -68,7 +69,6 @@ group :test do
 end
 
 group :development do
-  gem "git", "~> 1.19", require: false
   gem "grape-swagger-entity", "~> 0.5.3"
   gem "grape-swagger-representable", "~> 0.2.2"
   gem "pry-rails", "~> 0.3.9"

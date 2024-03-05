@@ -44,7 +44,8 @@ test("disables dependency update job", async ({ request }) => {
   expect(responseJson[0]["enabled"]).toBe(false);
 });
 
-test("executes dependency update job", async ({ request }) => {
+// TODO: Implement self signed certificate support and repo setup
+test.skip("executes dependency update job", async ({ request }) => {
   test.slow(); // this spec is executing dependency update job which also requires pulling docker image
 
   smocker.add(mocks.updateDependencies(projectName));

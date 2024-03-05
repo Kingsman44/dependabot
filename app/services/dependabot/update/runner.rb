@@ -53,7 +53,7 @@ module Dependabot
       rescue Dependabot::UnexpectedExternalCode
         raise ExternalCodeExecutionError.new(package_ecosystem, directory)
       ensure
-        FileUtils.rm_r(repo_contents_path, force: true, secure: true) if project.configuration && repo_contents_path
+        FileUtils.rm_r(repo_contents_path, force: true, secure: true)
       end
 
       private

@@ -52,7 +52,7 @@ describe "dependency updates", :system, type: :request do
     ]
   end
 
-  let(:project) { create(:project, config_yaml: config_yaml) }
+  let(:project) { create(:project, config_yaml: config_yaml, namespace: "root") }
   let(:project_name) { project.name }
   let(:package_ecosystem) { "bundler" }
   let(:dependency_name) { nil }
@@ -62,6 +62,8 @@ describe "dependency updates", :system, type: :request do
 
   before do
     allow(Vulnerability).to receive(:where) { vulnerabilities }
+
+    prepare_git_repo
   end
 
   describe "with trigger service flow" do
@@ -82,9 +84,6 @@ describe "dependency updates", :system, type: :request do
       let(:mock_definitions) do
         [
           { name: :project },
-          { name: :branch_head },
-          { name: :file_tree },
-          { name: :dep_file },
           { name: :create_branch },
           { name: :commits },
           { name: :labels },
@@ -128,9 +127,6 @@ describe "dependency updates", :system, type: :request do
       let(:mock_definitions) do
         [
           { name: :project },
-          { name: :branch_head },
-          { name: :file_tree },
-          { name: :dep_file },
           { name: :create_branch },
           { name: :commits },
           { name: :labels },
@@ -170,7 +166,7 @@ describe "dependency updates", :system, type: :request do
     end
 
     context "with existing mr" do
-      let(:project) { create(:project_with_mr, config_yaml: config_yaml, dependency: "rspec-retry") }
+      let(:project) { create(:project_with_mr, config_yaml: config_yaml, dependency: "rspec-retry", namespace: "root") }
       let(:mr) { mrs.first }
 
       let(:ignored_deps) do
@@ -184,9 +180,6 @@ describe "dependency updates", :system, type: :request do
       let(:common_mock_definitions) do
         [
           { name: :project },
-          { name: :branch_head },
-          { name: :file_tree },
-          { name: :dep_file },
           { name: :mr_check },
           { name: :commits },
           { name: :user, params: { username: "john" } },
@@ -241,9 +234,6 @@ describe "dependency updates", :system, type: :request do
       let(:mock_definitions) do
         [
           { name: :project },
-          { name: :branch_head },
-          { name: :file_tree },
-          { name: :dep_file },
           { name: :create_branch },
           { name: :labels },
           { name: :mr_check },
@@ -286,9 +276,6 @@ describe "dependency updates", :system, type: :request do
         let(:mock_definitions) do
           [
             { name: :project },
-            { name: :branch_head },
-            { name: :file_tree },
-            { name: :dep_file },
             { name: :create_branch },
             { name: :labels },
             { name: :mr_check },
@@ -324,9 +311,6 @@ describe "dependency updates", :system, type: :request do
         let(:mock_definitions) do
           [
             { name: :project },
-            { name: :branch_head },
-            { name: :file_tree },
-            { name: :dep_file },
             { name: :labels },
             { name: :vulnerability_issue },
             { name: :user, params: { username: "john" } },

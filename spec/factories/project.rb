@@ -19,10 +19,13 @@ FactoryBot.define do
                 interval: weekly
         YAML
       end
+
+      namespace { "" }
+      unique_name { Faker::Alphanumeric.unique.alpha(number: 15) }
     end
 
     id { Faker::Number.number(digits: 10) }
-    name { Faker::Alphanumeric.unique.alpha(number: 15) }
+    name { namespace.present? ? "#{namespace}/#{unique_name}" : unique_name }
     web_url { "#{AppConfig.gitlab_url}/#{name}" }
 
     configuration { association :configuration, strategy: :build, project_name: name, config_yaml: config_yaml }

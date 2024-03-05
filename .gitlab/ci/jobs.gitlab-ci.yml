@@ -279,6 +279,7 @@ include:
   before_script:
     - !reference [.ruby_runner, before_script]
     - .gitlab/script/build-core-helpers.sh bundler
+    - .gitlab/script/add-mock-certs.sh
 
 .e2e-test:
   stage: test

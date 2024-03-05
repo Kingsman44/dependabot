@@ -5,13 +5,13 @@ import yaml from "js-yaml";
 import { user } from "./user";
 
 const composeProjectName = env.COMPOSE_PROJECT_NAME || "dependabot";
-const mockImage = env.MOCK_IMAGE || "thiht/smocker:0.18.5";
+const mockImage = env.MOCK_IMAGE || "registry.gitlab.com/dependabot-gitlab/ci-images/smocker-gogs:0.18-0.13";
 const baseImage = env.APP_IMAGE || env.BASE_IMAGE;
 const updaterImagePattern = env.UPDATER_IMAGE_PATTERN;
 
 const composeYml = (() => {
   const yml = yaml.load(readFileSync("docker-compose.yml") as any) as any;
-  yml["services"]["gitlab"] = {
+  yml["services"]["smocker"] = {
     image: mockImage,
     ports: ["8081:8081"]
   };
@@ -27,7 +27,7 @@ const composeEnv = {
   BASE_IMAGE: baseImage,
   UPDATER_IMAGE_PATTERN: updaterImagePattern,
   REDIS_EXTRA_FLAGS: "--protected-mode no",
-  SETTINGS__GITLAB_URL: "http://gitlab:8080",
+  SETTINGS__GITLAB_URL: "http://smocker:8080",
   SETTINGS__DEPENDABOT_URL: "http://dependabot-gitlab.com",
   SETTINGS__GITLAB_ACCESS_TOKEN: "e2e-test",
   SETTINGS__GITHUB_ACCESS_TOKEN: env.GITHUB_ACCESS_TOKEN_TEST,
