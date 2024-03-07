@@ -1,3 +1,39 @@
+## 3.14.2-alpha.1 (2024-03-07)
+
+### ⚠️ Security updates (2 changes)
+
+- [[Security] Bump yard from 0.9.35 to 0.9.36](dependabot-gitlab/dependabot@8012453dbcaa97d456ebaf215e9804b1171a37e5) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2764
+- [[Security] Bump yard from 0.9.34 to 0.9.35](dependabot-gitlab/dependabot@9837ba41a3972bc414b104c19a845eca5e81e94e) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2760
+
+### 🐞 Bug Fixes (2 changes)
+
+- [Always return repo_contents_path for cloning](dependabot-gitlab/dependabot@a47c4747664ea437e96028a9d314e13d756327b9) by @andrcuns. See merge request dependabot-gitlab/dependabot!2757
+- [Fix json schema for auto-merge allow configuration](dependabot-gitlab/dependabot@4069845aa2011367d342ce386d8c806f178289f7) by @andrcuns. See merge request dependabot-gitlab/dependabot!2756
+
+### 📦 Dependency updates (2 changes)
+
+- [Bump dependabot-omnibus from 0.245.0 to 0.246.0](dependabot-gitlab/dependabot@c6444c1b9a1172ca9d0d4eec2fe914abde9dc31a) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2763
+- [Bump mongoid from 8.1.4 to 8.1.5](dependabot-gitlab/dependabot@1f48725c026d34ad4164a20be4a6ee98d3e12f92) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2758
+
+### 📦🔧 Development dependency updates (11 changes)
+
+- [Bump vitepress from 1.0.0-rc.44 to 1.0.0-rc.45](dependabot-gitlab/dependabot@2b9397e4d800aa94a3e599859b0abc435e7bc36c) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2773
+- [Bump @types/node from 20.11.24 to 20.11.25](dependabot-gitlab/dependabot@c1467d77ef25103c497bb3e8c836823341db9205) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2772
+- [Bump rubocop-rspec from 2.27.0 to 2.27.1](dependabot-gitlab/dependabot@ebc7232e654d273f3907a8dc54fb9838431c284b) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2766
+- [Bump vue from 3.4.20 to 3.4.21](dependabot-gitlab/dependabot@4e9a69cc1bc418b2746f2dd5b1588dcadbaf824f) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2769
+- [Bump @types/node from 20.11.20 to 20.11.24](dependabot-gitlab/dependabot@4d8cb63a24a0908036ed79f87bda5d15a78d82aa) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2768
+- [Bump @playwright/test from 1.41.2 to 1.42.1](dependabot-gitlab/dependabot@f3e8f74f98af8a0f71d35bddd5c1c1caaf882f85) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2767
+- [Bump rubocop-rails from 2.23.1 to 2.24.0](dependabot-gitlab/dependabot@3caa9bf4f990a245d355c83cc02cbece27a0f256) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2765
+- [Bump rubocop-rspec from 2.26.1 to 2.27.0](dependabot-gitlab/dependabot@982ca9e6d347b27b36218b173700874a954ea681) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2762
+- [Bump rubocop from 1.60.2 to 1.61.0](dependabot-gitlab/dependabot@4cd8ab5f65d9a22b1a386e947661457d98c006ac) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2759
+- [Bump vue from 3.4.19 to 3.4.20](dependabot-gitlab/dependabot@d35d87ee0180672a8a34e66c43d11b5c48e2f5da) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2755
+- [Bump allure-playwright from 2.12.2 to 2.13.0](dependabot-gitlab/dependabot@7d6d4fe439fe8fd4bf5d155e520b571d3f556b51) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2754
+
+### 🚀 Deployment changes (2 changes)
+
+- [Bump hashicorp/kubernetes from 2.25.2 to 2.26.0 in /deploy](dependabot-gitlab/dependabot@9d1b9f9d9902cfe71607f5b547694e7a4388d70f) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2771
+- [Bump hashicorp/google from 5.15.0 to 5.19.0 in /deploy](dependabot-gitlab/dependabot@5b78a3582091ee324a5fb7521160ae4a93bdc24f) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2770
+
 ## 3.14.1-alpha.1 (2024-02-26)
 
 ### 📦 Dependency updates (4 changes)
