@@ -44,7 +44,7 @@ gem "turbo-rails", "~> 2.0"
 gem "tzinfo-data", "~> 1.2024"
 gem "warning", "~> 1.3", require: false
 gem "yabeda-prometheus", "~> 0.9.1", require: false
-gem "yabeda-sidekiq", "~> 0.11.0", require: false
+gem "yabeda-sidekiq", "~> 0.12.0", require: false
 
 group :test do
   gem "debug", "~> 1.9"
