@@ -333,7 +333,7 @@ GEM
     jaro_winkler (1.5.6)
     jmespath (1.6.2)
     json (2.6.3)
-    json-schema (4.1.1)
+    json-schema (4.2.0)
       addressable (>= 2.8)
     jsonpath (1.1.2)
       multi_json
@@ -733,7 +733,7 @@ DEPENDENCIES
   graphql-client (~> 0.21.0)
   httparty (~> 0.21.0)
   importmap-rails (~> 2.0)
-  json-schema (~> 4.1)
+  json-schema (~> 4.2)
   kaminari-actionview (~> 1.2)
   kaminari-mongoid (~> 1.0)
   kubeclient (~> 4.11)
