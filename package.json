@@ -18,7 +18,7 @@
     "@types/js-yaml": "^4.0.9",
     "@types/node": "^20.11.28",
     "allure-playwright": "^2.14.1",
-    "docker-compose": "^0.24.6",
+    "docker-compose": "^0.24.7",
     "handlebars": "^4.7.8",
     "js-yaml": "^4.1.0",
     "prettier": "^3.2.5",
