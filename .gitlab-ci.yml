@@ -30,7 +30,7 @@ variables:
   CODE_QUALITY_DISABLED: "true"
   LICENSE_MANAGEMENT_DISABLED: "true"
   # Misc
-  CODACY_VERSION: "13.15.1"
+  CODACY_VERSION: "13.15.2"
   BUILD_PLATFORM: linux/amd64
   PLAYWRIGHT_BROWSERS_PATH: $CI_PROJECT_DIR/.local-browsers
   # Manual web triggers
