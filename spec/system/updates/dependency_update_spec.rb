@@ -39,7 +39,8 @@ describe "dependency updates", :system, type: :request do
             ]
           },
           "ignore" => ignored_deps,
-          "rebase-strategy" => "all"
+          "rebase-strategy" => "all",
+          "versioning-strategy" => "increase"
         }
       ]
     }.to_yaml

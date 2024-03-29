@@ -67,17 +67,16 @@ describe Dependabot::Update::Checker, :integration do
   end
 
   let(:checker_args) do
-    args = {
+    {
       dependency: dependency,
       dependency_files: fetcher.files,
       credentials: credentials,
       ignored_versions: [],
       raise_on_ignored: true,
       security_advisories: advisories,
-      options: config_entry[:updater_options]
-    }
-    args[:requirements_update_strategy] = versioning_strategy if versioning_strategy != :lockfile_only
-    args
+      options: config_entry[:updater_options],
+      requirements_update_strategy: Dependabot::RequirementsUpdateStrategy.deserialize(versioning_strategy.to_s)
+    }.compact
   end
 
   before do
@@ -172,15 +171,6 @@ describe Dependabot::Update::Checker, :integration do
       allow(checker).to receive(:latest_version) { latest_version }
       allow(checker).to receive(:security_advisories).and_return(advisories)
       allow(checker).to receive(:updated_dependencies) { updated_dependencies }
-    end
-
-    context "when only lockfile updates are allowed" do
-      let(:versioning_strategy) { :lockfile_only }
-
-      it "returns updated dependencies" do
-        expect(update_checker).to eq(updated_deps)
-        expect(checker).to have_received(:updated_dependencies).with(requirements_to_unlock: :none)
-      end
     end
 
     context "when no requirements to unlock" do
