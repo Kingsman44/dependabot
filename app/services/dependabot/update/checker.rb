@@ -57,7 +57,6 @@ module Dependabot
       attr_reader :dependency,
                   :dependency_files,
                   :config_entry,
-                  :versioning_strategy,
                   :package_manager,
                   :repo_contents_path,
                   :credentials
@@ -92,9 +91,9 @@ module Dependabot
             ignored_versions: RuleHandler.version_conditions(dependency, config_entry[:ignore]),
             security_advisories: vulnerabilities.map(&:advisory),
             raise_on_ignored: true,
-            options: config_entry[:updater_options]
-          }
-          args[:requirements_update_strategy] = versioning_strategy if versioning_strategy && !lockfile_only?
+            options: config_entry[:updater_options],
+            requirements_update_strategy: versioning_strategy
+          }.compact
 
           Dependabot::UpdateCheckers.for_package_manager(package_manager).new(**args)
         end
@@ -105,7 +104,7 @@ module Dependabot
       # @return [Symbol]
       def requirements_to_unlock
         @requirements_to_unlock ||= begin
-          if lockfile_only? || !checker.requirements_unlocked_or_can_be?
+          unless checker.requirements_unlocked_or_can_be?
             return checker.can_update?(requirements_to_unlock: :none) ? :none : :update_not_possible
           end
           return :own if checker.can_update?(requirements_to_unlock: :own)
@@ -126,6 +125,15 @@ module Dependabot
                              else
                                []
                              end
+      end
+
+      # Versioning strategy enum
+      #
+      # @return [Dependabot::RequirementsUpdateStrategy, nil]
+      def versioning_strategy
+        return unless @versioning_strategy
+
+        RequirementsUpdateStrategy.deserialize(@versioning_strategy.to_s)
       end
 
       # Print skipped message
