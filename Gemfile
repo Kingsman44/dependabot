@@ -47,13 +47,13 @@ gem "yabeda-prometheus", "~> 0.9.1", require: false
 gem "yabeda-sidekiq", "~> 0.12.0", require: false
 
 group :test do
-  gem "debug", "~> 1.9"
+  gem "debug", "~> 1.9", require: false
   gem "factory_bot_rails", "~> 6.4"
   gem "faker", "~> 3.3"
   gem "git", "~> 1.19", require: false
   gem "httparty", "~> 0.21.0"
   gem "mustache", "~> 1.1", require: false
-  gem "pry-byebug", "~> 3.10"
+  gem "pry-byebug", "~> 3.10", require: false
   gem "reek", "~> 6.3", require: false
   gem "rspec", "~> 3.13"
   gem "rspec_junit_formatter", "~> 0.6.0"

@@ -62,26 +62,8 @@
       "required": [
         "dependency-name"
       ]
-    }
-  },
-  "type": "object",
-  "additionalProperties": false,
-  "properties": {
-    "version": {
-      "type": "integer",
-      "description": "Version of the configuration file.",
-      "examples": [
-        2
-      ]
     },
-    "fork": {
-      "type": "boolean",
-      "description": "Create dependency update merge requests in a forked repository.",
-      "examples": [
-        true
-      ]
-    },
-    "vulnerability-alerts": {
+    "vulnerabilityAlerts": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -110,6 +92,28 @@
           ]
         }
       }
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "type": "integer",
+      "description": "Version of the configuration file.",
+      "examples": [
+        2
+      ]
+    },
+    "fork": {
+      "type": "boolean",
+      "description": "Create dependency update merge requests in a forked repository.",
+      "examples": [
+        true
+      ]
+    },
+    "vulnerability-alerts": {
+      "type": "object",
+      "$ref": "#/definitions/vulnerabilityAlerts"
     },
     "registries": {
       "type": "object",
@@ -313,33 +317,7 @@
           },
           "vulnerability-alerts": {
             "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "enabled": {
-                "type": "boolean",
-                "description": "Enable or disable vulnerability alerts.",
-                "examples": [
-                  true
-                ]
-              },
-              "assignees": {
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "description": "Assignees to add to the vulnerability alert.",
-                  "examples": [
-                    "dependabot"
-                  ]
-                }
-              },
-              "confidential": {
-                "type": "boolean",
-                "description": "Create vulnerability alert issues as confidential.",
-                "examples": [
-                  true
-                ]
-              }
-            }
+            "$ref": "#/definitions/vulnerabilityAlerts"
           },
           "assignees": {
             "type": "array",

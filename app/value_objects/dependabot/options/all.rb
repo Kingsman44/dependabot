@@ -42,7 +42,7 @@ module Dependabot
               **Rules.new(configuration).transform,
               **AutoMerge.new(configuration).transform,
               **Rebase.new(configuration).transform,
-              **VulnerabilityAlerts.new(yml[:"vulnerability-alerts"], configuration).transform,
+              **VulnerabilityAlerts.new(yml, configuration).transform,
               **DependencyGroups.new(configuration).transform
             }.compact
           end
