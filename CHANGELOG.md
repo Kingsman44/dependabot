@@ -1,3 +1,29 @@
+## 3.14.5-alpha.1 (2024-04-07)
+
+### 📦 Dependency updates (4 changes)
+
+- [Bump dependabot-omnibus from 0.250.0 to 0.251.0](dependabot-gitlab/dependabot@272a8db002bb3d9a78b9363cf4cf12f92c7bb2ce) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2821
+- [Bump sentry-sidekiq from 5.17.1 to 5.17.2](dependabot-gitlab/dependabot@77cf13fa2e1050ad2b636110f2f88fba1065f175) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2819
+- [Bump sentry-rails from 5.17.1 to 5.17.2](dependabot-gitlab/dependabot@9609fde0e73ffa67377a1ab9fa06623321da1dd1) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2818
+- [Bump dependabot-omnibus from 0.249.0 to 0.250.0](dependabot-gitlab/dependabot@2f17da87ff32825aa0aa8a9f365ff6e816badfc9) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2816
+
+### 📦🔧 Development dependency updates (6 changes)
+
+- [Bump rubocop-rspec from 2.28.0 to 2.29.1](dependabot-gitlab/dependabot@a30eebe2d13e6027978ccdeaabc059861b42735f) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2820
+- [Bump faker from 3.3.0 to 3.3.1](dependabot-gitlab/dependabot@f229e0fff596f231047d3202d431bf2ac3e61fff) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2817
+- [Bump vitepress from 1.0.1 to 1.0.2](dependabot-gitlab/dependabot@1e74aace7b1689c46a7e5e84f0714fa6408aa5e4) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2815
+- [Bump @types/node from 20.11.30 to 20.12.2](dependabot-gitlab/dependabot@f9cbb28da67eb1b10552f51c877650fda64e0999) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2814
+- [Bump rubocop-performance from 1.20.2 to 1.21.0](dependabot-gitlab/dependabot@96cf9a34edb77438d528656d022c697e4d82a23a) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2811
+- [Bump rubocop-rspec from 2.27.1 to 2.28.0](dependabot-gitlab/dependabot@e14e24c73841c7aed685b7a63f1b97c6b30263cd) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2810
+
+### 🔧 CI changes (1 change)
+
+- [Update quay.io/containers/skopeo Docker tag to v1.15.0](dependabot-gitlab/dependabot@9e91b74d9aeb12c7ec967ef677abaeefa3f38ac6) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2812
+
+### 🚀 Deployment changes (1 change)
+
+- [Bump hashicorp/google from 5.21.0 to 5.22.0 in /deploy](dependabot-gitlab/dependabot@2814bd7b819f3c5bf02a587c4c4343fd5c7d2e74) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2813
+
 ## 3.14.4-alpha.1 (2024-03-29)
 
 ### ⚠️ Security updates (1 change)
