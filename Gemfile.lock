@@ -303,9 +303,9 @@ GEM
     grape-swagger-representable (0.2.2)
       grape-swagger (>= 0.31.0)
       representable
-    graphql (2.2.13)
+    graphql (2.3.0)
       base64
-    graphql-client (0.21.0)
+    graphql-client (0.22.0)
       activesupport (>= 3.0)
       graphql (>= 1.13.0)
     gserver (0.0.1)
@@ -734,7 +734,7 @@ DEPENDENCIES
   grape-swagger (~> 2.0)
   grape-swagger-entity (~> 0.5.3)
   grape-swagger-representable (~> 0.2.2)
-  graphql-client (~> 0.21.0)
+  graphql-client (~> 0.22.0)
   httparty (~> 0.21.0)
   importmap-rails (~> 2.0)
   json-schema (~> 4.3)
