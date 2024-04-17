@@ -5,13 +5,18 @@ describe Configuration, :integration do
 
   let(:persisted_project) { Project.find_by(name: project.name) }
 
+  let(:docker_username) { "octocat" }
+  let(:docker_parsed_username) { docker_username }
   let(:docker_password) { "docker-password" }
   let(:docker_parsed_password) { docker_password }
 
-  let(:python_username) { "username" }
-  let(:python_password) { "password" }
-  let(:python_parsed_username) { python_username }
-  let(:python_parsed_password) { python_password }
+  let(:npm_token) { "npm-token" }
+  let(:npm_parsed_token) { npm_token }
+
+  let(:hex_key) { "key" }
+  let(:hex_fingerprint) { "fingerprint" }
+  let(:hex_parsed_key) { hex_key }
+  let(:hex_parsed_fingerprint) { hex_fingerprint }
 
   let(:config_yaml) do
     <<~YAML
@@ -20,13 +25,18 @@ describe Configuration, :integration do
         dockerhub:
           type: docker-registry
           url: registry.hub.docker.com
-          username: octocat
+          username: #{docker_username}
           password: #{docker_password}
-        python:
-          type: python-index
-          url: https://python-index.com
-          username: #{python_username}
-          password: #{python_password}
+        npm:
+          type: npm-registry
+          url: https://npm.pkg.github.com
+          token: #{npm_token}
+        hex:
+          type: hex-repository
+          repo: private-repo
+          url: https://private-repo.example.com
+          auth-key: #{hex_key}
+          public-key-fingerprint: #{hex_fingerprint}
       updates:
         - package-ecosystem: bundler
           directory: "/"
@@ -44,9 +54,16 @@ describe Configuration, :integration do
         "password" => docker_parsed_password
       },
       {
-        "type" => "python_index",
-        "token" => "#{python_parsed_username}:#{python_parsed_password}",
-        "index-url" => "https://python-index.com"
+        "type" => "npm_registry",
+        "registry" => "npm.pkg.github.com",
+        "token" => npm_parsed_token
+      },
+      {
+        "type" => "hex_repository",
+        "repo" => "private-repo",
+        "url" => "https://private-repo.example.com",
+        "auth_key" => hex_parsed_key,
+        "public_key_fingerprint" => hex_parsed_fingerprint
       }
     ]
   end
@@ -70,19 +87,26 @@ describe Configuration, :integration do
     end
 
     context "with value from environment variable" do
+      let(:docker_username) { "${{DOCKERHUB_USERNAME}}" }
+      let(:docker_parsed_username) { "octocat" }
       let(:docker_password) { "${{DOCKERHUB_PASSWORD}}" }
       let(:docker_parsed_password) { "docker-password" }
 
-      let(:python_username) { "${{USERNAME}}" }
-      let(:python_password) { "${{PASSWORD}}" }
-      let(:python_parsed_username) { "username" }
-      let(:python_parsed_password) { "password" }
+      let(:npm_token) { "${{NPM_TEST_TOKEN}}" }
+      let(:npm_parsed_token) { "npm-token" }
+
+      let(:hex_key) { "${{HEX_KEY}}" }
+      let(:hex_parsed_key) { "key" }
+      let(:hex_fingerprint) { "${{HEX_FINGERPRINT}}" }
+      let(:hex_parsed_fingerprint) { "fingerprint" }
 
       let(:env) do
         {
+          "DOCKERHUB_USERNAME" => docker_parsed_username,
           "DOCKERHUB_PASSWORD" => docker_parsed_password,
-          "USERNAME" => python_parsed_username,
-          "PASSWORD" => python_parsed_password
+          "NPM_TEST_TOKEN" => npm_parsed_token,
+          "HEX_KEY" => hex_parsed_key,
+          "HEX_FINGERPRINT" => hex_parsed_fingerprint
         }
       end
 

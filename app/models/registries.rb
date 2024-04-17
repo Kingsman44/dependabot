@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class Registries
-  AUTH_FIELDS = %w[token key password registry].freeze
+  AUTH_FIELDS = %w[token key password registry auth_key public_key_fingerprint].freeze
   REGISTRY_FIELD = "registry"
   SECRET_PATTERN = /\${{([^{}]+)}}/
 
