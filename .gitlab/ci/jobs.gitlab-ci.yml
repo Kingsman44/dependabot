@@ -411,7 +411,7 @@ include:
   interruptible: false
 
 .gitlab_release:
-  image: registry.gitlab.com/dependabot-gitlab/ci-images/release-cli:0.16
+  image: registry.gitlab.com/dependabot-gitlab/ci-images/release-cli:0.17
   extends: .ruby_runner
   stage: release
   variables:
