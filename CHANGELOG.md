@@ -1,3 +1,17 @@
+## 3.14.7-alpha.1 (2024-04-20)
+
+### 🐞 Bug Fixes (1 change)
+
+- [Remove optional version param from compose](dependabot-gitlab/dependabot@2cea5cffa815b233e1a49ed84048bbf94cfb36c8) by @andrcuns. See merge request dependabot-gitlab/dependabot!2850
+
+### 📦 Dependency updates (1 change)
+
+- [Bump dependabot-omnibus from 0.251.0 to 0.253.0](dependabot-gitlab/dependabot@bc6e10ed4ef34aba982e922cc4399a01da4c7a8b) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2849
+
+### 📦🔧 Development dependency updates (1 change)
+
+- [Bump grape-swagger-entity from 0.5.3 to 0.5.4](dependabot-gitlab/dependabot@8b696e56a3d27cadc57279960b1660906b9e7811) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2851
+
 ## 3.14.6-alpha.1 (2024-04-18)
 
 ### 🐞 Bug Fixes (1 change)
