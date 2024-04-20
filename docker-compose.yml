@@ -2,8 +2,6 @@
 # In case of using custom docker-compose.yml, it needs to be mounted inside 'worker' service
 #   with path exposed via 'SETTINGS__UPDATER_TEMPLATE_PATH' envronment variables
 
-version: "3.8"
-
 # Dependabot-gitlab base image
 x-base-image: &base_image "${BASE_IMAGE:-andrcuns/dependabot-gitlab:3.14.6-alpha.1}"
 

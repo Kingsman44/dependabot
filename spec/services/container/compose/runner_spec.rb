@@ -34,7 +34,6 @@ describe Container::Compose::Runner do
 
   let(:compose_hash) do
     {
-      "version" => "3.8",
       "x-updater" => {
         "network_mode" => "host",
         "environment" => {
@@ -46,7 +45,6 @@ describe Container::Compose::Runner do
 
   let(:updater_conf) do
     {
-      "version" => "3.8",
       "services" => {
         "updater" => {
           "image" => "image-bundler:latest",
