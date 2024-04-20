@@ -30,7 +30,6 @@ module Container
       # @return [Hash]
       def updater_conf
         @updater_conf ||= {
-          "version" => compose_yml["version"],
           "services" => {
             "updater" => {
               "image" => updater_image,
