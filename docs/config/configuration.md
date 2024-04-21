@@ -325,7 +325,7 @@ auto-merge:
 
 #### Allow/ignore
 
-`auto-merge` key can be configured with optional `allow` or `ignore` rules that function same way as global [ignore](https://docs.github.com/en/code-security/supply-chain-security/keeping-your-dependencies-updated-automatically/configuration-options-for-dependency-updates#ignore). Both `allow` and `ignore` support `dependency-name`, `versions` and `update-types` parameters.\
+`auto-merge` key can be configured with optional `allow` or `ignore` rules that function same way as global [allow](https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file#allow) and [ignore](https://docs.github.com/en/code-security/supply-chain-security/keeping-your-dependencies-updated-automatically/configuration-options-for-dependency-updates#ignore) rules combined. Both `allow` and `ignore` support `dependency-name`, `versions` and `update-types` and `dependency-type` parameters.\
 If only `ignore` parameter is set, it is implied that all other dependencies are allowed to be automatically merged.
 
 ```yaml
