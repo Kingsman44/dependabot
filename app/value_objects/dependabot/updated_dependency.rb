@@ -262,15 +262,6 @@ module Dependabot
       rule_type_handlers[rule[:dependency_type] || "all"].call
     end
 
-    # Dependency satisfies condition
-    #
-    # @param [Dependabot::Dependency] dep
-    # @param [String] condition
-    # @return [Boolean]
-    def satisfies_condition?(dep, condition)
-      requirements_class.new(condition).satisfied_by?(version_class.new(dep.version))
-    end
-
     # Version conditions for dependency
     #
     # @param [Dependabot::Dependency] dep
