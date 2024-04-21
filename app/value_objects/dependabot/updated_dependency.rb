@@ -186,6 +186,20 @@ module Dependabot
       @requirements_class ||= Utils.requirement_class_for_package_manager(package_manager)
     end
 
+    # Checkers for rule dependency-type parameters
+    #
+    # @return [Hash<String, Proc>]
+    def rule_type_handlers
+      @rule_type_handlers ||= {
+        "all" => proc { true },
+        "direct" => proc { top_level? },
+        "indirect" => proc { !top_level? },
+        "production" => proc { production? },
+        "development" => proc { !production? },
+        "security" => proc { vulnerable? }
+      }
+    end
+
     # Convert vulnerability to hash format and merge vulnerabilities with same id
     #
     # @param [Array<Vulnerability>] entries
@@ -227,14 +241,36 @@ module Dependabot
     # @param [Array<Hash>] rules
     # @return [Boolean]
     def satisfies_rule?(rules)
-      updated_dependencies.any? do |dep|
-        conditions = Update::RuleHandler.version_conditions(to_previous_version(dep), rules)
-        next false if conditions.empty?
+      condition_rules = rules.map { |rule| rule.except(:dependency_type) }
+      type_rules = rules.map { |rule| rule.slice(:dependency_name, :dependency_type) }
 
-        conditions.any? do |condition|
+      updated_dependencies.any? do |dep|
+        conditions = Update::RuleHandler.version_conditions(to_previous_version(dep), condition_rules)
+
+        type_rules.any? { |rule| satisfies_type?(dep, rule) } && conditions.any? do |condition|
           requirements_class.new(condition).satisfied_by?(version_class.new(dep.version))
         end
       end
+    end
+
+    # Dependency satisfies type rule
+    #
+    # @param [Dependabot::Dependency] dep
+    # @param [Hash] rule
+    # @return [Boolean]
+    def satisfies_type?(dep, rule)
+      return false unless Dependabot::Config::UpdateConfig.wildcard_match?(rule[:dependency_name], dep.name)
+
+      rule_type_handlers[rule[:dependency_type] || "all"].call
+    end
+
+    # Dependency satisfies condition
+    #
+    # @param [Dependabot::Dependency] dep
+    # @param [String] condition
+    # @return [Boolean]
+    def satisfies_condition?(dep, condition)
+      requirements_class.new(condition).satisfied_by?(version_class.new(dep.version))
     end
 
     # Convert updated dependency to previous state
