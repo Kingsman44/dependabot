@@ -67,7 +67,7 @@ module Dependabot
     # @return [StandardError] update error
     attr_reader :error
 
-    delegate :name, :production?, :package_manager, to: :dependency
+    delegate :name, :production?, :top_level?, :package_manager, to: :dependency
 
     alias_method :vulnerable?, :vulnerable
 
