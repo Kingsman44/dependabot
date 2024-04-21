@@ -245,9 +245,7 @@ module Dependabot
       type_rules = rules.map { |rule| rule.slice(:dependency_name, :dependency_type) }
 
       updated_dependencies.any? do |dep|
-        conditions = Update::RuleHandler.version_conditions(to_previous_version(dep), condition_rules)
-
-        type_rules.any? { |rule| satisfies_type?(dep, rule) } && conditions.any? do |condition|
+        type_rules.any? { |rule| satisfies_type?(dep, rule) } && conditions(dep, condition_rules).any? do |condition|
           requirements_class.new(condition).satisfied_by?(version_class.new(dep.version))
         end
       end
@@ -271,6 +269,15 @@ module Dependabot
     # @return [Boolean]
     def satisfies_condition?(dep, condition)
       requirements_class.new(condition).satisfied_by?(version_class.new(dep.version))
+    end
+
+    # Version conditions for dependency
+    #
+    # @param [Dependabot::Dependency] dep
+    # @param [Array] condition_rules
+    # @return [Array]
+    def conditions(dep, condition_rules)
+      Update::RuleHandler.version_conditions(to_previous_version(dep), condition_rules)
     end
 
     # Convert updated dependency to previous state
