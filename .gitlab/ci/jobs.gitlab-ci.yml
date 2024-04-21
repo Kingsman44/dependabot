@@ -64,8 +64,6 @@ include:
   services:
     - name: docker:26.0-dind
       alias: docker
-  tags:
-    - docker
   variables:
     DOCKER_HOST: tcp://docker:2375
 
