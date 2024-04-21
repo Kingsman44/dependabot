@@ -63,6 +63,16 @@
         "dependency-name"
       ]
     },
+    "auto-merge": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/allow"
+        },
+        {
+          "$ref": "#/definitions/ignore"
+        }
+      ]
+    },
     "vulnerabilityAlerts": {
       "type": "object",
       "additionalProperties": false,
@@ -465,16 +475,15 @@
                     ]
                   },
                   "allow": {
-                    "$comment": "Allow rule uses same extended options as ignore rule when used in auto-merge.",
                     "type": "array",
                     "items": {
-                      "$ref": "#/definitions/ignore"
+                      "$ref": "#/definitions/auto-merge"
                     }
                   },
                   "ignore": {
                     "type": "array",
                     "items": {
-                      "$ref": "#/definitions/ignore"
+                      "$ref": "#/definitions/auto-merge"
                     }
                   }
                 }
