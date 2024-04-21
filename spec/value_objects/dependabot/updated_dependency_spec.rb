@@ -61,6 +61,34 @@ describe Dependabot::UpdatedDependency do
       it { expect(updated_dependency).to be_auto_mergeable }
     end
 
+    context "with indirect dependency-type allowed" do
+      let(:merge_rules) do
+        {
+          allow: [{
+            dependency_name: "*",
+            dependency_type: "indirect"
+          }]
+        }
+      end
+
+      it { expect(updated_dependency).not_to be_auto_mergeable }
+    end
+
+    context "with security dependency-type allowed" do
+      let(:merge_rules) do
+        {
+          allow: [
+            {
+              dependency_name: "*",
+              dependency_type: "security"
+            }
+          ]
+        }
+      end
+
+      it { expect(updated_dependency).not_to be_auto_mergeable }
+    end
+
     context "with non matching semver allowed" do
       let(:merge_rules) do
         {
@@ -89,6 +117,21 @@ describe Dependabot::UpdatedDependency do
             dependency_name: "config",
             update_types: ["version-update:semver-minor"]
           }]
+        }
+      end
+
+      it { expect(updated_dependency).not_to be_auto_mergeable }
+    end
+
+    context "with production dependency-type ignored" do
+      let(:merge_rules) do
+        {
+          ignore: [
+            {
+              dependency_name: "*",
+              dependency_type: "production"
+            }
+          ]
         }
       end
 
