@@ -172,11 +172,13 @@ module Dependabot
         log(:debug, "Update checker ignore conditions: #{checker.ignored_versions}")
         log(:info, "  updating #{name} => #{checker.latest_version.to_s.bright}")
         updated_dependencies = checker.updated_dependencies(requirements_to_unlock: requirements_to_unlock)
+        files = updated_files(updated_dependencies)
+        raise "dependabot-core returned empty file list for #{dependency_name} update" if files.empty?
 
         dependency_container(
           state: UpdatedDependency::HAS_UPDATES,
           updated_dependencies: updated_dependencies,
-          updated_files: updated_files(updated_dependencies)
+          updated_files: files
         )
       end
 
