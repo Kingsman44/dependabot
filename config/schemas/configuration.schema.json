@@ -1,79 +1,47 @@
 {
   "$schema": "http://json-schema.org/draft-06/schema#",
   "title": "Dependabot configuration file schema",
-  "definitions": {
-    "allow": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "dependency-type": {
-          "description": "Type of dependency",
-          "enum": [
-            "direct",
-            "indirect",
-            "all",
-            "production",
-            "development"
-          ]
-        },
-        "dependency-name": {
-          "type": "string",
-          "description": "Name of the dependency",
-          "examples": [
-            "lodash"
-          ]
-        }
+  "$defs": {
+    "dependency-name": {
+      "type": "string",
+      "description": "Name of the dependency",
+      "examples": [
+        "lodash"
+      ]
+    },
+    "dependency-type": {
+      "description": "Type of dependency",
+      "enum": [
+        "direct",
+        "indirect",
+        "all",
+        "production",
+        "development"
+      ]
+    },
+    "versions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "description": "Use to ignore specific versions or ranges of versions.",
+        "examples": [
+          "^1.0.0",
+          ">~> 2.0"
+        ]
       }
     },
-    "ignore": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "dependency-name": {
-          "type": "string",
-          "description": "Name of the dependency.",
-          "examples": [
-            "lodash"
-          ]
-        },
-        "versions": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "description": "Use to ignore specific versions or ranges of versions.",
-            "examples": [
-              "^1.0.0",
-              ">~> 2.0"
-            ]
-          }
-        },
-        "update-types": {
-          "type": "array",
-          "items": {
-            "description": "Use to ignore types of updates, such as semver major, minor, or patch updates on version updates.",
-            "enum": [
-              "version-update:semver-major",
-              "version-update:semver-minor",
-              "version-update:semver-patch"
-            ]
-          }
-        }
-      },
-      "required": [
-        "dependency-name"
-      ]
+    "update-types": {
+      "type": "array",
+      "items": {
+        "description": "Use to ignore types of updates, such as semver major, minor, or patch updates on version updates.",
+        "enum": [
+          "version-update:semver-major",
+          "version-update:semver-minor",
+          "version-update:semver-patch"
+        ]
+      }
     },
-    "auto-merge": {
-      "allOf": [
-        {
-          "$ref": "#/definitions/allow"
-        },
-        {
-          "$ref": "#/definitions/ignore"
-        }
-      ]
-    },
-    "vulnerabilityAlerts": {
+    "vulnerability-alerts": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -123,7 +91,7 @@
     },
     "vulnerability-alerts": {
       "type": "object",
-      "$ref": "#/definitions/vulnerabilityAlerts"
+      "$ref": "#/$defs/vulnerability-alerts"
     },
     "registries": {
       "type": "object",
@@ -289,13 +257,37 @@
           "allow": {
             "type": "array",
             "items": {
-              "$ref": "#/definitions/allow"
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "dependency-name": {
+                  "$ref": "#/$defs/dependency-name"
+                },
+                "dependency-type": {
+                  "$ref": "#/$defs/dependency-type"
+                }
+              }
             }
           },
           "ignore": {
             "type": "array",
             "items": {
-              "$ref": "#/definitions/ignore"
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "dependency-name": {
+                  "$ref": "#/$defs/dependency-name"
+                },
+                "versions": {
+                  "$ref": "#/$defs/versions"
+                },
+                "update-types": {
+                  "$ref": "#/$defs/update-types"
+                }
+              },
+              "required": [
+                "dependency-name"
+              ]
             }
           },
           "pull-request-branch-name": {
@@ -327,7 +319,7 @@
           },
           "vulnerability-alerts": {
             "type": "object",
-            "$ref": "#/definitions/vulnerabilityAlerts"
+            "$ref": "#/$defs/vulnerability-alerts"
           },
           "assignees": {
             "type": "array",
@@ -477,13 +469,49 @@
                   "allow": {
                     "type": "array",
                     "items": {
-                      "$ref": "#/definitions/auto-merge"
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "dependency-name": {
+                          "$ref": "#/$defs/dependency-name"
+                        },
+                        "dependency-type": {
+                          "$ref": "#/$defs/dependency-type"
+                        },
+                        "versions": {
+                          "$ref": "#/$defs/versions"
+                        },
+                        "update-types": {
+                          "$ref": "#/$defs/update-types"
+                        }
+                      },
+                      "required": [
+                        "dependency-name"
+                      ]
                     }
                   },
                   "ignore": {
                     "type": "array",
                     "items": {
-                      "$ref": "#/definitions/auto-merge"
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "dependency-name": {
+                          "$ref": "#/$defs/dependency-name"
+                        },
+                        "dependency-type": {
+                          "$ref": "#/$defs/dependency-type"
+                        },
+                        "versions": {
+                          "$ref": "#/$defs/versions"
+                        },
+                        "update-types": {
+                          "$ref": "#/$defs/update-types"
+                        }
+                      },
+                      "required": [
+                        "dependency-name"
+                      ]
                     }
                   }
                 }
