@@ -60,9 +60,9 @@ include:
     - *node_cache
 
 .docker_runner:
-  image: registry.gitlab.com/dependabot-gitlab/ci-images/docker:26.0
+  image: registry.gitlab.com/dependabot-gitlab/ci-images/docker:26.1
   services:
-    - name: docker:26.0-dind
+    - name: docker:26.1-dind
       alias: docker
   variables:
     DOCKER_HOST: tcp://docker:2375
