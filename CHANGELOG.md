@@ -1,3 +1,42 @@
+## 3.14.8-alpha.1 (2024-04-27)
+
+### ⚠️ Security updates (1 change)
+
+- [[Security] Bump sidekiq from 7.2.3 to 7.2.4](dependabot-gitlab/dependabot@af45a27acb451ba51e6fc8b18d0ab426976ef8c7) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2868
+
+### 🚀 New features (1 change)
+
+- [Add option to pass update-type to auto-merge rules](dependabot-gitlab/dependabot@fa40f8b812f52aff44183e6a41204c87489668de) by @andrcuns. See merge request dependabot-gitlab/dependabot!2853
+
+### 🐞 Bug Fixes (1 change)
+
+- [Fix auto-merge allow/ignore rule schema](dependabot-gitlab/dependabot@8635b60c296f7e60d5ed273da8591fbccb3166ec) by @andrcuns. See merge request dependabot-gitlab/dependabot!2855
+
+### 📦 Dependency updates (3 changes)
+
+- [Bump sidekiq from 7.2.2 to 7.2.3](dependabot-gitlab/dependabot@263910dde61bf24671ebdc17988388404989e1e7) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2867
+- [Bump grape-swagger from 2.0.2 to 2.0.3](dependabot-gitlab/dependabot@25b581dace6e278b7399dc4c7d041d84ab911956) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2866
+- [Bump dependabot-omnibus from 0.253.0 to 0.254.0](dependabot-gitlab/dependabot@a912536fa4d730238135edfdb0a5c6828c42c7bb) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2865
+
+### 📦🔧 Development dependency updates (3 changes)
+
+- [Bump spring from 4.2.0 to 4.2.1](dependabot-gitlab/dependabot@9649130d9318a65ab0d270eeda86057ae14431d9) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2862
+- [Bump rubocop from 1.63.2 to 1.63.3](dependabot-gitlab/dependabot@36e760ada71bbb654bbd2f8ab938c43dbf5b0f64) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2861
+- [Bump vitepress from 1.1.0 to 1.1.3](dependabot-gitlab/dependabot@8a2105e6011107491eab0cc140705232aa18a40b) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2858
+
+### 🔧 CI changes (1 change)
+
+- [Remove deprecated 'docker' runner tag](dependabot-gitlab/dependabot@1d17876f6b33a6482120fba675356211728125b8) by @andrcuns. See merge request dependabot-gitlab/dependabot!2854
+
+### 🧰 Maintenance (1 change)
+
+- [Raise error if empty list of files to update is returned](dependabot-gitlab/dependabot@4abd258ee30a192ce3944ddbbe40b03689a823ab) by @andrcuns. See merge request dependabot-gitlab/dependabot!2860
+
+### 🚀 Deployment changes (2 changes)
+
+- [Bump hashicorp/helm from 2.13.0 to 2.13.1 in /deploy](dependabot-gitlab/dependabot@68ee55bb8b6953ab97bda54e4dce861f18f6ae6b) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2857
+- [Bump hashicorp/google from 5.24.0 to 5.25.0 in /deploy](dependabot-gitlab/dependabot@2bb982a85a99e6055ea7b4c1d5b3a2dc00b71b25) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2856
+
 ## 3.14.7-alpha.1 (2024-04-20)
 
 ### 🐞 Bug Fixes (1 change)
