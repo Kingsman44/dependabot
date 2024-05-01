@@ -16,7 +16,9 @@ const ecosystems = [
   "mix",
   "terraform",
   "elm",
-  "gitsubmodule"
+  "gitsubmodule",
+  "swift",
+  "devcontainers"
 ];
 const tag = (env["CI_COMMIT_TAG"] || "latest").replace(/^v/, "");
 
