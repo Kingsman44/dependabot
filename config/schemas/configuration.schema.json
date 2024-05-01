@@ -122,7 +122,9 @@
               "mix",
               "terraform",
               "elm",
-              "gitsubmodule"
+              "gitsubmodule",
+              "swift",
+              "devcontainers"
             ]
           },
           "directory": {
