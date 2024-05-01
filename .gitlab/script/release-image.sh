@@ -23,6 +23,8 @@ ecosystems=(
   terraform
   elm
   gitsubmodule
+  swift
+  devcontainers
 )
 
 function skopeo_copy() {
