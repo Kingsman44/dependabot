@@ -17,6 +17,8 @@ module Dependabot
     GIT = "gitsubmodule"
     MIX = "mix"
     CARGO = "cargo"
+    SWFT = "swift"
+    DEVCONTAINERS = "devcontainers"
 
     PACKAGE_ECOSYSTEM_MAPPING = {
       NPM => "npm_and_yarn",

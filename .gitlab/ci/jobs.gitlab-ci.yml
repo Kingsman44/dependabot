@@ -215,12 +215,9 @@ include:
           - terraform
           - elm
           - gitsubmodule
+          - swift
+          - devcontainers
   before_script:
-    # skip arm64 build for nuget due to issues with qemu: https://gitlab.com/qemu-project/qemu/-/issues/249
-    - |
-      if [[ "$IMAGE_TYPE" == "nuget" ]]; then
-        export BUILD_PLATFORM=linux/amd64
-      fi
     - !reference [.image_builder, before_script]
 
 # ----------------------------------------------------------------------------------------------------------------------
