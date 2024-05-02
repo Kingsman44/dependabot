@@ -29,7 +29,7 @@ gem "rails", "~> 7.1.3"
 gem "rails-healthcheck", "~> 1.4"
 gem "rainbow", "~> 3.1"
 gem "redis", "~> 5.2"
-gem "request_store", "~> 1.6"
+gem "request_store", "~> 1.7"
 gem "request_store-sidekiq", "~> 0.1.0"
 gem "sentry-rails", "~> 5.17", require: false
 gem "sentry-sidekiq", "~> 5.17", require: false
