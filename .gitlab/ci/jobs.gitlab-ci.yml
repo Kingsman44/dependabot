@@ -3,6 +3,27 @@ include:
   - template: Security/SAST.gitlab-ci.yml
 
 # ======================================================================================================================
+# Anchor Definitions
+# ======================================================================================================================
+.image_types: &image_types
+  - npm
+  - gomod
+  - pip
+  - docker
+  - composer
+  - pub
+  - cargo
+  - nuget
+  - maven
+  - gradle
+  - mix
+  - terraform
+  - elm
+  - gitsubmodule
+  - swift
+  - devcontainers
+
+# ======================================================================================================================
 # Runners
 # ======================================================================================================================
 .bundle_install:
@@ -96,41 +117,38 @@ include:
 .image_builder:
   extends: .docker_runner
   stage: build
+  tags:
+    - saas-linux-medium-$ARCH
   variables:
-    QEMU_IMAGE: tonistiigi/binfmt:qemu-v7.0.0
-  retry: 2 # ghcr is rather bad, so we have to retry the build most of the times when all images are built
+    ARCH: AMD64
+  parallel:
+    matrix:
+      - ARCH: ["arm64", "amd64"]
+  retry: 2
   before_script:
     - source .gitlab/script/utils.sh
-    - |
-      mkdir -p $HOME/.docker
-      cat <<- EOF > $HOME/.docker/config.json
-      {
-        "auths": {
-          "$CI_REGISTRY": {
-            "auth": "$(echo -n $CI_REGISTRY_USER:$CI_REGISTRY_PASSWORD | base64)"
-          }
-        }
-      }
-      EOF
-    - |
-      if [[ "${BUILD_PLATFORM}" =~ arm64 ]]; then
-        log_info "Installing latest qemu emulators"
-        docker pull -q ${QEMU_IMAGE};
-        log "Removing existing emulator"
-        docker run --rm --privileged ${QEMU_IMAGE} --uninstall qemu-aarch64,qemu-arm;
-        log "Installing new emulator"
-        docker run --rm --privileged ${QEMU_IMAGE} --install arm64,arm;
-        log_success "done!"
-      fi
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
     - docker buildx create --use
   script:
-    - .gitlab/script/build-image.sh $APP_IMAGE_NAME $CURRENT_TAG $LATEST_TAG $IMAGE_TYPE $UPDATER_IMAGE_NAME_SEPARATOR
+    - .gitlab/script/build-image.sh $APP_IMAGE_NAME $CURRENT_TAG $LATEST_TAG $IMAGE_TYPE
 
-.snyk_runner:
-  stage: static analysis
-  image: registry.gitlab.com/dependabot-gitlab/ci-images/docker-snyk:24.0-1.1254
-  extends:
-    - .docker_runner
+.multiarch_image_builder:
+  extends: .docker_runner
+  stage: build
+  before_script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
+  script:
+    - |
+      if [ "$IMAGE_TYPE" == "core" ]; then
+        IMAGE="${APP_IMAGE_NAME}"
+      else
+        IMAGE="${APP_IMAGE_NAME}/${IMAGE_TYPE}"
+      fi
+      docker buildx imagetools create \
+        --tag ${IMAGE}:${CURRENT_TAG} \
+        --tag ${IMAGE}:${LATEST_TAG} \
+        ${IMAGE}:${CURRENT_TAG}-amd64 \
+        ${IMAGE}:${CURRENT_TAG}-arm64
 
 # ======================================================================================================================
 # Jobs
@@ -200,25 +218,20 @@ include:
   extends: .image_builder
   parallel:
     matrix:
-      - IMAGE_TYPE:
-          - npm
-          - gomod
-          - pip
-          - docker
-          - composer
-          - pub
-          - cargo
-          - nuget
-          - maven
-          - gradle
-          - mix
-          - terraform
-          - elm
-          - gitsubmodule
-          - swift
-          - devcontainers
-  before_script:
-    - !reference [.image_builder, before_script]
+      - IMAGE_TYPE: *image_types
+        ARCH: [arm64, amd64]
+
+.build_core_multiarch_image:
+  extends: .multiarch_image_builder
+  parallel:
+    matrix:
+      - IMAGE_TYPE: [core, bundler]
+
+.build_ecosystem_multiarch_images:
+  extends: .multiarch_image_builder
+  parallel:
+    matrix:
+      - IMAGE_TYPE: *image_types
 
 # ----------------------------------------------------------------------------------------------------------------------
 # 'static analysis' stage
@@ -287,7 +300,7 @@ include:
     APP_HOST: docker
     COMPOSE_PROJECT_NAME: dependabot
     SETUP_E2E_ENVIRONMENT: "true"
-    UPDATER_IMAGE_PATTERN: ${APP_IMAGE_NAME}/%<package_ecosystem>s:${CURRENT_TAG}
+    UPDATER_IMAGE_PATTERN: ${APP_IMAGE_NAME}/%<package_ecosystem>s:${CURRENT_TAG}-amd64
   script:
     - npx playwright install chromium
     - npm run "e2e:test"
