@@ -127,42 +127,34 @@
   rules:
     - <<: *version_update
       when: never
-    - <<: *fork
     - <<: *main
       variables:
-        LATEST_TAG: main-latest
-        BUILD_PLATFORM: linux/amd64,linux/arm64
-    - <<: *release
-      variables:
-        BUILD_PLATFORM: linux/amd64,linux/arm64
-    - <<: *mr-build-all-images
-      variables:
-        BUILD_PLATFORM: linux/amd64,linux/arm64
-    - <<: *mr
-      changes: *e2e_test_changes
+        LATEST_TAG: latest
+    - *fork
+    - *release
+    - *web
+    - *mr-build-all-images
+    - *mr-run-all-tests
     - <<: *mr
       changes: *dependency_changes
-    - *mr-run-all-tests
-    - *web
+    - <<: *mr
+      changes: *e2e_test_changes
 
 .rules:build-ecosystem-images:
   rules:
     - <<: *version_update
       when: never
-    - <<: *fork
     - <<: *main
       variables:
-        LATEST_TAG: main-latest
-        BUILD_PLATFORM: linux/amd64,linux/arm64
-    - <<: *release
-      variables:
-        BUILD_PLATFORM: linux/amd64,linux/arm64
-    - <<: *mr-build-all-images
-      variables:
-        BUILD_PLATFORM: linux/amd64,linux/arm64
-    - <<: *mr
-      changes: *dependency_changes
+        LATEST_TAG: latest
+    - *fork
+    - *release
     - *web
+    - *mr-build-all-images
+    - <<: *mr
+      changes:
+        - Dockerfile.ecosystem
+    - if: '$CI_MERGE_REQUEST_IID && $CI_COMMIT_REF_NAME =~ /^dependabot-bundler-dependabot-omnibus/'
 
 # ---------------------------------------------------------------------------------------------
 # Static analysis stage rules

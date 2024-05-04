@@ -20,9 +20,7 @@ variables:
   LATEST_TAG: ${CI_COMMIT_REF_SLUG}-latest
   # App images
   APP_IMAGE_NAME: $CI_REGISTRY_IMAGE
-  BUNDLER_IMAGE_NAME: $CI_REGISTRY_IMAGE/bundler
   APP_IMAGE: ${APP_IMAGE_NAME}:${CURRENT_TAG}
-  BUNDLER_IMAGE: ${BUNDLER_IMAGE_NAME}:${CURRENT_TAG}
   MOCK_IMAGE: registry.gitlab.com/dependabot-gitlab/ci-images/smocker-gogs:0.18-0.13
   # GitLab security templates
   DEPENDENCY_SCANNING_DISABLED: "true"
@@ -108,6 +106,21 @@ build-ecosystem-images:
     - .rules:build-ecosystem-images
   needs: []
 
+build-core-multiarch-images:
+  extends:
+    - .build_core_multiarch_image
+    - .rules:build-core-image
+  needs:
+    - build-core-image
+    - build-bundler-image
+
+build-ecosystem-multiarch-images:
+  extends:
+    - .build_ecosystem_multiarch_images
+    - .rules:build-ecosystem-images
+  needs:
+    - build-ecosystem-images
+
 # ======================================================================================================================
 # Static analysis stage
 # ======================================================================================================================
@@ -171,8 +184,7 @@ playwright e2e-test:
     - .e2e-test
     - .rules:e2e-test
   needs:
-    - job: build-core-image
-    - job: build-bundler-image
+    - job: build-core-multiarch-images
     - job: cache-dependencies
       optional: true
 
@@ -188,7 +200,8 @@ standalone-full-run-test:
   extends:
     - .standalone-test
     - .rules:standalone-test
-  needs: [build-bundler-image]
+  needs:
+    - build-core-multiarch-images
 
 # ======================================================================================================================
 # Reporting
