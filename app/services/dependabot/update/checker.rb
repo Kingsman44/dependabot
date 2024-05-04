@@ -3,6 +3,7 @@
 module Dependabot
   module Update
     # :reek:TooManyStatements
+    # :reek:LongParameterList
 
     # Checker class for new version availability
     #
@@ -13,12 +14,22 @@ module Dependabot
 
       include ServiceModeConcern
 
+      # rubocop:disable Metrics/ParameterLists
+
       # @param [Dependabot::Dependency] dependency
       # @param [Array<Dependabot::DependencyFile>] dependency_files
       # @param [Hash] config_entry
       # @param [String] repo_contents_path
       # @param [Array<Hash>] credentials
-      def initialize(dependency:, dependency_files:, config_entry:, repo_contents_path:, credentials:)
+      # @param [Boolean] ignore_rules
+      def initialize(
+        dependency:,
+        dependency_files:,
+        config_entry:,
+        repo_contents_path:,
+        credentials:,
+        ignore_rules: false
+      )
         @dependency = dependency
         @dependency_files = dependency_files
         @config_entry = config_entry
@@ -26,7 +37,10 @@ module Dependabot
         @package_manager = config_entry[:package_manager]
         @repo_contents_path = repo_contents_path
         @credentials = credentials
+        @ignore_rules = ignore_rules
       end
+
+      # rubocop:enable Metrics/ParameterLists
 
       delegate :name, to: :dependency, prefix: :dependency
 
@@ -34,7 +48,7 @@ module Dependabot
       #
       # @return [Dependabot::UpdatedDependency, nil]
       def call
-        return skipped unless rule_handler.allowed?
+        return skipped unless ignore_rules || rule_handler.allowed?
 
         log(:info, "Processing dependency #{dependency_name.bright}")
         return up_to_date if checker.up_to_date?
@@ -59,7 +73,8 @@ module Dependabot
                   :config_entry,
                   :package_manager,
                   :repo_contents_path,
-                  :credentials
+                  :credentials,
+                  :ignore_rules
 
       # Dependency name with version
       #
@@ -88,7 +103,7 @@ module Dependabot
             dependency: dependency,
             dependency_files: dependency_files,
             credentials: credentials,
-            ignored_versions: RuleHandler.version_conditions(dependency, config_entry[:ignore]),
+            ignored_versions: ignore_rules ? [] : RuleHandler.version_conditions(dependency, config_entry[:ignore]),
             security_advisories: vulnerabilities.map(&:advisory),
             raise_on_ignored: true,
             options: config_entry[:updater_options],

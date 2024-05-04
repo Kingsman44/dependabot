@@ -10,8 +10,9 @@ class NotifyReleaseJob < ApplicationJob
   # @param [String] name
   # @param [String] package_ecosystem
   # @param [String] project_name
+  # @param [Boolean] ignore_rules
   # @return [void]
-  def perform(dependency_name, package_ecosystem, project_name)
-    Job::Routers::NotifyRelease.call(dependency_name, package_ecosystem, project_name)
+  def perform(dependency_name, package_ecosystem, project_name, ignore_rules)
+    Job::Routers::NotifyRelease.call(dependency_name, package_ecosystem, project_name, ignore_rules)
   end
 end
