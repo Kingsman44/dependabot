@@ -8,7 +8,7 @@ module Dependabot
       include ServiceHelpersConcern
 
       def initialize(project_name:, mr_iid:, discussion_id: nil)
-        super(project_name)
+        super(project_name, ignore_rules: true) # ignore rules for recreate to guarantee MR recreation
 
         @mr_iid = mr_iid
         @discussion_id = discussion_id
