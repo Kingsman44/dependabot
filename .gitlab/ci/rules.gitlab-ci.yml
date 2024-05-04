@@ -83,9 +83,10 @@
 
 .rules:cache:
   rules:
-    - *main # run on main to regenerate if cache was cleared
-    - <<: *mr
-      changes: *dependency_changes
+    # Always re-cache dependencies on main branch
+    - *main
+    # Re-cache dependencies in MRs due to having non-protected separate cache
+    - *mr
 
 .rules:main:
   rules:
