@@ -292,7 +292,7 @@ include:
 
 .e2e-test:
   stage: test
-  image: registry.gitlab.com/dependabot-gitlab/ci-images/docker-node:24.0-20
+  image: registry.gitlab.com/dependabot-gitlab/ci-images/docker-node:26.1-22
   extends:
     - .docker_runner
     - .node_runner
