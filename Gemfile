@@ -2,7 +2,7 @@
 
 source "https://rubygems.org"
 
-ruby "~> 3.1"
+ruby "~> 3.3"
 
 gem "anyway_config", "~> 2.6"
 gem "bcrypt", "~> 3.1"
