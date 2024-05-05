@@ -79,7 +79,8 @@ module Dependabot
           dependency_files: fetcher.files,
           config_entry: config_entry,
           repo_contents_path: repo_contents_path,
-          credentials: credentials
+          credentials: credentials,
+          ignore_rules: ignore_rules
         )
       end
 

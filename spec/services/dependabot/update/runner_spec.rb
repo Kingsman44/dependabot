@@ -8,7 +8,8 @@ describe Dependabot::Update::Runner, :integration do
       project_name: project.name,
       package_ecosystem: package_manager,
       directory: "/",
-      dependency_name: dependency_name
+      dependency_name: dependency_name,
+      ignore_rules: ignore_rules
     )
   end
 
@@ -50,6 +51,7 @@ describe Dependabot::Update::Runner, :integration do
   let(:mr_limit) { 5 }
   let(:disable_mr_creation) { false }
   let(:forked_project) { false }
+  let(:ignore_rules) { false }
 
   let(:project) { create(:project, config_yaml: config_yaml) }
   let(:mr) do
@@ -131,7 +133,8 @@ describe Dependabot::Update::Runner, :integration do
         dependency_files: fetcher.files,
         config_entry: config_entry,
         repo_contents_path: repo_contents_path,
-        credentials: kind_of(Array)
+        credentials: kind_of(Array),
+        ignore_rules: ignore_rules
       )
       .and_return(updated_rspec)
 
@@ -141,7 +144,8 @@ describe Dependabot::Update::Runner, :integration do
         dependency_files: fetcher.files,
         config_entry: config_entry,
         repo_contents_path: repo_contents_path,
-        credentials: kind_of(Array)
+        credentials: kind_of(Array),
+        ignore_rules: ignore_rules
       )
       .and_return(updated_config)
 
@@ -165,6 +169,17 @@ describe Dependabot::Update::Runner, :integration do
   end
 
   context "with single specific dependency" do
+    let(:dependency_name) { "rspec" }
+
+    it "runs dependency update for specific dependency" do
+      update_dependencies
+
+      expect(Dependabot::MergeRequest::CreateService).to have_received(:call).once.with(rspec_mr_args)
+    end
+  end
+
+  context "with ignore rules option" do
+    let(:ignore_rules) { true }
     let(:dependency_name) { "rspec" }
 
     it "runs dependency update for specific dependency" do
@@ -281,7 +296,8 @@ describe Dependabot::Update::Runner, :integration do
           dependency_files: fetcher.files,
           config_entry: config_entry,
           repo_contents_path: repo_contents_path,
-          credentials: kind_of(Array)
+          credentials: kind_of(Array),
+          ignore_rules: ignore_rules
         )
         .and_return(updated_puma)
 
@@ -291,7 +307,8 @@ describe Dependabot::Update::Runner, :integration do
           dependency_files: fetcher.files,
           config_entry: config_entry,
           repo_contents_path: repo_contents_path,
-          credentials: kind_of(Array)
+          credentials: kind_of(Array),
+          ignore_rules: ignore_rules
         )
         .and_return(updated_rails)
     end
