@@ -29,14 +29,12 @@ function dependabot_version() {
   echo "$(awk '/dependabot-omnibus \([0-9.]+\)/ {print $2}' Gemfile.lock | sed 's/[()]//g')"
 }
 
-function install_qemu() {
-  docker pull -q "${QEMU_IMAGE}"
-  docker run --rm --privileged "${QEMU_IMAGE}" --uninstall qemu-*
-  docker run --rm --privileged "${QEMU_IMAGE}" --install all
-}
-
 function setup_buildx() {
   docker buildx create --use --bootstrap
+}
+
+function docker_login() {
+  echo "$CI_REGISTRY_PASSWORD" | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
 }
 
 function setup_git_user() {

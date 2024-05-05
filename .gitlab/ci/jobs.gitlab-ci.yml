@@ -71,7 +71,7 @@ include:
     - *gem_cache
 
 .node_runner:
-  image: registry.gitlab.com/dependabot-gitlab/ci-images/node:22
+  image: registry.gitlab.com/dependabot-gitlab/ci-images/node:${NODE_VERSION}
   extends: .bundle_install
   before_script:
     - npm ci --cache .npm
@@ -81,9 +81,9 @@ include:
     - *node_cache
 
 .docker_runner:
-  image: registry.gitlab.com/dependabot-gitlab/ci-images/docker:26.1
+  image: registry.gitlab.com/dependabot-gitlab/ci-images/docker:${DOCKER_VERSION}
   services:
-    - name: docker:26.1-dind
+    - name: docker:${DOCKER_VERSION}-dind
       alias: docker
   variables:
     DOCKER_HOST: tcp://docker:2375
@@ -128,8 +128,8 @@ include:
   retry: 2
   before_script:
     - source .gitlab/script/utils.sh
-    - echo "$CI_REGISTRY_PASSWORD" | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
-    - docker buildx create --use
+    - docker_login
+    - setup_buildx
   script:
     - .gitlab/script/build-image.sh $APP_IMAGE_NAME $CURRENT_TAG $LATEST_TAG $IMAGE_TYPE
 
@@ -137,7 +137,8 @@ include:
   extends: .docker_runner
   stage: build
   before_script:
-    - echo "$CI_REGISTRY_PASSWORD" | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
+    - source .gitlab/script/utils.sh
+    - docker_login
   script:
     - |
       if [ "$IMAGE_TYPE" == "core" ]; then
@@ -292,7 +293,7 @@ include:
 
 .e2e-test:
   stage: test
-  image: registry.gitlab.com/dependabot-gitlab/ci-images/docker-node:26.1-22
+  image: registry.gitlab.com/dependabot-gitlab/ci-images/docker-node:${DOCKER_VERSION}-${NODE_VERSION}
   extends:
     - .docker_runner
     - .node_runner
