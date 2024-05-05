@@ -31,8 +31,8 @@ module Dependabot
 
       using Rainbow
 
-      def initialize(project_name:, package_ecosystem:, directory:, dependency_name: nil)
-        super(project_name)
+      def initialize(project_name:, package_ecosystem:, directory:, dependency_name: nil, ignore_rules: false)
+        super(project_name, ignore_rules: ignore_rules)
 
         @package_ecosystem = package_ecosystem
         @directory = directory

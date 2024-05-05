@@ -9,14 +9,15 @@ module Dependabot
     class Base < ApplicationService
       using Rainbow
 
-      def initialize(project_name)
+      def initialize(project_name, ignore_rules: false)
         @project_name = project_name
         @ungrouped_dependencies = []
+        @ignore_rules = ignore_rules
       end
 
       private
 
-      attr_reader :project_name, :ungrouped_dependencies
+      attr_reader :project_name, :ungrouped_dependencies, :ignore_rules
 
       # :nocov:
 
@@ -78,7 +79,8 @@ module Dependabot
           dependency_files: fetcher.files,
           config_entry: config_entry,
           repo_contents_path: repo_contents_path,
-          credentials: credentials
+          credentials: credentials,
+          ignore_rules: ignore_rules
         )
       end
 

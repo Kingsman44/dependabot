@@ -4,6 +4,7 @@ describe Job::Routers::NotifyRelease do
   let(:dependency_name) { "rspec" }
   let(:package_ecosystem) { "bundler" }
   let(:project_name) { "project" }
+  let(:ignore_rules) { false }
   let(:container_runner_class) { Container::Compose::Runner }
 
   before do
@@ -15,12 +16,12 @@ describe Job::Routers::NotifyRelease do
   end
 
   it "triggers updates" do
-    described_class.call(dependency_name, package_ecosystem, project_name)
+    described_class.call(dependency_name, package_ecosystem, project_name, ignore_rules)
 
     expect(container_runner_class).to have_received(:call).with(
       package_ecosystem: package_ecosystem,
       task_name: "notify_release",
-      task_args: [dependency_name, package_ecosystem, project_name]
+      task_args: [dependency_name, package_ecosystem, project_name, ignore_rules]
     )
   end
 end
