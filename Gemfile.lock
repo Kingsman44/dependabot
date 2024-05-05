@@ -729,7 +729,6 @@ DEPENDENCIES
   dependabot-omnibus (= 0.255.0)
   factory_bot_rails (~> 6.4)
   faker (~> 3.3)
-  faraday-retry (~> 2.2)
   git (~> 1.19)
   gitlab (~> 4.19)!
   grape (~> 2.0)
