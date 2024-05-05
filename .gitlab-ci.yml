@@ -29,7 +29,8 @@ variables:
   LICENSE_MANAGEMENT_DISABLED: "true"
   # Misc
   CODACY_VERSION: "13.16.6"
-  BUILD_PLATFORM: linux/amd64
+  DOCKER_VERSION: "26.1"
+  NODE_VERSION: "22"
   PLAYWRIGHT_BROWSERS_PATH: $CI_PROJECT_DIR/.local-browsers
   # Manual web triggers
   VERSION_COMPONENT:
