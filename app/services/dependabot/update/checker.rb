@@ -48,10 +48,12 @@ module Dependabot
       #
       # @return [Dependabot::UpdatedDependency, nil]
       def call
+        # Allow rules are filtering out all indirect dependencies by default, so skipped is logged to debug to prevent
+        # excessive log output
         return skipped unless ignore_rules || rule_handler.allowed?
-        raise Dependabot::AllVersionsIgnored if completely_ignored?
 
         log(:info, "Processing dependency #{dependency_name.bright}")
+        raise Dependabot::AllVersionsIgnored if completely_ignored?
         return up_to_date if checker.up_to_date?
         return update_impossible if requirements_to_unlock == :update_not_possible
 
@@ -59,7 +61,7 @@ module Dependabot
       rescue Dependabot::AllVersionsIgnored
         log(
           :info,
-          "  skipping #{dependency.name.bright} update due to ignored versions rule: #{checker.ignored_versions}"
+          "  skipping #{name} update due to ignored versions rules: #{ignored_versions}"
         )
         dependency_container(state: UpdatedDependency::SKIPPED)
       rescue StandardError => e
@@ -163,7 +165,7 @@ module Dependabot
       #
       # @return [nil]
       def skipped
-        log(:debug, "Skipping '#{name}' due to allow rules: #{config_entry[:allow]}")
+        log(:debug, "Skipping #{name} due to allow rules: #{config_entry[:allow]}")
         dependency_container(state: UpdatedDependency::SKIPPED)
       end
 
@@ -192,7 +194,7 @@ module Dependabot
       #
       # @return [Dependabot::UpdatedDependency]
       def updated_dependency
-        log(:debug, "Update checker ignore conditions: #{checker.ignored_versions}")
+        log(:debug, "Using following ignore version conditions: #{ignored_versions}")
         log(:info, "  updating #{name} => #{checker.latest_version.to_s.bright}")
         updated_dependencies = checker.updated_dependencies(requirements_to_unlock: requirements_to_unlock)
         files = updated_files(updated_dependencies)
