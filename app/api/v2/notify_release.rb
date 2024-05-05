@@ -12,7 +12,7 @@ module V2
       requires :dependency_name, type: String, desc: "Dependency name"
       requires :package_ecosystem, type: String, desc: "Package ecosystem"
       optional :project_name, type: String, desc: "Specific project to trigger update for"
-      optional :ignore_rules, type: Boolean, desc: "Ignore allow/ignore rules when triggering update"
+      optional :ignore_rules, type: Boolean, desc: "Skip allow/ignore rules check when triggering update"
     end
     post :notify_release do
       NotifyReleaseJob.perform_later(
