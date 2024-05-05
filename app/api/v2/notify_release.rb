@@ -12,9 +12,15 @@ module V2
       requires :dependency_name, type: String, desc: "Dependency name"
       requires :package_ecosystem, type: String, desc: "Package ecosystem"
       optional :project_name, type: String, desc: "Specific project to trigger update for"
+      optional :ignore_rules, type: Boolean, desc: "Ignore allow/ignore rules when triggering update"
     end
     post :notify_release do
-      NotifyReleaseJob.perform_later(params[:dependency_name], params[:package_ecosystem], params[:project_name])
+      NotifyReleaseJob.perform_later(
+        params[:dependency_name],
+        params[:package_ecosystem],
+        params[:project_name],
+        params[:ignore_rules]
+      )
 
       present({ dependency_update_triggered: true })
     end

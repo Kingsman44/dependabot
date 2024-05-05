@@ -7,7 +7,8 @@ describe Dependabot::Update::Checker, :integration do
       dependency_files: fetcher.files,
       config_entry: config_entry,
       repo_contents_path: nil,
-      credentials: credentials
+      credentials: credentials,
+      ignore_rules: ignore_rules
     )
   end
 
@@ -26,6 +27,7 @@ describe Dependabot::Update::Checker, :integration do
   let(:can_update) { true }
   let(:credentials) { [*Credentials.call(nil), *registries.values] }
   let(:advisories) { [] }
+  let(:ignore_rules) { false }
 
   let(:skipped_dep) do
     Dependabot::UpdatedDependency.new(
@@ -195,6 +197,15 @@ describe Dependabot::Update::Checker, :integration do
       it "returns updated dependencies" do
         expect(update_checker).to eq(updated_deps)
         expect(checker).to have_received(:updated_dependencies).with(requirements_to_unlock: :all)
+      end
+    end
+
+    context "when update not allowed by rules but rules are ignored" do
+      let(:can_update) { false }
+      let(:ignore_rules) { true }
+
+      it "triggers dependency update" do
+        expect(update_checker).to eq(updated_deps)
       end
     end
 

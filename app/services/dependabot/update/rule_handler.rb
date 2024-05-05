@@ -31,7 +31,7 @@ module Dependabot
       #
       # @param [Dependabot::Dependency] dependency
       # @param [Array, nil] conditions
-      # @return [Array]
+      # @return [<Array, nil>]
       def self.version_conditions(dependency, conditions)
         return unless conditions
 
