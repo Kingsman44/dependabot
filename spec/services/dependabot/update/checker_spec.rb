@@ -120,6 +120,17 @@ describe Dependabot::Update::Checker, :integration do
     end
   end
 
+  context "when dependency is completely ignored" do
+    before do
+      allow(checker).to receive(:ignored_versions).and_return([">= 0"])
+      allow(checker).to receive(:up_to_date?).and_raise(Dependabot::AllVersionsIgnored)
+    end
+
+    it "returns dep skipped" do
+      expect(update_checker).to eq(skipped_dep)
+    end
+  end
+
   context "when nothing to update" do
     context "when dependency up to date" do
       let(:up_to_date) { true }
