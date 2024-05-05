@@ -2,13 +2,14 @@
 
 describe Job::Triggers::NotifyRelease do
   subject(:trigger_update) do
-    described_class.call(dependency_name, package_ecosystem, project_name)
+    described_class.call(dependency_name, package_ecosystem, project_name, ignore_rules)
   end
 
   let(:dependency_name) { "rspec" }
   let(:package_ecosystem) { "bundler" }
   let(:directory) { "/" }
   let(:project_name) { nil }
+  let(:ignore_rules) { true }
 
   let(:project) { build(:project) }
 
@@ -25,7 +26,8 @@ describe Job::Triggers::NotifyRelease do
         dependency_name: dependency_name,
         package_ecosystem: package_ecosystem,
         directory: "/",
-        project_name: project.name
+        project_name: project.name,
+        ignore_rules: ignore_rules
       )
     end
   end
@@ -55,7 +57,8 @@ describe Job::Triggers::NotifyRelease do
         dependency_name: dependency_name,
         package_ecosystem: package_ecosystem,
         directory: "/",
-        project_name: project.name
+        project_name: project.name,
+        ignore_rules: ignore_rules
       )
     end
   end

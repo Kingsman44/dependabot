@@ -5,10 +5,11 @@ module Job
     class NotifyRelease < ApplicationService
       using Rainbow
 
-      def initialize(dependency_name, package_ecosystem, project_name)
+      def initialize(dependency_name, package_ecosystem, project_name, ignore_rules)
         @dependency_name = dependency_name
         @package_ecosystem = package_ecosystem
         @project_name = project_name
+        @ignore_rules = ignore_rules
       end
 
       def call
@@ -26,7 +27,8 @@ module Job
               dependency_name: dependency_name,
               package_ecosystem: package_ecosystem,
               directory: config[:directory],
-              project_name: config[:project_name]
+              project_name: config[:project_name],
+              ignore_rules: ignore_rules
             )
           rescue StandardError => e
             log_error(e)
@@ -39,7 +41,7 @@ module Job
 
       private
 
-      attr_reader :dependency_name, :package_ecosystem, :project_name
+      attr_reader :dependency_name, :package_ecosystem, :project_name, :ignore_rules
 
       # Configurations for ecosystem
       #
