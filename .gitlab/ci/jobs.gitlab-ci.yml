@@ -111,6 +111,7 @@ include:
       junit: tmp/rspec.xml
     paths:
       - reports/coverage
+      - log/
     expire_in: 1 day
     when: always
 

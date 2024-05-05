@@ -108,7 +108,8 @@ describe Dependabot::MergeRequest::RecreateService, :integration do
         dependency_files: fetcher.files,
         config_entry: config_entry,
         repo_contents_path: repo_contents_path,
-        credentials: kind_of(Array)
+        credentials: kind_of(Array),
+        ignore_rules: true
       )
       .and_return(updated_dependency)
 
