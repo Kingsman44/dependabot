@@ -49,6 +49,7 @@ module Dependabot
       # @return [Dependabot::UpdatedDependency, nil]
       def call
         return skipped unless ignore_rules || rule_handler.allowed?
+        raise Dependabot::AllVersionsIgnored if completely_ignored?
 
         log(:info, "Processing dependency #{dependency_name.bright}")
         return up_to_date if checker.up_to_date?
@@ -103,7 +104,7 @@ module Dependabot
             dependency: dependency,
             dependency_files: dependency_files,
             credentials: credentials,
-            ignored_versions: ignore_rules ? [] : RuleHandler.version_conditions(dependency, config_entry[:ignore]),
+            ignored_versions: ignored_versions,
             security_advisories: vulnerabilities.map(&:advisory),
             raise_on_ignored: true,
             options: config_entry[:updater_options],
@@ -149,6 +150,13 @@ module Dependabot
         return unless @versioning_strategy
 
         RequirementsUpdateStrategy.deserialize(@versioning_strategy.to_s)
+      end
+
+      # Ignored versions for dependency
+      #
+      # @return [Array]
+      def ignored_versions
+        @ignored_versions ||= ignore_rules ? [] : RuleHandler.version_conditions(dependency, config_entry[:ignore])
       end
 
       # Print skipped message
@@ -215,6 +223,13 @@ module Dependabot
       # @return [Boolean]
       def lockfile_only?
         versioning_strategy == :lockfile_only
+      end
+
+      # Check if dependency is completely ignored
+      #
+      # @return [Boolean]
+      def completely_ignored?
+        ignored_versions.any?(Dependabot::Config::IgnoreCondition::ALL_VERSIONS)
       end
 
       # UpdatedDependency container
