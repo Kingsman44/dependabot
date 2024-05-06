@@ -28,7 +28,7 @@ ecosystems=(
 )
 
 function skopeo_copy() {
-  skopeo copy -q --multi-arch all "docker://$1" "docker://$2"
+  skopeo copy -q --multi-arch all --retry-times 3 "docker://$1" "docker://$2"
 }
 
 function tag_and_push() {
