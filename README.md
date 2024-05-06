@@ -48,6 +48,8 @@ Application versioning follows [Semantic Versioning](https://semver.org/) specif
 * [![pulls](https://img.shields.io/docker/pulls/andrcuns/dependabot-gitlab-terraform)](https://hub.docker.com/r/andrcuns/dependabot-gitlab-terraform) [![size](https://img.shields.io/docker/image-size/andrcuns/dependabot-gitlab-terraform?label=dependabot-gitlab-terraform)](https://hub.docker.com/r/andrcuns/dependabot-gitlab-terraform)
 * [![pulls](https://img.shields.io/docker/pulls/andrcuns/dependabot-gitlab-pub)](https://hub.docker.com/r/andrcuns/dependabot-gitlab-pub) [![size](https://img.shields.io/docker/image-size/andrcuns/dependabot-gitlab-pub?label=dependabot-gitlab-pub)](https://hub.docker.com/r/andrcuns/dependabot-gitlab-pub)
 * [![pulls](https://img.shields.io/docker/pulls/andrcuns/dependabot-gitlab-gomod)](https://hub.docker.com/r/andrcuns/dependabot-gitlab-gomod) [![size](https://img.shields.io/docker/image-size/andrcuns/dependabot-gitlab-gomod?label=dependabot-gitlab-gomod)](https://hub.docker.com/r/andrcuns/dependabot-gitlab-gomod)
+* [![pulls](https://img.shields.io/docker/pulls/andrcuns/dependabot-gitlab-swift)](https://hub.docker.com/r/andrcuns/dependabot-gitlab-swift) [![size](https://img.shields.io/docker/image-size/andrcuns/dependabot-gitlab-swift?label=dependabot-gitlab-swift)](https://hub.docker.com/r/andrcuns/dependabot-gitlab-swift)
+* [![pulls](https://img.shields.io/docker/pulls/andrcuns/dependabot-gitlab-devcontainers)](https://hub.docker.com/r/andrcuns/dependabot-gitlab-devcontainers) [![size](https://img.shields.io/docker/image-size/andrcuns/dependabot-gitlab-devcontainers?label=dependabot-gitlab-devcontainers)](https://hub.docker.com/r/andrcuns/dependabot-gitlab-devcontainers)
 
 ## Changelog
 
