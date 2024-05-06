@@ -66,6 +66,9 @@
   - spec/e2e/**/*
   - playright.config.ts
   - docker-compose.yml
+  - Gemfile.lock
+  - package-lock.json
+  - Dockerfile.*
 
 # ======================================================================================================================
 # Rules
@@ -121,8 +124,6 @@
     - *mr-build-all-images
     - <<: *mr
       changes: *e2e_test_changes
-    - <<: *mr
-      changes: *dependency_changes
 
 .rules:build-core-image:
   rules:
@@ -136,8 +137,6 @@
     - *web
     - *mr-build-all-images
     - *mr-run-all-tests
-    - <<: *mr
-      changes: *dependency_changes
     - <<: *mr
       changes: *e2e_test_changes
 
@@ -184,14 +183,12 @@
 
 .rules:e2e-test:
   rules:
-    - <<: *fork
+    - *fork
     - *main
     - *release
     - *mr-run-all-tests
     - <<: *mr
       changes: *e2e_test_changes
-    - <<: *mr
-      changes: *dependency_changes
 
 .rules:standalone-test:
   rules:
@@ -200,8 +197,6 @@
     - *mr-run-all-tests
     - <<: *mr
       changes: *e2e_test_changes
-    - <<: *mr
-      changes: *dependency_changes
 
 # ---------------------------------------------------------------------------------------------
 # Report stage rules
@@ -222,7 +217,11 @@
 
 .rules:e2e-test-report:
   rules:
-    - !reference [.rules:e2e-test, rules]
+    - *fork
+    - *main
+    - *mr-run-all-tests
+    - <<: *mr
+      changes: *e2e_test_changes
 
 # ---------------------------------------------------------------------------------------------
 # Release stage rules
