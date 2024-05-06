@@ -1,3 +1,54 @@
+## 3.15.0-alpha.1 (2024-05-06)
+
+### 🚀 New features (2 changes)
+
+- [Add option to skip allow/ignore rule check for notify_release endpoint update trigger](dependabot-gitlab/dependabot@99a3a79212d808635a29b7b75eb792d563b797f4) by @andrcuns. See merge request dependabot-gitlab/dependabot!2889
+- [Add support for swift and devcontainers ecosystems](dependabot-gitlab/dependabot@8f34e47ea64321d3baeade9c8823093fee82b743) by @andrcuns. See merge request dependabot-gitlab/dependabot!2879
+
+### 🐞 Bug Fixes (2 changes)
+
+- [Correctly skip dependency when it is fully ignored](dependabot-gitlab/dependabot@e33b8651ba4fd4b325296e3fc4250798ad967809) by @andrcuns. See merge request dependabot-gitlab/dependabot!2894
+- [Add missing ignore_rules parameter for NotifyRelease trigger](dependabot-gitlab/dependabot@a29dbc1c1062a80fec56ddb0206a63a557277a23) by @andrcuns. See merge request dependabot-gitlab/dependabot!2891
+
+### 📦 Dependency updates (4 changes)
+
+- [Bump dependabot-omnibus from 0.254.0 to 0.255.0](dependabot-gitlab/dependabot@997edbc8d0710c6a026bc41c669ef958bed40536) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2885
+- [Bump request_store from 1.6.0 to 1.7.0](dependabot-gitlab/dependabot@b9599d00010dfe3eedbc538def4f04114ed9809c) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2882
+- [Bump mongoid from 8.1.5 to 9.0.0](dependabot-gitlab/dependabot@c306eee863032bb657061ce3887cb2fdf145d0c7) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2881
+- [Bump anyway_config from 2.6.3 to 2.6.4](dependabot-gitlab/dependabot@911649f541950ba834a9e2b8605f551f557a0803) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2877
+
+### 📦🔧 Development dependency updates (6 changes)
+
+- [Bump @types/node from 20.12.7 to 20.12.8](dependabot-gitlab/dependabot@fa235d7838d6000a6d0abf39dcfbce43c69f2052) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2896
+- [Bump rubocop-rspec from 2.29.1 to 2.29.2](dependabot-gitlab/dependabot@9dab855b771d671365d9eed9048c52b254844a7c) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2883
+- [Bump httparty from 0.21.0 to 0.22.0](dependabot-gitlab/dependabot@9aa2253f4839958566908d053336f3d900c47916) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2875
+- [Bump vitepress from 1.1.3 to 1.1.4](dependabot-gitlab/dependabot@30bb761d2f8cfc497f076c2e99260747fcf39f95) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2873
+- [Bump bootstrap from 5.3.2 to 5.3.3](dependabot-gitlab/dependabot@4c8f0c26d414623ead30539bb070a5bc55be3ec6) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2871
+- [Bump rubocop from 1.63.3 to 1.63.4](dependabot-gitlab/dependabot@2e37986ad0777a4459e8b65b7d7ea26e4874f406) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2869
+
+### 🔧 CI changes (7 changes)
+
+- [Skip e2e test report on release pipeline](dependabot-gitlab/dependabot@ec74769fa6c05823699a6380f2f4988ff32fb7ad) by @andrcuns. See merge request dependabot-gitlab/dependabot!2898
+- [Sync docker and node versions across CI](dependabot-gitlab/dependabot@f49acf9c8353b28a0669bd0ea2cff535e7c2f2e5) by @andrcuns. See merge request dependabot-gitlab/dependabot!2892
+- [Update docker and node version for e2e test job](dependabot-gitlab/dependabot@ba33220370a930cba212d0d9c5aa0ff7de85091f) by @andrcuns. See merge request dependabot-gitlab/dependabot!2890
+- [Always run cache job in merge requests](dependabot-gitlab/dependabot@701664bf3bd87ea8da8eb24c7051bde3942bb0c4) by @andrcuns. See merge request dependabot-gitlab/dependabot!2884
+- [Update terraform image version](dependabot-gitlab/dependabot@1f5215c7b4b59df28f1aedef29e2b6cc161079bc) by @andrcuns. See merge request dependabot-gitlab/dependabot!2880
+- [Update registry.gitlab.com/dependabot-gitlab/ci-images/release-cli Docker tag to v0.18](dependabot-gitlab/dependabot@0d7c7ae1b22a42aa2e052fc806c89d9d9847b305) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2876
+- [Update registry.gitlab.com/dependabot-gitlab/ci-images/node Docker tag to v22](dependabot-gitlab/dependabot@a16383951392263ab40d0776818bcede6184cf40) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2870
+
+### 🧰 Maintenance (5 changes)
+
+- [Improve logging of completely ignored dependency](dependabot-gitlab/dependabot@46faee5a75a588331767b955a2306c7ed96d0466) by @andrcuns. See merge request dependabot-gitlab/dependabot!2895
+- [Remove explicit faraday-retry dependency](dependabot-gitlab/dependabot@f90dc26633396cb0baa7b00da2a80b2a3112493a) by @andrcuns. See merge request dependabot-gitlab/dependabot!2893
+- [Bump development ruby version to 3.3.1](dependabot-gitlab/dependabot@e80f1b17bcc9f18fc37b399756279e27cca5f354) by @andrcuns. See merge request dependabot-gitlab/dependabot!2890
+- [Add curl retry when fetching jemalloc](dependabot-gitlab/dependabot@72e019a903cc6245ce9c8c26c64314370df62a66) by @andrcuns. See merge request dependabot-gitlab/dependabot!2886
+- [Update bundled with version](dependabot-gitlab/dependabot@fa3cffb78b9526a4803387f145c921e67cdce756) by @andrcuns. See merge request dependabot-gitlab/dependabot!2880
+
+### 🚀 Deployment changes (2 changes)
+
+- [Bump hashicorp/google from 5.26.0 to 5.27.0 in /deploy](dependabot-gitlab/dependabot@887f01d41efbcf64370121bdbec662a5aac3bfc9) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2897
+- [Bump hashicorp/google from 5.25.0 to 5.26.0 in /deploy](dependabot-gitlab/dependabot@c8eeb88dfaf660283e037c3d73cc5eced1322620) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2872
+
 ## 3.14.8-alpha.1 (2024-04-27)
 
 ### ⚠️ Security updates (1 change)
