@@ -15,7 +15,11 @@ describe UpdateRunnerJob, :integration, type: :job do
   end
 
   before do
-    allow(Job::Routers::DependencyUpdate).to receive(:call)
+    allow(Container::Compose::Runner).to receive(:call)
+  end
+
+  around do |example|
+    with_env("SETTINGS__DEPLOY_MODE" => "compose") { example.run }
   end
 
   it { is_expected.to be_retryable UpdaterConfig.job_retries }
@@ -29,6 +33,10 @@ describe UpdateRunnerJob, :integration, type: :job do
   it "performs enqued job and saves last enqued time", :aggregate_failures do
     job.perform_now(args)
 
-    expect(Job::Routers::DependencyUpdate).to have_received(:call).with(*args.values)
+    expect(Container::Compose::Runner).to have_received(:call).with(
+      package_ecosystem: package_ecosystem,
+      task_name: "update",
+      task_args: args.values
+    )
   end
 end

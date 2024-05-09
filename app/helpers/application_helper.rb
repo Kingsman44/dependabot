@@ -22,6 +22,20 @@ module ApplicationHelper
     nil
   end
 
+  # Fetch configuration entry for specific package ecosystem and directory
+  #
+  # @param [Configuration] configuration
+  # @param [String] package_ecosystem
+  # @param [String] directory
+  # @return [Hash]
+  def configuration_entry(configuration, package_ecosystem, directory)
+    configuration.entry(package_ecosystem: package_ecosystem, directory: directory).tap do |entry|
+      next if entry
+
+      raise("Configuration is missing entry with package-ecosystem: #{package_ecosystem}, directory: #{directory}")
+    end
+  end
+
   # Log error message and backtrace
   #
   # @param [StandardError] error
