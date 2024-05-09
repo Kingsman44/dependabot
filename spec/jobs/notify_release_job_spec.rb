@@ -7,10 +7,15 @@ describe NotifyReleaseJob, type: :job do
   let(:package_ecosystem) { "bundler" }
   let(:project_name) { "project" }
   let(:ignore_rules) { false }
+  let(:container_runner_class) { Container::Compose::Runner }
   let(:args) { [dependency_name, package_ecosystem, project_name, ignore_rules] }
 
   before do
-    allow(Job::Routers::NotifyRelease).to receive(:call)
+    allow(container_runner_class).to receive(:call)
+  end
+
+  around do |example|
+    with_env("SETTINGS__DEPLOY_MODE" => "compose") { example.run }
   end
 
   it { is_expected.to be_retryable false }
@@ -22,7 +27,10 @@ describe NotifyReleaseJob, type: :job do
   it "triggers updates" do
     job.perform_now(*args)
 
-    expect(Job::Routers::NotifyRelease).to have_received(:call).with(dependency_name,
-                                                                     package_ecosystem, project_name, ignore_rules)
+    expect(container_runner_class).to have_received(:call).with(
+      package_ecosystem: package_ecosystem,
+      task_name: "notify_release",
+      task_args: args
+    )
   end
 end

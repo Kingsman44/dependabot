@@ -127,9 +127,7 @@ module Dependabot
       # @param [Configuration] config
       # @return [Hash]
       def config_entry
-        @config_entry ||= project_configuration
-                          .entry(package_ecosystem: package_ecosystem, directory: directory)
-                          .tap { |entry| raise_missing_entry_error unless entry }
+        @config_entry ||= configuration_entry(project_configuration, package_ecosystem, directory)
       end
 
       # Combined credentials
@@ -150,13 +148,6 @@ module Dependabot
           package_ecosystem: package_ecosystem,
           directory: directory
         )
-      end
-
-      # Raise config missing specific entry error
-      #
-      # @return [void]
-      def raise_missing_entry_error
-        raise("Configuration is missing entry with package-ecosystem: #{package_ecosystem}, directory: #{directory}")
       end
 
       # Dependency groups
