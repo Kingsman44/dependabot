@@ -141,9 +141,9 @@ reek:
     - job: cache-dependencies
       optional: true
 
-brakeman:
+semgrep:
   extends:
-    - .brakeman
+    - .semgrep_sast
     - .rules:main
   needs: []
 
