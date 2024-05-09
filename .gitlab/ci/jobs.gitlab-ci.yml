@@ -1,6 +1,6 @@
 include:
   - template: Dependency-Scanning.gitlab-ci.yml
-  - template: Security/SAST.gitlab-ci.yml
+  - template: Jobs/SAST.gitlab-ci.yml
 
 # ======================================================================================================================
 # Anchor Definitions
@@ -250,9 +250,9 @@ include:
   script:
     - bundle exec reek --color --progress --force-exclusion --sort-by smelliness .
 
-.brakeman:
+.semgrep_sast:
   stage: static analysis
-  extends: brakeman-sast
+  extends: semgrep-sast
 
 .dependency_scan:
   stage: static analysis
