@@ -287,6 +287,7 @@ include:
     GITLAB_URL: http://${MOCK_HOST}:8080
     RSPEC_TAGS: --tag system
   before_script:
+    - git config --global http.version HTTP/1.1
     - !reference [.ruby_runner, before_script]
     - .gitlab/script/build-core-helpers.sh bundler
     - .gitlab/script/add-mock-certs.sh
