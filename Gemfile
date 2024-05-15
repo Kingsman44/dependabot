@@ -13,7 +13,7 @@ gem "gitlab", "~> 4.19", github: "andrcuns/gitlab", branch: "merge-trains-endpoi
 gem "grape", "~> 2.0"
 gem "grape-entity", "~> 1.0"
 gem "grape-kaminari", "~> 0.4.5"
-gem "grape-swagger", "~> 2.0"
+gem "grape-swagger", "~> 2.1"
 gem "graphql-client", "~> 0.22.0"
 gem "importmap-rails", "~> 2.0"
 gem "json-schema", "~> 4.3"
