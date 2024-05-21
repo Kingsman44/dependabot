@@ -60,7 +60,7 @@ group :test do
   gem "rspec-sidekiq", "~> 4.2", require: false
   gem "rubocop", "~> 1.63.5", require: false
   gem "rubocop-performance", "~> 1.21.0", require: false
-  gem "rubocop-rails", "~> 2.24", require: false
+  gem "rubocop-rails", "~> 2.25", require: false
   gem "rubocop-rspec", "~> 2.29", require: false
   gem "simplecov", "~> 0.22.0", require: false
   gem "simplecov-cobertura", "~> 2.1.0", require: false
