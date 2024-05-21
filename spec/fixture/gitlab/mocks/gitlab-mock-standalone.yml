@@ -48,12 +48,15 @@
           approvers:
             - jane_smith
           open-pull-requests-limit: 10
+          open-security-pull-requests-limit: 0
           labels:
             - dependency
           pull-request-branch-name:
             separator: "-"
           rebase-strategy: auto
           milestone: 0.0.1
+          vulnerability-alerts:
+            enabled: false
 
 # Find users
 - request:
