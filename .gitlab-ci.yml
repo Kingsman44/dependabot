@@ -112,15 +112,18 @@ build-core-multiarch-images:
     - .build_core_multiarch_image
     - .rules:build-core-image
   needs:
-    - build-core-image
-    - build-bundler-image
+    - job: build-core-image
+      optional: true
+    - job: build-bundler-image
+      optional: true
 
 build-ecosystem-multiarch-images:
   extends:
     - .build_ecosystem_multiarch_images
     - .rules:build-ecosystem-images
   needs:
-    - build-ecosystem-images
+    - job: build-ecosystem-images
+      optional: true
 
 # ======================================================================================================================
 # Static analysis stage

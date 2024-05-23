@@ -121,7 +121,7 @@ include:
   tags:
     - saas-linux-medium-$ARCH
   variables:
-    ARCH: AMD64
+    ARCH: amd64
   parallel:
     matrix:
       - ARCH: ["arm64", "amd64"]
@@ -142,15 +142,16 @@ include:
   script:
     - |
       if [ "$IMAGE_TYPE" == "core" ]; then
-        IMAGE="${APP_IMAGE_NAME}"
+        export IMAGE="${APP_IMAGE_NAME}"
       else
-        IMAGE="${APP_IMAGE_NAME}/${IMAGE_TYPE}"
+        export IMAGE="${APP_IMAGE_NAME}/${IMAGE_TYPE}"
       fi
-      docker buildx imagetools create \
-        --tag ${IMAGE}:${CURRENT_TAG} \
-        --tag ${IMAGE}:${LATEST_TAG} \
-        ${IMAGE}:${CURRENT_TAG}-amd64 \
-        ${IMAGE}:${CURRENT_TAG}-arm64
+      if docker manifest inspect ${IMAGE}:${CURRENT_TAG}-arm64 > /dev/null 2>&1; then
+        export IMAGES="${IMAGE}:${CURRENT_TAG}-amd64 ${IMAGE}:${CURRENT_TAG}-arm64"
+      else
+        export IMAGES="${IMAGE}:${CURRENT_TAG}-amd64"
+      fi
+    - eval "docker buildx imagetools create --tag ${IMAGE}:${CURRENT_TAG} --tag ${IMAGE}:${LATEST_TAG} ${IMAGES}"
 
 # ======================================================================================================================
 # Jobs
