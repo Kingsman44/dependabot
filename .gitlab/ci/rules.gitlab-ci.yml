@@ -15,6 +15,13 @@
   if: '$CI_MERGE_REQUEST_IID && $CI_MERGE_REQUEST_LABELS =~ /pipeline:build-all-images/'
 .mr-run-all-tests: &mr-run-all-tests
   if: '$CI_MERGE_REQUEST_IID && $CI_MERGE_REQUEST_LABELS =~ /pipeline:run-all-tests/'
+.mr-dependabot-omnibus-update: &mr-dependabot-omnibus-update
+  if: '$CI_MERGE_REQUEST_IID && $CI_COMMIT_REF_NAME =~ /^dependabot-bundler-dependabot-omnibus/'
+.push-dependabot-omnibus-update: &push-dependabot-omnibus-update
+  if: '$CI_COMMIT_MESSAGE =~ /Bump dependabot-omnibus from \d+\.\d+\.\d+/ && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "push"'
+.arm-never: &arm-never
+  if: '$ARCH == "arm64"'
+  when: never
 .main_parent_pipeline: &main_parent_pipeline
   if: '$CI_PIPELINE_SOURCE == "parent_pipeline" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
 .manual_deploy: &manual_deploy
@@ -129,6 +136,11 @@
   rules:
     - <<: *version_update
       when: never
+    - <<: *push-dependabot-omnibus-update
+      variables:
+        LATEST_TAG: latest
+    - *mr-dependabot-omnibus-update
+    - *arm-never
     - <<: *main
       variables:
         LATEST_TAG: latest
@@ -136,6 +148,9 @@
     - *release
     - *web
     - *mr-build-all-images
+    - <<: *mr
+      changes:
+        - Dockerfile.core
     - *mr-run-all-tests
     - <<: *mr
       changes: *e2e_test_changes
@@ -144,6 +159,11 @@
   rules:
     - <<: *version_update
       when: never
+    - <<: *push-dependabot-omnibus-update
+      variables:
+        LATEST_TAG: latest
+    - *mr-dependabot-omnibus-update
+    - *arm-never
     - <<: *main
       variables:
         LATEST_TAG: latest
@@ -154,7 +174,6 @@
     - <<: *mr
       changes:
         - Dockerfile.ecosystem
-    - if: '$CI_MERGE_REQUEST_IID && $CI_COMMIT_REF_NAME =~ /^dependabot-bundler-dependabot-omnibus/'
 
 # ---------------------------------------------------------------------------------------------
 # Static analysis stage rules
