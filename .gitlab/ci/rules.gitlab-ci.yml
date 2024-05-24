@@ -136,21 +136,18 @@
   rules:
     - <<: *version_update
       when: never
-    - <<: *push-dependabot-omnibus-update
-      variables:
-        LATEST_TAG: latest
     - *mr-dependabot-omnibus-update
+    - *release
+    - <<: *mr
+      changes:
+        - Dockerfile.core
     - *arm-never
     - <<: *main
       variables:
         LATEST_TAG: latest
     - *fork
-    - *release
     - *web
     - *mr-build-all-images
-    - <<: *mr
-      changes:
-        - Dockerfile.core
     - *mr-run-all-tests
     - <<: *mr
       changes: *e2e_test_changes
@@ -159,21 +156,18 @@
   rules:
     - <<: *version_update
       when: never
-    - <<: *push-dependabot-omnibus-update
-      variables:
-        LATEST_TAG: latest
     - *mr-dependabot-omnibus-update
+    - *release
+    - <<: *mr
+      changes:
+        - Dockerfile.ecosystem
     - *arm-never
     - <<: *main
       variables:
         LATEST_TAG: latest
     - *fork
-    - *release
     - *web
     - *mr-build-all-images
-    - <<: *mr
-      changes:
-        - Dockerfile.ecosystem
 
 # ---------------------------------------------------------------------------------------------
 # Static analysis stage rules
