@@ -20,7 +20,7 @@ const ecosystems = [
   "swift",
   "devcontainers"
 ];
-const tag = (env["CI_COMMIT_TAG"] || "latest").replace(/^v/, "");
+const tag = (env["CI_COMMIT_TAG"] || "nightly").replace(/^v/, "");
 
 const coreImageDocsMd = () => {
   let doc = "";
