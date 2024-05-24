@@ -20,7 +20,7 @@ const ecosystems = [
   "swift",
   "devcontainers"
 ];
-const tag = (env["CI_COMMIT_TAG"] || "latest").replace(/^v/, "");
+const tag = (env["CI_COMMIT_TAG"] || "nightly").replace(/^v/, "");
 
 const coreImageDocsMd = () => {
   let doc = "";
@@ -35,7 +35,7 @@ const updaterImageDocsMd = () => {
   let doc = "";
 
   ecosystems.forEach((ecosystem) => {
-    doc += `### ${ecosystem}\n\n`;
+    doc += `#### ${ecosystem}\n\n`;
     doc += `- [Dockerhub](https://hub.docker.com/r/andrcuns/dependabot-gitlab-${ecosystem}/tags) - \`docker.io/andrcuns/dependabot-gitlab-${ecosystem}:${tag}\`\n`;
     doc += `- [GHCR](https://github.com/dependabot-gitlab/images/pkgs/container/dependabot-gitlab-${ecosystem}) - \`ghcr.io/dependabot-gitlab/dependabot-gitlab-${ecosystem}:${tag}\`\n\n`;
   });
