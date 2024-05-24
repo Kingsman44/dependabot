@@ -11,16 +11,16 @@
   if: '$CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+(-alpha\.\d+)?$/ && $CI_PIPELINE_SOURCE == "push"'
 .fork: &fork
   if: '$CI_PROJECT_ROOT_NAMESPACE != "dependabot-gitlab"'
+.nightly: &nightly
+  if: '$CI_PIPELINE_SOURCE == "schedule" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  variables:
+    NIGHTLY_BUILD: "true"
 .mr-build-all-images: &mr-build-all-images
   if: '$CI_MERGE_REQUEST_IID && $CI_MERGE_REQUEST_LABELS =~ /pipeline:build-all-images/'
 .mr-run-all-tests: &mr-run-all-tests
   if: '$CI_MERGE_REQUEST_IID && $CI_MERGE_REQUEST_LABELS =~ /pipeline:run-all-tests/'
 .mr-dependabot-omnibus-update: &mr-dependabot-omnibus-update
   if: '$CI_MERGE_REQUEST_IID && $CI_COMMIT_REF_NAME =~ /^dependabot-bundler-dependabot-omnibus/'
-.nightly: &nightly
-  if: '$CI_PIPELINE_SOURCE == "schedule" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-  variables:
-    NIGHTLY_BUILD: "true"
 .arm-never: &arm-never
   if: '$ARCH == "arm64"'
   when: never
