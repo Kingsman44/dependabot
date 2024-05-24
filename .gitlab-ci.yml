@@ -233,7 +233,7 @@ publish-e2e-report:
 release-image:
   extends:
     - .release_image
-    - .rules:release
+    - .rules:release-image
   dependencies: []
 
 create-gitlab-release:
