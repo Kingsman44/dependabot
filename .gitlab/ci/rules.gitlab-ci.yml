@@ -17,8 +17,10 @@
   if: '$CI_MERGE_REQUEST_IID && $CI_MERGE_REQUEST_LABELS =~ /pipeline:run-all-tests/'
 .mr-dependabot-omnibus-update: &mr-dependabot-omnibus-update
   if: '$CI_MERGE_REQUEST_IID && $CI_COMMIT_REF_NAME =~ /^dependabot-bundler-dependabot-omnibus/'
-.push-dependabot-omnibus-update: &push-dependabot-omnibus-update
-  if: '$CI_COMMIT_MESSAGE =~ /Bump dependabot-omnibus from \d+\.\d+\.\d+/ && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "push"'
+.nightly: &nightly
+  if: '$CI_PIPELINE_SOURCE == "schedule" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  variables:
+    NIGHTLY_BUILD: "true"
 .arm-never: &arm-never
   if: '$ARCH == "arm64"'
   when: never
@@ -127,6 +129,7 @@
     - *main
     - *release
     - *web
+    - *nightly
     - *mr-run-all-tests
     - *mr-build-all-images
     - <<: *mr
@@ -138,6 +141,7 @@
       when: never
     - *mr-dependabot-omnibus-update
     - *release
+    - *nightly
     - <<: *mr
       changes:
         - Dockerfile.core
@@ -158,6 +162,7 @@
       when: never
     - *mr-dependabot-omnibus-update
     - *release
+    - *nightly
     - <<: *mr
       changes:
         - Dockerfile.ecosystem
@@ -244,6 +249,13 @@
     - <<: *fork
       when: never
     - *release
+
+.rules:release-image:
+  rules:
+    - <<: *fork
+      when: never
+    - *release
+    - *nightly
 
 .rules:release-docs:
   rules:
