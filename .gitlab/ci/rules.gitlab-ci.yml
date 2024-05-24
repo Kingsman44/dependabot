@@ -12,7 +12,7 @@
 .fork: &fork
   if: '$CI_PROJECT_ROOT_NAMESPACE != "dependabot-gitlab"'
 .nightly: &nightly
-  if: '$CI_PIPELINE_SOURCE == "schedule" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  if: '$CI_PIPELINE_SOURCE == "schedule"'
   variables:
     NIGHTLY_BUILD: "true"
 .mr-build-all-images: &mr-build-all-images
