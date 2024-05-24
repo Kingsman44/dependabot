@@ -41,7 +41,7 @@ function tag_and_push() {
 
   log_info "Pushing core image"
   skopeo_copy "$APP_IMAGE" "$destination:$release_version"
-  if [ "$NIGHTLY_BUILD" = "true" ] && echo "Skipping latest tag for nightly" || skopeo_copy "$APP_IMAGE" "$destination:latest"
+  [ "$NIGHTLY_BUILD" = "true" ] && echo "Skipping latest tag for nightly" || skopeo_copy "$APP_IMAGE" "$destination:latest"
   log_success "Pushed '$destination:$release_version' successfully"
 
   for ecosystem in "${ecosystems[@]}"; do
@@ -50,7 +50,7 @@ function tag_and_push() {
 
     log_info "Pushing ${ecosystem} updater image"
     skopeo_copy "$app_image" "$release_image:$release_version"
-    if [ "$NIGHTLY_BUILD" = "true" ] && echo "Skipping latest tag for nightly" || skopeo_copy "$app_image" "$release_image:latest"
+    [ "$NIGHTLY_BUILD" = "true" ] && echo "Skipping latest tag for nightly" || skopeo_copy "$app_image" "$release_image:latest"
     log_success "Pushed '$release_image:$release_version' successfully"
   done
 }
