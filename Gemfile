@@ -41,7 +41,7 @@ gem "stimulus-rails", "~> 1.3"
 gem "terminal-table", "~> 3.0"
 gem "turbo-rails", "~> 2.0"
 gem "tzinfo-data", "~> 1.2024"
-gem "warning", "~> 1.3", require: false
+gem "warning", "~> 1.4", require: false
 gem "yabeda-prometheus", "~> 0.9.1", require: false
 gem "yabeda-sidekiq", "~> 0.12.0", require: false
 
