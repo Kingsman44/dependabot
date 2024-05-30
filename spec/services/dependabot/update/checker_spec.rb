@@ -226,12 +226,12 @@ describe Dependabot::Update::Checker, :integration do
       end
 
       let(:vulnerability) do
-        Vulnerability.new(
+        build(
+          :vulnerability,
           package: dependency.name,
-          package_ecosystem: config_entry[:package_ecosystem],
-          package_manager: config_entry[:package_manager],
-          vulnerable_version_range: "> 1.0.0",
-          first_patched_version: "2.0.0"
+          package_manager: config_entry[:package_ecosystem],
+          vulnerable_version_range: ["> 1.0.0"],
+          first_patched_version: ["2.0.0"]
         )
       end
 
@@ -239,8 +239,8 @@ describe Dependabot::Update::Checker, :integration do
         Dependabot::SecurityAdvisory.new(
           dependency_name: dependency.name,
           package_manager: package_manager,
-          vulnerable_versions: [vulnerability.vulnerable_version_range],
-          safe_versions: [vulnerability.first_patched_version]
+          vulnerable_versions: vulnerability.vulnerable_version_range,
+          safe_versions: vulnerability.first_patched_version
         )
       end
 
