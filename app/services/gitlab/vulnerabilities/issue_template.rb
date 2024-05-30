@@ -41,8 +41,8 @@ module Gitlab
           table << [
             "#{package} (#{Github::Vulnerabilities::Fetcher::PACKAGE_ECOSYSTEMS[package_ecosystem]})",
             severity,
-            affected_versions,
-            patched_versions,
+            affected_versions.join(","),
+            patched_versions.join(","),
             identifiers.map { |it| "`#{it}`" }.join(",")
           ]
         end

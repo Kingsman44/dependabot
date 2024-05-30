@@ -100,7 +100,7 @@ module Github
           vulnerabilities.push(*mapped_vulnerabilities(current.nodes))
         end
 
-        vulnerabilities
+        merged_vulnerabilities(vulnerabilities)
       end
 
       private
@@ -166,18 +166,34 @@ module Github
             package: node.package.name,
             package_ecosystem: package_ecosystem,
             package_manager: package_manager,
-            vulnerable_version_range: node.vulnerable_version_range,
+            vulnerable_version_range: [node.vulnerable_version_range],
             severity: node.severity,
             summary: advisory.summary,
             description: advisory.description,
             permalink: advisory.permalink,
             origin: advisory.origin,
             references: advisory.references.map(&:url),
-            first_patched_version: node.first_patched_version&.identifier,
+            first_patched_version: [node.first_patched_version&.identifier].compact,
             published_at: advisory.published_at,
             withdrawn_at: advisory.withdrawn_at
           )
         end
+      end
+
+      # Vulnerabilities with merged first_patched_version and vulnerable_version_range
+      #
+      # @param [Array<Vulnerability>] vulnerabilities
+      # @return [Array<Vulnerability>]
+      def merged_vulnerabilities(vulnerabilities)
+        vulnerabilities.each_with_object({}) do |vulnerability, hash|
+          id = "#{vulnerability.id}-#{vulnerability.package}"
+          existing = hash[id]
+
+          next hash[id] = vulnerability unless existing
+
+          existing.first_patched_version.push(*vulnerability.first_patched_version)
+          existing.vulnerable_version_range.push(*vulnerability.vulnerable_version_range)
+        end.values
       end
     end
   end

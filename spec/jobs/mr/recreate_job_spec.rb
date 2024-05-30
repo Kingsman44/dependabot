@@ -32,7 +32,7 @@ describe Mr::RecreateJob, type: :job do
 
   it { is_expected.to be_retryable false }
 
-  context "without errors" do
+  context "without errors", :integration do
     it "recreates merge request and replies mr status" do
       job.perform_now(project.name, mr.iid, discussion_id)
 
@@ -47,7 +47,7 @@ describe Mr::RecreateJob, type: :job do
     end
   end
 
-  context "with errors" do
+  context "with errors", :integration do
     before do
       allow(container_runner).to receive(:call).and_raise("error")
     end

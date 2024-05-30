@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Mr::UpdateJob, type: :job do
+describe Mr::UpdateJob, :integration, type: :job do
   subject(:job) { described_class }
 
   include_context "with dependabot helper"

@@ -430,7 +430,7 @@ describe Dependabot::Update::Runner, :integration do
     end
 
     context "without already existing vulnerability issue" do
-      let(:range) { "<= #{package_version}" }
+      let(:range) { ["<= #{package_version}"] }
 
       it "creates new vulnerability issue" do
         update_dependencies
@@ -447,7 +447,7 @@ describe Dependabot::Update::Runner, :integration do
 
     context "with obsolete vulnerability issue" do
       let(:vulnerable) { false }
-      let(:range) { "< #{package_version}" }
+      let(:range) { ["< #{package_version}"] }
 
       let(:vulnerability_issue) do
         create(
