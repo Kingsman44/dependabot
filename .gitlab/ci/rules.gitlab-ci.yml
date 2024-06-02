@@ -141,7 +141,9 @@
       when: never
     - *mr-dependabot-omnibus-update
     - *release
-    - *nightly
+    - <<: *nightly
+      variables:
+        LATEST_TAG: latest
     - <<: *mr
       changes:
         - Dockerfile.core
@@ -162,7 +164,9 @@
       when: never
     - *mr-dependabot-omnibus-update
     - *release
-    - *nightly
+    - <<: *nightly
+      variables:
+        LATEST_TAG: latest
     - <<: *mr
       changes:
         - Dockerfile.ecosystem
