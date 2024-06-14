@@ -1,6 +1,6 @@
 GIT
   remote: https://github.com/andrcuns/gitlab.git
-  revision: bb0a63dc749f0c72bd06128c761c7f331a5752ec
+  revision: 60249d077f867e5fcda37ce8867ae2d8c789ef34
   branch: merge-trains-endpoint
   specs:
     gitlab (4.19.0)
