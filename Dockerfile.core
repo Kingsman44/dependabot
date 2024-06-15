@@ -1,4 +1,4 @@
-ARG BASE_IMAGE=ghcr.io/dependabot-gitlab/dependabot-updater-core:latest
+ARG BASE_IMAGE=registry.gitlab.com/dependabot-gitlab/core-images/core:latest
 ARG DOCKER_VERSION=26.1.4
 
 FROM docker:${DOCKER_VERSION}-cli as docker
@@ -125,8 +125,9 @@ ENV BUNDLE_PATH=vendor/bundle \
     LD_PRELOAD=/usr/lib/libjemalloc.so \
     RAILS_ENV=production
 
-# Copy gemfile first so cache can be reused
+# Copy gemfile and vendor cache
 COPY --chown=dependabot:dependabot Gemfile Gemfile.lock ./
+COPY --chown=dependabot:dependabot vendor/bundle vendor/bundle
 RUN set -eux; \
     bundle install --retry 5 \
     && bundle exec bootsnap precompile --gemfile \

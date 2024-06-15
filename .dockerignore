@@ -5,6 +5,7 @@
 !public/
 !bin/rails
 !lib/tasks/dependabot.rake
+!vendor/bundle
 !config.ru
 !Gemfile
 !Gemfile.lock

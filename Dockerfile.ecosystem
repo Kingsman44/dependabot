@@ -1,8 +1,6 @@
-ARG BASE_IMAGE=ghcr.io/dependabot-gitlab/dependabot-updater-bundler:latest
+ARG BASE_IMAGE=registry.gitlab.com/dependabot-gitlab/core-images/bundler:latest
 
-FROM ${BASE_IMAGE} as core
-
-FROM core as production
+FROM ${BASE_IMAGE} as production
 
 WORKDIR /home/dependabot/app
 
@@ -10,14 +8,15 @@ ENV BUNDLE_PATH=vendor/bundle \
     BUNDLE_WITHOUT="development:test:assets" \
     RAILS_ENV=production
 
-# Copy gemfile first so cache can be reused
+# Copy gemfile and vendor cache
 COPY --chown=dependabot:dependabot Gemfile Gemfile.lock ./
+COPY --chown=dependabot:dependabot vendor/bundle vendor/bundle
 RUN set -eux; \
     bundle install --retry 5 \
     && bundle exec bootsnap precompile --gemfile \
     && gem clean \
     && bundle clean \
-    && rm -rf vendor/bundle/ruby/3.1.0/cache
+    && rm -rf vendor/bundle/ruby/*/cache
 
 COPY --chown=dependabot:dependabot ./ ./
 
