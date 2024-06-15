@@ -99,6 +99,7 @@ build-core-image:
     - .rules:build-core-image
   needs:
     - job: cache-docker-build-gems
+      optional: true
     - job: compile-assets
       artifacts: true
 
@@ -107,14 +108,16 @@ build-bundler-image:
     - .build_bundler_image
     - .rules:build-core-image
   needs:
-    - cache-docker-build-gems
+    - job: cache-docker-build-gems
+      optional: true
 
 build-ecosystem-images:
   extends:
     - .build_ecosystem_images
     - .rules:build-ecosystem-images
   needs:
-    - cache-docker-build-gems
+    - job: cache-docker-build-gems
+      optional: true
 
 build-core-multiarch-images:
   extends:
