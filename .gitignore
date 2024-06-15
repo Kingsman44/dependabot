@@ -3,7 +3,7 @@ public/assets
 
 # Ignore bundler
 .bundle
-vendor/bundle
+vendor/bundle/**/*
 
 # Ignore npm
 node_modules
@@ -48,3 +48,6 @@ deploy/plan.json
 # Custom
 .envrc
 .byebug_history
+
+# Track keep files
+!.keep

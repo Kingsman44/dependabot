@@ -29,7 +29,6 @@ images="${image}:${current_tag}-${arch},${image}:${latest_tag}-${arch}"
 log_with_header "Building image '$image:$current_tag'"
 docker buildx build \
   --file "$dockerfile" \
-  --platform="linux/${arch}" \
   --provenance "false" \
   --build-arg COMMIT_SHA="$CI_COMMIT_SHA" \
   --build-arg PROJECT_URL="$CI_PROJECT_URL" \

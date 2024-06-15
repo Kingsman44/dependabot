@@ -32,6 +32,7 @@ variables:
   DOCKER_VERSION: "26.1"
   NODE_VERSION: "22"
   PLAYWRIGHT_BROWSERS_PATH: $CI_PROJECT_DIR/.local-browsers
+  FF_TIMESTAMPS: 1
   # Manual web triggers
   VERSION_COMPONENT:
     description: The component of the version to increment.
@@ -65,6 +66,11 @@ cache-dependencies:
     - .cache_dependencies
     - .rules:cache
 
+cache-docker-build-gems:
+  extends:
+    - .cache_docker_build_gems
+    - .rules:cache
+
 # ======================================================================================================================
 # Compile Stage
 # ======================================================================================================================
@@ -92,6 +98,7 @@ build-core-image:
     - .build_core_image
     - .rules:build-core-image
   needs:
+    - job: cache-docker-build-gems
     - job: compile-assets
       artifacts: true
 
@@ -99,13 +106,15 @@ build-bundler-image:
   extends:
     - .build_bundler_image
     - .rules:build-core-image
-  needs: []
+  needs:
+    - cache-docker-build-gems
 
 build-ecosystem-images:
   extends:
     - .build_ecosystem_images
     - .rules:build-ecosystem-images
-  needs: []
+  needs:
+    - cache-docker-build-gems
 
 build-core-multiarch-images:
   extends:
