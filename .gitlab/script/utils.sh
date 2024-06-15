@@ -30,7 +30,8 @@ function dependabot_version() {
 }
 
 function setup_buildx() {
-  docker buildx create --use --bootstrap
+  docker context create builder
+  docker buildx create --use --bootstrap builder
 }
 
 function docker_login() {
