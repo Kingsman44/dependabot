@@ -159,12 +159,11 @@ include:
       else
         export IMAGE="${APP_IMAGE_NAME}/${IMAGE_TYPE}"
       fi
-      if docker manifest inspect ${IMAGE}:${CURRENT_TAG}-arm64 > /dev/null 2>&1; then
-        export IMAGES="${IMAGE}:${CURRENT_TAG}-amd64 ${IMAGE}:${CURRENT_TAG}-arm64"
-      else
-        export IMAGES="${IMAGE}:${CURRENT_TAG}-amd64"
-      fi
-    - eval "docker buildx imagetools create --tag ${IMAGE}:${CURRENT_TAG} --tag ${IMAGE}:${LATEST_TAG} ${IMAGES}"
+    - |
+      docker buildx imagetools create \
+        --tag ${IMAGE}:${CURRENT_TAG} \
+        --tag ${IMAGE}:${LATEST_TAG} \
+        ${IMAGE}:${CURRENT_TAG}-amd64 ${IMAGE}:${CURRENT_TAG}-arm64
 
 # ======================================================================================================================
 # Jobs

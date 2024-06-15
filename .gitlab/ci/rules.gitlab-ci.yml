@@ -152,15 +152,27 @@
         - Dockerfile.core
     - *mr-build-arm-images
     - *arm-never
+    # Every rule below skips ARM builds
     - <<: *main
       variables:
         LATEST_TAG: latest
-    - *fork
-    - *web
-    - *mr-build-all-images
-    - *mr-run-all-tests
+        NO_ARM: "true"
+    - <<: *fork
+      variables:
+        NO_ARM: "true"
+    - <<: *web
+      variables:
+        NO_ARM: "true"
+    - <<: *mr-build-all-images
+      variables:
+        NO_ARM: "true"
+    - <<: *mr-run-all-tests
+      variables:
+        NO_ARM: "true"
     - <<: *mr
       changes: *e2e_test_changes
+      variables:
+        NO_ARM: "true"
 
 .rules:build-ecosystem-images:
   rules:
@@ -176,12 +188,48 @@
         - Dockerfile.ecosystem
     - *mr-build-arm-images
     - *arm-never
+    # Every rule below skips ARM builds
     - <<: *main
       variables:
         LATEST_TAG: latest
-    - *fork
-    - *web
-    - *mr-build-all-images
+        NO_ARM: "true"
+    - <<: *fork
+      variables:
+        NO_ARM: "true"
+    - <<: *web
+      variables:
+        NO_ARM: "true"
+    - <<: *mr-build-all-images
+      variables:
+        NO_ARM: "true"
+
+.rules:build-core-multiarch-images:
+  rules:
+    - <<: *version_update
+      when: never
+    - *mr-dependabot-omnibus-update
+    - *release
+    - <<: *nightly
+      variables:
+        LATEST_TAG: latest
+    - <<: *mr
+      changes:
+        - Dockerfile.core
+    - *mr-build-arm-images
+
+.rules:build-ecosystem-multiarch-images:
+  rules:
+    - <<: *version_update
+      when: never
+    - *mr-dependabot-omnibus-update
+    - *release
+    - <<: *nightly
+      variables:
+        LATEST_TAG: latest
+    - <<: *mr
+      changes:
+        - Dockerfile.ecosystem
+    - *mr-build-arm-images
 
 # ---------------------------------------------------------------------------------------------
 # Static analysis stage rules
@@ -228,22 +276,19 @@
 # ---------------------------------------------------------------------------------------------
 # Report stage rules
 # ---------------------------------------------------------------------------------------------
-.rules:allure-reports:
-  rules:
-    - <<: *fork
-      when: never
-    - *main
-    - *mr
-
 .rules:coverage:
   rules:
     - <<: *fork
+      when: never
+    - <<: *merge_train
       when: never
     - *main
     - *mr
 
 .rules:e2e-test-report:
   rules:
+    - <<: *merge_train
+      when: never
     - *fork
     - *main
     - *mr-run-all-tests
