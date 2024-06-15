@@ -140,7 +140,8 @@
                 "enum": [
                   "daily",
                   "weekly",
-                  "monthly"
+                  "monthly",
+                  "weekday"
                 ]
               },
               "day": {
