@@ -1,3 +1,5 @@
+#syntax=docker/dockerfile:1.7-labs
+
 ARG BASE_IMAGE=registry.gitlab.com/dependabot-gitlab/core-images/bundler:latest
 
 FROM ${BASE_IMAGE} as production
@@ -8,9 +10,8 @@ ENV BUNDLE_PATH=vendor/bundle \
     BUNDLE_WITHOUT="development:test:assets" \
     RAILS_ENV=production
 
-# Copy gemfile and vendor cache
-COPY --chown=dependabot:dependabot Gemfile Gemfile.lock ./
-COPY --chown=dependabot:dependabot vendor/bundle vendor/bundle
+# Copy gemfile and gem cache
+COPY --chown=dependabot:dependabot --parents Gemfile Gemfile.lock vendor/bundle/ ./
 RUN set -eux; \
     bundle install --retry 5 \
     && bundle exec bootsnap precompile --gemfile \
@@ -18,7 +19,7 @@ RUN set -eux; \
     && bundle clean \
     && rm -rf vendor/bundle/ruby/*/cache
 
-COPY --chown=dependabot:dependabot ./ ./
+COPY --chown=dependabot:dependabot --exclude=vendor/bundle ./ ./
 
 # Precompile bootsnap code for faster boot times
 RUN set -eux; \
