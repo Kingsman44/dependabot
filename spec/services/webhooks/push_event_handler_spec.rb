@@ -3,7 +3,7 @@
 describe Webhooks::PushEventHandler, :aggregate_failures, :integration do
   subject { described_class }
 
-  let(:job) { instance_double("Sidekiq::Cron::Job", name: "#{project.name}:bundler:/", destroy: true) }
+  let(:job) { instance_double(Sidekiq::Cron::Job, name: "#{project.name}:bundler:/", destroy: true) }
   let(:project) { create(:project) }
 
   def commits(added: [], modified: [], removed: [])

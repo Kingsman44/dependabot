@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Update::JobsController, :integration, :anonymous_access, type: :request do
+describe Update::JobsController, :anonymous_access, :integration, type: :request do
   include_context "with api helper"
 
   let(:project) { create(:project) }
@@ -53,7 +53,7 @@ describe Update::JobsController, :integration, :anonymous_access, type: :request
       it "disables update job", :aggregate_failures do
         expect_status(200)
         expect(Sidekiq::Cron::Job.find(job_name).status).to eq("enabled")
-        expect(update_job.reload.enabled).to eq(true)
+        expect(update_job.reload.enabled).to be(true)
       end
     end
 
@@ -63,7 +63,7 @@ describe Update::JobsController, :integration, :anonymous_access, type: :request
       it "disables update job", :aggregate_failures do
         expect_status(200)
         expect(Sidekiq::Cron::Job.find(job_name).status).to eq("disabled")
-        expect(update_job.reload.enabled).to eq(false)
+        expect(update_job.reload.enabled).to be(false)
       end
     end
   end

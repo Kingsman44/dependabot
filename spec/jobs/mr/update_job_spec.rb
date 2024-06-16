@@ -5,7 +5,7 @@ describe Mr::UpdateJob, :integration, type: :job do
 
   include_context "with dependabot helper"
 
-  let(:gitlab) { instance_double("Gitlab::Client", merge_request: gitlab_mr, rebase_merge_request: nil) }
+  let(:gitlab) { instance_double(Gitlab::Client, merge_request: gitlab_mr, rebase_merge_request: nil) }
   let(:container_runner) { Container::Compose::Runner }
 
   let(:config_yaml) do

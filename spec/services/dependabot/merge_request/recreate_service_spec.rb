@@ -11,8 +11,8 @@ describe Dependabot::MergeRequest::RecreateService, :integration do
 
   include_context "with dependabot helper"
 
-  let(:gitlab) { instance_double("Gitlab::Client", resolve_merge_request_discussion: nil) }
-  let(:pr_updater) { instance_double("Dependabot::PullRequestUpdater", update: nil) }
+  let(:gitlab) { instance_double(Gitlab::Client, resolve_merge_request_discussion: nil) }
+  let(:pr_updater) { instance_double(Dependabot::PullRequestUpdater, update: nil) }
   let(:dependencies) { [dependency] }
 
   let(:config_yaml) do

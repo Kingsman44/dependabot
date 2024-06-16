@@ -46,9 +46,9 @@ RSpec.shared_context "with system helper" do
     failures = resp.dig(:history, :failures)
 
     aggregate_failures do
-      expect(verified).to eq(true), "Expected all mocks to be verified"
-      expect(unused).to eq(nil), "Expected no unused mocks: #{JSON.pretty_generate(unused)}"
-      expect(failures).to eq(nil), "Expected to not have failures: #{JSON.pretty_generate(failures)}"
+      expect(verified).to be(true), "Expected all mocks to be verified"
+      expect(unused).to be_nil, "Expected no unused mocks: #{JSON.pretty_generate(unused)}"
+      expect(failures).to be_nil, "Expected to not have failures: #{JSON.pretty_generate(failures)}"
     end
   end
 

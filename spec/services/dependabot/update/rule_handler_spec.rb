@@ -11,7 +11,7 @@ describe Dependabot::Update::RuleHandler do
 
   include_context "with dependabot helper"
 
-  let(:checker) { instance_double("Dependabot::Bundler::UpdateChecker") }
+  let(:checker) { instance_double(Dependabot::Bundler::UpdateChecker) }
   let(:latest_version) { "2.2.1" }
   let(:versioning_strategy) { :bump_versions }
   let(:config_entry) do

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 describe Gitlab::Hooks::Remover do
-  let(:gitlab) { instance_double("Gitlab::Client", delete_project_hook: nil) }
+  let(:gitlab) { instance_double(Gitlab::Client, delete_project_hook: nil) }
   let(:project_name) { "project name" }
   let(:webhook_id) { 1 }
 

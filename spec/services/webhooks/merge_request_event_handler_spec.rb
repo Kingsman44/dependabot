@@ -2,7 +2,7 @@
 
 describe Webhooks::MergeRequestEventHandler, :integration do
   let(:gitlab) do
-    instance_double("Gitlab::Client", create_branch: "response", accept_merge_request: nil, rebase_merge_request: nil)
+    instance_double(Gitlab::Client, create_branch: "response", accept_merge_request: nil, rebase_merge_request: nil)
   end
 
   let(:config_yaml) do

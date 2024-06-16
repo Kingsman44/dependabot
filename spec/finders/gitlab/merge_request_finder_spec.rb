@@ -7,7 +7,7 @@ describe Gitlab::MergeRequestFinder do
 
   include_context "with dependabot helper"
 
-  let(:gitlab) { instance_double("Gitlab::Client", merge_requests: [mr]) }
+  let(:gitlab) { instance_double(Gitlab::Client, merge_requests: [mr]) }
   let(:mr) { Gitlab::ObjectifiedHash.new(iid: 1) }
   let(:search_params) do
     {

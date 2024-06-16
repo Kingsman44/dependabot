@@ -29,8 +29,8 @@ end
 describe Dependabot::Projects::Registration::Service, :integration do
   subject(:sync) { described_class }
 
-  let(:gitlab) { instance_double("Gitlab::Client", projects: projects_response) }
-  let(:projects_response) { instance_double("Gitlab::PaginatedResponse") }
+  let(:gitlab) { instance_double(Gitlab::Client, projects: projects_response) }
+  let(:projects_response) { instance_double(Gitlab::PaginatedResponse) }
 
   let(:config_yaml) do
     <<~YAML
@@ -107,8 +107,8 @@ describe Dependabot::Projects::Registration::Service, :integration do
 
   context "with ignored project pattern matching" do
     before do
-      allow(AppConfig).to receive(:project_registration_allow_pattern).and_return(project.name)
-      allow(AppConfig).to receive(:project_registration_ignore_pattern).and_return(project.name)
+      allow(AppConfig).to receive_messages(project_registration_allow_pattern: project.name,
+                                           project_registration_ignore_pattern: project.name)
     end
 
     it_behaves_like "project registration skipped"

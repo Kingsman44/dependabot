@@ -9,7 +9,7 @@ describe Webhooks::IssueEventHandler, :integration do
 
   context "with existing open vulnerability issue" do
     it "updates status to closed" do
-      expect(issue_handler).to eq(true)
+      expect(issue_handler).to be(true)
       expect(vulnerability_issue.reload.status).to eq("closed")
     end
   end

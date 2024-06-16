@@ -3,11 +3,11 @@
 describe Dependabot::MergeRequest::CreateService, :integration do
   include_context "with dependabot helper"
 
-  let(:pr_updater) { instance_double("Dependabot::PullRequestUpdater", update: nil) }
+  let(:pr_updater) { instance_double(Dependabot::PullRequestUpdater, update: nil) }
 
   let(:gitlab) do
     instance_double(
-      "Gitlab::Client",
+      Gitlab::Client,
       rebase_merge_request: nil,
       accept_merge_request: nil,
       merge_request_approval_state: nil,
@@ -17,7 +17,7 @@ describe Dependabot::MergeRequest::CreateService, :integration do
 
   let(:mr_creator) do
     instance_double(
-      "Gitlab::MergeRequest::Creator",
+      Gitlab::MergeRequest::Creator,
       branch_name: source_branch,
       commit_message: commit_message,
       call: create_mr_return
@@ -26,7 +26,7 @@ describe Dependabot::MergeRequest::CreateService, :integration do
 
   let(:fetcher) do
     instance_double(
-      "Dependabot::FileFetcher",
+      Dependabot::FileFetchers::Base,
       files: "files",
       commit: "commit",
       source: Dependabot::Source.new(
@@ -151,7 +151,7 @@ describe Dependabot::MergeRequest::CreateService, :integration do
     allow(Gitlab::MergeRequest::Commenter).to receive(:call)
   end
 
-  describe "standalone", :standalone, :aggregate_failures do
+  describe "standalone", :aggregate_failures, :standalone do
     let(:existing_mr) { nil }
 
     context "with auto-merge" do
@@ -236,10 +236,12 @@ describe Dependabot::MergeRequest::CreateService, :integration do
           let(:create_mr_return) { nil }
 
           before do
-            allow(gitlab).to receive(:user).and_return(Gitlab::ObjectifiedHash.new({ "username" => "test" }))
-            allow(gitlab).to receive(:merge_request_approval_state).and_return(Gitlab::ObjectifiedHash.new({
-              "rules" => [{ "approved_by" => [{ "username" => "test" }] }]
-            }))
+            allow(gitlab).to receive_messages(
+              user: Gitlab::ObjectifiedHash.new({ "username" => "test" }),
+              merge_request_approval_state: Gitlab::ObjectifiedHash.new({
+                "rules" => [{ "approved_by" => [{ "username" => "test" }] }]
+              })
+            )
           end
 
           it "skips already approved merge request" do
@@ -301,7 +303,7 @@ describe Dependabot::MergeRequest::CreateService, :integration do
       let(:closed_mr) { mr }
 
       it "skips mr creation" do
-        expect(create_mr).to eq(nil)
+        expect(create_mr).to be_nil
         expect(mr_creator).not_to have_received(:call)
         expect(pr_updater).not_to have_received(:update)
         expect(gitlab).not_to have_received(:accept_merge_request)

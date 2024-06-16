@@ -32,12 +32,12 @@ describe Gitlab::MergeRequest::Creator, :integration do
     YAML
   end
 
-  let(:pr_creator) { instance_double("Dependabot::PullRequestCreator", gitlab_creator: gitlab_creator) }
+  let(:pr_creator) { instance_double(Dependabot::PullRequestCreator, gitlab_creator: gitlab_creator) }
 
-  let(:gitlab) { instance_double("Gitlab::Client") }
+  let(:gitlab) { instance_double(Gitlab::Client) }
   let(:gitlab_creator) do
     instance_double(
-      "Dependabot::PullRequestCreator::Gitlab",
+      Dependabot::PullRequestCreator::Gitlab,
       create: mr,
       branch_name: source_branch,
       commit_message: commit_message

@@ -492,7 +492,7 @@ describe Dependabot::Update::Runner, :integration do
 
         expect(Dependabot::Config::Fetcher).to have_received(:call).with(project.name)
         expect(Dependabot::MergeRequest::CreateService).to have_received(:call).once
-        expect(create_calls.first[:project].forked_from_id).to eq(nil)
+        expect(create_calls.first[:project].forked_from_id).to be_nil
       end
     end
 

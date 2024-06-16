@@ -22,7 +22,7 @@ module Dependabot
 
       # Get FileFetcher
       #
-      # @return [Dependabot::FileFetcher]
+      # @return [Dependabot::FileFetchers::Base]
       def call
         Dependabot::FileFetchers.for_package_manager(config_entry[:package_manager]).new(
           credentials: credentials,

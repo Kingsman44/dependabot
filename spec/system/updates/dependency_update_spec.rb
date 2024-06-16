@@ -104,8 +104,8 @@ describe "dependency updates", :system, type: :request do
         service.call(*args.values)
 
         expect(mrs.map(&:main_dependency)).to eq(%w[faker rubocop])
-        expect(mrs.find { |mr| mr.main_dependency == "faker" }.auto_merge).to eq(true)
-        expect(mrs.find { |mr| mr.main_dependency == "rubocop" }.auto_merge).to eq(false)
+        expect(mrs.find { |mr| mr.main_dependency == "faker" }.auto_merge).to be(true)
+        expect(mrs.find { |mr| mr.main_dependency == "rubocop" }.auto_merge).to be(false)
         expect(update_job.reload.dependency_files).to eq(["Gemfile", "Gemfile.lock"])
         expect(update_run.log_entries).not_to be_empty
 

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 describe Gitlab::Hooks::Creator do
-  let(:gitlab) { instance_double("Gitlab::Client") }
+  let(:gitlab) { instance_double(Gitlab::Client) }
   let(:project_name) { "project_name" }
   let(:branch) { "master" }
   let(:dependabot_url) { "https://test.com" }
