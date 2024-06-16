@@ -4,6 +4,7 @@
 stages:
   - compile
   - build
+  - multi-arch
   - static analysis
   - test
   - report
@@ -122,7 +123,8 @@ build-ecosystem-images:
 build-core-multiarch-images:
   extends:
     - .build_core_multiarch_image
-    - .rules:build-core-image
+    - .rules:build-core-multiarch-images
+  stage: multi-arch
   needs:
     - job: build-core-image
       optional: true
@@ -132,7 +134,8 @@ build-core-multiarch-images:
 build-ecosystem-multiarch-images:
   extends:
     - .build_ecosystem_multiarch_images
-    - .rules:build-ecosystem-images
+    - .rules:build-ecosystem-multiarch-images
+  stage: multi-arch
   needs:
     - job: build-ecosystem-images
       optional: true
@@ -195,15 +198,6 @@ rspec system-test:
     - job: cache-dependencies
       optional: true
 
-playwright e2e-test:
-  extends:
-    - .e2e-test
-    - .rules:e2e-test
-  needs:
-    - job: build-core-multiarch-images
-    - job: cache-dependencies
-      optional: true
-
 migration-test:
   extends:
     - .migration-test
@@ -212,12 +206,28 @@ migration-test:
     - job: cache-dependencies
       optional: true
 
+# Image build dependencies are optional due to skipped arm jobs
+playwright e2e-test:
+  extends:
+    - .e2e-test
+    - .rules:e2e-test
+  needs:
+    - job: cache-dependencies
+      optional: true
+    - job: build-core-image
+      optional: true
+    - job: build-core-multiarch-images
+      optional: true
+
 standalone-full-run-test:
   extends:
     - .standalone-test
     - .rules:standalone-test
   needs:
-    - build-core-multiarch-images
+    - job: build-bundler-image
+      optional: true
+    - job: build-core-multiarch-images
+      optional: true
 
 # ======================================================================================================================
 # Reporting
