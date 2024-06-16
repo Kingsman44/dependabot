@@ -91,7 +91,7 @@ describe "rake" do # rubocop:disable RSpec/DescribeClass
     end
   end
 
-  describe "dependabot:register", integration: true do
+  describe "dependabot:register", :integration do
     let(:project_name) { "test-project" }
     let(:project) { Project.new(name: project_name) }
 
@@ -108,7 +108,7 @@ describe "rake" do # rubocop:disable RSpec/DescribeClass
     end
   end
 
-  describe "dependabot:register_project", integration: true do
+  describe "dependabot:register_project", :integration do
     let(:project_name) { "test-project" }
     let(:project_access_token) { "test-token" }
     let(:project) { Project.new(name: project_name) }
@@ -139,7 +139,7 @@ describe "rake" do # rubocop:disable RSpec/DescribeClass
     end
   end
 
-  describe "dependabot:remove", integration: true do
+  describe "dependabot:remove", :integration do
     let(:project_name) { "test-project" }
 
     before do
@@ -165,7 +165,7 @@ describe "rake" do # rubocop:disable RSpec/DescribeClass
   end
 
   describe "background_tasks:check_redis" do
-    let(:redis) { instance_double("RedisClient", call: nil, close: nil) }
+    let(:redis) { instance_double(RedisClient, call: nil, close: nil) }
 
     before do
       allow(RedisClient).to receive_message_chain("config.new_client.with").and_yield(redis)

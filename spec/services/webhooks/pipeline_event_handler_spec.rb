@@ -3,7 +3,7 @@
 describe Webhooks::PipelineEventHandler, :integration do
   include_context "with dependabot helper"
 
-  let(:gitlab) { instance_double("Gitlab::Client", accept_merge_request: nil) }
+  let(:gitlab) { instance_double(Gitlab::Client, accept_merge_request: nil) }
 
   let(:project) do
     create(

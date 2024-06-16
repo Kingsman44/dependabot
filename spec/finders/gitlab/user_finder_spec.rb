@@ -3,9 +3,9 @@
 describe Gitlab::UserFinder do
   subject(:user_finder_return) { described_class.find(usernames) }
 
-  let(:gitlab) { instance_double("Gitlab::Client", user_search: [user1, user2]) }
-  let(:user1) { Gitlab::ObjectifiedHash.new(id: 1, username: "test") }
-  let(:user2) { Gitlab::ObjectifiedHash.new(id: 2, username: "test2") }
+  let(:gitlab) { instance_double(Gitlab::Client, user_search: [first_user, second_user]) }
+  let(:first_user) { Gitlab::ObjectifiedHash.new(id: 1, username: "test") }
+  let(:second_user) { Gitlab::ObjectifiedHash.new(id: 2, username: "test2") }
 
   before do
     allow(Gitlab::ClientWithRetry).to receive(:current) { gitlab }

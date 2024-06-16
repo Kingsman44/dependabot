@@ -141,7 +141,7 @@ describe Dependabot::Options::All do
     end
 
     it "sets reject_external_code: true" do
-      expect(parsed_config[:updates].first[:reject_external_code]).to eq(true)
+      expect(parsed_config[:updates].first[:reject_external_code]).to be(true)
     end
   end
 
@@ -158,7 +158,7 @@ describe Dependabot::Options::All do
     end
 
     it "sets reject_external_code: false by default" do
-      expect(parsed_config[:updates].first[:reject_external_code]).to eq(false)
+      expect(parsed_config[:updates].first[:reject_external_code]).to be(false)
     end
   end
 
@@ -177,7 +177,7 @@ describe Dependabot::Options::All do
     end
 
     it "sets vulnerability alerts to disabled" do
-      expect(parsed_config[:updates].first.dig(:vulnerability_alerts, :enabled)).to eq(false)
+      expect(parsed_config[:updates].first.dig(:vulnerability_alerts, :enabled)).to be(false)
     end
   end
 

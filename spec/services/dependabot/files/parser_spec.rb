@@ -3,7 +3,7 @@
 describe Dependabot::Files::Parser do
   include_context "with dependabot helper"
 
-  let(:parser) { instance_double("Dependabot::Bundler::FileParser", parse: nil) }
+  let(:parser) { instance_double(Dependabot::Bundler::FileParser, parse: nil) }
   let(:config_entry) { updates_config.first }
   let(:credentials) { [*Credentials.call(nil), *registries.values] }
 

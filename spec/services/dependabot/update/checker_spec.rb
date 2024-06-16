@@ -14,8 +14,8 @@ describe Dependabot::Update::Checker, :integration do
 
   include_context "with dependabot helper"
 
-  let(:checker) { instance_double("Dependabot::Bundler::UpdateChecker") }
-  let(:rule_handler) { instance_double("Dependabot::RuleHandler") }
+  let(:checker) { instance_double(Dependabot::Bundler::UpdateChecker) }
+  let(:rule_handler) { instance_double(Dependabot::Update::RuleHandler) }
   let(:latest_version) { "2.2.1" }
   let(:vulnerable) { false }
   let(:up_to_date) { false }
@@ -105,8 +105,7 @@ describe Dependabot::Update::Checker, :integration do
     allow(checker).to receive(:can_update?).with(requirements_to_unlock: :all) { can_update_all_unlock }
     allow(checker).to receive(:can_update?).with(requirements_to_unlock: :none) { can_update_none_unlock }
     allow(checker).to receive(:latest_version) { Gem::Version.new(latest_version) }
-    allow(checker).to receive(:conflicting_dependencies).and_return([])
-    allow(checker).to receive(:ignored_versions).and_return([])
+    allow(checker).to receive_messages(conflicting_dependencies: [], ignored_versions: [])
   end
 
   context "when update version is ignored" do

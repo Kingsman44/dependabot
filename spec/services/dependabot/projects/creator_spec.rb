@@ -20,7 +20,7 @@ describe Dependabot::Projects::Creator, :integration do
     YAML
   end
 
-  let(:gitlab) { instance_double("Gitlab::Client") }
+  let(:gitlab) { instance_double(Gitlab::Client) }
   let(:project) { build(:project, config_yaml: config_yaml) }
   let(:branch) { "master" }
   let(:hook_id) { Faker::Number.number(digits: 10) }
@@ -55,7 +55,7 @@ describe Dependabot::Projects::Creator, :integration do
       .and_return(config_yaml)
     allow(gitlab).to receive(:project_hooks).with(project.name).and_return(
       instance_double(
-        "Gitlab::PaginatedResponse",
+        Gitlab::PaginatedResponse,
         auto_paginate: [
           Gitlab::ObjectifiedHash.new(id: upstream_hook_id, url: "#{AppConfig.dependabot_url}/api/v2/hooks")
         ]

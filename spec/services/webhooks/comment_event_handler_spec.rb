@@ -10,7 +10,7 @@ describe Webhooks::CommentEventHandler, :integration do
     )
   end
 
-  let(:gitlab) { instance_double("Gitlab::Client", rebase_merge_request: nil, resolve_merge_request_discussion: nil) }
+  let(:gitlab) { instance_double(Gitlab::Client, rebase_merge_request: nil, resolve_merge_request_discussion: nil) }
   let(:project) { build(:project_with_mr) }
   let(:mr_iid) { project.merge_requests.first.iid }
   let(:job) { Mr::RecreateJob }

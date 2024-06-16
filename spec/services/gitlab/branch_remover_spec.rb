@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 describe Gitlab::BranchRemover do
-  let(:gitlab) { instance_double("Gitlab::Client", delete_branch: "", branch: "") }
+  let(:gitlab) { instance_double(Gitlab::Client, delete_branch: "", branch: "") }
   let(:project_name) { "project-name" }
   let(:branch) { "branch-name" }
 

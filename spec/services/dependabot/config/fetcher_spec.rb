@@ -10,7 +10,7 @@ describe Dependabot::Config::Fetcher do
   let(:config) { Configuration.new(updates: updates_config, registries: registries) }
 
   let(:gitlab) do
-    instance_double("Gitlab::Client",
+    instance_double(Gitlab::Client,
                     project: Gitlab::ObjectifiedHash.new(default_branch: default_branch),
                     file_contents: raw_config)
   end
