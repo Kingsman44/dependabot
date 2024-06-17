@@ -231,6 +231,14 @@
         - Dockerfile.ecosystem
     - *mr-build-arm-images
 
+.rules:cache-docker-build-gems:
+  rules:
+    - <<: *mr
+      changes:
+        - Gemfile
+        - Gemfile.lock
+    - !reference [.rules:build-core-image, rules]
+
 # ---------------------------------------------------------------------------------------------
 # Static analysis stage rules
 # ---------------------------------------------------------------------------------------------
