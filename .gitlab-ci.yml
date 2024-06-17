@@ -70,7 +70,7 @@ cache-dependencies:
 cache-docker-build-gems:
   extends:
     - .cache_docker_build_gems
-    - .rules:build-core-image
+    - .rules:cache-docker-build-gems
 
 # ======================================================================================================================
 # Compile Stage
