@@ -8,7 +8,7 @@ gem "anyway_config", "~> 2.6"
 gem "bcrypt", "~> 3.1"
 gem "bootsnap", ">= 1.4.2", require: false
 gem "dartsass-sprockets", "~> 3.1"
-gem "dependabot-omnibus", "0.261.0"
+gem "dependabot-omnibus", "0.261.1"
 gem "gitlab", "~> 4.19", github: "andrcuns/gitlab", branch: "merge-trains-endpoint"
 gem "grape", "~> 2.0"
 gem "grape-entity", "~> 1.0"
