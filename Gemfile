@@ -72,7 +72,7 @@ end
 group :development do
   gem "grape-swagger-entity", "~> 0.5.4"
   gem "grape-swagger-representable", "~> 0.2.2"
-  gem "pry-rails", "~> 0.3.9"
+  gem "pry-rails", "~> 0.3.11"
   gem "ruby-lsp", "~> 0.17.2"
   gem "semver2", "~> 3.4", require: false
   gem "solargraph", "~> 0.50.0", require: false
