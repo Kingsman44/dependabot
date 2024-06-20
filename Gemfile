@@ -56,7 +56,7 @@ group :test do
   gem "reek", "~> 6.3", require: false
   gem "rspec", "~> 3.13"
   gem "rspec_junit_formatter", "~> 0.6.0"
-  gem "rspec-rails", "~> 6.1.2"
+  gem "rspec-rails", "~> 6.1.3"
   gem "rspec-sidekiq", "~> 5.0", require: false
   gem "rubocop", "~> 1.64.1", require: false
   gem "rubocop-factory_bot", "~> 2.26", require: false
