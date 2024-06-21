@@ -4,6 +4,8 @@ class ApplicationController < ActionController::Base
   include ApplicationHelper
   include Authentication
 
+  protect_from_forgery with: :exception
+
   private
 
   # Add success notification
