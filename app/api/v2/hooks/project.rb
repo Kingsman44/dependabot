@@ -15,13 +15,6 @@ module V2
           ApplicationHelper.log(:warn, "Received webhook for unknown project: #{project_name}")
         end
 
-        # Is event supported
-        #
-        # @return [Boolean]
-        def event_supported?
-          %w[push merge_request pipeline note issue work_item].include?(params[:object_kind])
-        end
-
         # Handle push hook event
         #
         # @return [<Project, nil>]
@@ -147,9 +140,18 @@ module V2
         ]
       end
       post :hooks do
-        error!("Event not supported", 400) unless event_supported?
+        handlers = {
+          push: -> { push },
+          merge_request: -> { merge_request },
+          pipeline: -> { pipeline },
+          note: -> { note },
+          issue: -> { issue },
+          work_item: -> { work_item }
+        }
 
-        present send(params[:object_kind])
+        present handlers.fetch(
+          params[:object_kind].to_sym, -> { error!("Event '#{params[:object_kind]}' not supported", 400) }
+        ).call
       end
     end
   end

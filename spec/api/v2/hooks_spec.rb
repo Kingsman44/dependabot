@@ -183,7 +183,7 @@ describe V2::Hooks, :aggregate_failures, type: :request do
           receive_webhook
 
           expect_status(400)
-          expect_json(error: "Event not supported")
+          expect_json(error: "Event 'tag_push' not supported")
         end
       end
     end
