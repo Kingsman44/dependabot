@@ -37,12 +37,17 @@ export default class extends Controller {
     const active = this.currentlyActiveTabPane().id === "active";
     const form = event.target;
     const formData = new FormData(form);
-    const params = new URLSearchParams([...formData.entries(), ["active", active]]).toString();
+    const params = new URLSearchParams([["active", active], ...formData.entries()]).toString();
     const uri = form.getAttribute("action");
     this.renderProjectsTable(`${uri}?${params}`, this.currentlyActiveTabPane().id);
   }
 
   renderProjectsTable(url, id) {
+    if (!url.match(/^\/projects\/table\?active=(true|false)(\&project_name=\S+)?(\&page=\d+)?$/)) {
+      console.error(`${url} is not a valid URL`);
+      return this.renderAlert(id);
+    }
+
     fetch(url, {
       method: "GET",
       headers: {
@@ -58,12 +63,7 @@ export default class extends Controller {
         return response.text();
       })
       .then((html) => (this.tabPane(id).innerHTML = html))
-      .catch(() => {
-        this.tabPane(id).innerHTML = this.errorHtml;
-
-        const alert = document.getElementById("projects-fetch-alert");
-        alert.addEventListener("closed.bs.alert", () => location.reload());
-      });
+      .catch(() => this.renderAlert(id));
   }
 
   tabPane(id) {
@@ -72,5 +72,12 @@ export default class extends Controller {
 
   currentlyActiveTabPane() {
     return this.tabPaneTargets.find((tabPane) => tabPane.classList.contains("active"));
+  }
+
+  renderAlert(id) {
+    this.tabPane(id).innerHTML = this.errorHtml;
+
+    const alert = document.getElementById("projects-fetch-alert");
+    alert.addEventListener("closed.bs.alert", () => location.reload());
   }
 }
