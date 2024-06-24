@@ -18,3 +18,5 @@ Webhooks can be created manually. For all integrations to work correctly, follow
 - `Merge request events`
 - `Comments`
 - `Pipeline events`
+
+`${dependabot_url}` must be url of your app instance that can be accessed from `GitLab` instance being used. If `Secret token` field is configured, it must correspond to value configured via [`SETTINGS__GITLAB_AUTH_TOKEN`](./environment.md#webhooks) environment variable.
