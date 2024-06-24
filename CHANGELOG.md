@@ -1,3 +1,25 @@
+## 3.17.0-alpha.1 (2024-06-24)
+
+### ⚠️ Security updates (3 changes)
+
+- [Add url origin validation to prevent SSRF](dependabot-gitlab/dependabot@6fd228741d0402d37a82426b6dafdc64dbf7e984) by @andrcuns. See merge request dependabot-gitlab/dependabot!2986
+- [Remove user controlled method call](dependabot-gitlab/dependabot@1f447c76c12da7b04323d68da445251c166dc3c0) by @andrcuns. See merge request dependabot-gitlab/dependabot!2987
+- [Enable rails request forgery protection](dependabot-gitlab/dependabot@42a22d36d19a9ebbd12482b7737914fd6978e5ae) by @andrcuns. See merge request dependabot-gitlab/dependabot!2988
+
+### 📦 Dependency updates (2 changes)
+
+- [Bump grape from 2.0.0 to 2.1.1](dependabot-gitlab/dependabot@dadcc0135f98d4849208b286be51efe36d39a302) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2990
+- [Bump dependabot-omnibus from 0.261.1 to 0.262.0](dependabot-gitlab/dependabot@89e1211e53b2401a5714e5eaa3fd522645399adb) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2989
+
+### 📦🔧 Development dependency updates (2 changes)
+
+- [Bump pry-rails from 0.3.9 to 0.3.11](dependabot-gitlab/dependabot@d8e279a311baba20d296b51448bebe2ab990e877) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2985
+- [Bump rspec-rails from 6.1.2 to 6.1.3](dependabot-gitlab/dependabot@6e79c218207f15e92107decde439721a2d340297) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2984
+
+### 📄 Documentation updates (1 change)
+
+- [Improve documentation on webhook configuration](dependabot-gitlab/dependabot@e396c9d76ef1e99147a7de933366634e0f0b1398) by @andrcuns.
+
 ## 3.16.1-alpha.1 (2024-06-20)
 
 ### 🐞 Bug Fixes (1 change)
