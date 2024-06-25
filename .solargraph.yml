@@ -1,6 +1,8 @@
 ---
 include:
   - "**/*.rb"
+exclude:
+ - spec/**/*
 require:
   - dependabot/omnibus
 domains: []
@@ -10,5 +12,6 @@ reporters:
   - update_errors
 plugins:
   - solargraph-rails
+  - solargraph-rspec
 require_paths: []
 max_files: 5000
