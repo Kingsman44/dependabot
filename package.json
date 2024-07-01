@@ -16,7 +16,7 @@
   "devDependencies": {
     "@playwright/test": "^1.45.0",
     "@types/js-yaml": "^4.0.9",
-    "@types/node": "^20.14.8",
+    "@types/node": "^20.14.9",
     "allure-playwright": "^2.15.1",
     "docker-compose": "^0.24.8",
     "handlebars": "^4.7.8",
