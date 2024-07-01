@@ -14,7 +14,7 @@
   },
   "author": "andrejs",
   "devDependencies": {
-    "@playwright/test": "^1.44.1",
+    "@playwright/test": "^1.45.0",
     "@types/js-yaml": "^4.0.9",
     "@types/node": "^20.14.8",
     "allure-playwright": "^2.15.1",
