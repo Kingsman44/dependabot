@@ -19,6 +19,9 @@ updates:
       include: "scope"
       trailers:
         - changelog: "dep"
+    author-details:
+      name: "Dependabot"
+      email: "dependabot@example.com"
     milestone: 0.0.1
     ignore:
       - dependency-name: rspec

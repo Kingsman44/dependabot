@@ -257,6 +257,26 @@
               }
             }
           },
+          "author-details": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Author name to use for commits.",
+                "examples": [
+                  "Dependabot"
+                ]
+              },
+              "email": {
+                "type": "string",
+                "description": "Author email to use for commits.",
+                "examples": [
+                  "dependabot@example.com"
+                ]
+              }
+            }
+          },
           "allow": {
             "type": "array",
             "items": {

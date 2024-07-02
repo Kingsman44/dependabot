@@ -310,4 +310,25 @@ describe Dependabot::Options::All do
       expect { parsed_config }.to raise_error(Schemas::ValidationError, validation_error(invalid_config_error))
     end
   end
+
+  context "with non-default author details" do
+    let(:config_yml) do
+      <<~YAML
+        version: 2
+        updates:
+          - package-ecosystem: bundler
+            directory: "/"
+            author-details:
+              name: "Update Bot"
+              email: "bot@example.com"
+      YAML
+    end
+
+    it "sets author details" do
+      expect(parsed_config[:updates].first[:author_details]).to eq({
+        name: "Update Bot",
+        email: "bot@example.com"
+      })
+    end
+  end
 end
