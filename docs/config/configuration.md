@@ -95,6 +95,7 @@ updates:
     registries: 'default: "*"'
     labels: 'default: none'
     commit-message: 'default: none'
+    author-details: 'default: none'
     milestone: 'default: none'
     ignore: 'default: none'
     assignees: 'default: none'
@@ -390,6 +391,16 @@ Similar to development dependency commit message prefix, it is possible to pass 
 commit-message:
   trailers-development:
     - changelog: "development-dependencies"
+```
+
+### Author details
+
+By default, commits made by Dependabot will be using the author details of the user tied to the auth token. This can be overriden by specifying details in the `author-details` key.
+
+```yaml
+author-details:
+  name: "Dependabot"
+  email: "dependabot@example.com"
 ```
 
 ### Updater options

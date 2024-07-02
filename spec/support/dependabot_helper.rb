@@ -113,6 +113,10 @@ RSpec.shared_context("with dependabot helper") do
           trailers: {
             changelog: "dep"
           }
+        },
+        author_details: {
+          email: "dependabot@example.com",
+          name: "Dependabot"
         }
       }
     ]
