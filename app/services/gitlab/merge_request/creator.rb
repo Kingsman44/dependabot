@@ -166,6 +166,7 @@ module Gitlab
           reviewers: { approvers: approvers, reviewers: reviewers }.compact,
           milestone: milestone_id,
           commit_message_options: commit_message_options,
+          author_details: author_details,
           **config_entry.slice(*MR_OPTIONS)
         }
       end
@@ -183,6 +184,13 @@ module Gitlab
         return opts.merge({ trailers: trailers_dev }) if !production? && trailers_dev
 
         opts
+      end
+
+      # Author details
+      #
+      # @return [Hash]
+      def author_details
+        config_entry[:author_details] || {}
       end
 
       # Squash merge request on auto-merge
