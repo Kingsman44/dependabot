@@ -86,6 +86,7 @@ describe Gitlab::MergeRequest::Creator, :integration do
       milestone: milestone_id,
       label_language: true,
       commit_message_options: {},
+      author_details: {},
       **config_entry.slice(*mr_opt_keys)
     }
   end
