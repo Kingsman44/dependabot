@@ -39,6 +39,7 @@ module Dependabot
               **Main.new(project, configuration, yml[:registries]).transform,
               **Branch.new(configuration).transform,
               **CommitMessage.new(configuration).transform,
+              **AuthorDetails.new(configuration).transform,
               **Rules.new(configuration).transform,
               **AutoMerge.new(configuration).transform,
               **Rebase.new(configuration).transform,
