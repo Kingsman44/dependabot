@@ -1,3 +1,34 @@
+## 3.18.0-alpha.1 (2024-07-03)
+
+### 🚀 New features (1 change)
+
+- [Add support for author_details configuration](dependabot-gitlab/dependabot@b807c61ddcc1215ec468ffcde3a1aea50a09d69c) by @clupprich. See merge request dependabot-gitlab/dependabot!3003
+
+### 📦 Dependency updates (4 changes)
+
+- [Bump sidekiq from 7.2.4 to 7.3.0](dependabot-gitlab/dependabot@0d9856c0be4ede3b5d7a0bcba1834ffc031f8cdf) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3008
+- [Bump dependabot-omnibus from 0.262.0 to 0.263.0](dependabot-gitlab/dependabot@9fa1b8da255a08f7d81a9824f6c336b17d2e7fe3) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3001
+- [Bump grape from 2.1.1 to 2.1.2](dependabot-gitlab/dependabot@32bea0a2a6e72364523d3adadedc02769d7b3142) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3000
+- [Bump sentry-rails from 5.17.3 to 5.18.0](dependabot-gitlab/dependabot@0133c1b100d994c2e43981a321be884bf89d7afb) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2995
+
+### 📦🔧 Development dependency updates (6 changes)
+
+- [Bump vue from 3.4.30 to 3.4.31](dependabot-gitlab/dependabot@b94ed9026276e1e12cf8423c5abbdea86b41d093) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3007
+- [Bump @types/node from 20.14.8 to 20.14.9](dependabot-gitlab/dependabot@11812adc4953f9147732168df335989d969ec036) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3006
+- [Bump @playwright/test from 1.44.1 to 1.45.0](dependabot-gitlab/dependabot@04fe306147baf67dd709e5f4d2cf69e6bf30c7fd) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3005
+- [Bump rubocop-rails from 2.25.0 to 2.25.1](dependabot-gitlab/dependabot@4bdf7ed3a07b99a27e358dfa2da7e14fb130a6b2) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3002
+- [Bump vue from 3.4.29 to 3.4.30](dependabot-gitlab/dependabot@3356bd02b1e7fc246dce5031e75318155c30e521) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2993
+- [Bump @types/node from 20.14.2 to 20.14.8](dependabot-gitlab/dependabot@a97fb1732201d3a7250a3ff3b4e8e691f0e7c89a) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2992
+
+### 🚀 Deployment changes (2 changes)
+
+- [Bump hashicorp/google from 5.34.0 to 5.35.0 in /deploy](dependabot-gitlab/dependabot@48842df2a62f83ca771c9a49a87a0727b32421f2) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3004
+- [Bump hashicorp/google from 5.33.0 to 5.34.0 in /deploy](dependabot-gitlab/dependabot@ca8cba04ee7fc7043eeede1f137089c8190ffd81) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!2991
+
+### dependencies (1 change)
+
+- [Add solargraph-rspec gem dependency](dependabot-gitlab/dependabot@700c6cadc2098cd868fceae04ca2c7893131f4b3) by @andrcuns. See merge request dependabot-gitlab/dependabot!2994
+
 ## 3.17.0-alpha.1 (2024-06-24)
 
 ### ⚠️ Security updates (3 changes)
