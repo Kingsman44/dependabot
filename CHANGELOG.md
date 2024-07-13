@@ -1,3 +1,28 @@
+## 3.18.1-alpha.1 (2024-07-13)
+
+### 📦 Dependency updates (6 changes)
+
+- [Bump json-schema from 4.3.0 to 4.3.1](dependabot-gitlab/dependabot@964602df4f7401dfd04f17640ef09bc020bb1ad3) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3024
+- [Downgrade parser from 3.3.4.0 to 3.3.2.0](dependabot-gitlab/dependabot@1a1d2a75ff174490b6d30322f39247519a274813) by @andrcuns. See merge request dependabot-gitlab/dependabot!3023
+- [Bump dependabot-omnibus from 0.264.0 to 0.265.0](dependabot-gitlab/dependabot@594c78b292780fb8db555a00523d779f016a3df6) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3020
+- [Bump dependabot-omnibus from 0.263.0 to 0.264.0](dependabot-gitlab/dependabot@bffa70de90b98383f7207749bb6fb8edad014a61) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3013
+- [Bump sentry-rails from 5.18.0 to 5.18.1](dependabot-gitlab/dependabot@dc5e3324bd694645db4aa9e5d2571bf1e98e7c1d) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3010
+- [Bump sentry-sidekiq from 5.18.0 to 5.18.1](dependabot-gitlab/dependabot@be9b1fb2b276515efbdd9efb8bedfa8f85bbc12f) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3011
+
+### 📦🔧 Development dependency updates (7 changes)
+
+- [Bump rubocop-rspec from 3.0.2 to 3.0.3](dependabot-gitlab/dependabot@83c7c7c3236cd34d9ebf9008e8caaafb0082180f) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3021
+- [Bump solargraph-rspec from 0.2.2 to 0.3.0](dependabot-gitlab/dependabot@88bbee4fbf02ee4262ca7afbb55a42f9766e6a4e) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3019
+- [Bump rubocop from 1.64.1 to 1.65.0](dependabot-gitlab/dependabot@b481e679a577cad376d3760499e24d314064c58a) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3018
+- [Bump vitepress from 1.2.3 to 1.3.0](dependabot-gitlab/dependabot@52691fe26b2b16a7e1d66dbcdaa1618f374b4738) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3017
+- [Bump @types/node from 20.14.9 to 20.14.10](dependabot-gitlab/dependabot@01faca8b48ce8bec8341b967606dc0cb0af28451) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3016
+- [Bump @playwright/test from 1.45.0 to 1.45.1](dependabot-gitlab/dependabot@a27b48e28de728b414db2fe60db276c873146139) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3015
+- [Bump rubocop-rspec from 3.0.1 to 3.0.2](dependabot-gitlab/dependabot@7d320d306af64bc97462f5d881e985f4cf07da95) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3012
+
+### 🚀 Deployment changes (1 change)
+
+- [Bump hashicorp/google from 5.35.0 to 5.36.0 in /deploy](dependabot-gitlab/dependabot@ffa37bba4094b1e8d3115d8ba8534abc7ae8019d) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3014
+
 ## 3.18.0-alpha.1 (2024-07-03)
 
 ### 🚀 New features (1 change)
