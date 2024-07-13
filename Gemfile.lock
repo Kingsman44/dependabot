@@ -439,7 +439,7 @@ GEM
       opentelemetry-api (~> 1.0)
     parallel (1.25.1)
     parseconfig (1.0.8)
-    parser (3.3.4.0)
+    parser (3.3.2.0)
       ast (~> 2.4.1)
       racc
     popper_js (2.11.8)
