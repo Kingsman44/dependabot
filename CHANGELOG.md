@@ -1,3 +1,34 @@
+## 3.19.0-alpha.1 (2024-07-21)
+
+### 📦 Dependency updates (4 changes)
+
+- [Bump rexml from 3.3.1 to 3.3.2](dependabot-gitlab/dependabot@b1aae8f09d654fc0bfb467246176f05b6acf6f0d) by @andrcuns. See merge request dependabot-gitlab/dependabot!3033
+- [Bump dependabot-omnibus from 0.265.0 to 0.266.0](dependabot-gitlab/dependabot@caea8b3978dd15dbcbec2334eec3321037bee2dd) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3032
+- [Bump turbo-rails from 2.0.5 to 2.0.6](dependabot-gitlab/dependabot@f86d801a326f8757fbb5d0c47995f94b455ee8d7) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3031
+- [Bump grape from 2.1.2 to 2.1.3](dependabot-gitlab/dependabot@0af642be645af4a3152737c335df95601087070a) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3025
+
+### 📦🔧 Development dependency updates (3 changes)
+
+- [Bump faker from 3.4.1 to 3.4.2](dependabot-gitlab/dependabot@93ed3d5124ca656d310d7321cfc2fcd7459a212a) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3029
+- [Bump vitepress from 1.3.0 to 1.3.1](dependabot-gitlab/dependabot@4eabe0c61cfd2c926b51811a3ea2b2f9103af736) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3028
+- [Bump prettier from 3.3.2 to 3.3.3](dependabot-gitlab/dependabot@2565d62bc5d0baee16f1a258a716fe76dedffdfa) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3027
+
+### 🔧 CI changes (1 change)
+
+- [Update quay.io/containers/skopeo Docker tag to v1.15.2](dependabot-gitlab/dependabot@218239f44380355d48a242efe04bada5ca3d11bb) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3030
+
+### 🧰 Maintenance (1 change)
+
+- [Fix dockerfile non matching case warnings](dependabot-gitlab/dependabot@8426ca554c85cec86f3e53da93879d8e7bbcc2f9) by @andrcuns. See merge request dependabot-gitlab/dependabot!3034
+
+### 📄 Documentation updates (1 change)
+
+- [Update documentation on how releases are versioned](dependabot-gitlab/dependabot@43d28291e12dd27d91178c2147ba37fe1de55190) by @andrcuns.
+
+### 🚀 Deployment changes (1 change)
+
+- [Bump hashicorp/google from 5.36.0 to 5.37.0 in /deploy](dependabot-gitlab/dependabot@c287cddd88034d6a7d02e7f32ea1a76c41746fba) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3026
+
 ## 3.18.1-alpha.1 (2024-07-13)
 
 ### 📦 Dependency updates (6 changes)
