@@ -4,15 +4,16 @@ In order for application to start updating dependencies, projects have to be reg
 
 Configuration options related to project registration can be found in [project registration](./environment.md#project-registration) section.
 
+Automatic project registration requires a token with `maintainer` role in case automatic webhook creation is enabled via `SETTINGS__CREATE_PROJECT_HOOK` configuration option (default `true`).
+
 ## Automatically
 
 ### Project registration job
 
-It is possible to enable project registration job, which will periodically scan for projects to register.
+If `SETTINGS__PROJECT_REGISTRATION` is set to `automatic`, a scheduled job will be created which will periodically scan all projects where user associated with used gitlab access token has at least `developer` role. This job will automatically add projects that have valid configuration files as well as sync outdated configurations or schedule cron expressions.
 
-This job will automatically add projects that have valid configuration files as well as sync outdated configurations or schedule cron expressions.
-
-Gitlab access token configured for the application must have at least a maintainer access for a project to be automatically added.
+To allow or ignore certain projects, `SETTINGS__PROJECT_REGISTRATION_ALLOW_PATTERN` and `SETTINGS__PROJECT_REGISTRATION_IGNORE_PATTERN` can be used.
+Scheduled job can be triggered immediately after boot by setting `SETTINGS__PROJECT_REGISTRATION_RUN_ON_BOOT` to `true` and cron expression for how often to run the job can be set with `SETTINGS__PROJECT_REGISTRATION_CRON`.
 
 ### System webhook
 
