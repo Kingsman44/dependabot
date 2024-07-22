@@ -4,6 +4,8 @@ In order for application to start updating dependencies, projects have to be reg
 
 Configuration options related to project registration can be found in [project registration](./environment.md#project-registration) section.
 
+Automatic project registration requires a token with `maintainer` role in case automatic webhook creation is enabled via `SETTINGS__CREATE_PROJECT_HOOK` configuration option (default `true`).
+
 ## Automatically
 
 ### Project registration job
