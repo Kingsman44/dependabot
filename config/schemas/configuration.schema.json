@@ -131,6 +131,13 @@
             "type": "string",
             "description": "Directory containing the package manager files."
           },
+          "directories": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Directories containing the package manager files."
+            }
+          },
           "schedule": {
             "type": "object",
             "additionalProperties": false,
@@ -600,9 +607,19 @@
             ]
           }
         },
-        "required": [
-          "package-ecosystem",
-          "directory"
+        "oneOf": [
+          {
+            "required": [
+              "package-ecosystem",
+              "directory"
+            ]
+          },
+          {
+            "required": [
+              "package-ecosystem",
+              "directories"
+            ]
+          }
         ]
       },
       "minItems": 1
