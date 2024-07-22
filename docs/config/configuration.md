@@ -205,6 +205,21 @@ terraform-gitlab:
 
 - `GITLAB_TF_REGISTRY_TOKEN` - environment variable name with token injected within `dependabot-gitlab` container
 
+### Directories
+
+::: warning
+Unlike [GitHub native implementation](https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file#directories), this option currently does not support glob patterns.
+:::
+
+This option allows to define multiple locations for package manifest files.
+
+```yaml
+directories:
+  - "/frontend"
+  - "/backend"
+  - "/admin"
+```
+
 ### Schedule
 
 #### Random schedule
