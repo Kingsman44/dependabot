@@ -26,27 +26,14 @@ module Dependabot
 
       # Transform dependabot configuration file into options
       #
-      # @return [Array<Hash>]
+      # @return [Hash]
       def transform
         validate!(merged_config)
 
         {
           forked: yml[:fork],
           registries: Registries.new(merged_config[:registries]).transform,
-          updates: merged_config[:updates].map do |configuration|
-            {
-              fork: yml[:fork],
-              **Main.new(project, configuration, yml[:registries]).transform,
-              **Branch.new(configuration).transform,
-              **CommitMessage.new(configuration).transform,
-              **AuthorDetails.new(configuration).transform,
-              **Rules.new(configuration).transform,
-              **AutoMerge.new(configuration).transform,
-              **Rebase.new(configuration).transform,
-              **VulnerabilityAlerts.new(yml, configuration).transform,
-              **DependencyGroups.new(configuration).transform
-            }.compact
-          end
+          updates: merged_config[:updates].flat_map { |configuration| config_entries(configuration) }
         }.compact
       end
 
@@ -74,6 +61,29 @@ module Dependabot
 
           raise(Schemas::ValidationError,
                 "`updates` key in base configuration `#{config_base_filename}` must be a map!")
+        end
+      end
+
+      # Configuration entry
+      #
+      # @param [Hash] configuration
+      # @return [Array<Hash>]
+      def config_entries(configuration)
+        directories = configuration[:directories] || [configuration[:directory]]
+
+        directories.map do |directory|
+          {
+            fork: yml[:fork],
+            **Main.new(project, configuration, yml[:registries], directory).transform,
+            **Branch.new(configuration).transform,
+            **CommitMessage.new(configuration).transform,
+            **AuthorDetails.new(configuration).transform,
+            **Rules.new(configuration).transform,
+            **AutoMerge.new(configuration).transform,
+            **Rebase.new(configuration).transform,
+            **VulnerabilityAlerts.new(yml, configuration).transform,
+            **DependencyGroups.new(configuration).transform
+          }.compact
         end
       end
 

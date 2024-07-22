@@ -14,11 +14,12 @@ module Dependabot
         "increase-if-necessary" => :bump_versions_if_necessary
       }.freeze
 
-      def initialize(project, opts, registries)
+      def initialize(project, opts, registries, directory)
         super(opts)
 
         @project = project
         @registries = registries
+        @directory = directory
       end
 
       # Transform general main options
@@ -33,7 +34,7 @@ module Dependabot
           package_manager: Ecosystem::PACKAGE_ECOSYSTEM_MAPPING.fetch(package_ecosystem, package_ecosystem),
           package_ecosystem: package_ecosystem,
           vendor: opts[:vendor],
-          directory: opts[:directory],
+          directory: directory,
           milestone: opts[:milestone],
           assignees: opts[:assignees],
           reviewers: opts[:reviewers],
@@ -53,7 +54,7 @@ module Dependabot
 
       private
 
-      attr_reader :project, :registries
+      attr_reader :project, :registries, :directory
 
       # Insecure code execution options
       #
