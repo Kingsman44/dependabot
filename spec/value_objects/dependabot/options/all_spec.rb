@@ -19,6 +19,26 @@ describe Dependabot::Options::All do
     end
   end
 
+  context "with directories option" do
+    let(:config_yml) do
+      <<~YAML
+        version: 2
+        updates:
+          - package-ecosystem: bundler
+            directories:
+              - "/app"
+              - "/frontend"
+            schedule:
+              interval: daily
+      YAML
+    end
+
+    it "creates entry for each directory" do
+      expect(parsed_config[:updates][0][:directory]).to eq("/app")
+      expect(parsed_config[:updates][1][:directory]).to eq("/frontend")
+    end
+  end
+
   context "with explicit auto-merge rules" do
     let(:config_yml) do
       <<~YAML
@@ -226,7 +246,12 @@ describe Dependabot::Options::All do
 
     let(:invalid_config_error) do
       <<~ERR.strip
-        The property '#/updates/0' did not contain a required property of 'directory'
+        The property '#/updates/0' of type object did not match any of the required schemas. The schema specific errors were:
+
+        - oneOf #0:
+            - The property '#/updates/0' did not contain a required property of 'directory'
+        - oneOf #1:
+            - The property '#/updates/0' did not contain a required property of 'directories'
         The property '#/updates/0/ignore/0' did not contain a required property of 'dependency-name'
         The property '#/updates/0/milestone' of type integer did not match the following type: string
         The property '#/updates/0/vendor' of type string did not match the following type: boolean
