@@ -24,30 +24,20 @@ locals {
   namespace = "dependabot"
 }
 
-data "google_client_config" "default" {
-}
-
-data "google_container_cluster" "default" {
-  name     = "dependabot"
-  location = "us-central1"
-}
-
 provider "google" {
   project = "dependabot-gitlab"
   region  = "us-central1"
 }
 
 provider "kubernetes" {
-  host                   = "https://${data.google_container_cluster.default.endpoint}"
-  token                  = data.google_client_config.default.access_token
-  cluster_ca_certificate = base64decode(data.google_container_cluster.default.master_auth[0].cluster_ca_certificate)
+  config_path    = var.kube_config
+  config_context = var.kube_context
 }
 
 provider "helm" {
   kubernetes {
-    host                   = "https://${data.google_container_cluster.default.endpoint}"
-    token                  = data.google_client_config.default.access_token
-    cluster_ca_certificate = base64decode(data.google_container_cluster.default.master_auth[0].cluster_ca_certificate)
+    config_path    = var.kube_config
+    config_context = var.kube_context
   }
 }
 

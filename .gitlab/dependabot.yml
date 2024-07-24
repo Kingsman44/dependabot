@@ -46,3 +46,15 @@ updates:
     auto-approve: true
     auto-merge:
       merge-train: true
+  - package-ecosystem: docker
+    directory: /deploy/agent
+    schedule:
+      interval: weekly
+    commit-message:
+      trailers:
+        - changelog: deploy
+    reviewers:
+      - andrcuns
+    auto-approve: true
+    auto-merge:
+      merge-train: true
