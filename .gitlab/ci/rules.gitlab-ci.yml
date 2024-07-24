@@ -352,7 +352,7 @@
 
 .rules:update-agent:
   rules:
-    - <<: *main
+    - <<: *main_parent_pipeline
       changes: *agent_changes
     - <<: *mr
       changes: *agent_changes
