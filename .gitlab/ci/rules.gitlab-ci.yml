@@ -37,8 +37,7 @@
   - app/**/*
   - config/**/*
   - db/**/*
-  - deploy/*.tf
-  - deploy/.terraform.lock.hcl
+  - deploy/**/*
   - kube/**/*
   - lib/tasks/dependabot.rake
   - public/**/*
@@ -64,6 +63,9 @@
 .tf_changes: &tf_changes
   - deploy/*.tf
   - deploy/.terraform.lock.hcl
+
+.agent_changes: &agent_changes
+  - deploy/agent/values.yaml
 
 .e2e_test_changes: &e2e_test_changes
   - app/javascript/**/*
@@ -348,16 +350,23 @@
       allow_failure: true
     - <<: *manual_deploy
 
+.rules:update-agent:
+  rules:
+    - <<: *main
+      changes: *agent_changes
+    - <<: *mr
+      changes: *agent_changes
+
 .rules:tf:init:
   rules:
     - when: always
 
 .rules:tf:build:
   rules:
-    - <<: *mr-build-all-images
-      when: never
     - <<: *mr
       changes: *tf_changes
+    - <<: *mr
+      changes: *agent_changes
 
 .rules:tf:static-analysis:
   rules:

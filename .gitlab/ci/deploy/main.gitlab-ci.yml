@@ -21,6 +21,11 @@ dont-interrupt:
     - .dont-interrupt
     - .rules:dont-interrupt
 
+update-agent:
+  extends:
+    - .update_agent
+    - .rules:update-agent
+
 init:
   extends:
     - .init
@@ -33,15 +38,11 @@ fmt:
   extends:
     - .fmt
     - .rules:tf:static-analysis
-  needs:
-    - init
 
 validate:
   extends:
     - .validate
     - .rules:tf:static-analysis
-  needs:
-    - init
 
 # ======================================================================================================================
 # Build Stage
@@ -50,10 +51,6 @@ build:
   extends:
     - .build
     - .rules:tf:build
-  needs:
-    - init
-    - fmt
-    - validate
 
 # ======================================================================================================================
 # Deploy Stage
@@ -62,5 +59,3 @@ deploy:
   extends:
     - .deploy
     - .rules:tf:deploy
-  dependencies:
-    - init

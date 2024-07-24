@@ -86,3 +86,15 @@ variable "log_level" {
   description = "Application log level"
   type        = string
 }
+
+variable "kube_context" {
+  default     = "default"
+  description = "Kubernetes context"
+  type        = string
+}
+
+variable "kube_config" {
+  default     = "~/.kube/config"
+  description = "Kubernetes config"
+  type        = string
+}
