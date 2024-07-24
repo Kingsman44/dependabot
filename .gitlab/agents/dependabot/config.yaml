@@ -1,0 +1,9 @@
+ci_access:
+  projects:
+    - id: dependabot-gitlab/dependabot
+
+user_access:
+  access_as:
+    agent: {}
+  projects:
+    - id: dependabot-gitlab/dependabot
