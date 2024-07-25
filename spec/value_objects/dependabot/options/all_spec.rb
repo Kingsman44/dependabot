@@ -10,8 +10,10 @@ describe Dependabot::Options::All do
   shared_examples "schema validation" do
     it "raises schema validation error" do
       expect { parsed_config }.to raise_error(Schemas::ValidationError) do |error|
-        expect(error.message).to include("Validation for dependabot.yml failed:")
-        schema_errors.each { |expected_error| expect(error.message).to include(expected_error) }
+        expect(error.message).to eq(<<~ERR.strip)
+          Validation for dependabot.yml failed:
+          #{schema_errors.join("\n")}
+        ERR
       end
     end
   end
@@ -203,7 +205,6 @@ describe Dependabot::Options::All do
     end
   end
 
-  # rubocop:disable Layout/LineLength
   context "with invalid configuration" do
     context "with missing or incorrect types in config" do
       let(:config_yml) do
@@ -228,9 +229,9 @@ describe Dependabot::Options::All do
 
       let(:schema_errors) do
         [
-          "The property '#/updates/0/ignore/0' did not contain a required property of 'dependency-name'",
-          "The property '#/updates/0/milestone' of type integer did not match the following type: string",
-          "The property '#/updates/0/vendor' of type string did not match the following type: boolean"
+          "Object at `/updates/0/ignore/0` is missing required properties: dependency-name",
+          "Value at `/updates/0/milestone` is not a string",
+          "Value at `/updates/0/vendor` is not a boolean"
         ]
       end
 
@@ -248,8 +249,8 @@ describe Dependabot::Options::All do
 
       let(:schema_errors) do
         [
-          "The property '#/updates/0' did not contain a required property of 'directory'",
-          "The property '#/updates/0' did not contain a required property of 'directories'"
+          "Object at `/updates/0` is missing required properties: directories",
+          "Object at `/updates/0` is missing required properties: directory"
         ]
       end
 
@@ -270,7 +271,7 @@ describe Dependabot::Options::All do
       end
 
       let(:schema_errors) do
-        ["The property '#/updates/0/schedule/hours' has invalid format, must match pattern"]
+        ["Value at `/updates/0/schedule/hours` does not match format: hours"]
       end
 
       it_behaves_like "schema validation"
@@ -290,7 +291,7 @@ describe Dependabot::Options::All do
       end
 
       let(:schema_errors) do
-        ["The property '#/updates/0/schedule/hours' has invalid format, first number in range must be smaller or equal than second"]
+        ["Value at `/updates/0/schedule/hours` does not match format: hours"]
       end
 
       it_behaves_like "schema validation"
@@ -312,15 +313,15 @@ describe Dependabot::Options::All do
 
       let(:schema_errors) do
         [
-          "The property '#/updates/0/rebase-strategy' value {\"approval\"=>true} did not match one of the following values: auto, all, none",
-          "The property '#/updates/0/rebase-strategy' contains additional properties [\"approval\"] outside of the schema when none are allowed"
+          "Object property at `/updates/0/rebase-strategy/approval` is a disallowed additional property",
+          'Value at `/updates/0/rebase-strategy` is not one of: ["auto", "all", "none"]'
         ]
       end
 
       it_behaves_like "schema validation"
     end
 
-    context "with unsupported properties in update options" do
+    context "with unsupported properties in update-options" do
       let(:config_yml) do
         <<~YAML
           version: 2
@@ -334,15 +335,30 @@ describe Dependabot::Options::All do
       end
 
       let(:schema_errors) do
-        [
-          "fuck"
-        ]
+        ["Object property at `/update-options/package-ecosystem` is a disallowed unevaluated property"]
+      end
+
+      it_behaves_like "schema validation"
+    end
+
+    context "with unsupported properties in updates array" do
+      let(:config_yml) do
+        <<~YAML
+          version: 2
+          updates:
+            - package-ecosystem: bundler
+              directory: "/"
+              invalid-option: true
+        YAML
+      end
+
+      let(:schema_errors) do
+        ["Object property at `/update-options/package-ecosystem` is a disallowed unevaluated property"]
       end
 
       it_behaves_like "schema validation"
     end
   end
-  # rubocop:enable Layout/LineLength
 
   context "with base config template" do
     let(:config_yml) do

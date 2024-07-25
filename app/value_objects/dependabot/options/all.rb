@@ -18,7 +18,6 @@ module Dependabot
       def initialize(config, project)
         @config = config
         @project = project
-        @schema = Schemas.configuration_schema
         @config_filename = Pathname.new(DependabotConfig.config_filename).basename.to_s
       end
 
@@ -39,7 +38,7 @@ module Dependabot
 
       private
 
-      attr_reader :config, :project, :schema, :config_filename
+      attr_reader :config, :project, :config_filename
 
       # Parsed dependabot yml config
       #
@@ -101,14 +100,14 @@ module Dependabot
 
       # Validate data against schema
       #
-      # @param [Hash] data
-      # @param [String] schema
+      # @param [Hash] config
       # @return [void]
       def validate!(config)
-        errors = JSON::Validator.fully_validate(schema, config)
-        return if errors.empty?
+        schema = JSONSchemer.schema(Schemas.configuration_schema, formats: { "hours" => Schemas.hours_format })
+        result = Schemas::ValidationResult.new(schema.validate(config))
+        return if result.success?
 
-        raise(Schemas::ValidationError, "Validation for #{config_filename} failed:\n#{errors.sort.join("\n")}")
+        raise(Schemas::ValidationError, "Validation for #{config_filename} failed:\n#{result.error_message}")
       end
     end
   end

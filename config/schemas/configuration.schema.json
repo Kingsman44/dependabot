@@ -1,5 +1,5 @@
 {
-  "$schema": "http://json-schema.org/draft-06/schema#",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Dependabot configuration file schema",
   "$defs": {
     "dependency-name": {
@@ -572,62 +572,58 @@
       "additionalProperties": true
     },
     "update-options": {
-      "type": "object",
-      "description": "Common options applied to all entries in the updates array.",
-      "unevaluatedProperties": false,
-      "allOf": [
-        {
-          "$ref": "#/$defs/updates"
-        }
-      ]
+      "$ref": "#/$defs/updates",
+      "description": "Common options applied to all entries in the updates array",
+      "unevaluatedProperties": false
     },
     "updates": {
       "type": "array",
-      "description": "List of ecosystem configurations.",
+      "description": "List of ecosystem configurations",
       "items": {
-        "type": "object",
-        "unevaluatedProperties": false,
         "minItems": 1,
         "allOf": [
           {
             "$ref": "#/$defs/updates"
-          }
-        ],
-        "properties": {
-          "package-ecosystem": {
-            "description": "Package ecosystem name.",
-            "enum": [
-              "bundler",
-              "npm",
-              "gomod",
-              "pip",
-              "docker",
-              "composer",
-              "pub",
-              "cargo",
-              "nuget",
-              "maven",
-              "gradle",
-              "mix",
-              "terraform",
-              "elm",
-              "gitsubmodule",
-              "swift",
-              "devcontainers"
-            ]
           },
-          "directory": {
-            "type": "string",
-            "description": "Directory containing the package manager files."
-          },
-          "directories": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "description": "Directories containing the package manager files."
+          {
+            "type": "object",
+            "properties": {
+              "package-ecosystem": {
+                "description": "Package ecosystem name.",
+                "enum": [
+                  "bundler",
+                  "npm",
+                  "gomod",
+                  "pip",
+                  "docker",
+                  "composer",
+                  "pub",
+                  "cargo",
+                  "nuget",
+                  "maven",
+                  "gradle",
+                  "mix",
+                  "terraform",
+                  "elm",
+                  "gitsubmodule",
+                  "swift",
+                  "devcontainers"
+                ]
+              },
+              "directory": {
+                "type": "string",
+                "description": "Directory containing the package manager files."
+              },
+              "directories": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "description": "Directories containing the package manager files."
+                }
+              }
             }
           }
-        },
+        ],
         "oneOf": [
           {
             "required": [
