@@ -101,7 +101,7 @@ module Dependabot
       # @param [Hash] config
       # @return [void]
       def validate!(config, schema = Schemas.configuration_schema, filename = config_filename)
-        schemer = JSONSchemer.schema(schema, formats: { "hours" => Schemas.hours_format })
+        schemer = JSONSchemer.schema(schema, formats: Schemas.formats)
         result = Schemas::ValidationResult.new(schemer.validate(config))
         return if result.success?
 

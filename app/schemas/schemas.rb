@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
 module Schemas
-  HOURS_PATTERN = /^\d{1,2}-\d{1,2}$/
+  HOURS_PATTERN = /^(0?\d|1\d|2[0-3])-(0?\d|1\d|2[0-3])$/
+  TIME_PATTERN = /^([01]\d|2[0-3]):([0-5]\d)$/
 
   ValidationError = Class.new(StandardError)
 
@@ -101,15 +102,14 @@ module Schemas
       )
     end
 
-    # Validator for hours input in schedule
+    # Custom formats for JSONSchemer
     #
-    # @return [void]
-    def hours_format
-      lambda do |instance, _format|
-        Regexp.new(HOURS_PATTERN).match?(instance) &&
-          !instance.split("-").yield_self { |num| num[0].to_i >= num[1].to_i } &&
-          instance.split("-").none? { |num| num.to_i <= 0 && num.to_i >= 23 }
-      end
+    # @return [Hash]
+    def formats
+      @formats ||= {
+        "hours" => ->(instance, _format) do HOURS_PATTERN.match?(instance) end,
+        "time" => ->(instance, _format) do TIME_PATTERN.match?(instance) end
+      }
     end
   end
 end

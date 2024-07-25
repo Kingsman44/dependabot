@@ -271,27 +271,7 @@ describe Dependabot::Options::All do
       end
 
       let(:schema_errors) do
-        ["Time must be in the format 'hh-hh' (e.g. '9-17')"]
-      end
-
-      it_behaves_like "schema validation"
-    end
-
-    context "with incorrect hours range definition" do
-      let(:config_yml) do
-        <<~YAML
-          version: 2
-          updates:
-            - package-ecosystem: bundler
-              directory: "/"
-              schedule:
-                interval: weekly
-                hours: "23-0"
-        YAML
-      end
-
-      let(:schema_errors) do
-        ["Time must be in the format 'hh-hh' (e.g. '9-17')"]
+        ["Hours must be in the format '$from-$to' (e.g. '9-17')"]
       end
 
       it_behaves_like "schema validation"
