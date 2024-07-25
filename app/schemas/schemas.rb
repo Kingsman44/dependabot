@@ -2,7 +2,7 @@
 
 module Schemas
   HOURS_PATTERN = /^(0?\d|1\d|2[0-3])-(0?\d|1\d|2[0-3])$/
-  TIME_PATTERN = /^([01]\d|2[0-3]):([0-5]\d)$/
+  TIME_PATTERN = /^(0?\d|1\d|2[0-3]):([0-5]\d)$/
 
   ValidationError = Class.new(StandardError)
 
