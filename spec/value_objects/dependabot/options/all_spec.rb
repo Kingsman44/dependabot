@@ -7,11 +7,11 @@ describe Dependabot::Options::All do
 
   include_context "with dependabot helper"
 
-  shared_examples "schema validation" do
+  shared_examples "schema validation" do |filename = "dependabot.yml"|
     it "raises schema validation error" do
       expect { parsed_config }.to raise_error(Schemas::ValidationError) do |error|
         expect(error.message).to eq(<<~ERR.strip)
-          Validation for dependabot.yml failed:
+          Validation for #{filename} failed:
           #{schema_errors.join("\n")}
         ERR
       end
@@ -271,7 +271,7 @@ describe Dependabot::Options::All do
       end
 
       let(:schema_errors) do
-        ["Value at `/updates/0/schedule/hours` does not match format: hours"]
+        ["Time must be in the format 'hh-hh' (e.g. '9-17')"]
       end
 
       it_behaves_like "schema validation"
@@ -291,7 +291,7 @@ describe Dependabot::Options::All do
       end
 
       let(:schema_errors) do
-        ["Value at `/updates/0/schedule/hours` does not match format: hours"]
+        ["Time must be in the format 'hh-hh' (e.g. '9-17')"]
       end
 
       it_behaves_like "schema validation"
@@ -326,7 +326,7 @@ describe Dependabot::Options::All do
         <<~YAML
           version: 2
           update-options:
-            package-ecosystem: bundler
+            invalid-option: test
             auto-merge: true
           updates:
             - package-ecosystem: bundler
@@ -335,7 +335,7 @@ describe Dependabot::Options::All do
       end
 
       let(:schema_errors) do
-        ["Object property at `/update-options/package-ecosystem` is a disallowed unevaluated property"]
+        ["Object property at `/update-options/invalid-option` is a disallowed additional property"]
       end
 
       it_behaves_like "schema validation"
@@ -353,7 +353,7 @@ describe Dependabot::Options::All do
       end
 
       let(:schema_errors) do
-        ["Object property at `/update-options/package-ecosystem` is a disallowed unevaluated property"]
+        ["Object property at `/updates/0/invalid-option` is a disallowed additional property"]
       end
 
       it_behaves_like "schema validation"
@@ -361,6 +361,8 @@ describe Dependabot::Options::All do
   end
 
   context "with base config template" do
+    base_filename = "base.yml"
+
     let(:config_yml) do
       <<~YAML
         version: 2
@@ -377,20 +379,17 @@ describe Dependabot::Options::All do
       YAML
     end
 
-    let(:base_config) do
-      Tempfile.new("template.yml").tap do |f|
-        f.write(base_yml)
-        f.close
-      end
-    end
-
     before do
-      allow(DependabotConfig).to receive(:config_base_filename).and_return(base_config.path)
+      allow(DependabotConfig).to receive(:config_base_filename).and_return(base_filename)
+      allow(File).to receive(:exist?).with(base_filename).and_return(true)
+      allow(YAML).to receive(:load_file).with(base_filename, symbolize_names: true)
+                                        .and_return(YAML.safe_load(base_yml, symbolize_names: true))
     end
 
     context "with valid base config" do
       let(:base_yml) do
         <<~YML
+          version: 2
           updates:
             milestone: "4"
             rebase-strategy:
@@ -412,19 +411,18 @@ describe Dependabot::Options::All do
     context "with invalid updates base config" do
       let(:base_yml) do
         <<~YML
+          version: 2
           updates:
-            - milestone: "4"
-              rebase-strategy:
-                on-approval: true
+            milestone: "4"
+            invalid-option: true
         YML
       end
 
-      it "raises invalid updates key error" do
-        expect { parsed_config }.to raise_error(
-          Schemas::ValidationError,
-          "`updates` key in base configuration `#{base_config.path}` must be a map!"
-        )
+      let(:schema_errors) do
+        ["Object property at `/updates/invalid-option` is a disallowed additional property"]
       end
+
+      it_behaves_like "schema validation", base_filename
     end
   end
 end

@@ -46,6 +46,16 @@ module Schemas
       )
     end
 
+    # Schema to validate common base configuration file
+    #
+    # @return [Hash]
+    def base_config_schema
+      @base_config_schema ||= configuration_schema.deep_dup.tap do |schema|
+        schema["additionalProperties"] = true
+        schema["properties"]["updates"] = schema.dig("properties", "update-options")
+      end
+    end
+
     # Schema for hex type
     #
     # @return [Hash]

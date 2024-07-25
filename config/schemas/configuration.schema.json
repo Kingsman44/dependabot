@@ -71,9 +71,43 @@
         }
       }
     },
-    "updates": {
+    "ecosystem-config": {
       "type": "object",
+      "additionalProperties": false,
       "properties": {
+        "package-ecosystem": {
+          "description": "Package ecosystem name.",
+          "enum": [
+            "bundler",
+            "npm",
+            "gomod",
+            "pip",
+            "docker",
+            "composer",
+            "pub",
+            "cargo",
+            "nuget",
+            "maven",
+            "gradle",
+            "mix",
+            "terraform",
+            "elm",
+            "gitsubmodule",
+            "swift",
+            "devcontainers"
+          ]
+        },
+        "directory": {
+          "type": "string",
+          "description": "Directory containing the package manager files."
+        },
+        "directories": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "Directories containing the package manager files."
+          }
+        },
         "schedule": {
           "type": "object",
           "additionalProperties": false,
@@ -123,7 +157,8 @@
               "format": "hours",
               "examples": [
                 "9-17"
-              ]
+              ],
+              "x-error": "Time must be in the format 'HH-HH' (e.g. '9-17')"
             }
           },
           "required": [
@@ -572,58 +607,16 @@
       "additionalProperties": true
     },
     "update-options": {
-      "$ref": "#/$defs/updates",
       "description": "Common options applied to all entries in the updates array",
-      "unevaluatedProperties": false
+      "$ref": "#/$defs/ecosystem-config"
     },
     "updates": {
       "type": "array",
       "description": "List of ecosystem configurations",
       "items": {
         "minItems": 1,
-        "allOf": [
-          {
-            "$ref": "#/$defs/updates"
-          },
-          {
-            "type": "object",
-            "properties": {
-              "package-ecosystem": {
-                "description": "Package ecosystem name.",
-                "enum": [
-                  "bundler",
-                  "npm",
-                  "gomod",
-                  "pip",
-                  "docker",
-                  "composer",
-                  "pub",
-                  "cargo",
-                  "nuget",
-                  "maven",
-                  "gradle",
-                  "mix",
-                  "terraform",
-                  "elm",
-                  "gitsubmodule",
-                  "swift",
-                  "devcontainers"
-                ]
-              },
-              "directory": {
-                "type": "string",
-                "description": "Directory containing the package manager files."
-              },
-              "directories": {
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "description": "Directories containing the package manager files."
-                }
-              }
-            }
-          }
-        ],
+        "description": "Single ecosystem update configuration entry",
+        "$ref": "#/$defs/ecosystem-config",
         "oneOf": [
           {
             "required": [
