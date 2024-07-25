@@ -68,6 +68,8 @@ Some of the options have default values. Other options without a default value s
 version: 2
 registries: 'default: none'
 vulnerability-alerts: 'default: { enabled: true }'
+fork: 'default: false'
+update-options: 'default: none'
 updates:
   - package-ecosystem: 'required'
     directory: 'required'
@@ -106,7 +108,7 @@ updates:
     unsubscribe-from-mr: 'default: false'
 ```
 
-## Options
+## Top level options
 
 ### Fork
 
@@ -204,6 +206,27 @@ terraform-gitlab:
 ```
 
 - `GITLAB_TF_REGISTRY_TOKEN` - environment variable name with token injected within `dependabot-gitlab` container
+
+### update-options
+
+Common options for all package ecosystems can be set under `update-options` key. These options will be applied to all entries under `updates` key unless particular option is defined for particular entry. See [updates options](#updates-options) for more details.
+
+```yaml
+update-options:
+  versioning-strategy: auto
+  rebase-strategy: auto
+  auto-merge: true
+```
+
+## Update options
+
+Options under `updates` key are used to define dependency update configuration. Each entry in `updates` array is a separate configuration for a specific package ecosystems and directories. Following documentation describes options that differ from [GitHub Native Implementation](https://docs.github.com/en/github/administering-a-repository/configuration-options-for-dependency-updates).
+
+```yaml
+updates:
+  - package-ecosystem: "npm"
+    ...
+```
 
 ### Directories
 
