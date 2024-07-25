@@ -615,8 +615,8 @@
     "updates": {
       "type": "array",
       "description": "List of ecosystem configurations",
+      "minItems": 1,
       "items": {
-        "minItems": 1,
         "description": "Single ecosystem update configuration entry",
         "$ref": "#/$defs/ecosystem-config",
         "oneOf": [
