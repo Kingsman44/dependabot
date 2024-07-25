@@ -70,6 +70,479 @@
           ]
         }
       }
+    },
+    "updates": {
+      "type": "object",
+      "properties": {
+        "schedule": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "interval": {
+              "description": "Schedule interval.",
+              "enum": [
+                "daily",
+                "weekly",
+                "monthly",
+                "weekday"
+              ]
+            },
+            "day": {
+              "description": "Day of the week to run the schedule.",
+              "enum": [
+                "monday",
+                "tuesday",
+                "wednesday",
+                "thursday",
+                "friday",
+                "saturday",
+                "sunday"
+              ]
+            },
+            "time": {
+              "type": "string",
+              "description": "Time of day to run the schedule.",
+              "examples": [
+                "00:00",
+                "12:00",
+                "23:59"
+              ]
+            },
+            "timezone": {
+              "type": "string",
+              "description": "Timezone to run the schedule.",
+              "examples": [
+                "UTC",
+                "America/New_York",
+                "Europe/Paris"
+              ]
+            },
+            "hours": {
+              "type": "string",
+              "description": "Specified hours to randomly run the schedule.",
+              "format": "hours",
+              "examples": [
+                "9-17"
+              ]
+            }
+          },
+          "required": [
+            "interval"
+          ]
+        },
+        "commit-message": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "include": {
+              "type": "string",
+              "description": "Specifies that any prefix is followed by a list of the dependencies updated in the commit.",
+              "examples": [
+                "scope"
+              ]
+            },
+            "prefix": {
+              "type": "string",
+              "description": "Commit message prefix for all commits.",
+              "examples": [
+                "chore(deps)"
+              ]
+            },
+            "prefix-development": {
+              "type": "string",
+              "description": "Commit message prefix for development dependencies.",
+              "examples": [
+                "chore(deps-dev)"
+              ]
+            },
+            "trailers": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "description": "Commit message trailers.",
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "examples": [
+                  {
+                    "Changelog": "dependencies"
+                  }
+                ]
+              }
+            },
+            "trailers-security": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "description": "Commit message trailers for security updates.",
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "examples": [
+                  {
+                    "Changelog": "security"
+                  }
+                ]
+              }
+            },
+            "trailers-development": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "description": "Commit message trailers for development dependencies.",
+                "additionalProperties": true,
+                "examples": [
+                  {
+                    "Changelog": "dependencies-dev"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "author-details": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Author name to use for commits.",
+              "examples": [
+                "Dependabot"
+              ]
+            },
+            "email": {
+              "type": "string",
+              "description": "Author email to use for commits.",
+              "examples": [
+                "dependabot@example.com"
+              ]
+            }
+          }
+        },
+        "allow": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "dependency-name": {
+                "$ref": "#/$defs/dependency-name"
+              },
+              "dependency-type": {
+                "$ref": "#/$defs/dependency-type"
+              }
+            }
+          }
+        },
+        "ignore": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "dependency-name": {
+                "$ref": "#/$defs/dependency-name"
+              },
+              "versions": {
+                "$ref": "#/$defs/versions"
+              },
+              "update-types": {
+                "$ref": "#/$defs/update-types"
+              }
+            },
+            "required": [
+              "dependency-name"
+            ]
+          }
+        },
+        "pull-request-branch-name": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "separator": {
+              "type": "string",
+              "description": "Separator to use between the prefix and the dependency name.",
+              "examples": [
+                "-"
+              ]
+            },
+            "prefix": {
+              "type": "string",
+              "description": "Prefix to use for the branch name.",
+              "examples": [
+                "dependabot"
+              ]
+            },
+            "max-length": {
+              "type": "integer",
+              "description": "Maximum length of the branch name.",
+              "examples": [
+                64
+              ]
+            }
+          }
+        },
+        "vulnerability-alerts": {
+          "type": "object",
+          "$ref": "#/$defs/vulnerability-alerts"
+        },
+        "assignees": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "Assignees to add to the merge request.",
+            "examples": [
+              "dependabot"
+            ]
+          }
+        },
+        "reviewers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "Reviewers to add to the merge request.",
+            "examples": [
+              "dependabot"
+            ]
+          }
+        },
+        "approvers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "Approvers to add to the merge request.",
+            "examples": [
+              "dependabot"
+            ]
+          }
+        },
+        "labels": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "Custom labels to add to the merge request.",
+            "examples": [
+              "dependencies"
+            ]
+          }
+        },
+        "milestone": {
+          "type": "string",
+          "description": "Milestone to add to the merge request.",
+          "examples": [
+            "1.0.0"
+          ]
+        },
+        "vendor": {
+          "type": "boolean",
+          "description": "Use the vendor option to tell Dependabot to vendor dependencies when updating them.",
+          "examples": [
+            true
+          ]
+        },
+        "open-pull-requests-limit": {
+          "type": "integer",
+          "description": "Maximum number of open pull requests.",
+          "examples": [
+            5
+          ]
+        },
+        "open-security-pull-requests-limit": {
+          "type": "integer",
+          "description": "Maximum number of open security pull requests.",
+          "examples": [
+            5
+          ]
+        },
+        "target-branch": {
+          "type": "string",
+          "description": "Target branch to create pull requests against. This option does not affect where application is fetching configuration from.",
+          "examples": [
+            "master"
+          ]
+        },
+        "versioning-strategy": {
+          "description": "Versioning strategy to use when updating dependencies.",
+          "enum": [
+            "auto",
+            "lockfile-only",
+            "widen",
+            "increase",
+            "increase-if-necessary"
+          ]
+        },
+        "insecure-external-code-execution": {
+          "type": "string",
+          "description": "Allow external code execution for bundler, mix and pip package managers.",
+          "examples": [
+            "allow"
+          ]
+        },
+        "updater-options": {
+          "type": "object",
+          "description": "Custom options to pass to internal dependabot-core updater classes.",
+          "additionalProperties": true
+        },
+        "unsubscribe-from-mr": {
+          "type": "boolean",
+          "description": "Unsubscribe from the merge request after it is created.",
+          "examples": [
+            true
+          ]
+        },
+        "auto-approve": {
+          "type": "boolean",
+          "description": "Automatically approve the merge request after it is created.",
+          "examples": [
+            true
+          ]
+        },
+        "auto-merge": {
+          "anyOf": [
+            {
+              "type": "boolean",
+              "description": "Enable or disable auto merge for merge request.",
+              "examples": [
+                true
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "squash": {
+                  "type": "boolean",
+                  "description": "Set squash option to true for merge request.",
+                  "examples": [
+                    true
+                  ]
+                },
+                "delay": {
+                  "type": "integer",
+                  "description": "Delay in seconds before setting 'Merge when pipeline succeeds' option.",
+                  "examples": [
+                    10
+                  ]
+                },
+                "merge-train": {
+                  "type": "boolean",
+                  "description": "Add merge request to merge train instead of merging directly.",
+                  "examples": [
+                    true
+                  ]
+                },
+                "allow": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "dependency-name": {
+                        "$ref": "#/$defs/dependency-name"
+                      },
+                      "dependency-type": {
+                        "$ref": "#/$defs/dependency-type"
+                      },
+                      "versions": {
+                        "$ref": "#/$defs/versions"
+                      },
+                      "update-types": {
+                        "$ref": "#/$defs/update-types"
+                      }
+                    },
+                    "required": [
+                      "dependency-name"
+                    ]
+                  }
+                },
+                "ignore": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "dependency-name": {
+                        "$ref": "#/$defs/dependency-name"
+                      },
+                      "dependency-type": {
+                        "$ref": "#/$defs/dependency-type"
+                      },
+                      "versions": {
+                        "$ref": "#/$defs/versions"
+                      },
+                      "update-types": {
+                        "$ref": "#/$defs/update-types"
+                      }
+                    },
+                    "required": [
+                      "dependency-name"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "rebase-strategy": {
+          "anyOf": [
+            {
+              "description": "Rebase strategy to use for merge request updates.",
+              "enum": [
+                "auto",
+                "all",
+                "none"
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "strategy": {
+                  "description": "Rebase strategy to use for merge request updates.",
+                  "enum": [
+                    "auto",
+                    "all",
+                    "none"
+                  ]
+                },
+                "on-approval": {
+                  "type": "boolean",
+                  "description": "Rebase merge request on approval.",
+                  "examples": [
+                    true
+                  ]
+                },
+                "with-assignee": {
+                  "type": "string",
+                  "description": "Define specific assignee that allows to automatically rebase merge request.",
+                  "examples": [
+                    "dependabot"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "registries": {
+          "anyOf": [
+            {
+              "const": "*"
+            },
+            {
+              "type": "array",
+              "description": "Allowed registry names from top level registries definition.",
+              "items": {
+                "type": "string",
+                "examples": [
+                  "npm",
+                  "docker"
+                ]
+              }
+            }
+          ]
+        }
+      }
     }
   },
   "type": "object",
@@ -98,12 +571,28 @@
       "description": "Custom registries to use when updating dependencies.",
       "additionalProperties": true
     },
+    "update-options": {
+      "type": "object",
+      "description": "Common options applied to all entries in the updates array.",
+      "unevaluatedProperties": false,
+      "allOf": [
+        {
+          "$ref": "#/$defs/updates"
+        }
+      ]
+    },
     "updates": {
       "type": "array",
       "description": "List of ecosystem configurations.",
       "items": {
         "type": "object",
-        "additionalProperties": false,
+        "unevaluatedProperties": false,
+        "minItems": 1,
+        "allOf": [
+          {
+            "$ref": "#/$defs/updates"
+          }
+        ],
         "properties": {
           "package-ecosystem": {
             "description": "Package ecosystem name.",
@@ -137,474 +626,6 @@
               "type": "string",
               "description": "Directories containing the package manager files."
             }
-          },
-          "schedule": {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "interval": {
-                "description": "Schedule interval.",
-                "enum": [
-                  "daily",
-                  "weekly",
-                  "monthly",
-                  "weekday"
-                ]
-              },
-              "day": {
-                "description": "Day of the week to run the schedule.",
-                "enum": [
-                  "monday",
-                  "tuesday",
-                  "wednesday",
-                  "thursday",
-                  "friday",
-                  "saturday",
-                  "sunday"
-                ]
-              },
-              "time": {
-                "type": "string",
-                "description": "Time of day to run the schedule.",
-                "examples": [
-                  "00:00",
-                  "12:00",
-                  "23:59"
-                ]
-              },
-              "timezone": {
-                "type": "string",
-                "description": "Timezone to run the schedule.",
-                "examples": [
-                  "UTC",
-                  "America/New_York",
-                  "Europe/Paris"
-                ]
-              },
-              "hours": {
-                "type": "string",
-                "description": "Specified hours to randomly run the schedule.",
-                "format": "hours",
-                "examples": [
-                  "9-17"
-                ]
-              }
-            },
-            "required": [
-              "interval"
-            ]
-          },
-          "commit-message": {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "include": {
-                "type": "string",
-                "description": "Specifies that any prefix is followed by a list of the dependencies updated in the commit.",
-                "examples": [
-                  "scope"
-                ]
-              },
-              "prefix": {
-                "type": "string",
-                "description": "Commit message prefix for all commits.",
-                "examples": [
-                  "chore(deps)"
-                ]
-              },
-              "prefix-development": {
-                "type": "string",
-                "description": "Commit message prefix for development dependencies.",
-                "examples": [
-                  "chore(deps-dev)"
-                ]
-              },
-              "trailers": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "description": "Commit message trailers.",
-                  "additionalProperties": {
-                    "type": "string"
-                  },
-                  "examples": [
-                    {
-                      "Changelog": "dependencies"
-                    }
-                  ]
-                }
-              },
-              "trailers-security": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "description": "Commit message trailers for security updates.",
-                  "additionalProperties": {
-                    "type": "string"
-                  },
-                  "examples": [
-                    {
-                      "Changelog": "security"
-                    }
-                  ]
-                }
-              },
-              "trailers-development": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "description": "Commit message trailers for development dependencies.",
-                  "additionalProperties": true,
-                  "examples": [
-                    {
-                      "Changelog": "dependencies-dev"
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          "author-details": {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "name": {
-                "type": "string",
-                "description": "Author name to use for commits.",
-                "examples": [
-                  "Dependabot"
-                ]
-              },
-              "email": {
-                "type": "string",
-                "description": "Author email to use for commits.",
-                "examples": [
-                  "dependabot@example.com"
-                ]
-              }
-            }
-          },
-          "allow": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {
-                "dependency-name": {
-                  "$ref": "#/$defs/dependency-name"
-                },
-                "dependency-type": {
-                  "$ref": "#/$defs/dependency-type"
-                }
-              }
-            }
-          },
-          "ignore": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {
-                "dependency-name": {
-                  "$ref": "#/$defs/dependency-name"
-                },
-                "versions": {
-                  "$ref": "#/$defs/versions"
-                },
-                "update-types": {
-                  "$ref": "#/$defs/update-types"
-                }
-              },
-              "required": [
-                "dependency-name"
-              ]
-            }
-          },
-          "pull-request-branch-name": {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "separator": {
-                "type": "string",
-                "description": "Separator to use between the prefix and the dependency name.",
-                "examples": [
-                  "-"
-                ]
-              },
-              "prefix": {
-                "type": "string",
-                "description": "Prefix to use for the branch name.",
-                "examples": [
-                  "dependabot"
-                ]
-              },
-              "max-length": {
-                "type": "integer",
-                "description": "Maximum length of the branch name.",
-                "examples": [
-                  64
-                ]
-              }
-            }
-          },
-          "vulnerability-alerts": {
-            "type": "object",
-            "$ref": "#/$defs/vulnerability-alerts"
-          },
-          "assignees": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "description": "Assignees to add to the merge request.",
-              "examples": [
-                "dependabot"
-              ]
-            }
-          },
-          "reviewers": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "description": "Reviewers to add to the merge request.",
-              "examples": [
-                "dependabot"
-              ]
-            }
-          },
-          "approvers": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "description": "Approvers to add to the merge request.",
-              "examples": [
-                "dependabot"
-              ]
-            }
-          },
-          "labels": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "description": "Custom labels to add to the merge request.",
-              "examples": [
-                "dependencies"
-              ]
-            }
-          },
-          "milestone": {
-            "type": "string",
-            "description": "Milestone to add to the merge request.",
-            "examples": [
-              "1.0.0"
-            ]
-          },
-          "vendor": {
-            "type": "boolean",
-            "description": "Use the vendor option to tell Dependabot to vendor dependencies when updating them.",
-            "examples": [
-              true
-            ]
-          },
-          "open-pull-requests-limit": {
-            "type": "integer",
-            "description": "Maximum number of open pull requests.",
-            "examples": [
-              5
-            ]
-          },
-          "open-security-pull-requests-limit": {
-            "type": "integer",
-            "description": "Maximum number of open security pull requests.",
-            "examples": [
-              5
-            ]
-          },
-          "target-branch": {
-            "type": "string",
-            "description": "Target branch to create pull requests against. This option does not affect where application is fetching configuration from.",
-            "examples": [
-              "master"
-            ]
-          },
-          "versioning-strategy": {
-            "description": "Versioning strategy to use when updating dependencies.",
-            "enum": [
-              "auto",
-              "lockfile-only",
-              "widen",
-              "increase",
-              "increase-if-necessary"
-            ]
-          },
-          "insecure-external-code-execution": {
-            "type": "string",
-            "description": "Allow external code execution for bundler, mix and pip package managers.",
-            "examples": [
-              "allow"
-            ]
-          },
-          "updater-options": {
-            "type": "object",
-            "description": "Custom options to pass to internal dependabot-core updater classes.",
-            "additionalProperties": true
-          },
-          "unsubscribe-from-mr": {
-            "type": "boolean",
-            "description": "Unsubscribe from the merge request after it is created.",
-            "examples": [
-              true
-            ]
-          },
-          "auto-approve": {
-            "type": "boolean",
-            "description": "Automatically approve the merge request after it is created.",
-            "examples": [
-              true
-            ]
-          },
-          "auto-merge": {
-            "anyOf": [
-              {
-                "type": "boolean",
-                "description": "Enable or disable auto merge for merge request.",
-                "examples": [
-                  true
-                ]
-              },
-              {
-                "type": "object",
-                "additionalProperties": false,
-                "properties": {
-                  "squash": {
-                    "type": "boolean",
-                    "description": "Set squash option to true for merge request.",
-                    "examples": [
-                      true
-                    ]
-                  },
-                  "delay": {
-                    "type": "integer",
-                    "description": "Delay in seconds before setting 'Merge when pipeline succeeds' option.",
-                    "examples": [
-                      10
-                    ]
-                  },
-                  "merge-train": {
-                    "type": "boolean",
-                    "description": "Add merge request to merge train instead of merging directly.",
-                    "examples": [
-                      true
-                    ]
-                  },
-                  "allow": {
-                    "type": "array",
-                    "items": {
-                      "type": "object",
-                      "additionalProperties": false,
-                      "properties": {
-                        "dependency-name": {
-                          "$ref": "#/$defs/dependency-name"
-                        },
-                        "dependency-type": {
-                          "$ref": "#/$defs/dependency-type"
-                        },
-                        "versions": {
-                          "$ref": "#/$defs/versions"
-                        },
-                        "update-types": {
-                          "$ref": "#/$defs/update-types"
-                        }
-                      },
-                      "required": [
-                        "dependency-name"
-                      ]
-                    }
-                  },
-                  "ignore": {
-                    "type": "array",
-                    "items": {
-                      "type": "object",
-                      "additionalProperties": false,
-                      "properties": {
-                        "dependency-name": {
-                          "$ref": "#/$defs/dependency-name"
-                        },
-                        "dependency-type": {
-                          "$ref": "#/$defs/dependency-type"
-                        },
-                        "versions": {
-                          "$ref": "#/$defs/versions"
-                        },
-                        "update-types": {
-                          "$ref": "#/$defs/update-types"
-                        }
-                      },
-                      "required": [
-                        "dependency-name"
-                      ]
-                    }
-                  }
-                }
-              }
-            ]
-          },
-          "rebase-strategy": {
-            "anyOf": [
-              {
-                "description": "Rebase strategy to use for merge request updates.",
-                "enum": [
-                  "auto",
-                  "all",
-                  "none"
-                ]
-              },
-              {
-                "type": "object",
-                "additionalProperties": false,
-                "properties": {
-                  "strategy": {
-                    "description": "Rebase strategy to use for merge request updates.",
-                    "enum": [
-                      "auto",
-                      "all",
-                      "none"
-                    ]
-                  },
-                  "on-approval": {
-                    "type": "boolean",
-                    "description": "Rebase merge request on approval.",
-                    "examples": [
-                      true
-                    ]
-                  },
-                  "with-assignee": {
-                    "type": "string",
-                    "description": "Define specific assignee that allows to automatically rebase merge request.",
-                    "examples": [
-                      "dependabot"
-                    ]
-                  }
-                }
-              }
-            ]
-          },
-          "registries": {
-            "anyOf": [
-              {
-                "const": "*"
-              },
-              {
-                "type": "array",
-                "description": "Allowed registry names from top level registries definition.",
-                "items": {
-                  "type": "string",
-                  "examples": [
-                    "npm",
-                    "docker"
-                  ]
-                }
-              }
-            ]
           }
         },
         "oneOf": [
@@ -621,8 +642,7 @@
             ]
           }
         ]
-      },
-      "minItems": 1
+      }
     }
   },
   "required": [

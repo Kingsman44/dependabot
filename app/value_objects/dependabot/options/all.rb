@@ -92,8 +92,10 @@ module Dependabot
       # @return [Hash]
       def merged_config
         @merged_config ||= base_config.deep_merge({
-          **yml,
-          updates: yml[:updates].map { |entry| (base_config[:updates] || {}).deep_merge(entry) }
+          **yml.except(:updates),
+          updates: yml[:updates].map do |entry|
+            (base_config[:updates] || {}).deep_merge(yml[:"update-options"] || {}).deep_merge(entry)
+          end
         })
       end
 
