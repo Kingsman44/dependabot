@@ -1,29 +1,14 @@
 # frozen_string_literal: true
 
 module Schemas
-  class ValidationError < StandardError
-    UUID_REGEX = / in schema \S+/
+  HOURS_PATTERN = /^(0?\d|1\d|2[0-3])-(0?\d|1\d|2[0-3])$/
+  TIME_PATTERN = /^([01]\d|2[0-3]):([0-5]\d)$/
 
-    def initialize(msg)
-      @msg = msg
-    end
-
-    def message
-      msg.gsub(UUID_REGEX, "")
-    end
-
-    def to_s
-      message
-    end
-
-    private
-
-    attr_reader :msg
-  end
+  ValidationError = Class.new(StandardError)
 
   class ValidationResult
-    def initialize(errors)
-      @errors = errors
+    def initialize(result)
+      @result = result
     end
 
     def success?
@@ -37,12 +22,19 @@ module Schemas
     def error_message(separator = "\n")
       return "" if success?
 
-      errors.map { |error| ValidationError.new(error) }.join(separator)
+      errors.join(separator)
     end
 
     private
 
-    attr_reader :errors
+    attr_reader :result
+
+    def errors
+      @errors ||= result.to_a
+                        .map { |error| error["error"]&.capitalize }
+                        .compact
+                        .sort
+    end
   end
 
   class << self
@@ -53,6 +45,16 @@ module Schemas
       @configuration_schema ||= JSON.parse(
         File.read(Rails.root.join("config/schemas/configuration.schema.json").to_s)
       )
+    end
+
+    # Schema to validate common base configuration file
+    #
+    # @return [Hash]
+    def base_config_schema
+      @base_config_schema ||= configuration_schema.deep_dup.tap do |schema|
+        schema["additionalProperties"] = true
+        schema["properties"]["updates"] = schema.dig("properties", "update-options")
+      end
     end
 
     # Schema for hex type
@@ -100,26 +102,14 @@ module Schemas
       )
     end
 
-    # Validator for hours input in schedule
+    # Custom formats for JSONSchemer
     #
-    # @return [void]
-    def hours_validator
-      lambda do |hours|
-        pattern = "^\\d{1,2}-\\d{1,2}$"
-
-        if !Regexp.new(pattern).match?(hours)
-          raise JSON::Schema::CustomFormatError,
-                "has invalid format, must match pattern '#{pattern}'"
-        elsif hours.split("-").yield_self { |num| num[0].to_i >= num[1].to_i }
-          raise JSON::Schema::CustomFormatError,
-                "has invalid format, first number in range must be smaller or equal than second"
-        elsif hours.split("-").any? { |num| num.to_i <= 0 && num.to_i >= 23 }
-          raise JSON::Schema::CustomFormatError,
-                "has invalid format, hours must be between 0 and 23"
-        end
-      end
+    # @return [Hash]
+    def formats
+      @formats ||= {
+        "hours" => ->(instance, _format) do HOURS_PATTERN.match?(instance) end,
+        "time" => ->(instance, _format) do TIME_PATTERN.match?(instance) end
+      }
     end
   end
 end
-
-JSON::Validator.register_format_validator("hours", Schemas.hours_validator)
