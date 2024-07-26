@@ -6,6 +6,7 @@ require "pathname"
 module Dependabot
   module Options
     # :reek:MissingSafeMethod
+    # :reek:InstanceVariableAssumption
 
     # All options contained in dependabot configuration file
     #
@@ -18,7 +19,6 @@ module Dependabot
       def initialize(config, project)
         @config = config
         @project = project
-        @schema = Schemas.configuration_schema
         @config_filename = Pathname.new(DependabotConfig.config_filename).basename.to_s
       end
 
@@ -28,8 +28,6 @@ module Dependabot
       #
       # @return [Hash]
       def transform
-        validate!(merged_config)
-
         {
           forked: yml[:fork],
           registries: Registries.new(merged_config[:registries]).transform,
@@ -39,7 +37,7 @@ module Dependabot
 
       private
 
-      attr_reader :config, :project, :schema, :config_filename
+      attr_reader :config, :project, :config_filename
 
       # Parsed dependabot yml config
       #
@@ -52,16 +50,10 @@ module Dependabot
       #
       # @return [Hash]
       def base_config
-        @base_config ||= begin
-          return {} unless config_base_filename && File.exist?(config_base_filename)
+        return @base_config if defined?(@base_config)
+        return {} unless config_base_filename && File.exist?(config_base_filename)
 
-          base = YAML.load_file(config_base_filename, symbolize_names: true)
-          return {} unless base
-          return base if base[:updates].nil? || base[:updates].is_a?(Hash)
-
-          raise(Schemas::ValidationError,
-                "`updates` key in base configuration `#{config_base_filename}` must be a map!")
-        end
+        @base_config = YAML.load_file(config_base_filename, symbolize_names: true)
       end
 
       # Configuration entry
@@ -91,22 +83,29 @@ module Dependabot
       #
       # @return [Hash]
       def merged_config
-        @merged_config ||= base_config.deep_merge({
-          **yml,
-          updates: yml[:updates].map { |entry| (base_config[:updates] || {}).deep_merge(entry) }
-        })
+        return @merged_config if defined?(@merged_config)
+
+        # Validate in steps before merging to avoid duplicate errors
+        validate!(base_config, Schemas.base_config_schema, config_base_filename) if base_config.any?
+        validate!(yml)
+        @merged_config = base_config.deep_merge({
+          **yml.except(:updates),
+          updates: yml[:updates].map do |entry|
+            (base_config[:updates] || {}).deep_merge(yml[:"update-options"] || {}).deep_merge(entry)
+          end
+        }).tap { |merged_config| validate!(merged_config) }
       end
 
       # Validate data against schema
       #
-      # @param [Hash] data
-      # @param [String] schema
+      # @param [Hash] config
       # @return [void]
-      def validate!(config)
-        errors = JSON::Validator.fully_validate(schema, config)
-        return if errors.empty?
+      def validate!(config, schema = Schemas.configuration_schema, filename = config_filename)
+        schemer = JSONSchemer.schema(schema, formats: Schemas.formats)
+        result = Schemas::ValidationResult.new(schemer.validate(config))
+        return if result.success?
 
-        raise(Schemas::ValidationError, "Validation for #{config_filename} failed:\n#{errors.sort.join("\n")}")
+        raise(Schemas::ValidationError, "Validation for #{filename} failed:\n#{result.error_message}")
       end
     end
   end

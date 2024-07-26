@@ -84,7 +84,7 @@ module Dependabot
       # @param [Array<Hash>] schemas
       # @return [Array<Schemas::ValidationResult>]
       def config_validation_result(registry, schemas)
-        schemas.map { |schema| Schemas::ValidationResult.new(JSON::Validator.fully_validate(schema, registry)) }
+        schemas.map { |schema| Schemas::ValidationResult.new(JSONSchemer.schema(schema).validate(registry)) }
       end
 
       # Strip protocol from registries of specific type
