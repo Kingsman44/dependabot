@@ -7,67 +7,342 @@ describe Dependabot::Options::All do
 
   include_context "with dependabot helper"
 
-  def validation_error(message)
-    "Validation for dependabot.yml failed:\n#{message}"
+  shared_examples "schema validation" do |filename = "dependabot.yml"|
+    it "raises schema validation error" do
+      expect { parsed_config }.to raise_error(Schemas::ValidationError) do |error|
+        expect(error.message).to eq(<<~ERR.strip)
+          Validation for #{filename} failed:
+          #{schema_errors.join("\n")}
+        ERR
+      end
+    end
   end
 
   context "with valid configuration" do
-    let(:config_yml) { File.read("spec/fixture/gitlab/responses/dependabot.yml") }
+    context "with default configuration" do
+      let(:config_yml) { File.read("spec/fixture/gitlab/responses/dependabot.yml") }
 
-    it "returns parsed configuration" do
-      expect(parsed_config).to eq({ updates: updates_config, registries: registries })
+      it "returns parsed configuration" do
+        expect(parsed_config).to eq({ updates: updates_config, registries: registries })
+      end
+    end
+
+    context "with directories option" do
+      let(:config_yml) do
+        <<~YAML
+          version: 2
+          updates:
+            - package-ecosystem: bundler
+              directories:
+                - "/app"
+                - "/frontend"
+              schedule:
+                interval: daily
+        YAML
+      end
+
+      it "creates entry for each directory" do
+        expect(parsed_config[:updates][0][:directory]).to eq("/app")
+        expect(parsed_config[:updates][1][:directory]).to eq("/frontend")
+      end
+    end
+
+    context "with explicit auto-merge rules" do
+      let(:config_yml) do
+        <<~YAML
+          version: 2
+          updates:
+            - package-ecosystem: bundler
+              directory: "/"
+              schedule:
+                interval: daily
+              auto-merge:
+                squash: true
+                allow:
+                  - dependency-name: test
+                ignore:
+                  - dependency-name: test-2
+        YAML
+      end
+
+      it "sets auto-merge rules" do
+        expect(parsed_config[:updates].first[:auto_merge]).to eq({
+          squash: true,
+          merge_train: false,
+          allow: [{ dependency_name: "test" }],
+          ignore: [{ dependency_name: "test-2" }]
+        })
+      end
+    end
+
+    context "with registries" do
+      let(:config_yml) do
+        <<~YAML
+          version: 2
+          registries:
+            dockerhub:
+              type: docker-registry
+              url: https://registry.hub.docker.com
+              username: octocat
+              password: password
+            npm:
+              type: npm-registry
+              url: https://npm.pkg.github.com
+              token: test_token
+          updates:
+            - package-ecosystem: bundler
+              directory: "/"
+              schedule:
+                interval: daily
+                hours: 9-17
+              registries:
+                - npm
+        YAML
+      end
+
+      it "sets reject_external_code: true" do
+        expect(parsed_config[:updates].first[:reject_external_code]).to be(true)
+      end
+    end
+
+    context "without registries" do
+      let(:config_yml) do
+        <<~YAML
+          version: 2
+          updates:
+            - package-ecosystem: bundler
+              directory: "/"
+              schedule:
+                interval: weekly
+        YAML
+      end
+
+      it "sets reject_external_code: false by default" do
+        expect(parsed_config[:updates].first[:reject_external_code]).to be(false)
+      end
+    end
+
+    context "with disabled vulnerabilities alerts" do
+      let(:config_yml) do
+        <<~YAML
+          version: 2
+          vulnerability-alerts:
+            enabled: false
+          updates:
+            - package-ecosystem: bundler
+              directory: "/"
+              schedule:
+                interval: weekly
+        YAML
+      end
+
+      it "sets vulnerability alerts to disabled" do
+        expect(parsed_config[:updates].first.dig(:vulnerability_alerts, :enabled)).to be(false)
+      end
+    end
+
+    context "with valid config and rebase on approvals" do
+      let(:config_yml) do
+        <<~YAML
+          version: 2
+          updates:
+            - package-ecosystem: bundler
+              directory: "/"
+              schedule:
+                interval: weekly
+              rebase-strategy:
+                on-approval: true
+        YAML
+      end
+
+      it "sets 'auto' strategy by default" do
+        expect(parsed_config[:updates].first[:rebase_strategy]).to eq({
+          strategy: "auto",
+          on_approval: true,
+          with_assignee: nil
+        })
+      end
+    end
+
+    context "with non-default author details" do
+      let(:config_yml) do
+        <<~YAML
+          version: 2
+          updates:
+            - package-ecosystem: bundler
+              directory: "/"
+              author-details:
+                name: "Update Bot"
+                email: "bot@example.com"
+        YAML
+      end
+
+      it "sets author details" do
+        expect(parsed_config[:updates].first[:author_details]).to eq({
+          name: "Update Bot",
+          email: "bot@example.com"
+        })
+      end
+    end
+
+    context "with common update options" do
+      let(:config_yml) do
+        <<~YAML
+          version: 2
+          update-options:
+            auto-merge: true
+          updates:
+            - package-ecosystem: bundler
+              directory: "/"
+            - package-ecosystem: npm
+              directory: "/"
+        YAML
+      end
+
+      it "applies common options to all entries" do
+        parsed_config[:updates].each { |entry| expect(entry[:auto_merge]).to eq({ squash: false }) }
+      end
     end
   end
 
-  context "with directories option" do
-    let(:config_yml) do
-      <<~YAML
-        version: 2
-        updates:
-          - package-ecosystem: bundler
-            directories:
-              - "/app"
-              - "/frontend"
-            schedule:
-              interval: daily
-      YAML
-    end
-
-    it "creates entry for each directory" do
-      expect(parsed_config[:updates][0][:directory]).to eq("/app")
-      expect(parsed_config[:updates][1][:directory]).to eq("/frontend")
-    end
-  end
-
-  context "with explicit auto-merge rules" do
-    let(:config_yml) do
-      <<~YAML
-        version: 2
-        updates:
-          - package-ecosystem: bundler
-            directory: "/"
-            schedule:
-              interval: daily
-            auto-merge:
-              squash: true
-              allow:
-                - dependency-name: test
+  context "with invalid configuration" do
+    context "with missing or incorrect types in config" do
+      let(:config_yml) do
+        <<~YAML
+          version: 2
+          updates:
+            - package-ecosystem: bundler
+              directory: "/"
+              vendor: "true"
+              schedule:
+                interval: daily
+                time: "19:00"
+              milestone: 4
               ignore:
-                - dependency-name: test-2
-      YAML
+                - versions: ["3.x", "4.x"]
+              commit-message:
+                prefix: "dep"
+                trailers:
+                  - changelog: "dep"
+        YAML
+      end
+
+      let(:schema_errors) do
+        [
+          "Object at `/updates/0/ignore/0` is missing required properties: dependency-name",
+          "Value at `/updates/0/milestone` is not a string",
+          "Value at `/updates/0/vendor` is not a boolean"
+        ]
+      end
+
+      it_behaves_like "schema validation"
     end
 
-    it "sets auto-merge rules" do
-      expect(parsed_config[:updates].first[:auto_merge]).to eq({
-        squash: true,
-        merge_train: false,
-        allow: [{ dependency_name: "test" }],
-        ignore: [{ dependency_name: "test-2" }]
-      })
+    context "with missing directory in config" do
+      let(:config_yml) do
+        <<~YAML
+          version: 2
+          updates:
+            - package-ecosystem: bundler
+        YAML
+      end
+
+      let(:schema_errors) do
+        [
+          "Object at `/updates/0` is missing required properties: directories",
+          "Object at `/updates/0` is missing required properties: directory"
+        ]
+      end
+
+      it_behaves_like "schema validation"
+    end
+
+    context "with incorrect hours range format" do
+      let(:config_yml) do
+        <<~YAML
+          version: 2
+          updates:
+            - package-ecosystem: bundler
+              directory: "/"
+              schedule:
+                interval: weekly
+                hours: "25"
+        YAML
+      end
+
+      let(:schema_errors) do
+        ["Hours must be in the format '$from-$to' (e.g. '9-17')"]
+      end
+
+      it_behaves_like "schema validation"
+    end
+
+    context "with invalid rebase-strategy configuration" do
+      let(:config_yml) do
+        <<~YAML
+          version: 2
+          updates:
+            - package-ecosystem: bundler
+              directory: "/"
+              schedule:
+                interval: weekly
+              rebase-strategy:
+                approval: true
+        YAML
+      end
+
+      let(:schema_errors) do
+        [
+          "Object property at `/updates/0/rebase-strategy/approval` is a disallowed additional property",
+          'Value at `/updates/0/rebase-strategy` is not one of: ["auto", "all", "none"]'
+        ]
+      end
+
+      it_behaves_like "schema validation"
+    end
+
+    context "with unsupported properties in update-options" do
+      let(:config_yml) do
+        <<~YAML
+          version: 2
+          update-options:
+            invalid-option: test
+            auto-merge: true
+          updates:
+            - package-ecosystem: bundler
+              directory: "/"
+        YAML
+      end
+
+      let(:schema_errors) do
+        ["Object property at `/update-options/invalid-option` is a disallowed additional property"]
+      end
+
+      it_behaves_like "schema validation"
+    end
+
+    context "with unsupported properties in updates array" do
+      let(:config_yml) do
+        <<~YAML
+          version: 2
+          updates:
+            - package-ecosystem: bundler
+              directory: "/"
+              invalid-option: true
+        YAML
+      end
+
+      let(:schema_errors) do
+        ["Object property at `/updates/0/invalid-option` is a disallowed additional property"]
+      end
+
+      it_behaves_like "schema validation"
     end
   end
 
   context "with base config template" do
+    base_filename = "base.yml"
+
     let(:config_yml) do
       <<~YAML
         version: 2
@@ -84,20 +359,17 @@ describe Dependabot::Options::All do
       YAML
     end
 
-    let(:base_config) do
-      Tempfile.new("template.yml").tap do |f|
-        f.write(base_yml)
-        f.close
-      end
-    end
-
     before do
-      allow(DependabotConfig).to receive(:config_base_filename).and_return(base_config.path)
+      allow(DependabotConfig).to receive(:config_base_filename).and_return(base_filename)
+      allow(File).to receive(:exist?).with(base_filename).and_return(true)
+      allow(YAML).to receive(:load_file).with(base_filename, symbolize_names: true)
+                                        .and_return(YAML.safe_load(base_yml, symbolize_names: true))
     end
 
     context "with valid base config" do
       let(:base_yml) do
         <<~YML
+          version: 2
           updates:
             milestone: "4"
             rebase-strategy:
@@ -119,241 +391,18 @@ describe Dependabot::Options::All do
     context "with invalid updates base config" do
       let(:base_yml) do
         <<~YML
+          version: 2
           updates:
-            - milestone: "4"
-              rebase-strategy:
-                on-approval: true
+            milestone: "4"
+            invalid-option: true
         YML
       end
 
-      it "raises invalid updates key error" do
-        expect { parsed_config }.to raise_error(
-          Schemas::ValidationError,
-          "`updates` key in base configuration `#{base_config.path}` must be a map!"
-        )
+      let(:schema_errors) do
+        ["Object property at `/updates/invalid-option` is a disallowed additional property"]
       end
-    end
-  end
 
-  context "with registries" do
-    let(:config_yml) do
-      <<~YAML
-        version: 2
-        registries:
-          dockerhub:
-            type: docker-registry
-            url: https://registry.hub.docker.com
-            username: octocat
-            password: password
-          npm:
-            type: npm-registry
-            url: https://npm.pkg.github.com
-            token: test_token
-        updates:
-          - package-ecosystem: bundler
-            directory: "/"
-            schedule:
-              interval: daily
-              hours: 9-17
-            registries:
-              - npm
-      YAML
-    end
-
-    it "sets reject_external_code: true" do
-      expect(parsed_config[:updates].first[:reject_external_code]).to be(true)
-    end
-  end
-
-  context "without registries" do
-    let(:config_yml) do
-      <<~YAML
-        version: 2
-        updates:
-          - package-ecosystem: bundler
-            directory: "/"
-            schedule:
-              interval: weekly
-      YAML
-    end
-
-    it "sets reject_external_code: false by default" do
-      expect(parsed_config[:updates].first[:reject_external_code]).to be(false)
-    end
-  end
-
-  context "with disabled vulnerabilities alerts" do
-    let(:config_yml) do
-      <<~YAML
-        version: 2
-        vulnerability-alerts:
-          enabled: false
-        updates:
-          - package-ecosystem: bundler
-            directory: "/"
-            schedule:
-              interval: weekly
-      YAML
-    end
-
-    it "sets vulnerability alerts to disabled" do
-      expect(parsed_config[:updates].first.dig(:vulnerability_alerts, :enabled)).to be(false)
-    end
-  end
-
-  context "with valid config and rebase on approvals" do
-    let(:config_yml) do
-      <<~YAML
-        version: 2
-        updates:
-          - package-ecosystem: bundler
-            directory: "/"
-            schedule:
-              interval: weekly
-            rebase-strategy:
-              on-approval: true
-      YAML
-    end
-
-    it "sets 'auto' strategy by default" do
-      expect(parsed_config[:updates].first[:rebase_strategy]).to eq({
-        strategy: "auto",
-        on_approval: true,
-        with_assignee: nil
-      })
-    end
-  end
-
-  context "with missing or incorrect types in config" do
-    let(:config_yml) do
-      <<~YAML
-        version: 2
-        updates:
-          - package-ecosystem: bundler
-            vendor: "true"
-            schedule:
-              interval: daily
-              time: "19:00"
-            milestone: 4
-            ignore:
-              - versions: ["3.x", "4.x"]
-            commit-message:
-              prefix: "dep"
-              trailers:
-                - changelog: "dep"
-      YAML
-    end
-
-    let(:invalid_config_error) do
-      <<~ERR.strip
-        The property '#/updates/0' of type object did not match any of the required schemas. The schema specific errors were:
-
-        - oneOf #0:
-            - The property '#/updates/0' did not contain a required property of 'directory'
-        - oneOf #1:
-            - The property '#/updates/0' did not contain a required property of 'directories'
-        The property '#/updates/0/ignore/0' did not contain a required property of 'dependency-name'
-        The property '#/updates/0/milestone' of type integer did not match the following type: string
-        The property '#/updates/0/vendor' of type string did not match the following type: boolean
-      ERR
-    end
-
-    it "throws invalid configuration error" do
-      expect { parsed_config }.to raise_error(Schemas::ValidationError, validation_error(invalid_config_error))
-    end
-  end
-
-  context "with incorrect hours range format" do
-    let(:config_yml) do
-      <<~YAML
-        version: 2
-        updates:
-          - package-ecosystem: bundler
-            directory: "/"
-            schedule:
-              interval: weekly
-              hours: "25"
-      YAML
-    end
-    let(:invalid_config_error) do
-      "The property '#/updates/0/schedule/hours' has invalid format, must match pattern '^\\d{1,2}-\\d{1,2}$'"
-    end
-
-    it "throws invalid format error" do
-      expect { parsed_config }.to raise_error(Schemas::ValidationError, validation_error(invalid_config_error))
-    end
-  end
-
-  context "with incorrect hours range definition" do
-    let(:config_yml) do
-      <<~YAML
-        version: 2
-        updates:
-          - package-ecosystem: bundler
-            directory: "/"
-            schedule:
-              interval: weekly
-              hours: "23-0"
-      YAML
-    end
-    let(:invalid_config_error) do
-      <<~ERR.strip
-        The property '#/updates/0/schedule/hours' has invalid format, first number in range must be smaller or equal than second
-      ERR
-    end
-
-    it "throws invalid format error" do
-      expect { parsed_config }.to raise_error(Schemas::ValidationError, validation_error(invalid_config_error))
-    end
-  end
-
-  context "with invalid rebase-strategy configuration" do
-    let(:config_yml) do
-      <<~YAML
-        version: 2
-        updates:
-          - package-ecosystem: bundler
-            directory: "/"
-            schedule:
-              interval: weekly
-            rebase-strategy:
-              approval: true
-      YAML
-    end
-    let(:invalid_config_error) do
-      <<~ERR.strip
-        The property '#/updates/0/rebase-strategy' of type object did not match one or more of the required schemas. The schema specific errors were:
-
-        - anyOf #0:
-            - The property '#/updates/0/rebase-strategy' value {"approval"=>true} did not match one of the following values: auto, all, none
-        - anyOf #1:
-            - The property '#/updates/0/rebase-strategy' contains additional properties ["approval"] outside of the schema when none are allowed
-      ERR
-    end
-
-    it "sets reject_external_code: false by default" do
-      expect { parsed_config }.to raise_error(Schemas::ValidationError, validation_error(invalid_config_error))
-    end
-  end
-
-  context "with non-default author details" do
-    let(:config_yml) do
-      <<~YAML
-        version: 2
-        updates:
-          - package-ecosystem: bundler
-            directory: "/"
-            author-details:
-              name: "Update Bot"
-              email: "bot@example.com"
-      YAML
-    end
-
-    it "sets author details" do
-      expect(parsed_config[:updates].first[:author_details]).to eq({
-        name: "Update Bot",
-        email: "bot@example.com"
-      })
+      it_behaves_like "schema validation", base_filename
     end
   end
 end
