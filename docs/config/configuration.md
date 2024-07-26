@@ -207,9 +207,9 @@ terraform-gitlab:
 
 - `GITLAB_TF_REGISTRY_TOKEN` - environment variable name with token injected within `dependabot-gitlab` container
 
-### update-options
+### Common update options
 
-Common options for all package ecosystems can be set under `update-options` key. These options will be applied to all entries under `updates` key unless particular option is defined for particular entry. See [updates options](#updates-options) for more details.
+Common options for all package ecosystems can be set under `update-options` key. These options will be applied to all entries under `updates` key unless particular option is defined for particular entry. See [Update options](#update-options) for more details.
 
 ```yaml
 update-options:
