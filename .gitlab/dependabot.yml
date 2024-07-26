@@ -1,4 +1,10 @@
 version: 2
+update-options:
+  reviewers:
+    - andrcuns
+  auto-approve: true
+  auto-merge:
+    merge-train: true
 updates:
   - package-ecosystem: bundler
     directory: /
@@ -12,11 +18,7 @@ updates:
         - changelog: dev-dependency
       trailers-security:
         - changelog: security
-    reviewers:
-      - andrcuns
-    auto-approve: true
     auto-merge:
-      merge-train: true
       ignore:
         - dependency-name: "*"
           update-types: ["version-update:semver-major"]
@@ -29,11 +31,6 @@ updates:
     commit-message:
       trailers:
         - changelog: dev-dependency
-    reviewers:
-      - andrcuns
-    auto-approve: true
-    auto-merge:
-      merge-train: true
   - package-ecosystem: terraform
     directory: /deploy
     schedule:
@@ -41,11 +38,6 @@ updates:
     commit-message:
       trailers:
         - changelog: deploy
-    reviewers:
-      - andrcuns
-    auto-approve: true
-    auto-merge:
-      merge-train: true
   - package-ecosystem: docker
     directory: /deploy/agent
     schedule:
@@ -53,8 +45,3 @@ updates:
     commit-message:
       trailers:
         - changelog: deploy
-    reviewers:
-      - andrcuns
-    auto-approve: true
-    auto-merge:
-      merge-train: true
