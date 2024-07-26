@@ -59,13 +59,12 @@ module Dependabot
 
     # Specific hour range for schedule
     #
-    # @return [Range]
+    # @return [<Array, Range>]
     def hours
       @hours ||= if cron_args[:hours]
-                   cron_args[:hours]
-                     .split("-")
-                     .map(&:to_i)
-                     .yield_self { |range| (range[0]..range[1]) }
+                   # preserve original behavior in order to not break existing schedules
+                   first, second = cron_args[:hours].split("-").map(&:to_i)
+                   first > second ? (first..23).to_a + (0..second).to_a : (first..second)
                  else
                    (0..23)
                  end
@@ -82,7 +81,12 @@ module Dependabot
     #
     # @return [String]
     def random_time
-      hour = random.rand(hours)
+      hour = if hours.is_a?(Range)
+               random.rand(hours)
+             else
+               index = random.rand(0..hours.size - 1)
+               hours[index]
+             end
       minute = random.rand(0..59)
 
       "#{hour}:#{minute}"
