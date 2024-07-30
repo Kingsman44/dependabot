@@ -1,3 +1,43 @@
+## 3.20.0-alpha.1 (2024-07-30)
+
+### 🚀 New features (2 changes)
+
+- [Add support for common updates options](dependabot-gitlab/dependabot@428479fa6e77b38c9f33489ae8cd64ab6ab237d1) by @andrcuns. See merge request dependabot-gitlab/dependabot!3048
+- [Add support for directories configuration option](dependabot-gitlab/dependabot@5100eca98af47376b59302e28529e2f8e8422e54) by @andrcuns. See merge request dependabot-gitlab/dependabot!3035
+
+### 📦 Dependency updates (3 changes)
+
+- [Bump mongoid from 9.0.0 to 9.0.1](dependabot-gitlab/dependabot@305264e1c17baf88d2c22e8a37a76311c1db0ab2) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3054
+- [Bump dependabot-omnibus from 0.266.0 to 0.267.0](dependabot-gitlab/dependabot@6122d1b012282fab9192ab61a19083ae9110880c) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3050
+- [Bump sentry-rails from 5.18.1 to 5.18.2](dependabot-gitlab/dependabot@650b79ddfa4753d815cca7d54c52e24ae385f77f) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3046
+
+### 📦🔧 Development dependency updates (5 changes)
+
+- [Bump vue from 3.4.33 to 3.4.34](dependabot-gitlab/dependabot@ec1b69ffa9006c280d5a0f64ca1392559b62d221) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3053
+- [Bump @types/node from 20.14.11 to 22.0.0](dependabot-gitlab/dependabot@3223ec0f4056dbecfc57a0592fc02abceaeb295e) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3052
+- [Bump vue from 3.4.31 to 3.4.33](dependabot-gitlab/dependabot@bc3b0b5a7f1897ebfcc3d24dd1e6c47f0fae1822) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3040
+- [Bump @types/node from 20.14.10 to 20.14.11](dependabot-gitlab/dependabot@cc24c776b6cf129ec0222b4d2f1140f0d82baa53) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3039
+- [Bump @playwright/test from 1.45.1 to 1.45.3](dependabot-gitlab/dependabot@9fa4a4a25f08447e4e311033f643da0a78c8e43a) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3038
+
+### 🔧 CI changes (1 change)
+
+- [Run docker build gem cache only for image builds](dependabot-gitlab/dependabot@2eacda4f57aa6b3330c21be109a091d03b4efadb) by @andrcuns. See merge request dependabot-gitlab/dependabot!3049
+
+### 🧰 Maintenance (1 change)
+
+- [Fix dockerfile non matching case warnings](dependabot-gitlab/dependabot@8426ca554c85cec86f3e53da93879d8e7bbcc2f9) by @andrcuns. See merge request dependabot-gitlab/dependabot!3034
+
+### 📄 Documentation updates (1 change)
+
+- [Update documentation for automated project adding](dependabot-gitlab/dependabot@07cba8bda16ece94f0fc34afbfa3e4a280635bf9) by @andrcuns. See merge request dependabot-gitlab/dependabot!3036
+
+### 🚀 Deployment changes (4 changes)
+
+- [Bump gitlab-org/cluster-integration/gitlab-agent/agentk in /deploy/agent](dependabot-gitlab/dependabot@8f91f4ac093a3747443a93aaa64d29380d9ac600) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3051
+- [Use gitlab-agent for kubernetes integration](dependabot-gitlab/dependabot@8041a2f6824c558ea7f71d21c7c8258770454a06) by @andrcuns. See merge request dependabot-gitlab/dependabot!3044
+- [Add gitlab-agent configuration file](dependabot-gitlab/dependabot@8971bbd7f27421fa38f7289925aa604d1ee901f7) by @andrcuns. See merge request dependabot-gitlab/dependabot!3041
+- [Bump hashicorp/google from 5.37.0 to 5.38.0 in /deploy](dependabot-gitlab/dependabot@43e015d6c1a03f71175bd688c7e8dc0232bf4fdd) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3037
+
 ## 3.19.0-alpha.1 (2024-07-21)
 
 ### 📦 Dependency updates (4 changes)
