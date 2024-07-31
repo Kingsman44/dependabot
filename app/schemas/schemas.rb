@@ -57,6 +57,13 @@ module Schemas
       end
     end
 
+    # Schema to validate update-options part of configuration file
+    #
+    # @return [Hash]
+    def update_options_schema
+      @update_options_schema ||= configuration_schema.merge({ "required" => ["version"] })
+    end
+
     # Schema for hex type
     #
     # @return [Hash]

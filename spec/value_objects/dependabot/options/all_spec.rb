@@ -310,7 +310,6 @@ describe Dependabot::Options::All do
             auto-merge: true
           updates:
             - package-ecosystem: bundler
-              directory: "/"
         YAML
       end
 
@@ -353,7 +352,6 @@ describe Dependabot::Options::All do
             token: test_token
         updates:
           - package-ecosystem: bundler
-            directory: "/"
             schedule:
               interval: daily
       YAML
@@ -371,6 +369,7 @@ describe Dependabot::Options::All do
         <<~YML
           version: 2
           updates:
+            directory: "/"
             milestone: "4"
             rebase-strategy:
               on-approval: true
@@ -383,6 +382,7 @@ describe Dependabot::Options::All do
         })
         expect(parsed_config[:updates].first).to include({
           milestone: "4",
+          directory: "/",
           rebase_strategy: { strategy: "auto", on_approval: true, with_assignee: nil }
         })
       end
@@ -394,6 +394,7 @@ describe Dependabot::Options::All do
           version: 2
           updates:
             milestone: "4"
+            directory: "/"
             invalid-option: true
         YML
       end
