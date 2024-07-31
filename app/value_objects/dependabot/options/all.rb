@@ -28,10 +28,15 @@ module Dependabot
       #
       # @return [Hash]
       def transform
+        # Validate in steps to fail early and avoid duplicate errors
+        validate_base_config!
+        validate_update_options!
+        conf = validate_merged_config!
+
         {
-          forked: yml[:fork],
-          registries: Registries.new(merged_config[:registries]).transform,
-          updates: merged_config[:updates].flat_map { |configuration| config_entries(configuration) }
+          forked: conf[:fork],
+          registries: Registries.new(conf[:registries]).transform,
+          updates: conf[:updates].flat_map { |configuration| config_entries(configuration) }
         }.compact
       end
 
@@ -54,6 +59,18 @@ module Dependabot
         return {} unless config_base_filename && File.exist?(config_base_filename)
 
         @base_config = YAML.load_file(config_base_filename, symbolize_names: true)
+      end
+
+      # Complete merged configuration
+      #
+      # @return [Hash]
+      def merged_config
+        @merged_config ||= base_config.deep_merge({
+          **yml.except(:updates),
+          updates: yml[:updates].map do |entry|
+            (base_config[:updates] || {}).deep_merge(yml[:"update-options"] || {}).deep_merge(entry)
+          end
+        })
       end
 
       # Configuration entry
@@ -79,31 +96,37 @@ module Dependabot
         end
       end
 
-      # Complete merged configuration
+      # Validate base configuration
+      #
+      # @return [void]
+      def validate_base_config!
+        validate!(base_config, Schemas.base_config_schema, config_base_filename) if base_config.any?
+      end
+
+      # Validate config file update-options
+      #
+      # @return [void]
+      def validate_update_options!
+        validate!(yml.except(:updates), Schemas.update_options_schema) if yml[:"update-options"]&.any?
+      end
+
+      # Validate complete merged configuration
       #
       # @return [Hash]
-      def merged_config
-        return @merged_config if defined?(@merged_config)
-
-        # Validate in steps before merging to avoid duplicate errors
-        validate!(base_config, Schemas.base_config_schema, config_base_filename) if base_config.any?
-        validate!(yml)
-        @merged_config = base_config.deep_merge({
-          **yml.except(:updates),
-          updates: yml[:updates].map do |entry|
-            (base_config[:updates] || {}).deep_merge(yml[:"update-options"] || {}).deep_merge(entry)
-          end
-        }).tap { |merged_config| validate!(merged_config) }
+      def validate_merged_config!
+        validate!(merged_config)
       end
 
       # Validate data against schema
       #
       # @param [Hash] config
-      # @return [void]
+      # @param [Hash] schema
+      # @param [String] filename
+      # @return [Hash]
       def validate!(config, schema = Schemas.configuration_schema, filename = config_filename)
         schemer = JSONSchemer.schema(schema, formats: Schemas.formats)
         result = Schemas::ValidationResult.new(schemer.validate(config))
-        return if result.success?
+        return config if result.success?
 
         raise(Schemas::ValidationError, "Validation for #{filename} failed:\n#{result.error_message}")
       end
