@@ -1,3 +1,9 @@
+## 3.20.1-alpha.1 (2024-07-31)
+
+### 🐞 Bug Fixes (1 change)
+
+- [Correctly validate configuration file](dependabot-gitlab/dependabot@fc893a23d0d2625ae9e66c652a5cac29d1c75cec) by @andrcuns. See merge request dependabot-gitlab/dependabot!3055
+
 ## 3.20.0-alpha.1 (2024-07-30)
 
 ### 🚀 New features (2 changes)
