@@ -209,7 +209,7 @@ terraform-gitlab:
 
 ### Common update options
 
-Common options for all package ecosystems can be set under `update-options` key. These options will be applied to all entries under `updates` key unless particular option is defined for particular entry. See [Update options](#update-options) for more details.
+Common options for all package ecosystems can be set under `update-options` key. These options will be applied to all entries under `updates` key. Specific entry options under `updates` key take precedence and will not be replaced by common options. See [Update options](#update-options) for more details on specific options.
 
 ```yaml
 update-options:
