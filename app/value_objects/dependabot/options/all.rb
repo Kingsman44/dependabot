@@ -68,7 +68,9 @@ module Dependabot
         @merged_config ||= base_config.deep_merge({
           **yml.except(:updates),
           updates: yml[:updates].map do |entry|
-            (base_config[:updates] || {}).deep_merge(yml[:"update-options"] || {}).deep_merge(entry)
+            (base_config[:"update-options"] || base_config[:updates] || {})
+              .deep_merge(yml[:"update-options"] || {})
+              .deep_merge(entry)
           end
         })
       end
@@ -100,7 +102,12 @@ module Dependabot
       #
       # @return [void]
       def validate_base_config!
-        validate!(base_config, Schemas.base_config_schema, config_base_filename) if base_config.any?
+        return unless base_config.any?
+
+        if base_config[:updates]
+          ApplicationHelper.log(:warn, "`updates` key in base configuration is deprecated, use `update-options!`")
+        end
+        validate!(base_config, Schemas.base_config_schema, config_base_filename)
       end
 
       # Validate config file update-options
