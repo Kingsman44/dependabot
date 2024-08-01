@@ -368,7 +368,7 @@ describe Dependabot::Options::All do
       let(:base_yml) do
         <<~YML
           version: 2
-          updates:
+          update-options:
             directory: "/"
             milestone: "4"
             rebase-strategy:

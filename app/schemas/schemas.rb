@@ -53,6 +53,7 @@ module Schemas
     def base_config_schema
       @base_config_schema ||= configuration_schema.deep_dup.tap do |schema|
         schema["additionalProperties"] = true
+        schema["required"] = ["version"]
         schema["properties"]["updates"] = schema.dig("properties", "update-options")
       end
     end
