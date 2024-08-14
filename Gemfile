@@ -30,7 +30,7 @@ gem "rainbow", "~> 3.1"
 gem "redis", "~> 5.2"
 gem "request_store", "~> 1.7"
 gem "request_store-sidekiq", "~> 0.1.0"
-gem "sentry-rails", "~> 5.18", require: false
+gem "sentry-rails", "~> 5.19", require: false
 gem "sentry-sidekiq", "~> 5.18", require: false
 gem "sidekiq", "~> 7.3.0"
 gem "sidekiq_alive", "~> 2.4.0", require: false
