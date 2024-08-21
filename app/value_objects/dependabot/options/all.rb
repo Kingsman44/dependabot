@@ -56,7 +56,12 @@ module Dependabot
       # @return [Hash]
       def base_config
         return @base_config if defined?(@base_config)
-        return {} unless config_base_filename && File.exist?(config_base_filename)
+        return @base_config = {} unless config_base_filename
+
+        unless File.exist?(config_base_filename)
+          log(:warn, "Base configuration file configured but not found: '#{config_base_filename}'")
+          return @base_config = {}
+        end
 
         @base_config = YAML.load_file(config_base_filename, symbolize_names: true)
       end
