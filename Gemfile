@@ -27,7 +27,7 @@ gem "puma", "~> 6.4"
 gem "rails", "~> 7.1.3"
 gem "rails-healthcheck", "~> 1.4"
 gem "rainbow", "~> 3.1"
-gem "redis", "~> 5.2"
+gem "redis", "~> 5.3"
 gem "request_store", "~> 1.7"
 gem "request_store-sidekiq", "~> 0.1.0"
 gem "sentry-rails", "~> 5.19", require: false
