@@ -11,6 +11,16 @@ stages:
   - release
   - deploy
 
+workflow:
+  auto_cancel:
+    on_new_commit: conservative
+    on_job_failure: none
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH || $CI_COMMIT_REF_PROTECTED == 'true'
+      auto_cancel:
+        on_new_commit: none
+    - when: always
+
 default:
   image: registry.gitlab.com/dependabot-gitlab/ci-images:latest
   interruptible: true
@@ -57,11 +67,6 @@ include:
 # ======================================================================================================================
 # Pre Stage
 # ======================================================================================================================
-dont-interrupt:
-  extends:
-    - .dont-interrupt
-    - .rules:dont-interrupt
-
 cache-dependencies:
   extends:
     - .cache_dependencies
