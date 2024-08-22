@@ -2,7 +2,6 @@
 # Global
 # ======================================================================================================================
 include:
-  - local: .gitlab/ci/common.gitlab-ci.yml
   - local: .gitlab/ci/rules.gitlab-ci.yml
   - local: .gitlab/ci/deploy/jobs.gitlab-ci.yml
 
@@ -13,14 +12,19 @@ stages:
   - deploy
   - cleanup
 
+workflow:
+  auto_cancel:
+    on_new_commit: conservative
+    on_job_failure: none
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH || $CI_COMMIT_REF_PROTECTED == 'true'
+      auto_cancel:
+        on_new_commit: none
+    - when: always
+
 # ======================================================================================================================
 # Pre Stage
 # ======================================================================================================================
-dont-interrupt:
-  extends:
-    - .dont-interrupt
-    - .rules:dont-interrupt
-
 update-agent:
   extends:
     - .update_agent
