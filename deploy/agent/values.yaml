@@ -1,6 +1,6 @@
 image:
   repository: "registry.gitlab.com/gitlab-org/cluster-integration/gitlab-agent/agentk"
-  tag: "v17.3.0"
+  tag: "v17.3.1"
 
 nodeSelector:
   cloud.google.com/gke-spot: "true"
