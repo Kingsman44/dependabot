@@ -1,3 +1,22 @@
+## 3.22.0-alpha.1 (2024-08-24)
+
+### ⚠️ Security updates (1 change)
+
+- [[Security] Bump rexml from 3.3.4 to 3.3.6](dependabot-gitlab/dependabot@d2e02eb3c116d10c4d8e8d6b54195b075ed1e8cf) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3095
+
+### 📦 Dependency updates (2 changes)
+
+- [Bump rails from 7.1.3.4 to 7.1.4](dependabot-gitlab/dependabot@c0d4c7f4482123c0faf171b65a85bee1326e0067) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3094
+- [Bump dependabot-omnibus from 0.271.0 to 0.272.0](dependabot-gitlab/dependabot@8651dcf84856f9c9cda434c2ecfc5d937517aded) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3093
+
+### 🔧 CI changes (1 change)
+
+- [Update pipeline cancel rules](dependabot-gitlab/dependabot@f64d18ebf5e1b9490d452debadfd7edad8e1ddb0) by @andrcuns. See merge request dependabot-gitlab/dependabot!3092
+
+### 🚀 Deployment changes (1 change)
+
+- [Bump gitlab-org/cluster-integration/gitlab-agent/agentk in /deploy/agent](dependabot-gitlab/dependabot@012fa01546d8a0849bf4666f9c50b0858576bbb8) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3096
+
 ## 3.21.0-alpha.1 (2024-08-22)
 
 ### ⚠️ Security updates (1 change)
