@@ -669,7 +669,7 @@ GEM
     solargraph-rails (1.1.0)
       activesupport
       solargraph
-    solargraph-rspec (0.3.0)
+    solargraph-rspec (0.4.0)
       solargraph (~> 0.49, >= 0.49.0)
     sorbet-runtime (0.5.11537)
     spring (4.2.1)
@@ -790,7 +790,7 @@ DEPENDENCIES
   simplecov-console (~> 0.9.1)
   solargraph (~> 0.50.0)
   solargraph-rails (~> 1.1)
-  solargraph-rspec (~> 0.3.0)
+  solargraph-rspec (~> 0.4.0)
   spring (~> 4.2.1)
   spring-commands-rspec (~> 1.0.4)
   sprockets-rails (~> 3.5)
