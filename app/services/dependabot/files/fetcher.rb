@@ -48,7 +48,7 @@ module Dependabot
         log(:debug, "  glob pattern detected, fetching files for each directory matching glob pattern")
         create_file_fetcher.clone_repo_contents # Clone repo contents to get all directories
         directories = Dir.chdir(repo_contents_path) do
-          Dir.glob(directory, File::FNM_DOTMATCH)
+          Dir.glob(directory.delete_prefix("/"), File::FNM_DOTMATCH)
              .select { |file| File.directory?(file) }
              .map { |dir| "/#{dir}" }
         end
