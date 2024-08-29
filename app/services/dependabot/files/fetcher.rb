@@ -3,10 +3,11 @@
 module Dependabot
   module Files
     class Fetcher < ApplicationService
-      # Get specific file fetcher
+      # Get FileFetcher instance
+      #
       # @param [String] project_name
       # @param [Hash] config_entry
-      # @param [Array<Hash>] registries
+      # @param [Array<Hash>] credentials
       # @param [String] repo_contents_path
       def initialize(project_name:, config_entry:, credentials:, repo_contents_path:)
         @project_name = project_name
@@ -22,30 +23,43 @@ module Dependabot
 
       # Get FileFetcher
       #
-      # @return [Dependabot::MultiFileFetcher]
+      # @return [Dependabot::FileFetcher]
       def call
-        if glob?
-          log(:debug, "  glob pattern detected, fetching files for each directory matching glob pattern")
-          create_file_fetcher.clone_repo_contents # Clone repo contents to get all directories
-          directories = Dir.chdir(repo_contents_path) do
-            Dir.glob(directory, File::FNM_DOTMATCH)
-               .select { |file| File.directory?(file) }
-               .map { |dir| "/#{dir}" }
-          end
-          ff = create_file_fetcher(directories: directories)
+        return file_fetcher unless glob?
 
-          Dependabot::MultiFileFetcher.new(
-            source: ff.source,
-            commit: ff.commit,
-            files: dependency_files_for_multi_directories(directories)
-          )
-        else
-          ff = create_file_fetcher(directory: directory)
-          Dependabot::MultiFileFetcher.new(source: ff.source, commit: ff.commit, files: ff.files)
-        end
+        multi_file_fetcher
       end
 
       private
+
+      # File fetcher for single directory
+      #
+      # @return [Dependabot::FileFetcher]
+      def file_fetcher
+        ff = create_file_fetcher(directory: directory)
+        ff.clone_repo_contents
+        Dependabot::FileFetcher.new(source: ff.source, commit: ff.commit, files: ff.files)
+      end
+
+      # File fetcher for multiple directories
+      #
+      # @return [Dependabot::FileFetcher]
+      def multi_file_fetcher
+        log(:debug, "  glob pattern detected, fetching files for each directory matching glob pattern")
+        create_file_fetcher.clone_repo_contents # Clone repo contents to get all directories
+        directories = Dir.chdir(repo_contents_path) do
+          Dir.glob(directory, File::FNM_DOTMATCH)
+             .select { |file| File.directory?(file) }
+             .map { |dir| "/#{dir}" }
+        end
+        ff = create_file_fetcher(directories: directories)
+
+        Dependabot::FileFetcher.new(
+          source: ff.source,
+          commit: ff.commit,
+          files: dependency_files_for_multi_directories(directories)
+        )
+      end
 
       # Is directory a glob pattern
       #
