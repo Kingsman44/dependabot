@@ -94,18 +94,18 @@ describe Dependabot::MergeRequest::RecreateService, :integration do
       .and_return(fetcher)
     allow(Dependabot::Files::Parser).to receive(:call)
       .with(
-        source: fetcher.source,
-        dependency_files: fetcher.files,
+        multi_dir_file_fetcher: fetcher,
         repo_contents_path: repo_contents_path,
         config_entry: config_entry,
+        dependency_name: dependency_name,
         credentials: kind_of(Array)
       )
-      .and_return(dependencies)
+      .and_return([{ files: fetcher.files.first, dependencies: dependencies }])
 
     allow(Dependabot::Update::Checker).to receive(:call)
       .with(
         dependency: dependency,
-        dependency_files: fetcher.files,
+        dependency_files: fetcher.files.first,
         config_entry: config_entry,
         repo_contents_path: repo_contents_path,
         credentials: kind_of(Array),

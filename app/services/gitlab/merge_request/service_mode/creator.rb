@@ -36,7 +36,6 @@ module Gitlab
             iid: mr.iid,
             web_url: mr.web_url,
             package_ecosystem: config_entry[:package_ecosystem],
-            directory: config_entry[:directory],
             state: "opened",
             auto_merge: updated_dependency.auto_mergeable?,
             squash: squash?,
@@ -47,7 +46,10 @@ module Gitlab
             target_branch: fetcher.source.branch,
             commit_message: gitlab_creator.commit_message,
             target_project_id: target_project_id,
-            fixes_vulnerability: vulnerable?
+            fixes_vulnerability: vulnerable?,
+            directory: config_entry[:directory],
+            # config entry can contain glob patterns, store the actual directory of dependency file
+            dependency_file_dir: dependency_file_dir
           )
         end
 
@@ -58,7 +60,7 @@ module Gitlab
           project.superseded_mrs(
             update_from: updated_dependency.previous_versions,
             package_ecosystem: config_entry[:package_ecosystem],
-            directory: config_entry[:directory],
+            directory: dependency_file_dir,
             mr_iid: mr.iid
           )
         end

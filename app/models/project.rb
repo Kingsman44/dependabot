@@ -72,7 +72,7 @@ class Project
   # @return [Array<MergeRequest>]
   def open_dependency_merge_requests(dependency_name, directory)
     merge_requests
-      .where(main_dependency: dependency_name, directory: directory, state: "opened")
+      .where(main_dependency: dependency_name, dependency_file_dir: directory, state: "opened")
       .compact
   end
 

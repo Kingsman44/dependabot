@@ -49,7 +49,10 @@ module Webhooks
     #
     # @return [Array<MergeRequest>]
     def updateable_mrs
-      @updateable_mrs ||= project.open_merge_requests(package_ecosystem: mr.package_ecosystem, directory: mr.directory)
+      @updateable_mrs ||= project.open_merge_requests(
+        package_ecosystem: mr.package_ecosystem,
+        directory: mr.dependency_file_dir
+      )
     end
 
     # Reopen closed merge request
