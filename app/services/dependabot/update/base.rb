@@ -105,7 +105,7 @@ module Dependabot
 
       # Get file fetcher
       #
-      # @return [Dependabot::FileFetchers::Base]
+      # @return [Dependabot::MultiFileFetcher]
       def fetcher
         @fetcher ||= Files::Fetcher.call(
           project_name: project_name,
