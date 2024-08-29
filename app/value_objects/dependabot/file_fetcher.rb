@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
 module Dependabot
-  # Wrapper around fetcher for multi directory support
+  # File fetcher wrapper with support for files from multiple directories
   #
-  class MultiFileFetcher
+  class FileFetcher
     def initialize(source:, files:, commit:)
       @source = source
       @files = files

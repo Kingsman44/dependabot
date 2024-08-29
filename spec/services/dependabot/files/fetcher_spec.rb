@@ -38,7 +38,8 @@ describe Dependabot::Files::Fetcher do
         Dependabot::Bundler::FileFetcher,
         files: files,
         source: source,
-        commit: commit
+        commit: commit,
+        clone_repo_contents: nil
       )
     end
 
@@ -62,6 +63,8 @@ describe Dependabot::Files::Fetcher do
       expect(file_fetcher.files).to eq(files)
       expect(file_fetcher.source).to eq(source)
       expect(file_fetcher.commit).to eq(commit)
+
+      expect(fetcher).to have_received(:clone_repo_contents)
     end
   end
 end

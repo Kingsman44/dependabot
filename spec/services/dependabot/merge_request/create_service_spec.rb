@@ -26,7 +26,7 @@ describe Dependabot::MergeRequest::CreateService, :integration do
 
   let(:fetcher) do
     instance_double(
-      Dependabot::MultiFileFetcher,
+      Dependabot::FileFetcher,
       files: ["files"],
       commit: "commit",
       source: Dependabot::Source.new(
