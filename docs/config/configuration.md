@@ -230,8 +230,12 @@ updates:
 
 ### Directories
 
+::: info
+Unlike [GitHub native implementation](https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file#directories), glob pattern is also supported by `directory` key.
+:::
+
 ::: warning
-Unlike [GitHub native implementation](https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file#directories), this option currently does not support glob patterns.
+When using glob pattern, all dependency files in all matched directories will be updated within the scope of a single update job. This can lead to long running jobs vs having explicitly defined directories.
 :::
 
 This option allows to define multiple locations for package manifest files.
