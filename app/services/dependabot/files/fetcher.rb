@@ -22,15 +22,80 @@ module Dependabot
 
       # Get FileFetcher
       #
-      # @return [Dependabot::FileFetchers::Base]
+      # @return [Dependabot::MultiFileFetcher]
       def call
+        if glob?
+          log(:debug, "  glob pattern detected, fetching files for each directory matching glob pattern")
+          create_file_fetcher.clone_repo_contents # Clone repo contents to get all directories
+          directories = Dir.chdir(repo_contents_path) do
+            Dir.glob(directory, File::FNM_DOTMATCH)
+               .select { |file| File.directory?(file) }
+               .map { |dir| "/#{dir}" }
+          end
+          ff = create_file_fetcher(directories: directories)
+
+          Dependabot::MultiFileFetcher.new(
+            source: ff.source,
+            commit: ff.commit,
+            files: dependency_files_for_multi_directories(directories)
+          )
+        else
+          ff = create_file_fetcher(directory: directory)
+          Dependabot::MultiFileFetcher.new(source: ff.source, commit: ff.commit, files: ff.files)
+        end
+      end
+
+      private
+
+      # Is directory a glob pattern
+      #
+      # @return [Boolean]
+      def glob?
+        directory.include?("*") || directory.include?("?") || (directory.include?("[") && directory.include?("]"))
+      end
+
+      # Directory
+      #
+      # @return [String]
+      def directory
+        config_entry[:directory]
+      end
+
+      # Fetch dependency files in multiple directories
+      #
+      # @param [Array<String>] directories
+      # @return [Array<Dependabot::DependencyFile>]
+      def dependency_files_for_multi_directories(directories)
+        dep_files = directories.flat_map do |dir|
+          ff = create_file_fetcher(directory: dir)
+
+          begin
+            files = ff.files
+          rescue Dependabot::DependencyFileNotFound
+            log(:debug, "  no files found in #{dir}, skipping")
+          end
+
+          files
+        end.compact
+        raise Dependabot::DependencyFileNotFound, directory if dep_files.empty?
+
+        dep_files
+      end
+
+      # Create file fetcher for specific directory
+      #
+      # @param [String] directory
+      # @param [Array<String>] directories
+      # @return [Dependabot::FileFetchers::Base]
+      def create_file_fetcher(directory: nil, directories: nil)
         Dependabot::FileFetchers.for_package_manager(config_entry[:package_manager]).new(
           credentials: credentials,
           repo_contents_path: repo_contents_path,
           source: Dependabot::SourceWrapper.call(
             repo: project_name,
             branch: config_entry[:branch],
-            directory: config_entry[:directory]
+            directory: directory,
+            directories: directories
           )
         )
       end
