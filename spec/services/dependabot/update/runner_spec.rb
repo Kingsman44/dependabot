@@ -7,7 +7,7 @@ describe Dependabot::Update::Runner, :integration do
     described_class.call(
       project_name: project.name,
       package_ecosystem: package_manager,
-      directory: "/",
+      directory: directory,
       dependency_name: dependency_name,
       ignore_rules: ignore_rules
     )
@@ -42,6 +42,7 @@ describe Dependabot::Update::Runner, :integration do
     )
   end
 
+  let(:directory) { "/" }
   let(:config) { project.configuration }
   let(:config_entry) { config.entry(package_ecosystem: "bundler") }
   let(:credentials) { [*Credentials.call(nil), *registries.values.map { |cred| Dependabot::Credential.new(cred) }] }
@@ -62,10 +63,13 @@ describe Dependabot::Update::Runner, :integration do
   let(:config_dep) { instance_double(Dependabot::Dependency, name: "config", package_manager: package_manager) }
   let(:dependencies) { [rspec_dep, config_dep] }
 
+  let(:rspec_dep_dir) { config_entry[:directory] }
+  let(:config_dep_dir) { config_entry[:directory] }
+
   let(:updated_rspec) do
     Dependabot::UpdatedDependency.new(
       dependency: instance_double(Dependabot::Dependency, name: "rspec", package_manager: "bundler"),
-      dependency_files: [instance_double(Dependabot::DependencyFile)],
+      dependency_files: [instance_double(Dependabot::DependencyFile, directory: rspec_dep_dir)],
       state: Dependabot::UpdatedDependency::HAS_UPDATES,
       updated_dependencies: ["updated_rspec"],
       updated_files: [],
@@ -77,7 +81,7 @@ describe Dependabot::Update::Runner, :integration do
   let(:updated_config) do
     Dependabot::UpdatedDependency.new(
       dependency: dependency,
-      dependency_files: [instance_double(Dependabot::DependencyFile)],
+      dependency_files: [instance_double(Dependabot::DependencyFile, directory: config_dep_dir)],
       state: Dependabot::UpdatedDependency::HAS_UPDATES,
       updated_dependencies: ["updated_config"],
       updated_files: [],
@@ -93,12 +97,29 @@ describe Dependabot::Update::Runner, :integration do
     ]
   end
 
+  let(:directories) do
+    [{
+      files: dependency_files.flatten,
+      dependencies: dependencies.select { |dep| dependency_name ? dep.name == dependency_name : true }
+    }]
+  end
+
   let(:rspec_mr_args) do
     {
       project: project,
       fetcher: fetcher,
       config_entry: config_entry,
       updated_dependency: updated_rspec,
+      credentials: kind_of(Array)
+    }
+  end
+
+  let(:config_mr_args) do
+    {
+      project: project,
+      fetcher: fetcher,
+      config_entry: config_entry,
+      updated_dependency: updated_config,
       credentials: kind_of(Array)
     }
   end
@@ -119,293 +140,388 @@ describe Dependabot::Update::Runner, :integration do
 
     allow(Dependabot::Files::Parser).to receive(:call)
       .with(
-        source: fetcher.source,
-        dependency_files: fetcher.files,
+        multi_dir_file_fetcher: fetcher,
         repo_contents_path: repo_contents_path,
         config_entry: config_entry,
-        credentials: kind_of(Array)
-      )
-      .and_return(dependencies)
-
-    allow(Dependabot::Update::Checker).to receive(:call)
-      .with(
-        dependency: rspec_dep,
-        dependency_files: fetcher.files,
-        config_entry: config_entry,
-        repo_contents_path: repo_contents_path,
         credentials: kind_of(Array),
-        ignore_rules: ignore_rules
+        dependency_name: dependency_name
       )
-      .and_return(updated_rspec)
-
-    allow(Dependabot::Update::Checker).to receive(:call)
-      .with(
-        dependency: config_dep,
-        dependency_files: fetcher.files,
-        config_entry: config_entry,
-        repo_contents_path: repo_contents_path,
-        credentials: kind_of(Array),
-        ignore_rules: ignore_rules
-      )
-      .and_return(updated_config)
+      .and_return(directories)
 
     allow(Dependabot::MergeRequest::CreateService).to receive(:call).and_return(mr)
     allow(Gitlab::ClientWithRetry).to receive(:current) { gitlab }
   end
 
-  context "without specific dependency", :aggregate_failures do
-    it "runs dependency updates for all defined dependencies" do
+  context "without glob pattern in directory" do
+    before do
+      allow(Dependabot::Update::Checker).to receive(:call)
+        .with(
+          dependency: rspec_dep,
+          dependency_files: dependency_files.first,
+          config_entry: config_entry,
+          repo_contents_path: repo_contents_path,
+          credentials: kind_of(Array),
+          ignore_rules: ignore_rules
+        )
+        .and_return(updated_rspec)
+
+      allow(Dependabot::Update::Checker).to receive(:call)
+        .with(
+          dependency: config_dep,
+          dependency_files: dependency_files.first,
+          config_entry: config_entry,
+          repo_contents_path: repo_contents_path,
+          credentials: kind_of(Array),
+          ignore_rules: ignore_rules
+        )
+        .and_return(updated_config)
+    end
+
+    context "without specific dependency", :aggregate_failures do
+      it "runs dependency updates for all defined dependencies" do
+        update_dependencies
+
+        expect(Dependabot::MergeRequest::CreateService).to have_received(:call).with(rspec_mr_args)
+        expect(Dependabot::MergeRequest::CreateService).to have_received(:call).with(config_mr_args)
+      end
+    end
+
+    context "with single specific dependency" do
+      let(:dependency_name) { "rspec" }
+
+      it "runs dependency update for specific dependency" do
+        update_dependencies
+
+        expect(Dependabot::MergeRequest::CreateService).to have_received(:call).once.with(rspec_mr_args)
+      end
+    end
+
+    context "with ignore rules option" do
+      let(:ignore_rules) { true }
+      let(:dependency_name) { "rspec" }
+
+      it "runs dependency update for specific dependency" do
+        update_dependencies
+
+        expect(Dependabot::MergeRequest::CreateService).to have_received(:call).once.with(rspec_mr_args)
+      end
+    end
+
+    context "with dependency already up to date", :aggregate_failures do
+      let!(:saved_mr) do
+        create(
+          :merge_request,
+          project: project,
+          id: 1,
+          iid: 1,
+          main_dependency: rspec_dep.name,
+          state: "opened",
+          branch: "mr-branch",
+          directory: "/"
+        )
+      end
+
+      let(:updated_rspec) do
+        Dependabot::UpdatedDependency.new(
+          dependency: instance_double(Dependabot::Dependency, name: "rspec", package_manager: package_manager),
+          dependency_files: [instance_double(Dependabot::DependencyFile, directory: config_entry[:directory])],
+          state: Dependabot::UpdatedDependency::UP_TO_DATE
+        )
+      end
+
+      before do
+        allow(Gitlab::BranchRemover).to receive(:call)
+        allow(Gitlab::MergeRequest::Commenter).to receive(:call)
+        allow(gitlab).to receive(:merge_request).with(project.name, saved_mr.iid).and_return(
+          Gitlab::ObjectifiedHash.new({ "state" => state })
+        )
+      end
+
+      context "with correct mr state in application" do
+        let(:state) { "opened" }
+
+        it "closes merge request in GitLab" do
+          update_dependencies
+
+          expect(saved_mr.reload.state).to eq("closed")
+          expect(Gitlab::BranchRemover).to have_received(:call).with(project.name, saved_mr.branch)
+          expect(Gitlab::MergeRequest::Commenter).to have_received(:call).with(
+            project.name,
+            saved_mr.iid,
+            "This merge request has been closed because the dependency version is up to date."
+          )
+        end
+      end
+
+      context "with mr already merged" do
+        let(:state) { "merged" }
+
+        it "does not close merge request in GitLab" do
+          update_dependencies
+
+          expect(saved_mr.reload.state).to eq("closed")
+          expect(Gitlab::BranchRemover).not_to have_received(:call)
+          expect(Gitlab::MergeRequest::Commenter).not_to have_received(:call)
+        end
+      end
+    end
+
+    context "with disabled mr creation" do
+      let(:mr_limit) { 0 }
+
+      it "skips mr creation" do
+        update_dependencies
+
+        expect(Dependabot::MergeRequest::CreateService).not_to have_received(:call)
+      end
+    end
+
+    context "with mr limit" do
+      let(:mr_limit) { 2 }
+
+      let(:second_mr) { Gitlab::ObjectifiedHash.new(iid: 2) }
+      let(:third_mr) { Gitlab::ObjectifiedHash.new(iid: 3) }
+
+      let(:puma_dep) { instance_double(Dependabot::Dependency, name: "puma", package_manager: package_manager) }
+      let(:rails_dep) { instance_double(Dependabot::Dependency, name: "rails", package_manager: package_manager) }
+
+      let(:updated_puma) do
+        Dependabot::UpdatedDependency.new(
+          dependency: instance_double(Dependabot::Dependency, name: "puma", package_manager: package_manager),
+          dependency_files: [instance_double(Dependabot::DependencyFile, directory: config_entry[:directory])],
+          state: Dependabot::UpdatedDependency::HAS_UPDATES,
+          updated_dependencies: ["updated_puma"],
+          updated_files: [],
+          vulnerable: true,
+          auto_merge_rules: nil
+        )
+      end
+
+      let(:updated_rails) do
+        Dependabot::UpdatedDependency.new(
+          dependency: instance_double(Dependabot::Dependency, name: "rails", package_manager: package_manager),
+          dependency_files: [instance_double(Dependabot::DependencyFile, directory: config_entry[:directory])],
+          state: Dependabot::UpdatedDependency::HAS_UPDATES,
+          updated_dependencies: ["updated_rails"],
+          updated_files: [],
+          vulnerable: false,
+          auto_merge_rules: nil
+        )
+      end
+
+      before do
+        allow(Dependabot::Update::Checker).to receive(:call)
+          .with(
+            dependency: puma_dep,
+            dependency_files: dependency_files.first,
+            config_entry: config_entry,
+            repo_contents_path: repo_contents_path,
+            credentials: kind_of(Array),
+            ignore_rules: ignore_rules
+          )
+          .and_return(updated_puma)
+
+        allow(Dependabot::Update::Checker).to receive(:call)
+          .with(
+            dependency: rails_dep,
+            dependency_files: dependency_files.first,
+            config_entry: config_entry,
+            repo_contents_path: repo_contents_path,
+            credentials: kind_of(Array),
+            ignore_rules: ignore_rules
+          )
+          .and_return(updated_rails)
+      end
+
+      context "with multiple dependencies in same mr" do
+        let(:dependencies) { [rspec_dep, rails_dep, config_dep] }
+
+        before do
+          allow(Dependabot::MergeRequest::CreateService).to receive(:call).and_return(mr, mr, second_mr)
+        end
+
+        it "doesn't count towards mr limit" do
+          update_dependencies
+
+          expect(Dependabot::MergeRequest::CreateService).to have_received(:call).exactly(3).times
+        end
+      end
+
+      context "with mr count over the limit" do
+        let(:dependencies) { [rspec_dep, rails_dep, config_dep] }
+
+        before do
+          allow(Dependabot::MergeRequest::CreateService).to receive(:call).and_return(mr, second_mr)
+        end
+
+        it "counts unique merge request towards mr limit" do
+          update_dependencies
+
+          expect(Dependabot::MergeRequest::CreateService).to have_received(:call).twice
+        end
+      end
+
+      context "with mr count over the limit but with vulnerable dependency" do
+        let(:dependencies) { [rspec_dep, puma_dep, config_dep] }
+
+        before do
+          allow(Dependabot::MergeRequest::CreateService).to receive(:call).and_return(mr, second_mr, third_mr)
+        end
+
+        it "still updates vulnerable dependency" do
+          update_dependencies
+
+          expect(Dependabot::MergeRequest::CreateService).to have_received(:call).exactly(3).times
+        end
+      end
+    end
+
+    context "with errors" do
+      before do
+        allow(Dependabot::Files::Parser).to receive(:call).and_raise(error)
+      end
+
+      context "with github too many requests error" do
+        let(:error) { Octokit::TooManyRequests }
+
+        it "handles error" do
+          expect { update_dependencies }.to raise_error(
+            Dependabot::Update::TooManyRequestsError,
+            "GitHub API rate limit exceeded! See: https://docs.github.com/en/rest/overview/resources-in-the-rest-api#rate-limiting"
+          )
+        end
+      end
+
+      context "with external code execution error" do
+        let(:error) { Dependabot::UnexpectedExternalCode }
+
+        it "handles error" do
+          expect { update_dependencies }.to raise_error(Dependabot::Update::ExternalCodeExecutionError, <<~MSG)
+            Unexpected external code execution detected.
+            Option 'insecure-external-code-execution' must be set to 'allow' for entry:
+              package_ecosystem - '#{package_manager}'
+              directory - '/'
+          MSG
+        end
+      end
+
+      context "with missing config entry" do
+        let(:error) { StandardError }
+        let(:package_manager) { "docker" }
+
+        it "raises missing config entry error" do
+          expect { update_dependencies }.to raise_error(
+            error,
+            "Configuration is missing entry with package-ecosystem: #{package_manager}, directory: /"
+          )
+        end
+      end
+    end
+  end
+
+  context "with glob pattern in directory" do
+    let(:rspec_dep_dir) { "/ruby_1" }
+    let(:config_dep_dir) { "/ruby_2" }
+    let(:directory) { "*" }
+
+    let(:config_yaml) do
+      <<~YAML
+        version: 2
+        updates:
+          - package-ecosystem: bundler
+            directory: "*"
+            schedule:
+              interval: weekly
+      YAML
+    end
+
+    let(:dependency_files) do
+      [
+        [
+          Dependabot::DependencyFile.new(
+            name: "Gemfile",
+            directory: "/ruby_1",
+            content: ""
+          ),
+          Dependabot::DependencyFile.new(
+            name: "Gemfile.lock",
+            directory: "/ruby_1",
+            content: ""
+          )
+        ],
+        [
+          Dependabot::DependencyFile.new(
+            name: "Gemfile",
+            directory: "/ruby_2",
+            content: ""
+          ),
+          Dependabot::DependencyFile.new(
+            name: "Gemfile.lock",
+            directory: "/ruby_2",
+            content: ""
+          )
+        ]
+      ]
+    end
+
+    let(:directories) do
+      [
+        {
+          name: "/ruby_1",
+          files: dependency_files.first,
+          dependencies: [dependencies.first]
+        },
+        {
+          name: "/ruby_2",
+          files: dependency_files.last,
+          dependencies: [dependencies.last]
+        }
+      ]
+    end
+
+    before do
+      allow(Dependabot::Update::Checker).to receive(:call)
+        .with(
+          dependency: rspec_dep,
+          dependency_files: dependency_files.first,
+          config_entry: config_entry,
+          repo_contents_path: repo_contents_path,
+          credentials: kind_of(Array),
+          ignore_rules: ignore_rules
+        )
+        .and_return(updated_rspec)
+
+      allow(Dependabot::Update::Checker).to receive(:call)
+        .with(
+          dependency: config_dep,
+          dependency_files: dependency_files.last,
+          config_entry: config_entry,
+          repo_contents_path: repo_contents_path,
+          credentials: kind_of(Array),
+          ignore_rules: ignore_rules
+        )
+        .and_return(updated_config)
+    end
+
+    it "executes dependency update for all directories" do
       update_dependencies
 
       expect(Dependabot::MergeRequest::CreateService).to have_received(:call).with(rspec_mr_args)
-      expect(Dependabot::MergeRequest::CreateService).to have_received(:call).with({
-        project: project,
-        fetcher: fetcher,
-        config_entry: config_entry,
-        updated_dependency: updated_config,
-        credentials: kind_of(Array)
-      })
+      expect(Dependabot::MergeRequest::CreateService).to have_received(:call).with(config_mr_args)
     end
   end
 
-  context "with single specific dependency" do
-    let(:dependency_name) { "rspec" }
-
-    it "runs dependency update for specific dependency" do
-      update_dependencies
-
-      expect(Dependabot::MergeRequest::CreateService).to have_received(:call).once.with(rspec_mr_args)
-    end
-  end
-
-  context "with ignore rules option" do
-    let(:ignore_rules) { true }
-    let(:dependency_name) { "rspec" }
-
-    it "runs dependency update for specific dependency" do
-      update_dependencies
-
-      expect(Dependabot::MergeRequest::CreateService).to have_received(:call).once.with(rspec_mr_args)
-    end
-  end
-
-  context "with dependency already up to date", :aggregate_failures do
-    let!(:saved_mr) do
-      create(
-        :merge_request,
-        project: project,
-        id: 1,
-        iid: 1,
-        main_dependency: rspec_dep.name,
-        state: "opened",
-        branch: "mr-branch",
-        directory: "/"
-      )
-    end
-
-    let(:updated_rspec) do
-      Dependabot::UpdatedDependency.new(
-        dependency: instance_double(Dependabot::Dependency, name: "rspec", package_manager: package_manager),
-        dependency_files: [instance_double(Dependabot::DependencyFile)],
-        state: Dependabot::UpdatedDependency::UP_TO_DATE
-      )
-    end
-
-    before do
-      allow(Gitlab::BranchRemover).to receive(:call)
-      allow(Gitlab::MergeRequest::Commenter).to receive(:call)
-      allow(gitlab).to receive(:merge_request).with(project.name, saved_mr.iid).and_return(
-        Gitlab::ObjectifiedHash.new({ "state" => state })
-      )
-    end
-
-    context "with correct mr state in application" do
-      let(:state) { "opened" }
-
-      it "closes merge request in GitLab" do
-        update_dependencies
-
-        expect(saved_mr.reload.state).to eq("closed")
-        expect(Gitlab::BranchRemover).to have_received(:call).with(project.name, saved_mr.branch)
-        expect(Gitlab::MergeRequest::Commenter).to have_received(:call).with(
-          project.name, saved_mr.iid, "This merge request has been closed because the dependency version is up to date."
-        )
-      end
-    end
-
-    context "with mr already merged" do
-      let(:state) { "merged" }
-
-      it "does not close merge request in GitLab" do
-        update_dependencies
-
-        expect(saved_mr.reload.state).to eq("closed")
-        expect(Gitlab::BranchRemover).not_to have_received(:call)
-        expect(Gitlab::MergeRequest::Commenter).not_to have_received(:call)
-      end
-    end
-  end
-
-  context "with disabled mr creation" do
-    let(:mr_limit) { 0 }
-
-    it "skips mr creation" do
-      update_dependencies
-
-      expect(Dependabot::MergeRequest::CreateService).not_to have_received(:call)
-    end
-  end
-
-  context "with mr limit" do
-    let(:mr_limit) { 2 }
-
-    let(:second_mr) { Gitlab::ObjectifiedHash.new(iid: 2) }
-    let(:third_mr) { Gitlab::ObjectifiedHash.new(iid: 3) }
-
-    let(:puma_dep) { instance_double(Dependabot::Dependency, name: "puma", package_manager: package_manager) }
-    let(:rails_dep) { instance_double(Dependabot::Dependency, name: "rails", package_manager: package_manager) }
-
-    let(:updated_puma) do
-      Dependabot::UpdatedDependency.new(
-        dependency: instance_double(Dependabot::Dependency, name: "puma", package_manager: package_manager),
-        dependency_files: [instance_double(Dependabot::DependencyFile)],
-        state: Dependabot::UpdatedDependency::HAS_UPDATES,
-        updated_dependencies: ["updated_puma"],
-        updated_files: [],
-        vulnerable: true,
-        auto_merge_rules: nil
-      )
-    end
-
-    let(:updated_rails) do
-      Dependabot::UpdatedDependency.new(
-        dependency: instance_double(Dependabot::Dependency, name: "rails", package_manager: package_manager),
-        dependency_files: [instance_double(Dependabot::DependencyFile)],
-        state: Dependabot::UpdatedDependency::HAS_UPDATES,
-        updated_dependencies: ["updated_rails"],
-        updated_files: [],
-        vulnerable: false,
-        auto_merge_rules: nil
-      )
-    end
-
-    before do
-      allow(Dependabot::Update::Checker).to receive(:call)
-        .with(
-          dependency: puma_dep,
-          dependency_files: fetcher.files,
-          config_entry: config_entry,
-          repo_contents_path: repo_contents_path,
-          credentials: kind_of(Array),
-          ignore_rules: ignore_rules
-        )
-        .and_return(updated_puma)
-
-      allow(Dependabot::Update::Checker).to receive(:call)
-        .with(
-          dependency: rails_dep,
-          dependency_files: fetcher.files,
-          config_entry: config_entry,
-          repo_contents_path: repo_contents_path,
-          credentials: kind_of(Array),
-          ignore_rules: ignore_rules
-        )
-        .and_return(updated_rails)
-    end
-
-    context "with multiple dependencies in same mr" do
-      let(:dependencies) { [rspec_dep, rails_dep, config_dep] }
-
-      before do
-        allow(Dependabot::MergeRequest::CreateService).to receive(:call).and_return(mr, mr, second_mr)
-      end
-
-      it "doesn't count towards mr limit" do
-        update_dependencies
-
-        expect(Dependabot::MergeRequest::CreateService).to have_received(:call).exactly(3).times
-      end
-    end
-
-    context "with mr count over the limit" do
-      let(:dependencies) { [rspec_dep, rails_dep, config_dep] }
-
-      before do
-        allow(Dependabot::MergeRequest::CreateService).to receive(:call).and_return(mr, second_mr)
-      end
-
-      it "counts unique merge request towards mr limit" do
-        update_dependencies
-
-        expect(Dependabot::MergeRequest::CreateService).to have_received(:call).twice
-      end
-    end
-
-    context "with mr count over the limit but with vulnerable dependency" do
-      let(:dependencies) { [rspec_dep, puma_dep, config_dep] }
-
-      before do
-        allow(Dependabot::MergeRequest::CreateService).to receive(:call).and_return(mr, second_mr, third_mr)
-      end
-
-      it "still updates vulnerable dependency" do
-        update_dependencies
-
-        expect(Dependabot::MergeRequest::CreateService).to have_received(:call).exactly(3).times
-      end
-    end
-  end
-
-  context "with errors" do
-    before do
-      allow(Dependabot::Files::Parser).to receive(:call).and_raise(error)
-    end
-
-    context "with github too many requests error" do
-      let(:error) { Octokit::TooManyRequests }
-
-      it "handles error" do
-        expect { update_dependencies }.to raise_error(
-          Dependabot::Update::TooManyRequestsError,
-          "GitHub API rate limit exceeded! See: https://docs.github.com/en/rest/overview/resources-in-the-rest-api#rate-limiting"
-        )
-      end
-    end
-
-    context "with external code execution error" do
-      let(:error) { Dependabot::UnexpectedExternalCode }
-
-      it "handles error" do
-        expect { update_dependencies }.to raise_error(Dependabot::Update::ExternalCodeExecutionError, <<~MSG)
-          Unexpected external code execution detected.
-          Option 'insecure-external-code-execution' must be set to 'allow' for entry:
-            package_ecosystem - '#{package_manager}'
-            directory - '/'
-        MSG
-      end
-    end
-
-    context "with missing config entry" do
-      let(:error) { StandardError }
-      let(:package_manager) { "docker" }
-
-      it "raises missing config entry error" do
-        expect { update_dependencies }.to raise_error(
-          error,
-          "Configuration is missing entry with package-ecosystem: #{package_manager}, directory: /"
-        )
-      end
-    end
-  end
-
-  context "with service mode" do
+  context "with vulnerability issues" do
     let(:package_version) { "1.0.0" }
     let(:vulnerable) { true }
     let(:dependency_name) { Faker::Alphanumeric.unique.alpha(number: 10) }
 
-    let(:dependency_file) { instance_double(Dependabot::DependencyFile, support_file: false) }
     let(:vulnerability) { build(:vulnerability, package: dependency_name, vulnerable_version_range: range) }
     let(:vulnerabilities) { [vulnerability] }
+
+    let(:dependency_file) do
+      instance_double(Dependabot::DependencyFile, support_file: false, directory: config_entry[:directory])
+    end
 
     let(:updated_dep) do
       Dependabot::UpdatedDependency.new(

@@ -6,6 +6,7 @@ FactoryBot.define do
     iid { Faker::Number.number(digits: 10) }
     package_ecosystem { "bundler" }
     directory { "/" }
+    dependency_file_dir { "/" }
     state { "opened" }
     branch { "dependabot-bundler-#{main_dependency}-#{update_to}" }
     target_branch { "main" }
