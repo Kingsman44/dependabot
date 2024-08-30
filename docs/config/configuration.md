@@ -245,6 +245,7 @@ directories:
   - "/frontend"
   - "/backend"
   - "/admin"
+  - "/lib-*"
 ```
 
 ### Schedule
