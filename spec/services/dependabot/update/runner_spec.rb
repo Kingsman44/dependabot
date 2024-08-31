@@ -125,7 +125,10 @@ describe Dependabot::Update::Runner, :integration do
         credentials: kind_of(Array),
         dependency_name: dependency_name
       )
-      .and_return([{ files: dependency_files, dependencies: dependencies }])
+      .and_return([{
+        files: dependency_files,
+        dependencies: dependencies.select { |dep| dependency_name ? dep.name == dependency_name : true }
+      }])
 
     allow(Dependabot::Update::Checker).to receive(:call)
       .with(
