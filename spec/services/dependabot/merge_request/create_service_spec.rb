@@ -26,8 +26,8 @@ describe Dependabot::MergeRequest::CreateService, :integration do
 
   let(:fetcher) do
     instance_double(
-      Dependabot::FileFetcher,
-      files: ["files"],
+      Dependabot::MultiDirFileFetcher,
+      files: [dependency_files],
       commit: "commit",
       source: Dependabot::Source.new(
         provider: "gitlab",

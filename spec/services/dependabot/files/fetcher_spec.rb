@@ -84,7 +84,7 @@ describe Dependabot::Files::Fetcher do
     end
 
     it "returns file from single directory" do
-      expect(file_fetcher.files).to eq(files)
+      expect(file_fetcher.files).to eq([files])
       expect(file_fetcher.source).to eq(source)
       expect(file_fetcher.commit).to eq(commit)
 
@@ -144,7 +144,7 @@ describe Dependabot::Files::Fetcher do
     end
 
     it "returns files from multiple directories" do
-      expect(file_fetcher.files).to eq(files)
+      expect(file_fetcher.files).to eq(files.map { |file| [file] })
       expect(file_fetcher.source).to eq(source)
       expect(file_fetcher.commit).to eq(commit)
 
