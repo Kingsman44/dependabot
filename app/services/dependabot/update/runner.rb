@@ -115,8 +115,8 @@ module Dependabot
       #
       # @return [void]
       def update
-        directories.each do |update_directory|
-          update_directory[:dependencies].each_with_object({ mr: Set.new, security_mr: Set.new }) do |dependency, created_mrs| # rubocop:disable Layout/LineLength
+        directories.each_with_object({ mr: Set.new, security_mr: Set.new }) do |update_directory, created_mrs|
+          update_directory[:dependencies].each do |dependency|
             updated_dependency = update_dependency(dependency, update_directory[:files])
 
             result = create_dependency_update_mr(updated_dependency, created_mrs)
