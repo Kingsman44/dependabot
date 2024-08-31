@@ -36,7 +36,6 @@ module Gitlab
             iid: mr.iid,
             web_url: mr.web_url,
             package_ecosystem: config_entry[:package_ecosystem],
-            directory: config_entry[:directory],
             state: "opened",
             auto_merge: updated_dependency.auto_mergeable?,
             squash: squash?,
@@ -47,7 +46,9 @@ module Gitlab
             target_branch: fetcher.source.branch,
             commit_message: gitlab_creator.commit_message,
             target_project_id: target_project_id,
-            fixes_vulnerability: vulnerable?
+            fixes_vulnerability: vulnerable?,
+            # config entry can contain glob patterns, use updated dependency directory
+            directory: updated_dependency.directory
           )
         end
 

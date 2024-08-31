@@ -16,7 +16,7 @@ module Dependabot
       CREATED = "created"
       UPDATED = "updated"
 
-      # @param [Dependabot::Files::Fetchers::Base] fetcher
+      # @param [Dependabot::FileFetcher] fetcher
       # @param [Project] project
       # @param [Hash] config_entry
       # @param [Dependabot::UpdatedDependency] updated_dependency
