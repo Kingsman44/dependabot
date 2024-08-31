@@ -34,27 +34,28 @@ module Dependabot
 
       # File fetcher for single directory
       #
-      # @return [Dependabot::FileFetcher]
+      # @return [Dependabot::MultiDirFileFetcher]
       def file_fetcher
         ff = create_file_fetcher(directory: directory)
         ff.clone_repo_contents
-        Dependabot::FileFetcher.new(source: ff.source, commit: ff.commit, files: ff.files)
+        Dependabot::MultiDirFileFetcher.new(source: ff.source, commit: ff.commit, files: [ff.files])
       end
 
       # File fetcher for multiple directories
       #
-      # @return [Dependabot::FileFetcher]
+      # @return [Dependabot::MultiDirFileFetcher]
       def multi_file_fetcher
-        log(:debug, "  glob pattern detected, fetching files for each directory matching glob pattern")
+        log(:info, "Glob pattern detected, fetching files for all directories matching glob pattern")
         create_file_fetcher.clone_repo_contents # Clone repo contents to get all directories
         directories = Dir.chdir(repo_contents_path) do
           Dir.glob(directory.delete_prefix("/"), File::FNM_DOTMATCH)
              .select { |file| File.directory?(file) }
              .map { |dir| "/#{dir}" }
         end
+        log(:debug, "  following directories matched pattern '#{directory}' and will be processed: #{directories}")
         ff = create_file_fetcher(directories: directories)
 
-        Dependabot::FileFetcher.new(
+        Dependabot::MultiDirFileFetcher.new(
           source: ff.source,
           commit: ff.commit,
           files: dependency_files_for_multi_directories(directories)
@@ -78,9 +79,9 @@ module Dependabot
       # Fetch dependency files in multiple directories
       #
       # @param [Array<String>] directories
-      # @return [Array<Dependabot::DependencyFile>]
+      # @return [Array<Array>]
       def dependency_files_for_multi_directories(directories)
-        dep_files = directories.flat_map do |dir|
+        dep_files = directories.map do |dir|
           ff = create_file_fetcher(directory: dir)
 
           begin
@@ -91,7 +92,7 @@ module Dependabot
 
           files
         end.compact
-        raise Dependabot::DependencyFileNotFound, directory if dep_files.empty?
+        raise Dependabot::DependencyFileNotFound, directory if dep_files.flatten.empty?
 
         dep_files
       end

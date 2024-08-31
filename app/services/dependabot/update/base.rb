@@ -9,15 +9,15 @@ module Dependabot
     class Base < ApplicationService
       using Rainbow
 
-      def initialize(project_name, ignore_rules: false)
+      def initialize(project_name, ignore_rules: false, dependency_name: nil)
         @project_name = project_name
-        @ungrouped_dependencies = []
         @ignore_rules = ignore_rules
+        @dependency_name = dependency_name
       end
 
       private
 
-      attr_reader :project_name, :ungrouped_dependencies, :ignore_rules
+      attr_reader :project_name, :ignore_rules, :dependency_name
 
       # :nocov:
 
@@ -35,48 +35,30 @@ module Dependabot
         raise("Implement #{self.class}#project_configuration")
       end
 
-      # :nocov:
-
-      # Perform dependency grouping if groups are configured
+      # Directories with parsed dependencies and dependency files
       #
-      # @return [void]
-      def group_dependencies
-        return @ungrouped_dependencies = dependencies unless config_entry[:groups]
-
-        log(:warn, "Dependency groups are present in configuration file but this feature is not yet supported!")
-        log(:warn, "Dry run with just checking the group rules will be performed")
-        log(:info, "Processing group rules")
-        dependencies.each do |dependency|
-          next if add_dependency_to_group(dependency)
-
-          ungrouped_dependencies << dependency
-        end
-      end
-
-      # All project dependencies
-      #
-      # @return [Array<Dependabot::Dependency>]
-      def dependencies
-        @dependencies ||= Semaphore.synchronize do
-          deps = Files::Parser.call(
-            source: fetcher.source,
-            dependency_files: fetcher.files,
+      # @return [Array<Hash>]
+      def directories
+        @directories ||= Semaphore.synchronize do
+          Files::Parser.call(
+            multi_dir_file_fetcher: fetcher,
             repo_contents_path: repo_contents_path,
             config_entry: config_entry,
-            credentials: credentials
+            credentials: credentials,
+            dependency_name: dependency_name
           )
-          dependency_name ? deps.select { |dep| dep.name == dependency_name } : deps
         end
       end
 
       # Update dependency and return updated dependency container
       #
       # @param [Dependabot::Dependency] dependency
+      # @param [Array<Dependabot::DependencyFile>] files
       # @return [Dependabot::UpdatedDependency]
-      def update_dependency(dependency)
+      def update_dependency(dependency, files)
         Update::Checker.call(
           dependency: dependency,
-          dependency_files: fetcher.files,
+          dependency_files: files,
           config_entry: config_entry,
           repo_contents_path: repo_contents_path,
           credentials: credentials,
@@ -84,28 +66,9 @@ module Dependabot
         )
       end
 
-      # Add dependency to group
-      #
-      # @param [Dependabot::Dependency]
-      # @return [Boolean]
-      def add_dependency_to_group(dependency)
-        matched_rule = false
-
-        dependency_groups&.each do |group|
-          log(:debug, "  checking #{dependency.name.bright} against group #{group.name.bright} rules")
-          next unless group.contains?(dependency)
-
-          log(:debug, "  adding #{dependency.name.bright} to group #{group.name.bright}")
-          matched_rule = true
-          group.dependencies << dependency
-        end
-
-        matched_rule
-      end
-
       # Get file fetcher
       #
-      # @return [Dependabot::FileFetcher]
+      # @return [Dependabot::MultiDirFileFetcher]
       def fetcher
         @fetcher ||= Files::Fetcher.call(
           project_name: project_name,
