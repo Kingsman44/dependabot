@@ -403,7 +403,7 @@ include:
     MAX_ROWS: 5
     OUTPUT_STYLE: block
     NO_COLOR: 1
-  coverage: /^COVERAGE:\s+(\d{1,3}\.\d{1,2})\%/
+  coverage: /LOC \(\d+.\d+\%\) covered/
   when: always
   before_script:
     - .gitlab/script/download-coverage.sh
