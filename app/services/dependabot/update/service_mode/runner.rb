@@ -42,7 +42,7 @@ module Dependabot
         #
         # @return [void]
         def persist_dependency_files
-          dep_files = fetcher.files.map(&:name)
+          dep_files = fetcher.files.flatten.map { |file| File.join(file.directory, file.name) }
 
           project.update_jobs
                  .find_by(package_ecosystem: package_ecosystem, directory: directory)
