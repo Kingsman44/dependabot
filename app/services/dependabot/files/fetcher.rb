@@ -52,7 +52,7 @@ module Dependabot
              .select { |file| File.directory?(file) }
              .map { |dir| "/#{dir}" }
         end
-        log(:debug, "  following directories matched pattern '#{directory}' and will be processed: #{directories}")
+        log(:info, "  following directories matched pattern '#{directory}' and will be processed: #{directories}")
         ff = create_file_fetcher(directories: directories)
 
         Dependabot::MultiDirFileFetcher.new(
