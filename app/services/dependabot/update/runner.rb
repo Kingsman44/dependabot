@@ -116,6 +116,8 @@ module Dependabot
       # @return [void]
       def update
         directories.each_with_object({ mr: Set.new, security_mr: Set.new }) do |update_directory, created_mrs|
+          execution_context[:directory] = update_directory[:name] if glob?(directory)
+
           update_directory[:dependencies].each do |dependency|
             updated_dependency = update_dependency(dependency, update_directory[:files])
 
