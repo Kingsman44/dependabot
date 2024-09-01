@@ -34,7 +34,7 @@ describe Dependabot::Files::Parser do
 
   context "without specific dependency name" do
     it "returns parsed dependencies", :aggregate_failures do
-      expect(parsed_deps).to eq([{ files: fetcher.files.flatten, dependencies: [dependency] }])
+      expect(parsed_deps).to eq([{ name: "/", files: fetcher.files.flatten, dependencies: [dependency] }])
     end
   end
 
@@ -42,7 +42,7 @@ describe Dependabot::Files::Parser do
     let(:dependency_name) { "foo" }
 
     it "returns parsed dependencies", :aggregate_failures do
-      expect(parsed_deps).to eq([{ files: fetcher.files.flatten, dependencies: [] }])
+      expect(parsed_deps).to eq([{ name: "/", files: fetcher.files.flatten, dependencies: [] }])
     end
   end
 end

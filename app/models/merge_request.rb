@@ -10,6 +10,7 @@ class MergeRequest
   field :iid, type: Integer
   field :package_ecosystem, type: String
   field :directory, type: String
+  field :dependency_file_dir, type: String
   field :state, type: String
   field :auto_merge, type: Boolean
   field :squash, type: Boolean
