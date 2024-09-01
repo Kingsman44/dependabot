@@ -4,15 +4,17 @@ module Dependabot
   # Wrapper around Dependabot::Source
   #
   class SourceWrapper < ApplicationService
-    attr_reader :repo, :directory, :branch
+    attr_reader :repo, :branch, :directory, :directories
 
     # @param [String] repo
-    # @param [String] directory
     # @param [String] branch
-    def initialize(repo:, directory:, branch:)
+    # @param [String] directory
+    # @param [Array<String>] directories
+    def initialize(repo:, branch:, directory: nil, directories: nil)
       @repo = repo
-      @directory = directory
       @branch = branch
+      @directory = directory
+      @directories = directories
     end
 
     # Get dependabot source
@@ -24,8 +26,9 @@ module Dependabot
         hostname: AppConfig.gitlab_url.host,
         api_endpoint: "#{AppConfig.gitlab_url}/api/v4",
         repo: repo,
+        branch: branch,
         directory: directory,
-        branch: branch
+        directories: directories
       )
     end
   end
