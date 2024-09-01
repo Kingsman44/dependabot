@@ -63,8 +63,8 @@ module Dependabot
       # @return [Dependabot::UpdatedDependency]
       def updated_dependency
         @updated_dependency ||= begin
-          directory = directories.find { |dir| dir[:files].any? { |file| file.directory == mr.directory } }
-          raise "Dependency files not found! in #{mr.directory}" unless directory
+          directory = directories.find { |dir| dir[:files].any? { |file| file.directory == mr.dependency_file_dir } }
+          raise "Dependency files not found! in #{mr.dependency_file_dir}" unless directory
 
           update_dependency(directory[:dependencies].first, directory[:files])
         end

@@ -25,7 +25,7 @@ module Dependabot
 
       # Get FileFetcher
       #
-      # @return [Dependabot::FileFetcher]
+      # @return [Dependabot::MultiDirFileFetcher]
       def call
         return file_fetcher unless glob?(directory)
 
