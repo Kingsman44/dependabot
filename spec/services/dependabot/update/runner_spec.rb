@@ -119,18 +119,21 @@ describe Dependabot::Update::Runner, :integration do
 
     allow(Dependabot::Files::Parser).to receive(:call)
       .with(
-        source: fetcher.source,
-        dependency_files: fetcher.files,
+        multi_dir_file_fetcher: fetcher,
         repo_contents_path: repo_contents_path,
         config_entry: config_entry,
-        credentials: kind_of(Array)
+        credentials: kind_of(Array),
+        dependency_name: dependency_name
       )
-      .and_return(dependencies)
+      .and_return([{
+        files: dependency_files,
+        dependencies: dependencies.select { |dep| dependency_name ? dep.name == dependency_name : true }
+      }])
 
     allow(Dependabot::Update::Checker).to receive(:call)
       .with(
         dependency: rspec_dep,
-        dependency_files: fetcher.files,
+        dependency_files: dependency_files,
         config_entry: config_entry,
         repo_contents_path: repo_contents_path,
         credentials: kind_of(Array),
@@ -141,7 +144,7 @@ describe Dependabot::Update::Runner, :integration do
     allow(Dependabot::Update::Checker).to receive(:call)
       .with(
         dependency: config_dep,
-        dependency_files: fetcher.files,
+        dependency_files: dependency_files,
         config_entry: config_entry,
         repo_contents_path: repo_contents_path,
         credentials: kind_of(Array),
@@ -206,7 +209,7 @@ describe Dependabot::Update::Runner, :integration do
     let(:updated_rspec) do
       Dependabot::UpdatedDependency.new(
         dependency: instance_double(Dependabot::Dependency, name: "rspec", package_manager: package_manager),
-        dependency_files: [instance_double(Dependabot::DependencyFile)],
+        dependency_files: [instance_double(Dependabot::DependencyFile, directory: config_entry[:directory])],
         state: Dependabot::UpdatedDependency::UP_TO_DATE
       )
     end
@@ -268,7 +271,7 @@ describe Dependabot::Update::Runner, :integration do
     let(:updated_puma) do
       Dependabot::UpdatedDependency.new(
         dependency: instance_double(Dependabot::Dependency, name: "puma", package_manager: package_manager),
-        dependency_files: [instance_double(Dependabot::DependencyFile)],
+        dependency_files: [instance_double(Dependabot::DependencyFile, directory: config_entry[:directory])],
         state: Dependabot::UpdatedDependency::HAS_UPDATES,
         updated_dependencies: ["updated_puma"],
         updated_files: [],
@@ -280,7 +283,7 @@ describe Dependabot::Update::Runner, :integration do
     let(:updated_rails) do
       Dependabot::UpdatedDependency.new(
         dependency: instance_double(Dependabot::Dependency, name: "rails", package_manager: package_manager),
-        dependency_files: [instance_double(Dependabot::DependencyFile)],
+        dependency_files: [instance_double(Dependabot::DependencyFile, directory: config_entry[:directory])],
         state: Dependabot::UpdatedDependency::HAS_UPDATES,
         updated_dependencies: ["updated_rails"],
         updated_files: [],
@@ -293,7 +296,7 @@ describe Dependabot::Update::Runner, :integration do
       allow(Dependabot::Update::Checker).to receive(:call)
         .with(
           dependency: puma_dep,
-          dependency_files: fetcher.files,
+          dependency_files: dependency_files,
           config_entry: config_entry,
           repo_contents_path: repo_contents_path,
           credentials: kind_of(Array),
@@ -304,7 +307,7 @@ describe Dependabot::Update::Runner, :integration do
       allow(Dependabot::Update::Checker).to receive(:call)
         .with(
           dependency: rails_dep,
-          dependency_files: fetcher.files,
+          dependency_files: dependency_files,
           config_entry: config_entry,
           repo_contents_path: repo_contents_path,
           credentials: kind_of(Array),
@@ -403,9 +406,12 @@ describe Dependabot::Update::Runner, :integration do
     let(:vulnerable) { true }
     let(:dependency_name) { Faker::Alphanumeric.unique.alpha(number: 10) }
 
-    let(:dependency_file) { instance_double(Dependabot::DependencyFile, support_file: false) }
     let(:vulnerability) { build(:vulnerability, package: dependency_name, vulnerable_version_range: range) }
     let(:vulnerabilities) { [vulnerability] }
+
+    let(:dependency_file) do
+      instance_double(Dependabot::DependencyFile, support_file: false, directory: config_entry[:directory])
+    end
 
     let(:updated_dep) do
       Dependabot::UpdatedDependency.new(
