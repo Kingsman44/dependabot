@@ -32,11 +32,10 @@ module Dependabot
       using Rainbow
 
       def initialize(project_name:, package_ecosystem:, directory:, dependency_name: nil, ignore_rules: false)
-        super(project_name, ignore_rules: ignore_rules)
+        super(project_name, ignore_rules: ignore_rules, dependency_name: dependency_name)
 
         @package_ecosystem = package_ecosystem
         @directory = directory
-        @dependency_name = dependency_name
       end
 
       # Create or update mr's for dependencies
@@ -45,7 +44,6 @@ module Dependabot
       def call
         fetch_gitlab_project
         fetch_vulnerabilities
-        group_dependencies
 
         update
       rescue Octokit::TooManyRequests
@@ -58,7 +56,7 @@ module Dependabot
 
       private
 
-      attr_reader :package_ecosystem, :directory, :dependency_name
+      attr_reader :package_ecosystem, :directory
 
       # Project
       #
@@ -117,36 +115,28 @@ module Dependabot
       #
       # @return [void]
       def update
-        # TODO: Perform updates for grouped and ungrouped dependencies once supported in dependabot-core
-        # check_group_rules
-        dependencies.each_with_object({ mr: Set.new, security_mr: Set.new }) do |dependency, created_mrs|
-          updated_dependency = update_dependency(dependency)
+        directories.each_with_object({ mr: Set.new, security_mr: Set.new }) do |update_directory, created_mrs|
+          execution_context&.store(:directory, update_directory[:name]) if glob?(directory)
 
-          result = create_dependency_update_mr(updated_dependency, created_mrs)
-          # go to next dep if
-          # * new mr was created
-          # * existing mr was updated
-          next if result == UPDATE_PERFORMED
+          update_directory[:dependencies].each do |dependency|
+            updated_dependency = update_dependency(dependency, update_directory[:files])
 
-          Operations::VulnerabilityIssueCreation.call(project, updated_dependency, config_entry)
-          Operations::ObsoleteVulnerabilityIssueCleanup.call(project, updated_dependency, config_entry)
-          # skip obsolete mr cleanup if
-          # * limit was reached, because it's possible that open mr exists if overall limit got reduced
-          # * uknown error occured, which could lead to closing open mr
-          next if result
+            result = create_dependency_update_mr(updated_dependency, created_mrs)
+            # go to next dep if
+            # * new mr was created
+            # * existing mr was updated
+            next if result == UPDATE_PERFORMED
 
-          Operations::ObsoleteMrCleanup.call(project, updated_dependency, directory)
+            Operations::VulnerabilityIssueCreation.call(project, updated_dependency, config_entry)
+            Operations::ObsoleteVulnerabilityIssueCleanup.call(project, updated_dependency, config_entry)
+            # skip obsolete mr cleanup if
+            # * limit was reached, because it's possible that open mr exists if overall limit got reduced
+            # * uknown error occured, which could lead to closing open mr
+            next if result
+
+            Operations::ObsoleteMrCleanup.call(project, updated_dependency, updated_dependency.directory)
+          end
         end
-      end
-
-      # Check group rules
-      # Placeholder for future implementation
-      #
-      # @return [void]
-      def check_group_rules
-        return unless config_entry[:groups] && dependency_groups&.none? { |group| !group.dependencies.empty? }
-
-        log(:warn, "None of the dependencies matched the rules defined in the groups configurations!")
       end
 
       # Create or update dependency update merge request

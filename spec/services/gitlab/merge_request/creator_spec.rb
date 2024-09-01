@@ -61,7 +61,7 @@ describe Gitlab::MergeRequest::Creator, :integration do
   let(:updated_dependency) do
     Dependabot::UpdatedDependency.new(
       dependency: dependency,
-      dependency_files: [instance_double(Dependabot::DependencyFile)],
+      dependency_files: [instance_double(Dependabot::DependencyFile, directory: "/")],
       state: Dependabot::UpdatedDependency::HAS_UPDATES,
       updated_dependencies: updated_dependencies,
       updated_files: updated_files,
