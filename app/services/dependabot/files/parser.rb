@@ -31,7 +31,11 @@ module Dependabot
             options: config_entry[:updater_options]
           ).parse
 
-          { files: files, dependencies: dependency_name ? deps.select { |dep| dep.name == dependency_name } : deps }
+          {
+            name: files.first.directory,
+            files: files,
+            dependencies: dependency_name ? deps.select { |dep| dep.name == dependency_name } : deps
+          }
         end
       end
 
