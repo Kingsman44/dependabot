@@ -71,6 +71,13 @@ module Dependabot
 
     alias_method :vulnerable?, :vulnerable
 
+    # Directory of updated dependency
+    #
+    # @return [String]
+    def directory
+      @directory ||= dependency_files.first.directory
+    end
+
     # Main dependency version
     #
     # @return [Object]

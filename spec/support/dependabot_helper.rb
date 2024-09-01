@@ -17,7 +17,7 @@ RSpec.shared_context("with dependabot helper") do
   let(:auto_merge_rules) { { squash: false } }
 
   let(:fetcher) do
-    instance_double(Dependabot::FileFetchers::Base, files: updated_files, source: source, commit: "commit")
+    instance_double(Dependabot::MultiDirFileFetcher, files: [updated_files], source: source, commit: "commit")
   end
 
   let(:source) do
@@ -51,16 +51,19 @@ RSpec.shared_context("with dependabot helper") do
     )]
   end
 
+  # Content is not checked, for sake of readability use dependency files in cases where files before update are needed
+  let(:dependency_files) { updated_files }
+
   let(:updated_files) do
     [
       Dependabot::DependencyFile.new(
         name: "Gemfile",
-        directory: "./",
+        directory: "/",
         content: ""
       ),
       Dependabot::DependencyFile.new(
         name: "Gemfile.lock",
-        directory: "./",
+        directory: "/",
         content: ""
       )
     ]
