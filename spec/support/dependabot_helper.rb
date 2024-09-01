@@ -17,7 +17,7 @@ RSpec.shared_context("with dependabot helper") do
   let(:auto_merge_rules) { { squash: false } }
 
   let(:fetcher) do
-    instance_double(Dependabot::MultiDirFileFetcher, files: [updated_files], source: source, commit: "commit")
+    instance_double(Dependabot::MultiDirFileFetcher, files: updated_files, source: source, commit: "commit")
   end
 
   let(:source) do
@@ -55,7 +55,7 @@ RSpec.shared_context("with dependabot helper") do
   let(:dependency_files) { updated_files }
 
   let(:updated_files) do
-    [
+    [[
       Dependabot::DependencyFile.new(
         name: "Gemfile",
         directory: "/",
@@ -66,7 +66,7 @@ RSpec.shared_context("with dependabot helper") do
         directory: "/",
         content: ""
       )
-    ]
+    ]]
   end
 
   let(:registries) do
