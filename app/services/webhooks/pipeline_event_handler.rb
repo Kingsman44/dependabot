@@ -25,10 +25,11 @@ module Webhooks
       return skip_response("Pipeline failed") unless success?
       return skip_response("Merge request cannot be merged") unless can_merge?
       return skip_response("Project is a fork") if fork?
-      return skip_response("Merge request not found") unless mr
       return skip_response("Auto merge is not enabled") unless mr.auto_merge
 
       accept
+    rescue MrNotFoundError => e
+      skip_response(e.message)
     end
 
     private
@@ -107,6 +108,8 @@ module Webhooks
       project.configuration
              .entry(package_ecosystem: mr.package_ecosystem, directory: mr.directory)
              .dig(:auto_merge, :merge_train)
+    rescue NoMethodError
+      raise(MissingConfigError, "Failed to find config entry for directory: #{mr.directory}")
     end
 
     # Merge request
@@ -115,7 +118,7 @@ module Webhooks
     def mr
       @mr ||= project.merge_requests.find_by(iid: mr_iid, state: "opened")
     rescue Mongoid::Errors::DocumentNotFound
-      nil
+      raise MrNotFoundError, "Not dependency update merge request"
     end
   end
 end

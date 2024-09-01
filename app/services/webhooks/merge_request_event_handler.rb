@@ -2,6 +2,7 @@
 
 module Webhooks
   class MergeRequestEventHandler < HookHandler
+    # Initialize merge request event
     # @param [String] project
     # @param [String] mr_iid
     def initialize(project_name:, mr_iid:, action:, merge_status:)
@@ -21,8 +22,8 @@ module Webhooks
       return update_ecosystem_mrs if merged?
 
       rebase_mr if approved?
-    rescue Mongoid::Errors::DocumentNotFound
-      skip_response("Merge request not found")
+    rescue MrNotFoundError => e
+      skip_response(e.message)
     end
 
     private
@@ -36,13 +37,17 @@ module Webhooks
     # @return [MergeRequest]
     def mr(state: "opened")
       @mr ||= project.merge_requests.find_by(iid: mr_iid, state: state)
+    rescue Mongoid::Errors::DocumentNotFound
+      raise MrNotFoundError, "Not dependency update merge request"
     end
 
     # Config entry for particular ecosystem and directory
     #
     # @return [Hash]
     def config
-      @config ||= project.configuration.entry(package_ecosystem: mr.package_ecosystem, directory: mr.directory)
+      @config ||= project.configuration.entry(package_ecosystem: mr.package_ecosystem, directory: mr.directory).tap do |conf| # rubocop:disable Layout/LineLength
+        raise(MissingConfigError, "Failed to find config entry for directory: #{mr.directory}") unless conf
+      end
     end
 
     # Merge requests to update
