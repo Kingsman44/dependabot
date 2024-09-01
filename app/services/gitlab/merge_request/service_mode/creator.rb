@@ -47,8 +47,9 @@ module Gitlab
             commit_message: gitlab_creator.commit_message,
             target_project_id: target_project_id,
             fixes_vulnerability: vulnerable?,
-            # config entry can contain glob patterns, use updated dependency directory
-            directory: updated_dependency.directory
+            directory: config_entry[:directory],
+            # config entry can contain glob patterns, store the actual directory of dependency file
+            dependency_file_dir: dependency_file_dir
           )
         end
 
@@ -59,7 +60,7 @@ module Gitlab
           project.superseded_mrs(
             update_from: updated_dependency.previous_versions,
             package_ecosystem: config_entry[:package_ecosystem],
-            directory: config_entry[:directory],
+            directory: dependency_file_dir,
             mr_iid: mr.iid
           )
         end
