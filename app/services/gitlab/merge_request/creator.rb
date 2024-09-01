@@ -128,6 +128,13 @@ module Gitlab
         ).send(:gitlab_creator)
       end
 
+      # Dependency file directory
+      #
+      # @return [String]
+      def dependency_file_dir
+        updated_dependency.directory
+      end
+
       # Get assignee ids
       #
       # @return [Array<Number>]
@@ -238,7 +245,7 @@ module Gitlab
 
         dep_pattern = "[Bb]ump #{updated_dependency.name}"
         title = existing_mr.title
-        return title.match?(/(#{dep_pattern}).*(in #{config_entry[:directory]})$/) if config_entry[:directory] != "/"
+        return title.match?(/(#{dep_pattern}).*(in #{dependency_file_dir})$/) if dependency_file_dir != "/"
 
         title.match?(/#{dep_pattern}/)
       end
