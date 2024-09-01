@@ -2,6 +2,9 @@
 
 module Webhooks
   class HookHandler < ApplicationService
+    class MissingConfigError < StandardError; end
+    class MrNotFoundError < StandardError; end
+
     def initialize(project_name)
       @project_name = project_name
     end

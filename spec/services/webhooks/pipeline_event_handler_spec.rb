@@ -85,11 +85,13 @@ describe Webhooks::PipelineEventHandler, :integration do
 
   context "with non actionable conditions" do
     it "skips merge if project is not registered" do
-      expect(event_result(name: "doesnt_exist")).to eq({ message: "Merge request not found", skipped: true })
+      expect(event_result(name: "doesnt_exist")).to eq(
+        { message: "Not dependency update merge request", skipped: true }
+      )
     end
 
     it "skips merge if mr is not found" do
-      expect(event_result(iid: 333)).to eq({ message: "Merge request not found", skipped: true })
+      expect(event_result(iid: 333)).to eq({ message: "Not dependency update merge request", skipped: true })
     end
 
     it "skips merge if pipeline is not successful" do
