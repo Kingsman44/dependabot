@@ -3,6 +3,8 @@
 module Dependabot
   module Files
     class Fetcher < ApplicationService
+      include ConfigHelper
+
       # Get FileFetcher instance
       #
       # @param [String] project_name
@@ -25,7 +27,7 @@ module Dependabot
       #
       # @return [Dependabot::FileFetcher]
       def call
-        return file_fetcher unless glob?
+        return file_fetcher unless glob?(directory)
 
         multi_file_fetcher
       end
@@ -60,13 +62,6 @@ module Dependabot
           commit: ff.commit,
           files: dependency_files_for_multi_directories(directories)
         )
-      end
-
-      # Is directory a glob pattern
-      #
-      # @return [Boolean]
-      def glob?
-        directory.include?("*") || directory.include?("?") || (directory.include?("[") && directory.include?("]"))
       end
 
       # Directory
