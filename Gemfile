@@ -23,6 +23,7 @@ gem "kubeclient", "~> 4.12"
 gem "lograge", "~> 0.14.0"
 gem "mongoid", "~> 9.0"
 gem "mongoid_rails_migrations", "~> 1.4"
+gem "parser", "~> 3.3.1.0" # sync parser version with ruby version of dependabot-core
 gem "puma", "~> 6.4"
 gem "rails", "~> 7.1.4"
 gem "rails-healthcheck", "~> 1.4"
