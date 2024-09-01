@@ -9,7 +9,8 @@ class MergeRequest
   field :id, type: Integer
   field :iid, type: Integer
   field :package_ecosystem, type: String
-  field :directory, type: String
+  field :directory, type: String # directory entry of configuration file, can be a glob pattern
+  field :dependency_file_dir, type: String # actual directory of the dependency file
   field :state, type: String
   field :auto_merge, type: Boolean
   field :squash, type: Boolean
