@@ -1,3 +1,46 @@
+## 3.23.0-alpha.1 (2024-09-04)
+
+### 🚀 New features (1 change)
+
+- [Add support for directory glob patterns](dependabot-gitlab/dependabot@0c6e5af9fc75b3c3fcb345e57ed9d0b448d388d8) by @andrcuns. See merge request dependabot-gitlab/dependabot!3106
+
+### 🐞 Bug Fixes (1 change)
+
+- [Correctly handle hooks after config directory rename](dependabot-gitlab/dependabot@ca4a25a5306ca46e455f79d0d1fc97d85267e9df) by @andrcuns. See merge request dependabot-gitlab/dependabot!3109
+
+### 📦 Dependency updates (2 changes)
+
+- [Bump dependabot-omnibus from 0.272.0 to 0.273.0](dependabot-gitlab/dependabot@0ed8e43f14da209084585fc188245495921d9a31) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3107
+- [Update docker Docker tag](dependabot-gitlab/dependabot@88bc06ea10993b317d4ae4ee6d65be5d1ea0b478) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3104
+
+### 📦🔧 Development dependency updates (9 changes)
+
+- [Bump rubocop from 1.66.0 to 1.66.1](dependabot-gitlab/dependabot@627692eef4f860bd47e798fde79b92135e9cc40b) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3116
+- [Bump rspec-rails from 7.0.0 to 7.0.1](dependabot-gitlab/dependabot@f318b8f6006e98e4f948969d1ad9f4f0471b6e94) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3115
+- [Bump rspec-rails from 6.1.4 to 7.0.0](dependabot-gitlab/dependabot@7d71f92e66c4f77662636d58012afa21b588e9cf) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3114
+- [Bump @types/node from 22.5.0 to 22.5.2](dependabot-gitlab/dependabot@0ecec0e73eb1689997857ecb052ee53fa6d47511) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3113
+- [Bump rubocop from 1.65.1 to 1.66.0](dependabot-gitlab/dependabot@009d9ade450d0d3cf0afc6ec0a46cfb8754d4f38) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3111
+- [Bump vitepress from 1.3.3 to 1.3.4](dependabot-gitlab/dependabot@059340f669f09b31ef3c13b3864a68b17534cd62) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3101
+- [Bump @types/node from 22.4.1 to 22.5.0](dependabot-gitlab/dependabot@bfb9e6d872d0c8adcbc96fa226ada3d62b80d9fc) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3100
+- [Bump solargraph-rspec from 0.3.0 to 0.4.0](dependabot-gitlab/dependabot@cf4f642ea7b9eb75194a1f532a536460ec923960) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3098
+- [Bump rubocop-rails from 2.25.1 to 2.26.0](dependabot-gitlab/dependabot@063ec421d04cee7c4af646b3860e08c073d8d9ad) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3097
+
+### 🔧 CI changes (3 changes)
+
+- [Update eeacms/rsync Docker tag to v2.6](dependabot-gitlab/dependabot@95dca2ac77a2741870df0149c827360fa18d9bab) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3118
+- [Update quay.io/containers/skopeo Docker tag to v1.16.1](dependabot-gitlab/dependabot@d570aa3dc4c40a05e02d55e49095787a3b462540) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3117
+- [Fix coverage regex](dependabot-gitlab/dependabot@ab143f03a0be9c45e0bf38eb9513b588d62221a2) by @andrcuns.
+
+### 🧰 Maintenance (2 changes)
+
+- [Downgrade dev ruby version](dependabot-gitlab/dependabot@3fa297495596fae75ebd42bc95d09d0510397f49) by @andrcuns. See merge request dependabot-gitlab/dependabot!3106
+- [Pin parser version](dependabot-gitlab/dependabot@6512c78cbb6f4a60f46e33d44834330a8ddc7a64) by @andrcuns. See merge request dependabot-gitlab/dependabot!3108
+
+### 🚀 Deployment changes (2 changes)
+
+- [Bump hashicorp/google from 5.42.0 to 6.0.1 in /deploy](dependabot-gitlab/dependabot@6735b3b67a9cecb34b79efd08b46ed4d13cec009) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3112
+- [Bump hashicorp/google from 5.41.0 to 5.42.0 in /deploy](dependabot-gitlab/dependabot@2575cc5969dcce57fcbf124794ccac45ba34db7c) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3099
+
 ## 3.22.0-alpha.1 (2024-08-24)
 
 ### ⚠️ Security updates (1 change)
