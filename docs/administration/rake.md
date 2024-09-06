@@ -90,7 +90,7 @@ bundle exec rake 'dependabot:validate[project]'
 Create a user to access projects page
 
 ```sh
-bundle exec rake `dependabot:create_user[username,password]`
+bundle exec rake 'dependabot:create_user[username,password]'
 ```
 
 ## Delete user
@@ -98,5 +98,5 @@ bundle exec rake `dependabot:create_user[username,password]`
 Remove existing user
 
 ```sh
-bundle exec rake `dependabot:delete_user[username]`
+bundle exec rake 'dependabot:delete_user[username]'
 ```
