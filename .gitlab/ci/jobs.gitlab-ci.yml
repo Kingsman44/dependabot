@@ -41,15 +41,6 @@ include:
     - vendor/bundle
   policy: pull
 
-.docker_build_gem_cache: &docker_build_gem_cache
-  key:
-    files:
-      - Gemfile.lock
-    prefix: docker-gems-${ARCH}
-  paths:
-    - vendor/bundle
-  policy: pull
-
 .node_cache: &node_cache
   key:
     prefix: node
@@ -94,6 +85,7 @@ include:
   services:
     - name: docker:${DOCKER_VERSION}-dind
       alias: docker
+      command: ["--mtu=1400"] # arm workaround: https://gitlab.com/gitlab-org/gitlab/-/issues/473739
   variables:
     DOCKER_HOST: tcp://docker:2376
     DOCKER_TLS_CERTDIR: "/certs"
@@ -144,7 +136,6 @@ include:
     - setup_buildx
   script:
     - .gitlab/script/build-image.sh $APP_IMAGE_NAME $CURRENT_TAG $LATEST_TAG $IMAGE_TYPE
-  cache: *docker_build_gem_cache
 
 .multiarch_image_builder:
   extends: .docker_runner
@@ -187,33 +178,6 @@ include:
       policy: pull-push
     - <<: *browser_cache
       policy: pull-push
-
-# TODO: remove once arm runners are actually usable and don't time out on network requests all the time
-.cache_docker_build_gems:
-  stage: .pre
-  extends: .docker_runner
-  parallel:
-    matrix:
-      - ARCH: [arm64, amd64]
-  before_script:
-    - source .gitlab/script/utils.sh
-  script:
-    - |
-      docker run \
-        -v $CI_PROJECT_DIR/Gemfile:/code/Gemfile \
-        -v $CI_PROJECT_DIR/Gemfile.lock:/code/Gemfile.lock \
-        -v $CI_PROJECT_DIR/vendor/bundle:/code/vendor/bundle \
-        -e BUNDLE_WITHOUT="development:test:assets" \
-        -e BUNDLE_PATH="vendor/bundle" \
-        --platform linux/$ARCH \
-        --user dependabot \
-        --workdir /code \
-        registry.gitlab.com/dependabot-gitlab/core-images/core:$(dependabot_version) \
-        bundle install
-  cache:
-    <<: *docker_build_gem_cache
-    policy: pull-push
-  retry: 2
 
 # ----------------------------------------------------------------------------------------------------------------------
 # compile stage

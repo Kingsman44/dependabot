@@ -72,11 +72,6 @@ cache-dependencies:
     - .cache_dependencies
     - .rules:cache
 
-cache-docker-build-gems:
-  extends:
-    - .cache_docker_build_gems
-    - .rules:cache-docker-build-gems
-
 # ======================================================================================================================
 # Compile Stage
 # ======================================================================================================================
@@ -104,26 +99,19 @@ build-core-image:
     - .build_core_image
     - .rules:build-core-image
   needs:
-    - job: cache-docker-build-gems
-      optional: true
-    - job: compile-assets
-      artifacts: true
+    - compile-assets
 
 build-bundler-image:
   extends:
     - .build_bundler_image
     - .rules:build-core-image
-  needs:
-    - job: cache-docker-build-gems
-      optional: true
+  needs: []
 
 build-ecosystem-images:
   extends:
     - .build_ecosystem_images
     - .rules:build-ecosystem-images
-  needs:
-    - job: cache-docker-build-gems
-      optional: true
+  needs: []
 
 build-core-multiarch-images:
   extends:

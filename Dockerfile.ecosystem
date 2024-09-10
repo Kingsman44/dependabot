@@ -10,8 +10,7 @@ ENV BUNDLE_PATH=vendor/bundle \
     BUNDLE_WITHOUT="development:test:assets" \
     RAILS_ENV=production
 
-# Copy gemfile and gem cache
-COPY --chown=dependabot:dependabot --parents Gemfile Gemfile.lock vendor/bundle/ ./
+COPY --chown=dependabot:dependabot --parents Gemfile Gemfile.lock ./
 RUN set -eux; \
     bundle install --retry 5 \
     && bundle exec bootsnap precompile --gemfile \
