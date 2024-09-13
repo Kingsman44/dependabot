@@ -1,7 +1,8 @@
 import { readFileSync, writeFileSync } from "fs";
+import OpenAPIParser from "@readme/openapi-parser";
 
 const codeBlock = (code: string, type: string = "txt") => {
-  let block = "\n```"
+  let block = "\n```";
   block += `${type}\n`;
   block += `${code}\n`;
   block += "```\n\n";
@@ -26,17 +27,33 @@ const markdownTableRow = (row: string[]) => {
   tableRow += "\n</tr>\n";
 
   return tableRow;
-}
+};
 
 const collapsedSection = (title: string, content: string) => {
   return `<details><summary>${title}</summary>\n\n${content}\n</details>\n\n`;
 };
 
+const getParameters = (parameters: Array<any>) => {
+  return parameters.map((parameter) => {
+    return parameter.schema
+    ? Object.entries(parameter.schema.properties as { [path: string]: any }).map(([name, props]) => {
+        return {
+          name,
+          in: parameter.in,
+          type: props.type,
+          required: parameter.schema.required?.includes(name),
+          description: props.description
+        };
+      })
+    : [parameter];
+  }).flat();
+};
+
 const apiMethods = ["get", "post", "put", "delete", "patch"];
 const docsFile = "tmp/api_swagger_doc.json";
-const paths = JSON.parse(readFileSync(docsFile, "utf8")).paths;
+const api = await OpenAPIParser.dereference(JSON.parse(readFileSync(docsFile, "utf-8")));
 
-const v2Paths = Object.entries(paths as { [path: string]: any }).reduce((acc, [path, entry]) => {
+const v2Paths = Object.entries(api.paths as { [path: string]: any }).reduce((acc, [path, entry]) => {
   if (!path.includes("/v2/")) return acc;
 
   const tag = entry[Object.keys(entry)[0]].tags[0];
@@ -48,7 +65,10 @@ const v2Paths = Object.entries(paths as { [path: string]: any }).reduce((acc, [p
 }, {});
 
 const apiDocMarkdown = Object.entries(v2Paths).reduce((acc, [type, paths]) => {
-  const header = type.split("_").map((word) => word[0].toUpperCase() + word.slice(1)).join(" ");
+  const header = type
+    .split("_")
+    .map((word) => word[0].toUpperCase() + word.slice(1))
+    .join(" ");
   acc += `## ${header}\n\n`;
 
   Object.entries(paths as any)
@@ -63,7 +83,7 @@ const apiDocMarkdown = Object.entries(v2Paths).reduce((acc, [type, paths]) => {
 
           if (operation?.parameters?.length > 0) {
             acc += tableHeader(["Attribute", "In", "Type", "Required", "Description"]);
-            operation.parameters.forEach((parameter) => {
+            getParameters(operation.parameters).forEach((parameter) => {
               acc += tableRow([
                 parameter.name,
                 parameter.in,
