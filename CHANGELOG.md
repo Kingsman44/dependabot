@@ -1,3 +1,37 @@
+## 3.24.0-alpha.1 (2024-09-13)
+
+### 📦 Dependency updates (6 changes)
+
+- [Bump turbo-rails from 2.0.6 to 2.0.7](dependabot-gitlab/dependabot@f31be4e92451619f2f7589cc702695021e28a669) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3135
+- [Bump dependabot-omnibus from 0.274.0 to 0.275.0](dependabot-gitlab/dependabot@ad3d090ecda12b7727e9eaef607b8cbbedc01869) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3133
+- [Update docker Docker tag to v27.2.1](dependabot-gitlab/dependabot@dd76baf951ce9e7b31dd48b118a0d0cf2f50eafa) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3131
+- [Bump dependabot-omnibus from 0.273.0 to 0.274.0](dependabot-gitlab/dependabot@266b46c9b21498d45627c144132d735d84626926) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3122
+- [Bump tzinfo-data from 1.2024.1 to 1.2024.2](dependabot-gitlab/dependabot@e3704433c7eac322c4bad5fc516729fc93934e52) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3121
+- [Bump sidekiq from 7.3.1 to 7.3.2](dependabot-gitlab/dependabot@72b44efbddc9a70e274ebfe9907a90fc4be12c6a) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3120
+
+### 📦🔧 Development dependency updates (6 changes)
+
+- [Bump grape-swagger-entity from 0.5.4 to 0.5.5](dependabot-gitlab/dependabot@7dc85e5187fb4fc97f8c8953e62d819b0c6c6849) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3130
+- [Bump vue from 3.4.38 to 3.5.3](dependabot-gitlab/dependabot@c6b9b13e5c6b813386ba6b9f9bf42f41140545c6) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3128
+- [Bump @types/node from 22.5.2 to 22.5.4](dependabot-gitlab/dependabot@ca67d2b4c134d52a685f62c44b49c26b2745a2e0) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3127
+- [Bump @playwright/test from 1.46.1 to 1.47.0](dependabot-gitlab/dependabot@70b438a7642b064db52be7b98c4f7cf1131d59f1) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3126
+- [Bump rubocop-rspec from 3.0.4 to 3.0.5](dependabot-gitlab/dependabot@86ea6f3a4e826f525c75ee817d89cddde67a17ef) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3124
+- [Bump rubocop-rails from 2.26.0 to 2.26.1](dependabot-gitlab/dependabot@52c927cdbf1a29a9de7bff65d384d88cd66cf0b9) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3123
+
+### 🔧 CI changes (2 changes)
+
+- [Update registry.gitlab.com/dependabot-gitlab/ci-images/helm-terraform Docker tag to v3.16](dependabot-gitlab/dependabot@da07debf96aed402af642c5ff125e38139eddb29) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3136
+- [Add workaround for arm docker builds and remove arm gem cache](dependabot-gitlab/dependabot@21089b343a947b5cfb45d975bb2118bd7c8e4e7b) by @andrcuns. See merge request dependabot-gitlab/dependabot!3129
+
+### 📄 Documentation updates (2 changes)
+
+- [Correctly resolve $refs for parameters in api docs](dependabot-gitlab/dependabot@aaa5329f63f7d22eb6e4d8df6257b4f673667112) by @andrcuns. See merge request dependabot-gitlab/dependabot!3134
+- [Change backticks to ticks in doc](dependabot-gitlab/dependabot@ab912babb45b5f3490ff260c2d6cc9d1200b6fc2) by @laurentheirendt. See merge request dependabot-gitlab/dependabot!3119
+
+### 🚀 Deployment changes (1 change)
+
+- [Bump hashicorp/google from 6.0.1 to 6.1.0 in /deploy](dependabot-gitlab/dependabot@dcea0339f0d7e7c5a62eacb924e652998bec0687) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3125
+
 ## 3.23.0-alpha.1 (2024-09-04)
 
 ### 🚀 New features (1 change)
