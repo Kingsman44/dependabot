@@ -10,7 +10,7 @@ gem "bootsnap", ">= 1.4.2", require: false
 gem "dartsass-sprockets", "~> 3.1"
 gem "dependabot-omnibus", "0.275.0"
 gem "gitlab", "~> 4.19", github: "andrcuns/gitlab", branch: "merge-trains-endpoint"
-gem "grape", "~> 2.1"
+gem "grape", "~> 2.2"
 gem "grape-entity", "~> 1.0"
 gem "grape-kaminari", "~> 0.4.5"
 gem "grape-swagger", "~> 2.1"
