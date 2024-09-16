@@ -25,6 +25,8 @@ updates:
     ignore:
       - dependency-name: dependabot-omnibus
       - dependency-name: parser
+      # Ignore updates to grape until grape-swagger is fixed
+      - dependency-name: grape
   - package-ecosystem: npm
     directory: /
     schedule:
