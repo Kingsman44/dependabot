@@ -17,7 +17,7 @@
     "@playwright/test": "^1.47.1",
     "@readme/openapi-parser": "^2.6.0",
     "@types/js-yaml": "^4.0.9",
-    "@types/node": "^22.5.4",
+    "@types/node": "^22.5.5",
     "allure-playwright": "^2.15.1",
     "docker-compose": "^0.24.8",
     "handlebars": "^4.7.8",
