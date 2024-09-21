@@ -91,9 +91,11 @@
   "packageRules": [
     {
       "matchFiles": [
-        ".docker-compose.yml"
+        ".docker-compose.yml",
+        "Dockerfile\\.core"
       ],
-      "labels": ["dependencies", "docker"]
+      "labels": ["dependencies", "docker"],
+      "commitBody": "changelog: dependency"
     },
     {
       "matchFiles": [
