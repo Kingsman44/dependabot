@@ -147,8 +147,8 @@ module Dependabot
       # @return [<String, nil>]
       def create_dependency_update_mr(updated_dependency, mrs)
         type = updated_dependency.vulnerable? ? :security_mr : :mr
-        return LIMIT_REACHED unless create_mr?(mrs, type)
         return unless updated_dependency.updates?
+        return LIMIT_REACHED unless create_mr?(mrs, type)
 
         iid = MergeRequest::CreateService.call(
           project: project,
