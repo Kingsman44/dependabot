@@ -25,6 +25,7 @@ updates:
     ignore:
       - dependency-name: dependabot-omnibus
       - dependency-name: parser
+    open-pull-requests-limit: 10
   - package-ecosystem: npm
     directory: /
     schedule:
