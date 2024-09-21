@@ -86,6 +86,16 @@
       ],
       "depNameTemplate": "jemalloc/jemalloc",
       "datasourceTemplate": "github-releases"
+    },
+    {
+      "fileMatch": [
+        "Dockerfile\\.core"
+      ],
+      "matchStrings": [
+        "ARG NODE_MAJOR=(?<currentValue>.*?)\\n"
+      ],
+      "depNameTemplate": "node",
+      "datasourceTemplate": "docker"
     }
   ],
   "packageRules": [
