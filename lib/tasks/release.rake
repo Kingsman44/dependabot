@@ -4,21 +4,20 @@ require "gitlab"
 require "semver"
 require "git"
 
-require_relative "../task_helpers/release_helper"
+require_relative "../task_helpers/release/creator"
+require_relative "../task_helpers/release/checker"
 require_relative "../task_helpers/chart_release_helper"
 require_relative "../task_helpers/standalone_release_helper"
 require_relative "../task_helpers/changelog_helper"
 
-# rubocop:disable Rails/RakeEnvironment
-
+# rubocop:disable Rails/RakeEnvironment, Metrics/BlockLength
 namespace :release do
   desc "Create new release tag"
   task(:app, %i[version dry_run]) do |_task, args|
-    version = args[:version]
-    release_helper = ReleaseHelper.new(version)
-    next release_helper.print_changelog if args[:dry_run]
+    release_creator = Release::Creator.new(args[:version])
+    next release_creator.print_changelog if args[:dry_run]
 
-    release_helper.call
+    release_creator.create_new_release
   end
 
   desc "Update helm chart version"
@@ -38,5 +37,13 @@ namespace :release do
     changelog_helper.update_changelog
     changelog_helper.update_issues
   end
+
+  desc "Check if release contains breaking changes"
+  task(:check_breaking_changes) do
+    checker = Release::Checker.new
+    raise "Breaking changes detected" if checker.breaking_changes?
+
+    puts "No breaking changes detected"
+  end
 end
-# rubocop:enable Rails/RakeEnvironment
+# rubocop:enable Rails/RakeEnvironment, Metrics/BlockLength

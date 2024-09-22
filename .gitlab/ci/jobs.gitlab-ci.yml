@@ -165,8 +165,7 @@ include:
 #
 .cache_dependencies:
   stage: .pre
-  extends:
-    - .node_runner
+  extends: .node_runner
   variables:
     BUNDLE_FROZEN: "true"
   script:
@@ -178,6 +177,13 @@ include:
       policy: pull-push
     - <<: *browser_cache
       policy: pull-push
+
+.check_breaking_changes:
+  extends: .ruby_runner
+  stage: .pre
+  script:
+    - bundle exec rake "release:check_breaking_changes"
+  interruptible: false
 
 # ----------------------------------------------------------------------------------------------------------------------
 # compile stage
