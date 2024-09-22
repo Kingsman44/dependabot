@@ -32,6 +32,10 @@
   if: '$DEPLOY == "true"'
 .version_update: &version_update
   if: '$CI_PIPELINE_SOURCE == "web" && $VERSION_COMPONENT != "none"'
+.core_update_version_bump: &core_update_version_bump
+  if: '$AUTO_VERSION_BUMP == "true" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_MESSAGE =~ /Bump dependabot-omnibus from \d+\.\d+\.\d+ to \d+\.\d+\.\d+/'
+  variables:
+    VERSION_COMPONENT: minor
 
 .deploy_changes: &deploy_changes
   - app/**/*
@@ -91,13 +95,6 @@
 # ---------------------------------------------------------------------------------------------
 # Pre stage and common rules
 # ---------------------------------------------------------------------------------------------
-.rules:dont-interrupt:
-  rules:
-    - *main
-    - *release
-    - *web
-    - *main_parent_pipeline
-
 .rules:cache:
   rules:
     # Always re-cache dependencies on main branch
@@ -110,6 +107,10 @@
     - *main
     - *release
     - *mr
+
+.rules:check-breaking-changes:
+  rules:
+    - *core_update_version_bump
 
 # ---------------------------------------------------------------------------------------------
 # Build stage rules
@@ -329,6 +330,7 @@
     - <<: *fork
       when: never
     - *version_update
+    - *core_update_version_bump
 
 # ----------------------------------------------------------------------------------------------------------------------
 # Deploy stage rules

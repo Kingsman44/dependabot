@@ -22,13 +22,14 @@ class ChartReleaseHelper
     logger.info("Updating app version to #{app_version}")
     update_version
     create_merge_request
+    merge
   end
 
   private
 
   include Util
 
-  attr_reader :app_version, :chart_repo
+  attr_reader :app_version, :chart_repo, :mr
 
   # Update app version
   #
@@ -50,12 +51,24 @@ class ChartReleaseHelper
   # @return [void]
   def create_merge_request
     logger.info(" creating merge request")
-    gitlab.create_merge_request(
+    @mr = gitlab.create_merge_request(
       chart_repo,
       "Update app version to #{app_version}",
       source_branch: branch_name,
-      target_branch: "main"
+      target_branch: "main",
+      remove_source_branch: true
     )
+  end
+
+  # Merge MR when pipeline succeeds
+  #
+  # @return [void]
+  def merge
+    return logger.error("Missing merge request info") unless mr
+
+    logger.info(" setting merge request to merge when pipeline succeeds")
+    sleep(5) # wait for mr and the pipeline to be created
+    gitlab.accept_merge_request(chart_repo, mr.iid, merge_when_pipeline_succeeds: true)
   end
 
   # Branch name
