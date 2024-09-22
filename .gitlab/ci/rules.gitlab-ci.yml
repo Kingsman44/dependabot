@@ -36,6 +36,8 @@
   if: '$AUTO_VERSION_BUMP == "true" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_MESSAGE =~ /Bump dependabot-omnibus from \d+\.\d+\.\d+ to \d+\.\d+\.\d+/'
   variables:
     VERSION_COMPONENT: minor
+    CHECK_BREAKING_CHANGES: "true"
+  allow_failure: true
 
 .deploy_changes: &deploy_changes
   - app/**/*
@@ -107,10 +109,6 @@
     - *main
     - *release
     - *mr
-
-.rules:check-breaking-changes:
-  rules:
-    - *core_update_version_bump
 
 # ---------------------------------------------------------------------------------------------
 # Build stage rules

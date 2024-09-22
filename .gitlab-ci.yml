@@ -72,11 +72,6 @@ cache-dependencies:
     - .cache_dependencies
     - .rules:cache
 
-check-breaking-changes:
-  extends:
-    - .check_breaking_changes
-    - .rules:check-breaking-changes
-
 # ======================================================================================================================
 # Compile Stage
 # ======================================================================================================================
