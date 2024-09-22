@@ -10,7 +10,7 @@ FROM core AS development
 
 USER root
 
-ARG NODE_MAJOR=20
+ARG NODE_MAJOR=22
 ARG HOME=/home/dependabot
 ARG CODE_DIR=${HOME}/app
 ENV DEPENDABOT_NATIVE_HELPERS_PATH=${HOME}/.cache/helpers \
