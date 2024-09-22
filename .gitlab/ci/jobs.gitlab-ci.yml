@@ -178,13 +178,6 @@ include:
     - <<: *browser_cache
       policy: pull-push
 
-.check_breaking_changes:
-  extends: .ruby_runner
-  stage: .pre
-  script:
-    - bundle exec rake "release:check_breaking_changes"
-  interruptible: false
-
 # ----------------------------------------------------------------------------------------------------------------------
 # compile stage
 #
@@ -479,6 +472,10 @@ include:
     - !reference [.node_runner, before_script]
     - source .gitlab/script/utils.sh
     - setup_git
+    - |
+      if [ "$CHECK_BREAKING_CHANGES" == "true" ]; then
+        bundle exec rake "release:check_breaking_changes"
+      fi
   script:
     - bundle exec rake "release:app[$VERSION_COMPONENT]"
     - git push origin $CI_COMMIT_BRANCH
