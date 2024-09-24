@@ -1,3 +1,17 @@
+## 3.26.0-alpha.1 (2024-09-24)
+
+### ⚠️ Security updates (1 change)
+
+- [[Security] Bump webrick from 1.8.1 to 1.8.2](dependabot-gitlab/dependabot@992249c0e1d810f13ed7fa540112678e5c305607) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3172
+
+### 📦 Dependency updates (1 change)
+
+- [Bump dependabot-omnibus from 0.276.0 to 0.277.0](dependabot-gitlab/dependabot@5facc1a0671a52d6b456ff9f224dac3f74f6b4bc) by @andrcuns. See merge request dependabot-gitlab/dependabot!3173
+
+### 🧰 Maintenance (1 change)
+
+- [Update chart versions in readme when bumping app version](dependabot-gitlab/dependabot@259af1ed069593f90a1a0276c76d8dd83599113e) by @andrcuns. See merge request dependabot-gitlab/dependabot!3174
+
 ## 3.25.0-alpha.1 (2024-09-24)
 
 ### ⚠️ Security updates (1 change)
