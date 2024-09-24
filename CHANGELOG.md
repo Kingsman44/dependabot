@@ -1,3 +1,56 @@
+## 3.25.0-alpha.1 (2024-09-24)
+
+### ⚠️ Security updates (1 change)
+
+- [[Security] Bump google-protobuf from 3.25.1 to 3.25.5](dependabot-gitlab/dependabot@01531f3c91ad95b643fbdaa76410fda4b4ef99fa) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3152
+
+### 🐞 Bug Fixes (1 change)
+
+- [Do not spam limit reach messages when no update present for dependency](dependabot-gitlab/dependabot@95b46b42b47834f1770a144341174eef56922ba9) by @andrcuns. See merge request dependabot-gitlab/dependabot!3160
+
+### 📦 Dependency updates (13 changes)
+
+- [Bump turbo-rails from 2.0.9 to 2.0.10](dependabot-gitlab/dependabot@920693de91aa4b614c750e7ce9d1a2504d51758c) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3166
+- [Update node Docker tag to v22](dependabot-gitlab/dependabot@07dc23c72140dc4fbc1898b429b329c3ad39c374) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3163
+- [Bump grape from 2.1.3 to 2.2.0](dependabot-gitlab/dependabot@b5ff3be375aac78222e63b5e5d33a3d35ef8c3e5) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3162
+- [Update docker Docker tag to v27.3.1](dependabot-gitlab/dependabot@c0e91babfe7783e82e5f40293c1e3f1eed924189) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3161
+- [Bump rails from 7.1.4 to 7.2.1](dependabot-gitlab/dependabot@13a28932633467f00fc2bdb700c6554e49793822) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3158
+- [Bump mongoid from 9.0.1 to 9.0.2](dependabot-gitlab/dependabot@3cdc4b08690512c0d91160aab63a3f7d01193ed2) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3157
+- [Bump grape-swagger from 2.1.0 to 2.1.1](dependabot-gitlab/dependabot@5d29f2e168146640bb170f55e91d07ac547620de) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3156
+- [Update docker Docker tag](dependabot-gitlab/dependabot@e9dbdf2d6ad9b1b381237ec99d9ea8ee60c8cde0) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3153
+- [Bump dependabot-omnibus from 0.275.0 to 0.276.0](dependabot-gitlab/dependabot@f2491af0044ae31c70d498997c5a7357f525fa05) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3151
+- [Bump turbo-rails from 2.0.8 to 2.0.9](dependabot-gitlab/dependabot@0fa8a40394a4e73303106422640ff57e3f446a3d) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3150
+- [Bump puma from 6.4.2 to 6.4.3](dependabot-gitlab/dependabot@c8721586d8257dbfe81d289ca90387559db01b80) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3149
+- [Bump turbo-rails from 2.0.7 to 2.0.8](dependabot-gitlab/dependabot@066e6d4ce42ae0adcff9390bc30a80fdd9f60530) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3147
+- [Bump grape from 2.1.3 to 2.2.0](dependabot-gitlab/dependabot@c760f2bd76b940851cf6122d03dc931e321accb1) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3138
+
+### 📦🔧 Development dependency updates (12 changes)
+
+- [[Security] Bump vite from 5.4.1 to 5.4.7](dependabot-gitlab/dependabot@9090490ad37618226e4fd928677602e12e5f3c5c) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3171
+- [Bump vue from 3.5.6 to 3.5.8](dependabot-gitlab/dependabot@084a3f3ddbda51857f9d48170269f07201a5ff02) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3170
+- [Bump allure-playwright from 3.0.0 to 3.0.1](dependabot-gitlab/dependabot@90fd83fa9857cf766c2b9e39fcb449517d2b3452) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3169
+- [Bump @playwright/test from 1.47.1 to 1.47.2](dependabot-gitlab/dependabot@9f23856450209655f3b7cf495da9725ae5aa655a) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3168
+- [Bump rubocop-rails from 2.26.1 to 2.26.2](dependabot-gitlab/dependabot@9cbe3c9fcdedeee664d653699cc97b0833c887ed) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3159
+- [Bump simplecov-console from 0.9.1 to 0.9.2](dependabot-gitlab/dependabot@3da855bb2d346b9531941f2a946f1ef46efc324b) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3148
+- [Bump rubocop-performance from 1.22.0 to 1.22.1](dependabot-gitlab/dependabot@5b778649e06e2d6969591d3ea33e8d0e05731d1a) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3146
+- [Bump allure-playwright from 2.15.1 to 3.0.0](dependabot-gitlab/dependabot@db29aff7e3f79a01d3efe2e9f94ac7fa26c48d38) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3143
+- [Bump vue from 3.5.3 to 3.5.6](dependabot-gitlab/dependabot@a8adfed330773266805dc3b1675ed3111414d81b) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3144
+- [Bump @types/node from 22.5.4 to 22.5.5](dependabot-gitlab/dependabot@92caf14769cbcb75887f610bcbf995336c9d6904) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3142
+- [Bump @playwright/test from 1.47.0 to 1.47.1](dependabot-gitlab/dependabot@e9c171befa24d78969c73ceb6924261848a3a865) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3141
+- [Bump rubocop-performance from 1.21.1 to 1.22.0](dependabot-gitlab/dependabot@577b8169fbde77565ec6e0aa852321f2adb63767) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3139
+
+### 🔧 CI changes (2 changes)
+
+- [Remove separate job for breaking change detection](dependabot-gitlab/dependabot@59eef577c2a0eadb09e3b9134e43059e4b3796cc) by @andrcuns. See merge request dependabot-gitlab/dependabot!3165
+- [Automatically release new version on dependabot-core version updates](dependabot-gitlab/dependabot@200119399082b7f0acb09e31f3f24a82cb9dd4df) by @andrcuns. See merge request dependabot-gitlab/dependabot!3164
+
+### 🚀 Deployment changes (4 changes)
+
+- [Bump hashicorp/google from 6.2.0 to 6.3.0 in /deploy](dependabot-gitlab/dependabot@d816d313bea0171eb52b54a1b76efc1d7e4038c7) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3167
+- [Bump gitlab-org/cluster-integration/gitlab-agent/agentk in /deploy/agent](dependabot-gitlab/dependabot@9fa5feaa8ae719ce16c06b36e97693a3c3c83f07) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3155
+- [Bump hashicorp/google from 6.1.0 to 6.2.0 in /deploy](dependabot-gitlab/dependabot@cd63cc35d4a7283850467bcd83987ae94f96f62e) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3140
+- [Bump gitlab-org/cluster-integration/gitlab-agent/agentk in /deploy/agent](dependabot-gitlab/dependabot@52f74d1be499a423fca7b2b39b5d55e74122965b) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3137
+
 ## 3.24.0-alpha.1 (2024-09-13)
 
 ### 📦 Dependency updates (6 changes)
