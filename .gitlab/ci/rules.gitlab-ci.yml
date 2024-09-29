@@ -26,6 +26,10 @@
 .arm-never: &arm-never
   if: '$ARCH == "arm64"'
   when: never
+.auto_deploy_disabled: &auto_deploy_disabled
+  if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $SKIP_AUTO_DEPLOY == "true"'
+  when: manual
+  allow_failure: true
 .main_parent_pipeline: &main_parent_pipeline
   if: '$CI_PIPELINE_SOURCE == "parent_pipeline" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
 .manual_deploy: &manual_deploy
@@ -339,6 +343,7 @@
       when: never
     - <<: *fork
       when: never
+    - <<: *auto_deploy_disabled
     - <<: *mr
       changes: *tf_changes
     - <<: *main
