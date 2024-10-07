@@ -157,20 +157,23 @@ resource "helm_release" "dependabot" {
       }
     }),
     yamlencode({
-      redis = {
-        enabled = false
-        auth = {
-          enabled  = true
-          password = sensitive(var.redis_password)
-        }
-      }
-      mongodb = {
-        enabled = false
+      metrics = {
+        enabled = true
       }
     }),
     yamlencode({
-      metrics = {
-        enabled = true
+      global = {
+        defaultStorageClass = "local-path"
+      }
+      redis = {
+        enabled = true,
+        master = {
+          resourcesPreset = "small"
+        }
+      }
+      mongodb = {
+        enabled         = true
+        resourcesPreset = "small"
       }
     })
   ]
@@ -231,15 +234,5 @@ resource "helm_release" "dependabot" {
   set_sensitive {
     name  = "env.sentryDsn"
     value = var.sentry_dsn
-  }
-
-  set_sensitive {
-    name  = "env.mongoDbUri"
-    value = "mongodb+srv://${var.mongodb_username}:${var.mongodb_password}@${var.mongodb_host}/${var.mongodb_db_name}?retryWrites=true&w=majority&authSource=admin"
-  }
-
-  set_sensitive {
-    name  = "env.redisUrl"
-    value = var.redis_url
   }
 }
