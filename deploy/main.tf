@@ -26,7 +26,7 @@ resource "helm_release" "dependabot" {
   chart = "https://storage.googleapis.com/dependabot-gitlab/dependabot-gitlab-pre.tgz"
 
   lint              = true
-  atomic            = true
+  atomic            = false
   wait              = true
   dependency_update = true
   create_namespace  = true
