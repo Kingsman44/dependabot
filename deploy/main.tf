@@ -2,17 +2,6 @@ terraform {
   backend "http" {}
 
   required_providers {
-
-    google = {
-      source  = "hashicorp/google"
-      version = "~> 6.0"
-    }
-
-    kubernetes = {
-      source  = "hashicorp/kubernetes"
-      version = "~> 2.32.0"
-    }
-
     helm = {
       source  = "hashicorp/helm"
       version = "~> 2.3"
@@ -24,95 +13,11 @@ locals {
   namespace = "dependabot"
 }
 
-provider "google" {
-  project = "dependabot-gitlab"
-  region  = "us-central1"
-}
-
-provider "kubernetes" {
-  config_path    = var.kube_config
-  config_context = var.kube_context
-}
-
 provider "helm" {
   kubernetes {
     config_path    = var.kube_config
     config_context = var.kube_context
   }
-}
-
-resource "google_compute_global_address" "default" {
-  name = "dependabot-static-ip"
-}
-
-resource "kubernetes_namespace" "default" {
-  metadata {
-    name = local.namespace
-  }
-}
-
-resource "kubernetes_manifest" "backend_config" {
-  manifest = {
-    apiVersion = "cloud.google.com/v1"
-    kind       = "BackendConfig"
-    metadata = {
-      name      = "backendconfig"
-      namespace = local.namespace
-    }
-
-    spec = {
-      healthCheck = {
-        port        = 3000
-        type        = "HTTP"
-        requestPath = "/healthcheck"
-      }
-    }
-  }
-
-  depends_on = [
-    kubernetes_namespace.default
-  ]
-}
-
-resource "kubernetes_manifest" "managed_certs" {
-  manifest = {
-    apiVersion = "networking.gke.io/v1"
-    kind       = "ManagedCertificate"
-    metadata = {
-      name      = "managed-cert"
-      namespace = local.namespace
-    }
-
-    spec = {
-      domains = [var.dependabot_host]
-    }
-  }
-
-  depends_on = [
-    kubernetes_namespace.default
-  ]
-}
-
-resource "kubernetes_manifest" "frontend_config" {
-  manifest = {
-    apiVersion = "networking.gke.io/v1beta1"
-    kind       = "FrontendConfig"
-    metadata = {
-      name      = "https-redirect"
-      namespace = local.namespace
-    }
-
-    spec = {
-      redirectToHttps = {
-        enabled          = true
-        responseCodeName = "PERMANENT_REDIRECT"
-      }
-    }
-  }
-
-  depends_on = [
-    kubernetes_namespace.default
-  ]
 }
 
 
@@ -121,10 +26,10 @@ resource "helm_release" "dependabot" {
   chart = "https://storage.googleapis.com/dependabot-gitlab/dependabot-gitlab-pre.tgz"
 
   lint              = true
-  atomic            = true
+  atomic            = false
   wait              = true
   dependency_update = true
-  create_namespace  = false
+  create_namespace  = true
 
   namespace = local.namespace
 
@@ -137,23 +42,8 @@ resource "helm_release" "dependabot" {
       }
     }),
     yamlencode({
-      service = {
-        type = "ClusterIP"
-        annotations = {
-          "cloud.google.com/neg"            = "{\"ingress\": true}"
-          "cloud.google.com/backend-config" = "{\"default\": \"${kubernetes_manifest.backend_config.manifest.metadata.name}\"}"
-        }
-      }
-    }),
-    yamlencode({
       ingress = {
         enabled = true
-        annotations = {
-          "kubernetes.io/ingress.class"                 = "gce"
-          "kubernetes.io/ingress.global-static-ip-name" = google_compute_global_address.default.name
-          "networking.gke.io/managed-certificates"      = kubernetes_manifest.managed_certs.manifest.metadata.name
-          "networking.gke.io/v1beta1.FrontendConfig"    = kubernetes_manifest.frontend_config.manifest.metadata.name
-        }
         hosts = [
           {
             host = var.dependabot_host
@@ -235,9 +125,6 @@ resource "helm_release" "dependabot" {
             memory = "768Mi"
           }
         }
-        nodeSelector = {
-          "cloud.google.com/gke-spot" = "true"
-        }
       }
     }),
     yamlencode({
@@ -253,9 +140,6 @@ resource "helm_release" "dependabot" {
             memory = "512Mi"
           }
         }
-        nodeSelector = {
-          "cloud.google.com/gke-spot" = "true"
-        }
       }
     }),
     yamlencode({
@@ -265,9 +149,6 @@ resource "helm_release" "dependabot" {
             cpu    = 1
             memory = "512Mi"
           }
-        }
-        nodeSelector = {
-          "cloud.google.com/gke-spot" = "true"
         }
       }
     }),
@@ -357,11 +238,4 @@ resource "helm_release" "dependabot" {
     name  = "env.redisUrl"
     value = var.redis_url
   }
-
-  depends_on = [
-    google_compute_global_address.default,
-    kubernetes_manifest.managed_certs,
-    kubernetes_manifest.backend_config,
-    kubernetes_manifest.frontend_config,
-  ]
 }
