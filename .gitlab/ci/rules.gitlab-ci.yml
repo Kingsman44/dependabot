@@ -385,3 +385,8 @@
     - <<: *mr-build-all-images
       allow_failure: true
       when: manual # allows to override variables on manual deploy
+
+.rules:tf:destroy:
+  rules:
+    - *main_parent_pipeline
+    - *mr-build-all-images
