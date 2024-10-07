@@ -63,3 +63,8 @@ deploy:
   extends:
     - .deploy
     - .rules:tf:deploy
+
+destroy:
+  extends:
+    - .destroy
+    - .rules:tf:destroy
