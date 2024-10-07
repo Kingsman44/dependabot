@@ -44,6 +44,10 @@ resource "helm_release" "dependabot" {
     yamlencode({
       ingress = {
         enabled = true
+        annotations = {
+          "traefik.ingress.kubernetes.io/router.entrypoints" = "websecure"
+          "traefik.ingress.kubernetes.io/router.tls"         = "true"
+        }
         hosts = [
           {
             host = var.dependabot_host
