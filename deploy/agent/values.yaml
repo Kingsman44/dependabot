@@ -2,9 +2,6 @@ image:
   repository: "registry.gitlab.com/gitlab-org/cluster-integration/gitlab-agent/agentk"
   tag: "v17.4.1"
 
-nodeSelector:
-  cloud.google.com/gke-spot: "true"
-
 resources:
   requests:
     cpu: "250m"
