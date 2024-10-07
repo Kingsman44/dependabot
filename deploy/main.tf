@@ -42,12 +42,6 @@ resource "helm_release" "dependabot" {
       }
     }),
     yamlencode({
-      service = {
-        type = "LoadBalancer"
-        port = 80
-      }
-    }),
-    yamlencode({
       ingress = {
         enabled = true
         hosts = [
