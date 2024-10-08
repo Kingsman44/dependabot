@@ -50,7 +50,8 @@ resource "kubernetes_manifest" "cert_manager_issuer" {
     apiVersion = "cert-manager.io/v1"
     kind       = "ClusterIssuer"
     metadata = {
-      name = "letsencrypt-prod"
+      name      = "letsencrypt-prod"
+      namespace = "cert-manager"
     }
     spec = {
       acme = {
@@ -77,10 +78,11 @@ resource "kubernetes_manifest" "cert_manager_issuer" {
 
 resource "kubernetes_manifest" "https_redirect" {
   manifest = {
-    apiVersion = "traefik.containo.us/v1alpha1"
+    apiVersion = "traefik.io/v1alpha1"
     kind       = "Middleware"
     metadata = {
-      name = "redirect-https"
+      name      = "redirect-https"
+      namespace = "kube-system"
     }
     spec = {
       redirectScheme = {
@@ -117,8 +119,8 @@ resource "helm_release" "dependabot" {
       ingress = {
         enabled = true
         annotations = {
-          "traefik.ingress.kubernetes.io/router.middlewares" = "default-redirect-https@kubernetescrd"
-          "cert-manager.io/cluster-issuer"                   = kubernetes_manifest.cert_manager_issuer.metadata.name
+          "traefik.ingress.kubernetes.io/router.middlewares" = "kube-system-redirect-https@kubernetescrd"
+          "cert-manager.io/cluster-issuer"                   = kubernetes_manifest.cert_manager_issuer.manifest.metadata.name
         }
         hosts = [
           {
