@@ -6,6 +6,11 @@ terraform {
       source  = "hashicorp/helm"
       version = "~> 2.3"
     }
+
+    kubernetes = {
+      source  = "hashicorp/kubernetes"
+      version = "~> 2.32"
+    }
   }
 }
 
@@ -20,6 +25,73 @@ provider "helm" {
   }
 }
 
+resource "helm_release" "cert_manager" {
+  name    = "cert-manager"
+  chart   = "https://charts.jetstack.io"
+  version = "v1.16.0"
+
+  lint             = true
+  atomic           = true
+  wait             = true
+  create_namespace = true
+
+  namespace = "cert-manager"
+
+  timeout = 300
+
+  set {
+    name  = "crds.enabled"
+    value = true
+  }
+}
+
+resource "kubernetes_manifest" "cert_manager_issuer" {
+  manifest = {
+    apiVersion = "cert-manager.io/v1"
+    kind       = "ClusterIssuer"
+    metadata = {
+      name = "letsencrypt-prod"
+    }
+    spec = {
+      acme = {
+        email  = var.domain_email
+        server = "https://acme-v02.api.letsencrypt.org/directory"
+        privateKeySecretRef = {
+          name = "letsencrypt-prod"
+        }
+        solvers = [
+          {
+            http01 = {
+              ingress = {
+                class = "traefik"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+
+  depends_on = [helm_release.cert_manager]
+}
+
+resource "kubernetes_manifest" "https_redirect" {
+  manifest = {
+    apiVersion = "traefik.containo.us/v1alpha1"
+    kind       = "Middleware"
+    metadata = {
+      name = "redirect-https"
+    }
+    spec = {
+      redirectScheme = {
+        scheme    = "https"
+        permanent = true
+      }
+    }
+  }
+
+  depends_on = [helm_release.cert_manager]
+}
 
 resource "helm_release" "dependabot" {
   name  = "dependabot-gitlab"
@@ -45,8 +117,8 @@ resource "helm_release" "dependabot" {
       ingress = {
         enabled = true
         annotations = {
-          "traefik.ingress.kubernetes.io/router.entrypoints" = "websecure"
-          "traefik.ingress.kubernetes.io/router.tls"         = "true"
+          "traefik.ingress.kubernetes.io/router.middlewares" = "default-redirect-https@kubernetescrd"
+          "cert-manager.io/cluster-issuer"                   = kubernetes_manifest.cert_manager_issuer.metadata.name
         }
         hosts = [
           {
@@ -64,6 +136,12 @@ resource "helm_release" "dependabot" {
               "/assets/*",
               "/metrics"
             ]
+          }
+        ]
+        tls = [
+          {
+            hosts      = [var.dependabot_host]
+            secretName = "dependabot-gitlab-tls"
           }
         ]
       }
@@ -243,4 +321,6 @@ resource "helm_release" "dependabot" {
     name  = "env.sentryDsn"
     value = var.sentry_dsn
   }
+
+  depends_on = [kubernetes_manifest.cert_manager_issuer]
 }

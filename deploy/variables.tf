@@ -9,6 +9,11 @@ variable "image_registry" {
   type        = string
 }
 
+variable "domain_email" {
+  description = "Email for dependabot-gitlab certificate generation"
+  type        = string
+}
+
 variable "github_access_token" {
   default     = ""
   description = "Github access token"
