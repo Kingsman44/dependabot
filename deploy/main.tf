@@ -50,36 +50,36 @@ resource "helm_release" "cert_manager" {
   }
 }
 
-resource "kubernetes_manifest" "cert_manager_issuer" {
-  manifest = {
-    apiVersion = "cert-manager.io/v1"
-    kind       = "ClusterIssuer"
-    metadata = {
-      name      = "letsencrypt-prod"
-      namespace = "cert-manager"
-    }
-    spec = {
-      acme = {
-        email  = var.domain_email
-        server = "https://acme-v02.api.letsencrypt.org/directory"
-        privateKeySecretRef = {
-          name = "letsencrypt-prod"
-        }
-        solvers = [
-          {
-            http01 = {
-              ingress = {
-                class = "traefik"
-              }
-            }
-          }
-        ]
-      }
-    }
-  }
+# resource "kubernetes_manifest" "cert_manager_issuer" {
+#   manifest = {
+#     apiVersion = "cert-manager.io/v1"
+#     kind       = "ClusterIssuer"
+#     metadata = {
+#       name      = "letsencrypt-prod"
+#       namespace = "cert-manager"
+#     }
+#     spec = {
+#       acme = {
+#         email  = var.domain_email
+#         server = "https://acme-v02.api.letsencrypt.org/directory"
+#         privateKeySecretRef = {
+#           name = "letsencrypt-prod"
+#         }
+#         solvers = [
+#           {
+#             http01 = {
+#               ingress = {
+#                 class = "traefik"
+#               }
+#             }
+#           }
+#         ]
+#       }
+#     }
+#   }
 
-  depends_on = [helm_release.cert_manager]
-}
+#   depends_on = [helm_release.cert_manager]
+# }
 
 resource "kubernetes_manifest" "https_redirect" {
   manifest = {
@@ -125,7 +125,7 @@ resource "helm_release" "dependabot" {
         enabled = true
         annotations = {
           "traefik.ingress.kubernetes.io/router.middlewares" = "kube-system-redirect-https@kubernetescrd"
-          "cert-manager.io/cluster-issuer"                   = kubernetes_manifest.cert_manager_issuer.manifest.metadata.name
+          # "cert-manager.io/cluster-issuer"                   = kubernetes_manifest.cert_manager_issuer.manifest.metadata.name
         }
         hosts = [
           {
@@ -145,12 +145,12 @@ resource "helm_release" "dependabot" {
             ]
           }
         ]
-        tls = [
-          {
-            hosts      = [var.dependabot_host]
-            secretName = "dependabot-gitlab-tls"
-          }
-        ]
+        # tls = [
+        #   {
+        #     hosts      = [var.dependabot_host]
+        #     secretName = "dependabot-gitlab-tls"
+        #   }
+        # ]
       }
     }),
     yamlencode({
@@ -329,5 +329,5 @@ resource "helm_release" "dependabot" {
     value = var.sentry_dsn
   }
 
-  depends_on = [kubernetes_manifest.cert_manager_issuer]
+  # depends_on = [kubernetes_manifest.cert_manager_issuer]
 }
