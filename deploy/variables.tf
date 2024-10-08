@@ -45,12 +45,6 @@ variable "dependabot_host" {
   type        = string
 }
 
-variable "mongodb_host" {
-  default     = "dependabot.ukhoq.mongodb.net"
-  description = "Mongodb hostname"
-  type        = string
-}
-
 variable "mongodb_username" {
   default     = "dependabot"
   description = "Monodb username"
@@ -66,12 +60,6 @@ variable "mongodb_password" {
 variable "mongodb_db_name" {
   default     = "dependabot"
   description = "Mongodb database name"
-  type        = string
-}
-
-variable "redis_url" {
-  default     = ""
-  description = "Redis url"
   type        = string
 }
 
