@@ -174,9 +174,11 @@ resource "helm_release" "dependabot" {
       mongodb = {
         enabled         = true
         resourcesPreset = "small"
-        databases       = [var.mongodb_db_name]
-        usernames       = [var.mongodb_username]
-        passwords       = [var.mongodb_password]
+        auth = {
+          databases = [var.mongodb_db_name]
+          usernames = [var.mongodb_username]
+          passwords = [var.mongodb_password]
+        }
       }
     })
   ]
