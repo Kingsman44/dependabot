@@ -25,6 +25,11 @@ provider "helm" {
   }
 }
 
+provider "kubernetes" {
+  config_path    = var.kube_config
+  config_context = var.kube_context
+}
+
 resource "helm_release" "cert_manager" {
   name    = "cert-manager"
   chart   = "https://charts.jetstack.io"
