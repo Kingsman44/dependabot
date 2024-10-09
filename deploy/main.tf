@@ -2,36 +2,20 @@ terraform {
   backend "http" {}
 
   required_providers {
-
-    google = {
-      source  = "hashicorp/google"
-      version = "~> 6.0"
+    helm = {
+      source  = "hashicorp/helm"
+      version = "~> 2.3"
     }
 
     kubernetes = {
       source  = "hashicorp/kubernetes"
-      version = "~> 2.32.0"
-    }
-
-    helm = {
-      source  = "hashicorp/helm"
-      version = "~> 2.3"
+      version = "~> 2.32"
     }
   }
 }
 
 locals {
   namespace = "dependabot"
-}
-
-provider "google" {
-  project = "dependabot-gitlab"
-  region  = "us-central1"
-}
-
-provider "kubernetes" {
-  config_path    = var.kube_config
-  config_context = var.kube_context
 }
 
 provider "helm" {
@@ -41,80 +25,80 @@ provider "helm" {
   }
 }
 
-resource "google_compute_global_address" "default" {
-  name = "dependabot-static-ip"
+provider "kubernetes" {
+  config_path    = var.kube_config
+  config_context = var.kube_context
 }
 
-resource "kubernetes_namespace" "default" {
-  metadata {
-    name = local.namespace
+resource "helm_release" "cert_manager" {
+  name       = "cert-manager"
+  chart      = "cert-manager"
+  repository = "https://charts.jetstack.io"
+  version    = "v1.16.0"
+
+  lint             = true
+  atomic           = true
+  wait             = true
+  create_namespace = true
+
+  namespace = "cert-manager"
+
+  timeout = 300
+
+  set {
+    name  = "crds.enabled"
+    value = true
   }
 }
 
-resource "kubernetes_manifest" "backend_config" {
+resource "kubernetes_manifest" "cert_manager_issuer" {
   manifest = {
-    apiVersion = "cloud.google.com/v1"
-    kind       = "BackendConfig"
+    apiVersion = "cert-manager.io/v1"
+    kind       = "ClusterIssuer"
     metadata = {
-      name      = "backendconfig"
-      namespace = local.namespace
+      name = "letsencrypt-prod"
     }
-
     spec = {
-      healthCheck = {
-        port        = 3000
-        type        = "HTTP"
-        requestPath = "/healthcheck"
+      acme = {
+        email  = var.domain_email
+        server = "https://acme-v02.api.letsencrypt.org/directory"
+        privateKeySecretRef = {
+          name = "letsencrypt-prod"
+        }
+        solvers = [
+          {
+            http01 = {
+              ingress = {
+                class = "traefik"
+              }
+            }
+          }
+        ]
       }
     }
   }
 
-  depends_on = [
-    kubernetes_namespace.default
-  ]
+  depends_on = [helm_release.cert_manager]
 }
 
-resource "kubernetes_manifest" "managed_certs" {
+resource "kubernetes_manifest" "https_redirect" {
   manifest = {
-    apiVersion = "networking.gke.io/v1"
-    kind       = "ManagedCertificate"
+    apiVersion = "traefik.io/v1alpha1"
+    kind       = "Middleware"
     metadata = {
-      name      = "managed-cert"
-      namespace = local.namespace
+      name      = "redirect-https"
+      namespace = "kube-system"
     }
-
     spec = {
-      domains = [var.dependabot_host]
-    }
-  }
-
-  depends_on = [
-    kubernetes_namespace.default
-  ]
-}
-
-resource "kubernetes_manifest" "frontend_config" {
-  manifest = {
-    apiVersion = "networking.gke.io/v1beta1"
-    kind       = "FrontendConfig"
-    metadata = {
-      name      = "https-redirect"
-      namespace = local.namespace
-    }
-
-    spec = {
-      redirectToHttps = {
-        enabled          = true
-        responseCodeName = "PERMANENT_REDIRECT"
+      redirectScheme = {
+        scheme    = "https"
+        permanent = true
       }
     }
   }
 
-  depends_on = [
-    kubernetes_namespace.default
-  ]
+  depends_on = [helm_release.cert_manager]
 }
-
 
 resource "helm_release" "dependabot" {
   name  = "dependabot-gitlab"
@@ -124,7 +108,7 @@ resource "helm_release" "dependabot" {
   atomic            = true
   wait              = true
   dependency_update = true
-  create_namespace  = false
+  create_namespace  = true
 
   namespace = local.namespace
 
@@ -137,22 +121,11 @@ resource "helm_release" "dependabot" {
       }
     }),
     yamlencode({
-      service = {
-        type = "ClusterIP"
-        annotations = {
-          "cloud.google.com/neg"            = "{\"ingress\": true}"
-          "cloud.google.com/backend-config" = "{\"default\": \"${kubernetes_manifest.backend_config.manifest.metadata.name}\"}"
-        }
-      }
-    }),
-    yamlencode({
       ingress = {
         enabled = true
         annotations = {
-          "kubernetes.io/ingress.class"                 = "gce"
-          "kubernetes.io/ingress.global-static-ip-name" = google_compute_global_address.default.name
-          "networking.gke.io/managed-certificates"      = kubernetes_manifest.managed_certs.manifest.metadata.name
-          "networking.gke.io/v1beta1.FrontendConfig"    = kubernetes_manifest.frontend_config.manifest.metadata.name
+          "traefik.ingress.kubernetes.io/router.middlewares" = "kube-system-redirect-https@kubernetescrd"
+          "cert-manager.io/cluster-issuer"                   = kubernetes_manifest.cert_manager_issuer.manifest.metadata.name
         }
         hosts = [
           {
@@ -172,6 +145,12 @@ resource "helm_release" "dependabot" {
             ]
           }
         ]
+        tls = [
+          {
+            hosts      = [var.dependabot_host]
+            secretName = "dependabot-gitlab-tls"
+          }
+        ]
       }
     }),
     yamlencode({
@@ -187,10 +166,13 @@ resource "helm_release" "dependabot" {
         updateRetry              = false
         logColor                 = false
         logLevel                 = var.log_level
-        sentryIgnoredErrors      = ["Redis::CannotConnectError", "Dependabot::PrivateSourceAuthenticationFailure"]
         expireRunData            = 604800
         sentryTracesSampleRate   = "1.0"
         sentryProfilesSampleRate = "1.0"
+        sentryIgnoredErrors = [
+          "RedisClient::CannotConnectError",
+          "Dependabot::PrivateSourceAuthenticationFailure"
+        ]
       }
     }),
     yamlencode({
@@ -235,9 +217,6 @@ resource "helm_release" "dependabot" {
             memory = "768Mi"
           }
         }
-        nodeSelector = {
-          "cloud.google.com/gke-spot" = "true"
-        }
       }
     }),
     yamlencode({
@@ -253,9 +232,6 @@ resource "helm_release" "dependabot" {
             memory = "512Mi"
           }
         }
-        nodeSelector = {
-          "cloud.google.com/gke-spot" = "true"
-        }
       }
     }),
     yamlencode({
@@ -266,26 +242,31 @@ resource "helm_release" "dependabot" {
             memory = "512Mi"
           }
         }
-        nodeSelector = {
-          "cloud.google.com/gke-spot" = "true"
-        }
-      }
-    }),
-    yamlencode({
-      redis = {
-        enabled = false
-        auth = {
-          enabled  = true
-          password = sensitive(var.redis_password)
-        }
-      }
-      mongodb = {
-        enabled = false
       }
     }),
     yamlencode({
       metrics = {
         enabled = true
+      }
+    }),
+    yamlencode({
+      global = {
+        defaultStorageClass = "local-path"
+      }
+      redis = {
+        enabled = true,
+        master = {
+          resourcesPreset = "small"
+        }
+      }
+      mongodb = {
+        enabled         = true
+        resourcesPreset = "small"
+        auth = {
+          databases = [var.mongodb_db_name]
+          usernames = [var.mongodb_username]
+          passwords = [var.mongodb_password]
+        }
       }
     })
   ]
@@ -348,20 +329,5 @@ resource "helm_release" "dependabot" {
     value = var.sentry_dsn
   }
 
-  set_sensitive {
-    name  = "env.mongoDbUri"
-    value = "mongodb+srv://${var.mongodb_username}:${var.mongodb_password}@${var.mongodb_host}/${var.mongodb_db_name}?retryWrites=true&w=majority&authSource=admin"
-  }
-
-  set_sensitive {
-    name  = "env.redisUrl"
-    value = var.redis_url
-  }
-
-  depends_on = [
-    google_compute_global_address.default,
-    kubernetes_manifest.managed_certs,
-    kubernetes_manifest.backend_config,
-    kubernetes_manifest.frontend_config,
-  ]
+  depends_on = [kubernetes_manifest.cert_manager_issuer]
 }
