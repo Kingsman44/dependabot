@@ -367,8 +367,6 @@
   rules:
     - <<: *mr
       changes: *tf_changes
-    - <<: *mr
-      changes: *agent_changes
 
 .rules:tf:static-analysis:
   rules:

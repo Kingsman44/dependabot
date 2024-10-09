@@ -5,7 +5,13 @@ variable "gitlab_access_token" {
 }
 
 variable "image_registry" {
+  default     = "registry.gitlab.com/dependabot-gitlab/dependabot"
   description = "Application docker image registry"
+  type        = string
+}
+
+variable "domain_email" {
+  description = "Email for dependabot-gitlab certificate generation"
   type        = string
 }
 
@@ -45,12 +51,6 @@ variable "dependabot_host" {
   type        = string
 }
 
-variable "mongodb_host" {
-  default     = "dependabot.ukhoq.mongodb.net"
-  description = "Mongodb hostname"
-  type        = string
-}
-
 variable "mongodb_username" {
   default     = "dependabot"
   description = "Monodb username"
@@ -66,12 +66,6 @@ variable "mongodb_password" {
 variable "mongodb_db_name" {
   default     = "dependabot"
   description = "Mongodb database name"
-  type        = string
-}
-
-variable "redis_url" {
-  default     = ""
-  description = "Redis url"
   type        = string
 }
 
