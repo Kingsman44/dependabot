@@ -124,24 +124,31 @@ resource "helm_release" "dependabot" {
       ingress = {
         enabled   = true
         className = "traefik"
-        pathType  = "Prefix"
         annotations = {
           "traefik.ingress.kubernetes.io/router.middlewares" = "kube-system-redirect-https@kubernetescrd"
           "cert-manager.io/cluster-issuer"                   = kubernetes_manifest.cert_manager_issuer.manifest.metadata.name
         }
         hosts = [
           {
-            host = var.dependabot_host
+            host     = var.dependabot_host
+            pathType = "Exact"
             paths = [
+              "/",
               "/favicon.ico",
               "/sign_in",
               "/logout",
+              "/metrics"
+            ]
+          },
+          {
+            host     = var.dependabot_host
+            pathType = "Prefix"
+            paths = [
               "/projects",
               "/api",
               "/sidekiq",
               "/jobs/",
-              "/assets/",
-              "/metrics"
+              "/assets/"
             ]
           }
         ]
