@@ -5,6 +5,7 @@ variable "gitlab_access_token" {
 }
 
 variable "image_registry" {
+  default     = "registry.gitlab.com/dependabot-gitlab/dependabot"
   description = "Application docker image registry"
   type        = string
 }
