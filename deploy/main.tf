@@ -122,7 +122,8 @@ resource "helm_release" "dependabot" {
     }),
     yamlencode({
       ingress = {
-        enabled = true
+        enabled   = true
+        className = "traefik"
         annotations = {
           "traefik.ingress.kubernetes.io/router.middlewares" = "kube-system-redirect-https@kubernetescrd"
           "cert-manager.io/cluster-issuer"                   = kubernetes_manifest.cert_manager_issuer.manifest.metadata.name
@@ -138,6 +139,7 @@ resource "helm_release" "dependabot" {
               "/projects",
               "/projects/*",
               "/api/*",
+              "/sidekiq",
               "/sidekiq/*",
               "/jobs/*",
               "/assets/*",
