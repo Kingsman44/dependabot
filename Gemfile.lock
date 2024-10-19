@@ -249,7 +249,7 @@ GEM
     factory_bot_rails (6.4.3)
       factory_bot (~> 6.4)
       railties (>= 5.0.0)
-    faker (3.4.2)
+    faker (3.5.1)
       i18n (>= 1.8.11, < 2)
     faraday (2.7.11)
       base64
@@ -715,7 +715,7 @@ DEPENDENCIES
   debug (~> 1.9)
   dependabot-omnibus (= 0.281.0)
   factory_bot_rails (~> 6.4)
-  faker (~> 3.4)
+  faker (~> 3.5)
   git (~> 1.19)
   grape (~> 2.2)
   grape-entity (~> 1.0)
