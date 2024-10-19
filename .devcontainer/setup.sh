@@ -14,11 +14,6 @@ npm install
 log_success "success!"
 echo ""
 
-log_with_header "Install browsers"
-npx playwright install
-log_success "success!"
-echo ""
-
 log_with_header "Setup database"
 bundle exec rake db:create_indexes
 log_success "success!"
