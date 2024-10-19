@@ -27,7 +27,7 @@ RSpec.shared_context "with system helper" do
     Dir.mktmpdir do |dir|
       repo_path = File.join(dir, "repo")
       git = Git.clone(git_url, repo_path)
-      if git.config("user.name").blank?
+      if git.config["user.name"].blank?
         git.config("user.name", "test")
         git.config("user.email", "test@example.com")
       end
