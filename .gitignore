@@ -44,6 +44,7 @@ deploy/plan.json
 /playwright-report/
 /playwright/.cache/
 /.local-browsers
+/allure-results/
 
 # Custom
 .envrc
