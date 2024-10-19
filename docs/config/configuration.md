@@ -58,6 +58,7 @@ Following configuration options are currently supported based on deploy mode:
 | `unsubscribe-from-mr`               | :white_check_mark: | :white_check_mark:    |
 | `vulnerability-alerts`              | :white_check_mark: | :white_check_mark:    |
 | `schedule.*`                        | :white_check_mark: | :x:                   |
+| `directories`                       | :white_check_mark: | :x:                   |
 | `groups`                            | :x:                | :x:                   |
 
 ## Defaults
@@ -229,6 +230,10 @@ updates:
 ```
 
 ### Directories
+
+::: warning
+`directories` option is not supported on standalone mode.
+:::
 
 ::: warning
 When using glob pattern, all dependency files in all matched directories will be updated within the scope of a single update job. This can lead to long running jobs vs having explicitly defined directories.
