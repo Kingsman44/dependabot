@@ -49,7 +49,7 @@ group :test do
   gem "debug", "~> 1.9", require: false
   gem "factory_bot_rails", "~> 6.4"
   gem "faker", "~> 3.5"
-  gem "git", "~> 1.19", require: false
+  gem "git", "~> 2.3", require: false
   gem "httparty", "~> 0.22.0"
   gem "mustache", "~> 1.1", require: false
   gem "pry-byebug", "~> 3.10", require: false
