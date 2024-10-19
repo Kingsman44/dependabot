@@ -48,14 +48,12 @@ services:
       - 3000:3000
     volumes:
       - ..:/home/dependabot/app
-      - browsers:/home/dependabot/.cache/ms-playwright
       - npm:/home/dependabot/app/node_modules
-      - cache:/home/dependabot/app/tmp/cache
+      - tmp:/home/dependabot/app/tmp
     command: /home/dependabot/app/.devcontainer/entrypoint.sh
 
 volumes:
   redis-data:
   mongodb-data:
-  browsers:
   npm:
-  cache:
+  tmp:
