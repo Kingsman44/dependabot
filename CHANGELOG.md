@@ -1,3 +1,38 @@
+## 3.28.0-alpha.1 (2024-10-25)
+
+### 📦 Dependency updates (3 changes)
+
+- [Bump dependabot-omnibus from 0.281.0 to 0.282.0](dependabot-gitlab/dependabot@28c0ecd37f8e25ed9a0c689f7289ae75ee92c71d) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3221
+- [Bump sidekiq from 7.3.2 to 7.3.4](dependabot-gitlab/dependabot@1dec8a6bb8569036ac239f975ca0be485c288e1d) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3219
+- [Bump rails from 7.2.1.1 to 7.2.1.2](dependabot-gitlab/dependabot@fac0072e6cf193bd5400d69c97ebce102b9a92d0) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3218
+
+### 📦🔧 Development dependency updates (6 changes)
+
+- [Bump git from 2.3.0 to 2.3.1](dependabot-gitlab/dependabot@afde33ec5ba283a63c4b54e27d307d860606d458) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3220
+- [Bump @types/node from 22.7.5 to 22.7.7](dependabot-gitlab/dependabot@811f66d478370f796286226d37c7744bfec92c19) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3216
+- [Bump @playwright/test from 1.48.0 to 1.48.1](dependabot-gitlab/dependabot@4822a411eaa94ba790f2d625bd06d0e2f839b660) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3215
+- [Bump git from 1.19.1 to 2.3.0](dependabot-gitlab/dependabot@5db565709a5682139cb60322e0cafe36bd748180) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3110
+- [Bump faker from 3.4.2 to 3.5.1](dependabot-gitlab/dependabot@a3cc1891afbcd2aa94485b814052804c2edee790) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3212
+- [Bump docker-compose from 0.24.8 to 1.1.0](dependabot-gitlab/dependabot@ccf12f4776b6d4e89da3381bad213059395f6f0a) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3183
+
+### 🔧 CI changes (1 change)
+
+- [Update registry.gitlab.com/dependabot-gitlab/ci-images/release-cli Docker tag to v0.19](dependabot-gitlab/dependabot@ee6f89989d78cfb5fc4d6f2507d3bdcec059135a) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3217
+
+### 🧰 Maintenance (1 change)
+
+- [Improve devcontainer setup](dependabot-gitlab/dependabot@c1fa66cb59e65d298cfb36f8b8932aaacb2fa37d) by @andrcuns. See merge request dependabot-gitlab/dependabot!3213
+
+### 📄 Documentation updates (1 change)
+
+- [Update documentation on directories support for standalone mode](dependabot-gitlab/dependabot@25bea8acd6342d55798627590e7c35d4daf53c86) by @andrcuns. See merge request dependabot-gitlab/dependabot!3211
+
+### 🚀 Deployment changes (3 changes)
+
+- [Bump gitlab-org/cluster-integration/gitlab-agent/agentk in /deploy/agent](dependabot-gitlab/dependabot@663bf594d02bc8ed64712f11373e598867c2fc6d) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3222
+- [Bump hashicorp/helm from 2.16.0 to 2.16.1 in /deploy](dependabot-gitlab/dependabot@257a05beeb1fe61ae0cae56174e92b91eab3bfcf) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3214
+- [Bump gitlab-org/cluster-integration/gitlab-agent/agentk in /deploy/agent](dependabot-gitlab/dependabot@673c7ad39efefede32b8009e7c9674fa016e3892) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3210
+
 ## 3.27.0-alpha.1 (2024-10-17)
 
 ### ⚠️ Security updates (3 changes)
