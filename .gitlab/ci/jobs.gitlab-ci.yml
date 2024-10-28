@@ -98,7 +98,7 @@ include:
   services:
     - name: redis:7.4.1
       alias: redis
-    - name: mongo:8.0.1
+    - name: mongo:8.0.3
       alias: mongodb
   variables:
     REDIS_URL: redis://redis:6379
@@ -283,7 +283,7 @@ include:
       alias: smocker
     - name: redis:7.4.1
       alias: redis
-    - name: mongo:8.0.1
+    - name: mongo:8.0.3
       alias: mongodb
   variables:
     MOCK_HOST: smocker
@@ -329,7 +329,7 @@ include:
 .migration-test:
   extends: .node_runner
   services:
-    - name: mongo:8.0.1
+    - name: mongo:8.0.3
       alias: mongodb
   variables:
     BUNDLE_PATH: $CI_PROJECT_DIR/vendor/bundle
