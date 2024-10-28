@@ -14,7 +14,7 @@
   },
   "author": "andrejs",
   "devDependencies": {
-    "@playwright/test": "1.48.1",
+    "@playwright/test": "1.48.2",
     "@readme/openapi-parser": "^2.6.0",
     "@types/js-yaml": "^4.0.9",
     "@types/node": "^22.7.7",
