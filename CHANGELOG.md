@@ -1,3 +1,31 @@
+## 3.29.0-alpha.1 (2024-11-01)
+
+### ⚠️ Security updates (1 change)
+
+- [[Security] Bump rexml from 3.3.6 to 3.3.9](dependabot-gitlab/dependabot@af681985ed35e37725801d9170a1ad0f54bac36f) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3229
+
+### 📦 Dependency updates (2 changes)
+
+- [Bump dependabot-omnibus from 0.282.0 to 0.283.0](dependabot-gitlab/dependabot@40c24cf7be2a382f965c6e1a53c04773385ecd8e) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3233
+- [Bump rails from 7.2.1.2 to 7.2.2](dependabot-gitlab/dependabot@6ad5e995b26b0b093f9439563561e99eb0ad079c) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3230
+
+### 📦🔧 Development dependency updates (6 changes)
+
+- [Bump rubocop from 1.67.0 to 1.68.0](dependabot-gitlab/dependabot@5dfc8eea35934b5e97d550bc1129a4089c1b416f) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3231
+- [Bump @types/node from 22.7.7 to 22.8.1](dependabot-gitlab/dependabot@215e9d947f7993c33c55b1cad5f8da70393be9d1) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3228
+- [Bump @playwright/test from 1.48.1 to 1.48.2](dependabot-gitlab/dependabot@7e8b16a9a90c3373bfa7ea97bd38b30059cb57ae) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3227
+- [Bump rubocop-rspec from 3.1.0 to 3.2.0](dependabot-gitlab/dependabot@7a68b63374ef16e4c2eff663c8b0481855a2bc60) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3225
+- [Bump rubocop-rails from 2.26.2 to 2.27.0](dependabot-gitlab/dependabot@ae4723dcdae7608aae4f508670ea2abeca6a02ae) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3224
+- [Bump factory_bot_rails from 6.4.3 to 6.4.4](dependabot-gitlab/dependabot@eaa5811385071d6b18c432657e36254cbe265399) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3223
+
+### 🔧 CI changes (1 change)
+
+- [Update mongo Docker tag to v8.0.3](dependabot-gitlab/dependabot@cb3da60fd901ada0145f05943d84a5526f391ad2) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3226
+
+### 🚀 Deployment changes (1 change)
+
+- [Bump gitlab-org/cluster-integration/gitlab-agent/agentk in /deploy/agent](dependabot-gitlab/dependabot@663bf594d02bc8ed64712f11373e598867c2fc6d) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3222
+
 ## 3.28.0-alpha.1 (2024-10-25)
 
 ### 📦 Dependency updates (3 changes)
