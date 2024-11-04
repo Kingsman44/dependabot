@@ -18,7 +18,7 @@
     "@readme/openapi-parser": "^2.6.0",
     "@types/js-yaml": "^4.0.9",
     "@types/node": "^22.8.1",
-    "allure-playwright": "^3.0.5",
+    "allure-playwright": "^3.0.6",
     "docker-compose": "^1.1.0",
     "handlebars": "^4.7.8",
     "js-yaml": "^4.1.0",
