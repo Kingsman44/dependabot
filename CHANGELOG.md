@@ -1,3 +1,15 @@
+## 3.30.0-alpha.1 (2024-11-10)
+
+### 📦 Dependency updates (2 changes)
+
+- [Bump dependabot-omnibus from 0.283.0 to 0.285.0](dependabot-gitlab/dependabot@6bf87b9187f23f215d399f014ec0a9834efd76bd) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3239
+- [Bump sidekiq from 7.3.4 to 7.3.5](dependabot-gitlab/dependabot@9287430ad5b893889064de01ca859a93f4867609) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3237
+
+### 📦🔧 Development dependency updates (2 changes)
+
+- [Bump vitepress from 1.4.1 to 1.5.0](dependabot-gitlab/dependabot@2c2b5cbee7ccedd9bf9fb7e5732d7ac969592018) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3236
+- [Bump @types/node from 22.8.1 to 22.8.7](dependabot-gitlab/dependabot@773dfe124e5e1aa5711d282383be485ee151d93c) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3234
+
 ## 3.29.0-alpha.1 (2024-11-01)
 
 ### ⚠️ Security updates (1 change)
