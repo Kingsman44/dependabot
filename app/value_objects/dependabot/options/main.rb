@@ -31,7 +31,7 @@ module Dependabot
         {
           # github native implementation modifies some of the names in the config file
           # https://docs.github.com/en/github/administering-a-repository/configuration-options-for-dependency-updates#package-ecosystem
-          package_manager: Ecosystem::PACKAGE_ECOSYSTEM_MAPPING.fetch(package_ecosystem, package_ecosystem),
+          package_manager: DependabotEcosystem::PACKAGE_ECOSYSTEM_MAPPING.fetch(package_ecosystem, package_ecosystem),
           package_ecosystem: package_ecosystem,
           vendor: opts[:vendor],
           directory: directory,
