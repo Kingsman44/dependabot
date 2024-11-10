@@ -32,7 +32,9 @@ class AppConfig < ApplicationConfig
               # authentication
               anonymous_access: true,
               # sidekiq health check configuration
-              sidekiq_alive_key_ttl: 60
+              sidekiq_alive_key_ttl: 60,
+              # force ssl
+              force_ssl: false
 
   # Gitlab url with removed trailing slash
   #
