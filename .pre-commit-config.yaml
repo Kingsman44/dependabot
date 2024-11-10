@@ -1,5 +1,5 @@
 default_stages:
-  - commit
+  - pre-commit
 repos:
   - repo: https://github.com/jumanjihouse/pre-commit-hooks
     rev: 2.1.6
@@ -30,7 +30,7 @@ repos:
         pass_filenames: false
         args:
           - --tag=~integration
-        stages: [push]
+        stages: [pre-push]
       - id: terraform
         name: Check Terraform code
         description: Enforce Terraform style guide

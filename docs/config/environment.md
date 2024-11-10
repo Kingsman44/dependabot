@@ -47,6 +47,7 @@ or
 - `SETTINGS__DRY_RUN` - run check for dependency updates but do not update anything. Default: `false`
 - `SETTINGS__COMMANDS_PREFIX` - bot name/prefix for comment commands in merge requests
 - `SETTINGS__ANONYMOUS_ACCESS` - unauthenticated access to projects page and API resources. Default: `true`
+- `SETTINGS__FORCE_SSL` - Force all access to the app over SSL. Default: `false`
 
 ### Access
 
