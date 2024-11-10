@@ -9,14 +9,14 @@ module Github
       include GraphqlHelper
 
       PACKAGE_ECOSYSTEMS = {
-        Dependabot::Ecosystem::BUNDLER => "RUBYGEMS",
-        Dependabot::Ecosystem::COMPOSER => "COMPOSER",
-        Dependabot::Ecosystem::GO => "GO",
-        Dependabot::Ecosystem::MAVEN => "MAVEN",
-        Dependabot::Ecosystem::NPM => "NPM",
-        Dependabot::Ecosystem::PIP => "PIP",
-        Dependabot::Ecosystem::NUGET => "NUGET",
-        Dependabot::Ecosystem::CARGO => "RUST"
+        DependabotEcosystem::BUNDLER => "RUBYGEMS",
+        DependabotEcosystem::COMPOSER => "COMPOSER",
+        DependabotEcosystem::GO => "GO",
+        DependabotEcosystem::MAVEN => "MAVEN",
+        DependabotEcosystem::NPM => "NPM",
+        DependabotEcosystem::PIP => "PIP",
+        DependabotEcosystem::NUGET => "NUGET",
+        DependabotEcosystem::CARGO => "RUST"
       }.freeze
 
       GQL_QUERY = <<~GRAPHQL
@@ -111,7 +111,7 @@ module Github
       #
       # @return [String]
       def package_manager
-        @package_manager ||= Dependabot::Ecosystem::PACKAGE_ECOSYSTEM_MAPPING.fetch(
+        @package_manager ||= DependabotEcosystem::PACKAGE_ECOSYSTEM_MAPPING.fetch(
           package_ecosystem,
           package_ecosystem
         )
