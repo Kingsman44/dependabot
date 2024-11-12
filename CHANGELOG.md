@@ -1,3 +1,23 @@
+## 3.31.0-alpha.1 (2024-11-12)
+
+### 🚀 New features (1 change)
+
+- [Add option to force ssl for app access](dependabot-gitlab/dependabot@61d73acc4c6667e62d8b1ac9f8b1b0b8d571af63) by @andrcuns. See merge request dependabot-gitlab/dependabot!3241
+
+### 📦 Dependency updates (1 change)
+
+- [Bump sidekiq-cron from 1.12.0 to 2.0.0](dependabot-gitlab/dependabot@53aa09cc545b6bd2ff05bb0c34663933b22c8f81) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3242
+
+### 📦🔧 Development dependency updates (3 changes)
+
+- [Bump @types/node from 22.8.7 to 22.9.0](dependabot-gitlab/dependabot@2cdf326cfa13ba29e3d4774235f0aa344c7e90b9) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3243
+- [Bump rspec-rails from 7.0.1 to 7.1.0](dependabot-gitlab/dependabot@3c3d35e88bd571a5318352bdf01d37bf915ba64d) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3240
+- [Bump allure-playwright from 3.0.5 to 3.0.6](dependabot-gitlab/dependabot@b2e030c36d17ac7e80a6420d1324570df66ac2de) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3235
+
+### 🧰 Maintenance (1 change)
+
+- [Update pre-commit config](dependabot-gitlab/dependabot@2bf0164836d88b487636a854cb351201e6878950) by @andrcuns. See merge request dependabot-gitlab/dependabot!3241
+
 ## 3.30.0-alpha.1 (2024-11-10)
 
 ### 📦 Dependency updates (2 changes)
