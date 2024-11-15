@@ -8,7 +8,7 @@ gem "anyway_config", "~> 2.6"
 gem "bcrypt", "~> 3.1"
 gem "bootsnap", ">= 1.4.2", require: false
 gem "dartsass-sprockets", "~> 3.1"
-gem "dependabot-omnibus", "0.285.0"
+gem "dependabot-omnibus", "0.286.0"
 gem "grape", "~> 2.2"
 gem "grape-entity", "~> 1.0"
 gem "grape-kaminari", "~> 0.4.5"
