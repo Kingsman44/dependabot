@@ -1,3 +1,12 @@
+## 3.32.0-alpha.1 (2024-11-15)
+
+### 📦 Dependency updates (4 changes)
+
+- [Bump dependabot-omnibus from 0.285.0 to 0.286.0](dependabot-gitlab/dependabot@e475607b7bceb33ad6d24328095f9a280bbbfd34) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3249
+- [Bump sidekiq-cron from 2.0.0 to 2.0.1](dependabot-gitlab/dependabot@3d78bbf7192a54b4c04ecd27739aca658a0081c0) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3247
+- [Bump graphql-client from 0.23.0 to 0.24.0](dependabot-gitlab/dependabot@6d34f737921b9b048cfc330239df9230ca24d704) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3246
+- [Bump mongoid from 9.0.2 to 9.0.3](dependabot-gitlab/dependabot@857de77595cd9201e3a95f22bfa3656f59a08281) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3244
+
 ## 3.31.0-alpha.1 (2024-11-12)
 
 ### 🚀 New features (1 change)
