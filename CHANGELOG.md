@@ -1,3 +1,19 @@
+## 3.33.0-alpha.1 (2024-11-20)
+
+### 📦 Dependency updates (2 changes)
+
+- [Bump dependabot-omnibus from 0.286.0 to 0.287.0](dependabot-gitlab/dependabot@61885ba95e097fe8d61a00db983576325195fd67) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3254
+- [Bump mongoid_rails_migrations from 1.4.0 to 1.6.1](dependabot-gitlab/dependabot@a9c7ef1af5e110aedfef59418156e09a7b712eca) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3252
+
+### 📦🔧 Development dependency updates (2 changes)
+
+- [Bump git from 2.3.1 to 2.3.2](dependabot-gitlab/dependabot@035fcf788486c24b6d7af4915b90ea085536b88f) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3253
+- [Bump vue from 3.5.12 to 3.5.13](dependabot-gitlab/dependabot@fa517b217f2893c351abe93bdf7f1126ef4d2f07) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3251
+
+### 🚀 Deployment changes (1 change)
+
+- [Bump gitlab-org/cluster-integration/gitlab-agent/agentk in /deploy/agent](dependabot-gitlab/dependabot@bc17306c8f4336d7f10799cc1536add55ca91f10) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3250
+
 ## 3.32.0-alpha.1 (2024-11-15)
 
 ### 📦 Dependency updates (4 changes)
