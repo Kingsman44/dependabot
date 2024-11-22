@@ -1,3 +1,10 @@
+## 3.34.0-alpha.1 (2024-11-22)
+
+### 📦 Dependency updates (2 changes)
+
+- [Bump dependabot-omnibus from 0.287.0 to 0.288.0](dependabot-gitlab/dependabot@5514f2a60bb554ae19099d53150adb0ff5896ee4) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3257
+- [Bump sidekiq from 7.3.5 to 7.3.6](dependabot-gitlab/dependabot@c97099f30bef6eaa94e672434f1afd03de2f8318) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3255
+
 ## 3.33.0-alpha.1 (2024-11-20)
 
 ### 📦 Dependency updates (2 changes)
