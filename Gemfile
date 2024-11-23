@@ -23,7 +23,7 @@ gem "lograge", "~> 0.14.0"
 gem "mongoid", "~> 9.0"
 gem "mongoid_rails_migrations", "~> 1.6"
 gem "parser", "~> 3.3.1.0" # sync parser version with ruby version of dependabot-core
-gem "puma", "~> 6.4"
+gem "puma", "~> 6.5"
 gem "rails", "~> 7.2.2"
 gem "rails-healthcheck", "~> 1.4"
 gem "rainbow", "~> 3.1"
