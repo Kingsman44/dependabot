@@ -31,7 +31,7 @@ gem "redis", "~> 5.3"
 gem "request_store", "~> 1.7"
 gem "request_store-sidekiq", "~> 0.1.0"
 gem "sentry-rails", "~> 5.21", require: false
-gem "sentry-sidekiq", "~> 5.18", require: false
+gem "sentry-sidekiq", "~> 5.22", require: false
 gem "sidekiq", "~> 7.3.6"
 gem "sidekiq_alive", "~> 2.4.0", require: false
 gem "sidekiq-cron", "~> 2.0"
