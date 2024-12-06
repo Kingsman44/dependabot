@@ -1,3 +1,36 @@
+## 3.35.0-alpha.1 (2024-12-06)
+
+### ⚠️ Security updates (1 change)
+
+- [[Security] Bump rails-html-sanitizer from 1.6.0 to 1.6.1](dependabot-gitlab/dependabot@52cd1e7c9f7e685e4ed8f1e7fb69760bbfe690fc) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3270
+
+### 📦 Dependency updates (3 changes)
+
+- [Bump dependabot-omnibus from 0.288.0 to 0.289.0](dependabot-gitlab/dependabot@297bfc92f011515aabbd703532ea1edabc37bf7c) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3274
+- [Bump sentry-sidekiq from 5.21.0 to 5.22.0](dependabot-gitlab/dependabot@6bcfc17c8c5582fe5eb265ad2bc76ded0b934b64) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3272
+- [Bump puma from 6.4.3 to 6.5.0](dependabot-gitlab/dependabot@85801de410b2fabb0a7ccc8e81b7f99ae382827f) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3260
+
+### 📦🔧 Development dependency updates (8 changes)
+
+- [Bump git from 2.3.2 to 2.3.3](dependabot-gitlab/dependabot@b76f78455db6e467c15792e4c6c9d7c90f7d966d) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3273
+- [Bump rubocop from 1.69.0 to 1.69.1](dependabot-gitlab/dependabot@16521ce488cd423263d66c03d1461bf4c1f55aee) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3269
+- [Bump prettier from 3.3.3 to 3.4.1](dependabot-gitlab/dependabot@153ed95884ef3e9a4d3234c329b69124badc07e5) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3268
+- [Bump @types/node from 22.9.3 to 22.10.1](dependabot-gitlab/dependabot@e47d931cec992e41911cfe17e2887e920ff3c61d) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3267
+- [Bump rubocop-performance from 1.22.1 to 1.23.0](dependabot-gitlab/dependabot@e74870dfbd2fb5cad3b6161cc3c16ad5dad14d30) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3248
+- [Bump rubocop from 1.68.0 to 1.69.0](dependabot-gitlab/dependabot@7292fea4d11212ba78010a38b24b702ced881b4c) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3263
+- [Bump @types/node from 22.9.0 to 22.9.3](dependabot-gitlab/dependabot@1a56d1a0ee169c1955300a19e4553ca5815cd44f) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3262
+- [Bump @playwright/test from 1.48.2 to 1.49.0](dependabot-gitlab/dependabot@9501901066fa83966ccf20fd9e7c036d91f91106) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3261
+
+### 🔧 CI changes (1 change)
+
+- [Update quay.io/containers/skopeo Docker tag to v1.17.0](dependabot-gitlab/dependabot@d76410a9e765913bc6a8096383bf7a6463861949) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3256
+
+### 🚀 Deployment changes (3 changes)
+
+- [Bump hashicorp/kubernetes from 2.33.0 to 2.34.0 in /deploy](dependabot-gitlab/dependabot@a70d9068792d95edf4fc4fcf95f6fee4bd57d834) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3266
+- [Bump gitlab-org/cluster-integration/gitlab-agent/agentk in /deploy/agent](dependabot-gitlab/dependabot@3651df217eb53a1f264613cee63dbaa9f474f13d) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3265
+- [Bump gitlab-org/cluster-integration/gitlab-agent/agentk in /deploy/agent](dependabot-gitlab/dependabot@d989fa9c2c3f0ddc71535f8e37b4dcf976e39173) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3258
+
 ## 3.34.0-alpha.1 (2024-11-22)
 
 ### 📦 Dependency updates (2 changes)
