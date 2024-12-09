@@ -136,7 +136,7 @@ registries:
     password: ${{PRIVATE_DOCKER_PASSWORD}}
 ```
 
-In following example, environment variables `PRIVATE_DOCKER_USERNAME` and `PRIVATE_DOCKER_PASSWORD` will be used.
+In the above example, environment variables `PRIVATE_DOCKER_USERNAME` and `PRIVATE_DOCKER_PASSWORD` will be used.
 
 #### Gitlab maven package registry
 
