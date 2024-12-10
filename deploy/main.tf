@@ -102,7 +102,7 @@ resource "kubernetes_manifest" "https_redirect" {
 
 resource "helm_release" "dependabot" {
   name  = "dependabot-gitlab"
-  chart = "https://storage.googleapis.com/dependabot-gitlab/dependabot-gitlab-pre.tgz"
+  chart = "https://gitlab.com/api/v4/projects/21102953/packages/generic/chart/dev/dependabot-gitlab-dev.tgz"
 
   lint              = true
   atomic            = true
