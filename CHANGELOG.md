@@ -1,3 +1,35 @@
+## 3.35.1-alpha.1 (2024-12-12)
+
+### ⚠️ Security updates (1 change)
+
+- [[Security] Bump actionpack from 7.2.2 to 7.2.2.1](dependabot-gitlab/dependabot@58611d3e4aa314f2afe6e6daf080d8b652ed5a55) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3282
+
+### 🐞 Bug Fixes (1 change)
+
+- [Add workaround for nuget ecosystem which requires DEPENDABOT_JOB_PATH](dependabot-gitlab/dependabot@cb1f5035bdd43eb0c66f5c523282e1c9d88abfbc) by @andrcuns. See merge request dependabot-gitlab/dependabot!3284
+
+### 📦 Dependency updates (1 change)
+
+- [Update docker Docker tag](dependabot-gitlab/dependabot@aea68a82b0741cc3d8133ffcb0e70680634422c7) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3280
+
+### 📦🔧 Development dependency updates (2 changes)
+
+- [Bump prettier from 3.4.1 to 3.4.2](dependabot-gitlab/dependabot@d6db01e9ea4b459341581aa037d864322b983038) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3277
+- [Bump allure-playwright from 3.0.6 to 3.0.7](dependabot-gitlab/dependabot@3354a3e59c9b5d26604186fc57ca23765e9f464e) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3276
+
+### 🔧 CI changes (2 changes)
+
+- [Update mongo Docker tag to v8.0.4](dependabot-gitlab/dependabot@8477ad2bab45258992f6c592e4a6a9ce65716c87) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3279
+- [Update registry.gitlab.com/dependabot-gitlab/ci-images/release-cli Docker tag to v0.20](dependabot-gitlab/dependabot@c8f500a96a0a4fdbe1f90b3e6fe2d43be4859f2a) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3275
+
+### 📄 Documentation updates (1 change)
+
+- [Fix incorrect reference to example code](dependabot-gitlab/dependabot@71a871c5618b4b8e32554f569dbb4284bfa9c2b5) by @tbraunjones. See merge request dependabot-gitlab/dependabot!3259
+
+### 🚀 Deployment changes (1 change)
+
+- [Fetch latest dev chart from gitlab package registry](dependabot-gitlab/dependabot@c0090db15cb2345c1f44a887047e5edd9b3899ac) by @andrcuns. See merge request dependabot-gitlab/dependabot!3278
+
 ## 3.35.0-alpha.1 (2024-12-06)
 
 ### ⚠️ Security updates (1 change)
