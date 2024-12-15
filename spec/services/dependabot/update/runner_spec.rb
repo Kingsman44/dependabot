@@ -150,6 +150,9 @@ describe Dependabot::Update::Runner, :integration do
 
     allow(Dependabot::MergeRequest::CreateService).to receive(:call).and_return(mr)
     allow(Gitlab::ClientWithRetry).to receive(:current) { gitlab }
+    allow(Dependabot::JobJsonCreator).to receive(:call)
+      .with(package_manager: package_manager, source: fetcher.source, allowed_updates: config_entry[:allow])
+      .and_return("job.json")
   end
 
   context "without glob pattern in directory" do
