@@ -22,6 +22,7 @@ module Update
 
     index({ created_at: 1 }, { expire_after_seconds: UpdaterConfig.expire_run_data })
     index({ level: 1 })
+    index({ run_id: 1 })
 
     class Entity < Grape::Entity
       format_with(:utc) { |dt| dt&.utc }
