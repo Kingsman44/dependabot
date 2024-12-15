@@ -1,3 +1,17 @@
+## 3.37.0-alpha.1 (2024-12-15)
+
+### 🔬 Improvements (1 change)
+
+- [Create dependabot job json file and enable native nuget updater](dependabot-gitlab/dependabot@4d0e3c91538a704affad78bc1ff99e5576cbedd2) by @andrcuns. See merge request dependabot-gitlab/dependabot!3291
+
+### 🐞 Bug Fixes (1 change)
+
+- [Add run_id index to LogEntry model](dependabot-gitlab/dependabot@6da9e8b224dfa8d27b6060114c314cef6f50ad69) by @andrcuns. See merge request dependabot-gitlab/dependabot!3292
+
+### 🚀 Deployment changes (1 change)
+
+- [Bump gitlab-org/cluster-integration/gitlab-agent/agentk in /deploy/agent](dependabot-gitlab/dependabot@b50cd56ca3c88c1f59533615decd3841ee5e0b75) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3289
+
 ## 3.35.1-alpha.1 (2024-12-12)
 
 ### ⚠️ Security updates (1 change)
