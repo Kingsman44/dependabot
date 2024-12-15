@@ -8,9 +8,7 @@ WORKDIR /home/dependabot/app
 
 ENV BUNDLE_PATH=vendor/bundle \
     BUNDLE_WITHOUT="development:test:assets" \
-    RAILS_ENV=production \
-    # Workaround for nuget ecosystem which is referencing github instrumentation specific file
-    DEPENDABOT_JOB_PATH=/home/dependabot/job.json
+    RAILS_ENV=production
 
 COPY --chown=dependabot:dependabot Gemfile Gemfile.lock ./
 RUN set -eux; \
@@ -19,8 +17,6 @@ RUN set -eux; \
     && gem clean \
     && bundle clean \
     && rm -rf vendor/bundle/ruby/*/cache
-
-RUN echo '{}' > $DEPENDABOT_JOB_PATH
 
 COPY --chown=dependabot:dependabot --exclude=vendor/bundle --exclude=package.json --exclude=package-lock.json ./ ./
 

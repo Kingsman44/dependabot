@@ -21,7 +21,7 @@ module Dependabot
 
     # Main entrypoint class for updating dependencies and creating merge requests
     #
-    class Runner < Base
+    class Runner < Base # rubocop:disable Metrics/ClassLength
       include ServiceModeConcern
       include ConfigHelper
 
@@ -44,6 +44,7 @@ module Dependabot
       def call
         fetch_gitlab_project
         fetch_vulnerabilities
+        create_job_json
 
         update
       rescue Octokit::TooManyRequests
@@ -111,6 +112,17 @@ module Dependabot
         Github::Vulnerabilities::LocalStore.call(package_ecosystem)
       end
 
+      # Create job.json file for nuget ecosystem
+      #
+      # @return [void]
+      def create_job_json
+        ENV["DEPENDABOT_JOB_PATH"] = JobJsonCreator.call(
+          package_manager: config_entry[:package_manager],
+          source: fetcher.source,
+          allowed_updates: config_entry[:allow]
+        )
+      end
+
       # Update project dependencies
       #
       # @return [void]
@@ -131,7 +143,7 @@ module Dependabot
             Operations::ObsoleteVulnerabilityIssueCleanup.call(project, updated_dependency, config_entry)
             # skip obsolete mr cleanup if
             # * limit was reached, because it's possible that open mr exists if overall limit got reduced
-            # * uknown error occured, which could lead to closing open mr
+            # * unknown error occurred, which could lead to closing open mr
             next if result
 
             Operations::ObsoleteMrCleanup.call(project, updated_dependency, updated_dependency.directory)
