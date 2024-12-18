@@ -506,7 +506,7 @@ GEM
     recursive-open-struct (1.2.2)
     redis (5.3.0)
       redis-client (>= 0.22.0)
-    redis-client (0.22.2)
+    redis-client (0.23.0)
       connection_pool
     reek (6.3.0)
       dry-schema (~> 1.13.0)
@@ -608,8 +608,8 @@ GEM
     sentry-ruby (5.22.1)
       bigdecimal
       concurrent-ruby (~> 1.0, >= 1.0.2)
-    sentry-sidekiq (5.22.0)
-      sentry-ruby (~> 5.22.0)
+    sentry-sidekiq (5.22.1)
+      sentry-ruby (~> 5.22.1)
       sidekiq (>= 3.0)
     sidekiq (7.3.6)
       connection_pool (>= 2.3.0)
