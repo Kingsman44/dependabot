@@ -46,7 +46,7 @@ gem "yabeda-prometheus", "~> 0.9.1", require: false
 gem "yabeda-sidekiq", "~> 0.12.0", require: false
 
 group :test do
-  gem "debug", "~> 1.9", require: false
+  gem "debug", "~> 1.10", require: false
   gem "factory_bot_rails", "~> 6.4"
   gem "faker", "~> 3.5"
   gem "git", "~> 2.3", require: false
