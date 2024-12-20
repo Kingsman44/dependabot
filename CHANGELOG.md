@@ -1,3 +1,25 @@
+## 3.38.0-alpha.1 (2024-12-20)
+
+### 📦 Dependency updates (6 changes)
+
+- [Bump dependabot-omnibus from 0.290.0 to 0.291.0](dependabot-gitlab/dependabot@2d1318258d720ea12a6aa0d4f2f980d0f6d2ca08) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3303
+- [Update docker Docker tag to v27.4.1](dependabot-gitlab/dependabot@6074c987ee11694f664372ea6a905598a6d93535) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3302
+- [Bump warning from 1.4.0 to 1.5.0](dependabot-gitlab/dependabot@01a4f06dde06c0dca3433b2a255c776a79e77901) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3300
+- [Bump sidekiq from 7.3.6 to 7.3.7](dependabot-gitlab/dependabot@df536c9542ddc7f072b468a503f66bee1a0e1e1d) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3299
+- [Bump sentry-sidekiq from 5.22.0 to 5.22.1](dependabot-gitlab/dependabot@161b449030aa801df6009a3b5b4112ddcc494df0) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3298
+- [Bump sentry-rails from 5.22.0 to 5.22.1](dependabot-gitlab/dependabot@2e25e9897dac311e5865f77709ad4061ea7b8e28) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3297
+
+### 📦🔧 Development dependency updates (4 changes)
+
+- [Bump debug from 1.9.2 to 1.10.0](dependabot-gitlab/dependabot@0558a30e9b53d34fdb28b416a4c8064a5b2e06c1) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3301
+- [[Security] Bump nanoid from 3.3.7 to 3.3.8](dependabot-gitlab/dependabot@766b7ac2ae5ec31ea0e60ce1cc3d9e9ffd138b42) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3296
+- [Bump @types/node from 22.10.1 to 22.10.2](dependabot-gitlab/dependabot@797473cf6c658019ec7431b9b9aff68f1a0c580e) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3295
+- [Bump @playwright/test from 1.49.0 to 1.49.1](dependabot-gitlab/dependabot@acb42cc4a7c1afd399bd9572b7f1de5ab70cdd3a) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3294
+
+### 🚀 Deployment changes (1 change)
+
+- [Bump hashicorp/kubernetes from 2.34.0 to 2.35.0 in /deploy](dependabot-gitlab/dependabot@2c19da09c85a26f61a083e98e8176d2ae94bd9da) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3293
+
 ## 3.37.0-alpha.1 (2024-12-15)
 
 ### 🔬 Improvements (1 change)
