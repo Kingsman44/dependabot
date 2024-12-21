@@ -37,7 +37,8 @@ describe Dependabot::Update::Runner, :integration do
   let(:gitlab) do
     instance_double(
       Gitlab::Client, project: Gitlab::ObjectifiedHash.new({
-        "forked_from_project" => { "id" => forked_project ? 1 : nil }
+        "forked_from_project" => { "id" => forked_project ? 1 : nil },
+        "default_branch" => branch
       })
     )
   end
@@ -151,7 +152,13 @@ describe Dependabot::Update::Runner, :integration do
     allow(Dependabot::MergeRequest::CreateService).to receive(:call).and_return(mr)
     allow(Gitlab::ClientWithRetry).to receive(:current) { gitlab }
     allow(Dependabot::JobJsonCreator).to receive(:call)
-      .with(package_manager: package_manager, source: fetcher.source, allowed_updates: config_entry[:allow])
+      .with(
+        package_manager: package_manager,
+        project_name: project.name,
+        branch: branch,
+        directory: directory,
+        allowed_updates: config_entry[:allow]
+      )
       .and_return("job.json")
   end
 

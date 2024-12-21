@@ -4,7 +4,13 @@ require "tmpdir"
 
 describe Dependabot::JobJsonCreator do
   subject(:job_json_path) do
-    described_class.call(package_manager: package_manager, source: source, allowed_updates: allowed_updates)
+    described_class.call(
+      package_manager: package_manager,
+      project_name: source.repo,
+      branch: source.branch,
+      directory: source.directory,
+      allowed_updates: allowed_updates
+    )
   end
 
   include_context "with dependabot helper"
@@ -20,7 +26,7 @@ describe Dependabot::JobJsonCreator do
           nuget_native_updater: true
         },
         source: {
-          provider: source.provider,
+          provider: "gitlab",
           repo: source.repo,
           directory: source.directory,
           branch: source.branch

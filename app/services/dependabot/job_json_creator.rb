@@ -4,14 +4,16 @@ require "tmpdir"
 
 module Dependabot
   class JobJsonCreator < ApplicationService
-    def initialize(package_manager:, source:, allowed_updates:)
+    def initialize(package_manager:, project_name:, directory:, branch:, allowed_updates:)
       @package_manager = package_manager
-      @source = source
+      @project_name = project_name
+      @directory = directory
+      @branch = branch
       @allowed_updates = allowed_updates
     end
 
     def call
-      dir = File.join(Dir.tmpdir, repo).tap { |path| FileUtils.mkdir_p(path) }
+      dir = File.join(Dir.tmpdir, project_name).tap { |path| FileUtils.mkdir_p(path) }
 
       File.join(dir, "job.json").tap do |path|
         File.write(path, job.to_json)
@@ -21,9 +23,7 @@ module Dependabot
 
     private
 
-    attr_reader :package_manager, :source, :allowed_updates
-
-    delegate :provider, :repo, :directory, :branch, to: :source
+    attr_reader :package_manager, :project_name, :directory, :branch, :allowed_updates
 
     # Contents of job.json
     #
@@ -37,8 +37,8 @@ module Dependabot
             nuget_native_updater: true
           },
           source: {
-            provider: provider,
-            repo: repo,
+            provider: "gitlab",
+            repo: project_name,
             directory: directory,
             branch: branch
           }
