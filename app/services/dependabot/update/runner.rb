@@ -118,7 +118,9 @@ module Dependabot
       def create_job_json
         ENV["DEPENDABOT_JOB_PATH"] = JobJsonCreator.call(
           package_manager: config_entry[:package_manager],
-          source: fetcher.source,
+          project_name: project_name,
+          branch: config_entry[:branch] || gitlab_project.default_branch,
+          directory: config_entry[:directory],
           allowed_updates: config_entry[:allow]
         )
       end
