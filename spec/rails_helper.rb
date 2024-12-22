@@ -49,6 +49,8 @@ RSpec.configure do |config|
 
     [AppConfig, UpdaterConfig, CredentialsConfig].each { |conf| conf.instance_variable_set(:@instance, nil) }
 
+    ENV["DEPENDABOT_JOB_PATH"] = nil
+
     standalone_mode = (ENV["SETTINGS__STANDALONE"] == "true")
     standalone_spec = example.metadata[:standalone]
 

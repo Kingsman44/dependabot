@@ -4,12 +4,12 @@ require "tmpdir"
 
 module Dependabot
   class JobJsonCreator < ApplicationService
-    def initialize(package_manager:, project_name:, directory:, branch:, allowed_updates:)
-      @package_manager = package_manager
+    def initialize(project_name:, default_branch:, config_entry:)
       @project_name = project_name
-      @directory = directory
-      @branch = branch
-      @allowed_updates = allowed_updates
+      @branch = config_entry[:branch] || default_branch
+      @package_manager = config_entry[:package_manager]
+      @directory = config_entry[:directory]
+      @allowed_updates = config_entry[:allow]
     end
 
     def call

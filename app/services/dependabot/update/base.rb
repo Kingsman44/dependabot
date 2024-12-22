@@ -35,6 +35,14 @@ module Dependabot
         raise("Implement #{self.class}#project_configuration")
       end
 
+      # Gitlab project
+      #
+      # @return [Gitlab::ObjectifiedHash]
+      def gitlab_project
+        @gitlab_project ||= gitlab.project(project_name)
+      end
+      alias_method :fetch_gitlab_project, :gitlab_project
+
       # Directories with parsed dependencies and dependency files
       #
       # @return [Array<Hash>]
@@ -70,7 +78,12 @@ module Dependabot
       #
       # @return [Dependabot::MultiDirFileFetcher]
       def fetcher
-        @fetcher ||= Files::Fetcher.call(
+        return @fetcher if @fetcher
+
+        # ensure job.json file is created before fetching files
+        create_job_json
+
+        @fetcher = Files::Fetcher.call(
           project_name: project_name,
           config_entry: config_entry,
           credentials: credentials,
@@ -120,6 +133,17 @@ module Dependabot
         @dependency_groups ||= config_entry[:groups]&.map do |name, rules|
           Dependabot::DependencyGroup.new(name: name, rules: rules)
         end
+      end
+
+      # Create job.json file for nuget ecosystem
+      #
+      # @return [void]
+      def create_job_json
+        ENV["DEPENDABOT_JOB_PATH"] ||= JobJsonCreator.call(
+          project_name: project_name,
+          default_branch: gitlab_project.default_branch,
+          config_entry: config_entry
+        )
       end
     end
   end

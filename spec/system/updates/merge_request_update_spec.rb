@@ -21,6 +21,7 @@ describe "dependency updates", :system, type: :request do
     let(:mock_definitions) do
       [
         { name: :branch, params: { dependency: mr.main_dependency } },
+        { name: :project, params: { project_name: project_name } },
         { name: :create_commits, params: { dependency: mr.main_dependency } },
         { name: :mr, params: { iid: mr.iid, update_to: mr.update_to } }
       ]

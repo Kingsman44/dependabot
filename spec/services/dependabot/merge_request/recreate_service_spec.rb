@@ -11,7 +11,12 @@ describe Dependabot::MergeRequest::RecreateService, :integration do
 
   include_context "with dependabot helper"
 
-  let(:gitlab) { instance_double(Gitlab::Client, resolve_merge_request_discussion: nil) }
+  let(:gitlab) do
+    instance_double(Gitlab::Client, resolve_merge_request_discussion: nil, project: Gitlab::ObjectifiedHash.new({
+      "default_branch" => branch
+    }))
+  end
+
   let(:pr_updater) { instance_double(Dependabot::PullRequestUpdater, update: nil) }
   let(:dependencies) { [dependency] }
 
@@ -115,6 +120,7 @@ describe Dependabot::MergeRequest::RecreateService, :integration do
 
     allow(Dependabot::PullRequestUpdater).to receive(:new).with(**updater_args) { pr_updater }
     allow(Gitlab::MergeRequest::DiscussionReplier).to receive(:call)
+    allow(Dependabot::JobJsonCreator).to receive(:call).and_return("job.json")
   end
 
   def expect_to_reply_status(message)
