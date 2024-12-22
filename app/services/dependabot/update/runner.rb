@@ -21,7 +21,7 @@ module Dependabot
 
     # Main entrypoint class for updating dependencies and creating merge requests
     #
-    class Runner < Base # rubocop:disable Metrics/ClassLength
+    class Runner < Base
       include ServiceModeConcern
       include ConfigHelper
 
@@ -44,7 +44,6 @@ module Dependabot
       def call
         fetch_gitlab_project
         fetch_vulnerabilities
-        create_job_json
 
         update
       rescue Octokit::TooManyRequests
@@ -65,14 +64,6 @@ module Dependabot
       def project
         @project ||= Project.new(name: project_name)
       end
-
-      # Gitlab project
-      #
-      # @return [Gitlab::ObjectifiedHash]
-      def gitlab_project
-        @gitlab_project ||= gitlab.project(project_name)
-      end
-      alias_method :fetch_gitlab_project, :gitlab_project
 
       # Project configuration
       #
@@ -110,19 +101,6 @@ module Dependabot
         return unless vulnerability_alerts?(config_entry)
 
         Github::Vulnerabilities::LocalStore.call(package_ecosystem)
-      end
-
-      # Create job.json file for nuget ecosystem
-      #
-      # @return [void]
-      def create_job_json
-        ENV["DEPENDABOT_JOB_PATH"] = JobJsonCreator.call(
-          package_manager: config_entry[:package_manager],
-          project_name: project_name,
-          branch: config_entry[:branch] || gitlab_project.default_branch,
-          directory: config_entry[:directory],
-          allowed_updates: config_entry[:allow]
-        )
       end
 
       # Update project dependencies

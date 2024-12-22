@@ -5,31 +5,29 @@ require "tmpdir"
 describe Dependabot::JobJsonCreator do
   subject(:job_json_path) do
     described_class.call(
-      package_manager: package_manager,
-      project_name: source.repo,
-      branch: source.branch,
-      directory: source.directory,
-      allowed_updates: allowed_updates
+      project_name: project_name,
+      default_branch: "master",
+      config_entry: updates_config.first
     )
   end
 
   include_context "with dependabot helper"
 
   let(:allowed_updates) { { "update-type": "all" } }
-  let(:path) { File.join(Dir.tmpdir, source.repo, "job.json") }
+  let(:path) { File.join(Dir.tmpdir, project_name, "job.json") }
   let(:job_json) do
     {
       job: {
-        "allowed-updates": allowed_updates,
+        "allowed-updates": allow_conf,
         "package-manager": package_manager,
         experiments: {
           nuget_native_updater: true
         },
         source: {
           provider: "gitlab",
-          repo: source.repo,
-          directory: source.directory,
-          branch: source.branch
+          repo: project_name,
+          directory: "/",
+          branch: "master"
         }
       }
     }.to_json
@@ -37,7 +35,7 @@ describe Dependabot::JobJsonCreator do
 
   before do
     allow(File).to receive(:write).with(path, kind_of(String))
-    allow(FileUtils).to receive(:mkdir_p).with(File.join(Dir.tmpdir, source.repo))
+    allow(FileUtils).to receive(:mkdir_p).with(File.join(Dir.tmpdir, project_name))
   end
 
   it "creates job json" do

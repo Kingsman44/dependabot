@@ -153,11 +153,9 @@ describe Dependabot::Update::Runner, :integration do
     allow(Gitlab::ClientWithRetry).to receive(:current) { gitlab }
     allow(Dependabot::JobJsonCreator).to receive(:call)
       .with(
-        package_manager: package_manager,
         project_name: project.name,
-        branch: branch,
-        directory: directory,
-        allowed_updates: config_entry[:allow]
+        default_branch: branch,
+        config_entry: config_entry
       )
       .and_return("job.json")
   end
