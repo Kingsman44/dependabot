@@ -9,10 +9,10 @@ module SharedHelpersPatch
     command = JSON.pretty_generate({
       cmd: kwargs[:command],
       function: kwargs[:function],
-      args: sanitize_args(kwargs[:args])
+      args: convert_args(kwargs[:args])
     }.compact)
     ApplicationHelper.log(:debug, "Performing native helper command:\n#{command}", tags: ["core"])
-    super.tap do |result|
+    super(**kwargs.merge({ args: convert_args(kwargs[:args], sanitize: false) })).tap do |result|
       ApplicationHelper.log(:debug, "Native helper command finished successfully, result:\n'#{result}'", tags: ["core"])
     end
   rescue ::Dependabot::SharedHelpers::HelperSubprocessFailed => e
@@ -25,7 +25,7 @@ module SharedHelpersPatch
   # @param [Hash] error_context
   # @return [void]
   def log_helper_error(error_context)
-    debug_message = error_context.merge({ args: sanitize_args(error_context[:args]) })
+    debug_message = error_context.merge({ args: convert_args(error_context[:args]) })
 
     ApplicationHelper.log(
       :error,
@@ -35,24 +35,52 @@ module SharedHelpersPatch
     ApplicationHelper.log(:error, "Attempted to log core helper subprocess result, but failed: #{e}", tags: ["core"])
   end
 
-  # Remove credentials from arguments
+  # Convert credentials objects to hash and sanitize sensitive fields
   #
   # @param [Object] args
+  # @param [Boolean] sanitize
   # @return [Object]
-  def sanitize_args(args) # rubocop:disable Metrics/PerceivedComplexity, Metrics/CyclomaticComplexity
+  def convert_args(args, sanitize: true)
     credentials_hash = args.is_a?(Hash) && args[:credentials]
 
     return args unless credentials_hash || args.is_a?(Array)
     return args.merge({ credentials: sanitize_auth_fields(args[:credentials]) }) if credentials_hash
 
     args.map do |arg|
-      next arg unless arg.is_a?(Array) && arg.any? do |item|
-        item.is_a?(Dependabot::Credential) || item.is_a?(Hash) && ::Registries::AUTH_FIELDS.any? do |key|
-          item.key?(key)
-        end
-      end
+      next arg unless arg_is_credential?(arg)
 
-      sanitize_auth_fields(arg)
+      credentials_to_hash(arg, sanitize: sanitize)
+    end
+  end
+
+  # Check if arg is a credential
+  #
+  # @param [Object] arg
+  # @return [Boolean]
+  def arg_is_credential?(arg)
+    arg.is_a?(Array) && arg.any? do |item|
+      item.is_a?(Dependabot::Credential) || item.is_a?(Hash) && ::Registries::AUTH_FIELDS.any? do |key|
+        item.key?(key)
+      end
+    end
+  end
+
+  # Convert credentials to hash and sanitize sensitive fields
+  #
+  # @param [Array] credentials
+  # @param [Boolean] sanitize
+  # @return [Array]
+  def credentials_to_hash(credentials, sanitize: true)
+    credentials.map do |cred|
+      cred_hash = cred.to_h
+      next cred_hash unless sanitize
+
+      cred_hash.each_with_object({}) do |(key, value), hsh|
+        next hsh[key] = value unless ::Registries::AUTH_FIELDS.any? { |name| name == key }
+        next hsh[key] = sanitize_registry(value) if key == ::Registries::REGISTRY_FIELD
+
+        hsh[key] = "*****"
+      end
     end
   end
 
