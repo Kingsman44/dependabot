@@ -15,7 +15,7 @@ module SharedHelpersPatch
     super.tap do |result|
       ApplicationHelper.log(:debug, "Native helper command finished successfully, result:\n'#{result}'", tags: ["core"])
     end
-  rescue HelperSubprocessFailed => e
+  rescue ::Dependabot::SharedHelpers::HelperSubprocessFailed => e
     log_helper_error(e.error_context)
     raise e
   end
