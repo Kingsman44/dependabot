@@ -52,3 +52,7 @@ deploy/plan.json
 
 # Track keep files
 !.keep
+
+# Ignore tmp files
+tmp/*
+!tmp/cache/.keep

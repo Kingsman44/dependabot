@@ -1,0 +1,13 @@
+# ecosystem setup for debugging specific ecosystems when running against real gitlab.com
+services:
+  dependabot:
+    build:
+      context: ${PWD}
+      target: development
+      dockerfile: ${PWD}/Dockerfile.ecosystem
+      args:
+        - ECOSYSTEM=${ECOSYSTEM}
+    environment:
+      ECOSYSTEM: ${ECOSYSTEM}
+      GITLAB_URL: https://gitlab.com
+      SETTINGS__GITLAB_URL: https://gitlab.com
