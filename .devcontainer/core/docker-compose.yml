@@ -1,0 +1,6 @@
+services:
+  dependabot:
+    build:
+      context: ${PWD}
+      target: development
+      dockerfile: ${PWD}/Dockerfile.core

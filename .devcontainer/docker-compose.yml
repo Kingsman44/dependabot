@@ -24,14 +24,9 @@ services:
     ports:
       - 8080:80
       - 8081:8081
-      - 3001:443
 
   dependabot:
     tty: true
-    build:
-      context: ${PWD}
-      target: development
-      dockerfile: ${PWD}/Dockerfile.core
     environment:
       RAILS_ENV: test
       REDIS_URL: redis://redis:6379
@@ -44,6 +39,7 @@ services:
       SETTINGS__DEPENDABOT_URL: http://dependabot-gitlab.com
       SETTINGS__GITLAB_ACCESS_TOKEN: ${SETTINGS__GITLAB_ACCESS_TOKEN:-dev}
       SETTINGS__GITHUB_ACCESS_TOKEN: ${SETTINGS__GITHUB_ACCESS_TOKEN}
+      PROXY_MOCKED_REQUESTS: "${PROXY_MOCKED_REQUESTS:-false}"
     ports:
       - 3000:3000
     volumes:

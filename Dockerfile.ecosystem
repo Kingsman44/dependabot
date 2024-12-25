@@ -1,6 +1,22 @@
 #syntax=docker/dockerfile:1.12-labs
 
 ARG BASE_IMAGE=registry.gitlab.com/dependabot-gitlab/core-images/bundler:latest
+ARG ECOSYSTEM=bundler
+
+FROM registry.gitlab.com/dependabot-gitlab/core-images/${ECOSYSTEM}:latest AS development
+
+ARG HOME=/home/dependabot
+ARG CODE_DIR=${HOME}/app
+ENV EXECJS_RUNTIME=Disabled
+
+WORKDIR ${CODE_DIR}
+
+# Create tmp folder so it is mounted with correct user permissions
+RUN mkdir -p ${CODE_DIR}/tmp
+
+# Install gems
+COPY --chown=dependabot:dependabot Gemfile Gemfile.lock ${CODE_DIR}/
+RUN bundle install
 
 FROM ${BASE_IMAGE} AS production
 

@@ -1,9 +1,12 @@
 {
-	"name": "dependabot-dev",
+	"name": "ecosystem",
 	"workspaceFolder": "/home/dependabot/app",
 	"service": "dependabot",
 	"shutdownAction": "stopCompose",
-	"dockerComposeFile": "docker-compose.yml",
+	"dockerComposeFile": [
+		"../docker-compose.yml",
+		"docker-compose.yml"
+	],
 	"postCreateCommand": "bash ${containerWorkspaceFolder}/.devcontainer/setup.sh ${containerWorkspaceFolder}",
 	"customizations": {
 		"vscode": {
@@ -11,7 +14,6 @@
 				"castwide.solargraph",
 				"shopify.ruby-lsp",
 				"ms-azuretools.vscode-docker",
-				"ms-playwright.playwright",
 				"kaiwood.endwise"
 			],
 			"settings": {
