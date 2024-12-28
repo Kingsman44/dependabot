@@ -6,6 +6,7 @@ require "sidekiq/cron/web"
 Sidekiq::Web.use(Auth)
 
 Rails.application.routes.draw do
+  # TODO: migrate to built in healthcheck
   Healthcheck.routes(self)
 
   concern :paginatable do
