@@ -1,6 +1,15 @@
 services:
-  dependabot:
-    build:
-      context: ${PWD}
-      target: development
-      dockerfile: ${PWD}/Dockerfile.core
+  web:
+    extends:
+      file: ${PWD}/.devcontainer/app.yml
+      service: app
+    ports:
+      - 3000:3000
+    volumes:
+      - ${PWD}:/home/dependabot/app
+      - npm:/home/dependabot/app/node_modules
+      - tmp:/home/dependabot/app/tmp
+
+volumes:
+  npm:
+  tmp:
