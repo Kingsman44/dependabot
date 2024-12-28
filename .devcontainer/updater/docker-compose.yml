@@ -1,13 +1,20 @@
 # ecosystem setup for debugging specific ecosystems when running against real gitlab.com
 services:
-  dependabot:
+  updater:
+    extends:
+      file: ${PWD}/.devcontainer/app.yml
+      service: app
     build:
-      context: ${PWD}
-      target: development
       dockerfile: ${PWD}/Dockerfile.ecosystem
       args:
-        - ECOSYSTEM=${ECOSYSTEM}
+        - ECOSYSTEM=${ECOSYSTEM:-bundler}
     environment:
-      ECOSYSTEM: ${ECOSYSTEM}
+      ECOSYSTEM: ${ECOSYSTEM:-bundler}
       GITLAB_URL: https://gitlab.com
       SETTINGS__GITLAB_URL: https://gitlab.com
+    volumes:
+      - ${PWD}:/home/dependabot/app
+      - tmp:/home/dependabot/app/tmp
+
+volumes:
+  tmp:
