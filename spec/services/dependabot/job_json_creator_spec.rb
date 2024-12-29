@@ -21,6 +21,7 @@ describe Dependabot::JobJsonCreator do
         "allowed-updates": allow_conf,
         "package-manager": package_manager,
         experiments: {
+          enable_shared_helpers_command_timeout: true,
           nuget_native_updater: true
         },
         source: {
