@@ -25,7 +25,6 @@ gem "mongoid_rails_migrations", "~> 1.6"
 gem "parser", "~> 3.3.1.0" # sync parser version with ruby version of dependabot-core
 gem "puma", "~> 6.5"
 gem "rails", "~> 8.0.1"
-gem "rails-healthcheck", "~> 1.4"
 gem "rainbow", "~> 3.1"
 gem "redis", "~> 5.3"
 gem "request_store", "~> 1.7"

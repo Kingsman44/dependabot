@@ -30,7 +30,6 @@ module DependabotGitlab
 
     config.lograge.enabled = true
     config.lograge.base_controller_class = ["ActionController::API", "ActionController::Base"]
-    config.lograge.ignore_actions = [Healthcheck::CONTROLLER_ACTION]
 
     Warning.process { |warning| logger.warn(warning.strip) }
   end
