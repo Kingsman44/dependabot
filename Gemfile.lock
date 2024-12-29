@@ -485,9 +485,6 @@ GEM
       activesupport (>= 5.0.0)
       minitest
       nokogiri (>= 1.6)
-    rails-healthcheck (1.4.0)
-      actionpack
-      railties
     rails-html-sanitizer (1.6.2)
       loofah (~> 2.21)
       nokogiri (>= 1.15.7, != 1.16.7, != 1.16.6, != 1.16.5, != 1.16.4, != 1.16.3, != 1.16.2, != 1.16.1, != 1.16.0.rc1, != 1.16.0)
@@ -752,7 +749,6 @@ DEPENDENCIES
   pry-rails (~> 0.3.11)
   puma (~> 6.5)
   rails (~> 8.0.1)
-  rails-healthcheck (~> 1.4)
   rainbow (~> 3.1)
   redis (~> 5.3)
   reek (~> 6.3)

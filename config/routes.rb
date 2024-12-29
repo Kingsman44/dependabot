@@ -6,9 +6,6 @@ require "sidekiq/cron/web"
 Sidekiq::Web.use(Auth)
 
 Rails.application.routes.draw do
-  # TODO: migrate to built in healthcheck
-  Healthcheck.routes(self)
-
   concern :paginatable do
     get "(page/:page)", action: :projects_table, on: :collection, as: ""
   end
@@ -18,6 +15,8 @@ Rails.application.routes.draw do
   mount API => "/"
 
   root AppConfig.anonymous_access ? "projects#index" : "sessions#new"
+
+  get "healthcheck" => "health#show", as: :rails_health_check
 
   get "sign_in", to: "sessions#new"
   post "sign_in", to: "sessions#create"
