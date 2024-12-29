@@ -33,9 +33,7 @@ module Dependabot
         job: {
           "allowed-updates": allowed_updates,
           "package-manager": package_manager,
-          experiments: {
-            nuget_native_updater: true
-          },
+          experiments: ::Experiments::FEATURES,
           source: {
             provider: "gitlab",
             repo: project_name,
