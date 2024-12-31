@@ -3,19 +3,11 @@ services:
     image: redis:7.4.1
     ports:
       - 6379:6379
-    volumes:
-      - redis-data:/bitnami/redis/data
-    environment:
-      ALLOW_EMPTY_PASSWORD: "yes"
 
   mongodb:
-    image: mongo:8.0.1
+    image: mongo:8.0.4
     ports:
       - 27017:27017
-    volumes:
-      - mongodb-data:/bitnami/mongodb
-    environment:
-      ALLOW_EMPTY_PASSWORD: "yes"
 
   smocker:
     image: registry.gitlab.com/dependabot-gitlab/ci-images/smocker-gogs:0.18-0.13
@@ -25,7 +17,3 @@ services:
       - 443:443
       - 8081:8081
       - 3443:3443
-
-volumes:
-  redis-data:
-  mongodb-data:
