@@ -33,7 +33,6 @@ const composeYml = (() => {
 const composeEnv = {
   BASE_IMAGE: baseImage,
   UPDATER_IMAGE_PATTERN: updaterImagePattern,
-  REDIS_EXTRA_FLAGS: "--protected-mode no",
   SETTINGS__GITLAB_URL: "http://smocker",
   SETTINGS__DEPENDABOT_URL: "http://dependabot-gitlab.com",
   SETTINGS__GITLAB_ACCESS_TOKEN: "e2e-test",
