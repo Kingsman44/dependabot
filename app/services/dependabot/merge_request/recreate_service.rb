@@ -4,6 +4,7 @@ module Dependabot
   module MergeRequest
     class RecreateService < Update::Base
       using Rainbow
+      prepend CertWrapper
 
       include ServiceHelpersConcern
 

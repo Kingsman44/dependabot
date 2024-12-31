@@ -39,7 +39,6 @@ function docker_login() {
 }
 
 function setup_git_user() {
-  log "Setting up git user"
   if [ -z "${GITLAB_USER_EMAIL}" ]; then
     log_error "GITLAB_USER_EMAIL is not present!"
     log_error "Using default email 'ci@example.com'"
@@ -48,7 +47,7 @@ function setup_git_user() {
   fi
   git config --global user.name "CI"
   git config --global user.email "$GITLAB_USER_EMAIL"
-  log_success "Successfully set git user to 'CI <$GITLAB_USER_EMAIL>'"
+  echo "Successfully set git user to 'CI <$GITLAB_USER_EMAIL>'"
 }
 
 function setup_git() {
@@ -66,7 +65,7 @@ function setup_git() {
   fi
 
   log_info "Configuring git"
-
+  log "Setting up git user"
   setup_git_user
 
   log_info "Setting origin to 'gitlab.com/${CI_MERGE_REQUEST_SOURCE_PROJECT_PATH:-$CI_PROJECT_PATH}'"
@@ -83,24 +82,30 @@ function set_mock() {
   local url="${2:-https://smocker:8081}"
 
   mocks="$(cat spec/fixture/gitlab/mocks/gitlab-mock-${mock}.yml)"
-  curl -X POST \
+  curl -k -X POST \
     --header "content-type: application/x-yaml" \
     --data "$mocks" \
     "${url}/mocks?reset=true"
 }
 
-function download_mock_certs() {
-  local path="${1:-${PWD}}"
+function download_mock_cert() {
+  local cert_file="${1:-cert.pem}"
 
-  log_with_header "Downloading mock server cert file"
-  mkdir -p "${path}"
-  curl -sSL https://gitlab.com/dependabot-gitlab/ci-images/-/raw/main/scripts/gogs/certs/cert.pem >"${path}/cert.pem"
-  log_success "saved to ${path}/cert.pem"
+  log "** Downloading mock server cert file **"
+  curl -sSL https://gitlab.com/dependabot-gitlab/ci-images/-/raw/main/scripts/gogs/certs/cert.pem >$cert_file
+  echo "saved to ${cert_file}"
 }
 
 function add_mock_certs() {
-  log_with_header "Adding mock certs to system"
-  curl -sSL https://gitlab.com/dependabot-gitlab/ci-images/-/raw/main/scripts/gogs/certs/cert.pem >/usr/local/share/ca-certificates/smocker.crt
+  local cert="${1}"
+  local smocker_cert="/usr/local/share/ca-certificates/smocker.crt"
+
+  log "** Adding mock certs to system **"
+  if [ -f "${cert}" ]; then
+    cp $cert $smocker_cert
+  else
+    curl -sSL https://gitlab.com/dependabot-gitlab/ci-images/-/raw/main/scripts/gogs/certs/cert.pem >$smocker_cert
+  fi
   update-ca-certificates
   log_success "success!"
 }
