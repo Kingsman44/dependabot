@@ -305,11 +305,17 @@ include:
     - .node_runner
   variables:
     APP_URL: http://docker:3000
-    MOCK_URL: http://docker
+    MOCK_URL: https://docker
+    GITLAB_SSL_CERT_FILE: $CI_PROJECT_DIR/tmp/cert.pem
+    NODE_EXTRA_CA_CERTS: $GITLAB_SSL_CERT_FILE
     COMPOSE_PROJECT_NAME: dependabot
     SETUP_E2E_ENVIRONMENT: "true"
     UPDATER_IMAGE_PATTERN: ${APP_IMAGE_NAME}/%<package_ecosystem>s:${CURRENT_TAG}-amd64
   script:
+    - source .gitlab/script/utils.sh
+    - |
+      download_mock_cert $GITLAB_SSL_CERT_FILE
+      add_mock_certs $GITLAB_SSL_CERT_FILE
     - npx playwright install chromium
     - npm run "e2e:test"
   after_script:
@@ -345,12 +351,7 @@ include:
   variables:
     METRICS_REPORT: metrics.txt
   script:
-    - .gitlab/script/run-standalone.sh
-  after_script:
-    - curl -X POST -s "http://docker:8081/sessions/verify" | jq
-    - |
-      echo "# TYPE update_duration_seconds_sum summary" > $METRICS_REPORT
-      echo "update_duration_seconds_sum $(cat time.txt)" >> $METRICS_REPORT
+    - .gitlab/script/test-standalone.sh
   artifacts:
     expire_in: 1 day
     when: always

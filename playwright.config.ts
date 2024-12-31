@@ -44,7 +44,7 @@ export default defineConfig({
   reporter: [
     ["list"],
     ["junit", { outputFile: "tmp/playwright.xml" }],
-    ["allure-playwright", { outputFolder: "tmp/allure-results", detail: false }]
+    ["allure-playwright", { resultsDir: "tmp/allure-results", detail: false }]
   ],
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
