@@ -49,7 +49,7 @@ export default defineConfig({
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('/')`. */
-    baseURL: `http://${env.APP_HOST || "localhost"}:3000`,
+    baseURL: env.APP_URL || "http://localhost:3000",
     /* Save screenshot on failure */
     screenshot: "only-on-failure",
     ...devices["Desktop Chrome"]

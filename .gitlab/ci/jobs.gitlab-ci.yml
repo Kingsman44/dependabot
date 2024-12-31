@@ -281,19 +281,21 @@ include:
   services:
     - name: ${MOCK_IMAGE}
       alias: smocker
+      variables:
+        SMOCKER_MOCK_SERVER_LISTEN_PORT: 443
     - name: redis:7.4.1
       alias: redis
     - name: mongo:8.0.4
       alias: mongodb
   variables:
-    MOCK_HOST: smocker
-    GITLAB_URL: http://${MOCK_HOST}:8080
+    MOCK_URL: https://smocker
     RSPEC_TAGS: --tag system
   before_script:
     - git config --global http.version HTTP/1.1
     - !reference [.ruby_runner, before_script]
+    - source .gitlab/script/utils.sh
+    - add_mock_certs
     - .gitlab/script/build-core-helpers.sh bundler
-    - .gitlab/script/add-mock-certs.sh
 
 .e2e-test:
   stage: test
@@ -302,8 +304,8 @@ include:
     - .docker_runner
     - .node_runner
   variables:
-    MOCK_HOST: docker
-    APP_HOST: docker
+    APP_URL: http://docker:3000
+    MOCK_URL: http://docker
     COMPOSE_PROJECT_NAME: dependabot
     SETUP_E2E_ENVIRONMENT: "true"
     UPDATER_IMAGE_PATTERN: ${APP_IMAGE_NAME}/%<package_ecosystem>s:${CURRENT_TAG}-amd64
@@ -341,7 +343,6 @@ include:
   stage: test
   extends: .docker_runner
   variables:
-    COMPOSE_PROJECT_NAME: dependabot
     METRICS_REPORT: metrics.txt
   script:
     - .gitlab/script/run-standalone.sh

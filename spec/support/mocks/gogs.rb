@@ -8,7 +8,7 @@ module Support
 
     DEFAULT_NAMESPACE = "root"
 
-    base_uri "https://#{ENV['MOCK_HOST']}"
+    base_uri ENV["MOCK_URL"]
 
     # Create git repository
     #
@@ -21,7 +21,7 @@ module Support
       )
       validate_response!(resp)
 
-      "https://root:root@#{ENV['MOCK_HOST']}/#{name}.git"
+      "https://root:root@#{URI.parse(ENV['MOCK_URL']).host}/#{name}.git"
     end
 
     private
@@ -37,7 +37,8 @@ module Support
     def headers
       @headers ||= {
         "Content-Type" => "application/json",
-        "Authorization" => "token 149f5d3c282198a31d3e65a1fa4c1e19085d7930"
+        "Authorization" => "token 149f5d3c282198a31d3e65a1fa4c1e19085d7930",
+        "X-Gogs-Event" => "true"
       }
     end
   end

@@ -38,7 +38,7 @@ class AppConfig < ApplicationConfig
 
   # Gitlab url with removed trailing slash
   #
-  # @return [String]
+  # @return [URI]
   def gitlab_url
     sanitize_url(super)
   end

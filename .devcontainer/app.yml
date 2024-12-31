@@ -9,12 +9,11 @@ services:
       RAILS_ENV: test
       REDIS_URL: redis://redis:6379
       MONGODB_URL: mongodb:27017
-      MOCK_HOST: smocker
-      GITLAB_URL: http://smocker
       DISABLE_SIDEKIQ_ALIVE: "true"
       WITH_SERVICE: ${WITH_SERVICE:-false}
       PROXY_MOCKED_REQUESTS: "${PROXY_MOCKED_REQUESTS:-false}"
-      SETTINGS__GITLAB_URL: http://smocker
+      MOCK_URL: https://smocker
+      SETTINGS__GITLAB_URL: https://smocker
       SETTINGS__DEPENDABOT_URL: http://dependabot-gitlab.com
       SETTINGS__GITLAB_ACCESS_TOKEN: ${SETTINGS__GITLAB_ACCESS_TOKEN:-dev}
       SETTINGS__GITHUB_ACCESS_TOKEN: ${SETTINGS__GITHUB_ACCESS_TOKEN}

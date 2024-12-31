@@ -1,5 +1,5 @@
 services:
-  web:
+  core:
     extends:
       file: ${PWD}/.devcontainer/app.yml
       service: app

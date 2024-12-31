@@ -1,0 +1,21 @@
+# Prepare repo
+- request:
+    method: POST
+    headers:
+      X-Gogs-Event: "true"
+  proxy:
+    host: https://localhost:3443
+    follow_redirect: true
+    keep_host: true
+    skip_verify_tls: true
+
+# Git operations
+- request:
+    headers:
+      User-Agent:
+        matcher: ShouldMatch
+        value: git.*
+  proxy:
+    host: https://localhost:3443
+    follow_redirect: true
+    keep_host: true

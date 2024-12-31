@@ -1,7 +1,7 @@
 {
-	"name": "web",
+	"name": "core",
 	"workspaceFolder": "/home/dependabot/app",
-	"service": "web",
+	"service": "core",
 	"shutdownAction": "stopCompose",
 	"dockerComposeFile": [
 		"../docker-compose.yml",

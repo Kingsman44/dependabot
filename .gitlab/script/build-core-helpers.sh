@@ -33,7 +33,6 @@ for helper in "${helpers[@]}"; do
   fi
 
   bash $path
-  log_info "done!"
   echo
 done
 log_success "success!"

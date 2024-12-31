@@ -11,6 +11,9 @@ if [[ "${ECOSYSTEM}" == "" ]]; then
   npm install
   log_success "success!"
   echo ""
+
+  bash ${workspace}/.gitlab/script/build-core-helpers.sh bundler
+  echo ""
 fi
 
 if [[ "${PROXY_MOCKED_REQUESTS}" == "true" ]]; then
@@ -22,10 +25,6 @@ fi
 
 log_with_header "Setup database"
 bundle exec rake db:create_indexes
-log_success "success!"
-echo ""
-
-bash ${workspace}/.gitlab/script/add-mock-certs.sh
 log_success "success!"
 echo ""
 
