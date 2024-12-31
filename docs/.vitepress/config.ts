@@ -73,7 +73,8 @@ export default defineConfig({
           { text: "Local configuration", link: "/config/local-configuration.html" },
           { text: "Environment variables", link: "/config/environment.html" },
           { text: "Webhooks", link: "/config/webhooks.html" },
-          { text: "Adding projects", link: "/config/adding-projects.html" }
+          { text: "Adding projects", link: "/config/adding-projects.html" },
+          { text: "Self-signed certificates", link: "/config/custom-certificates.html" }
         ]
       },
       {

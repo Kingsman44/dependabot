@@ -14,11 +14,10 @@ const composeYml = (() => {
   yml["services"]["smocker"] = {
     image: mockImage,
     environment: {
-      SMOCKER_TLS_ENABLE: "false",
-      SMOCKER_MOCK_SERVER_LISTEN_PORT: "80"
+      SMOCKER_MOCK_SERVER_LISTEN_PORT: "443"
     },
     ports: [
-      "80:80",
+      "443:443",
       "8081:8081"
     ]
   };
@@ -33,7 +32,8 @@ const composeYml = (() => {
 const composeEnv = {
   BASE_IMAGE: baseImage,
   UPDATER_IMAGE_PATTERN: updaterImagePattern,
-  SETTINGS__GITLAB_URL: "http://smocker",
+  GITLAB_SSL_CERT_FILE: env.GITLAB_SSL_CERT_FILE,
+  SETTINGS__GITLAB_URL: "https://smocker",
   SETTINGS__DEPENDABOT_URL: "http://dependabot-gitlab.com",
   SETTINGS__GITLAB_ACCESS_TOKEN: "e2e-test",
   SETTINGS__GITHUB_ACCESS_TOKEN: env.GITHUB_ACCESS_TOKEN_TEST,

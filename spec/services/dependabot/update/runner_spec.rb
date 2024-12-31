@@ -160,6 +160,56 @@ describe Dependabot::Update::Runner, :integration do
       .and_return("job.json")
   end
 
+  context "with custom ssl certs" do
+    let(:mr_limit) { 0 }
+    let(:cert_file) { Tempfile.create.path }
+    let(:local_cert_file) { "/usr/local/share/ca-certificates/custom-ca-bundle.crt" }
+
+    before do
+      allow(Dependabot::Update::Checker).to receive(:call)
+        .with(
+          dependency: rspec_dep,
+          dependency_files: dependency_files.first,
+          config_entry: config_entry,
+          repo_contents_path: repo_contents_path,
+          credentials: kind_of(Array),
+          ignore_rules: ignore_rules
+        )
+        .and_return(updated_rspec)
+
+      allow(Dependabot::Update::Checker).to receive(:call)
+        .with(
+          dependency: config_dep,
+          dependency_files: dependency_files.first,
+          config_entry: config_entry,
+          repo_contents_path: repo_contents_path,
+          credentials: kind_of(Array),
+          ignore_rules: ignore_rules
+        )
+        .and_return(updated_config)
+
+      allow(File).to receive(:read).and_call_original
+      allow(File).to receive(:read).with(cert_file).and_return("cert content")
+      allow(FileUtils).to receive(:cp).with(cert_file, local_cert_file)
+      allow(Open3).to receive(:capture2e)
+        .with("update-ca-certificates")
+        .and_return(["", instance_double(Process::Status, success?: true)])
+    end
+
+    around do |example|
+      with_env("SSL_CERT_FILE" => cert_file, "SETTINGS__DEPLOY_MODE" => "compose") { example.run }
+    end
+
+    after { File.unlink(cert_file) }
+
+    it "sets up self-signed certs" do
+      update_dependencies
+
+      expect(FileUtils).to have_received(:cp).with(cert_file, local_cert_file)
+      expect(Open3).to have_received(:capture2e).with("update-ca-certificates")
+    end
+  end
+
   context "without glob pattern in directory" do
     before do
       allow(Dependabot::Update::Checker).to receive(:call)
