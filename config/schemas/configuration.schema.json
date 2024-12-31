@@ -599,10 +599,6 @@
         true
       ]
     },
-    "vulnerability-alerts": {
-      "type": "object",
-      "$ref": "#/$defs/vulnerability-alerts"
-    },
     "registries": {
       "type": "object",
       "description": "Custom registries to use when updating dependencies.",
