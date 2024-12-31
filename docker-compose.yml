@@ -75,6 +75,8 @@ x-environment: &environment_variables
   SETTINGS__SENTRY_TRACES_SAMPLE_RATE:
   SETTINGS__SENTRY_PROFILES_SAMPLE_RATE:
   SETTINGS__SENTRY_IGNORED_ERRORS:
+  # Custom ssl certificate file for GitLab instance
+  SSL_CERT_FILE: /etc/ssl/custom/tls-ca-bundle.pem
 
 # Updater container definition, app dynamically loads this definition when scheduling dependency updater containers
 # If custom volumes or variables are required for dependency update process, it should be placed here.
@@ -85,6 +87,8 @@ x-updater:
   network_mode: "host"
   environment:
     <<: *environment_variables
+  volumes:
+    - /etc/ssl/custom/tls-ca-bundle.pem:/etc/ssl/custom/tls-ca-bundle.pem:ro
 
 services:
   redis:
@@ -106,6 +110,7 @@ services:
       - docker-images:/var/lib/docker
       - docker-certs-ca:/certs/ca
       - docker-certs-client:/certs/client
+      - ${GITLAB_SSL_CERT_FILE:-custom-certs}:/etc/ssl/custom/tls-ca-bundle.pem:ro
 
   migration:
     image: *base_image
@@ -124,6 +129,7 @@ services:
       - migration
     volumes:
       - cache:/home/dependabot/app/tmp/cache
+      - ${GITLAB_SSL_CERT_FILE:-custom-certs}:/etc/ssl/custom/tls-ca-bundle.pem:ro
     environment:
       <<: *environment_variables
       RAILS_SERVE_STATIC_FILES: "true"
@@ -145,6 +151,7 @@ services:
     volumes:
       - cache:/home/dependabot/app/tmp/cache
       - docker-certs-client:/certs/client:ro
+      - ${GITLAB_SSL_CERT_FILE:-custom-certs}:/etc/ssl/custom/tls-ca-bundle.pem:ro
     environment:
       <<: *environment_variables
       DOCKER_HOST: tcp://docker:2376
@@ -167,6 +174,7 @@ services:
       - worker
     volumes:
       - cache:/home/dependabot/app/tmp/cache
+      - ${GITLAB_SSL_CERT_FILE:-custom-certs}:/etc/ssl/custom/tls-ca-bundle.pem:ro
     environment:
       <<: *environment_variables
     command: rails background_tasks:run_post_deploy_tasks
@@ -178,3 +186,4 @@ volumes:
   docker-images:
   docker-certs-ca:
   docker-certs-client:
+  custom-certs:
