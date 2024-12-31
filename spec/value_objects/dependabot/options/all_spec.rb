@@ -126,8 +126,9 @@ describe Dependabot::Options::All do
       let(:config_yml) do
         <<~YAML
           version: 2
-          vulnerability-alerts:
-            enabled: false
+          update-options:
+            vulnerability-alerts:
+              enabled: false
           updates:
             - package-ecosystem: bundler
               directory: "/"
