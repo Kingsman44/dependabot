@@ -14,9 +14,11 @@ RSpec.shared_context "with system helper" do
   let(:mock) { Support::Smocker.new }
   let(:gogs) { Support::Gogs.new }
   let(:mock_definitions) { [] }
+  let(:gogs_proxy_definition_yml) { File.read("spec/fixture/gogs/mocks/mock-proxy.yml") }
 
-  before do
+  before do |example|
     mock.reset
+    mock.add(gogs_proxy_definition_yml) if example.metadata[:with_gogs_proxy]
     mock.add(definition_yml)
   end
 

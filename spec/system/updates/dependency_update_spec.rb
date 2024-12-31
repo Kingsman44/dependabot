@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe "dependency updates", :system, type: :request do
+describe "dependency updates", :system, :with_gogs_proxy, type: :request do
   include_context "with system helper"
   include_context "with dependabot helper"
 

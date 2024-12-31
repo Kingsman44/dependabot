@@ -6,7 +6,7 @@ module Support
   class Smocker
     include HTTParty
 
-    base_uri "http://#{ENV['MOCK_HOST']}:8081"
+    base_uri "#{ENV['MOCK_URL']}:8081"
 
     # Reset mock session
     #

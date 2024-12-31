@@ -80,11 +80,27 @@ function setup_git() {
 
 function set_mock() {
   local mock="${1}"
-  local host="${2:-smocker}"
+  local url="${2:-https://smocker:8081}"
 
   mocks="$(cat spec/fixture/gitlab/mocks/gitlab-mock-${mock}.yml)"
   curl -X POST \
     --header "content-type: application/x-yaml" \
     --data "$mocks" \
-    "http://${host}:8081/mocks?reset=true"
+    "${url}/mocks?reset=true"
+}
+
+function download_mock_certs() {
+  local path="${1:-${PWD}}"
+
+  log_with_header "Downloading mock server cert file"
+  mkdir -p "${path}"
+  curl -sSL https://gitlab.com/dependabot-gitlab/ci-images/-/raw/main/scripts/gogs/certs/cert.pem >"${path}/cert.pem"
+  log_success "saved to ${path}/cert.pem"
+}
+
+function add_mock_certs() {
+  log_with_header "Adding mock certs to system"
+  curl -sSL https://gitlab.com/dependabot-gitlab/ci-images/-/raw/main/scripts/gogs/certs/cert.pem >/usr/local/share/ca-certificates/smocker.crt
+  update-ca-certificates
+  log_success "success!"
 }

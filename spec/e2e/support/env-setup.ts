@@ -13,7 +13,14 @@ const composeYml = (() => {
   const yml = yaml.load(readFileSync("docker-compose.yml") as any) as any;
   yml["services"]["smocker"] = {
     image: mockImage,
-    ports: ["8081:8081"]
+    environment: {
+      SMOCKER_TLS_ENABLE: "false",
+      SMOCKER_MOCK_SERVER_LISTEN_PORT: "80"
+    },
+    ports: [
+      "80:80",
+      "8081:8081"
+    ]
   };
 
   return yaml.dump(yml, {
@@ -27,7 +34,7 @@ const composeEnv = {
   BASE_IMAGE: baseImage,
   UPDATER_IMAGE_PATTERN: updaterImagePattern,
   REDIS_EXTRA_FLAGS: "--protected-mode no",
-  SETTINGS__GITLAB_URL: "http://smocker:8080",
+  SETTINGS__GITLAB_URL: "http://smocker",
   SETTINGS__DEPENDABOT_URL: "http://dependabot-gitlab.com",
   SETTINGS__GITLAB_ACCESS_TOKEN: "e2e-test",
   SETTINGS__GITHUB_ACCESS_TOKEN: env.GITHUB_ACCESS_TOKEN_TEST,

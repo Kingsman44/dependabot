@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 ENV["RAILS_ENV"] ||= "test"
-ENV["MOCK_HOST"] ||= "localhost"
+ENV["MOCK_URL"] ||= "https://localhost"
 ENV["SETTINGS__LOG_STDOUT"] = "false"
 ENV["SETTINGS__LOG_COLOR"] = "false"
 ENV["SETTINGS__LOG_LEVEL"] = "debug"
@@ -10,8 +10,10 @@ ENV["SETTINGS__PROJECT_REGISTRATION"] = "system_hook"
 require_relative "support/simplecov_helper"
 require_relative "support/dependabot_helper"
 require_relative "support/rake_helper"
-require_relative "support/system/system_helper"
+
 require_relative "../config/environment"
+
+require_relative "support/system/system_helper"
 
 require "rspec-sidekiq"
 require "rspec/rails"
@@ -41,8 +43,8 @@ RSpec.configure do |config|
   config.around do |example|
     env = {
       "SETTINGS__GITLAB_ACCESS_TOKEN" => "test_token",
-      "SETTINGS__DEPENDABOT_URL" => "https://dependabot-gitlab.com",
-      "SETTINGS__GITLAB_URL" => ENV["GITLAB_URL"] || "http://localhost:8080",
+      "SETTINGS__GITLAB_URL" => ENV["MOCK_URL"],
+      "SETTINGS__DEPENDABOT_URL" => ENV["SETTINGS__DEPENDABOT_URL"] || "https://dependabot-gitlab.com",
       "DEPENDABOT_NATIVE_HELPERS_PATH" => ENV["DEPENDABOT_NATIVE_HELPERS_PATH"] || Rails.root.join("helpers").to_s,
       "SETTINGS__ANONYMOUS_ACCESS" => example.metadata[:with_auth] ? "false" : "true"
     }

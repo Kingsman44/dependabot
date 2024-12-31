@@ -1,7 +1,8 @@
+import Handlebars from "handlebars";
+
 import { APIRequestContext, request, expect, APIResponse } from "@playwright/test";
 import { randomInt } from "crypto";
 import { readFileSync } from "fs";
-import Handlebars from "handlebars";
 
 export class Smocker {
   readonly baseUrl: string;
@@ -10,7 +11,7 @@ export class Smocker {
   context: APIRequestContext;
 
   constructor() {
-    this.baseUrl = `http://${process.env.MOCK_HOST || "localhost"}:8081`;
+    this.baseUrl = `${process.env.MOCK_URL || "http://localhost"}:8081`;
     this.headers = { headers: { "Content-Type": "application/x-yaml" } };
   }
 
