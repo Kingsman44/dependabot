@@ -29,7 +29,7 @@ export class Smocker {
     this.checkResponse(response);
   }
 
-  async add(params: { projectName: string; definitions: Array<{ name: string; type?: string; params?: {} }> }) {
+  async add(params: { projectName?: string; definitions: Array<{ name: string; type?: string; params?: {} }> }) {
     const yaml = this.definitionYml(params.projectName, params.definitions);
 
     const response = await this.context.post("/mocks", {
@@ -63,15 +63,20 @@ export class Smocker {
     ).toBeTruthy();
   }
 
-  private defaultMockParams(projectName: string) {
+  private defaultMockParams(projectName: string | undefined) {
+    if (!projectName) return {};
+
     return {
-      project_name: projectName,
+      project_name: projectName.replace("/", "%2F"),
       id: randomInt(1000000),
       iid: randomInt(1000000)
     };
   }
 
-  private definitionYml(projectName: string, definitions: Array<{ name: string; type?: string; params?: {} }>) {
+  private definitionYml(
+    projectName: string | undefined,
+    definitions: Array<{ name: string; type?: string; params?: {} }>
+  ) {
     const definitionYmls = definitions.map((definition) => {
       const fileName = `spec/fixture/${definition.type || "gitlab"}/mocks/dynamic/${definition.name}.yml`;
       const template = Handlebars.compile(readFileSync(fileName).toString(), { noEscape: true });
