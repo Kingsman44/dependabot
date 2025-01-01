@@ -310,7 +310,7 @@ include:
     NODE_EXTRA_CA_CERTS: $GITLAB_SSL_CERT_FILE
     COMPOSE_PROJECT_NAME: dependabot
     SETUP_E2E_ENVIRONMENT: "true"
-    UPDATER_IMAGE_PATTERN: ${APP_IMAGE_NAME}/%<package_ecosystem>s:${CURRENT_TAG}-amd64
+    UPDATER_IMAGE_PATTERN: ${APP_IMAGE_NAME}/%<package_ecosystem>s:${CURRENT_TAG}
   script:
     - source .gitlab/script/utils.sh
     - |
