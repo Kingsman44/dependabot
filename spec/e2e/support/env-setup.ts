@@ -8,8 +8,8 @@ import { resolve, join } from "path";
 
 const composeProjectName = env.COMPOSE_PROJECT_NAME || "dependabot";
 const mockImage = env.MOCK_IMAGE || "registry.gitlab.com/dependabot-gitlab/ci-images/smocker-gogs:0.18-0.13";
-const baseImage = env.APP_IMAGE || env.BASE_IMAGE;
-const updaterImagePattern = env.UPDATER_IMAGE_PATTERN;
+const baseImage = env.APP_IMAGE || env.BASE_IMAGE || "andrcuns/dependabot-gitlab:nightly";
+const updaterImagePattern = env.UPDATER_IMAGE_PATTERN || "andrcuns/dependabot-gitlab-%<package_ecosystem>s:nightly";
 
 const composeYml = (() => {
   const yml = yaml.load(readFileSync("docker-compose.yml") as any) as any;

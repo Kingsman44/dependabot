@@ -45,16 +45,13 @@ export const mocks = {
     return {
       projectName: projectName,
       definitions: [
-        { name: "branch_head" },
-        { name: "file_tree" },
         { name: "create_branch" },
         { name: "commits" },
         { name: "labels" },
         { name: "mr_check" },
         { name: "no_branch", params: { dependency: "faker" } },
         { name: "create_commits", params: { dependency: "faker" } },
-        { name: "create_mr", params: { dependency: "faker", iid: 1 } },
-        { name: "dep_file", params: { gemfile: btoa(gemFile), gemfile_lock: btoa(lockFile) } }
+        { name: "create_mr", params: { dependency: "faker", iid: 1 } }
       ]
     };
   }
