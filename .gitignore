@@ -55,7 +55,11 @@ deploy/plan.json
 
 # Ignore tmp files
 tmp/*
-!tmp/cache/.keep
+
+# Ignore logs
+log/*.log
 
 # Ignore local compose .env file
 .devcontainer/.env
+/test-results/
+/blob-report/
