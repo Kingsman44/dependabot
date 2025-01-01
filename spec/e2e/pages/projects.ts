@@ -1,4 +1,5 @@
 import { Locator, Page, expect } from "@playwright/test";
+import { defaultNamespace } from "../support/mocks/gogs";
 
 export class ProjectsPage {
   private readonly page: Page;
@@ -42,7 +43,7 @@ export class ProjectsPage {
   }
 
   async searchForProject(projectName: string) {
-    await this.searchInput.fill(projectName);
+    await this.searchInput.fill(projectName.replace(`${defaultNamespace}/`, ""));
     await this.searchInput.press("Enter");
   }
 

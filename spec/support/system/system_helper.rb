@@ -14,7 +14,7 @@ RSpec.shared_context "with system helper" do
   let(:mock) { Support::Smocker.new }
   let(:gogs) { Support::Gogs.new }
   let(:mock_definitions) { [] }
-  let(:gogs_proxy_definition_yml) { File.read("spec/fixture/gogs/mocks/mock-proxy.yml") }
+  let(:gogs_proxy_definition_yml) { File.read("spec/fixture/gogs/mocks/dynamic/proxy.yml") }
 
   before do |example|
     mock.reset

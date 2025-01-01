@@ -1,10 +1,10 @@
-const gemFile = `
+export const gemFile = `
 source "https://rubygems.org"
 
 gem "faker", "~> 3.1.0"
 `;
 
-const lockFile = `
+export const lockFile = `
 GEM
   remote: https://rubygems.org/
   specs:
@@ -30,6 +30,11 @@ reusable dynamic mock definitions
   params: params to be interpolated in the mock definition
 */
 export const mocks = {
+  gogsProxy: () => {
+    return {
+      definitions: [{ type: "gogs", name: "proxy" }]
+    };
+  },
   registerProject: (projectName: string) => {
     return {
       projectName: projectName,
@@ -40,16 +45,13 @@ export const mocks = {
     return {
       projectName: projectName,
       definitions: [
-        { name: "branch_head" },
-        { name: "file_tree" },
         { name: "create_branch" },
         { name: "commits" },
         { name: "labels" },
         { name: "mr_check" },
         { name: "no_branch", params: { dependency: "faker" } },
         { name: "create_commits", params: { dependency: "faker" } },
-        { name: "create_mr", params: { dependency: "faker", iid: 1 } },
-        { name: "dep_file", params: { gemfile: btoa(gemFile), gemfile_lock: btoa(lockFile) } }
+        { name: "create_mr", params: { dependency: "faker", iid: 1 } }
       ]
     };
   }
