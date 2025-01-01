@@ -2,7 +2,6 @@ import { APIRequestContext, expect, Page, test as base } from "@playwright/test"
 import { SignInPage } from "@pages/signIn";
 import { ProjectsPage } from "@pages/projects";
 
-import { Smocker } from "@support/mocks/smocker";
 import { mocks } from "@support/mocks/mocks";
 import { user } from "@support/user";
 import { ProjectFabricator } from "@support/fabricators/projectFabricator";
@@ -14,12 +13,13 @@ type JobSetup = {
   projectName: string;
   projectFabricator: ProjectFabricator;
   projectsPage: ProjectsPage;
-  smocker: Smocker;
 };
 
 const test = base.extend<JobSetup>({
   withGitRepo: false,
-  projectName: `root/${randomstring.generate({ length: 10, charset: "alphabetic" })}`,
+  projectName: async ({}, use) => {
+    await use(`root/${randomstring.generate({ length: 10, charset: "alphabetic" })}`);
+  },
   projectFabricator: [
     async ({ withGitRepo, projectName, request }, use) => {
       const fabricator = new ProjectFabricator(request, user);
@@ -40,10 +40,7 @@ const test = base.extend<JobSetup>({
       await use(projectsPage);
     },
     { auto: true }
-  ],
-  smocker: async ({ projectFabricator }, use) => {
-    await use(projectFabricator.smocker);
-  }
+  ]
 });
 
 test.afterEach(async ({ projectFabricator }) => {
@@ -64,11 +61,11 @@ test("disables dependency update job", async ({ projectName, projectsPage, reque
 test.describe(() => {
   test.use({ withGitRepo: true });
 
-  test("executes dependency update job", async ({ projectName, projectsPage, smocker, request }) => {
+  test("executes dependency update job", async ({ projectName, projectsPage, projectFabricator, request }) => {
     test.slow(); // this spec is executing dependency update job which also requires pulling docker image
 
-    smocker.add(mocks.updateDependencies(projectName));
-
+    const smocker = projectFabricator.smocker;
+    await smocker.add(mocks.updateDependencies(projectName));
     await projectsPage.triggerUpdateJob(projectName, "bundler", "/");
 
     let updateJob;

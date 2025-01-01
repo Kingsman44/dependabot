@@ -1,8 +1,10 @@
 import * as compose from "docker-compose";
-import { env } from "process";
-import { readFileSync } from "fs";
 import yaml from "js-yaml";
+import axios from "axios";
+import { env } from "process";
+import { readFileSync, writeFileSync } from "fs";
 import { user } from "./user";
+import { resolve, join } from "path";
 
 const composeProjectName = env.COMPOSE_PROJECT_NAME || "dependabot";
 const mockImage = env.MOCK_IMAGE || "registry.gitlab.com/dependabot-gitlab/ci-images/smocker-gogs:0.18-0.13";
@@ -16,10 +18,7 @@ const composeYml = (() => {
     environment: {
       SMOCKER_MOCK_SERVER_LISTEN_PORT: "443"
     },
-    ports: [
-      "443:443",
-      "8081:8081"
-    ]
+    ports: ["443:443", "8081:8081"]
   };
 
   return yaml.dump(yml, {
@@ -32,7 +31,6 @@ const composeYml = (() => {
 const composeEnv = {
   BASE_IMAGE: baseImage,
   UPDATER_IMAGE_PATTERN: updaterImagePattern,
-  GITLAB_SSL_CERT_FILE: env.GITLAB_SSL_CERT_FILE,
   SETTINGS__GITLAB_URL: "https://smocker",
   SETTINGS__DEPENDABOT_URL: "http://dependabot-gitlab.com",
   SETTINGS__GITLAB_ACCESS_TOKEN: "e2e-test",
@@ -41,14 +39,32 @@ const composeEnv = {
   SETTINGS__ANONYMOUS_ACCESS: "false"
 };
 
-const composeOpts: compose.IDockerComposeOptions = {
-  env: { ...env, ...composeEnv },
-  composeOptions: ["--project-name", composeProjectName],
-  log: false
+const composeOpts = async () => {
+  return {
+    env: {
+      ...env,
+      ...composeEnv,
+      GITLAB_SSL_CERT_FILE: await certFilePath()
+    },
+    composeOptions: ["--project-name", composeProjectName],
+    log: false
+  };
+};
+
+const certFilePath = async () => {
+  if (env.GITLAB_SSL_CERT_FILE) return env.GITLAB_SSL_CERT_FILE;
+
+  const resp = await axios.get("https://gitlab.com/dependabot-gitlab/ci-images/-/raw/main/scripts/gogs/certs/cert.pem");
+  const certPath = join(resolve(), "tmp", "smocker-cert.pem");
+  writeFileSync(certPath, resp.data);
+
+  return certPath;
 };
 
 export const setupE2eEnvironment = async () => {
-  const options = { ...composeOpts, configAsString: composeYml };
+  const opts = await composeOpts();
+  const options = { ...opts, configAsString: composeYml };
+
   console.log("*** Setting up E2E environment ***");
   console.log("Pulling images...");
   await compose.pullAll({ ...options, commandOptions: ["--include-deps", "-q"] });
@@ -73,6 +89,11 @@ export const setupE2eEnvironment = async () => {
 };
 
 export const teardownE2eEnvironment = async () => {
+  if (process.env.NO_TEARDOWN === "true") {
+    console.log("*** NO_TEARDOWN is set to true, skipping teardown of E2E environment ***");
+    return;
+  }
+
   console.log("*** Tearing down E2E environment ***");
   console.log("Stopping services...");
   await compose.stop({ ...composeOpts, configAsString: composeYml });

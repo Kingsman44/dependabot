@@ -7,15 +7,15 @@ import path from "path";
 
 import { gemFile, lockFile } from "./mocks";
 
+export const defaultNamespace = "root";
+
 export class Gogs {
-  readonly defaultNamespace: string;
   readonly baseUrl: string;
   readonly headers: { headers: { [key: string]: string } };
 
   context: APIRequestContext;
 
   constructor() {
-    this.defaultNamespace = "root";
     this.baseUrl = process.env.MOCK_URL || "https://localhost";
     this.headers = {
       headers: {
@@ -43,7 +43,7 @@ export class Gogs {
     const response = await this.context.post("/api/v1/user/repos", {
       ...this.headers,
       data: JSON.stringify({
-        name: projectName.replace(`${this.defaultNamespace}/`, ""),
+        name: projectName.replace(`${defaultNamespace}/`, ""),
         auto_init: true,
         readme: "Default"
       })
@@ -55,7 +55,7 @@ export class Gogs {
   private async prepareGitRepo(projectName: string) {
     const gitUrl = `https://root:root@${URL.parse(this.baseUrl).host}/${projectName}.git`;
     const tmpDir = tmp.dirSync({ unsafeCleanup: true });
-    const repoPath = path.join(tmpDir.name, projectName.replace(`${this.defaultNamespace}/`, ""));
+    const repoPath = path.join(tmpDir.name, projectName.replace(`${defaultNamespace}/`, ""));
 
     const git = simpleGit({ baseDir: tmpDir.name });
     await git.clone(gitUrl);

@@ -57,7 +57,10 @@ export class ProjectFabricator {
   }
 
   private errorIfNotOk(response: APIResponse) {
-    expect(response.ok(), `Expected response to be ok, but was ${response.status()}`).toBeTruthy();
+    expect(
+      response.ok(),
+      `Expected response to be ok, was: ${response.status()}, ${response.statusText()}`
+    ).toBeTruthy();
   }
 
   private async init() {
