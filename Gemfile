@@ -76,8 +76,6 @@ group :development do
   gem "solargraph", "~> 0.50.0", require: false
   gem "solargraph-rails", "~> 1.1", require: false
   gem "solargraph-rspec", "~> 0.4.0", require: false
-  gem "spring", "~> 4.2.1", require: false
-  gem "spring-commands-rspec", "~> 1.0.4", require: false
 end
 
 group :assets do
