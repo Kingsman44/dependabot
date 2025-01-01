@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { APIRequestContext, expect, Page, test as base } from "@playwright/test";
 import { SignInPage } from "@pages/signIn";
 import { ProjectsPage } from "@pages/projects";
 
@@ -9,34 +9,51 @@ import { ProjectFabricator } from "@support/fabricators/projectFabricator";
 
 import randomstring from "randomstring";
 
-let projectName: string;
-let projectsPage: ProjectsPage;
-let smocker: Smocker;
+type JobSetup = {
+  withGitRepo: boolean;
+  projectName: string;
+  projectFabricator: ProjectFabricator;
+  projectsPage: ProjectsPage;
+  smocker: Smocker;
+};
 
-test.beforeEach(async ({ page, request }) => {
-  projectName = randomstring.generate({ length: 10, charset: "alphabetic" });
+const test = base.extend<JobSetup>({
+  withGitRepo: false,
+  projectName: `root/${randomstring.generate({ length: 10, charset: "alphabetic" })}`,
+  projectFabricator: [
+    async ({ withGitRepo, projectName, request }, use) => {
+      const fabricator = new ProjectFabricator(request, user);
+      await fabricator.create(projectName, { reset: true, withGitRepo });
+      await use(fabricator);
+    },
+    { auto: true }
+  ],
+  projectsPage: [
+    async ({ page, projectName }, use) => {
+      const signInPage = new SignInPage(page);
+      await signInPage.visit();
+      await signInPage.signIn(user.name, user.password);
 
-  const projectFabricator = new ProjectFabricator(request, user);
-  await projectFabricator.create(projectName);
-  smocker = projectFabricator.smocker;
-
-  const signInPage = new SignInPage(page);
-  await signInPage.visit();
-  await signInPage.signIn(user.name, user.password);
-
-  projectsPage = new ProjectsPage(page);
-  await projectsPage.searchForProject(projectName);
-  await projectsPage.expectProjectToBeVisible(projectName);
+      const projectsPage = new ProjectsPage(page);
+      await projectsPage.searchForProject(projectName);
+      await projectsPage.expectProjectToBeVisible(projectName);
+      await use(projectsPage);
+    },
+    { auto: true }
+  ],
+  smocker: async ({ projectFabricator }, use) => {
+    await use(projectFabricator.smocker);
+  }
 });
 
-test.afterEach(async () => {
-  await smocker.dispose();
+test.afterEach(async ({ projectFabricator }) => {
+  await projectFabricator.dispose();
 });
 
-test("disables dependency update job", async ({ request }) => {
+test("disables dependency update job", async ({ projectName, projectsPage, request }) => {
   await projectsPage.setUpdateJobState(projectName, "bundler", "/", false);
 
-  const response = await request.get(`/api/v2/projects/${projectName}/update_jobs`, {
+  const response = await request.get(`/api/v2/projects/${projectName.replace("/", "%2F")}/update_jobs`, {
     headers: user.basicAuthHeader
   });
   const responseJson = await response.json();
@@ -44,35 +61,38 @@ test("disables dependency update job", async ({ request }) => {
   expect(responseJson[0]["enabled"]).toBe(false);
 });
 
-// TODO: Implement self signed certificate support and repo setup
-test.skip("executes dependency update job", async ({ request }) => {
-  test.slow(); // this spec is executing dependency update job which also requires pulling docker image
+test.describe(() => {
+  test.use({ withGitRepo: true });
 
-  smocker.add(mocks.updateDependencies(projectName));
+  test("executes dependency update job", async ({ projectName, projectsPage, smocker, request }) => {
+    test.slow(); // this spec is executing dependency update job which also requires pulling docker image
 
-  await projectsPage.triggerUpdateJob(projectName, "bundler", "/");
+    smocker.add(mocks.updateDependencies(projectName));
 
-  let updateJob;
+    await projectsPage.triggerUpdateJob(projectName, "bundler", "/");
 
-  await expect
-    .poll(
-      async () => {
-        const response = await request.get(`/api/v2/projects/${projectName}/update_jobs`, {
-          headers: user.basicAuthHeader
-        });
-        const responseJson = await response.json();
-        updateJob = responseJson[0];
+    let updateJob;
 
-        return updateJob["last_finished"];
-      },
-      {
-        message: "Expected update job to be executed",
-        timeout: 60_000,
-        intervals: [5_000]
-      }
-    )
-    .not.toBe(null);
-  expect(updateJob["last_failures"]).toBe("");
+    await expect
+      .poll(
+        async () => {
+          const response = await request.get(`/api/v2/projects/${projectName.replace("/", "%2F")}/update_jobs`, {
+            headers: user.basicAuthHeader
+          });
+          const responseJson = await response.json();
+          updateJob = responseJson[0];
 
-  await smocker.verify();
+          return updateJob["last_finished"];
+        },
+        {
+          message: "Expected update job to be executed",
+          timeout: 60_000,
+          intervals: [5_000]
+        }
+      )
+      .not.toBe(null);
+    expect(updateJob["last_failures"]).toBe("");
+
+    await smocker.verify();
+  });
 });
