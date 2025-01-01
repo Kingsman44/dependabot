@@ -6,6 +6,7 @@ import tmp from "tmp";
 import path from "path";
 
 import { gemFile, lockFile } from "./mocks";
+import { expectResponseOk } from "../util";
 
 export const defaultNamespace = "root";
 
@@ -48,7 +49,7 @@ export class Gogs {
         readme: "Default"
       })
     });
-    await this.checkResponse(response);
+    expectResponseOk(response);
     await this.prepareGitRepo(projectName);
   }
 
@@ -74,12 +75,5 @@ export class Gogs {
     await git.cwd(repoPath).push();
 
     tmpDir.removeCallback();
-  }
-
-  private async checkResponse(response: APIResponse) {
-    expect(
-      response.ok(),
-      `Expected response to be ok, was: ${response.status()}, ${response.statusText()}`
-    ).toBeTruthy();
   }
 }

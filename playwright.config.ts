@@ -48,6 +48,8 @@ export default defineConfig({
   ],
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
+    /* Set headless browser option */
+    headless: env.HEADLESS !== "false",
     /* Base URL to use in actions like `await page.goto('/')`. */
     baseURL: env.APP_URL || "http://localhost:3000",
     /* Save screenshot on failure */

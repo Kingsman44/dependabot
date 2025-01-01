@@ -1,4 +1,4 @@
-import { test } from "@playwright/test";
+import { test as base } from "@playwright/test";
 import { SignInPage } from "@pages/signIn";
 import { ProjectsPage } from "@pages/projects";
 import { Smocker } from "@support/mocks/smocker";
@@ -7,33 +7,36 @@ import { user } from "@support/user";
 
 import randomstring from "randomstring";
 
-let smocker: Smocker;
-let projectName: string;
+const test = base.extend<{projectName: string; smocker: Smocker, projectsPage: ProjectsPage}>({
+  projectName: async ({}, use) => {
+    await use(randomstring.generate({ length: 10, charset: "alphabetic" }));
+  },
+  smocker: async ({}, use) => {
+    const smocker = await new Smocker().init();
+    await smocker.reset();
+    await use(smocker);
+  },
+  projectsPage: async ({ page }, use) => {
+    await use(new ProjectsPage(page));
+  }
+});
 
 test.beforeEach(async ({ page }) => {
-  projectName = randomstring.generate({ length: 10, charset: "alphabetic" });
-  smocker = await new Smocker().init();
-
-  await smocker.reset();
-
   const signInPage = new SignInPage(page);
   await signInPage.visit();
   await signInPage.signIn(user.name, user.password);
 });
 
-test.afterEach(async () => {
+test.afterEach(async ({ smocker }) => {
   await smocker.verify();
   await smocker.dispose();
 });
 
-test("renders main page", async ({ page }) => {
-  const projectsPage = new ProjectsPage(page);
+test("renders main page", async ({ projectsPage }) => {
   await projectsPage.expectPageToBeVisible();
 });
 
-test("adds new project without specific token", async ({ page }) => {
-  const projectsPage = new ProjectsPage(page);
-
+test("adds new project without specific token", async ({ smocker, projectName, projectsPage }) => {
   await smocker.add(mocks.registerProject(projectName));
   await projectsPage.addProject(projectName);
 
@@ -41,8 +44,7 @@ test("adds new project without specific token", async ({ page }) => {
   await projectsPage.expectProjectToBeVisible(projectName);
 });
 
-test("adds new project with specific token", async ({ page }) => {
-  const projectsPage = new ProjectsPage(page);
+test("adds new project with specific token", async ({ smocker, projectName, projectsPage }) => {
   const token = "token";
 
   await smocker.add(mocks.registerProject(projectName));

@@ -3,6 +3,7 @@ import Handlebars from "handlebars";
 import { APIRequestContext, request, expect, APIResponse } from "@playwright/test";
 import { randomInt } from "crypto";
 import { readFileSync } from "fs";
+import { expectResponseOk } from "../util";
 
 export class Smocker {
   readonly baseUrl: string;
@@ -26,7 +27,7 @@ export class Smocker {
 
   async reset() {
     const response = await this.context.post("/reset");
-    this.checkResponse(response);
+    expectResponseOk(response);
   }
 
   async add(params: { projectName?: string; definitions: Array<{ name: string; type?: string; params?: {} }> }) {
@@ -36,12 +37,12 @@ export class Smocker {
       ...this.headers,
       data: yaml
     });
-    this.checkResponse(response);
+    expectResponseOk(response);
   }
 
   async verify() {
     const response = await this.context.post("/sessions/verify");
-    this.checkResponse(response);
+    expectResponseOk(response);
 
     const responseJson = await response.json();
     const { verified, all_used, failures, unused } = responseJson.mocks;
@@ -54,13 +55,6 @@ export class Smocker {
 
   async dispose() {
     await this.context.dispose();
-  }
-
-  private async checkResponse(response: APIResponse) {
-    expect(
-      response.ok(),
-      `Expected response to be ok, was: ${response.status()}, ${response.statusText()}`
-    ).toBeTruthy();
   }
 
   private defaultMockParams(projectName: string | undefined) {
