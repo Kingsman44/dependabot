@@ -9,7 +9,9 @@ services:
       - ${PWD}:/home/dependabot/app
       - npm:/home/dependabot/app/node_modules
       - tmp:/home/dependabot/app/tmp
+      - logs:/home/dependabot/app/log
 
 volumes:
   npm:
   tmp:
+  logs:
