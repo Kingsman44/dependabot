@@ -49,7 +49,7 @@ RUN set -eux; \
     echo "alias start_app='bash ${APP_START_SCRIPT}'" >> ${HOME}/.bash_aliases
 
 # Create folders so these are mounted with correct user permissions
-RUN mkdir -p ${CODE_DIR}/tmp ${CODE_DIR}/node_modules
+RUN mkdir -p ${CODE_DIR}/tmp ${CODE_DIR}/log ${CODE_DIR}/node_modules
 
 # Add mock certs
 RUN set -eux; \
