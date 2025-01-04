@@ -11,8 +11,8 @@ ENV EXECJS_RUNTIME=Disabled
 
 WORKDIR ${CODE_DIR}
 
-# Create tmp folder so it is mounted with correct user permissions
-RUN mkdir -p ${CODE_DIR}/tmp
+# Create folders so these are mounted with correct user permissions
+RUN mkdir -p ${CODE_DIR}/tmp ${CODE_DIR}/log
 
 # Install gems
 COPY --chown=dependabot:dependabot Gemfile Gemfile.lock ${CODE_DIR}/

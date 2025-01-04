@@ -110,7 +110,8 @@ module Dependabot
             security_advisories: vulnerabilities.map(&:advisory),
             raise_on_ignored: true,
             options: config_entry[:updater_options],
-            requirements_update_strategy: versioning_strategy
+            requirements_update_strategy: versioning_strategy,
+            repo_contents_path: repo_contents_path
           }.compact
 
           Dependabot::UpdateCheckers.for_package_manager(package_manager).new(**args)
