@@ -7,7 +7,7 @@ ruby "~> 3.3"
 gem "anyway_config", "~> 2.6"
 gem "bcrypt", "~> 3.1"
 gem "bootsnap", ">= 1.4.2", require: false
-gem "dartsass-sprockets", "~> 3.1"
+gem "dartsass-sprockets", "~> 3.2"
 gem "dependabot-omnibus", "0.291.0"
 gem "grape", "~> 2.2"
 gem "grape-entity", "~> 1.0"
