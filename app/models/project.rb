@@ -90,7 +90,7 @@ class Project
       .where(
         update_from: update_from,
         package_ecosystem: package_ecosystem,
-        directory: directory,
+        dependency_file_dir: directory,
         state: "opened"
       )
       .not(iid: mr_iid)
