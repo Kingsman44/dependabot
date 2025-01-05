@@ -130,7 +130,7 @@ namespace :dependabot do
     errors = jobs.each_with_object([]) do |job, err|
       err << Job::Triggers::DependencyUpdate.call(project, package_ecosystem, job[:directory])
     end
-    next if errors.empty?
+    next if errors.flatten.empty?
 
     log(:error, "Update run contained errors, marking as failed!")
     exit(1)
