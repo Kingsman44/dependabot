@@ -101,13 +101,28 @@ end
 
 namespace :dependabot do
   desc "Update project dependencies"
-  task(:update, %i[project package_ecosystem directory] => :environment) do |_task, args|
+  task(:update, %i[project package_ecosystem directory name] => :environment) do |_task, args|
     include ApplicationHelper
 
-    blank_keys = %i[project package_ecosystem directory].reject { |key| args[key] }
-    raise(ArgumentError, "#{blank_keys} must not be blank") unless blank_keys.empty?
+    project, package_ecosystem, directory, name = args.values_at(:project, :package_ecosystem, :directory, :name)
+    if [project, package_ecosystem].any?(&:blank?)
+      raise(ArgumentError, "project name and package ecosystem must be provided")
+    end
 
-    errors = Job::Triggers::DependencyUpdate.call(args[:project], args[:package_ecosystem], args[:directory])
+    raise(ArgumentError, "directory or config entry name must be provided") if [directory, name].all?(&:blank?)
+
+    jobs = if name.blank?
+             [{ directory: directory }]
+           else
+             entries = Dependabot::Config::Fetcher.call(project).select { |entry| entry[:name] == name }
+             raise(ArgumentError, "No config entry found with name: #{name}") if entries.empty?
+
+             entries.map { |entry| { directory: entry[:directory] } }
+           end
+
+    errors = jobs.each_with_object([]) do |job, err|
+      err << Job::Triggers::DependencyUpdate.call(project, package_ecosystem, job[:directory])
+    end
     next if errors.empty?
 
     log(:error, "Update run contained errors, marking as failed!")

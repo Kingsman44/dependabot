@@ -108,6 +108,14 @@
             "description": "Directories containing the package manager files."
           }
         },
+        "name": {
+          "type": "string",
+          "description": "Name of the config entry. Used in standalone mode to identify the config entry.",
+          "examples": [
+            "frontend",
+            "backend"
+          ]
+        },
         "schedule": {
           "type": "object",
           "additionalProperties": false,
