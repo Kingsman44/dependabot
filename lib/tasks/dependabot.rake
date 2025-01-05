@@ -105,16 +105,23 @@ namespace :dependabot do
     include ApplicationHelper
 
     project, package_ecosystem, directory, name = args.values_at(:project, :package_ecosystem, :directory, :name)
+
     if [project, package_ecosystem].any?(&:blank?)
       raise(ArgumentError, "project name and package ecosystem must be provided")
     end
 
-    raise(ArgumentError, "directory or config entry name must be provided") if [directory, name].all?(&:blank?)
+    if !AppConfig.standalone? && directory.blank?
+      raise(ArgumentError, "directory must be provided in non standalone mode")
+    elsif AppConfig.standalone? && directory.blank? && name.blank?
+      raise(ArgumentError, "directory or config entry name must be provided")
+    end
 
-    jobs = if name.blank?
+    jobs = if !AppConfig.standalone? || name.blank?
              [{ directory: directory }]
            else
-             entries = Dependabot::Config::Fetcher.call(project).select { |entry| entry[:name] == name }
+             entries = Dependabot::Config::Fetcher.call(project).select do |entry|
+               entry[:name] == name && entry[:package_ecosystem] == package_ecosystem
+             end
              raise(ArgumentError, "No config entry found with name: #{name}") if entries.empty?
 
              entries.map { |entry| { directory: entry[:directory] } }
