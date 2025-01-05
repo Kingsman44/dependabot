@@ -4,17 +4,6 @@ module Gitlab
   module MergeRequest
     module ServiceMode
       module Creator
-        # Create merge request
-        #
-        # @return [Gitlab::ObjectifiedHash]
-        def call
-          super
-          return unless mr
-
-          persist_mr
-          mr
-        end
-
         private
 
         # Close superseded merge request

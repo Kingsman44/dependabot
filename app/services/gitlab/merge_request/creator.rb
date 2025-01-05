@@ -42,6 +42,7 @@ module Gitlab
         return unless mr
 
         log(:info, "  created merge request: #{mr.web_url.bright}")
+        persist_mr
         add_severity_labels if vulnerable?
         close_superseded_mrs
         mr
@@ -63,6 +64,11 @@ module Gitlab
       #
       # @return [String]
       def message_footer; end
+
+      # Save merge request in app database
+      #
+      # @return [void]
+      def persist_mr; end
 
       # Add vulnerability severity labels
       #
