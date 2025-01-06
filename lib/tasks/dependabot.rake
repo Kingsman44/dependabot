@@ -116,19 +116,22 @@ namespace :dependabot do
       raise(ArgumentError, "directory or config entry name must be provided")
     end
 
-    jobs = if !AppConfig.standalone? || name.blank?
-             [{ directory: directory }]
-           else
-             entries = Dependabot::Config::Fetcher.call(project).entries(
-               name: name, package_ecosystem: package_ecosystem
-             )
-             raise(ArgumentError, "No config entry found with name: #{name}") if entries.empty?
+    directories = if !AppConfig.standalone? || name.blank?
+                    [directory]
+                  else
+                    log(:info, "Running updates for config entry: #{name}")
+                    entries = Dependabot::Config::Fetcher.call(project).entries(
+                      name: name, package_ecosystem: package_ecosystem
+                    )
+                    raise(ArgumentError, "No config entry found with name: #{name}") if entries.empty?
 
-             entries.map { |entry| { directory: entry[:directory] } }
-           end
+                    entries.map { |entry| entry[:directory] }
+                  end
 
-    errors = jobs.each_with_object([]) do |job, err|
-      err << Job::Triggers::DependencyUpdate.call(project, package_ecosystem, job[:directory])
+    log(:info, "Running updates for multiple directories: #{directories}") if directories.size > 1
+
+    errors = directories.each_with_object([]) do |dir, err|
+      err << Job::Triggers::DependencyUpdate.call(project, package_ecosystem, dir)
     end
     next if errors.flatten.empty?
 

@@ -55,16 +55,13 @@ describe "rake" do # rubocop:disable RSpec/DescribeClass
       it "runs updates for each config entry" do
         task.invoke(*args.values, config_name)
 
-        expect(Job::Triggers::DependencyUpdate).to have_received(:call).with(
-          args[:project],
-          args[:package_ecosystem],
-          "/dir"
-        )
-        expect(Job::Triggers::DependencyUpdate).to have_received(:call).with(
-          args[:project],
-          args[:package_ecosystem],
-          "/other_dir"
-        )
+        ["/dir", "/other_dir"].each do |dir|
+          expect(Job::Triggers::DependencyUpdate).to have_received(:call).with(
+            args[:project],
+            args[:package_ecosystem],
+            dir
+          )
+        end
       end
     end
   end
