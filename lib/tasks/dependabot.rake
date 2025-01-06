@@ -119,9 +119,9 @@ namespace :dependabot do
     jobs = if !AppConfig.standalone? || name.blank?
              [{ directory: directory }]
            else
-             entries = Dependabot::Config::Fetcher.call(project).select do |entry|
-               entry[:name] == name && entry[:package_ecosystem] == package_ecosystem
-             end
+             entries = Dependabot::Config::Fetcher.call(project).entries(
+               name: name, package_ecosystem: package_ecosystem
+             )
              raise(ArgumentError, "No config entry found with name: #{name}") if entries.empty?
 
              entries.map { |entry| { directory: entry[:directory] } }
