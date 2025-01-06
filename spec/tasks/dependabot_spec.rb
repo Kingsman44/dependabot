@@ -39,6 +39,34 @@ describe "rake" do # rubocop:disable RSpec/DescribeClass
         expect { task.invoke(*args.values) }.to raise_error(SystemExit)
       end
     end
+
+    context "with config entry name" do
+      let(:task_name) { "dependabot:update" }
+      let(:configuration) { instance_double(Configuration) }
+      let(:config_name) { "config-name" }
+
+      before do
+        allow(Dependabot::Config::Fetcher).to receive(:call).with(args[:project]).and_return(configuration)
+        allow(configuration).to receive(:entries)
+          .with(name: config_name, package_ecosystem: args[:package_ecosystem])
+          .and_return([{ directory: "/dir" }, { directory: "/other_dir" }])
+      end
+
+      it "runs updates for each config entry" do
+        task.invoke(*args.values, config_name)
+
+        expect(Job::Triggers::DependencyUpdate).to have_received(:call).with(
+          args[:project],
+          args[:package_ecosystem],
+          "/dir"
+        )
+        expect(Job::Triggers::DependencyUpdate).to have_received(:call).with(
+          args[:project],
+          args[:package_ecosystem],
+          "/other_dir"
+        )
+      end
+    end
   end
 
   describe "dependabot:recreate_mr" do
