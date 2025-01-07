@@ -33,6 +33,7 @@ module Dependabot
           # https://docs.github.com/en/github/administering-a-repository/configuration-options-for-dependency-updates#package-ecosystem
           package_manager: DependabotEcosystem::PACKAGE_ECOSYSTEM_MAPPING.fetch(package_ecosystem, package_ecosystem),
           package_ecosystem: package_ecosystem,
+          name: opts[:name],
           vendor: opts[:vendor],
           directory: directory,
           milestone: opts[:milestone],
