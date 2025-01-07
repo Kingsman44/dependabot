@@ -16,9 +16,19 @@ module Dependabot
 
       # Dependabot config
       #
+      # Cache raw config in standalone mode in case of multi directory updates
+      #
       # @return [Configuration]
       def call
-        ::Configuration.new(**Options::All.new(raw_config, project_name).transform)
+        opts = if AppConfig.standalone?
+                 RequestStore.fetch("#{project_name}/#{branch}/opts") do
+                   Options::All.new(raw_config, project_name).transform
+                 end
+               else
+                 Options::All.new(raw_config, project_name).transform
+               end
+
+        ::Configuration.new(**opts)
       end
 
       private
