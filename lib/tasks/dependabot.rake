@@ -101,14 +101,39 @@ end
 
 namespace :dependabot do
   desc "Update project dependencies"
-  task(:update, %i[project package_ecosystem directory] => :environment) do |_task, args|
+  task(:update, %i[project package_ecosystem directory name] => :environment) do |_task, args|
     include ApplicationHelper
 
-    blank_keys = %i[project package_ecosystem directory].reject { |key| args[key] }
-    raise(ArgumentError, "#{blank_keys} must not be blank") unless blank_keys.empty?
+    project, package_ecosystem, directory, name = args.values_at(:project, :package_ecosystem, :directory, :name)
 
-    errors = Job::Triggers::DependencyUpdate.call(args[:project], args[:package_ecosystem], args[:directory])
-    next if errors.empty?
+    if [project, package_ecosystem].any?(&:blank?)
+      raise(ArgumentError, "project name and package ecosystem must be provided")
+    end
+
+    if !AppConfig.standalone? && directory.blank?
+      raise(ArgumentError, "directory must be provided in non standalone mode")
+    elsif AppConfig.standalone? && directory.blank? && name.blank?
+      raise(ArgumentError, "directory or config entry name must be provided")
+    end
+
+    directories = if !AppConfig.standalone? || name.blank?
+                    [directory]
+                  else
+                    log(:info, "Running updates for config entry: #{name}")
+                    entries = Dependabot::Config::Fetcher.call(project).entries(
+                      name: name, package_ecosystem: package_ecosystem
+                    )
+                    raise(ArgumentError, "No config entry found with name: #{name}") if entries.empty?
+
+                    entries.map { |entry| entry[:directory] }
+                  end
+
+    log(:info, "Running updates for multiple directories: #{directories}") if directories.size > 1
+
+    errors = directories.each_with_object([]) do |dir, err|
+      err << Job::Triggers::DependencyUpdate.call(project, package_ecosystem, dir)
+    end
+    next if errors.flatten.empty?
 
     log(:error, "Update run contained errors, marking as failed!")
     exit(1)
