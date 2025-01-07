@@ -57,8 +57,8 @@ Following configuration options are currently supported based on deploy mode:
 | `auto-approve`                      | :white_check_mark: | :white_check_mark:    |
 | `unsubscribe-from-mr`               | :white_check_mark: | :white_check_mark:    |
 | `vulnerability-alerts`              | :white_check_mark: | :white_check_mark:    |
+| `directories`                       | :white_check_mark: | :white_check_mark:    |
 | `schedule.*`                        | :white_check_mark: | :x:                   |
-| `directories`                       | :white_check_mark: | :x:                   |
 | `groups`                            | :x:                | :x:                   |
 
 ## Defaults
@@ -229,10 +229,27 @@ updates:
     ...
 ```
 
-### Directories
+### Name
 
 ::: warning
-`directories` option is not supported on standalone mode.
+This option is only applicable in `standalone` mode.
+:::
+
+Name of the configuration entry. This option should be used if configuration entry contains `directories` key and is used for standalone mode to be able to find specific configuration entry.
+
+```yaml
+updates:
+  - name: "frontend"
+    package-ecosystem: "npm"
+    directories:
+      - "/frontend"
+      - "/js-service"
+```
+
+### Directories
+
+::: info
+When used in `standalone` mode, this key should be used in configuration entry containing `name` key.
 :::
 
 ::: warning
