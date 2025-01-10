@@ -1,3 +1,65 @@
+## 3.39.0-alpha.1 (2025-01-10)
+
+### 🚀 New features (2 changes)
+
+- [Add option to set unique configuration entry name](dependabot-gitlab/dependabot@0fcf43ae448a3080ea55c6d0dc6b5264253f5564) by @andrcuns. See merge request dependabot-gitlab/dependabot!3336
+- [Add support for custom GitLab certificates](dependabot-gitlab/dependabot@f95179906efe7699555c736e01bde4c76425db03) by @andrcuns. See merge request dependabot-gitlab/dependabot!3321
+
+### 🔬 Improvements (1 change)
+
+- [Enable native helpers command timeout](dependabot-gitlab/dependabot@12bac76f86ee69760c0f5d19b768be01f5471c07) by @andrcuns. See merge request dependabot-gitlab/dependabot!3318
+
+### 🐞 Bug Fixes (7 changes)
+
+- [Fix superseded mr closing for configs with directory glob](dependabot-gitlab/dependabot@0d25039e15942a1a01da0e6f78266811e9350976) by @andrcuns. See merge request dependabot-gitlab/dependabot!3332
+- [Fix python ecosystem failing due to missing regexp](dependabot-gitlab/dependabot@e0c9aaa365f6e8fc43b4e73f278dac146850c0d6) by @andrcuns. See merge request dependabot-gitlab/dependabot!3331
+- [Add missing repo_contents_path arg that breaks nuget updater](dependabot-gitlab/dependabot@8e76866e0700be0a93ef7e9d7da56f0959d706e2) by @andrcuns. See merge request dependabot-gitlab/dependabot!3330
+- [Convert credentials to hash before passing to subprocess](dependabot-gitlab/dependabot@9e9d4098b495a3e3e419b575258f7d232f6c1f7d) by @andrcuns. See merge request dependabot-gitlab/dependabot!3312
+- [Fix error class name in SharedHelpersPatch](dependabot-gitlab/dependabot@7f3b93e20cabee4c5efeec4e889c79fd866b24a2) by @andrcuns. See merge request dependabot-gitlab/dependabot!3311
+- [Ensure job.json is created before fetching dependency files](dependabot-gitlab/dependabot@2840c3459d5f74bec4523a2edb759a7efeb1064e) by @andrcuns. See merge request dependabot-gitlab/dependabot!3307
+- [Create dependabot-job object before file fetcher creation](dependabot-gitlab/dependabot@1b4f19c65f040ec2789836222516a5117989a999) by @andrcuns. See merge request dependabot-gitlab/dependabot!3306
+
+### 📦 Dependency updates (7 changes)
+
+- [Bump dependabot-omnibus from 0.291.0 to 0.292.0](dependabot-gitlab/dependabot@bb8c835844235d84447cf80ec9a0e91ecd3faa7d) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3343
+- [Bump mongoid from 9.0.3 to 9.0.4](dependabot-gitlab/dependabot@a68867849587723f7c69711d25939d2b7ec9f61e) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3341
+- [Bump grape-swagger from 2.1.1 to 2.1.2](dependabot-gitlab/dependabot@7a349d2b589756a0a92f32e2a8865965c4263a0e) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3340
+- [Bump dartsass-sprockets from 3.1.0 to 3.2.0](dependabot-gitlab/dependabot@861571848b7be52db25cd91c26a88ff9ef8ca279) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3333
+- [[Breaking] Switch to official redis and mongo images for docker compose setup](dependabot-gitlab/dependabot@2595f7d1e88ec4d90340efc658d095caedfae883) by @andrcuns. See merge request dependabot-gitlab/dependabot!3322
+- [Bump rails from 7.2.2.1 to 8.0.1](dependabot-gitlab/dependabot@63005edf9786fc35f0a99c2a489b3ec7ca0baf82) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3290
+- [Bump importmap-rails from 2.0.3 to 2.1.0](dependabot-gitlab/dependabot@9c6e95766030f74cc959bc36cd41945d6d3a999d) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3305
+
+### 📦🔧 Development dependency updates (4 changes)
+
+- [Bump rubocop from 1.69.2 to 1.70.0](dependabot-gitlab/dependabot@c5b1ce45ce23a9bd4283b45bf9d71c2c2c9ba0b6) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3342
+- [Bump @types/node from 22.10.2 to 22.10.5](dependabot-gitlab/dependabot@72afd13072a4847d899348f350633e48c2caafc5) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3335
+- [Bump rubocop-performance from 1.23.0 to 1.23.1](dependabot-gitlab/dependabot@45fd1e4ea1c88c1de63d0dd8c6f161db2523b5e4) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3334
+- [Bump rubocop-rails from 2.27.0 to 2.28.0](dependabot-gitlab/dependabot@6d30b088c45cb94e80d9d1ce3caa5165bf594798) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3313
+
+### 🔧 CI changes (1 change)
+
+- [Fix updated tag for e2e tests](dependabot-gitlab/dependabot@9fc8604a7a4f52e5c412b9653ce63f852d827139) by @andrcuns. See merge request dependabot-gitlab/dependabot!3327
+
+### 🧰 Maintenance (11 changes)
+
+- [Remove spring rubygem](dependabot-gitlab/dependabot@5529c7529048c2c162a847fd8269845c56733a81) by @andrcuns. See merge request dependabot-gitlab/dependabot!3329
+- [Use fixtures in e2e tests](dependabot-gitlab/dependabot@76db69c8a3b759dc09d1b8f2b7ce6e9a0dc46fe7) by @andrcuns. See merge request dependabot-gitlab/dependabot!3328
+- [Implement dependency update E2E test](dependabot-gitlab/dependabot@9e9d516be44fcabffa0e035efedae8bad77b6e9f) by @andrcuns. See merge request dependabot-gitlab/dependabot!3326
+- [[Breaking] Remove api v1 code](dependabot-gitlab/dependabot@d6c0d0163d2c3e01acbb15bca10d641e74be98d8) by @andrcuns. See merge request dependabot-gitlab/dependabot!3323
+- [[Breaking] Remove global vulnerability-alert option](dependabot-gitlab/dependabot@abaef8d7078b14e88425cb138481197df4af7280) by @andrcuns. See merge request dependabot-gitlab/dependabot!3324
+- [Use single ssl mock endpoint in tests](dependabot-gitlab/dependabot@9e458e2f6583da8bd1e4427041894bc300a1b657) by @andrcuns. See merge request dependabot-gitlab/dependabot!3319
+- [Remove rails_healthcheck gem](dependabot-gitlab/dependabot@01cb682013b2b10dcef925b94b0ae891a1d4b980) by @andrcuns. See merge request dependabot-gitlab/dependabot!3317
+- [Update configuration defaults](dependabot-gitlab/dependabot@0c28ab5747c86a9aa81b129297f7eb10420c1e7a) by @andrcuns. See merge request dependabot-gitlab/dependabot!3316
+- [Split devcontainer compose files](dependabot-gitlab/dependabot@8ec0574eabd539e50f9dfbd5aa5475533db6a8c7) by @andrcuns. See merge request dependabot-gitlab/dependabot!3315
+- [Improve devcontainer setup](dependabot-gitlab/dependabot@d1ff3cef57b8ee996b429f6ad54ab96cbcd62107) by @andrcuns. See merge request dependabot-gitlab/dependabot!3314
+- [Remove complex monkeypatch of helper subprocess method](dependabot-gitlab/dependabot@5bbb6cc9fb510d03cf6586d81b25134082495031) by @andrcuns. See merge request dependabot-gitlab/dependabot!3310
+
+### 🚀 Deployment changes (3 changes)
+
+- [Bump hashicorp/kubernetes from 2.35.0 to 2.35.1 in /deploy](dependabot-gitlab/dependabot@3a774cf37d4f19861965c09d44b26bc521b9509e) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3309
+- [Bump hashicorp/helm from 2.16.1 to 2.17.0 in /deploy](dependabot-gitlab/dependabot@5d6fbd07756331d02677c9a3297b10f9765922d2) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3308
+- [Bump gitlab-org/cluster-integration/gitlab-agent/agentk in /deploy/agent](dependabot-gitlab/dependabot@1a6ca68e7536e286bb814069cc60fdf23d685715) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3304
+
 ## 3.38.0-alpha.1 (2024-12-20)
 
 ### 📦 Dependency updates (6 changes)
