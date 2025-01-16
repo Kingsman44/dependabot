@@ -102,7 +102,7 @@ services:
       - mongodb-data:${MONGODB_DATA_DIR:-/data/db}
 
   docker:
-    image: ${DOCKER_DIND_IMAGE:-docker:27.4-dind}
+    image: ${DOCKER_DIND_IMAGE:-docker:27.5-dind}
     privileged: true
     environment:
       DOCKER_TLS_CERTDIR: "/certs"
