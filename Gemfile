@@ -33,7 +33,7 @@ gem "sentry-rails", "~> 5.22", require: false
 gem "sentry-sidekiq", "~> 5.22", require: false
 gem "sidekiq", "~> 7.3.7"
 gem "sidekiq_alive", "~> 2.4.0", require: false
-gem "sidekiq-cron", "~> 2.0"
+gem "sidekiq-cron", "~> 2.1"
 gem "sprockets-rails", "~> 3.5"
 gem "stackprof", "~> 0.2.27", require: false
 gem "stimulus-rails", "~> 1.3"
