@@ -615,7 +615,8 @@ GEM
     sentry-sidekiq (5.22.1)
       sentry-ruby (~> 5.22.1)
       sidekiq (>= 3.0)
-    sidekiq (7.3.7)
+    sidekiq (7.3.8)
+      base64
       connection_pool (>= 2.3.0)
       logger
       rack (>= 2.2.4)
@@ -771,7 +772,7 @@ DEPENDENCIES
   semver2 (~> 3.4)
   sentry-rails (~> 5.22)
   sentry-sidekiq (~> 5.22)
-  sidekiq (~> 7.3.7)
+  sidekiq (~> 7.3.8)
   sidekiq-cron (~> 2.1)
   sidekiq_alive (~> 2.4.0)
   simplecov (~> 0.22.0)
