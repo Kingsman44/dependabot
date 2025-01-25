@@ -249,7 +249,7 @@ module Gitlab
       def title_matches?(existing_mr)
         return false if mr.iid == existing_mr.iid
 
-        dep_pattern = "[Bb]ump #{updated_dependency.name}"
+        dep_pattern = "[Bb]ump #{updated_dependency.name} "
         title = existing_mr.title
         return title.match?(/(#{dep_pattern}).*(in #{dependency_file_dir})$/) if dependency_file_dir != "/"
 
