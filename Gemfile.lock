@@ -442,7 +442,7 @@ GEM
     ostruct (0.6.1)
     parallel (1.26.3)
     parseconfig (1.0.8)
-    parser (3.3.1.0)
+    parser (3.3.6.0)
       ast (~> 2.4.1)
       racc
     popper_js (2.11.8)
@@ -753,7 +753,7 @@ DEPENDENCIES
   mongoid (~> 9.0)
   mongoid_rails_migrations (~> 1.6)
   mustache (~> 1.1)
-  parser (~> 3.3.1.0)
+  parser (~> 3.3.6.0)
   pry-byebug (~> 3.10)
   pry-rails (~> 0.3.11)
   puma (~> 6.5)
