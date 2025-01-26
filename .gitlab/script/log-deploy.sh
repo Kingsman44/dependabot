@@ -9,8 +9,10 @@ function print_service_logs() {
   docker compose -f ${COMPOSE_PROJECT_NAME:-dependabot} logs --no-log-prefix $service
 }
 
+log_with_header "Container states"
+docker ps -a --no-trunc
+
 print_service_logs "migration"
 print_service_logs "web"
 print_service_logs "worker"
 print_service_logs "background-tasks"
-print_service_logs "metrics-cleanup"
