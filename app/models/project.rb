@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+# # :reek:DataClump
+
 # Gitlab project
 #
 # @!attribute id
