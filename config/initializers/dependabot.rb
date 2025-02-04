@@ -35,7 +35,7 @@ module SharedHelpersPatch
     ApplicationHelper.log(:error, "Attempted to log core helper subprocess result, but failed: #{e}", tags: ["core"])
   end
 
-  # Convert credentials objects to hash and sanitize sensitive fields
+  # Convert credentials objects to hash and optionally sanitize sensitive field for log output
   #
   # @param [Object] args
   # @param [Boolean] sanitize
@@ -44,7 +44,7 @@ module SharedHelpersPatch
     credentials_hash = args.is_a?(Hash) && args[:credentials]
 
     return args unless credentials_hash || args.is_a?(Array)
-    return args.merge({ credentials: sanitize_auth_fields(args[:credentials]) }) if credentials_hash
+    return args.merge({ credentials: credentials_to_hash(args[:credentials], sanitize: sanitize) }) if credentials_hash
 
     args.map do |arg|
       next arg unless arg_is_credential?(arg)
@@ -65,7 +65,7 @@ module SharedHelpersPatch
     end
   end
 
-  # Convert credentials to hash and sanitize sensitive fields
+  # Convert credentials to hash
   #
   # @param [Array] credentials
   # @param [Boolean] sanitize
@@ -75,27 +75,20 @@ module SharedHelpersPatch
       cred_hash = cred.to_h
       next cred_hash unless sanitize
 
-      cred_hash.each_with_object({}) do |(key, value), hsh|
-        next hsh[key] = value unless ::Registries::AUTH_FIELDS.any? { |name| name == key }
-        next hsh[key] = sanitize_registry(value) if key == ::Registries::REGISTRY_FIELD
-
-        hsh[key] = "*****"
-      end
+      sanitize_credentials(cred_hash)
     end
   end
 
-  # Replace sensitive fields in credentials hash
+  # Sanitize sensitive fields in credentials hash
   #
-  # @param [Array] credentials
+  # @param [Hash] credentials_hash
   # @return [Hash]
-  def sanitize_auth_fields(credentials)
-    credentials.map do |cred|
-      cred.to_h.each_with_object({}) do |(key, value), hsh|
-        next hsh[key] = value unless ::Registries::AUTH_FIELDS.any? { |name| name == key }
-        next hsh[key] = sanitize_registry(value) if key == ::Registries::REGISTRY_FIELD
+  def sanitize_credentials(credentials_hash)
+    credentials_hash.each_with_object({}) do |(key, value), hsh|
+      next hsh[key] = value unless ::Registries::AUTH_FIELDS.any? { |name| name == key }
+      next hsh[key] = sanitize_registry(value) if key == ::Registries::REGISTRY_FIELD
 
-        hsh[key] = "*****"
-      end
+      hsh[key] = "*****"
     end
   end
 
