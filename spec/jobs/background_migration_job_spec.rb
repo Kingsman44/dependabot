@@ -3,19 +3,17 @@
 describe BackgroundMigrationJob, type: :job do
   subject(:job) { described_class }
 
-  let(:migrations_path) { Rails.root.join("db/migrate/background") }
+  let(:migrations_path) { "db/migrate" }
   let(:migrator) { instance_double(Mongoid::Migrator, migrate: nil) }
 
-  let(:migrations) { [1, 2] }
-  let(:migrated) { [1] }
+  let(:pending_migrations) { [1, 2] }
 
   before do
     allow(Mongoid::Migrator).to receive(:new)
       .with(:up, migrations_path, background_migration: true)
       .and_return(migrator)
 
-    allow(migrator).to receive(:migrations) { migrations }
-    allow(migrator).to receive(:migrated) { migrated }
+    allow(migrator).to receive(:pending_migrations) { pending_migrations }
   end
 
   it { is_expected.to be_retryable false }
@@ -33,7 +31,7 @@ describe BackgroundMigrationJob, type: :job do
   end
 
   context "without pending migrations" do
-    let(:migrated) { [1, 2] }
+    let(:pending_migrations) { [] }
 
     it "skips migrations" do
       job.perform_now

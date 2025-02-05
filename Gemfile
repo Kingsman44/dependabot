@@ -21,7 +21,7 @@ gem "kaminari-mongoid", "~> 1.0"
 gem "kubeclient", "~> 4.12"
 gem "lograge", "~> 0.14.0"
 gem "mongoid", "~> 9.0"
-gem "mongoid_rails_migrations", "~> 1.6"
+gem "mongoid_rails_migrations", "~> 1.6", github: "andrcuns/mongoid_rails_migrations"
 gem "parser", "~> 3.3.6.0" # sync parser version with ruby version of dependabot-core
 gem "puma", "~> 6.6"
 gem "rails", "~> 8.0.1"
