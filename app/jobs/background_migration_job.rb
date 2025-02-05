@@ -11,25 +11,8 @@ class BackgroundMigrationJob < ApplicationJob
   def perform
     run_within_context({ job: "background-migrations" }) do
       log(:info, "Running background migrations")
-      return log(:info, "No pending migrations") unless migrations_pending?
 
-      migrator.migrate
+      Mongoid::Migrator.new(:up, "db/migrate", background_migration: true).migrate
     end
-  end
-
-  private
-
-  # Instance of migrator
-  #
-  # @return [Mongoid::Migrator]
-  def migrator
-    @migrator ||= Mongoid::Migrator.new(:up, "db/migrate", background_migration: true)
-  end
-
-  # Check if migrations are pending
-  #
-  # @return [Boolean]
-  def migrations_pending?
-    migrator.pending_migrations.any?
   end
 end
