@@ -83,11 +83,11 @@ namespace :background_tasks do
   task(check_migrations: :environment) do
     include ApplicationHelper
 
-    migrator = Mongoid::Migrator.new(:up, ["db/migrate"])
-    pending_migrations = migrator.migrations.size - migrator.migrated.size
-    raise("Migrations pending!") unless pending_migrations.zero?
+    migrator = Mongoid::Migrator.new(:up, "db/migrate")
+    pending_migrations = migrator.pending_migrations
+    next log(:info, "No migrations are pending!") if pending_migrations.empty?
 
-    log(:info, "No migrations are pending!")
+    raise("There are pending migrations: #{pending_migrations}")
   rescue StandardError => e
     log(:error, e.message)
     exit(1)

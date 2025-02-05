@@ -23,15 +23,13 @@ class BackgroundMigrationJob < ApplicationJob
   #
   # @return [Mongoid::Migrator]
   def migrator
-    @migrator ||= Mongoid::Migrator.new(:up, Rails.root.join("db/migrate/background"), background_migration: true)
+    @migrator ||= Mongoid::Migrator.new(:up, "db/migrate", background_migration: true)
   end
 
   # Check if migrations are pending
   #
   # @return [Boolean]
   def migrations_pending?
-    pending_migrations = migrator.migrations.size - migrator.migrated.size
-
-    pending_migrations.positive?
+    migrator.pending_migrations.any?
   end
 end
