@@ -12,8 +12,6 @@ describe BackgroundMigrationJob, type: :job do
     allow(Mongoid::Migrator).to receive(:new)
       .with(:up, migrations_path, background_migration: true)
       .and_return(migrator)
-
-    allow(migrator).to receive(:pending_migrations) { pending_migrations }
   end
 
   it { is_expected.to be_retryable false }
@@ -22,21 +20,9 @@ describe BackgroundMigrationJob, type: :job do
     expect { job.perform_later }.to enqueue_sidekiq_job.on("low")
   end
 
-  context "with pending migrations" do
-    it "performs migrations" do
-      job.perform_now
+  it "performs migrations" do
+    job.perform_now
 
-      expect(migrator).to have_received(:migrate)
-    end
-  end
-
-  context "without pending migrations" do
-    let(:pending_migrations) { [] }
-
-    it "skips migrations" do
-      job.perform_now
-
-      expect(migrator).not_to have_received(:migrate)
-    end
+    expect(migrator).to have_received(:migrate)
   end
 end

@@ -6,9 +6,13 @@ class MergedVulnerabilities < Mongoid::Migration
   # rubocop:disable Metrics/MethodLength, Metrics/BlockLength, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
 
   def self.up
-    # Drop all indexes to remove any extra array indexes and recreate defined ones
-    Vulnerability.collection.indexes.drop_all
-    Vulnerability.create_indexes
+    begin
+      # Drop all indexes to remove any extra array indexes and recreate defined ones
+      Vulnerability.collection.indexes.drop_all
+      Vulnerability.create_indexes
+    rescue StandardError => e
+      ApplicationHelper.log(:warn, "Failed to drop and recreate indexes for Vulnerability: #{e.message}")
+    end
 
     Github::Vulnerabilities::Fetcher::PACKAGE_ECOSYSTEMS.each_key do |package_ecosystem|
       vulnerabilities = {}

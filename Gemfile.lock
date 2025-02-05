@@ -1,6 +1,7 @@
 GIT
   remote: https://github.com/andrcuns/mongoid_rails_migrations.git
-  revision: d30177cabf202b2c3faffdfd72a638b47440d238
+  revision: 6eb0463f6198cc612806a4696126da64d33cb357
+  ref: 6eb0463f6198cc612806a4696126da64d33cb357
   specs:
     mongoid_rails_migrations (1.6.1)
       activesupport (>= 4.2.0)
