@@ -162,7 +162,7 @@ describe Dependabot::Update::Runner, :integration do
 
   context "with custom ssl certs" do
     let(:mr_limit) { 0 }
-    let(:cert_file) { Tempfile.create.path }
+    let(:cert_file) { Tempfile.create.path.tap { |path| File.write(path, "cert content") } }
     let(:local_cert_file) { "/usr/local/share/ca-certificates/custom-ca-bundle.crt" }
 
     before do
@@ -188,8 +188,6 @@ describe Dependabot::Update::Runner, :integration do
         )
         .and_return(updated_config)
 
-      allow(File).to receive(:read).and_call_original
-      allow(File).to receive(:read).with(cert_file).and_return("cert content")
       allow(FileUtils).to receive(:cp).with(cert_file, local_cert_file)
       allow(Open3).to receive(:capture2e)
         .with("update-ca-certificates")

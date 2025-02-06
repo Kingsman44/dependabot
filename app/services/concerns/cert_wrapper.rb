@@ -20,7 +20,7 @@ module CertWrapper
   # @return [void]
   def setup_self_signed_certs
     return unless cert_file
-    return if empty_cert_on_compose_deploy?
+    return if empty_cert_volume_on_compose_deploy?
 
     log(:info, "SSL_CERT_FILE variable set, setting up additional certs")
     return unless set_up_certs?
@@ -50,13 +50,13 @@ module CertWrapper
   #
   # @return [Boolean]
   def set_up_certs?
-    if !File.exist?(cert_file)
+    if !File.file?(cert_file)
       log(:warn, "  SSL_CERT_FILE is set to an invalid path: '#{cert_file}'")
       return false
     elsif File.read(cert_file).empty?
       log(:warn, "  SSL_CERT_FILE is empty: '#{cert_file}'")
       return false
-    elsif File.exist?(LOCAL_CA_CERT)
+    elsif File.file?(LOCAL_CA_CERT)
       log(:warn, "  local CA certs bundle '#{LOCAL_CA_CERT}' already exists, skipping!")
       return false
     end
@@ -64,11 +64,12 @@ module CertWrapper
     true
   end
 
-  # Check if cert file is the default empty file on compose deployment
+  # Check if cert file is the default empty folder in compose deployment
+  # Compose setup will create an empty volume mount for the cert file when variable for custom ssl cert is not set
   #
   # @return [Boolean]
-  def empty_cert_on_compose_deploy?
-    !AppConfig.standalone? && UpdaterConfig.compose_deployment? && File.exist?(cert_file) && File.read(cert_file).empty?
+  def empty_cert_volume_on_compose_deploy?
+    !AppConfig.standalone? && UpdaterConfig.compose_deployment? && File.directory?(cert_file)
   end
 
   # Custom ssl cert file
