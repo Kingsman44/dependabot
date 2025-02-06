@@ -1,3 +1,9 @@
+## 3.39.2-alpha.1 (2025-02-06)
+
+### 🐞 Bug Fixes (1 change)
+
+- [Correctly handle default compose ssl cert setup](dependabot-gitlab/dependabot@5d465ebebb89d84deec04a951259ab0853694669) by @andrcuns. See merge request dependabot-gitlab/dependabot!3395
+
 ## 3.39.1-alpha.1 (2025-02-05)
 
 ### 🐞 Bug Fixes (3 changes)
