@@ -1,3 +1,9 @@
+## 3.39.3-alpha.1 (2025-02-07)
+
+### 🐞 Bug Fixes (1 change)
+
+- [Do not mount ssl cert volume in updater container if certs are not configured](dependabot-gitlab/dependabot@0b243fb21997eb8f1330bf22983dc195f183cecc) by @andrcuns. See merge request dependabot-gitlab/dependabot!3396
+
 ## 3.39.2-alpha.1 (2025-02-06)
 
 ### 🐞 Bug Fixes (1 change)
