@@ -87,8 +87,6 @@ x-updater:
   network_mode: "host"
   environment:
     <<: *environment_variables
-  volumes:
-    - /etc/ssl/custom/tls-ca-bundle.pem:/etc/ssl/custom/tls-ca-bundle.pem:ro
 
 services:
   redis:
@@ -120,6 +118,7 @@ services:
       - cache:/home/dependabot/app/tmp/cache
     environment:
       <<: *environment_variables
+    entrypoint: kube/compose-entrypoint.sh
     command: rails db:migrate
 
   web:
@@ -135,6 +134,7 @@ services:
       RAILS_SERVE_STATIC_FILES: "true"
     ports:
       - 3000:3000
+    entrypoint: kube/compose-entrypoint.sh
     command: rails server
     healthcheck:
       test: ["CMD", "curl", "-f", "localhost:3000/healthcheck"]
@@ -159,6 +159,7 @@ services:
       DOCKER_TLS_VERIFY: 1
       SETTINGS__UPDATER_TEMPLATE_PATH: ${UPDATER_TEMPLATE_PATH:-docker-compose.yml}
       SETTINGS__SIDEKIQ_ALIVE_KEY_TTL:
+    entrypoint: kube/compose-entrypoint.sh
     command: sidekiq
     healthcheck:
       test: ["CMD", "curl", "-f", "localhost:7433/healthcheck"]
@@ -177,6 +178,7 @@ services:
       - ${GITLAB_SSL_CERT_FILE:-custom-certs}:/etc/ssl/custom/tls-ca-bundle.pem:ro
     environment:
       <<: *environment_variables
+    entrypoint: kube/compose-entrypoint.sh
     command: rails background_tasks:run_post_deploy_tasks
 
 volumes:
