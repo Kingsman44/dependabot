@@ -18,6 +18,7 @@ describe Container::Compose::Runner do
   let(:always_pull) { false }
   let(:success) { true }
   let(:exitstatus) { 0 }
+  let(:cert_file) { nil }
 
   let(:wait_thr) do
     instance_double(
@@ -37,7 +38,8 @@ describe Container::Compose::Runner do
       "x-updater" => {
         "network_mode" => "host",
         "environment" => {
-          "SETTINGS__METRICS" => "false"
+          "SETTINGS__METRICS" => "false",
+          "SSL_CERT_FILE" => "/etc/ssl/custom/tls-ca-bundle.pem"
         }
       }
     }
@@ -48,7 +50,9 @@ describe Container::Compose::Runner do
       "services" => {
         "updater" => {
           "image" => "image-bundler:latest",
-          **compose_hash["x-updater"]
+          **compose_hash["x-updater"].then do |conf|
+            conf.merge("environment" => conf["environment"].except("SSL_CERT_FILE"))
+          end
         }
       }
     }.to_yaml
@@ -69,15 +73,16 @@ describe Container::Compose::Runner do
       "BASE_IMAGE" => base_image,
       "SETTINGS__DEPLOY_MODE" => "compose",
       "SETTINGS__UPDATER_IMAGE_PATTERN" => "image-%<package_ecosystem>s:latest",
-      "SETTINGS__COMPOSE_UPDATER_ALWAYS_PULL" => always_pull.to_s
-    }
+      "SETTINGS__COMPOSE_UPDATER_ALWAYS_PULL" => always_pull.to_s,
+      "SSL_CERT_FILE" => cert_file
+    }.compact
   end
 
   before do
     allow(Open3).to receive(:popen3).and_yield(stdin, out, err, wait_thr)
     allow(YAML).to receive(:load_file).with("docker-compose.yml", aliases: true).and_return(compose_hash)
     allow(SecureRandom).to receive(:alphanumeric).and_return(sha)
-    allow(stdin).to receive(:write).with(updater_conf)
+    allow(stdin).to receive(:write).with(kind_of(String))
   end
 
   around do |example|
@@ -119,6 +124,31 @@ describe Container::Compose::Runner do
 
       expect(Open3).to have_received(:popen3).with(*pull_cmd)
       expect(Open3).to have_received(:popen3).with(*compose_cmd)
+    end
+  end
+
+  context "with custom ssl cert file" do
+    let(:cert_file) { Tempfile.create.path.tap { |path| File.write(path, "cert content") } }
+    let(:updater_conf) do
+      {
+        "services" => {
+          "updater" => {
+            "image" => "image-bundler:latest",
+            **compose_hash["x-updater"].then do |conf|
+              volumes = conf["volumes"] || []
+              volumes << "#{cert_file}:#{cert_file}:ro"
+              conf.merge("volumes" => volumes)
+            end
+          }
+        }
+      }.to_yaml
+    end
+
+    after { File.unlink(cert_file) }
+
+    it "starts updater container with custom ssl cert file" do
+      expect { create_container }.to output.to_stdout
+      expect(stdin).to have_received(:write).with(updater_conf)
     end
   end
 end

@@ -34,11 +34,15 @@ module Container
             "updater" => {
               "image" => updater_image,
               # Disable metrics for updater containers
-              **compose_yml["x-updater"].tap do |conf|
-                env = conf["environment"]
-                next env["SETTINGS__METRICS"] = "false" if env.is_a?(Hash)
+              **compose_yml["x-updater"].then do |conf|
+                conf_with_env = conf.deep_merge("environment" => { "SETTINGS__METRICS" => "false" })
+                unless valid_custom_cert?
+                  next conf_with_env.merge("environment" => conf_with_env["environment"].except("SSL_CERT_FILE"))
+                end
 
-                conf["environment"] = { "SETTINGS__METRICS" => "false" }
+                volumes = conf_with_env["volumes"] || []
+                volumes << "#{cert_file}:#{cert_file}:ro"
+                conf_with_env.merge("volumes" => volumes)
               end
             }
           }
@@ -79,6 +83,7 @@ module Container
       #
       # @return [void]
       def run_update
+        log(:debug, "Using following configuration for updater container:\n#{updater_conf.to_yaml}")
         run_shell_cmd(compose_run_cmd, stdin_data: updater_conf.to_yaml)
       end
 
@@ -114,6 +119,20 @@ module Container
         log(:error, msg)
         log(:error, "Command '#{compose_run_cmd.join(' ')}' stderr output:\n#{stderr}".strip) if stderr.present?
         raise(Failure, msg)
+      end
+
+      # Custom ssl cert file
+      #
+      # @return [String]
+      def cert_file
+        @cert_file ||= ENV["SSL_CERT_FILE"]
+      end
+
+      # Valid custom ssl cert file present
+      #
+      # @return [Boolean]
+      def valid_custom_cert?
+        cert_file && File.file?(cert_file) && !File.zero?(cert_file)
       end
     end
   end
