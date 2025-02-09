@@ -9,7 +9,7 @@ gem "bcrypt", "~> 3.1"
 gem "bootsnap", ">= 1.4.2", require: false
 gem "dartsass-sprockets", "~> 3.2"
 gem "dependabot-omnibus", "0.292.0"
-gem "grape", "~> 2.2"
+gem "grape", "~> 2.3"
 gem "grape-entity", "~> 1.0"
 gem "grape-kaminari", "~> 0.4.5"
 gem "grape-swagger", "~> 2.1"
