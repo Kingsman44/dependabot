@@ -1,3 +1,24 @@
+## 3.40.0-alpha.1 (2025-02-13)
+
+### ⚠️ Security updates (2 changes)
+
+- [[Security] Bump rack from 3.1.9 to 3.1.10](dependabot-gitlab/dependabot@1b8f76af527ecc1a1ed1ba44f077e67409ebb587) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3408
+- [[Security] Bump net-imap from 0.5.2 to 0.5.6](dependabot-gitlab/dependabot@7e735672bd9b8da7f786d16a8e10f250f060162e) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3405
+
+### 📦 Dependency updates (5 changes)
+
+- [Bump dependabot-omnibus from 0.292.0 to 0.297.0](dependabot-gitlab/dependabot@a09e27adc2fcf20910c9df3b6fb4ea3ff95a3b72) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3409
+- [Bump anyway_config from 2.6.4 to 2.7.0](dependabot-gitlab/dependabot@06f224c2f86095068a7d638754bd882ae2c870e1) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3407
+- [Bump grape from 2.2.0 to 2.3.0](dependabot-gitlab/dependabot@e6e0e5a9e1e24d61b17fe06a8ddbc911b8e48d63) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3401
+- [Bump sentry-sidekiq from 5.22.3 to 5.22.4](dependabot-gitlab/dependabot@66092589c507f83ecd44c01e066cc180c9ca1dfc) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3398
+- [Bump sentry-rails from 5.22.3 to 5.22.4](dependabot-gitlab/dependabot@eed205670b7d4ad25b2b3473363bdac8d6c16c3e) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3397
+
+### 📦🔧 Development dependency updates (3 changes)
+
+- [Bump prettier from 3.4.2 to 3.5.0](dependabot-gitlab/dependabot@083b739edebbe28ec8ad624a46528900b405c507) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3403
+- [Bump @types/node from 22.13.0 to 22.13.1](dependabot-gitlab/dependabot@2c1151b66e020e006ef5032e78d8a3daf076d688) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3402
+- [Bump rspec-rails from 7.1.0 to 7.1.1](dependabot-gitlab/dependabot@1fa74a4376b91ea5db57e05653de8cc786943833) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3399
+
 ## 3.39.3-alpha.1 (2025-02-07)
 
 ### 🐞 Bug Fixes (1 change)
