@@ -9,10 +9,12 @@ module Dependabot
     class Base < ApplicationService
       using Rainbow
 
-      def initialize(project_name, ignore_rules: false, dependency_name: nil)
+      def initialize(project_name, ignore_rules: false, dependency_name: nil, run_id: nil)
         @project_name = project_name
         @ignore_rules = ignore_rules
         @dependency_name = dependency_name
+
+        ENV["DEPENDABOT_RUN_ID"] = run_id.presence || SecureRandom.uuid
       end
 
       private

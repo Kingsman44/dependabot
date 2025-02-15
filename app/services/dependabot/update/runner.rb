@@ -19,6 +19,10 @@ module Dependabot
       end
     end
 
+    # :reek:LongParameterList
+
+    # rubocop:disable Metrics/ClassLength, Metrics/ParameterLists
+
     # Main entrypoint class for updating dependencies and creating merge requests
     #
     class Runner < Base
@@ -32,8 +36,15 @@ module Dependabot
 
       using Rainbow
 
-      def initialize(project_name:, package_ecosystem:, directory:, dependency_name: nil, ignore_rules: false)
-        super(project_name, ignore_rules: ignore_rules, dependency_name: dependency_name)
+      def initialize(
+        project_name:,
+        package_ecosystem:,
+        directory:,
+        dependency_name: nil,
+        ignore_rules: false,
+        run_id: nil
+      )
+        super(project_name, ignore_rules: ignore_rules, dependency_name: dependency_name, run_id: run_id)
 
         @package_ecosystem = package_ecosystem
         @directory = directory
@@ -184,3 +195,4 @@ module Dependabot
     end
   end
 end
+# rubocop:enable Metrics/ClassLength, Metrics/ParameterLists
