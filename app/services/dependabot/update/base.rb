@@ -14,7 +14,7 @@ module Dependabot
         @ignore_rules = ignore_rules
         @dependency_name = dependency_name
 
-        ENV["DEPENDABOT_RUN_ID"] = run_id.presence || SecureRandom.uuid
+        ENV["DEPENDABOT_JOB_ID"] = run_id.presence || SecureRandom.uuid
       end
 
       private
