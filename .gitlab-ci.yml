@@ -281,6 +281,9 @@ bump-version:
   extends:
     - .bump_version
     - .rules:bump-version
+  needs:
+    - job: release-image
+      optional: true
 
 # ======================================================================================================================
 # Deploy Stage
