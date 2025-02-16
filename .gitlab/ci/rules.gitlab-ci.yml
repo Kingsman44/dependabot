@@ -36,11 +36,12 @@
   if: '$DEPLOY == "true"'
 .version_update: &version_update
   if: '$CI_PIPELINE_SOURCE == "web" && $VERSION_COMPONENT != "none"'
-.core_update_version_bump: &core_update_version_bump
+.core-update-version-bump: &core-update-version-bump
   if: '$AUTO_VERSION_BUMP == "true" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_MESSAGE =~ /Bump dependabot-omnibus from \d+\.\d+\.\d+ to \d+\.\d+\.\d+/'
   variables:
     VERSION_COMPONENT: minor
     CHECK_BREAKING_CHANGES: "true"
+    NIGHTLY_BUILD: "true"
   allow_failure: true
 
 .deploy_changes: &deploy_changes
@@ -141,6 +142,7 @@
     - *release
     - *web
     - *nightly
+    - *core-update-version-bump
     - *mr-run-all-tests
     - *mr-build-all-images
     - *mr-build-arm-images
@@ -156,6 +158,9 @@
     - *mr-dependabot-omnibus-update
     - *release
     - <<: *nightly
+      variables:
+        LATEST_TAG: latest
+    - <<: *core-update-version-bump
       variables:
         LATEST_TAG: latest
     - <<: *mr
@@ -198,6 +203,9 @@
     - <<: *nightly
       variables:
         LATEST_TAG: latest
+    - <<: *core-update-version-bump
+      variables:
+        LATEST_TAG: latest
     - <<: *mr
       changes:
         - Dockerfile.ecosystem
@@ -227,6 +235,9 @@
     - <<: *nightly
       variables:
         LATEST_TAG: latest
+    - <<: *core-update-version-bump
+      variables:
+        LATEST_TAG: latest
     - <<: *mr
       changes:
         - Dockerfile.core
@@ -239,6 +250,9 @@
     - *mr-dependabot-omnibus-update
     - *release
     - <<: *nightly
+      variables:
+        LATEST_TAG: latest
+    - <<: *core-update-version-bump
       variables:
         LATEST_TAG: latest
     - <<: *mr
@@ -335,6 +349,7 @@
       when: never
     - *release
     - *nightly
+    - *core-update-version-bump
 
 .rules:release-docs:
   rules:
@@ -347,7 +362,7 @@
     - <<: *fork
       when: never
     - *version_update
-    - *core_update_version_bump
+    - *core-update-version-bump
 
 # ----------------------------------------------------------------------------------------------------------------------
 # Deploy stage rules
