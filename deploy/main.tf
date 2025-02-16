@@ -206,7 +206,7 @@ resource "helm_release" "dependabot" {
       project_registration = {
         mode           = "automatic"
         allow_pattern  = "dependabot-gitlab"
-        ignore_pattern = "standalone"
+        ignore_pattern = "standalone|release"
       }
     }),
     yamlencode({
