@@ -1,3 +1,24 @@
+## 3.40.1-alpha.1 (2025-02-16)
+
+### 🐞 Bug Fixes (2 changes)
+
+- [Use correct environment variable name for job id](dependabot-gitlab/dependabot@b3e83b4828fa0cdad020a9d64890b04094becd20) by @andrcuns. See merge request dependabot-gitlab/dependabot!3417
+- [Set dependency update run id](dependabot-gitlab/dependabot@208588cded185d87e747829fe245f9e38cc84279) by @andrcuns. See merge request dependabot-gitlab/dependabot!3413
+
+### 📦 Dependency updates (1 change)
+
+- [Bump sidekiq from 7.3.8 to 7.3.9](dependabot-gitlab/dependabot@b0d436163770af5a9e9e1f8eece7f9e14560d4bd) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3411
+
+### 📦🔧 Development dependency updates (3 changes)
+
+- [Bump rubocop-performance from 1.23.1 to 1.24.0](dependabot-gitlab/dependabot@2e9af2c1e05b1f457ebbfe0b37e671f732e05342) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3415
+- [Bump rubocop from 1.72.0 to 1.72.1](dependabot-gitlab/dependabot@0da14fba634709014bac57c8dd8ed611cc099933) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3414
+- [Bump rubocop from 1.71.2 to 1.72.0](dependabot-gitlab/dependabot@6b3e07523fd4572009861a150498e2d8c2284940) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3412
+
+### 🚀 Deployment changes (1 change)
+
+- [Bump gitlab-org/cluster-integration/gitlab-agent/agentk in /deploy/agent](dependabot-gitlab/dependabot@99e21303ca07992fefc8d4cd9fce82e7317f63fc) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3410
+
 ## 3.40.0-alpha.1 (2025-02-13)
 
 ### ⚠️ Security updates (2 changes)
