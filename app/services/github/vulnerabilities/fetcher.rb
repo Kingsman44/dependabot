@@ -14,6 +14,7 @@ module Github
         DependabotEcosystem::GO => "GO",
         DependabotEcosystem::MAVEN => "MAVEN",
         DependabotEcosystem::NPM => "NPM",
+        DependabotEcosystem::BUN => "NPM",
         DependabotEcosystem::PIP => "PIP",
         DependabotEcosystem::NUGET => "NUGET",
         DependabotEcosystem::CARGO => "RUST"

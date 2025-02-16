@@ -8,6 +8,7 @@ class DependabotEcosystem
   GRADLE = "gradle"
   MAVEN = "maven"
   NPM = "npm"
+  BUN = "bun"
   PIP = "pip"
   NUGET = "nuget"
   GIT = "gitsubmodule"
