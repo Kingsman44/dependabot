@@ -357,6 +357,12 @@
       when: never
     - *release
 
+.rules:release-test:
+  rules:
+    - <<: *fork
+      when: never
+    - *core-update-version-bump
+
 .rules:bump-version:
   rules:
     - <<: *fork
