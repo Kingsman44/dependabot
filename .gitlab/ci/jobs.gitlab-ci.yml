@@ -466,6 +466,17 @@ include:
     paths:
       - public
 
+.release_test:
+  stage: release
+  inherit:
+    variables: false
+  variables:
+    GITLAB_ACCESS_TOKEN: $GITLAB_ACCESS_TOKEN
+    GITHUB_ACCESS_TOKEN: $GITHUB_ACCESS_TOKEN_TEST
+  trigger:
+    project: dependabot-gitlab/testing/release-test
+    strategy: depend
+
 .bump_version:
   extends: .node_runner
   stage: release

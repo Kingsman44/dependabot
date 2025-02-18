@@ -277,6 +277,14 @@ pages:
     - build-docs
     - release-image
 
+release-test:
+  extends:
+    - .release_test
+    - .rules:release-test
+  needs:
+    - job: release-image
+      optional: true
+
 bump-version:
   extends:
     - .bump_version
