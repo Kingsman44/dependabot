@@ -68,7 +68,7 @@ group :test do
   gem "rubocop-rspec_rails", "~> 2.30", require: false
   gem "simplecov", "~> 0.22.0", require: false
   gem "simplecov-cobertura", "~> 2.1.0", require: false
-  gem "simplecov-console", "~> 0.9.2", require: false
+  gem "simplecov-console", "~> 0.9.3", require: false
 end
 
 group :development do

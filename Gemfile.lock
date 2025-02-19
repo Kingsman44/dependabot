@@ -656,7 +656,7 @@ GEM
     simplecov-cobertura (2.1.0)
       rexml
       simplecov (~> 0.19)
-    simplecov-console (0.9.2)
+    simplecov-console (0.9.3)
       ansi
       simplecov
       terminal-table
@@ -799,7 +799,7 @@ DEPENDENCIES
   sidekiq_alive (~> 2.4.0)
   simplecov (~> 0.22.0)
   simplecov-cobertura (~> 2.1.0)
-  simplecov-console (~> 0.9.2)
+  simplecov-console (~> 0.9.3)
   solargraph (~> 0.51.2)
   solargraph-rails (~> 1.1)
   solargraph-rspec (~> 0.4.1)
