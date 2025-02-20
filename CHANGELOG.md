@@ -1,3 +1,36 @@
+## 3.41.0-alpha.1 (2025-02-20)
+
+### ⚠️ Security updates (1 change)
+
+- [[Security] Bump nokogiri from 1.18.2 to 1.18.3](dependabot-gitlab/dependabot@43314bb17340fb0eded9370edcc6f37310cab420) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3430
+
+### 🚀 New features (1 change)
+
+- [Add support for bun ecosystem](dependabot-gitlab/dependabot@37e7b4bded542e3eaab656021ca86d2190d0ec26) by @andrcuns. See merge request dependabot-gitlab/dependabot!3418
+
+### 📦 Dependency updates (2 changes)
+
+- [Bump dependabot-omnibus from 0.297.0 to 0.297.2](dependabot-gitlab/dependabot@19dca8337508fc28230bdcf5988e0ee448608fe8) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3434
+- [Bump redis from 5.3.0 to 5.4.0](dependabot-gitlab/dependabot@a4d688bed6412f1a6cc633226e30b47e4ec4b116) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3433
+
+### 📦🔧 Development dependency updates (9 changes)
+
+- [Bump simplecov-console from 0.9.2 to 0.9.3](dependabot-gitlab/dependabot@34f2d53e7d9dae8f5bfa1a8da325df6e041e47c2) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3429
+- [Bump rubocop from 1.72.1 to 1.72.2](dependabot-gitlab/dependabot@6c23ec65aa9fdf49a5682bcd65cf40627636c4ef) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3427
+- [Bump prettier from 3.5.0 to 3.5.1](dependabot-gitlab/dependabot@13541fdcdcd348e146dace7a112e4e61e602b611) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3426
+- [Bump docker-compose from 1.1.0 to 1.1.1](dependabot-gitlab/dependabot@adb87680a193be3890661d1d8da5fb2a9c9d63bf) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3425
+- [Bump allure-playwright from 3.1.0 to 3.2.0](dependabot-gitlab/dependabot@d647d5cb9a849caba5d638df775869a11a9cbb10) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3424
+- [Bump @types/node from 22.13.1 to 22.13.4](dependabot-gitlab/dependabot@6ec83d1893e4b0c3d8a06b81c333c54c49904eec) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3423
+- [Bump rubocop-rspec from 3.4.0 to 3.5.0](dependabot-gitlab/dependabot@da5a3c677a5d0880c70ca269c783be86957bd2ed) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3421
+- [Bump rubocop-rails from 2.30.0 to 2.30.1](dependabot-gitlab/dependabot@111361b0a4179fbcc9b9b953642508f5a477a1da) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3420
+- [Bump rubocop-rails from 2.29.1 to 2.30.0](dependabot-gitlab/dependabot@1f72fb2676af5bdc17ae498b434fd455a983c22c) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3416
+
+### 🔧 CI changes (3 changes)
+
+- [Update registry.gitlab.com/dependabot-gitlab/ci-images/release-cli Docker tag to v0.22](dependabot-gitlab/dependabot@687c4a3e7a83d9dcb593169bfd44f1e1e63eaf91) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3428
+- [Run full dependency update flow test before automated version bumps](dependabot-gitlab/dependabot@3f3fef3fbf8ba0db8e838486fa36236786a85d4c) by @andrcuns. See merge request dependabot-gitlab/dependabot!3422
+- [Build nightly images before automated release](dependabot-gitlab/dependabot@663a738d890037c1aaa11b162687fabe0fc7aa29) by @andrcuns. See merge request dependabot-gitlab/dependabot!3419
+
 ## 3.40.1-alpha.1 (2025-02-16)
 
 ### 🐞 Bug Fixes (2 changes)
