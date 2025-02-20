@@ -28,7 +28,7 @@ gem "parser", "~> 3.3.6.0"
 gem "puma", "~> 6.6"
 gem "rails", "~> 8.0.1"
 gem "rainbow", "~> 3.1"
-gem "redis", "~> 5.3"
+gem "redis", "~> 5.4"
 gem "request_store", "~> 1.7"
 gem "request_store-sidekiq", "~> 0.1.0"
 gem "sentry-rails", "~> 5.22", require: false
