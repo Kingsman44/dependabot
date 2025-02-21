@@ -1,3 +1,14 @@
+## 3.42.0-alpha.1 (2025-02-21)
+
+### 📦 Dependency updates (2 changes)
+
+- [Bump dependabot-omnibus from 0.297.2 to 0.298.0](dependabot-gitlab/dependabot@e6e48de54d61a88df4f99fa0cb0ffd8b614d10bb) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3437
+- [Update docker Docker tag to v28](dependabot-gitlab/dependabot@270bd05c61a17ac2a124ad55e2884bffb2090f87) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3436
+
+### 🚀 Deployment changes (1 change)
+
+- [Bump gitlab-org/cluster-integration/gitlab-agent/agentk in /deploy/agent](dependabot-gitlab/dependabot@91104a79020b42936751e801e9520c4ddf178f46) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3438
+
 ## 3.41.0-alpha.1 (2025-02-20)
 
 ### ⚠️ Security updates (1 change)
