@@ -414,7 +414,7 @@ include:
 .release_image:
   stage: release
   image:
-    name: quay.io/containers/skopeo:v1.17.0
+    name: quay.io/containers/skopeo:v1.18.0
     entrypoint: [""]
   variables:
     DOCKERHUB_IMAGE: docker.io/andrcuns/dependabot-gitlab
