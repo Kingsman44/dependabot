@@ -1,3 +1,40 @@
+## 3.43.0-alpha.1 (2025-03-05)
+
+### ⚠️ Security updates (1 change)
+
+- [[Security] Bump rack from 3.1.10 to 3.1.11](dependabot-gitlab/dependabot@d439e3f46d74cd69de8b927dde4b1b3bd44af4a3) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3464
+
+### 📦 Dependency updates (5 changes)
+
+- [Bump dependabot-omnibus from 0.298.0 to 0.299.0](dependabot-gitlab/dependabot@565e7d1a684cc5e60f05621e20aeccc5c3ffc974) by @andrcuns. See merge request dependabot-gitlab/dependabot!3451
+- [Bump turbo-rails from 2.0.11 to 2.0.13](dependabot-gitlab/dependabot@b69a2687f9a7482e680e625f252534271802e04c) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3461
+- [Update docker Docker tag to v28.0.1](dependabot-gitlab/dependabot@470322537a41519f1ca624c53c9514e3f588ea4f) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3448
+- [Bump mongoid from 9.0.5 to 9.0.6](dependabot-gitlab/dependabot@3bb9eece43109f948dc1f623a84c7b8492f1daff) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3444
+- [Bump anyway_config from 2.7.0 to 2.7.1](dependabot-gitlab/dependabot@a24d7a301903501261922e180f9183e8ac03bc4c) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3443
+
+### 📦🔧 Development dependency updates (7 changes)
+
+- [Bump rubocop from 1.72.2 to 1.73.2](dependabot-gitlab/dependabot@7a32f2c461ba26a420c3495d7cd4cc82694d0fcb) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3462
+- [Bump prettier from 3.5.1 to 3.5.3](dependabot-gitlab/dependabot@8dd6750a738ece453d4b9a33ed99a8188fb494f6) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3460
+- [Bump axios from 1.7.9 to 1.8.1](dependabot-gitlab/dependabot@66a9090481efbf911cfd3bbb82e5791f2bfaf81b) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3459
+- [Bump @types/node from 22.13.4 to 22.13.9](dependabot-gitlab/dependabot@b8e439d275c493baf339df85072bcd1320cc600e) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3458
+- [Bump rubocop-rails from 2.30.1 to 2.30.3](dependabot-gitlab/dependabot@c4ecc440aecbeceecab0280145c9627d4d0bc50c) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3456
+- [Bump solargraph from 0.51.2 to 0.52.0](dependabot-gitlab/dependabot@b9ee770a1b4d261e2a01e2047963846d1ac0007d) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3453
+- [Bump git from 2.3.3 to 3.0.0](dependabot-gitlab/dependabot@d0af5c8f48465589bdc6faa6552c2eb02cff851b) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3449
+
+### 🔧 CI changes (1 change)
+
+- [Update quay.io/containers/skopeo Docker tag to v1.18.0](dependabot-gitlab/dependabot@06c733777786b0477d071f706967eaba43fe6def) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3454
+
+### 🧰 Maintenance (1 change)
+
+- [Disable experimental type stripping in e2e tests](dependabot-gitlab/dependabot@38e98706826127ca493bc6a6383004b5bef5e494) by @andrcuns. See merge request dependabot-gitlab/dependabot!3463
+
+### 🚀 Deployment changes (2 changes)
+
+- [Bump hashicorp/kubernetes from 2.35.1 to 2.36.0 in /deploy](dependabot-gitlab/dependabot@edf9b29a23cef8ab68a929d1f63c24423d398ffa) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3457
+- [Bump gitlab-org/cluster-integration/gitlab-agent/agentk in /deploy/agent](dependabot-gitlab/dependabot@b335c0763f4e97dc7ee8e3b24ac1819507107e92) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3452
+
 ## 3.42.0-alpha.1 (2025-02-21)
 
 ### 📦 Dependency updates (2 changes)
