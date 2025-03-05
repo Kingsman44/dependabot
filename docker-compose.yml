@@ -95,7 +95,7 @@ services:
       - redis-data:${REDIS_DATA_DIR:-/data}
 
   mongodb:
-    image: ${MONGODB_IMAGE:-mongo:8.0.4}
+    image: ${MONGODB_IMAGE:-mongo:8.0.5}
     volumes:
       - mongodb-data:${MONGODB_DATA_DIR:-/data/db}
 
