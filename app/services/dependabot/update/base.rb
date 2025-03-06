@@ -13,13 +13,15 @@ module Dependabot
         @project_name = project_name
         @ignore_rules = ignore_rules
         @dependency_name = dependency_name
+        @repo_contents_path = Rails.root.join("tmp", "repo-contents", project_name).to_s
 
         ENV["DEPENDABOT_JOB_ID"] = run_id.presence || SecureRandom.uuid
+        ENV["DEPENDABOT_REPO_CONTENTS_PATH"] = @repo_contents_path
       end
 
       private
 
-      attr_reader :project_name, :ignore_rules, :dependency_name
+      attr_reader :project_name, :ignore_rules, :dependency_name, :repo_contents_path
 
       # :nocov:
 
@@ -91,13 +93,6 @@ module Dependabot
           credentials: credentials,
           repo_contents_path: repo_contents_path
         )
-      end
-
-      # Get cloned repository path
-      #
-      # @return [String]
-      def repo_contents_path
-        @repo_contents_path ||= Rails.root.join("tmp", "repo-contents", project_name).to_s
       end
 
       # Config entry for specific package ecosystem and directory
