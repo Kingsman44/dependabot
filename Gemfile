@@ -61,7 +61,7 @@ group :test do
   gem "rspec-rails", "~> 7.1.1"
   gem "rspec-sidekiq", "~> 5.0", require: false
   gem "rubocop", "~> 1.73.2", require: false
-  gem "rubocop-factory_bot", "~> 2.26", require: false
+  gem "rubocop-factory_bot", "~> 2.27", require: false
   gem "rubocop-performance", "~> 1.24.0", require: false
   gem "rubocop-rails", "~> 2.30", require: false
   gem "rubocop-rspec", "~> 3.5", require: false
