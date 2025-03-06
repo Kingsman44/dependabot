@@ -1,3 +1,17 @@
+## 3.43.1-alpha.1 (2025-03-06)
+
+### 🐞 Bug Fixes (1 change)
+
+- [Store repo contents path in environment variable](dependabot-gitlab/dependabot@3968610b10f5a16a0dca0ac8a0b2f51c65ff1572) by @andrcuns. See merge request dependabot-gitlab/dependabot!3467
+
+### 📦🔧 Development dependency updates (1 change)
+
+- [Bump rubocop-factory_bot from 2.26.1 to 2.27.0](dependabot-gitlab/dependabot@28ebafecd0eec862aaf761175d4707fca040eb46) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3466
+
+### 🔧 CI changes (1 change)
+
+- [Do not auto-bump version if release-test fails](dependabot-gitlab/dependabot@024331d0001a1c095c094602dfee363b962850b0) by @andrcuns.
+
 ## 3.43.0-alpha.1 (2025-03-05)
 
 ### ⚠️ Security updates (1 change)
