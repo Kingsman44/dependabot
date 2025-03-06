@@ -292,6 +292,8 @@ bump-version:
   needs:
     - job: release-image
       optional: true
+    - job: release-test
+      optional: true
 
 # ======================================================================================================================
 # Deploy Stage
