@@ -30,6 +30,7 @@ ecosystems=(
   gitsubmodule
   swift
   devcontainers
+  docker-compose
 )
 
 function skopeo_copy() {

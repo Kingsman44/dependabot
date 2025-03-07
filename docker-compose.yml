@@ -25,6 +25,8 @@ x-environment: &environment_variables
   #  terraform
   #  elm
   #  gitsubmodule
+  #  bun
+  #  docker-compose
   #
   SETTINGS__UPDATER_IMAGE_PATTERN: "${UPDATER_IMAGE_PATTERN:-andrcuns/dependabot-gitlab-%<package_ecosystem>s:3.44.0-alpha.1}"
   # Persistance

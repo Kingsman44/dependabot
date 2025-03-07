@@ -16,18 +16,21 @@ class DependabotEcosystem
   CARGO = "cargo"
   SWFT = "swift"
   DEVCONTAINERS = "devcontainers"
+  DOCKER_COMPOSE = "docker-compose"
 
   PACKAGE_ECOSYSTEM_MAPPING = {
-    NPM => "npm_and_yarn",
-    GO => "go_modules",
-    GIT => "submodules",
-    MIX => "hex"
+    NPM => Dependabot::NpmAndYarn::ECOSYSTEM,
+    GO => Dependabot::GoModules::PACKAGE_MANAGER,
+    MIX => Dependabot::Hex::PACKAGE_MANAGER,
+    DOCKER_COMPOSE => Dependabot::DockerCompose::ECOSYSTEM,
+    GIT => "submodules"
   }.freeze
 
   PACKAGE_MANAGER_MAPPING = {
-    "npm_and_yarn" => NPM,
-    "go_modules" => GO,
-    "submodules" => GIT,
-    "hex" => MIX
+    Dependabot::NpmAndYarn::ECOSYSTEM => NPM,
+    Dependabot::GoModules::PACKAGE_MANAGER => GO,
+    Dependabot::Hex::PACKAGE_MANAGER => MIX,
+    Dependabot::DockerCompose::ECOSYSTEM => DOCKER_COMPOSE,
+    "submodules" => GIT
   }.freeze
 end
