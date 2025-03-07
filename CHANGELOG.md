@@ -1,3 +1,13 @@
+## 3.44.0-alpha.1 (2025-03-07)
+
+### 📦 Dependency updates (1 change)
+
+- [Bump dependabot-omnibus from 0.299.0 to 0.300.0](dependabot-gitlab/dependabot@87afc9a5952f5206858c4b221ee111ad4e58e00d) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3469
+
+### 🔧 CI changes (1 change)
+
+- [Switch to glab cli for release job](dependabot-gitlab/dependabot@4c64704ba3674632c22ab9e38e713b87e8d43ec3) by @andrcuns. See merge request dependabot-gitlab/dependabot!3468
+
 ## 3.43.1-alpha.1 (2025-03-06)
 
 ### 🐞 Bug Fixes (1 change)
