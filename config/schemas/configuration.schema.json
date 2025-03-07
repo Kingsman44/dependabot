@@ -95,7 +95,8 @@
             "elm",
             "gitsubmodule",
             "swift",
-            "devcontainers"
+            "devcontainers",
+            "docker-compose"
           ]
         },
         "directory": {
