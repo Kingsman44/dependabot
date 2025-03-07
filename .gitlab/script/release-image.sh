@@ -31,6 +31,7 @@ ecosystems=(
   swift
   devcontainers
   docker-compose
+  bun
 )
 
 function skopeo_copy() {
