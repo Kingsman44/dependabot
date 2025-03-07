@@ -60,15 +60,6 @@
     },
     {
       "fileMatch": [
-        "^docker-compose\\.yml"
-      ],
-      "matchStrings": [
-        "image: \\$\\{\\w+:-(?<depName>.*?):(?<currentValue>.*?)\\}"
-      ],
-      "datasourceTemplate": "docker"
-    },
-    {
-      "fileMatch": [
         "Dockerfile\\.core"
       ],
       "matchStrings": [
@@ -101,10 +92,12 @@
   "packageRules": [
     {
       "matchFiles": [
-        ".docker-compose.yml",
         "Dockerfile\\.core"
       ],
-      "labels": ["dependencies", "docker"],
+      "labels": [
+        "dependencies",
+        "docker"
+      ],
       "commitBody": "changelog: dependency"
     },
     {

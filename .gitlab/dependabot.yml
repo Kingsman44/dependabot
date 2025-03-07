@@ -27,6 +27,22 @@ updates:
       - dependency-name: parser
       - dependency-name: uri
     open-pull-requests-limit: 10
+  - package-ecosystem: docker-compose
+    directories:
+      - /
+    schedule:
+      interval: daily
+    commit-message:
+      trailers:
+        - changelog: dependency
+  - package-ecosystem: docker-compose
+    directories:
+      - /.devcontainer
+    schedule:
+      interval: daily
+    commit-message:
+      trailers:
+        - changelog: dev-dependency
   - package-ecosystem: npm
     directory: /
     schedule:
