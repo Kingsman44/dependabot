@@ -153,9 +153,9 @@ reek:
     - job: cache-dependencies
       optional: true
 
-semgrep:
+gitlab-sast:
   extends:
-    - .semgrep_sast
+    - .gitlab_sast
     - .rules:main
   needs: []
 

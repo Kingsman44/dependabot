@@ -256,9 +256,9 @@ include:
   script:
     - bundle exec reek --color --progress --force-exclusion --sort-by smelliness .
 
-.semgrep_sast:
+.gitlab_sast:
   stage: static analysis
-  extends: semgrep-sast
+  extends: gitlab-advanced-sast
 
 .dependency_scan:
   stage: static analysis
