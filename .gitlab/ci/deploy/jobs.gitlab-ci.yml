@@ -7,7 +7,7 @@
   policy: pull
 
 default:
-  image: registry.gitlab.com/dependabot-gitlab/ci-images/helm-terraform:3.16-1.9
+  image: registry.gitlab.com/dependabot-gitlab/ci-images/helm-terraform:3.17-1.11
   interruptible: true
   cache: *cache
 
@@ -28,7 +28,7 @@ variables:
 # Jobs
 # ======================================================================================================================
 .update_agent:
-  image: registry.gitlab.com/dependabot-gitlab/ci-images/helm-terraform-kubectl:3.15-1.9-1.30
+  image: registry.gitlab.com/dependabot-gitlab/ci-images/helm-terraform-kubectl:3.17-1.11-1.32
   stage: .pre
   before_script:
     - chmod 600 $KUBECONFIG
