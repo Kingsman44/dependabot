@@ -274,6 +274,10 @@
     - <<: *merge_train
       changes: *dependency_changes
 
+.rules:container-scan:
+  rules:
+    - !reference [.rules:build-ecosystem-images, rules]
+
 # ---------------------------------------------------------------------------------------------
 # Test stage rules
 # ---------------------------------------------------------------------------------------------

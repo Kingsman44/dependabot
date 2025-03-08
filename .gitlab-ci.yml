@@ -38,6 +38,7 @@ variables:
   SAST_DISABLED: "true"
   CODE_QUALITY_DISABLED: "true"
   LICENSE_MANAGEMENT_DISABLED: "true"
+  CONTAINER_SCANNING_DISABLED: "true"
   # Misc
   CODACY_VERSION: "14.0.11"
   DOCKER_VERSION: "28.0"
@@ -163,6 +164,11 @@ dependency-scan:
     - .dependency_scan
     - .rules:dependency-scan
   needs: []
+
+container-scan:
+  extends:
+    - .container_scan
+    - .rules:container-scan
 
 # ======================================================================================================================
 # Test Stage
