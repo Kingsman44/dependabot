@@ -35,6 +35,8 @@ updates:
     commit-message:
       trailers:
         - changelog: dependency
+    ignore:
+      - dependency-name: andrcuns/dependabot-gitlab
   - package-ecosystem: docker-compose
     directories:
       - /.devcontainer
