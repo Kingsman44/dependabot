@@ -285,10 +285,12 @@ will set random hour between hours 9 and 17.
 
 #### Interval types
 
-Unlike [github native](https://docs.github.com/en/code-security/supply-chain-security/keeping-your-dependencies-updated-automatically/configuration-options-for-dependency-updates#scheduleinterval), `schedule.interval` supports 2 different daily interval types:
+Unlike [github native](https://docs.github.com/en/code-security/supply-chain-security/keeping-your-dependencies-updated-automatically/configuration-options-for-dependency-updates#scheduleinterval), `schedule.interval` supports 4 different interval types:
 
 - `daily` - runs every day
 - `weekday` - runs on weekdays, Mon-Fri
+- `weekly` - runs once a week
+- `monthly` - runs once a month
 
 ### Allow/ignore
 
