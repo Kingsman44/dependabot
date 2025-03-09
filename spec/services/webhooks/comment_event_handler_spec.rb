@@ -6,7 +6,8 @@ describe Webhooks::CommentEventHandler, :integration do
       discussion_id: discussion_id,
       note: command,
       project_name: project.name,
-      mr_iid: mr_iid
+      mr_iid: mr_iid,
+      state: state
     )
   end
 
@@ -15,6 +16,7 @@ describe Webhooks::CommentEventHandler, :integration do
   let(:mr_iid) { project.merge_requests.first.iid }
   let(:job) { Mr::RecreateJob }
   let(:discussion_id) { "11r4" }
+  let(:state) { "opened" }
 
   before do
     allow(Gitlab::ClientWithRetry).to receive(:current) { gitlab }
@@ -67,6 +69,22 @@ describe Webhooks::CommentEventHandler, :integration do
       action
 
       expect(Mr::RecreateJob).to have_received(:perform_later).with(project.name, mr_iid, discussion_id)
+    end
+  end
+
+  context "with merged mr" do
+    let(:command) { "$dependabot recreate" }
+    let(:project) { create(:project_with_mr) }
+    let(:state) { "merged" }
+
+    it "raises error and adds reply" do
+      expect(action).to eq({ message: "Merge request is not in open state", skipped: true })
+      expect(Gitlab::MergeRequest::DiscussionReplier).to have_received(:call).with(
+        project_name: project.name,
+        discussion_id: discussion_id,
+        mr_iid: mr_iid,
+        note: ":x: Merge request is not in open state, please reopen it first!"
+      )
     end
   end
 end
