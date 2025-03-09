@@ -26,6 +26,7 @@ updates:
       - dependency-name: dependabot-omnibus
       - dependency-name: parser
       - dependency-name: uri
+        update-types: ["version-update:semver-major"]
     open-pull-requests-limit: 10
   - package-ecosystem: docker-compose
     directories:
