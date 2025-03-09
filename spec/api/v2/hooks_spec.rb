@@ -82,7 +82,8 @@ describe V2::Hooks, :aggregate_failures, type: :request do
             discussion_id: body.dig(:object_attributes, :discussion_id),
             note: body.dig(:object_attributes, :note),
             project_name: body.dig(:project, :path_with_namespace),
-            mr_iid: body.dig(:merge_request, :iid)
+            mr_iid: body.dig(:merge_request, :iid),
+            state: body.dig(:merge_request, :state)
           )
         end
       end
