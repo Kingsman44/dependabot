@@ -43,6 +43,7 @@ module V2
           Webhooks::CommentEventHandler.call(
             project_name: project_name,
             mr_iid: params.dig(:merge_request, :iid),
+            state: params.dig(:merge_request, :state),
             discussion_id: params.dig(:object_attributes, :discussion_id),
             note: params.dig(:object_attributes, :note)
           )

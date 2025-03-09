@@ -6,24 +6,36 @@ module Webhooks
     # @param [String] note
     # @param [String] project_name
     # @param [Number] mr_iid
-    def initialize(project_name:, discussion_id:, note:, mr_iid:)
+    # @param [String] state
+    def initialize(project_name:, discussion_id:, note:, mr_iid:, state:)
       super(project_name)
 
       @discussion_id = discussion_id
       @comment = note
       @mr_iid = mr_iid
+      @state = state
     end
 
     def call
       return invalid_command unless actionable_comment?
       return mr_not_found unless mr
+      return closed_mr if state != "opened"
 
       send(action)
     end
 
     private
 
-    attr_reader :comment, :mr_iid, :discussion_id
+    attr_reader :comment, :mr_iid, :discussion_id, :state
+
+    # Skip commands for merge requests not in open state
+    #
+    # @return [Hash]
+    def closed_mr
+      reply_status(":x: Merge request is not in open state, please reopen it first!")
+
+      skip_response("Merge request is not in open state")
+    end
 
     # Skip commands not matching command pattern
     #

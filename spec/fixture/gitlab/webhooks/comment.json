@@ -9,6 +9,7 @@
     "note": "test comment"
   },
   "merge_request": {
-    "iid": 69
+    "iid": 69,
+    "state": "opened"
   }
 }
