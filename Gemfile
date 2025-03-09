@@ -42,7 +42,7 @@ gem "stimulus-rails", "~> 1.3"
 gem "terminal-table", "~> 4.0"
 gem "turbo-rails", "~> 2.0"
 gem "tzinfo-data", "~> 1.2025"
-gem "uri", "~> 0.13.1" # pin uri for compatibility with dependabot-core
+gem "uri", "~> 0.13.2" # pin uri for compatibility with dependabot-core
 gem "warning", "~> 1.5", require: false
 gem "yabeda-prometheus", "~> 0.9.1", require: false
 gem "yabeda-sidekiq", "~> 0.12.0", require: false
