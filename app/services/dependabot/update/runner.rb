@@ -120,27 +120,38 @@ module Dependabot
       # @return [void]
       def update
         directories.each_with_object({ mr: Set.new, security_mr: Set.new }) do |update_directory, created_mrs|
-          execution_context&.store(:directory, update_directory[:name]) if glob?(directory)
+          execution_context.store(:directory, update_directory[:name]) if glob?(directory)
 
           update_directory[:dependencies].each do |dependency|
-            updated_dependency = update_dependency(dependency, update_directory[:files])
-
-            result = create_dependency_update_mr(updated_dependency, created_mrs)
-            # go to next dep if
-            # * new mr was created
-            # * existing mr was updated
-            next if result == UPDATE_PERFORMED
-
-            Operations::VulnerabilityIssueCreation.call(project, updated_dependency, config_entry)
-            Operations::ObsoleteVulnerabilityIssueCleanup.call(project, updated_dependency, config_entry)
-            # skip obsolete mr cleanup if
-            # * limit was reached, because it's possible that open mr exists if overall limit got reduced
-            # * unknown error occurred, which could lead to closing open mr
-            next if result
-
-            Operations::ObsoleteMrCleanup.call(project, updated_dependency, updated_dependency.directory)
+            process_dependency(dependency, update_directory[:files], created_mrs)
           end
         end
+      end
+
+      # Process dependency
+      #
+      # @param [Dependabot::Dependency] dependency
+      # @param [Array<Dependabot::DependencyFile>] files
+      # @param [Hash] created_mrs
+      # @return [void]
+      def process_dependency(dependency, files, created_mrs)
+        execution_context.store(:dependency, dependency.name)
+        updated_dependency = update_dependency(dependency, files)
+
+        result = create_dependency_update_mr(updated_dependency, created_mrs)
+        # go to next dep if
+        # * new mr was created
+        # * existing mr was updated
+        return if result == UPDATE_PERFORMED
+
+        Operations::VulnerabilityIssueCreation.call(project, updated_dependency, config_entry)
+        Operations::ObsoleteVulnerabilityIssueCleanup.call(project, updated_dependency, config_entry)
+        # skip obsolete mr cleanup if
+        # * limit was reached, because it's possible that open mr exists if overall limit got reduced
+        # * unknown error occurred, which could lead to closing open mr
+        return if result
+
+        Operations::ObsoleteMrCleanup.call(project, updated_dependency, updated_dependency.directory)
       end
 
       # Create or update dependency update merge request

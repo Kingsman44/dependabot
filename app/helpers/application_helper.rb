@@ -66,10 +66,10 @@ module ApplicationHelper
   # @return [void]
   def log(level, message, tags: [])
     context_tag = execution_context.then do |context|
-      next unless context
+      next if context.blank?
 
       job = context[:job]
-      details = context.except(:job).values.join("=>")
+      details = context.except(:job, :dependency).values.join("=>")
       next job if details.blank?
 
       "#{job}: #{details}"
@@ -83,7 +83,7 @@ module ApplicationHelper
   #
   # @return [Hash]
   def execution_context
-    RequestStore.fetch(:context) { [] }.last
+    RequestStore.fetch(:context) { [] }.last || {}
   end
 
   # Process is running within dependency update job context
@@ -111,14 +111,14 @@ module ApplicationHelper
   # Dependency update job details
   #
   # @param [String] job
-  # @param [String] project_name
+  # @param [String] project
   # @param [String] ecosystem
   # @param [String] directory
   # @return [Hash]
-  def job_details(job:, project_name:, ecosystem:, directory:)
+  def job_details(job:, project:, ecosystem:, directory:)
     directory = directory == "/" ? nil : directory if directory
 
-    { job: job, project_name: project_name, ecosystem: ecosystem, directory: directory }.compact
+    { job: job, project: project, ecosystem: ecosystem, directory: directory }.compact
   end
 
   module_function :gitlab,

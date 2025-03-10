@@ -19,7 +19,7 @@ class UpdateRunnerJob < ApplicationJob
     )
     job_context = job_details(
       job: "dep-update",
-      project_name: project_name,
+      project: project_name,
       ecosystem: package_ecosystem,
       directory: directory
     )

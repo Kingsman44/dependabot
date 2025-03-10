@@ -62,7 +62,7 @@ module Dependabot
         # @return [void]
         def call
           gitlab.projects(min_access_level: 30, per_page: 50).auto_paginate do |project|
-            run_within_context({ job: "project-registration", name: project.name }) do
+            run_within_context({ job: "project-registration", project: project.name }) do
               log(:info, "Processing project #{project.path_with_namespace.bold}")
               next unless sync?(project)
 
