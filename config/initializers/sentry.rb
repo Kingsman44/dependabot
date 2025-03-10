@@ -19,6 +19,8 @@ Sentry.init do |config|
 
   config.before_send = lambda do |event, _hint|
     ApplicationHelper.execution_context&.each { |key, value| event.tags[key.to_s] = value }
+
+    event
   end
 
   # Sentry performance and profiling
