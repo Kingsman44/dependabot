@@ -17,6 +17,10 @@ Sentry.init do |config|
   config.logger = CustomLogger.logger(source: "sentry", logdev: :file)
   config.excluded_exceptions += AppConfig.sentry_ignored_errors if AppConfig.sentry_ignored_errors
 
+  config.before_send = lambda do |event, _hint|
+    ApplicationHelper.execution_context&.each { |key, value| event.tags[key.to_s] = value }
+  end
+
   # Sentry performance and profiling
   config.profiles_sample_rate = AppConfig.sentry_profiles_sample_rate
   config.traces_sampler = lambda do |sampling_context|
