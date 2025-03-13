@@ -60,7 +60,7 @@ group :test do
   gem "rspec_junit_formatter", "~> 0.6.0"
   gem "rspec-rails", "~> 7.1.1"
   gem "rspec-sidekiq", "~> 5.1", require: false
-  gem "rubocop", "~> 1.73.2", require: false
+  gem "rubocop", "~> 1.74.0", require: false
   gem "rubocop-factory_bot", "~> 2.27", require: false
   gem "rubocop-performance", "~> 1.24.0", require: false
   gem "rubocop-rails", "~> 2.30", require: false
