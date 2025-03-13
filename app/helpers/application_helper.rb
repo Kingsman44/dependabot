@@ -69,7 +69,7 @@ module ApplicationHelper
       next if context.blank?
 
       job = context[:job]
-      details = context.except(:job, :dependency).values.join("=>")
+      details = context.except(:job, :dependency, :component).values.join("=>")
       next job if details.blank?
 
       "#{job}: #{details}"
@@ -99,7 +99,7 @@ module ApplicationHelper
   # @param [Boolean] dependency_updates
   # @return [void]
   def run_within_context(context, dependency_updates: false)
-    RequestStore.fetch(:context) { [] }.push(context)
+    RequestStore.fetch(:context) { [] }.push({ **context, component: AppConfig.app_component }.compact)
     RequestStore[:dependency_updates] = dependency_updates
 
     yield
