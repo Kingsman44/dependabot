@@ -331,9 +331,10 @@ GEM
     grape-swagger-representable (0.2.2)
       grape-swagger (>= 0.31.0)
       representable
-    graphql (2.4.8)
+    graphql (2.4.13)
       base64
       fiber-storage
+      logger
     graphql-client (0.25.0)
       activesupport (>= 3.0)
       graphql (>= 1.13.0)
