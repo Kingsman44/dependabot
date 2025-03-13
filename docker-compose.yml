@@ -88,6 +88,7 @@ x-environment: &environment_variables
 x-updater:
   network_mode: "host"
   environment:
+    SETTINGS__APP_COMPONENT: updater
     <<: *environment_variables
 
 services:
@@ -134,6 +135,7 @@ services:
     environment:
       <<: *environment_variables
       RAILS_SERVE_STATIC_FILES: "true"
+      SETTINGS__APP_COMPONENT: web
     ports:
       - 3000:3000
     entrypoint: kube/compose-entrypoint.sh
@@ -159,6 +161,7 @@ services:
       DOCKER_HOST: tcp://docker:2376
       DOCKER_CERT_PATH: "/certs/client"
       DOCKER_TLS_VERIFY: 1
+      SETTINGS__APP_COMPONENT: worker
       SETTINGS__UPDATER_TEMPLATE_PATH: ${UPDATER_TEMPLATE_PATH:-docker-compose.yml}
       SETTINGS__SIDEKIQ_ALIVE_KEY_TTL:
     entrypoint: kube/compose-entrypoint.sh

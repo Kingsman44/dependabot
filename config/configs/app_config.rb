@@ -34,7 +34,9 @@ class AppConfig < ApplicationConfig
               # sidekiq health check configuration
               sidekiq_alive_key_ttl: 60,
               # force ssl
-              force_ssl: false
+              force_ssl: false,
+              # application component
+              app_component: nil
 
   # Gitlab url with removed trailing slash
   #
