@@ -1,3 +1,66 @@
+## 3.45.0-alpha.1 (2025-03-14)
+
+### ⚠️ Security updates (3 changes)
+
+- [[Security] Bump graphql from 2.4.8 to 2.4.13](dependabot-gitlab/dependabot@5962c7dedab1abdb25c32c546095142cdd40476f) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3495
+- [[Security] Bump rack from 3.1.11 to 3.1.12](dependabot-gitlab/dependabot@c70c40efc9cd3bdd0c2e15addd76d073f5c97544) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3489
+- [[Security] Bump uri from 0.13.1 to 0.13.2](dependabot-gitlab/dependabot@88f3909a8bb9f6b2280b4e4fcba7fa732abbef56) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3478
+
+### 🚀 New features (1 change)
+
+- [Add docker compose ecosystem support](dependabot-gitlab/dependabot@8b2013ea6159d993b4df51facee813a7cb150474) by @andrcuns. See merge request dependabot-gitlab/dependabot!3470
+
+### 🔬 Improvements (4 changes)
+
+- [Add app component to context reported to sentry](dependabot-gitlab/dependabot@a2fed38d0cb163a696d16d9caacdd17af746e42f) by @andrcuns. See merge request dependabot-gitlab/dependabot!3496
+- [Use event processor for sentry tags and add dependency tag](dependabot-gitlab/dependabot@af95558b0e1a250ab62c4ed1f9846c46e2637eea) by @andrcuns. See merge request dependabot-gitlab/dependabot!3488
+- [Add execution context info to sentry errors](dependabot-gitlab/dependabot@b52038199e5b32f0bc0c14c4a7f515d2e395d5e3) by @andrcuns. See merge request dependabot-gitlab/dependabot!3482
+- [Do not process recreate command for closed merge request](dependabot-gitlab/dependabot@ab5a79c12cb079f448238daa5f51c7d87da70f31) by @andrcuns. See merge request dependabot-gitlab/dependabot!3480
+
+### 🐞 Bug Fixes (3 changes)
+
+- [Fix incorrect return in before_send sentry hook](dependabot-gitlab/dependabot@8c9892d274f184ea8afe8068238fd7c6ff256335) by @andrcuns. See merge request dependabot-gitlab/dependabot!3487
+- [Add docker-compose ecosystem to config schema](dependabot-gitlab/dependabot@25248093f94356c4b34a94a86f0afc5c8cf4bd44) by @andrcuns.
+- [Add missing bun ecosystem to image release script](dependabot-gitlab/dependabot@53a55c0a1231a7f94f32af33b11e42c002625bda) by @andrcuns.
+
+### 📦 Dependency updates (3 changes)
+
+- [Bump dependabot-omnibus from 0.300.0 to 0.301.0](dependabot-gitlab/dependabot@8ac1bc790fa4110d8bfcd3bb70e91c91de772c4a) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3497
+- [Bump sentry-rails from 5.22.4 to 5.23.0](dependabot-gitlab/dependabot@406bc55efb785cf3b7fbfa7767e92df2054f5de0) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3491
+- [Bump rails from 8.0.1 to 8.0.2](dependabot-gitlab/dependabot@805809d5eee108e232285aaf3fb82a452e969cb6) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3490
+
+### 📦🔧 Development dependency updates (9 changes)
+
+- [Bump rubocop-factory_bot from 2.27.0 to 2.27.1](dependabot-gitlab/dependabot@f3632d77a15a692276bbc2fa29033ea860036f89) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3494
+- [Bump rubocop from 1.73.2 to 1.74.0](dependabot-gitlab/dependabot@5c7d19dc3e9174309e6d2117524382e016025a68) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3493
+- [[Security] Bump axios from 1.8.1 to 1.8.2](dependabot-gitlab/dependabot@3bb808947d0b405d63851721a299eaae7d5bdab1) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3486
+- [Bump @types/node from 22.13.9 to 22.13.10](dependabot-gitlab/dependabot@16ed87f5b7a65c13178115f68c8e6c664de7d390) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3485
+- [Bump @playwright/test from 1.50.1 to 1.51.0](dependabot-gitlab/dependabot@9e6fd20ce06e8b0aa5fb1a8e937193d7580c50d6) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3483
+- [Bump rubocop-rspec_rails from 2.30.0 to 2.31.0](dependabot-gitlab/dependabot@773dcc73f292d74d0f5427437abd45f03e24dafb) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3481
+- [Bump rspec-sidekiq from 5.0.0 to 5.1.0](dependabot-gitlab/dependabot@adbcc46f76816159c542132b0915c30f162d9e89) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3474
+- [Bump mongo from 8.0.4 to 8.0.5 in /.devcontainer](dependabot-gitlab/dependabot@7644fc4eb61e79530900c23041f5429826a4cf26) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3472
+- [Bump redis from 7.4.1 to 7.4.2 in /.devcontainer](dependabot-gitlab/dependabot@70afef955b833bb69117843368741abb76d98602) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3471
+
+### 🔧 CI changes (3 changes)
+
+- [Use gitlab advanced security testing analyzer](dependabot-gitlab/dependabot@141a0823a559bc3c190aaf3d7416b23fe4dbe72c) by @andrcuns. See merge request dependabot-gitlab/dependabot!3477
+- [Add container scanning ci job](dependabot-gitlab/dependabot@923f76352b82432d43e7e47c4c047afd90fb6cc8) by @andrcuns. See merge request dependabot-gitlab/dependabot!3477
+- [Update CI deployment image versions](dependabot-gitlab/dependabot@c6c6364cf3d6233fa70cf3503b09394a3b97ca5e) by @andrcuns.
+
+### 🧰 Maintenance (2 changes)
+
+- [Use plugins in rubocop.yml file](dependabot-gitlab/dependabot@57a41a86e33646bb212205aeabc4ec9ec37cecbf) by @andrcuns.
+- [Manage docker compose dependencies with dependabot](dependabot-gitlab/dependabot@5c99fe4c301dbbdfac519cf2114cf4fc8778d446) by @andrcuns.
+
+### 📄 Documentation updates (2 changes)
+
+- [Add missing supported schedule interval types to documentation](dependabot-gitlab/dependabot@5f97d811db5439db507499ffdfc8947e6d616b30) by @andrcuns. See merge request dependabot-gitlab/dependabot!3473
+- [Display correct size for compose image badge](dependabot-gitlab/dependabot@6c28d7e9c4a0727dea0ba5871da15d2dfa5c751d) by @andrcuns.
+
+### 🚀 Deployment changes (1 change)
+
+- [Bump gitlab-org/cluster-integration/gitlab-agent/agentk in /deploy/agent](dependabot-gitlab/dependabot@e6806e88740206da1fcdcecd6ac9656dad9b0e1d) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3498
+
 ## 3.44.0-alpha.1 (2025-03-07)
 
 ### 📦 Dependency updates (1 change)
