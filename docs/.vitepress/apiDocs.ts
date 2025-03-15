@@ -1,5 +1,5 @@
 import { readFileSync, writeFileSync } from "fs";
-import OpenAPIParser from "@readme/openapi-parser";
+import { dereference } from "@readme/openapi-parser";
 
 const codeBlock = (code: string, type: string = "txt") => {
   let block = "\n```";
@@ -51,7 +51,7 @@ const getParameters = (parameters: Array<any>) => {
 
 const apiMethods = ["get", "post", "put", "delete", "patch"];
 const docsFile = "tmp/api_swagger_doc.json";
-const api = await OpenAPIParser.dereference(JSON.parse(readFileSync(docsFile, "utf-8")));
+const api = await dereference(JSON.parse(readFileSync(docsFile, "utf-8")));
 
 const v2Paths = Object.entries(api.paths as { [path: string]: any }).reduce((acc, [path, entry]) => {
   if (!path.includes("/v2/")) return acc;
