@@ -44,7 +44,7 @@ module Dependabot
         ignore_rules: false,
         run_id: nil
       )
-        super(project_name, ignore_rules: ignore_rules, dependency_name: dependency_name, run_id: run_id)
+        super(project_name: project_name, ignore_rules: ignore_rules, dependency_name: dependency_name, run_id: run_id)
 
         @package_ecosystem = package_ecosystem
         @directory = directory

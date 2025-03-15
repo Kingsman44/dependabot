@@ -3,21 +3,66 @@
 module Dependabot
   module Update
     # :reek:InstanceVariableAssumption
+    # :reek:MissingSafeMethod
 
     # Base class for dependency updater implementations
     #
     class Base < ApplicationService
       using Rainbow
 
-      def initialize(project_name, ignore_rules: false, dependency_name: nil, run_id: nil)
+      class << self
+        def call(**kwargs)
+          set_environment!(kwargs[:run_id], kwargs[:project_name])
+          new(**kwargs).call
+        ensure
+          reset_environment!
+        end
+
+        # Repo contents path
+        #
+        # @param [String] project_name
+        # @return [String]
+        def repo_path(project_name)
+          Rails.root.join("tmp", "repo-contents", project_name).to_s
+        end
+
+        private
+
+        # Add dependabot related environment variables and global settings
+        #
+        # @param [String] run_id
+        # @param [String] project_name
+        # @return [void]
+        def set_environment!(run_id, project_name)
+          ENV["DEPENDABOT_JOB_ID"] = run_id.presence || SecureRandom.uuid
+          ENV["DEPENDABOT_REPO_CONTENTS_PATH"] = repo_path(project_name)
+
+          Experiments.register(:enable_beta_ecosystems, true)
+        end
+
+        # Reset dependabot related environment variables
+        #
+        # @return [void]
+        def reset_environment!
+          ENV["DEPENDABOT_JOB_ID"] = nil
+          ENV["DEPENDABOT_REPO_CONTENTS_PATH"] = nil
+          ENV["DEPENDABOT_JOB_PATH"] = nil
+
+          Experiments.reset!
+        end
+      end
+
+      # rubocop:disable Lint/UnusedMethodArgument
+      # :reek:UnusedParameters
+
+      def initialize(project_name:, ignore_rules: false, dependency_name: nil, run_id: nil)
         @project_name = project_name
         @ignore_rules = ignore_rules
         @dependency_name = dependency_name
-        @repo_contents_path = Rails.root.join("tmp", "repo-contents", project_name).to_s
-
-        ENV["DEPENDABOT_JOB_ID"] = run_id.presence || SecureRandom.uuid
-        ENV["DEPENDABOT_REPO_CONTENTS_PATH"] = @repo_contents_path
+        @repo_contents_path = self.class.repo_path(project_name)
       end
+
+      # rubocop:enable Lint/UnusedMethodArgument
 
       private
 
