@@ -46,32 +46,18 @@ Tests are executed using `bundle exec rspec` command. Tests are divided into 3 c
 Following prerequisites are required to run tests locally:
 
 - Up to date Ruby version (see `.ruby-version`)
-- Running instance of mongodb (by default on `mongodb://localhost:27017`)
-- Running instance of redis (by default on `redis://localhost:6379`)
-
-### Docker Compose
-
-It is possible to start fully functional test environment via `docker compose`. Environment exposes web page on port `3000`. This environment is most useful for running e2e tests.
-
-To start environment, run following command:
-
-```bash
-bin/dev-env start
-```
-
-To stop environment, run following command:
-
-```bash
-bin/dev-env stop
-```
+- `docker` executable to start database containers
 
 ### Devcontainer
 
-This is prefered way for running system tests (`bundle exec rspec --tag system`) and E2E tests (`npm run e2e:test`).
+This is preferred way for running system tests (`bundle exec rspec --tag system`) and E2E tests (`npm run e2e:test`).
 
 [Remote development](https://code.visualstudio.com/docs/devcontainers/containers) is supported via [devcontainer](.devcontainer). It contains all required dependencies to run fully set up environment. To start development, open this repository in VSCode and click on `Reopen in Container` button.
 
-All tests can be executed via `rspec` command. By default, devcontainer is built using `bundle` ecosystem base image, so if trying to run dependency update end-to-end like in a real instance of app, only `gem` updates or updates that do not require native helpers will work.
+- `core` container builds and starts applications "core" container which is capable of running web and sidekiq processes
+- `updater` container builds and starts applications "updater" container which contains ecosystem specific dependencies
+
+To build specific ecosystem container, `.env` file needs to be created in `.devcontainer` directory with ecosystem name like `ECOSYSTEM=ecosystem_name`.
 
 #### E2E tests
 
