@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# This script starts development environment used in .devcontainer setup.
+# This script starts mongodb, redis and mock server in docker containers
 
 set -e
 
@@ -10,7 +10,7 @@ compose_file=".devcontainer/docker-compose.yml"
 export WITH_SERVICE="true"
 
 if [ "$action" == "start" ]; then
-  docker compose -f "$compose_file" up --build --wait --force-recreate
+  docker compose -f "$compose_file" up -d --force-recreate
 elif [ "$action" == "stop" ]; then
   docker compose -f "$compose_file" down
 else

@@ -69,6 +69,8 @@ group :test do
   gem "simplecov", "~> 0.22.0", require: false
   gem "simplecov-cobertura", "~> 2.1.0", require: false
   gem "simplecov-console", "~> 0.9.3", require: false
+  gem "testcontainers-mongo", "~> 0.2.0"
+  gem "testcontainers-redis", "~> 0.2.0"
 end
 
 group :development do

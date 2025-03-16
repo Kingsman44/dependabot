@@ -18,11 +18,14 @@ default_config = lambda do |environment|
   }
 end
 
+uri = ENV["MONGODB_URI"].present?
+uri_config = { clients: { default: { uri: ENV["MONGODB_URI"] } } }
+
 configuration = {
-  "development" => default_config.call("development"),
-  "test" => default_config.call("test"),
-  "production" => if ENV["MONGODB_URI"]
-                    { clients: { default: { uri: ENV["MONGODB_URI"] } } }
+  "development" => uri ? uri_config : default_config.call("development"),
+  "test" => uri ? uri_config : default_config.call("test"),
+  "production" => if uri
+                    uri_config
                   else
                     default_config.call("production").tap do |config|
                       config.dig(:clients, :default)[:options].tap do |options|

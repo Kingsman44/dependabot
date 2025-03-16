@@ -10,6 +10,9 @@ ENV["SETTINGS__PROJECT_REGISTRATION"] = "system_hook"
 require_relative "support/simplecov_helper"
 require_relative "support/dependabot_helper"
 require_relative "support/rake_helper"
+require_relative "support/test_containers"
+
+TestContainers.start!
 
 require_relative "../config/environment"
 
@@ -65,6 +68,10 @@ RSpec.configure do |config|
         example.run
       end
     end
+  end
+
+  config.after(:suite) do
+    TestContainers.stop!
   end
 end
 
