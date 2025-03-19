@@ -19,13 +19,11 @@ class Credentials < ApplicationService
 
   private
 
-  attr_reader :gitlab_access_token
-
   # Get github credentials
   #
   # @return [Dependabot::Credential]
   def github_credentials
-    token = CredentialsConfig.github_access_token
+    token = sanitize_token(CredentialsConfig.github_access_token, "GitHub")
     if token.blank?
       log(:warn, "Missing GitHub access token. Dependency updates may fail if api rate limit is exceeded.")
       return
@@ -47,7 +45,25 @@ class Credentials < ApplicationService
       "type" => "git_source",
       "host" => URI(AppConfig.gitlab_url).host,
       "username" => "x-access-token",
-      "password" => gitlab_access_token || CredentialsConfig.gitlab_access_token
+      "password" => gitlab_access_token
     })
+  end
+
+  def gitlab_access_token
+    (@gitlab_access_token || CredentialsConfig.gitlab_access_token).then do |token|
+      sanitize_token(token, "GitLab")
+    end
+  end
+
+  # Sanitize token by checking for and removing whitespace
+  #
+  # @param token [String] The access token to sanitize
+  # @param type [String] The token type (for warning message)
+  # @return [String] The sanitized token
+  def sanitize_token(token, type)
+    return token if token.blank? || token.strip == token
+
+    log(:warn, "#{type} access token contains whitespace characters.")
+    token.strip
   end
 end
