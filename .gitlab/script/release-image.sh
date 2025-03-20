@@ -7,9 +7,9 @@ set -e
 source "$(dirname "$0")/utils.sh"
 
 if [ "$NIGHTLY_BUILD" = "true" ]; then
-  release_version="nightly"
+  export release_version="nightly"
 else
-  release_version="$(echo $CI_COMMIT_TAG | grep -oP 'v\K[0-9.]+(-alpha\.\d+)?')"
+  export release_version="$(echo $CI_COMMIT_TAG | grep -oP 'v\K[0-9.]+(-alpha\.\d+)?')"
 fi
 
 ecosystems=(
@@ -37,6 +37,7 @@ ecosystems=(
 
 function skopeo_copy() {
   skopeo copy -q --multi-arch all --retry-times 3 "docker://$1" "docker://$2"
+  log_success "Pushed '$2' successfully"
 }
 
 function copy_ecosystem() {
@@ -46,23 +47,27 @@ function copy_ecosystem() {
   local app_image="${APP_IMAGE_NAME}/${ecosystem}:${CURRENT_TAG}"
   local release_image="${destination}-${ecosystem}"
 
-  log_info "Pushing ${ecosystem} updater image"
+  echo "Pushing ${ecosystem} updater image"
   skopeo_copy "$app_image" "$release_image:$release_version"
-  [ "$NIGHTLY_BUILD" = "true" ] && echo "Skipping latest tag for nightly build" || skopeo_copy "$app_image" "$release_image:latest"
-  log_success "Pushed '$release_image:$release_version' successfully"
+  [ "$NIGHTLY_BUILD" = "true" ] && log "Skipping latest tag for nightly build" || skopeo_copy "$app_image" "$release_image:latest"
 }
 
 function tag_and_push() {
-  destination=$1
+  local destination=$1
 
   log_info "Pushing core image"
   skopeo_copy "$APP_IMAGE" "$destination:$release_version"
-  [ "$NIGHTLY_BUILD" = "true" ] && echo "Skipping latest tag for nightly build" || skopeo_copy "$APP_IMAGE" "$destination:latest"
-  log_success "Pushed '$destination:$release_version' successfully"
+  [ "$NIGHTLY_BUILD" = "true" ] && log "Skipping latest tag for nightly build" || skopeo_copy "$APP_IMAGE" "$destination:latest"
 
   log_info "Pushing ecosystem images"
-  parallel --tag copy_ecosystem "$destination" ::: "${ecosystems[@]}"
+  parallel --tagstring [{}] copy_ecosystem "$destination" ::: "${ecosystems[@]}"
 }
+
+export -f skopeo_copy
+export -f copy_ecosystem
+export -f log_info
+export -f log_success
+export -f log
 
 log_with_header "Tagging and pushing release to dockerhub"
 tag_and_push "$DOCKERHUB_IMAGE"
