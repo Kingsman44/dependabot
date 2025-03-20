@@ -32,6 +32,7 @@ ecosystems=(
   devcontainers
   docker-compose
   bun
+  dotnet-sdk
 )
 
 function skopeo_copy() {
