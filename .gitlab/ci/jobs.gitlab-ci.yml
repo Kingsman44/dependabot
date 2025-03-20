@@ -438,9 +438,7 @@ include:
 #
 .release_image:
   stage: release
-  image:
-    name: quay.io/containers/skopeo:v1.18.0
-    entrypoint: [""]
+  image: registry.gitlab.com/dependabot-gitlab/ci-images/skopeo:1.18
   variables:
     DOCKERHUB_IMAGE: docker.io/andrcuns/dependabot-gitlab
     GITHUB_IMAGE: ${CONTAINER_REGISTRY}/dependabot-gitlab/dependabot-gitlab
