@@ -276,6 +276,8 @@
 
 .rules:container-scan:
   rules:
+    - <<: *nightly
+      when: never
     - !reference [.rules:build-ecosystem-images, rules]
 
 # ---------------------------------------------------------------------------------------------
