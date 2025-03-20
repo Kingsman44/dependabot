@@ -34,7 +34,9 @@ class TestContainers
     private
 
     def skip_container_setup?
-      ENV["TESTCONTAINERS_DISABLED"] == "true" || ENV["SETTINGS__STANDALONE"] == "true" || ENV["CI"] || ARGV.include?("~integration") # rubocop:disable Layout/LineLength
+      return true if ARGV.join(" ").include?("~integration")
+
+      ENV["TESTCONTAINERS_DISABLED"] == "true" || ENV["SETTINGS__STANDALONE"] == "true" || ENV["CI"]
     end
 
     def redis_container

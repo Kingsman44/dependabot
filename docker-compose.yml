@@ -27,6 +27,7 @@ x-environment: &environment_variables
   #  gitsubmodule
   #  bun
   #  docker-compose
+  #  dotnet-sdk
   #
   SETTINGS__UPDATER_IMAGE_PATTERN: "${UPDATER_IMAGE_PATTERN:-andrcuns/dependabot-gitlab-%<package_ecosystem>s:3.45.0-alpha.1}"
   # Persistance

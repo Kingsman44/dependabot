@@ -17,13 +17,15 @@ class DependabotEcosystem
   SWFT = "swift"
   DEVCONTAINERS = "devcontainers"
   DOCKER_COMPOSE = "docker-compose"
+  DOTNET_SDK = "dotnet-sdk"
 
   PACKAGE_ECOSYSTEM_MAPPING = {
     NPM => Dependabot::NpmAndYarn::ECOSYSTEM,
     GO => Dependabot::GoModules::PACKAGE_MANAGER,
     MIX => Dependabot::Hex::PACKAGE_MANAGER,
     DOCKER_COMPOSE => Dependabot::DockerCompose::ECOSYSTEM,
-    GIT => "submodules"
+    GIT => "submodules",
+    DOTNET_SDK => Dependabot::DotnetSdk::DotNetSdkPackageManager::NAME
   }.freeze
 
   PACKAGE_MANAGER_MAPPING = {
@@ -31,6 +33,7 @@ class DependabotEcosystem
     Dependabot::GoModules::PACKAGE_MANAGER => GO,
     Dependabot::Hex::PACKAGE_MANAGER => MIX,
     Dependabot::DockerCompose::ECOSYSTEM => DOCKER_COMPOSE,
+    Dependabot::DotnetSdk::DotNetSdkPackageManager::NAME => DOTNET_SDK,
     "submodules" => GIT
   }.freeze
 end

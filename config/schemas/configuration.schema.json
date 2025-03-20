@@ -96,7 +96,8 @@
             "gitsubmodule",
             "swift",
             "devcontainers",
-            "docker-compose"
+            "docker-compose",
+            "dotnet-sdk"
           ]
         },
         "directory": {
