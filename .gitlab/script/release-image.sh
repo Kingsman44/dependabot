@@ -38,6 +38,19 @@ function skopeo_copy() {
   skopeo copy -q --multi-arch all --retry-times 3 "docker://$1" "docker://$2"
 }
 
+function copy_ecosystem() {
+  local destination=$1
+  local ecosystem=$2
+
+  local app_image="${APP_IMAGE_NAME}/${ecosystem}:${CURRENT_TAG}"
+  local release_image="${destination}-${ecosystem}"
+
+  log_info "Pushing ${ecosystem} updater image"
+  skopeo_copy "$app_image" "$release_image:$release_version"
+  [ "$NIGHTLY_BUILD" = "true" ] && echo "Skipping latest tag for nightly build" || skopeo_copy "$app_image" "$release_image:latest"
+  log_success "Pushed '$release_image:$release_version' successfully"
+}
+
 function tag_and_push() {
   destination=$1
 
@@ -46,15 +59,8 @@ function tag_and_push() {
   [ "$NIGHTLY_BUILD" = "true" ] && echo "Skipping latest tag for nightly build" || skopeo_copy "$APP_IMAGE" "$destination:latest"
   log_success "Pushed '$destination:$release_version' successfully"
 
-  for ecosystem in "${ecosystems[@]}"; do
-    local app_image="${APP_IMAGE_NAME}/${ecosystem}:${CURRENT_TAG}"
-    local release_image="${destination}-${ecosystem}"
-
-    log_info "Pushing ${ecosystem} updater image"
-    skopeo_copy "$app_image" "$release_image:$release_version"
-    [ "$NIGHTLY_BUILD" = "true" ] && echo "Skipping latest tag for nightly build" || skopeo_copy "$app_image" "$release_image:latest"
-    log_success "Pushed '$release_image:$release_version' successfully"
-  done
+  log_info "Pushing ecosystem images"
+  parallel --tag copy_ecosystem "$destination" ::: "${ecosystems[@]}"
 }
 
 log_with_header "Tagging and pushing release to dockerhub"
