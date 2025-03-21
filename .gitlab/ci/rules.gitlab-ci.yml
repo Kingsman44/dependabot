@@ -271,11 +271,15 @@
   rules:
     - <<: *fork
       when: never
+    - <<: *merge_train
+      when: never
     - !reference [.rules:main, rules]
 
 .rules:dependency-scan:
   rules:
     - <<: *fork
+      when: never
+    - <<: *merge_train
       when: never
     - <<: *main
       changes: *dependency_changes
@@ -285,6 +289,8 @@
 .rules:container-scan:
   rules:
     - <<: *fork
+      when: never
+    - <<: *merge_train
       when: never
     - <<: *nightly
       when: never
