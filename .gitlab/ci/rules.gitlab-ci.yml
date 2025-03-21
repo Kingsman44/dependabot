@@ -267,8 +267,16 @@
 # ---------------------------------------------------------------------------------------------
 # Static analysis stage rules
 # ---------------------------------------------------------------------------------------------
+.rules:sast:
+  rules:
+    - <<: *fork
+      when: never
+    - !reference [.rules:main, rules]
+
 .rules:dependency-scan:
   rules:
+    - <<: *fork
+      when: never
     - <<: *main
       changes: *dependency_changes
     - <<: *merge_train
@@ -276,6 +284,8 @@
 
 .rules:container-scan:
   rules:
+    - <<: *fork
+      when: never
     - <<: *nightly
       when: never
     - !reference [.rules:build-ecosystem-images, rules]

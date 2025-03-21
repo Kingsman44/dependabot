@@ -156,7 +156,7 @@ reek:
 gitlab-sast:
   extends:
     - .gitlab_sast
-    - .rules:main
+    - .rules:sast
   needs: []
 
 dependency-scan:
