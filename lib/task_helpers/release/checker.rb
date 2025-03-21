@@ -3,6 +3,14 @@
 require "yaml"
 require_relative "base"
 
+class Gitlab::Client # rubocop:disable Style/ClassAndModuleChildren
+  module Projects
+    def feature_flags(id, options = {})
+      get("/projects/#{url_encode id}/feature_flags", query: options)
+    end
+  end
+end
+
 module Release
   class Checker < Base
     def initialize
@@ -14,6 +22,16 @@ module Release
     # @return [Boolean]
     def breaking_changes?
       changelog.include?(changelog_categories[:breaking])
+    end
+
+    # Automated version bump enabled
+    #
+    # @return [Boolean]
+    def auto_version_bump_enabled?
+      gitlab
+        .feature_flags("dependabot-gitlab/dependabot")
+        .find { |flag| flag.name == "auto-release" }
+        .active
     end
 
     private
