@@ -98,7 +98,8 @@
             "devcontainers",
             "docker-compose",
             "dotnet-sdk",
-            "uv"
+            "uv",
+            "helm"
           ]
         },
         "directory": {
