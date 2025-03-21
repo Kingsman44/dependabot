@@ -510,16 +510,15 @@ include:
   before_script:
     - !reference [.node_runner, before_script]
     - source .gitlab/script/utils.sh
+    - bundle exec rake "release:check_auto_version_bump"
     - setup_git
-    - |
-      if [ "$CHECK_BREAKING_CHANGES" == "true" ]; then
-        bundle exec rake "release:check_breaking_changes"
-      fi
   script:
     - bundle exec rake "release:app[$VERSION_COMPONENT]"
     - git push origin $CI_COMMIT_BRANCH
     - git push origin --tags
   interruptible: false
+  allow_failure:
+    exit_codes: 3
 
 # ----------------------------------------------------------------------------------------------------------------------
 # deploy stage

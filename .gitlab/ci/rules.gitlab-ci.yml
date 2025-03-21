@@ -37,12 +37,11 @@
 .version_update: &version_update
   if: '$CI_PIPELINE_SOURCE == "web" && $VERSION_COMPONENT != "none"'
 .core-update-version-bump: &core-update-version-bump
-  if: '$AUTO_VERSION_BUMP == "true" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_MESSAGE =~ /Bump dependabot-omnibus from \d+\.\d+\.\d+ to \d+\.\d+\.\d+/'
+  if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_MESSAGE =~ /Bump dependabot-omnibus from \d+\.\d+\.\d+ to \d+\.\d+\.\d+/'
   variables:
     VERSION_COMPONENT: minor
-    CHECK_BREAKING_CHANGES: "true"
-    NIGHTLY_BUILD: "true"
-  allow_failure: true
+    AUTOMATED_VERSION_BUMP: "true"
+    NIGHTLY_BUILD: "true" # ensure version bump pipeline only creates nightly builds
 
 .deploy_changes: &deploy_changes
   - app/**/*
