@@ -34,6 +34,7 @@ ecosystems=(
   bun
   dotnet-sdk
   uv
+  helm
 )
 
 function skopeo_copy() {
