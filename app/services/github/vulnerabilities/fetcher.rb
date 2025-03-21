@@ -17,7 +17,8 @@ module Github
         DependabotEcosystem::BUN => "NPM",
         DependabotEcosystem::PIP => "PIP",
         DependabotEcosystem::NUGET => "NUGET",
-        DependabotEcosystem::CARGO => "RUST"
+        DependabotEcosystem::CARGO => "RUST",
+        DependabotEcosystem::UV => "PIP"
       }.freeze
 
       GQL_QUERY = <<~GRAPHQL
