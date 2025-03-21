@@ -1,3 +1,44 @@
+## 3.46.0-alpha.1 (2025-03-21)
+
+### 🚀 New features (1 change)
+
+- [Add support for dotnet-sdk ecosystem](dependabot-gitlab/dependabot@ba22d2b62c02fa3435d27a4e32c4fbe88c4b442b) by @andrcuns. See merge request dependabot-gitlab/dependabot!3505
+
+### 🔬 Improvements (2 changes)
+
+- [Strip trailing and leading whitespaces from gl and gh tokens](dependabot-gitlab/dependabot@2de84ca463a62d07807cac9dbdba33cd19621f8a) by @andrcuns. See merge request dependabot-gitlab/dependabot!3506
+- [Enable beta ecosystems and improve environment setup for dependabot](dependabot-gitlab/dependabot@29874ca5278486540d29d26788d089da242acbac) by @andrcuns. See merge request dependabot-gitlab/dependabot!3499
+
+### 📦 Dependency updates (3 changes)
+
+- [Bump dependabot-omnibus from 0.301.0 to 0.302.0](dependabot-gitlab/dependabot@e55925e3d83fdb546aba4c295205333e2a3adffa) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3515
+- [Update docker Docker tag to v28.0.2](dependabot-gitlab/dependabot@d88ba35da6abdb01c98f9208978f3bb726fa2fe3) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3511
+- [Bump sidekiq-cron from 2.1.0 to 2.2.0](dependabot-gitlab/dependabot@40cc5883a4e6191ce73875bc8f799c04da9c7da4) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3507
+
+### 📦🔧 Development dependency updates (4 changes)
+
+- [Bump docker-compose from 1.1.1 to 1.2.0](dependabot-gitlab/dependabot@5ac20f0039ed9f9a0d6e804fc83a8905929d8af5) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3504
+- [Bump axios from 1.8.2 to 1.8.3](dependabot-gitlab/dependabot@1dd5a56c7515c33c51fa6d89b9a3030f3c6aeb6d) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3503
+- [Bump @playwright/test from 1.51.0 to 1.51.1](dependabot-gitlab/dependabot@a165f55226c26611a90fc9f5c4ea81a93d901dbb) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3502
+- [Bump @readme/openapi-parser from 2.7.0 to 3.0.1](dependabot-gitlab/dependabot@17fef9010580f710d5a74b5204ec0f888f25e46f) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3484
+
+### 🔧 CI changes (5 changes)
+
+- [Remove scan jobs from fork pipelines](dependabot-gitlab/dependabot@4085b79fc8ea8940ac94050dfd084489c98d659a) by @andrcuns.
+- [Remove runner tag from release images job](dependabot-gitlab/dependabot@522a0ddd246c39bcb1abcda77e32d13741133742) by @andrcuns.
+- [Update registry.gitlab.com/dependabot-gitlab/ci-images/glab Docker tag to v1.54](dependabot-gitlab/dependabot@47fb8e9265f95ba746164d4db6480a8f0b5a0348) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3512
+- [Fix release image copy script](dependabot-gitlab/dependabot@11866b179fc6d3e9b82862b915c2cb47dcc794f5) by @andrcuns. See merge request dependabot-gitlab/dependabot!3510
+- [Update skopeo docker image](dependabot-gitlab/dependabot@78d2522c4bb9a8a044b329a85542fd7708338c39) by @andrcuns. See merge request dependabot-gitlab/dependabot!3509
+
+### 🧰 Maintenance (2 changes)
+
+- [Copy ecosystem images in parallel](dependabot-gitlab/dependabot@17781b9848606623c497e9d745f3e723ae33967f) by @andrcuns. See merge request dependabot-gitlab/dependabot!3508
+- [Add test container setup for tests](dependabot-gitlab/dependabot@e78c944dfbbe1981c3152ae5836fb2a572cb7c97) by @andrcuns. See merge request dependabot-gitlab/dependabot!3501
+
+### 📄 Documentation updates (1 change)
+
+- [Update docs for terraform deployment example](dependabot-gitlab/dependabot@14ab21d221fdb6c2c62e7e9cf0c4688c72064b13) by @andrcuns.
+
 ## 3.45.0-alpha.1 (2025-03-14)
 
 ### ⚠️ Security updates (3 changes)
