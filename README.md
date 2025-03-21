@@ -53,6 +53,7 @@ Application versioning follows [Semantic Versioning](https://semver.org/) specif
 * [![pulls](https://img.shields.io/docker/pulls/andrcuns/dependabot-gitlab-bun)](https://hub.docker.com/r/andrcuns/dependabot-gitlab-bun) [![size](https://img.shields.io/docker/image-size/andrcuns/dependabot-gitlab-bun?label=dependabot-gitlab-bun)](https://hub.docker.com/r/andrcuns/dependabot-gitlab-bun)
 * [![pulls](https://img.shields.io/docker/pulls/andrcuns/dependabot-gitlab-docker-compose)](https://hub.docker.com/r/andrcuns/dependabot-gitlab-docker-compose) [![size](https://img.shields.io/docker/image-size/andrcuns/dependabot-gitlab-docker-compose?label=dependabot-gitlab-docker-compose)](https://hub.docker.com/r/andrcuns/dependabot-gitlab-docker-compose)
 * [![pulls](https://img.shields.io/docker/pulls/andrcuns/dependabot-gitlab-dotnet-sdk)](https://hub.docker.com/r/andrcuns/dependabot-gitlab-dotnet-sdk) [![size](https://img.shields.io/docker/image-size/andrcuns/dependabot-gitlab-bun?label=dependabot-gitlab-dotnet-sdk)](https://hub.docker.com/r/andrcuns/dependabot-gitlab-dotnet-sdk)
+* [![pulls](https://img.shields.io/docker/pulls/andrcuns/dependabot-gitlab-uv)](https://hub.docker.com/r/andrcuns/dependabot-gitlab-uv) [![size](https://img.shields.io/docker/image-size/andrcuns/dependabot-gitlab-bun?label=dependabot-gitlab-uv)](https://hub.docker.com/r/andrcuns/dependabot-gitlab-uv)
 
 ## Changelog
 

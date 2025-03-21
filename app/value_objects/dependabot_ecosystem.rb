@@ -18,6 +18,7 @@ class DependabotEcosystem
   DEVCONTAINERS = "devcontainers"
   DOCKER_COMPOSE = "docker-compose"
   DOTNET_SDK = "dotnet-sdk"
+  UV = "uv"
 
   PACKAGE_ECOSYSTEM_MAPPING = {
     NPM => Dependabot::NpmAndYarn::ECOSYSTEM,

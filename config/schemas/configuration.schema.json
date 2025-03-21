@@ -97,7 +97,8 @@
             "swift",
             "devcontainers",
             "docker-compose",
-            "dotnet-sdk"
+            "dotnet-sdk",
+            "uv"
           ]
         },
         "directory": {
