@@ -1,7 +1,7 @@
 # dependabot-gitlab
 
-[![Coverage](https://app.codacy.com/project/badge/Coverage/8d62ce5bf40c46bea3981e821c91178e)](https://www.codacy.com/gl/dependabot-gitlab/dependabot/dashboard?utm_source=gitlab.com&utm_medium=referral&utm_content=dependabot-gitlab/dependabot&utm_campaign=Badge_Coverage)
-[![Quality](https://app.codacy.com/project/badge/Grade/8d62ce5bf40c46bea3981e821c91178e)](https://www.codacy.com/gl/dependabot-gitlab/dependabot?utm_source=gitlab.com&amp;utm_medium=referral&amp;utm_content=dependabot-gitlab/dependabot&amp;utm_campaign=Badge_Grade)
+[![Codacy Badge](https://app.codacy.com/project/badge/Coverage/8d62ce5bf40c46bea3981e821c91178e)](https://app.codacy.com/gl/dependabot-gitlab/dependabot/dashboard?utm_source=gl&utm_medium=referral&utm_content=&utm_campaign=Badge_coverage)
+[![Codacy Badge](https://app.codacy.com/project/badge/Grade/8d62ce5bf40c46bea3981e821c91178e)](https://app.codacy.com/gl/dependabot-gitlab/dependabot/dashboard?utm_source=gl&utm_medium=referral&utm_content=&utm_campaign=Badge_grade)
 [![Pipeline](https://gitlab.com/dependabot-gitlab/dependabot/badges/main/pipeline.svg)](https://gitlab.com/dependabot-gitlab/dependabot/-/commits/main)
 [![Gitlab Docs](https://img.shields.io/badge/documentation-dependabot--gitlab-blue)](https://dependabot-gitlab.gitlab.io/dependabot)
 [![Github Docs](https://img.shields.io/badge/documentation-github-blue)](https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file)
