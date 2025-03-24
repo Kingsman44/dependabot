@@ -17,7 +17,7 @@
     "@playwright/test": "1.51.1",
     "@readme/openapi-parser": "^3.0.1",
     "@types/js-yaml": "^4.0.9",
-    "@types/node": "^22.13.10",
+    "@types/node": "^22.13.13",
     "@types/tmp": "^0.2.6",
     "allure-playwright": "^3.2.0",
     "axios": "^1.8.3",
