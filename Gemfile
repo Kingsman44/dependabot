@@ -55,7 +55,7 @@ group :test do
   gem "httparty", "~> 0.22.0"
   gem "mustache", "~> 1.1", require: false
   gem "pry-byebug", "~> 3.10", require: false
-  gem "reek", "~> 6.4", require: false
+  gem "reek", "~> 6.5", require: false
   gem "rspec", "~> 3.13"
   gem "rspec_junit_formatter", "~> 0.6.0"
   gem "rspec-rails", "~> 7.1.1"
