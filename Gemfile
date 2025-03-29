@@ -52,7 +52,7 @@ group :test do
   gem "factory_bot_rails", "~> 6.4"
   gem "faker", "~> 3.5"
   gem "git", "~> 3.0", require: false
-  gem "httparty", "~> 0.23.0"
+  gem "httparty", "~> 0.23.1"
   gem "mustache", "~> 1.1", require: false
   gem "pry-byebug", "~> 3.10", require: false
   gem "reek", "~> 6.5", require: false
