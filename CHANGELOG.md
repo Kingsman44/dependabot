@@ -1,3 +1,47 @@
+## 3.47.0-alpha.1 (2025-03-29)
+
+### 🚀 New features (2 changes)
+
+- [Add support for helm ecosystem](dependabot-gitlab/dependabot@bcf296b5dd04b42bb7d250f6bc589ff76b0b1bf0) by @andrcuns. See merge request dependabot-gitlab/dependabot!3516
+- [Add support for uv ecosystem](dependabot-gitlab/dependabot@1a30dc25b3d161434f4ba40ccbe6d24fc332ef6d) by @andrcuns. See merge request dependabot-gitlab/dependabot!3514
+
+### 📦 Dependency updates (4 changes)
+
+- [Bump dependabot-omnibus from 0.302.0 to 0.303.0](dependabot-gitlab/dependabot@08ac5a652ff5353ea2ad0e2482ab9d2ad2bfbd86) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3533
+- [Update docker Docker tag to v28.0.4](dependabot-gitlab/dependabot@b598784f51c8bc50e72593be014a62470030bb7c) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3528
+- [Bump mongo from 8.0.5 to 8.0.6](dependabot-gitlab/dependabot@3706a30cda362e5bd9a842c9c68602dccef3b884) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3526
+- [Bump tzinfo-data from 1.2025.1 to 1.2025.2](dependabot-gitlab/dependabot@fe0a7a604ccb899043d5d9fd884b436b95c57337) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3520
+
+### 📦🔧 Development dependency updates (7 changes)
+
+- [Bump axios from 1.8.3 to 1.8.4](dependabot-gitlab/dependabot@ffffd98d215201b4c6321e6ad801ee28c1971d2b) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3523
+- [Bump httparty from 0.22.0 to 0.23.0](dependabot-gitlab/dependabot@79fb359073c0f17e4cd02653f67063ec6883d3bd) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3532
+- [Bump solargraph from 0.53.1 to 0.53.2](dependabot-gitlab/dependabot@abca2f926b20d648167d36c1cb2d62fe24866564) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3531
+- [Bump solargraph from 0.52.0 to 0.53.1](dependabot-gitlab/dependabot@198abea409081e5496bfbaa9a2253a7016a3eea4) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3527
+- [Bump reek from 6.4.0 to 6.5.0](dependabot-gitlab/dependabot@664eade3f32bc57669bc594aeac9d0349889686b) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3524
+- [Bump allure-playwright from 3.2.0 to 3.2.1](dependabot-gitlab/dependabot@b39f4455ae30f8993c2235c878c41026490a34d7) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3522
+- [Bump @types/node from 22.13.10 to 22.13.13](dependabot-gitlab/dependabot@a8ec802130dea9b608c00ef53fd8a9b1c69b5fcd) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3521
+
+### 🔧 CI changes (4 changes)
+
+- [Update registry.gitlab.com/dependabot-gitlab/ci-images/glab Docker tag to v1.55](dependabot-gitlab/dependabot@796b7c3502b671de09eed3882f1f9660570d271b) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3529
+- [Use feature toggle to control automated release](dependabot-gitlab/dependabot@4b1550e336a837fc9efb04a46a8ba8ec8df8ab82) by @andrcuns. See merge request dependabot-gitlab/dependabot!3518
+- [Remove scan jobs from fork pipelines](dependabot-gitlab/dependabot@4085b79fc8ea8940ac94050dfd084489c98d659a) by @andrcuns.
+- [Remove runner tag from release images job](dependabot-gitlab/dependabot@522a0ddd246c39bcb1abcda77e32d13741133742) by @andrcuns.
+
+### 📄 Documentation updates (1 change)
+
+- [Fix codacy badges](dependabot-gitlab/dependabot@1892e556ddafd1b8bc405c344d1bcd2f7ac8d157) by @andrcuns.
+
+### 🚀 Deployment changes (2 changes)
+
+- [Bump gitlab-org/cluster-integration/gitlab-agent/agentk in /deploy/agent](dependabot-gitlab/dependabot@da146c1b3b76cfec7cf413c773a744f70a993275) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3534
+- [Bump gitlab-org/cluster-integration/gitlab-agent/agentk in /deploy/agent](dependabot-gitlab/dependabot@1bc54f1b667edaa99bfc57a267543a530541a9a2) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3517
+
+### true (1 change)
+
+- [Remove scanner jobs from merge train pipelines](dependabot-gitlab/dependabot@11acc3d5329138e3cb3082df99174f7a0a9e96a9) by @andrcuns.
+
 ## 3.46.0-alpha.1 (2025-03-21)
 
 ### 🚀 New features (1 change)
