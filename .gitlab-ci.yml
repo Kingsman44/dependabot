@@ -1,3 +1,19 @@
+spec:
+  inputs:
+    semver_component:
+      description: The component of the version to increment.
+      default: "none"
+      options:
+        - "major"
+        - "minor"
+        - "patch"
+        - "pre"
+        - "none"
+    deploy:
+      description: Trigger a deployment.
+      default: false
+      type: boolean
+---
 # ======================================================================================================================
 # Global
 # ======================================================================================================================
@@ -46,21 +62,8 @@ variables:
   PLAYWRIGHT_BROWSERS_PATH: $CI_PROJECT_DIR/.local-browsers
   FF_TIMESTAMPS: 1
   # Manual web triggers
-  VERSION_COMPONENT:
-    description: The component of the version to increment.
-    value: "none"
-    options:
-      - "major"
-      - "minor"
-      - "patch"
-      - "pre"
-      - "none"
-  DEPLOY:
-    description: Trigger a deployment.
-    value: "false"
-    options:
-      - "true"
-      - "false"
+  VERSION_COMPONENT: $[[ inputs.semver_component ]]
+  DEPLOY: "$[[ inputs.deploy ]]"
 
 include:
   - local: .gitlab/ci/*.gitlab-ci.yml
