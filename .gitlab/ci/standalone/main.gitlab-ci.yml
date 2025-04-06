@@ -1,0 +1,57 @@
+# This child pipeline executes a set of jobs against testing repo to validate full flow of dependency updates in standalone mode
+
+include:
+  component: gitlab.com/dependabot-gitlab/dependabot-standalone/template@3.47.2
+  inputs:
+    gitlab_access_token: ${GITLAB_ACCESS_TOKEN}
+    github_access_token: ${GITHUB_ACCESS_TOKEN_TEST}
+    log_level: debug
+    dependabot_gitlab_image: ${CI_REGISTRY_IMAGE}
+    dependabot_gitlab_version: ${CI_COMMIT_REF_SLUG}-${CI_COMMIT_SHORT_SHA}
+    image_registry_separator: "/"
+
+.dependabot-gitlab:
+  variables:
+    PROJECT_PATH: $CI_PROJECT_NAMESPACE/testing/release-test
+
+bundler:
+  variables:
+    DIRECTORY: "/ruby"
+  rules:
+    - when: always
+
+npm:
+  variables:
+    CONFIG_ENTRY_NAME: "javascript"
+  rules:
+    - when: always
+
+gradle:
+  variables:
+    DIRECTORY: "/java"
+  rules:
+    - when: always
+
+nuget:
+  variables:
+    DIRECTORY: "/nuget"
+  rules:
+    - when: always
+
+gomod:
+  variables:
+    DIRECTORY: "/go"
+  rules:
+    - when: always
+
+docker:
+  variables:
+    DIRECTORY: "/docker"
+  rules:
+    - when: always
+
+pip:
+  variables:
+    DIRECTORY: "/python"
+  rules:
+    - when: always

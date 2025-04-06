@@ -210,23 +210,16 @@ playwright e2e-test:
   extends:
     - .e2e-test
     - .rules:e2e-test
-  needs:
-    - job: cache-dependencies
-      optional: true
-    - job: build-core-image
-      optional: true
-    - job: build-core-multiarch-images
-      optional: true
 
-standalone-full-run-test:
+standalone test:
   extends:
     - .standalone-test
     - .rules:standalone-test
-  needs:
-    - job: build-bundler-image
-      optional: true
-    - job: build-core-multiarch-images
-      optional: true
+
+standalone e2e-test:
+  extends:
+    - .standalone-e2e-test
+    - .rules:standalone-e2e-test
 
 # ======================================================================================================================
 # Reporting
@@ -283,22 +276,12 @@ pages:
     - build-docs
     - release-image
 
-release-test:
-  extends:
-    - .release_test
-    - .rules:release-test
-  needs:
-    - job: release-image
-      optional: true
-
 bump-version:
   extends:
     - .bump_version
     - .rules:bump-version
   needs:
     - job: release-image
-      optional: true
-    - job: release-test
       optional: true
 
 # ======================================================================================================================

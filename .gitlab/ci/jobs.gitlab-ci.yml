@@ -386,6 +386,14 @@ include:
     reports:
       metrics: $METRICS_REPORT
 
+.standalone-e2e-test:
+  stage: test
+  inherit:
+    variables: false
+  trigger:
+    include: .gitlab/ci/standalone/main.gitlab-ci.yml
+    strategy: depend
+
 # ----------------------------------------------------------------------------------------------------------------------
 # test report stage
 #
@@ -490,17 +498,6 @@ include:
     expire_in: 1 day
     paths:
       - public
-
-.release_test:
-  stage: release
-  inherit:
-    variables: false
-  variables:
-    GITLAB_ACCESS_TOKEN: $GITLAB_ACCESS_TOKEN
-    GITHUB_ACCESS_TOKEN: $GITHUB_ACCESS_TOKEN_TEST
-  trigger:
-    project: dependabot-gitlab/testing/release-test
-    strategy: depend
 
 .bump_version:
   extends: .node_runner
