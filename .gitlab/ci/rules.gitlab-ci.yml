@@ -117,6 +117,22 @@
     - *release
     - *mr
 
+.rules:build-images:
+  rules:
+    - <<: *version_update
+      when: never
+    - <<: *merge_train
+      when: never
+    - *mr-dependabot-omnibus-update
+    - *release
+    - <<: *nightly
+      variables:
+        LATEST_TAG: latest
+    - <<: *core-update-version-bump
+      variables:
+        LATEST_TAG: latest
+    - *mr-build-arm-images
+
 # ---------------------------------------------------------------------------------------------
 # Build stage rules
 # ---------------------------------------------------------------------------------------------
@@ -152,20 +168,10 @@
 
 .rules:build-core-image:
   rules:
-    - <<: *version_update
-      when: never
-    - *mr-dependabot-omnibus-update
-    - *release
-    - <<: *nightly
-      variables:
-        LATEST_TAG: latest
-    - <<: *core-update-version-bump
-      variables:
-        LATEST_TAG: latest
+    - !reference [.rules:build-images, rules]
     - <<: *mr
       changes:
         - Dockerfile.core
-    - *mr-build-arm-images
     - *arm-never
     # Every rule below skips ARM builds
     - <<: *main
@@ -195,20 +201,10 @@
 
 .rules:build-ecosystem-images:
   rules:
-    - <<: *version_update
-      when: never
-    - *mr-dependabot-omnibus-update
-    - *release
-    - <<: *nightly
-      variables:
-        LATEST_TAG: latest
-    - <<: *core-update-version-bump
-      variables:
-        LATEST_TAG: latest
+    - !reference [.rules:build-images, rules]
     - <<: *mr
       changes:
         - Dockerfile.ecosystem
-    - *mr-build-arm-images
     - *arm-never
     # Every rule below skips ARM builds
     - <<: *main
@@ -224,44 +220,23 @@
     - <<: *mr-build-all-images
       variables:
         NO_ARM: "true"
+    - <<: *mr-run-all-tests
+      variables:
+        NO_ARM: "true"
 
 .rules:build-core-multiarch-images:
   rules:
-    - <<: *version_update
-      when: never
-    - *mr-dependabot-omnibus-update
-    - *release
-    - <<: *nightly
-      variables:
-        LATEST_TAG: latest
-    - <<: *core-update-version-bump
-      variables:
-        LATEST_TAG: latest
+    - !reference [.rules:build-images, rules]
     - <<: *mr
       changes:
         - Dockerfile.core
-    - *mr-build-arm-images
 
 .rules:build-ecosystem-multiarch-images:
   rules:
-    - <<: *version_update
-      when: never
-    - *mr-dependabot-omnibus-update
-    - *release
-    - <<: *nightly
-      variables:
-        LATEST_TAG: latest
-    - <<: *core-update-version-bump
-      variables:
-        LATEST_TAG: latest
+    - !reference [.rules:build-images, rules]
     - <<: *mr
       changes:
         - Dockerfile.ecosystem
-    - *mr-build-arm-images
-
-.rules:cache-docker-build-gems:
-  rules:
-    - !reference [.rules:build-core-image, rules]
 
 # ---------------------------------------------------------------------------------------------
 # Static analysis stage rules
@@ -314,6 +289,8 @@
 
 .rules:e2e-test:
   rules:
+    - <<: *merge_train
+      when: never
     - *fork
     - *main
     - *release
@@ -325,6 +302,8 @@
 
 .rules:standalone-test:
   rules:
+    - <<: *merge_train
+      when: never
     - *main
     - *release
     - *mr-run-all-tests
@@ -332,6 +311,13 @@
       changes: *config_changes
     - <<: *mr
       changes: *e2e_test_changes
+
+.rules:standalone-e2e-test:
+  rules:
+    - <<: *fork
+      when: never
+    - !reference [.rules:build-images, rules]
+    - *mr-run-all-tests
 
 # ---------------------------------------------------------------------------------------------
 # Report stage rules
@@ -370,19 +356,12 @@
       when: never
     - *release
     - *nightly
-    - *core-update-version-bump
 
 .rules:release-docs:
   rules:
     - <<: *fork
       when: never
     - *release
-
-.rules:release-test:
-  rules:
-    - <<: *fork
-      when: never
-    - *core-update-version-bump
 
 .rules:bump-version:
   rules:
