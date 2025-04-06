@@ -706,8 +706,8 @@ GEM
     solargraph-rails (1.1.0)
       activesupport
       solargraph
-    solargraph-rspec (0.4.1)
-      solargraph (~> 0.49, >= 0.49.0)
+    solargraph-rspec (0.5.1)
+      solargraph (~> 0.52, >= 0.52.0)
     sorbet-runtime (0.5.11984)
     sprockets (4.2.1)
       concurrent-ruby (~> 1.0)
@@ -833,7 +833,7 @@ DEPENDENCIES
   simplecov-console (~> 0.9.3)
   solargraph (~> 0.53.4)
   solargraph-rails (~> 1.1)
-  solargraph-rspec (~> 0.4.1)
+  solargraph-rspec (~> 0.5.1)
   sprockets-rails (~> 3.5)
   stackprof (~> 0.2.27)
   stimulus-rails (~> 1.3)
