@@ -1,3 +1,38 @@
+## 3.48.0-alpha.1 (2025-04-12)
+
+### 📦 Dependency updates (5 changes)
+
+- [Bump dependabot-omnibus from 0.303.0 to 0.306.0](dependabot-gitlab/dependabot@bc808df3460df2d4b671ddf0c0dfdb1625b8328c) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3558
+- [Bump dartsass-sprockets from 3.2.0 to 3.2.1](dependabot-gitlab/dependabot@d07479e0b637227a4315af7c79f213806acc083e) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3556
+- [Downgrade dependabot-omnibus to 0.303.0](dependabot-gitlab/dependabot@19c68db2f464cb499987056f363ce93b9708e19d) by @andrcuns. See merge request dependabot-gitlab/dependabot!3555
+- [Bump dependabot-omnibus from 0.303.0 to 0.304.0](dependabot-gitlab/dependabot@6451ebbfde160ba892debb7825f9bce7bce1fac4) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3545
+- [Bump anyway_config from 2.7.1 to 2.7.2](dependabot-gitlab/dependabot@76c6cad1b6b6518180fa7d92a777925f6a3f497c) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3544
+
+### 📦🔧 Development dependency updates (8 changes)
+
+- [Bump solargraph-rspec from 0.4.1 to 0.5.1](dependabot-gitlab/dependabot@b5859cfe0a7ea6df50eec5f04475cb923e63693c) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3554
+- [Bump @types/node from 22.13.14 to 22.14.0](dependabot-gitlab/dependabot@e71ad287e81343a2f317e63de6b37e141c6a5938) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3551
+- [Bump @readme/openapi-parser from 3.0.1 to 3.0.2](dependabot-gitlab/dependabot@5e1b57fc72727d26174c66d1fad3c0e51ff31527) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3550
+- [Bump @types/node from 22.13.13 to 22.13.14](dependabot-gitlab/dependabot@8c8fee2d32f38ab4190acbc2c3efd0c15ca0d16c) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3541
+- [Bump solargraph from 0.53.3 to 0.53.4](dependabot-gitlab/dependabot@62c99ccda0c134a97aa467ee2292d075b10ae606) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3540
+- [Bump solargraph from 0.53.2 to 0.53.3](dependabot-gitlab/dependabot@41cae3f040214efc89f4e41cb7cf62452e87f95c) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3538
+- [Bump pry-byebug from 3.10.1 to 3.11.0](dependabot-gitlab/dependabot@b35fc751d36fb8f38862f285563a5b5186bf41ce) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3536
+- [Bump httparty from 0.23.0 to 0.23.1](dependabot-gitlab/dependabot@c63d41cb78321504fb2f513da196e6918e274aa9) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3535
+
+### 🔧 CI changes (1 change)
+
+- [Add e2e standalone testing capability](dependabot-gitlab/dependabot@41712a9ea08f5be4922662f380738040be4d229d) by @andrcuns. See merge request dependabot-gitlab/dependabot!3555
+
+### 🧰 Maintenance (2 changes)
+
+- [Update renovate config](dependabot-gitlab/dependabot@f893664632e50d43f5108b957fd4466efc17210c) by @andrcuns.
+- [Do not load standalone incompatible rake tasks](dependabot-gitlab/dependabot@adfe8bf995f5e885ea56dfedb7edc6878e256a11) by @andrcuns. See merge request dependabot-gitlab/dependabot!3552
+
+### 🚀 Deployment changes (2 changes)
+
+- [Bump gitlab-org/cluster-integration/gitlab-agent/agentk in /deploy/agent](dependabot-gitlab/dependabot@bd371e29a69e29fca4913ba859adfd238870f677) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3557
+- [Bump gitlab-org/cluster-integration/gitlab-agent/agentk in /deploy/agent](dependabot-gitlab/dependabot@894e4200a914ba1d3f9160ef62b5beb01e5ce8db) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3549
+
 ## 3.47.0-alpha.1 (2025-03-29)
 
 ### 🚀 New features (2 changes)
