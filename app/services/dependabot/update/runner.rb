@@ -110,7 +110,7 @@ module Dependabot
       #
       # @return [void]
       def fetch_vulnerabilities
-        return unless vulnerability_alerts?(config_entry)
+        return unless security_updates?(config_entry)
 
         Github::Vulnerabilities::LocalStore.call(package_ecosystem)
       end

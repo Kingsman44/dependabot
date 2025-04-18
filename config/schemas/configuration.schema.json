@@ -333,9 +333,27 @@
             }
           }
         },
+        "security-updates": {
+          "type": "boolean",
+          "description": "Enable or disable vulnerability information fetching for security updates.",
+          "examples": [
+            true
+          ]
+        },
         "vulnerability-alerts": {
-          "type": "object",
-          "$ref": "#/$defs/vulnerability-alerts"
+          "anyOf": [
+            {
+              "type": "boolean",
+              "description": "Enable or disable vulnerability alerts.",
+              "examples": [
+                true
+              ]
+            },
+            {
+              "type": "object",
+              "$ref": "#/$defs/vulnerability-alerts"
+            }
+          ]
         },
         "assignees": {
           "type": "array",
