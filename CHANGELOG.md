@@ -1,3 +1,9 @@
+## 3.49.1-alpha.1 (2025-04-18)
+
+### 🐞 Bug Fixes (1 change)
+
+- [Only disable vulnerability issue creation with vulnerability-alerts option](dependabot-gitlab/dependabot@952edeca352754527015978b75807663c7c4702d) by @andrcuns. See merge request dependabot-gitlab/dependabot!3575
+
 ## 3.49.0-alpha.1 (2025-04-18)
 
 ### 📦 Dependency updates (5 changes)
