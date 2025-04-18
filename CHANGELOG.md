@@ -1,3 +1,25 @@
+## 3.49.0-alpha.1 (2025-04-18)
+
+### 📦 Dependency updates (5 changes)
+
+- [Bump dependabot-omnibus from 0.306.0 to 0.309.0](dependabot-gitlab/dependabot@fd2f7f157b23c0ffe278c73993d90e594f4d40dd) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3574
+- [Bump docker from 28.0-dind to 28.1-dind](dependabot-gitlab/dependabot@83616bd7ea13b33c7b60ac2f48d159f323a01ec9) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3572
+- [Bump mongo from 8.0.6 to 8.0.8](dependabot-gitlab/dependabot@61c45f52ba9febff5c1b5ced2deec11322de3fd2) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3571
+- [Update docker Docker tag to v28.1.0](dependabot-gitlab/dependabot@6e1d298ba6a874ae2946cf169e81e5fca687bbde) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3570
+- [Bump bundler version from 2.5.11 to 2.6.8](dependabot-gitlab/dependabot@0da2cea5192fd725cc4c18cb128504cd8ee64035) by @andrcuns.
+
+### 📦🔧 Development dependency updates (5 changes)
+
+- [Bump mongo from 8.0.5 to 8.0.8 in /.devcontainer](dependabot-gitlab/dependabot@18de0a9cf1c67fd2d854ed7494d1641721b43c9b) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3573
+- [Bump rubocop-rspec from 3.5.0 to 3.6.0](dependabot-gitlab/dependabot@2aaa2aea2ade33d71a66545ebe822724b133a31a) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3568
+- [Bump solargraph from 0.53.4 to 0.54.0](dependabot-gitlab/dependabot@033a283e88ce429981126bbc1a5a18afab09abfe) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3565
+- [Bump @types/node from 22.14.0 to 22.14.1](dependabot-gitlab/dependabot@239ce149bcc5e0cad9c69cc18fac3af0c3600a73) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3564
+- [Bump @readme/openapi-parser from 3.0.2 to 4.0.0](dependabot-gitlab/dependabot@dcfa71253c32fba984750befa131bf6322f40a7f) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3563
+
+### 🔧 CI changes (1 change)
+
+- [Update docker Docker tag to v28.1](dependabot-gitlab/dependabot@7e05c42853925c3c010610b0f4cdb8dd345bef23) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3569
+
 ## 3.48.0-alpha.1 (2025-04-12)
 
 ### 📦 Dependency updates (5 changes)
