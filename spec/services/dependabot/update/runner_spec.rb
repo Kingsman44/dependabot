@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+# rubocop:disable RSpec/NestedGroups
+
 require "octokit/rate_limit"
 
 describe Dependabot::Update::Runner, :integration do
@@ -31,6 +33,7 @@ describe Dependabot::Update::Runner, :integration do
           schedule:
             interval: weekly
           open-pull-requests-limit: #{mr_limit}
+          vulnerability-alerts: #{vulnerability_alerts}
     YAML
   end
 
@@ -43,6 +46,7 @@ describe Dependabot::Update::Runner, :integration do
     )
   end
 
+  let(:vulnerability_alerts) { true }
   let(:directory) { "/" }
   let(:config) { project.configuration }
   let(:config_entry) { config.entry(package_ecosystem: "bundler") }
@@ -522,6 +526,16 @@ describe Dependabot::Update::Runner, :integration do
             confidential: true
           )
         end
+
+        context "with vulnerability alert issue creation disabled" do
+          let(:vulnerability_alerts) { false }
+
+          it "does not create vulnerability issue" do
+            update_dependencies
+
+            expect(Gitlab::Vulnerabilities::IssueCreator).not_to have_received(:call)
+          end
+        end
       end
 
       context "with obsolete vulnerability issue" do
@@ -670,3 +684,5 @@ describe Dependabot::Update::Runner, :integration do
     end
   end
 end
+
+# rubocop:enable RSpec/NestedGroups
