@@ -703,9 +703,6 @@ GEM
       tilt (~> 2.0)
       yard (~> 0.9, >= 0.9.24)
       yard-solargraph (~> 0.1)
-    solargraph-rails (1.1.0)
-      activesupport
-      solargraph
     solargraph-rspec (0.5.1)
       solargraph (~> 0.52, >= 0.52.0)
     sorbet-runtime (0.5.12024)
@@ -832,7 +829,6 @@ DEPENDENCIES
   simplecov-cobertura (~> 2.1.0)
   simplecov-console (~> 0.9.3)
   solargraph (~> 0.54.0)
-  solargraph-rails (~> 1.1)
   solargraph-rspec (~> 0.5.1)
   sprockets-rails (~> 3.5)
   stackprof (~> 0.2.27)
