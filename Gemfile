@@ -64,7 +64,7 @@ group :test do
   gem "rubocop-factory_bot", "~> 2.27", require: false
   gem "rubocop-performance", "~> 1.24.0", require: false
   gem "rubocop-rails", "~> 2.30", require: false
-  gem "rubocop-rspec", "~> 3.5", require: false
+  gem "rubocop-rspec", "~> 3.6", require: false
   gem "rubocop-rspec_rails", "~> 2.31", require: false
   gem "simplecov", "~> 0.22.0", require: false
   gem "simplecov-cobertura", "~> 2.1.0", require: false
