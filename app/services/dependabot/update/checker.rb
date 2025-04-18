@@ -13,6 +13,7 @@ module Dependabot
       using Rainbow
 
       include ServiceModeConcern
+      include ConfigHelper
 
       # rubocop:disable Metrics/ParameterLists
 
@@ -137,7 +138,7 @@ module Dependabot
       #
       # @return [Array<Vulnerability>]
       def vulnerabilities
-        @vulnerabilities ||= if config_entry.dig(:vulnerability_alerts, :enabled)
+        @vulnerabilities ||= if security_updates?(config_entry)
                                Github::Vulnerabilities::LocalStore
                                  .call(config_entry[:package_ecosystem])
                                  .select { |vulnerability| vulnerability.package == dependency.name }
