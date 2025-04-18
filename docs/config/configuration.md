@@ -56,6 +56,7 @@ Following configuration options are currently supported based on deploy mode:
 | `auto-merge`                        | :white_check_mark: | :white_check_mark:    |
 | `auto-approve`                      | :white_check_mark: | :white_check_mark:    |
 | `unsubscribe-from-mr`               | :white_check_mark: | :white_check_mark:    |
+| `security-updates`                  | :white_check_mark: | :white_check_mark:    |
 | `vulnerability-alerts`              | :white_check_mark: | :white_check_mark:    |
 | `directories`                       | :white_check_mark: | :white_check_mark:    |
 | `schedule.*`                        | :white_check_mark: | :x:                   |
@@ -68,7 +69,6 @@ Some of the options have default values. Other options without a default value s
 ```yaml
 version: 2
 registries: 'default: none'
-vulnerability-alerts: 'default: { enabled: true }'
 fork: 'default: false'
 update-options: 'default: none'
 updates:
@@ -105,6 +105,7 @@ updates:
     reviewers: 'default: none'
     approvers: 'default: none'
     updater-options: 'default: none'
+    security-updates: 'default: true'
     vulnerability-alerts: 'default: enabled: true, confidential: true'
     unsubscribe-from-mr: 'default: false'
 ```
@@ -481,12 +482,21 @@ updater-options:
   goprivate: "custom-value"
 ```
 
+### Security updates
+
+Security updates are enabled by default. It is possible to disable security update merge requests via `security-updates` key.
+
+```yaml
+security-updates:
+  enabled: false
+```
+
+This will disable lookup of security vulnerabilities in the database and treat any update as a regular update.
+
 ### Vulnerability alerts
 
 [vulnerability alerts](../features/security-updates.md#vulnerability-alerts) are configured via `vulnerability-alerts` key.
 In addition to enabling and disabling the feature, optional assignees can be configured as well as issue confidentiality.
-
-Options under specific package ecosystem override global option.
 
 ```yaml
 version: 2
