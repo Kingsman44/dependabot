@@ -3,7 +3,6 @@
 module Dependabot
   module Update
     # :reek:TooManyStatements
-    # :reek:LongParameterList
 
     # Checker class for new version availability
     #
@@ -14,8 +13,6 @@ module Dependabot
 
       include ServiceModeConcern
       include ConfigHelper
-
-      # rubocop:disable Metrics/ParameterLists
 
       # @param [Dependabot::Dependency] dependency
       # @param [Array<Dependabot::DependencyFile>] dependency_files
@@ -40,8 +37,6 @@ module Dependabot
         @credentials = credentials
         @ignore_rules = ignore_rules
       end
-
-      # rubocop:enable Metrics/ParameterLists
 
       delegate :name, to: :dependency, prefix: :dependency
 

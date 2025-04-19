@@ -12,6 +12,12 @@ detectors:
   NilCheck:
     enabled: false
 
+  LongParameterList:
+    enabled: false
+
+  BooleanParameter:
+    enabled: false
+
   NestedIterators:
     max_allowed_nesting: 2
     ignore_iterators:
@@ -39,9 +45,6 @@ detectors:
     exclude:
       - HooksController#create
 
-  BooleanParameter:
-    enabled: false
-
   UncommunicativeVariableName:
     accept:
       - _
@@ -51,9 +54,6 @@ detectors:
     accept:
       - V1
       - V2
-
-  LongParameterList:
-    max_params: 6
 
   MissingSafeMethod:
     enabled: true

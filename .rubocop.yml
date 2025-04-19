@@ -31,6 +31,10 @@ Metrics/MethodLength:
     - hash
     - heredoc
 
+Metrics/ParameterLists:
+  Enabled: true
+  Max: 8
+
 Layout/LineLength:
   Enabled: true
   Max: 120

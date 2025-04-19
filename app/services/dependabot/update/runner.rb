@@ -19,9 +19,7 @@ module Dependabot
       end
     end
 
-    # :reek:LongParameterList
-
-    # rubocop:disable Metrics/ClassLength, Metrics/ParameterLists
+    # rubocop:disable Metrics/ClassLength
 
     # Main entrypoint class for updating dependencies and creating merge requests
     #
@@ -206,4 +204,4 @@ module Dependabot
     end
   end
 end
-# rubocop:enable Metrics/ClassLength, Metrics/ParameterLists
+# rubocop:enable Metrics/ClassLength

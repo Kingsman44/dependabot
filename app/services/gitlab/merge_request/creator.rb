@@ -1,10 +1,8 @@
 # frozen_string_literal: true
 
-# rubocop:disable Metrics/ParameterLists, Metrics/ClassLength
+# rubocop:disable Metrics/ClassLength
 module Gitlab
   module MergeRequest
-    # :reek:LongParameterList
-
     class Creator < ApplicationService
       include ServiceModeConcern
       include Vulnerabilities::Helpers
@@ -258,4 +256,4 @@ module Gitlab
     end
   end
 end
-# rubocop:enable Metrics/ParameterLists, Metrics/ClassLength
+# rubocop:enable Metrics/ClassLength

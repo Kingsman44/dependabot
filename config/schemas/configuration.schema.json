@@ -389,7 +389,7 @@
           "type": "array",
           "items": {
             "type": "string",
-            "description": "Custom labels to add to the merge request.",
+            "description": "Custom labels to add to the merge request and vulnerability alert issues.",
             "examples": [
               "dependencies"
             ]

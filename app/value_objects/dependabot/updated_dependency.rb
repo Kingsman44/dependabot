@@ -6,15 +6,13 @@ module Dependabot
   # Updated dependency container
   #
   class UpdatedDependency # rubocop:disable Metrics/ClassLength
-    # rubocop:disable Metrics/ParameterLists
-
     HAS_UPDATES = 1
     UP_TO_DATE = 2
     UPDATE_IMPOSSIBLE = 3
     SKIPPED = 4
     ERROR = 5
 
-    # :reek:LongParameterList
+    # rubocop:disable Metrics/ParameterLists
 
     # @param [Dependabot::Dependency] dependency
     # @param [Array<Dependabot::DependencyFile>] dependency_files

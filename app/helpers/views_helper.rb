@@ -28,8 +28,6 @@ module ViewsHelper
     project.merge_requests.where(package_ecosystem: package_ecosystem, directory: directory, state: "opened")
   end
 
-  # :reek:LongParameterList
-
   # Open merge requests url
   #
   # @param [Porject] project

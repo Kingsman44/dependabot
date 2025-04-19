@@ -7,7 +7,8 @@ describe Gitlab::Vulnerabilities::IssueCreator, :integration do
       vulnerability: vulnerability,
       dependency_file: dependency_file,
       assignees: assignees,
-      confidential: true
+      confidential: true,
+      custom_labels: custom_labels
     )
   end
 
@@ -20,7 +21,8 @@ describe Gitlab::Vulnerabilities::IssueCreator, :integration do
   let(:existing_issues) { [] }
   let(:gitlab_vulnerability_issue) { Gitlab::ObjectifiedHash.new({ "iid" => 1, "web_url" => "url" }) }
   let(:labels) { { "security" => "#eee600", "severity:high" => "#ed9121" } }
-  let(:issue_create_labels) { labels.keys.join(",") }
+  let(:custom_labels) { [] }
+  let(:issue_create_labels) { [*labels.keys, *custom_labels].join(",") }
 
   let(:dependency_file) do
     Dependabot::DependencyFile.new(
@@ -83,6 +85,20 @@ describe Gitlab::Vulnerabilities::IssueCreator, :integration do
         "status" => "opened"
       })
       expect(created_issue).to eq(VulnerabilityIssue.find_by(id: created_issue.id))
+    end
+
+    context "with custom labels" do
+      let(:custom_labels) { ["custom_label"] }
+
+      it "creates vulnerability issue with custom labels" do
+        issue_creator.call
+
+        expect(gitlab).to have_received(:create_issue).with(
+          project.name,
+          vulnerability.summary,
+          hash_including(labels: issue_create_labels)
+        )
+      end
     end
   end
 

@@ -32,7 +32,6 @@ describe Webhooks::PipelineEventHandler, :integration do
   let(:merge_request) { project.merge_requests.first }
   let(:auto_merge) { true }
 
-  # rubocop:disable Metrics/ParameterLists
   def event_result(
     name: project.name,
     iid: merge_request.iid,
@@ -51,7 +50,6 @@ describe Webhooks::PipelineEventHandler, :integration do
       target_project_id: target_project_id
     )
   end
-  # rubocop:enable Metrics/ParameterLists
 
   before do
     allow(Gitlab::ClientWithRetry).to receive(:current) { gitlab }
