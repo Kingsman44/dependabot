@@ -13,7 +13,6 @@ class CustomLogger
   }.freeze
 
   class SimpleLogFormatter < Sidekiq::Logger::Formatters::Base
-    # :reek:LongParameterList
     def call(severity, time, _program_name, message)
       prefix = "[#{time}] #{severity.ljust(5)} -- "
 

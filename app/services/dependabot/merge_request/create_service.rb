@@ -3,10 +3,9 @@
 module Dependabot
   # :reek:InstanceVariableAssumption
   # :reek:RepeatedConditional
-  # :reek:LongParameterList
   # :reek:TooManyMethods
 
-  # rubocop:disable Metrics/ClassLength, Metrics/ParameterLists
+  # rubocop:disable Metrics/ClassLength
   module MergeRequest
     class CreateService < ApplicationService
       include ServiceModeConcern
@@ -296,7 +295,7 @@ module Dependabot
         end
       end
 
-      # rubocop:enable Metrics/ClassLength, Metrics/ParameterLists
+      # rubocop:enable Metrics/ClassLength
     end
   end
 end

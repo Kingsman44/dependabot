@@ -7,6 +7,8 @@ module Gitlab
 
       include Helpers
 
+      # :reek:ControlParameter
+
       # Vulnerability issue creator
       #
       # @param [Project] project
@@ -14,12 +16,14 @@ module Gitlab
       # @param [Dependabot::DependencyFile] dependency_file
       # @param [Array] assignees
       # @param [Boolean] confidential
-      def initialize(project:, vulnerability:, dependency_file:, assignees:, confidential:)
+      # @param [Array] custom_labels
+      def initialize(project:, vulnerability:, dependency_file:, assignees:, confidential:, custom_labels:)
         @project = project
         @vulnerability = vulnerability
         @dependency_file = dependency_file
         @assignees = assignees
         @confidential = confidential
+        @custom_labels = custom_labels || []
       end
 
       def call
@@ -49,7 +53,7 @@ module Gitlab
 
       private
 
-      attr_reader :project, :vulnerability, :dependency_file, :assignees, :confidential
+      attr_reader :project, :vulnerability, :dependency_file, :assignees, :confidential, :custom_labels
 
       delegate :directory, to: :dependency_file
       delegate :standalone?, to: AppConfig
@@ -89,7 +93,7 @@ module Gitlab
         @issue ||= if standalone?
                      gitlab.issues(
                        project_name,
-                       labels: "security,#{severity_label}",
+                       labels: issue_labels,
                        search: vulnerability.summary,
                        state: "opened"
                      ).first
@@ -117,9 +121,10 @@ module Gitlab
       #
       # @return [String]
       def issue_labels
-        ["security", "severity:#{vulnerability.severity.downcase}"]
-          .filter_map { |label| create_vulnerability_label(project_name, label) }
-          .join(",")
+        @issue_labels ||= ["security", "severity:#{vulnerability.severity.downcase}"]
+                          .filter_map { |label| create_vulnerability_label(project_name, label) }
+                          .then { |labels| labels + custom_labels }
+                          .join(",")
       end
     end
   end

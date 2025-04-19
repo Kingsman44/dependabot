@@ -78,8 +78,6 @@ class Project
       .compact
   end
 
-  # :reek:LongParameterList
-
   # Open superseded merge requests
   #
   # @param [String] package_ecosystem

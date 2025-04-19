@@ -523,7 +523,8 @@ describe Dependabot::Update::Runner, :integration do
             vulnerability: vulnerability,
             dependency_file: dependency_file,
             assignees: nil,
-            confidential: true
+            confidential: true,
+            custom_labels: nil
           )
         end
 
