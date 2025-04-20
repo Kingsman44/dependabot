@@ -7,6 +7,11 @@ import { expectResponseOk } from "@support/util";
 import randomstring from "randomstring";
 
 const authHeader = user.basicAuthHeader;
+const gauge_regexp = (type: string, severity: string, project: string, status = "opened") => {
+  return new RegExp(
+    `vulnerabilities_${type}_count{severity="${severity}",project="${project}",status="${status}"} \\d+`
+  );
+};
 
 const test = base.extend<{ projectName: string; smocker: Smocker }>({
   projectName: async ({}, use) => {
@@ -40,7 +45,13 @@ test("returns prometheus format metrics", async ({ request, projectName }) => {
   expectResponseOk(response);
   const body = await response.text();
 
-  expect(body).toMatch(/vulnerabilities_total_count{severity="(low|moderate|high|critical)",project="all"}\s+\d+/);
-  expect(body).toMatch(new RegExp(`vulnerabilities_total_count{severity="all",project="${projectName}"}\\s+\\d+`));
-  expect(body).toMatch(new RegExp(`update_runs_last_update_run_at{project="${projectName}"}\\s+\\d+`));
+  ["low", "moderate", "high", "critical"].forEach((severity) => {
+    expect(body).toMatch(gauge_regexp("issue", severity, "all"));
+    expect(body).toMatch(gauge_regexp("issue", severity, projectName));
+    expect(body).toMatch(gauge_regexp("merge_request", severity, "all"));
+    expect(body).toMatch(gauge_regexp("merge_request", severity, projectName));
+    expect(body).toMatch(gauge_regexp("merge_request", severity, "all", "merged"));
+    expect(body).toMatch(gauge_regexp("merge_request", severity, projectName, "merged"));
+  });
+  expect(body).toMatch(new RegExp(`update_runs_last_update_run_at{project="${projectName}"} \\d+`));
 });
