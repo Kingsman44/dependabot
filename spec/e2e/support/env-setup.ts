@@ -36,7 +36,8 @@ const composeEnv = {
   SETTINGS__GITLAB_ACCESS_TOKEN: "e2e-test",
   SETTINGS__GITHUB_ACCESS_TOKEN: env.GITHUB_ACCESS_TOKEN_TEST,
   SETTINGS__LOG_COLOR: "true",
-  SETTINGS__ANONYMOUS_ACCESS: "false"
+  SETTINGS__ANONYMOUS_ACCESS: "false",
+  SETTINGS__METRICS: "true"
 };
 
 const composeOpts = async () => {

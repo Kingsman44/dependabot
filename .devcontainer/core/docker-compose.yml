@@ -3,6 +3,8 @@ services:
     extends:
       file: ${PWD}/.devcontainer/app.yml
       service: app
+    environment:
+      SETTINGS__APP_COMPONENT: "web"
     ports:
       - 3000:3000
     volumes:

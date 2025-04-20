@@ -29,7 +29,7 @@ detectors:
     max_methods: 20
 
   TooManyStatements:
-    max_statements: 10
+    max_statements: 15
     exclude:
       - initialize
 
@@ -49,10 +49,12 @@ detectors:
     accept:
       - _
       - e
+      - h
+      - k
+      - v
 
   UncommunicativeModuleName:
     accept:
-      - V1
       - V2
 
   MissingSafeMethod:

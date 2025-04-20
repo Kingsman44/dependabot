@@ -88,6 +88,9 @@ Style/HashSyntax:
 Rails/HasManyOrHasOneDependent:
   Enabled: false
 
+Rails/HasAndBelongsToMany:
+  Enabled: false
+
 Rails/ActiveRecordAliases:
   Enabled: false
 

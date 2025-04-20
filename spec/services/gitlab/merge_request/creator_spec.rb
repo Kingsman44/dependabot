@@ -157,7 +157,7 @@ describe Gitlab::MergeRequest::Creator, :integration do
     it "creates and persists merge request" do
       expect(creator_call).to eq(mr)
       expect(MergeRequest.find_by(project: project, id: mr.id).attributes.except(*filtered_attributes)).to eq(
-        mr_db.attributes.except(*filtered_attributes)
+        { **mr_db.attributes.except(*filtered_attributes), "vulnerability_ids" => [] }
       )
     end
   end

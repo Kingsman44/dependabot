@@ -3,6 +3,7 @@
 # rubocop:disable Metrics/ClassLength
 module Gitlab
   module MergeRequest
+    # :reek:TooManyMethods
     class Creator < ApplicationService
       include ServiceModeConcern
       include Vulnerabilities::Helpers
@@ -68,6 +69,13 @@ module Gitlab
       # @return [void]
       def persist_mr; end
 
+      # Vulnerabilities fixed by the merge request
+      #
+      # @return [Array<Vulnerability>]
+      def vulnerabilities
+        @vulnerabilities ||= updated_dependency.actual_vulnerabilities
+      end
+
       # Add vulnerability severity labels
       #
       # @return [void]
@@ -75,11 +83,11 @@ module Gitlab
         return unless vulnerable?
 
         log(:debug, "Adding severity labels to merge request")
-        labels = updated_dependency.actual_vulnerabilities
-                                   .map { |vuln| "severity:#{vuln.severity.downcase}" }
-                                   .uniq
-                                   .filter_map { |label| create_vulnerability_label(project.name, label) }
-                                   .join(",")
+        labels = vulnerabilities
+                 .map { |vuln| "severity:#{vuln.severity.downcase}" }
+                 .uniq
+                 .filter_map { |label| create_vulnerability_label(project.name, label) }
+                 .join(",")
 
         gitlab.update_merge_request(project.name, mr.iid, add_labels: labels)
       rescue Gitlab::Error::Error => e

@@ -751,7 +751,7 @@ GEM
       base64
       websocket-extensions (>= 0.1.0)
     websocket-extensions (0.1.5)
-    yabeda (0.12.0)
+    yabeda (0.13.1)
       anyway_config (>= 1.0, < 3)
       concurrent-ruby
       dry-initializer
@@ -840,6 +840,7 @@ DEPENDENCIES
   tzinfo-data (~> 1.2025)
   uri (~> 0.13.2)
   warning (~> 1.5)
+  yabeda (~> 0.13.0)
   yabeda-prometheus (~> 0.9.1)
   yabeda-sidekiq (~> 0.12.0)
 
