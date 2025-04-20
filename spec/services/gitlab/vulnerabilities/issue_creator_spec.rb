@@ -111,7 +111,8 @@ describe Gitlab::Vulnerabilities::IssueCreator, :integration do
         package: vulnerability.package,
         package_ecosystem: vulnerability.package_ecosystem,
         vulnerability: vulnerability,
-        web_url: gitlab_vulnerability_issue.web_url
+        web_url: gitlab_vulnerability_issue.web_url,
+        severity: vulnerability.severity
       )
     end
 

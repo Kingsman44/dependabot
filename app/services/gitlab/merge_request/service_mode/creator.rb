@@ -35,8 +35,8 @@ module Gitlab
             target_branch: fetcher.source.branch,
             commit_message: gitlab_creator.commit_message,
             target_project_id: target_project_id,
-            fixes_vulnerability: vulnerable?,
             directory: config_entry[:directory],
+            vulnerabilities: vulnerabilities,
             # config entry can contain glob patterns, store the actual directory of dependency file
             dependency_file_dir: dependency_file_dir
           )

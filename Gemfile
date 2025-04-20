@@ -44,7 +44,8 @@ gem "turbo-rails", "~> 2.0"
 gem "tzinfo-data", "~> 1.2025"
 gem "uri", "~> 0.13.2" # pin uri for compatibility with dependabot-core
 gem "warning", "~> 1.5", require: false
-gem "yabeda-prometheus", "~> 0.9.1", require: false
+gem "yabeda", "~> 0.13.0"
+gem "yabeda-prometheus", "~> 0.9.1"
 gem "yabeda-sidekiq", "~> 0.12.0", require: false
 
 group :test do

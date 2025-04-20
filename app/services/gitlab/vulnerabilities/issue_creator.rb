@@ -47,7 +47,8 @@ module Gitlab
           package: vulnerability.package,
           package_ecosystem: vulnerability.package_ecosystem,
           vulnerability: vulnerability,
-          web_url: gitlab_issue.web_url
+          web_url: gitlab_issue.web_url,
+          severity: severity
         )
       end
 
@@ -72,11 +73,11 @@ module Gitlab
         @assignee_ids ||= UserFinder.find(assignees)
       end
 
-      # Severity label
+      # Vulnerability severity
       #
       # @return [String]
-      def severity_label
-        @severity_label ||= "severity:#{vulnerability.severity.downcase}"
+      def severity
+        @severity ||= vulnerability.severity
       end
 
       # Vulnerability issue template
@@ -121,7 +122,7 @@ module Gitlab
       #
       # @return [String]
       def issue_labels
-        @issue_labels ||= ["security", "severity:#{vulnerability.severity.downcase}"]
+        @issue_labels ||= ["security", "severity:#{severity.downcase}"]
                           .filter_map { |label| create_vulnerability_label(project_name, label) }
                           .then { |labels| labels + custom_labels }
                           .join(",")
