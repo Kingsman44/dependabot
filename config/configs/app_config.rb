@@ -18,7 +18,7 @@ class AppConfig < ApplicationConfig
               commands_prefix: "$dependabot",
               # /metrics endpoint
               metrics: false,
-              metrics_direct_store_path: nil,
+              metrics_collect_sidekiq_cluster_info: false,
               # project registration
               project_registration: "manual",
               project_registration_cron: "0 6 * * *",
