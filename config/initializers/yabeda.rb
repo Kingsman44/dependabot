@@ -11,15 +11,25 @@ Yabeda.configure do
   aggregation = { aggregation: :most_recent }
 
   group :vulnerabilities do
-    opts = { tags: %i[project severity], **aggregation }
+    opts = { tags: %i[project severity status], **aggregation }
 
-    gauge(:issue_count, comment: "Number of active vulnerability issues", **opts)
-    gauge(:merge_request_count, comment: "Number of open merge requests fixing vulnerability", **opts)
-    gauge(:total_count, comment: "Total number of vulnerabilities detected", **opts)
+    gauge(:issue_count, comment: "Number of vulnerability issues", **opts)
+    gauge(:merge_request_count, comment: "Number of open requests fixing vulnerability", **opts)
   end
 
   group :update_runs do
-    gauge(:last_update_run_at, comment: "Last update run at in seconds since epoch", tags: %i[project], **aggregation)
+    gauge(
+      :last_update_run_at,
+      comment: "Last update run for project ecosystem in seconds since epoch",
+      tags: %i[project ecosystem],
+      **aggregation
+    )
+    gauge(
+      :last_update_run_duration,
+      comment: "Last update run duration for project ecosystem in seconds",
+      tags: %i[project ecosystem],
+      **aggregation
+    )
   end
 
   collect do

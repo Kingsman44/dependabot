@@ -54,6 +54,15 @@ module Update
       last_run&.finished_at
     end
 
+    # Last run duration in seconds
+    #
+    # @return [Integer]
+    def last_runtime
+      return 0 unless last_executed && last_finished
+
+      (last_finished.to_time - last_executed.to_time).to_i
+    end
+
     # Last update run status
     #
     # @return [String]
