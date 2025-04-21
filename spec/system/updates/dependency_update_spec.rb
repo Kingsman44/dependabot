@@ -80,7 +80,7 @@ describe "dependency updates", :system, :with_gogs_proxy, type: :request do
       end
 
       let(:update_job) { project.update_jobs.first }
-      let(:update_run) { Update::Run.where(job: update_job).last }
+      let(:update_run) { create(:update_run, job: update_job) }
 
       let(:mock_definitions) do
         [
@@ -101,7 +101,7 @@ describe "dependency updates", :system, :with_gogs_proxy, type: :request do
       end
 
       it "performs dependency update job and creates dependency update merge requests" do
-        service.call(*args.values)
+        service.call(*args.values, update_run.id.to_s)
 
         expect(mrs.map(&:main_dependency)).to eq(%w[faker rubocop])
         expect(mrs.find { |mr| mr.main_dependency == "faker" }.auto_merge).to be(true)

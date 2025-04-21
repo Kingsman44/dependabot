@@ -2,6 +2,7 @@
 
 class UpdateRunnerJob < ApplicationJob
   include RunnerHelperConcern
+  include UpdateRunHelper
 
   queue_as :default
 
@@ -17,18 +18,21 @@ class UpdateRunnerJob < ApplicationJob
       :package_ecosystem,
       :directory
     )
-    job_context = job_details(
-      job: "dep-update",
-      project: project_name,
-      ecosystem: package_ecosystem,
-      directory: directory
-    )
 
-    run_within_context(job_context) do
+    run_within_context(job_context, dependency_updates: true) do
       next run_via_sidekiq if !Rails.env.production? && UpdaterConfig.deploy_mode.nil?
 
       run_via_container_runner
     end
+  rescue StandardError => e
+    # If update_run is missing finished_at, update job did not finish properly or container did not even start
+    # Save execution details in order for update job to not fail silently
+    if update_run.finished_at.nil?
+      capture_error(e)
+      save_execution_details
+    end
+
+    raise e
   end
 
   private
@@ -39,13 +43,62 @@ class UpdateRunnerJob < ApplicationJob
   #
   # @return [void]
   def run_via_sidekiq
-    Job::Triggers::DependencyUpdate.call(project_name, package_ecosystem, directory)
+    Job::Triggers::DependencyUpdate.call(project_name, package_ecosystem, directory, update_run.id.to_s)
   end
 
   # Trigger update run via container runner
   #
   # @return [void]
   def run_via_container_runner
-    run_task_in_container(package_ecosystem, "update", [project_name, package_ecosystem, directory])
+    task_args = [project_name, package_ecosystem, directory, "", update_run.id.to_s]
+    run_task_in_container(package_ecosystem, "update", task_args)
+  end
+
+  # Job context used for logging and error tagging
+  #
+  # @return [Hash]
+  def job_context
+    job_details(
+      job: "dep-update",
+      project: project_name,
+      ecosystem: package_ecosystem,
+      directory: directory
+    )
+  end
+
+  # Update job
+  #
+  # @return [Update::Job]
+  def update_job
+    @update_job ||= project.update_jobs.find_or_initialize_by(
+      package_ecosystem: package_ecosystem,
+      directory: directory
+    )
+  end
+
+  # Dependency update run
+  #
+  # @return [Update::Run]
+  def update_run
+    @update_run ||= Update::Run.create!(job: update_job)
+  end
+
+  # Save execution details of the run
+  #
+  # @return [void]
+  def save_execution_details
+    finished_at = Time.zone.now
+    status = Update::Run::FAILED
+
+    update_run_details(
+      update_run: update_run,
+      finished_at: finished_at,
+      status: status,
+      errors: UpdateFailures.update_failures
+    )
+    update_project_details(
+      finished_at: finished_at,
+      status: status
+    )
   end
 end

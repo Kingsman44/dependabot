@@ -5,13 +5,14 @@ describe Job::Triggers::DependencyUpdate, :integration do
 
   let(:project) { create(:project) }
   let(:update_job) { project.update_jobs.first }
-  let(:update_run) { update_job.reload.runs.last }
+  let(:update_run) { create(:update_run, job: update_job) }
 
   let(:args) do
     {
       project_name: project.name,
       package_ecosystem: "bundler",
-      directory: "/"
+      directory: "/",
+      run_id: update_run.id.to_s
     }
   end
 
@@ -19,10 +20,9 @@ describe Job::Triggers::DependencyUpdate, :integration do
     allow(Dependabot::Update::Runner).to receive(:call)
   end
 
-  it "runs dependency updates and saves last enqued time", :aggregate_failures do
+  it "runs dependency updates", :aggregate_failures do
     service.call(*args.values)
 
-    expect(Dependabot::Update::Runner).to have_received(:call).with(run_id: update_run.id.to_s, **args)
-    expect(update_run.created_at).not_to be_nil
+    expect(Dependabot::Update::Runner).to have_received(:call).with(**args)
   end
 end

@@ -23,7 +23,19 @@ describe "rake" do # rubocop:disable RSpec/DescribeClass
       expect(Job::Triggers::DependencyUpdate).to have_received(:call).with(
         args[:project],
         args[:package_ecosystem],
-        args[:directory]
+        args[:directory],
+        nil
+      )
+    end
+
+    it "passes run id to dependency update" do
+      task.invoke(*args.values, "", "run-id")
+
+      expect(Job::Triggers::DependencyUpdate).to have_received(:call).with(
+        args[:project],
+        args[:package_ecosystem],
+        args[:directory],
+        "run-id"
       )
     end
 
@@ -59,7 +71,8 @@ describe "rake" do # rubocop:disable RSpec/DescribeClass
           expect(Job::Triggers::DependencyUpdate).to have_received(:call).with(
             args[:project],
             args[:package_ecosystem],
-            dir
+            dir,
+            nil
           )
         end
       end

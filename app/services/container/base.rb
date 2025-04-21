@@ -2,6 +2,7 @@
 
 module Container
   class Failure < StandardError; end
+  class TimeoutFailure < Failure; end
 
   # Container runner base class
   #
