@@ -19,7 +19,7 @@ module RunnerHelperConcern
     )
   end
 
-  # Contaienr runner class
+  # Container runner class
   #
   # @return [Update::Container::Base]
   def container_runner_class

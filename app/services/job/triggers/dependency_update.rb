@@ -7,10 +7,11 @@ module Job
     class DependencyUpdate < ApplicationService
       include ServiceModeConcern
 
-      def initialize(project_name, package_ecosystem, directory)
+      def initialize(project_name, package_ecosystem, directory, run_id = nil)
         @project_name = project_name
         @package_ecosystem = package_ecosystem
         @directory = directory
+        @run_id = run_id
       end
 
       def call
@@ -26,7 +27,7 @@ module Job
             project_name: project_name,
             package_ecosystem: package_ecosystem,
             directory: directory,
-            run_id: update_run.id.to_s
+            run_id: run_id || update_run.id.to_s
           )
         end
 
@@ -35,23 +36,16 @@ module Job
 
       private
 
-      attr_reader :project_name, :package_ecosystem, :directory
-
-      # Update job
-      #
-      # @return [Update::Job]
-      def update_job
-        @update_job ||= Update::Job.new(
-          package_ecosystem: package_ecosystem,
-          directory: directory
-        )
-      end
+      attr_reader :project_name, :package_ecosystem, :directory, :run_id
 
       # Dependency update run
       #
       # @return [Update::Run]
       def update_run
-        @update_run ||= Update::Run.new(job: update_job)
+        @update_run ||= Update::Run.new(job: Update::Job.new(
+          package_ecosystem: package_ecosystem,
+          directory: directory
+        ))
       end
     end
   end

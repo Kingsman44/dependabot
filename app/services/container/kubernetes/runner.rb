@@ -92,7 +92,7 @@ module Container
 
         while pod.status.phase == "Pending"
           if tries > container_startup_timeout
-            raise(Failure, "Updater container failed to start: #{pod.status.containerStatuses}")
+            raise(TimeoutFailure, "Updater container failed to start within #{container_startup_timeout} seconds.")
           end
 
           log(:debug, "  updater container is still pending, waiting...")

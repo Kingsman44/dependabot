@@ -172,10 +172,12 @@ end
 
 namespace :dependabot do
   desc "Update project dependencies"
-  task(:update, %i[project package_ecosystem directory name] => :environment) do |_task, args|
+  task(:update, %i[project package_ecosystem directory name run_id] => :environment) do |_task, args|
     include ApplicationHelper
 
-    project, package_ecosystem, directory, name = args.values_at(:project, :package_ecosystem, :directory, :name)
+    project, package_ecosystem, directory, name, run_id = args.values_at(
+      :project, :package_ecosystem, :directory, :name, :run_id
+    )
 
     if [project, package_ecosystem].any?(&:blank?)
       raise(ArgumentError, "project name and package ecosystem must be provided")
@@ -202,7 +204,7 @@ namespace :dependabot do
     log(:info, "Running updates for multiple directories: #{directories}") if directories.size > 1
 
     errors = directories.each_with_object([]) do |dir, err|
-      err << Job::Triggers::DependencyUpdate.call(project, package_ecosystem, dir)
+      err << Job::Triggers::DependencyUpdate.call(project, package_ecosystem, dir, run_id)
     end
     next if errors.flatten.empty?
 
