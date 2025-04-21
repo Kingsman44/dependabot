@@ -30,7 +30,7 @@ class MergeRequest
   before_save :update_metadata
 
   index({ state: 1, package_ecosystem: 1, directory: 1, iid: -1 })
-  index({ vulnerability_severities: 1, state: 1, project_id: 1 })
+  index({ project_id: 1, state: 1, vulnerability_severities: 1 })
 
   alias_method :source_branch, :branch
 
