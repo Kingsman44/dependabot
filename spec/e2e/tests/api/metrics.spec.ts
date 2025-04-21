@@ -64,5 +64,6 @@ test("returns update job run metrics", async ({ projectName, metricsResponse }) 
 
   expect(metricsResponse).toMatch(gauge_regexp("at", projectName, "all"));
   expect(metricsResponse).toMatch(gauge_regexp("at", projectName, "bundler"));
+  expect(metricsResponse).toMatch(gauge_regexp("duration", projectName, "all"));
   expect(metricsResponse).toMatch(gauge_regexp("duration", projectName, "bundler"));
 });
