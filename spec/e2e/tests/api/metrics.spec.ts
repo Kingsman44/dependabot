@@ -7,13 +7,8 @@ import { expectResponseOk } from "@support/util";
 import randomstring from "randomstring";
 
 const authHeader = user.basicAuthHeader;
-const gauge_regexp = (type: string, severity: string, project: string, status = "opened") => {
-  return new RegExp(
-    `vulnerabilities_${type}_count{severity="${severity}",project="${project}",status="${status}"} \\d+`
-  );
-};
 
-const test = base.extend<{ projectName: string; smocker: Smocker }>({
+const test = base.extend<{ projectName: string; smocker: Smocker; metricsResponse: string }>({
   projectName: async ({}, use) => {
     await use(randomstring.generate({ length: 10, charset: "alphabetic" }));
   },
@@ -29,29 +24,45 @@ const test = base.extend<{ projectName: string; smocker: Smocker }>({
       await smocker.dispose();
     },
     { auto: true }
-  ]
+  ],
+  metricsResponse: async ({ request, projectName }, use) => {
+    await request.post("/api/v2/projects", {
+      headers: authHeader,
+      data: { project_name: projectName }
+    });
+    const response = await request.get("/metrics", {
+      headers: authHeader,
+      data: { project_name: projectName }
+    });
+
+    expectResponseOk(response);
+    await use(await response.text());
+  }
 });
 
-test("returns prometheus format metrics", async ({ request, projectName }) => {
-  await request.post("/api/v2/projects", {
-    headers: authHeader,
-    data: { project_name: projectName }
-  });
-  const response = await request.get("/metrics", {
-    headers: authHeader,
-    data: { project_name: projectName }
-  });
-
-  expectResponseOk(response);
-  const body = await response.text();
+test("returns vulnerability metrics", async ({ projectName, metricsResponse }) => {
+  const gauge_regexp = (type: string, severity: string, project: string, status = "opened") => {
+    return new RegExp(
+      `vulnerabilities_${type}_count{severity="${severity}",project="${project}",status="${status}"} \\d+`
+    );
+  };
 
   ["low", "moderate", "high", "critical"].forEach((severity) => {
-    expect(body).toMatch(gauge_regexp("issue", severity, "all"));
-    expect(body).toMatch(gauge_regexp("issue", severity, projectName));
-    expect(body).toMatch(gauge_regexp("merge_request", severity, "all"));
-    expect(body).toMatch(gauge_regexp("merge_request", severity, projectName));
-    expect(body).toMatch(gauge_regexp("merge_request", severity, "all", "merged"));
-    expect(body).toMatch(gauge_regexp("merge_request", severity, projectName, "merged"));
+    expect(metricsResponse).toMatch(gauge_regexp("issue", severity, "all"));
+    expect(metricsResponse).toMatch(gauge_regexp("issue", severity, projectName));
+    expect(metricsResponse).toMatch(gauge_regexp("merge_request", severity, "all"));
+    expect(metricsResponse).toMatch(gauge_regexp("merge_request", severity, projectName));
+    expect(metricsResponse).toMatch(gauge_regexp("merge_request", severity, "all", "merged"));
+    expect(metricsResponse).toMatch(gauge_regexp("merge_request", severity, projectName, "merged"));
   });
-  expect(body).toMatch(new RegExp(`update_runs_last_update_run_at{project="${projectName}"} \\d+`));
+});
+
+test("returns update job run metrics", async ({ projectName, metricsResponse }) => {
+  const gauge_regexp = (type: string, project: string, ecosystem: string) => {
+    return new RegExp(`update_runs_last_update_run_${type}{project="${project}",ecosystem="${ecosystem}"} \\d+`);
+  };
+
+  expect(metricsResponse).toMatch(gauge_regexp("at", projectName, "all"));
+  expect(metricsResponse).toMatch(gauge_regexp("at", projectName, "bundler"));
+  expect(metricsResponse).toMatch(gauge_regexp("duration", projectName, "bundler"));
 });
