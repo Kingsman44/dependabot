@@ -23,11 +23,11 @@ class UpdateRunnerJob < ApplicationJob
       next run_via_sidekiq if !Rails.env.production? && UpdaterConfig.deploy_mode.nil?
 
       run_via_container_runner
+    rescue StandardError => e
+      handle_failure(e)
+    ensure
+      save_worker_logs
     end
-  rescue StandardError => e
-    handle_failure(e)
-  ensure
-    save_worker_logs
   end
 
   private
@@ -87,14 +87,15 @@ class UpdateRunnerJob < ApplicationJob
 
     # If update_run is missing finished_at, update job did not finish properly or container did not even start
     # Save execution details in order for update job to not fail silently
-    save_execution_details(error)
-    raise(error)
+    capture_error(error)
+    save_execution_details
+    with_ignored_sentry_error { raise(Container::Failure, "Update job failed") }
   end
 
   # Save execution details of the run
   #
   # @return [void]
-  def save_execution_details(error)
+  def save_execution_details
     finished_at = Time.zone.now
     status = Update::Run::FAILED
 
@@ -102,7 +103,7 @@ class UpdateRunnerJob < ApplicationJob
       update_run: update_run,
       finished_at: finished_at,
       status: status,
-      errors: [UpdateFailures.failure(error)],
+      errors: UpdateFailures.update_failures,
       logs: []
     )
     update_project_details(

@@ -51,13 +51,14 @@ describe UpdateRunnerJob, :integration, type: :job do
     end
 
     it "captures error and saves execution details" do
-      expect { job.perform_now(args) }.to raise_error("premature error")
+      expect { job.perform_now(args) }.to raise_error("Update job failed")
 
       update_run.reload
       project.reload
 
       expect([update_run.finished_at.to_date, project.last_update_run_at.to_date]).to all(eq(today))
       expect([update_run.status, project.last_run_status]).to all(eq(Update::Run::FAILED))
+      expect(update_run.failures.last.message).to eq("premature error")
     end
   end
 end
