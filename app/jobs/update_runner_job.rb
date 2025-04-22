@@ -75,7 +75,7 @@ class UpdateRunnerJob < ApplicationJob
   #
   # @return [Update::Run]
   def update_run
-    @update_run ||= Update::Run.create!(job: update_job)
+    @update_run ||= Update::Run.create!(job: update_job, status: Update::Run::RUNNING)
   end
 
   # Handle update failure
