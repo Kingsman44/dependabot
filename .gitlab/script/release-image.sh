@@ -38,11 +38,12 @@ ecosystems=(
 )
 
 function skopeo_copy() {
-  skopeo copy -q --multi-arch all --retry-times 3 "docker://$1" "docker://$2"
-  log_success "Pushed '$2' successfully"
+  skopeo copy --multi-arch all --retry-times 6 "docker://$1" "docker://$2"
 }
 
 function copy_ecosystem() {
+  set -e
+
   local destination=$1
   local ecosystem=$2
 
@@ -62,7 +63,7 @@ function tag_and_push() {
   [ "$NIGHTLY_BUILD" = "true" ] && log "Skipping latest tag for nightly build" || skopeo_copy "$APP_IMAGE" "$destination:latest"
 
   log_info "Pushing ecosystem images"
-  parallel --tagstring [{}] copy_ecosystem "$destination" ::: "${ecosystems[@]}"
+  parallel --keep-order copy_ecosystem "$destination" ::: "${ecosystems[@]}"
 }
 
 export -f skopeo_copy
