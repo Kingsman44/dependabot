@@ -107,7 +107,7 @@ module Container
       #
       # @return [void]
       def print_log
-        log(:info, "Fetching updater container log")
+        log(:debug, "Fetching updater container log")
         puts client.get_pod_log(pod_name, namespace) # rubocop:disable Rails/Output
       rescue StandardError => e
         log_error(e, message_prefix: "Failed to fetch updater container log")

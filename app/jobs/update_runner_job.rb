@@ -26,6 +26,8 @@ class UpdateRunnerJob < ApplicationJob
     end
   rescue StandardError => e
     handle_failure(e)
+  ensure
+    save_worker_logs
   end
 
   private
@@ -100,11 +102,21 @@ class UpdateRunnerJob < ApplicationJob
       update_run: update_run,
       finished_at: finished_at,
       status: status,
-      errors: [UpdateFailures.failure(error)]
+      errors: [UpdateFailures.failure(error)],
+      logs: []
     )
     update_project_details(
       finished_at: finished_at,
       status: status
     )
+  end
+
+  # Save log entries created by worker service
+  #
+  # @return [void]
+  def save_worker_logs
+    ignored_log_entries = ["Fetching updater container log", "waiting..."]
+    logs = UpdateLogs.fetch.reject { |log| ignored_log_entries.any? { |entry| log[:message].include?(entry) } }
+    update_run.save_log_entries!(logs)
   end
 end

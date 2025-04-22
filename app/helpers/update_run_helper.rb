@@ -17,10 +17,10 @@ module UpdateRunHelper
   # @param [String] status
   # @param [Array] errors
   # @return [void]
-  def update_run_details(update_run:, finished_at:, status:, errors:)
+  def update_run_details(update_run:, finished_at:, status:, errors:, logs: UpdateLogs.fetch)
     update_run.update_attributes!(finished_at: finished_at, status: status)
     update_run.save_errors!(errors)
-    update_run.save_log_entries!(UpdateLogs.fetch)
+    update_run.save_log_entries!(logs)
   end
 
   # Update project last update run details

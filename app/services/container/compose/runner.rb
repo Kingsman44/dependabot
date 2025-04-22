@@ -9,7 +9,7 @@ module Container
       def call
         super
 
-        log(:debug, "Starting updater container using image '#{updater_image}'")
+        log(:info, "Creating updater container using image '#{updater_image}'")
         pull_updater_image
         run_update
       end
