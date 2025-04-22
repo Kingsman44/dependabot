@@ -49,7 +49,8 @@ update_job = Update::Job.new(
   cron: "35 22 * * * UTC"
 )
 update_run = Update::Run.new(
-  job: update_job
+  job: update_job,
+  status: Update::Run::RUNNING
 )
 
 project.save!

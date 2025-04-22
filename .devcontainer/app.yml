@@ -14,6 +14,7 @@ services:
       PROXY_MOCKED_REQUESTS: "${PROXY_MOCKED_REQUESTS:-false}"
       MOCK_URL: https://smocker
       APP_URL: http://localhost:3000
+      TESTCONTAINERS_DISABLED: "true"
       SETTINGS__GITLAB_URL: https://smocker
       SETTINGS__DEPENDABOT_URL: http://dependabot-gitlab.com
       SETTINGS__GITLAB_ACCESS_TOKEN: ${SETTINGS__GITLAB_ACCESS_TOKEN:-dev}
