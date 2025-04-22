@@ -36,6 +36,8 @@ module Update
 
     belongs_to :job, class_name: "Update::Job"
 
+    validates! :status, inclusion: { in: [SUCCESS, FAILED, WARNING, RUNNING] }
+
     # Persist log entries
     #
     # @param [Array<Hash>] logs
