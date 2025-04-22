@@ -4,16 +4,24 @@
 #
 class UpdateFailures
   class << self
+    # Failure object
+    #
+    # @param [Error] error
+    # @return [Hash]
+    def failure(error)
+      {
+        klass: error.class,
+        message: error.message,
+        backtrace: error.backtrace
+      }
+    end
+
     # Capture update job error
     #
     # @param [Error] error
     # @return [void]
     def add(error)
-      fetch.push({
-        klass: error.class,
-        message: error.message,
-        backtrace: error.backtrace
-      })
+      fetch.push(failure(error))
     end
 
     # General update failures

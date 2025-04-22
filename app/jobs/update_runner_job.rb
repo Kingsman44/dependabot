@@ -25,14 +25,7 @@ class UpdateRunnerJob < ApplicationJob
       run_via_container_runner
     end
   rescue StandardError => e
-    # If update_run is missing finished_at, update job did not finish properly or container did not even start
-    # Save execution details in order for update job to not fail silently
-    if update_run.finished_at.nil?
-      capture_error(e)
-      save_execution_details
-    end
-
-    raise e
+    handle_failure(e)
   end
 
   private
@@ -83,10 +76,23 @@ class UpdateRunnerJob < ApplicationJob
     @update_run ||= Update::Run.create!(job: update_job)
   end
 
+  # Handle update failure
+  #
+  # @param [StandardError] error
+  # @return [void]
+  def handle_failure(error)
+    return with_ignored_sentry_error { raise(error) } unless update_run.finished_at.nil?
+
+    # If update_run is missing finished_at, update job did not finish properly or container did not even start
+    # Save execution details in order for update job to not fail silently
+    save_execution_details(error)
+    raise(error)
+  end
+
   # Save execution details of the run
   #
   # @return [void]
-  def save_execution_details
+  def save_execution_details(error)
     finished_at = Time.zone.now
     status = Update::Run::FAILED
 
@@ -94,7 +100,7 @@ class UpdateRunnerJob < ApplicationJob
       update_run: update_run,
       finished_at: finished_at,
       status: status,
-      errors: UpdateFailures.update_failures
+      errors: [UpdateFailures.failure(error)]
     )
     update_project_details(
       finished_at: finished_at,

@@ -121,6 +121,17 @@ module ApplicationHelper
     { job: job, project: project, ecosystem: ecosystem, directory: directory }.compact
   end
 
+  # Execute block without reporting errors to Sentry
+  #
+  # @return [void]
+  def with_ignored_sentry_error
+    Sentry.with_scope do |scope|
+      scope.add_event_processor { |_event, _hint| nil }
+
+      yield
+    end
+  end
+
   module_function :gitlab,
                   :log,
                   :log_error,
