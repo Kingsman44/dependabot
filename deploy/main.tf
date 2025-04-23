@@ -246,7 +246,7 @@ resource "helm_release" "dependabot" {
         startupDeadlineSeconds = 300
         resources = {
           requests = {
-            cpu    = 1
+            cpu    = "750m"
             memory = "512Mi"
           }
         }
