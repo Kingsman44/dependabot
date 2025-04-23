@@ -13,6 +13,7 @@
             <th scope="col">Directory</th>
             <th scope="col">Cron</th>
             <th scope="col">Executed</th>
+            <th scope="col">Runtime</th>
             <th scope="col">Open merge requests</th>
             <th scope="col"></th>
           </tr>
@@ -51,6 +52,7 @@
                   <td><%= job.cron %></td>
                   <% last_executed = job.last_executed %>
                   <td><%= "#{time_ago_in_words(last_executed)} ago" if last_executed %>
+                  <td><%= (job.last_runtime / 60.0).round(0) %> minutes</td>
                   <td>
                     <%=
                       mrs = open_merge_requests(project, job.package_ecosystem, job.directory).length
