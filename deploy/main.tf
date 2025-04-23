@@ -243,6 +243,7 @@ resource "helm_release" "dependabot" {
     }),
     yamlencode({
       updater = {
+        startupDeadlineSeconds = 300
         resources = {
           requests = {
             cpu    = 1
