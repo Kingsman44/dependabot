@@ -4,10 +4,12 @@ class SessionsController < ApplicationController
   allow_unauthenticated_access only: %i[new create]
 
   rate_limit to: 10, within: 3.minutes, only: :create, with: lambda {
-    notify_warning("Try again later.") { redirect_to(sign_in_path) }
+    notify_warning("Try again later.") { redirect_to(sign_in_url) }
   }
 
-  def new; end
+  def new
+    redirect_to projects_path if AppConfig.anonymous_access || authenticated?
+  end
 
   def create
     if (user = authenticate_user)

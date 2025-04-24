@@ -21,7 +21,7 @@ module Authentication
   end
 
   def require_authentication
-    resume_session || request_authentication
+    AppConfig.anonymous_access || resume_session || request_authentication
   end
 
   def resume_session
@@ -30,6 +30,8 @@ module Authentication
 
   def find_session_by_cookie
     Session.find_by(id: cookies.signed[:session_id]) if cookies.signed[:session_id]
+  rescue Mongoid::Errors::DocumentNotFound
+    nil
   end
 
   def request_authentication
