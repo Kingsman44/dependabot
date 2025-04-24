@@ -1,3 +1,62 @@
+## 3.50.0-alpha.1 (2025-04-24)
+
+### ⚠️ Security updates (1 change)
+
+- [[Security] Bump nokogiri from 1.18.7 to 1.18.8](dependabot-gitlab/dependabot@ab5d59eb6ac7dd59ad1fcc114e4e80445a6f0c4f) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3593
+
+### 🚀 New features (2 changes)
+
+- [Add last run runtime to UI](dependabot-gitlab/dependabot@4f46c10a08941e2758a0dc3aae92ab7b2fafcec4) by @andrcuns. See merge request dependabot-gitlab/dependabot!3599
+- [Add custom labels to vulnerability alert issues](dependabot-gitlab/dependabot@5f915b72878a2017b6720c0a35fa54a812a90332) by @andrcuns. See merge request dependabot-gitlab/dependabot!3579
+
+### 🔬 Improvements (6 changes)
+
+- [Improve runtime display format](dependabot-gitlab/dependabot@e477475dc76c49e6caca10d2e6889332181d9e48) by @andrcuns. See merge request dependabot-gitlab/dependabot!3600
+- [Add worker log entries to update run log page](dependabot-gitlab/dependabot@41601480ed2863aece39f3f8ba9b6d74bd6661c8) by @andrcuns. See merge request dependabot-gitlab/dependabot!3592
+- [Do not create duplicated Container::Failure errors in sentry](dependabot-gitlab/dependabot@4059665fe01266700abdcf33676566f2e44cf684) by @andrcuns. See merge request dependabot-gitlab/dependabot!3591
+- [Add job duration metrics](dependabot-gitlab/dependabot@09dd89edd07580a75f7f7c9c492dfc39233d1287) by @andrcuns. See merge request dependabot-gitlab/dependabot!3584
+- [Add vulnerabilities by status to metrics output](dependabot-gitlab/dependabot@5aa6a2cb43cf6bbc8d869c72048701b50f6f1843) by @andrcuns. See merge request dependabot-gitlab/dependabot!3584
+- [Add additional vulnerability metrics](dependabot-gitlab/dependabot@a26428db3bbe2b7d480af3932c3fb6d2fe441df6) by @andrcuns. See merge request dependabot-gitlab/dependabot!3582
+
+### 🐞 Bug Fixes (4 changes)
+
+- [Add missing container failure error message in UI](dependabot-gitlab/dependabot@c0c38578e5717373041abdf40dbb9a4c92b84c02) by @andrcuns. See merge request dependabot-gitlab/dependabot!3598
+- [Correctly sort log entries by timestamp in UI](dependabot-gitlab/dependabot@24e02d506d0b4e73fa6e9aa5ea551dd78ff095b6) by @andrcuns. See merge request dependabot-gitlab/dependabot!3598
+- [Add missing running status for update run instance](dependabot-gitlab/dependabot@9c69431e72f3fd7a548cf5b9e7ac0051f95da017) by @andrcuns. See merge request dependabot-gitlab/dependabot!3594
+- [Correctly set update status when updater container fails to start](dependabot-gitlab/dependabot@a323d0be01fa75b024c8c89ded018e3307635647) by @andrcuns. See merge request dependabot-gitlab/dependabot!3590
+
+### 📦 Dependency updates (1 change)
+
+- [Update docker Docker tag to v28.1.1](dependabot-gitlab/dependabot@f68690cd04f7203078e6fe974905d9e620645b7b) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3580
+
+### 📦🔧 Development dependency updates (3 changes)
+
+- [Bump bootstrap from 5.3.3 to 5.3.5](dependabot-gitlab/dependabot@1eda3d821349c751f57b02afeae04acb852d60ae) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3585
+- [Bump vite from 5.4.14 to 5.4.18](dependabot-gitlab/dependabot@90809f279e8d04a9878508d26f275b96562034b6) by @andrcuns. See merge request dependabot-gitlab/dependabot!3577
+- [Bump @playwright/test from 1.51.1 to 1.52.0](dependabot-gitlab/dependabot@556ce5c4e1978bd3a87b8d172cc6d9aa4e34edcb) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3576
+
+### 🔧 CI changes (2 changes)
+
+- [Ensure release script failure on image copy fialure](dependabot-gitlab/dependabot@ded5f0d962d4465008b6df2b557909fe7822efff) by @andrcuns.
+- [Use inputs to control web triggered pipeline parameters](dependabot-gitlab/dependabot@02a8639b7e48dfc080ed02fd92533ab8dac11bad) by @andrcuns. See merge request dependabot-gitlab/dependabot!3578
+
+### 🧰 Maintenance (9 changes)
+
+- [Fix query for fetching vulnerability merge requests](dependabot-gitlab/dependabot@7b1fecb72503dfee875d8c12a2c5a1f5993def67) by @andrcuns.
+- [Squash migrations for metrics improvements](dependabot-gitlab/dependabot@3ddc45da4bf7e64c972dd65b98877213c448778a) by @andrcuns. See merge request dependabot-gitlab/dependabot!3589
+- [Do not collect sidekiq cluster metrics by default](dependabot-gitlab/dependabot@8cb2917877fd869114d0435d6305674d496b899a) by @andrcuns. See merge request dependabot-gitlab/dependabot!3588
+- [Reduce amount of queries for vulnerability metrics fetching](dependabot-gitlab/dependabot@f589f3e093b9d9e4033e5c1c9d78c15bd0b3e9ea) by @andrcuns. See merge request dependabot-gitlab/dependabot!3588
+- [Improve performance for last run data metrics retreival](dependabot-gitlab/dependabot@ece52857a3c0cccf3eca6a6c7c18e151888ad0a8) by @andrcuns. See merge request dependabot-gitlab/dependabot!3587
+- [Add supported platforms to lockfile](dependabot-gitlab/dependabot@e886113f7c8ff271d91677c2b7c2390e1a8a7984) by @andrcuns. See merge request dependabot-gitlab/dependabot!3586
+- [Add missing migration for vulnerability issue severity](dependabot-gitlab/dependabot@4d789cc9b22d202a8d501ef7f1167101f59d8f3d) by @andrcuns. See merge request dependabot-gitlab/dependabot!3583
+- [Regenerage binstubs](dependabot-gitlab/dependabot@c7f177d509edfd658d2340a95ec8a3b84762fac6) by @andrcuns. See merge request dependabot-gitlab/dependabot!3583
+- [Remove solargraph-rails gem](dependabot-gitlab/dependabot@337f6d5daedeabea29cafda6b7ed7df386a64bc1) by @andrcuns.
+
+### 🚀 Deployment changes (2 changes)
+
+- [Reduce cpu requests for updater container](dependabot-gitlab/dependabot@68b472a52f9320b6d7619fde01371beaa32e87ec) by @andrcuns.
+- [Increase updater container startup deadline](dependabot-gitlab/dependabot@e0147ca587c90c2bd3f807d26da0cb244edcdbdc) by @andrcuns.
+
 ## 3.49.1-alpha.1 (2025-04-18)
 
 ### 🐞 Bug Fixes (1 change)
