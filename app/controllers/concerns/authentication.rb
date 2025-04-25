@@ -25,7 +25,7 @@ module Authentication
 
   # Remember user
   #
-  # @param [User] user
+  # @param [Session] session
   # @return [void]
   def remember(session)
     session.regenerate_remember_token

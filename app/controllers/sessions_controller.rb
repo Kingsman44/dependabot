@@ -22,6 +22,7 @@ class SessionsController < ApplicationController
   end
 
   def destroy
+    forget
     terminate_session
     redirect_to sign_in_path
   end
