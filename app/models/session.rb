@@ -8,4 +8,6 @@ class Session
   field :ip_address, type: String
 
   belongs_to :user
+
+  index({ user_id: 1 })
 end

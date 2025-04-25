@@ -15,8 +15,10 @@ class User
   has_secure_password
   has_many :sessions, dependent: :destroy
 
+  index({ username: 1 }, { unique: true })
+
   # Check if class has the attribute
-  # This method is used by rails authenticate_by method coming from SecurePassword
+  # This method is used by rails authenticate_by method coming from SecurePassword::ClassMethods
   #
   # @param [<String, Symbol>] attribute_name
   # @return [Boolean]
