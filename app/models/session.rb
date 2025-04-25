@@ -15,8 +15,6 @@ class Session
 
   has_secure_token :remember_token, on: :create
 
-  validates! :remember_token, presence: true, uniqueness: { message: "'%<value>s' has already been taken" }
-
   index({ user_id: 1 })
   index({ remember_token: 1 }, { unique: true })
 end
