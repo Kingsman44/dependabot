@@ -13,7 +13,8 @@ class SessionsController < ApplicationController
 
   def create
     if (user = authenticate_user)
-      start_new_session_for user
+      session = start_new_session_for(user)
+      remember(session) if params[:remember_me] == "1"
       redirect_to after_authentication_url
     else
       notify_error("Invalid username or password!", error_prefix: "") { redirect_to(sign_in_path) }
