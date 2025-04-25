@@ -1,27 +1,32 @@
 # frozen_string_literal: true
 
-require "active_record/secure_token"
-require "active_record/attribute_methods/query"
+require "active_record/secure_password"
 
 class User
   include Mongoid::Document
   include Mongoid::Timestamps
-
-  include ActiveModel::AttributeMethods
   include ActiveModel::SecurePassword
-  include ActiveRecord::SecureToken
-  include ActiveRecord::AttributeMethods::Query
+
+  extend ActiveRecord::SecurePassword::ClassMethods
 
   field :username, type: String
   field :password_digest, type: String
-  field :remember_token, type: String
 
   has_secure_password
-  has_secure_token :remember_token, on: :create
+  has_many :sessions, dependent: :destroy
+
+  index({ username: 1 }, { unique: true })
 
   validates! :username, presence: true, uniqueness: { message: "'%<value>s' has already been taken" }
 
-  index({ remember_token: 1 }, { unique: true })
+  # Check if class has the attribute
+  # This method is used by rails authenticate_by method coming from SecurePassword::ClassMethods
+  #
+  # @param [<String, Symbol>] attribute_name
+  # @return [Boolean]
+  def self.has_attribute?(attribute_name) # rubocop:disable Naming/PredicateName
+    fields.key?(attribute_name.to_s)
+  end
 
   class Entity < Grape::Entity
     expose :username, documentation: { type: String, desc: "Username of registered user" }

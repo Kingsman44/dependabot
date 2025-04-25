@@ -14,7 +14,7 @@ Rails.application.routes.draw do
   mount AuthHelper.with_auth(Yabeda::Prometheus::Exporter), at: "/metrics", via: :get if AppConfig.metrics?
   mount API => "/"
 
-  root AppConfig.anonymous_access ? "projects#index" : "sessions#new"
+  root "sessions#new"
 
   get "healthcheck" => "health#show", as: :rails_health_check
 

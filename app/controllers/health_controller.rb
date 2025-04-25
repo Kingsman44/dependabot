@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class HealthController < ApplicationController
+  allow_unauthenticated_access
+
   def self.redis_connection_pool
     @redis_connection_pool ||= RedisClient.config(**AppConfig.redis_config)
                                           .new_pool(size: ENV.fetch("RAILS_MAX_THREADS", 5))
