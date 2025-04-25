@@ -32,8 +32,8 @@ class ApplicationController < ActionController::Base
   #
   # @param [StandardError] error
   # @return [void]
-  def notify_error(error)
-    flash[:danger] = "Oops, something went wrong: #{error}"
+  def notify_error(error, error_prefix: "Oops, something went wrong: ")
+    flash[:danger] = "#{error_prefix}#{error}"
 
     yield
   end

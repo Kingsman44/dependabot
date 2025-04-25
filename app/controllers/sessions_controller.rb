@@ -1,36 +1,37 @@
 # frozen_string_literal: true
 
 class SessionsController < ApplicationController
-  before_action :authenticate_user!, only: [:destroy]
+  allow_unauthenticated_access only: %i[new create]
 
-  # Render sign in page
-  #
-  # @return [void]
+  rate_limit to: 10, within: 3.minutes, only: :create, with: lambda {
+    notify_warning("Try again later.") { redirect_to(sign_in_url) }
+  }
+
   def new
-    redirect_if_authenticated
+    redirect_to projects_path if AppConfig.anonymous_access || authenticated?
   end
 
-  # Create new user sessions
-  #
-  # @return [void]
   def create
-    user = find_user(username: params[:username])
-
-    unless user.present? && user.authenticate(params[:password])
-      return notify_error("Invalid username or password!") { redirect_to(sign_in_path) }
+    if (user = authenticate_user)
+      session = start_new_session_for(user)
+      remember(session) if params[:remember_me] == "1"
+      redirect_to after_authentication_url
+    else
+      notify_error("Invalid username or password!", error_prefix: "") { redirect_to(sign_in_path) }
     end
-
-    login(user)
-    remember(user) if params[:remember_me] == "1"
-    redirect_to projects_path
   end
 
-  # Log out
-  #
-  # @return [void]
   def destroy
-    logout
-    forget(current_user)
+    forget
+    terminate_session
     redirect_to sign_in_path
+  end
+
+  private
+
+  def authenticate_user
+    User.authenticate_by(params.permit(:username, :password))
+  rescue Mongoid::Errors::DocumentNotFound
+    nil
   end
 end
