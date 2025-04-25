@@ -17,6 +17,8 @@ class User
 
   index({ username: 1 }, { unique: true })
 
+  validates! :username, presence: true, uniqueness: { message: "'%<value>s' has already been taken" }
+
   # Check if class has the attribute
   # This method is used by rails authenticate_by method coming from SecurePassword::ClassMethods
   #
