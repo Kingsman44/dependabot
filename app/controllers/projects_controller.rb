@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class ProjectsController < ApplicationController
-  before_action :authenticate_user!
-
   # Render index projects page
   #
   # @return [void]

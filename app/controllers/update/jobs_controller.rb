@@ -4,8 +4,6 @@ require "active_record/type"
 
 module Update
   class JobsController < ApplicationController
-    before_action :authenticate_user!
-
     def execute
       project = Project.find(job.project_id)
 

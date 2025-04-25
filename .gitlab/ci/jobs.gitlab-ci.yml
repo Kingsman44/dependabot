@@ -436,6 +436,7 @@ include:
     GIT_STRATEGY: none
   script:
     - allure generate --single-file -c -o tmp/allure-report tmp/allure-results
+  when: always
   artifacts:
     expose_as: Allure Report
     paths:
