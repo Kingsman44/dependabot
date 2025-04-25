@@ -60,8 +60,8 @@ module Authentication
   # Find session by cookie
   #
   # @return [Session]
-  def find_session_by_cookie(_id)
-    Session.find_by(id: cookies.signed[:session_id]) if cookies.signed[:session_id]
+  def find_session_by_cookie(session_id)
+    Session.find_by(id: session_id) if session_id.present?
   rescue Mongoid::Errors::DocumentNotFound
     nil
   end
@@ -96,11 +96,10 @@ module Authentication
   # @param [User] user
   # @return [Session]
   def start_new_session_for(user)
-    user.sessions.create!(user_agent: request.user_agent, ip_address: request.remote_ip).tap do |session|
+    Session.create!(user: user, user_agent: request.user_agent, ip_address: request.remote_ip).tap do |session|
       Current.session = session
-      remember(session) if remember_me
       cookies.signed[:session_id] = {
-        value: session.id,
+        value: session.id.to_s,
         expires: 1.week.from_now,
         httponly: true,
         same_site: :lax

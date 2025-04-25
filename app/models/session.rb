@@ -1,11 +1,8 @@
 # frozen_string_literal: true
 
-require "active_record/secure_token"
-
 class Session
   include Mongoid::Document
   include Mongoid::Timestamps
-  include ActiveRecord::SecureToken
 
   field :user_agent, type: String
   field :ip_address, type: String
@@ -13,8 +10,14 @@ class Session
 
   belongs_to :user
 
-  has_secure_token :remember_token, on: :create
-
   index({ user_id: 1 })
   index({ remember_token: 1 }, { unique: true })
+
+  after_create :regenerate_remember_token
+
+  def regenerate_remember_token
+    SecureRandom.base58(24).tap do |token|
+      update_attributes!(remember_token: token)
+    end
+  end
 end
