@@ -102,7 +102,7 @@ include:
   stage: test
   extends: .node_runner
   services:
-    - name: redis:7.4.2
+    - name: redis:7.4.3
       alias: redis
     - name: mongo:8.0.8
       alias: mongodb
@@ -311,7 +311,7 @@ include:
       alias: smocker
       variables:
         SMOCKER_MOCK_SERVER_LISTEN_PORT: 443
-    - name: redis:7.4.2
+    - name: redis:7.4.3
       alias: redis
     - name: mongo:8.0.8
       alias: mongodb
