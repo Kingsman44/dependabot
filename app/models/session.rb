@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "active_record/secure_token"
+
 class Session
   include Mongoid::Document
   include Mongoid::Timestamps
