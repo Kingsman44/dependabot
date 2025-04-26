@@ -196,7 +196,7 @@ include:
     auto_stop_in: 1 day
   script:
     - bundle exec rake "oapi:fetch"
-    - npm run "docs:build"
+    - bun "docs:build"
   artifacts:
     expire_in: 1 day
     paths:
@@ -345,7 +345,7 @@ include:
       add_mock_certs $GITLAB_SSL_CERT_FILE
     - export NODE_EXTRA_CA_CERTS=$GITLAB_SSL_CERT_FILE
     - npx playwright install chromium
-    - npm run "e2e:test"
+    - bun "e2e:test"
   after_script:
     - echo -e "\e[0Ksection_start:`date +%s`:log_deploy[collapsed=true]\r\e[0KEnv logs"
     - .gitlab/script/log-deploy.sh
