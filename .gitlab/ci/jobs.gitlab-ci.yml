@@ -51,7 +51,7 @@ include:
   key:
     prefix: node
     files:
-      - package-lock.json
+      - bun.lock
   paths:
     - .npm
   policy: pull
@@ -60,7 +60,7 @@ include:
   key:
     prefix: playwright
     files:
-      - package-lock.json
+      - bun.lock
   paths:
     - $PLAYWRIGHT_BROWSERS_PATH
   policy: pull
@@ -80,7 +80,7 @@ include:
   image: registry.gitlab.com/dependabot-gitlab/ci-images/node:${NODE_VERSION}
   extends: .bundle_install
   before_script:
-    - npm ci --cache .npm
+    - bun install --frozen-lockfile --cache-dir .npm
     - !reference [.bundle_install, before_script]
   cache:
     - *gem_cache
@@ -196,7 +196,7 @@ include:
     auto_stop_in: 1 day
   script:
     - bundle exec rake "oapi:fetch"
-    - npm run "docs:build"
+    - bun "docs:build"
   artifacts:
     expire_in: 1 day
     paths:
@@ -345,7 +345,7 @@ include:
       add_mock_certs $GITLAB_SSL_CERT_FILE
     - export NODE_EXTRA_CA_CERTS=$GITLAB_SSL_CERT_FILE
     - npx playwright install chromium
-    - npm run "e2e:test"
+    - bun "e2e:test"
   after_script:
     - echo -e "\e[0Ksection_start:`date +%s`:log_deploy[collapsed=true]\r\e[0KEnv logs"
     - .gitlab/script/log-deploy.sh

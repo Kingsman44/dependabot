@@ -50,7 +50,7 @@ Following prerequisites are required to run tests locally:
 
 ### Devcontainer
 
-This is preferred way for running system tests (`bundle exec rspec --tag system`) and E2E tests (`npm run e2e:test`).
+This is preferred way for running system tests (`bundle exec rspec --tag system`) and E2E tests (`bun e2e:test`).
 
 [Remote development](https://code.visualstudio.com/docs/devcontainers/containers) is supported via [devcontainer](.devcontainer). It contains all required dependencies to run fully set up environment. To start development, open this repository in VSCode and click on `Reopen in Container` button.
 
