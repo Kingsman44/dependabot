@@ -58,9 +58,9 @@ variables:
   # Misc
   CODACY_VERSION: "14.1.0"
   DOCKER_VERSION: "28.1"
-  NODE_VERSION: "23"
   PLAYWRIGHT_BROWSERS_PATH: $CI_PROJECT_DIR/.local-browsers
   FF_TIMESTAMPS: 1
+  MISE_AUTO_INSTALL: "false"
   # Manual web triggers
   VERSION_COMPONENT: $[[ inputs.semver_component ]]
   DEPLOY: "$[[ inputs.deploy ]]"
@@ -71,9 +71,14 @@ include:
 # ======================================================================================================================
 # Pre Stage
 # ======================================================================================================================
-cache-dependencies:
+cache-node:
   extends:
-    - .cache_dependencies
+    - .cache_node
+    - .rules:cache
+
+cache-ruby:
+  extends:
+    - .cache_ruby
     - .rules:cache
 
 # ======================================================================================================================

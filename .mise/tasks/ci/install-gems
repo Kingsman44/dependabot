@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+#MISE description="Build helm chart"
+
+set -e
+
+bundle install --jobs $(nproc) --retry 3
