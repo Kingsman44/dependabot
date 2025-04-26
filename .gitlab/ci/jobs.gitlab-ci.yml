@@ -457,13 +457,9 @@ include:
 
 .e2e-report:
   stage: report
-  image:
-    name: tobix/allure-cli
-    entrypoint: [""]
-  variables:
-    GIT_STRATEGY: none
+  extends: .node_runner
   script:
-    - allure generate --single-file -c -o tmp/allure-report tmp/allure-results
+    - bunx allure generate tmp/allure-results
   when: always
   artifacts:
     expose_as: Allure Report
