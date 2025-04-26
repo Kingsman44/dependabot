@@ -1,0 +1,79 @@
+[tools]
+node = "23"
+bun = "1.2"
+
+# ======================================================================
+# docker-compose
+# ======================================================================
+[tasks.containers_up]
+description = "Start dev containers"
+run = "docker compose -f .devcontainer/docker-compose.yml up -d"
+
+[tasks.containers_down]
+description = "Stop dev containers"
+run = "docker compose -f .devcontainer/docker-compose.yml down"
+
+# ======================================================================
+# database
+# ======================================================================
+[tasks.db_forward]
+description = "Forward remote mongodb to local"
+run = "kubectl port-forward -n dependabot svc/dependabot-gitlab-mongodb 27017:27017"
+
+[tasks.dump_db]
+description = "Creaete a dump of the database"
+run = "mongodump --host localhost:27017 --username=root --password=$MONGODB_PASSWORD"
+depends = ["db_forward"]
+
+[tasks.restore_db]
+description = "Restore the database from a dump"
+run = "mongorestore"
+depends = ["containers_up"]
+
+# ======================================================================
+# dependencies
+# ======================================================================
+[tasks.bundle]
+description = "Install gem dependencies"
+run = "bundle install"
+
+[tasks.node]
+description = "Install node dependencies"
+run = "npm install"
+sources = ["package.json", "package-lock.json"]
+outputs = ["node_modules"]
+
+[tasks.playwright]
+description = "Install playwright browsers"
+run = "npx playwright install"
+sources = ["package.json", "package-lock.json"]
+
+[tasks.all_deps]
+description = "Install all dependencies"
+depends = ["bundle", "node", "playwright"]
+
+# ======================================================================
+# rails
+# ======================================================================
+[tasks.server]
+description = "Start rails server"
+run = "bundle exec rails s"
+depends = ["bundle"]
+
+[tasks.console]
+description = "Start rails console"
+run = "bundle exec rails c"
+depends = ["bundle"]
+
+# ======================================================================
+# testing
+# ======================================================================
+[tasks.test]
+description = "Run tests"
+run = "bundle exec rspec"
+
+[tasks.e2e_test]
+description = "Run e2e tests"
+env = { SETUP_E2E_ENVIRONMENT = "true", NO_TEARDOWN = "true" }
+run = "npm run e2e:test"
+depends = ["node", "playwright"]
