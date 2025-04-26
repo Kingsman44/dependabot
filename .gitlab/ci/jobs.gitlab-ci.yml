@@ -99,7 +99,16 @@ include:
     - .with-mise-tools
   before_script:
     - !reference [.install-tools, before_script]
-    - 'mise run ci:install-gems ::: ci:install-node-modules'
+    - mise ci:install-node-modules
+  cache:
+    - *tools-cache
+    - *node_cache
+
+.node_ruby_runner:
+  extends: .node_runner
+  before_script:
+    - !reference [.install-tools, before_script]
+    - 'mise ci:install-gems ::: ci:install-node-modules'
   cache:
     - *tools-cache
     - *gem_cache
@@ -218,7 +227,7 @@ include:
 #
 .build_docs:
   stage: compile
-  extends: .node_runner
+  extends: .node_ruby_runner
   environment:
     name: docs/$CI_COMMIT_REF_NAME
     url: https://${CI_PROJECT_NAMESPACE}.gitlab.io/-/${CI_PROJECT_NAME}/-/jobs/${CI_JOB_ID}/artifacts/vitepress/index.html
@@ -233,7 +242,7 @@ include:
 
 .compile_assets:
   stage: compile
-  extends: .node_runner
+  extends: .node_ruby_runner
   script:
     - bundle exec rake assets:precompile
   artifacts:
@@ -391,7 +400,7 @@ include:
     when: always
 
 .migration-test:
-  extends: .node_runner
+  extends: .ruby_runner
   services:
     - name: mongo:8.0.8
       alias: mongodb
@@ -427,7 +436,7 @@ include:
 #
 .coverage:
   stage: report
-  extends: .node_runner
+  extends: .ruby_runner
   variables:
     MAX_ROWS: 5
     OUTPUT_STYLE: block
@@ -436,7 +445,7 @@ include:
   when: always
   before_script:
     - .gitlab/script/download-coverage.sh
-    - !reference [.node_runner, before_script]
+    - !reference [.ruby_runner, before_script]
   script:
     - bundle exec rake "ci:merge_coverage"
     - |
@@ -500,14 +509,14 @@ include:
   interruptible: false
 
 .update_chart:
-  extends: .node_runner
+  extends: .ruby_runner
   stage: release
   script:
     - bundle exec rake "release:chart[$CI_COMMIT_TAG]"
   interruptible: false
 
 .update_standalone:
-  extends: .node_runner
+  extends: .ruby_runner
   stage: release
   script:
     - bundle exec rake "release:standalone[$CI_COMMIT_TAG]"
@@ -525,12 +534,12 @@ include:
       - public
 
 .bump_version:
-  extends: .node_runner
+  extends: .ruby_runner
   stage: release
   variables:
     GIT_PUSH_TOKEN: $GITLAB_ACCESS_TOKEN
   before_script:
-    - !reference [.node_runner, before_script]
+    - !reference [.ruby_runner, before_script]
     - source .gitlab/script/utils.sh
     - bundle exec rake "release:check_auto_version_bump"
     - setup_git
