@@ -203,8 +203,9 @@ include:
 .cache_dependencies:
   stage: .pre
   extends: .node_runner
-  script:
+  before_script:
     - !reference [.install-tools, before_script]
+  script:
     - 'mise run ci:install-node-modules ::: ci:install-chrome'
   cache:
     - <<: *tools-cache
