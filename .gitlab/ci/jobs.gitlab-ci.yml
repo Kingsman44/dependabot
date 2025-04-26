@@ -40,14 +40,6 @@ include:
     - mise install -j $(nproc)
     - *activate-shims
 
-.bundle_install:
-  variables:
-    BUNDLE_PATH: vendor/bundle
-    BUNDLE_FROZEN: "true"
-    BUNDLE_SUPPRESS_INSTALL_USING_MESSAGES: "true"
-  before_script:
-    - mise ci:install-gems
-
 .gem_cache: &gem_cache
   key:
     files:
@@ -97,14 +89,18 @@ include:
     <<: *tools-cache
 
 .ruby_runner:
-  extends:
-    - .bundle_install
+  variables:
+    BUNDLE_PATH: vendor/bundle
+    BUNDLE_FROZEN: "true"
+    BUNDLE_SUPPRESS_INSTALL_USING_MESSAGES: "true"
+  before_script:
+    - mise ci:install-gems
   cache:
     <<: *gem_cache
 
 .node_runner:
   extends:
-    - .bundle_install
+    - .ruby_runner
     - .with-mise-tools
   before_script:
     - !reference [.install-tools, before_script]
@@ -197,16 +193,21 @@ include:
 # ----------------------------------------------------------------------------------------------------------------------
 # .pre
 #
+.cache_gems:
+  stage: .pre
+  extends: .ruby_runner
+  cache:
+    <<: *gem_cache
+    policy: pull-push
+
 .cache_dependencies:
   stage: .pre
   extends: .node_runner
   script:
     - !reference [.install-tools, before_script]
-    - 'mise run ci:install-gems ::: ci:install-node-modules ::: ci:install-chrome'
+    - 'mise run ci:install-node-modules ::: ci:install-chrome'
   cache:
     - <<: *tools-cache
-      policy: pull-push
-    - <<: *gem_cache
       policy: pull-push
     - <<: *node_cache
       policy: pull-push
