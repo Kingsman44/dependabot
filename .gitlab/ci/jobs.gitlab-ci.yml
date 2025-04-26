@@ -99,13 +99,8 @@ include:
 .ruby_runner:
   extends:
     - .bundle_install
-    - .with-mise-tools
-  before_script:
-    - !reference [.install-tools, before_script]
-    - !reference [.bundle_install, before_script]
   cache:
-    - *tools-cache
-    - *gem_cache
+    <<: *gem_cache
 
 .node_runner:
   extends:
@@ -113,8 +108,7 @@ include:
     - .with-mise-tools
   before_script:
     - !reference [.install-tools, before_script]
-    - bun install --frozen-lockfile --cache-dir .npm
-    - !reference [.bundle_install, before_script]
+    - 'mise run ci:install-gems ::: ci:install-node-modules'
   cache:
     - *tools-cache
     - *gem_cache
@@ -134,7 +128,7 @@ include:
 
 .rspec_runner:
   stage: test
-  extends: .node_runner
+  extends: .ruby_runner
   services:
     - name: redis:7.4.3
       alias: redis
@@ -362,7 +356,6 @@ include:
 
 .e2e-test:
   stage: test
-  image: registry.gitlab.com/dependabot-gitlab/ci-images/docker-node:${DOCKER_VERSION}-${NODE_VERSION}
   extends:
     - .docker_runner
     - .node_runner
@@ -379,8 +372,8 @@ include:
       download_mock_cert $GITLAB_SSL_CERT_FILE
       add_mock_certs $GITLAB_SSL_CERT_FILE
     - export NODE_EXTRA_CA_CERTS=$GITLAB_SSL_CERT_FILE
-    - npx playwright install chromium
-    - bun "e2e:test"
+    - bun e2e:install-chrome
+    - bun e2e:test
   after_script:
     - echo -e "\e[0Ksection_start:`date +%s`:log_deploy[collapsed=true]\r\e[0KEnv logs"
     - .gitlab/script/log-deploy.sh
