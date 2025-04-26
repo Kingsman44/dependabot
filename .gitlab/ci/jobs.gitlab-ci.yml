@@ -196,6 +196,8 @@ include:
 .cache_gems:
   stage: .pre
   extends: .ruby_runner
+  script:
+    - echo "Cached ruby gems"
   cache:
     <<: *gem_cache
     policy: pull-push
