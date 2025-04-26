@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+#MISE description="Build helm chart"
+
+set -e
+
+bun install --frozen-lockfile
