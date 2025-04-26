@@ -6,7 +6,8 @@
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
     "docs:serve": "vitepress serve docs",
-    "e2e:test": "playwright test"
+    "e2e:test": "playwright test",
+    "e2e:install-chrome": "playwright install chromium"
   },
   "repository": {
     "type": "git",

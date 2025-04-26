@@ -32,12 +32,20 @@ include:
 # ======================================================================================================================
 # Runners
 # ======================================================================================================================
+.activate-shims: &activate-shims
+  eval "$(mise activate --shims)"
+
+.install-tools:
+  before_script:
+    - mise install -j $(nproc)
+    - *activate-shims
+
 .bundle_install:
   variables:
     BUNDLE_PATH: vendor/bundle
     BUNDLE_SUPPRESS_INSTALL_USING_MESSAGES: "true"
   before_script:
-    - bundle install
+    - mise ci:install-gems
 
 .gem_cache: &gem_cache
   key:
@@ -71,18 +79,42 @@ include:
     - codacy-coverage-reporter
   policy: pull-push
 
-.ruby_runner:
-  extends: .bundle_install
+.tools-cache: &tools-cache
+  key:
+    prefix: "mise"
+    files: [mise.toml]
+  paths:
+    - $MISE_DATA_DIR
+  policy: pull
+
+.with-mise-tools:
+  variables:
+    MISE_DATA_DIR: $CI_PROJECT_DIR/.mise/mise-data
+  before_script:
+    - !reference [.install-tools, before_script]
   cache:
+    <<: *tools-cache
+
+.ruby_runner:
+  extends:
+    - .bundle_install
+    - .with-mise-tools
+  before_script:
+    - !reference [.install-tools, before_script]
+    - !reference [.bundle_install, before_script]
+  cache:
+    - *tools-cache
     - *gem_cache
 
 .node_runner:
-  image: registry.gitlab.com/dependabot-gitlab/ci-images/node:${NODE_VERSION}
-  extends: .bundle_install
+  extends:
+    - .bundle_install
   before_script:
+    - !reference [.install-tools, before_script]
     - bun install --frozen-lockfile --cache-dir .npm
     - !reference [.bundle_install, before_script]
   cache:
+    - *tools-cache
     - *gem_cache
     - *node_cache
 
@@ -175,8 +207,11 @@ include:
   variables:
     BUNDLE_FROZEN: "true"
   script:
-    - npx playwright install chromium
+    - !reference [.install-tools, before_script]
+    - 'mise run ci:install-gems ::: ci:install-node-modules ::: ci:install-chrome'
   cache:
+    - <<: *tools-cache
+      policy: pull-push
     - <<: *gem_cache
       policy: pull-push
     - <<: *node_cache
