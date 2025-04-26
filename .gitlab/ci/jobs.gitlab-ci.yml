@@ -193,7 +193,7 @@ include:
 # ----------------------------------------------------------------------------------------------------------------------
 # .pre
 #
-.cache_gems:
+.cache_ruby:
   stage: .pre
   extends: .ruby_runner
   script:
@@ -202,7 +202,7 @@ include:
     <<: *gem_cache
     policy: pull-push
 
-.cache_dependencies:
+.cache_node:
   stage: .pre
   extends: .node_runner
   before_script:
