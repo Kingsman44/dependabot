@@ -462,7 +462,7 @@ include:
   interruptible: false
 
 .gitlab_release:
-  image: registry.gitlab.com/dependabot-gitlab/ci-images/glab:1.55
+  image: registry.gitlab.com/dependabot-gitlab/ci-images/glab:1.56
   extends: .ruby_runner
   stage: release
   variables:
