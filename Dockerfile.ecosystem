@@ -34,7 +34,7 @@ RUN set -eux; \
     && bundle clean \
     && rm -rf vendor/bundle/ruby/*/cache
 
-COPY --chown=dependabot:dependabot --exclude=vendor/bundle --exclude=package.json --exclude=package-lock.json ./ ./
+COPY --chown=dependabot:dependabot --exclude=vendor/bundle --exclude=package.json --exclude=bun.lock ./ ./
 
 # Precompile bootsnap code for faster boot times
 RUN set -eux; \
