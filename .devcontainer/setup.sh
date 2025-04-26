@@ -8,7 +8,7 @@ source "${workspace}/.gitlab/script/utils.sh"
 
 if [[ "${ECOSYSTEM}" == "" ]]; then
   log_with_header "Update npm packages"
-  npm install
+  bun install
   log_success "success!"
   echo ""
 

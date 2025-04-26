@@ -17,7 +17,8 @@ FROM core AS development
 
 USER root
 
-ARG NODE_MAJOR=22
+ARG NODE_MAJOR=23
+ARG BUN_VERSION=1.2.10
 ARG HOME=/home/dependabot
 ARG CODE_DIR=${HOME}/app
 ENV APP_START_SCRIPT=${HOME}/start_app.sh
@@ -30,7 +31,8 @@ RUN set -eux; \
 
 RUN set -eux; \
     echo "deb [signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesource.com/node_$NODE_MAJOR.x nodistro main" | tee /etc/apt/sources.list.d/nodesource.list; \
-    apt-get update && apt-get install nodejs -y
+    apt-get update && apt-get install nodejs -y \
+    && npm install -g bun@${BUN_VERSION}
 
 USER dependabot
 WORKDIR ${CODE_DIR}
@@ -56,9 +58,9 @@ RUN set -eux; \
     curl -sSL https://gitlab.com/dependabot-gitlab/ci-images/-/raw/main/scripts/gogs/certs/cert.pem >/usr/local/share/ca-certificates/smocker.crt; \
     update-ca-certificates
 
-# Install playwright browser and dependencies with cache independent from the state of package-lock.json
+# Install playwright browser and dependencies with cache independent from the state of bun.lock
 COPY --from=playwright --chown=dependabot:dependabot /playwright_version /home/dependabot/playwright_version
-RUN npm install playwright@$(cat /home/dependabot/playwright_version)
+RUN bun install playwright@$(cat /home/dependabot/playwright_version)
 
 USER root
 RUN npx playwright install-deps chromium
@@ -67,8 +69,8 @@ USER dependabot
 RUN npx playwright install chromium
 
 # Install node modules
-COPY --chown=dependabot:dependabot package.json package-lock.json ${CODE_DIR}/
-RUN npm install
+COPY --chown=dependabot:dependabot package.json bun.lock ${CODE_DIR}/
+RUN bun install
 
 # Install gems
 COPY --chown=dependabot:dependabot Gemfile Gemfile.lock ${CODE_DIR}/
@@ -132,7 +134,7 @@ RUN set -eux; \
     && bundle clean \
     && rm -rf vendor/bundle/ruby/*/cache
 
-COPY --chown=dependabot:dependabot --exclude=vendor/bundle --exclude=package.json --exclude=package-lock.json ./ ./
+COPY --chown=dependabot:dependabot --exclude=vendor/bundle --exclude=package.json --exclude=bun.lock ./ ./
 
 # Precompile bootsnap code for faster boot times
 RUN set -eux; \

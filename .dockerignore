@@ -10,7 +10,7 @@
 !Gemfile
 !Gemfile.lock
 !package.json
-!package-lock.json
+!bun.lock
 !Rakefile
 !docker-compose.yml
 !VERSION
