@@ -32,12 +32,13 @@ include:
 # ======================================================================================================================
 # Runners
 # ======================================================================================================================
-.bundle_install:
-  variables:
-    BUNDLE_PATH: vendor/bundle
-    BUNDLE_SUPPRESS_INSTALL_USING_MESSAGES: "true"
+.activate-shims: &activate-shims
+  eval "$(mise activate --shims)"
+
+.install-tools:
   before_script:
-    - bundle install
+    - mise install -j $(nproc)
+    - *activate-shims
 
 .gem_cache: &gem_cache
   key:
@@ -53,7 +54,7 @@ include:
     files:
       - bun.lock
   paths:
-    - .npm
+    - node_modules
   policy: pull
 
 .browser_cache: &browser_cache
@@ -71,18 +72,41 @@ include:
     - codacy-coverage-reporter
   policy: pull-push
 
-.ruby_runner:
-  extends: .bundle_install
+.tools-cache: &tools-cache
+  key:
+    prefix: "mise"
+    files: [mise.toml]
+  paths:
+    - $MISE_DATA_DIR
+  policy: pull
+
+.with-mise-tools:
+  variables:
+    MISE_DATA_DIR: $CI_PROJECT_DIR/.mise/mise-data
+  before_script:
+    - !reference [.install-tools, before_script]
   cache:
-    - *gem_cache
+    <<: *tools-cache
+
+.ruby_runner:
+  variables:
+    BUNDLE_PATH: vendor/bundle
+    BUNDLE_FROZEN: "true"
+    BUNDLE_SUPPRESS_INSTALL_USING_MESSAGES: "true"
+  before_script:
+    - mise ci:install-gems
+  cache:
+    <<: *gem_cache
 
 .node_runner:
-  image: registry.gitlab.com/dependabot-gitlab/ci-images/node:${NODE_VERSION}
-  extends: .bundle_install
+  extends:
+    - .ruby_runner
+    - .with-mise-tools
   before_script:
-    - bun install --frozen-lockfile --cache-dir .npm
-    - !reference [.bundle_install, before_script]
+    - !reference [.install-tools, before_script]
+    - 'mise run ci:install-gems ::: ci:install-node-modules'
   cache:
+    - *tools-cache
     - *gem_cache
     - *node_cache
 
@@ -100,7 +124,7 @@ include:
 
 .rspec_runner:
   stage: test
-  extends: .node_runner
+  extends: .ruby_runner
   services:
     - name: redis:7.4.3
       alias: redis
@@ -169,15 +193,25 @@ include:
 # ----------------------------------------------------------------------------------------------------------------------
 # .pre
 #
-.cache_dependencies:
+.cache_ruby:
+  stage: .pre
+  extends: .ruby_runner
+  script:
+    - echo "Cached ruby gems"
+  cache:
+    <<: *gem_cache
+    policy: pull-push
+
+.cache_node:
   stage: .pre
   extends: .node_runner
-  variables:
-    BUNDLE_FROZEN: "true"
+  before_script:
+    - !reference [.install-tools, before_script]
   script:
-    - npx playwright install chromium
+    - mise ci:install-node-modules
+    - mise ci:install-chrome
   cache:
-    - <<: *gem_cache
+    - <<: *tools-cache
       policy: pull-push
     - <<: *node_cache
       policy: pull-push
@@ -327,7 +361,6 @@ include:
 
 .e2e-test:
   stage: test
-  image: registry.gitlab.com/dependabot-gitlab/ci-images/docker-node:${DOCKER_VERSION}-${NODE_VERSION}
   extends:
     - .docker_runner
     - .node_runner
@@ -344,8 +377,8 @@ include:
       download_mock_cert $GITLAB_SSL_CERT_FILE
       add_mock_certs $GITLAB_SSL_CERT_FILE
     - export NODE_EXTRA_CA_CERTS=$GITLAB_SSL_CERT_FILE
-    - npx playwright install chromium
-    - bun "e2e:test"
+    - bun e2e:install-chrome
+    - bun e2e:test
   after_script:
     - echo -e "\e[0Ksection_start:`date +%s`:log_deploy[collapsed=true]\r\e[0KEnv logs"
     - .gitlab/script/log-deploy.sh
@@ -429,13 +462,9 @@ include:
 
 .e2e-report:
   stage: report
-  image:
-    name: tobix/allure-cli
-    entrypoint: [""]
-  variables:
-    GIT_STRATEGY: none
+  extends: .node_runner
   script:
-    - allure generate --single-file -c -o tmp/allure-report tmp/allure-results
+    - bunx allure generate tmp/allure-results
   when: always
   artifacts:
     expose_as: Allure Report
