@@ -43,6 +43,7 @@ include:
 .bundle_install:
   variables:
     BUNDLE_PATH: vendor/bundle
+    BUNDLE_FROZEN: "true"
     BUNDLE_SUPPRESS_INSTALL_USING_MESSAGES: "true"
   before_script:
     - mise ci:install-gems
@@ -109,6 +110,7 @@ include:
 .node_runner:
   extends:
     - .bundle_install
+    - .with-mise-tools
   before_script:
     - !reference [.install-tools, before_script]
     - bun install --frozen-lockfile --cache-dir .npm
@@ -204,8 +206,6 @@ include:
 .cache_dependencies:
   stage: .pre
   extends: .node_runner
-  variables:
-    BUNDLE_FROZEN: "true"
   script:
     - !reference [.install-tools, before_script]
     - 'mise run ci:install-gems ::: ci:install-node-modules ::: ci:install-chrome'
