@@ -39,14 +39,14 @@ run = "bundle install"
 
 [tasks.node]
 description = "Install node dependencies"
-run = "npm install"
-sources = ["package.json", "package-lock.json"]
+run = "bun install"
+sources = ["package.json", "bun.lock"]
 outputs = ["node_modules"]
 
 [tasks.playwright]
 description = "Install playwright browsers"
 run = "npx playwright install"
-sources = ["package.json", "package-lock.json"]
+sources = ["package.json", "bun.lock"]
 
 [tasks.all_deps]
 description = "Install all dependencies"
@@ -75,5 +75,5 @@ run = "bundle exec rspec"
 [tasks.e2e_test]
 description = "Run e2e tests"
 env = { SETUP_E2E_ENVIRONMENT = "true", NO_TEARDOWN = "true" }
-run = "npm run e2e:test"
+run = "bun e2e:test"
 depends = ["node", "playwright"]
