@@ -211,11 +211,13 @@ playwright e2e-test:
   extends:
     - .e2e-test
     - .rules:e2e-test
+  dependencies: []
 
 standalone test:
   extends:
     - .standalone-test
     - .rules:standalone-test
+  dependencies: []
 
 standalone e2e-test:
   extends:
@@ -230,11 +232,9 @@ publish-coverage:
     - .coverage
     - .rules:coverage
   needs:
-    - job: rspec unit-test-standalone
-    - job: rspec unit-test-service
-    - job: rspec system-test
-    - job: cache-dependencies
-      optional: true
+    - rspec unit-test-standalone
+    - rspec unit-test-service
+    - rspec system-test
 
 publish-e2e-report:
   extends:
