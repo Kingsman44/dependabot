@@ -104,12 +104,25 @@
 # ---------------------------------------------------------------------------------------------
 # Pre stage and common rules
 # ---------------------------------------------------------------------------------------------
-.rules:cache:
+.rules:cache:ruby:
   rules:
     # Always re-cache dependencies on main branch
     - *main
-    # Re-cache dependencies in MRs due to having non-protected separate cache
-    - *mr
+    - <<: *mr
+      changes:
+        - mise.toml
+        - Gemfile.lock
+        - .gitlab/ci/jobs.gitlab-ci.yml
+
+.rules:cache:tools-node:
+  rules:
+    # Always re-cache dependencies on main branch
+    - *main
+    - <<: *mr
+      changes:
+        - mise.toml
+        - bun.lock
+        - .gitlab/ci/jobs.gitlab-ci.yml
 
 .rules:main:
   rules:
@@ -264,11 +277,7 @@
   rules:
     - <<: *fork
       when: never
-    - <<: *merge_train
-      when: never
-    - <<: *nightly
-      when: never
-    - !reference [.rules:build-ecosystem-images, rules]
+    - *main
 
 # ---------------------------------------------------------------------------------------------
 # Test stage rules
