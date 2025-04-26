@@ -262,13 +262,7 @@
 
 .rules:container-scan:
   rules:
-    - <<: *fork
-      when: never
-    - <<: *merge_train
-      when: never
-    - <<: *nightly
-      when: never
-    - !reference [.rules:build-ecosystem-images, rules]
+    - *main
 
 # ---------------------------------------------------------------------------------------------
 # Test stage rules
