@@ -62,7 +62,7 @@ include:
     files:
       - bun.lock
   paths:
-    - .npm
+    - node_modules
   policy: pull
 
 .browser_cache: &browser_cache
