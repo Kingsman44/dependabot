@@ -208,7 +208,8 @@ include:
   before_script:
     - !reference [.install-tools, before_script]
   script:
-    - 'mise run ci:install-node-modules ::: ci:install-chrome'
+    - mise ci:install-node-modules
+    - mise ci:install-chrome
   cache:
     - <<: *tools-cache
       policy: pull-push
