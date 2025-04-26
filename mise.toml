@@ -40,13 +40,13 @@ run = "bundle install"
 [tasks.node]
 description = "Install node dependencies"
 run = "bun install"
-sources = ["package.json", "package-lock.json"]
+sources = ["package.json", "bun.lock"]
 outputs = ["node_modules"]
 
 [tasks.playwright]
 description = "Install playwright browsers"
 run = "npx playwright install"
-sources = ["package.json", "package-lock.json"]
+sources = ["package.json", "bun.lock"]
 
 [tasks.all_deps]
 description = "Install all dependencies"

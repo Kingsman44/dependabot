@@ -51,7 +51,7 @@ include:
   key:
     prefix: node
     files:
-      - package-lock.json
+      - bun.lock
   paths:
     - .npm
   policy: pull
@@ -60,7 +60,7 @@ include:
   key:
     prefix: playwright
     files:
-      - package-lock.json
+      - bun.lock
   paths:
     - $PLAYWRIGHT_BROWSERS_PATH
   policy: pull
@@ -80,7 +80,7 @@ include:
   image: registry.gitlab.com/dependabot-gitlab/ci-images/node:${NODE_VERSION}
   extends: .bundle_install
   before_script:
-    - npm ci --cache .npm
+    - bun install --frozen-lockfile --cache-dir .npm
     - !reference [.bundle_install, before_script]
   cache:
     - *gem_cache
