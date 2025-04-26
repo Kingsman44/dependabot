@@ -144,7 +144,7 @@ rubocop:
     - .rubocop
     - .rules:main
   needs:
-    - job: cache-dependencies
+    - job: cache-ruby
       optional: true
 
 reek:
@@ -152,7 +152,7 @@ reek:
     - .reek
     - .rules:main
   needs:
-    - job: cache-dependencies
+    - job: cache-ruby
       optional: true
 
 gitlab-sast:
@@ -180,7 +180,7 @@ rspec unit-test-standalone:
     - .unit-test-standalone
     - .rules:main
   needs:
-    - job: cache-dependencies
+    - job: cache-ruby
       optional: true
 
 rspec unit-test-service:
@@ -188,7 +188,7 @@ rspec unit-test-service:
     - .unit-test-service
     - .rules:main
   needs:
-    - job: cache-dependencies
+    - job: cache-ruby
       optional: true
 
 rspec system-test:
@@ -196,7 +196,7 @@ rspec system-test:
     - .system-test
     - .rules:main
   needs:
-    - job: cache-dependencies
+    - job: cache-ruby
       optional: true
 
 migration-test:
@@ -204,10 +204,9 @@ migration-test:
     - .migration-test
     - .rules:migration-test
   needs:
-    - job: cache-dependencies
+    - job: cache-ruby
       optional: true
 
-# Image build dependencies are optional due to skipped arm jobs
 playwright e2e-test:
   extends:
     - .e2e-test
