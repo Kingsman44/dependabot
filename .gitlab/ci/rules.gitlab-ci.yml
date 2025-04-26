@@ -59,7 +59,7 @@
 
 .dependency_changes: &dependency_changes
   - Gemfile.lock
-  - package-lock.json
+  - bun.lock
   - Dockerfile.*
 
 .db_changes: &db_changes
@@ -67,7 +67,7 @@
 
 .doc_changes: &doc_changes
   - docs/**/*
-  - package-lock.json
+  - bun.lock
   - app/api/v2/**/*.rb
 
 .tf_changes: &tf_changes
@@ -91,7 +91,7 @@
   - playright.config.ts
   - docker-compose.yml
   - Gemfile.lock
-  - package-lock.json
+  - bun.lock
   - Dockerfile.*
 
 .config_changes: &config_changes
