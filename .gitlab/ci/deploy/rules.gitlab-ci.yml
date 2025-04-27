@@ -11,7 +11,7 @@
 
 .agent_changes: &agent_changes
   - deploy/agent/values.yaml
-  - .gitlab/script/update-agent.sh
+  - .mise/tasks/deploy/update-agent
 
 # ======================================================================================================================
 # Rules
