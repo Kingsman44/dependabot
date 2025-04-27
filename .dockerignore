@@ -11,6 +11,7 @@
 !Gemfile.lock
 !package.json
 !bun.lock
+!mise.toml
 !Rakefile
 !docker-compose.yml
 !VERSION
