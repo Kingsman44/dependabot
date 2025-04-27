@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 
-# Script sourced from https://gitlab.com/gitlab-org/terraform-images/-/raw/88f4ad0c22470d65bf56aadb10fce1ec7e383d33/src/bin/gitlab-terraform.sh
-
 #MISE description="Run terraform commands against the GitLab backend"
+
+# Script sourced from https://gitlab.com/gitlab-org/terraform-images/-/raw/88f4ad0c22470d65bf56aadb10fce1ec7e383d33/src/bin/gitlab-terraform.sh
 
 if [ "${DEBUG_OUTPUT}" = "true" ]; then
     set -x

@@ -37,13 +37,12 @@ before_script:
 .update_agent:
   stage: .pre
   script:
-    - chmod 600 $KUBECONFIG && kubectl config use-context $TF_VAR_kube_context
-    - .gitlab/script/update-agent.sh $GITLAB_AGENT_TOKEN
+    - mise deploy:update-agent $GITLAB_AGENT_TOKEN
 
 .init:
   stage: .pre
   script:
-    - mise terraform init
+    - mise deploy:terraform init
   cache:
     - <<: *tf-cache
       policy: pull-push
@@ -54,8 +53,8 @@ before_script:
   stage: build
   resource_group: $TF_STATE_NAME
   script:
-    - mise terraform plan
-    - mise terraform plan-json
+    - mise deploy:terraform plan
+    - mise deploy:terraform plan-json
   artifacts:
     reports:
       terraform: $TF_ROOT/plan.json
@@ -68,7 +67,7 @@ before_script:
 .validate:
   stage: static analysis
   script:
-    - mise terraform validate
+    - mise deploy:terraform validate
 
 .deploy:
   stage: deploy
@@ -78,8 +77,8 @@ before_script:
     url: https://$TF_VAR_dependabot_host
     on_stop: destroy
   script:
-    - mise terraform plan
-    - mise terraform apply
+    - mise deploy:terraform plan
+    - mise deploy:terraform apply
   interruptible: false
 
 .destroy:
@@ -89,7 +88,7 @@ before_script:
     name: $TF_STATE_NAME
     action: stop
   script:
-    - mise terraform destroy
+    - mise deploy:terraform destroy
   interruptible: false
   allow_failure: true
   when: manual
