@@ -76,12 +76,12 @@ include:
 cache-node:
   extends:
     - .cache_node
-    - .rules:cache
+    - .rules:cache:node
 
 cache-ruby:
   extends:
     - .cache_ruby
-    - .rules:cache
+    - .rules:cache:ruby
 
 # ======================================================================================================================
 # Compile Stage

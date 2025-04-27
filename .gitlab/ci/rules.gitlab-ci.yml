@@ -104,12 +104,23 @@
 # ---------------------------------------------------------------------------------------------
 # Pre stage and common rules
 # ---------------------------------------------------------------------------------------------
-.rules:cache:
+.rules:cache:ruby:
   rules:
     # Always re-cache dependencies on main branch
     - *main
-    # Re-cache dependencies in MRs due to having non-protected separate cache
-    - *mr
+    - <<: *mr
+      changes:
+        - mise.toml
+        - Gemfile.lock
+
+.rules:cache:node:
+  rules:
+    # Always re-cache dependencies on main branch
+    - *main
+    - <<: *mr
+      changes:
+        - mise.toml
+        - bun.lock
 
 .rules:main:
   rules:
