@@ -390,7 +390,6 @@
       when: never
     - <<: *auto_deploy_disabled
     - <<: *mr
-      changes: *tf_changes
     - <<: *main
       changes: *deploy_changes
     - <<: *mr-build-all-images
