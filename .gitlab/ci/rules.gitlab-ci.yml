@@ -114,7 +114,7 @@
         - Gemfile.lock
         - .gitlab/ci/jobs.gitlab-ci.yml
 
-.rules:cache:node:
+.rules:cache:tools-node:
   rules:
     # Always re-cache dependencies on main branch
     - *main
