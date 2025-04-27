@@ -293,3 +293,6 @@ deploy:
   extends:
     - .deploy
     - .rules:deploy
+  needs: []
+  rules:
+    - when: always
