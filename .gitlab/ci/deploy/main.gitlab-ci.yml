@@ -2,7 +2,6 @@
 # Global
 # ======================================================================================================================
 include:
-  - local: .gitlab/ci/rules.gitlab-ci.yml
   - local: .gitlab/ci/deploy/jobs.gitlab-ci.yml
 
 variables:
@@ -42,12 +41,10 @@ workflow:
 update-agent:
   extends:
     - .update_agent
-    - .rules:update-agent
 
 init:
   extends:
     - .init
-    - .rules:tf:init
 
 # ======================================================================================================================
 # Static analysis stage
@@ -55,12 +52,10 @@ init:
 fmt:
   extends:
     - .fmt
-    - .rules:tf:static-analysis
 
 validate:
   extends:
     - .validate
-    - .rules:tf:static-analysis
 
 # ======================================================================================================================
 # Build Stage
@@ -68,7 +63,6 @@ validate:
 build:
   extends:
     - .build
-    - .rules:tf:build
 
 # ======================================================================================================================
 # Deploy Stage
@@ -76,9 +70,7 @@ build:
 deploy:
   extends:
     - .deploy
-    - .rules:tf:deploy
 
 destroy:
   extends:
     - .destroy
-    - .rules:tf:destroy
