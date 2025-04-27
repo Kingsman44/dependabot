@@ -3,7 +3,8 @@
   "enabledManagers": [
     "gitlabci",
     "dockerfile",
-    "regex"
+    "regex",
+    "mise"
   ],
   "labels": [
     "dependencies"
@@ -66,6 +67,22 @@
       ],
       "groupName": "gitlab-ci",
       "commitBody": "changelog: ci"
+    },
+    {
+      "matchFiles": [
+        "\\.mise\\.toml"
+      ],
+      "groupName": "mise-tools",
+      "commitBody": "changelog: ci"
+    },
+    {
+      "matchDepNames": [
+        "helm",
+        "kubectl",
+        "terraform"
+      ],
+      "groupName": "k8s-tools",
+      "commitBody": "changelog: deploy"
     }
   ]
 }
