@@ -79,7 +79,7 @@ group :development do
   gem "grape-swagger-representable", "~> 0.2.2"
   gem "pry-rails", "~> 0.3.11"
   gem "semver2", "~> 3.4", require: false
-  gem "solargraph", "~> 0.54.0", require: false
+  gem "solargraph", "~> 0.54.1", require: false
   gem "solargraph-rspec", "~> 0.5.1", require: false
 end
 
