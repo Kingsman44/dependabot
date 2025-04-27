@@ -28,7 +28,7 @@ cache:
 
 before_script:
   - cd $TF_ROOT
-  - mise install -j $(nproc)
+  - mise install -j $(nproc) helm kubectl terraform
   - eval "$(mise activate --shims)"
 
 # ======================================================================================================================
