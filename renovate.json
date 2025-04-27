@@ -23,16 +23,6 @@
         "\\.gitlab-ci\\.yml"
       ],
       "matchStrings": [
-        "CODACY_VERSION: \"(?<currentValue>.*?)\"\\n"
-      ],
-      "depNameTemplate": "codacy/codacy-coverage-reporter",
-      "datasourceTemplate": "github-releases"
-    },
-    {
-      "fileMatch": [
-        "\\.gitlab-ci\\.yml"
-      ],
-      "matchStrings": [
         "DOCKER_VERSION: \"(?<currentValue>.*?)\"\\n"
       ],
       "depNameTemplate": "docker",

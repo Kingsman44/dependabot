@@ -35,10 +35,13 @@ include:
 .with-playwright-deps:
   image: registry.gitlab.com/dependabot-gitlab/ci-images/docker-playwright:${DOCKER_VERSION}-1.52
 
+.activate-shims: &activate-shims
+  eval "$(mise activate --shims)"
+
 .install-tools:
   before_script:
     - mise install -j $(nproc)
-    - eval "$(mise activate --shims)"
+    - *activate-shims
 
 .gem_cache: &gem_cache
   key:
@@ -62,12 +65,7 @@ include:
     - $PLAYWRIGHT_BROWSERS_PATH
   policy: pull
 
-.coverage_cache: &coverage_cache
-  key: coverage-$CODACY_VERSION
-  paths: [codacy-coverage-reporter]
-  policy: pull-push
-
-.tools-cache: &tools-cache
+.tools_cache: &tools_cache
   key:
     prefix: mise
     files: [mise.toml]
@@ -79,7 +77,7 @@ include:
   before_script:
     - !reference [.install-tools, before_script]
   cache:
-    <<: *tools-cache
+    <<: *tools_cache
 
 .ruby_runner:
   variables:
@@ -100,7 +98,7 @@ include:
     - !reference [.install-tools, before_script]
     - mise ci:install-node-modules
   cache:
-    - *tools-cache
+    - *tools_cache
     - *node_cache
 
 .node_ruby_runner:
@@ -109,7 +107,7 @@ include:
     - !reference [.install-tools, before_script]
     - 'mise ci:install-gems ::: ci:install-node-modules'
   cache:
-    - *tools-cache
+    - *tools_cache
     - *gem_cache
     - *node_cache
 
@@ -205,18 +203,16 @@ include:
     <<: *gem_cache
     policy: pull-push
 
-.cache_node:
+.cache_tools_node:
   stage: .pre
   extends:
     - .node_runner
     - .with-playwright-deps
-  before_script:
-    - !reference [.install-tools, before_script]
   script:
     - mise ci:install-node-modules
     - mise ci:install-chrome
   cache:
-    - <<: *tools-cache
+    - <<: *tools_cache
       policy: pull-push
     - <<: *node_cache
       policy: pull-push
@@ -390,7 +386,7 @@ include:
     - .gitlab/script/log-deploy.sh
     - echo -e "\e[0Ksection_end:`date +%s`:log_deploy\r\e[0K"
   cache:
-    - *tools-cache
+    - *tools_cache
     - *node_cache
     - *browser_cache
   artifacts:
@@ -446,19 +442,19 @@ include:
   coverage: /LOC \(\d+.\d+\%\) covered/
   when: always
   before_script:
-    - .gitlab/script/download-coverage.sh
-    - !reference [.ruby_runner, before_script]
+    - mise install ubi:codacy/codacy-coverage-reporter
+    - *activate-shims
   script:
     - bundle exec rake "ci:merge_coverage"
     - |
-      ./codacy-coverage-reporter report \
+      codacy-coverage-reporter report \
         --commit-uuid ${CI_MERGE_REQUEST_SOURCE_BRANCH_SHA:-$CI_COMMIT_SHA} \
         --coverage-reports coverage/coverage.xml \
         --language ruby
   cache:
     - *gem_cache
     - *node_cache
-    - *coverage_cache
+    - *tools_cache
   artifacts:
     expire_in: 1 day
     reports:
