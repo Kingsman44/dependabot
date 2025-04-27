@@ -15,14 +15,16 @@
     - $MISE_DATA_DIR
   policy: pull
 
-before_script:
-  - cd $TF_ROOT
-  - mise install -j $(nproc)
-  - eval "$(mise activate --shims)"
-
-cache:
-  - <<: *tf-cache
-  - <<: *tools-cache
+default:
+  image: registry.gitlab.com/dependabot-gitlab/ci-images/ruby:latest
+  interruptible: true
+  before_script:
+    - cd $TF_ROOT
+    - mise install -j $(nproc)
+    - eval "$(mise activate --shims)"
+  cache:
+    - <<: *tf-cache
+    - <<: *tools-cache
 
 # ======================================================================================================================
 # Jobs
