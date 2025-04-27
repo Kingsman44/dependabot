@@ -15,6 +15,13 @@
     - $MISE_DATA_DIR
   policy: pull
 
+.install-helm-plugins: &install-helm-plugins
+  mise deploy:install-helm-plugins
+
+.before_script:
+  - mise install -j $(nproc) helm kubectl terraform
+  - eval "$(mise activate --shims)"
+
 stages:
   - static analysis
   - build
@@ -27,9 +34,7 @@ cache:
   - *tools-cache
 
 before_script:
-  - mise install -j $(nproc) helm kubectl terraform
-  - eval "$(mise activate --shims)"
-  - mise deploy:install-helm-plugins
+  - !reference [.before_script]
 
 # ======================================================================================================================
 # Jobs
@@ -38,6 +43,9 @@ before_script:
   stage: .pre
   script:
     - mise deploy:terraform init
+  before_script:
+    - !reference [.before_script]
+    - *install-helm-plugins
   cache:
     - <<: *tf-cache
       policy: pull-push
@@ -78,6 +86,9 @@ before_script:
 
 .update_agent:
   stage: deploy
+  before_script:
+    - !reference [.before_script]
+    - *install-helm-plugins
   script:
     - mise deploy:update-agent $GITLAB_AGENT_TOKEN
   interruptible: false
