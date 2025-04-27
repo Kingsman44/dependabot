@@ -112,6 +112,7 @@
       changes:
         - mise.toml
         - Gemfile.lock
+        - .gitlab/ci/jobs.gitlab-ci.yml
 
 .rules:cache:node:
   rules:
@@ -121,6 +122,7 @@
       changes:
         - mise.toml
         - bun.lock
+        - .gitlab/ci/jobs.gitlab-ci.yml
 
 .rules:main:
   rules:
