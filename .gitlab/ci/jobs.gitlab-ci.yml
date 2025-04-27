@@ -472,7 +472,7 @@ include:
     - bun run e2e:allure
   when: always
   artifacts:
-    expose_as: Allure Report
+    expose_as: E2E Test Report
     paths:
       - tmp/allure-report/index.html
     expire_in: 1 day
