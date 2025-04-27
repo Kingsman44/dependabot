@@ -83,3 +83,4 @@ update-agent:
   needs:
     - job: deploy
       optional: true
+  when: always
