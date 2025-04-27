@@ -88,6 +88,7 @@ include:
     BUNDLE_PATH: vendor/bundle
     BUNDLE_FROZEN: "true"
     BUNDLE_SUPPRESS_INSTALL_USING_MESSAGES: "true"
+    BUNDLE_SILENCE_ROOT_WARNING: "true"
   before_script:
     - mise ci:install-gems
   cache:
