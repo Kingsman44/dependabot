@@ -75,7 +75,7 @@ group :test do
 end
 
 group :development do
-  gem "grape-swagger-entity", "~> 0.5.5"
+  gem "grape-swagger-entity", "~> 0.6.0"
   gem "grape-swagger-representable", "~> 0.2.2"
   gem "pry-rails", "~> 0.3.11"
   gem "semver2", "~> 3.4", require: false
