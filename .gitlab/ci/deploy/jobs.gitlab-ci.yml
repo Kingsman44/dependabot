@@ -10,7 +10,7 @@
 .tools-cache: &tools-cache
   key:
     prefix: deplopy-mise
-    files: [deploy/mise.toml]
+    files: [mise.toml]
   paths:
     - $MISE_DATA_DIR
   policy: pull
