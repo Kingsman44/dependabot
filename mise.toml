@@ -1,6 +1,7 @@
 [tools]
-node = "23"
-bun = "1.2"
+node = "23.11.0"
+bun = "1.2.10"
+"ubi:codacy/codacy-coverage-reporter" = "14.1.0"
 
 # ======================================================================
 # docker-compose

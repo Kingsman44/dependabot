@@ -1,15 +1,30 @@
-.cache: &cache
+.tf-cache: &tf-cache
   key:
+    prefix: terraform
     files:
       - $TF_ROOT/.terraform.lock.hcl
   paths:
     - $TF_ROOT/.terraform
   policy: pull
 
+.tools-cache: &tools-cache
+  key:
+    prefix: deplopy-mise
+    files: [deploy/mise.toml]
+  paths:
+    - $MISE_DATA_DIR
+  policy: pull
+
 default:
-  image: registry.gitlab.com/dependabot-gitlab/ci-images/helm-terraform:3.17-1.11
+  image: registry.gitlab.com/dependabot-gitlab/ci-images/ruby:latest
   interruptible: true
-  cache: *cache
+  cache:
+    - <<: *tf-cache
+    - <<: *tools-cache
+  before_script:
+    - cd $TF_ROOT
+    - mise install -j $(nproc)
+    - eval "$(mise activate --shims)"
 
 variables:
   TF_STATE_NAME: production
@@ -23,46 +38,42 @@ variables:
   TF_VAR_log_level: info
   TF_VAR_kube_config: $KUBECONFIG
   TF_VAR_kube_context: dependabot-gitlab/dependabot:dependabot
+  MISE_ENV: deploy
 
 # ======================================================================================================================
 # Jobs
 # ======================================================================================================================
 .update_agent:
-  image: registry.gitlab.com/dependabot-gitlab/ci-images/helm-terraform-kubectl:3.17-1.11-1.32
   stage: .pre
-  before_script:
-    - chmod 600 $KUBECONFIG
-    - kubectl config use-context $TF_VAR_kube_context
   script:
+    - chmod 600 $KUBECONFIG && kubectl config use-context $TF_VAR_kube_context
     - .gitlab/script/update-agent.sh $GITLAB_AGENT_TOKEN
 
 .init:
   stage: .pre
   script:
-    - gitlab-terraform init
+    - terraform init
   cache:
-    <<: *cache
-    policy: pull-push
+    - <<: *tf-cache
+      policy: pull-push
+    - <<: *tools-cache
+      policy: pull-push
 
 .build:
   stage: build
   resource_group: $TF_STATE_NAME
   script:
-    - gitlab-terraform plan
-    - gitlab-terraform plan-json
-  artifacts:
-    reports:
-      terraform: $TF_ROOT/plan.json
+    - terraform plan
 
 .fmt:
   stage: static analysis
   script:
-    - gitlab-terraform fmt
+    - terraform fmt
 
 .validate:
   stage: static analysis
   script:
-    - gitlab-terraform validate
+    - terraform validate
 
 .deploy:
   stage: deploy
@@ -72,8 +83,8 @@ variables:
     url: https://$TF_VAR_dependabot_host
     on_stop: destroy
   script:
-    - gitlab-terraform plan
-    - gitlab-terraform apply
+    - terraform plan
+    - terraform apply
   interruptible: false
 
 .destroy:
@@ -83,7 +94,7 @@ variables:
     name: $TF_STATE_NAME
     action: stop
   script:
-    - gitlab-terraform destroy
+    - terraform destroy
   interruptible: false
   allow_failure: true
   when: manual
