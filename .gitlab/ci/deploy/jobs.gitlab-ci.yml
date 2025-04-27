@@ -36,7 +36,7 @@ cache:
 .init:
   stage: .pre
   script:
-    - gitlab-terraform init
+    - terraform init
   cache:
     - <<: *tf-cache
       policy: pull-push
@@ -47,21 +47,17 @@ cache:
   stage: build
   resource_group: $TF_STATE_NAME
   script:
-    - gitlab-terraform plan
-    - gitlab-terraform plan-json
-  artifacts:
-    reports:
-      terraform: $TF_ROOT/plan.json
+    - terraform plan
 
 .fmt:
   stage: static analysis
   script:
-    - gitlab-terraform fmt
+    - terraform fmt
 
 .validate:
   stage: static analysis
   script:
-    - gitlab-terraform validate
+    - terraform validate
 
 .deploy:
   stage: deploy
@@ -71,8 +67,8 @@ cache:
     url: https://$TF_VAR_dependabot_host
     on_stop: destroy
   script:
-    - gitlab-terraform plan
-    - gitlab-terraform apply
+    - terraform plan
+    - terraform apply
   interruptible: false
 
 .destroy:
@@ -82,7 +78,7 @@ cache:
     name: $TF_STATE_NAME
     action: stop
   script:
-    - gitlab-terraform destroy
+    - terraform destroy
   interruptible: false
   allow_failure: true
   when: manual
