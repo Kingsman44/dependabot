@@ -32,16 +32,13 @@ include:
 # ======================================================================================================================
 # Runners
 # ======================================================================================================================
-.activate-shims: &activate-shims
-  eval "$(mise activate --shims)"
+.with-playwright-deps:
+  image: registry.gitlab.com/dependabot-gitlab/ci-images/docker-playwright:${DOCKER_VERSION}-1.52
 
 .install-tools:
   before_script:
     - mise install -j $(nproc)
-    - *activate-shims
-
-.with-playwright-deps:
-  image: registry.gitlab.com/dependabot-gitlab/ci-images/docker-playwright:${DOCKER_VERSION}-1.52
+    - eval "$(mise activate --shims)"
 
 .gem_cache: &gem_cache
   key:
@@ -79,8 +76,6 @@ include:
   policy: pull
 
 .with-mise-tools:
-  variables:
-    MISE_DATA_DIR: $CI_PROJECT_DIR/.mise/mise-data
   before_script:
     - !reference [.install-tools, before_script]
   cache:
@@ -567,6 +562,8 @@ include:
     variables:
       - APP_IMAGE_NAME
       - CURRENT_TAG
+      - MISE_DATA_DIR
+      - MISE_AUTO_INSTALL
   trigger:
     include: .gitlab/ci/deploy/main.gitlab-ci.yml
     strategy: depend

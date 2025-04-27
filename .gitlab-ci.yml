@@ -60,6 +60,8 @@ variables:
   DOCKER_VERSION: "28.1"
   PLAYWRIGHT_BROWSERS_PATH: $CI_PROJECT_DIR/.local-browsers
   FF_TIMESTAMPS: 1
+  # Mise related variables
+  MISE_DATA_DIR: $CI_PROJECT_DIR/.mise/mise-data
   MISE_AUTO_INSTALL: "false"
   # Manual web triggers
   VERSION_COMPONENT: $[[ inputs.semver_component ]]
