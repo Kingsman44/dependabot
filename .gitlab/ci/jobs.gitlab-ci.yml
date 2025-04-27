@@ -40,7 +40,7 @@ include:
 
 .install-tools:
   before_script:
-    - mise install -j $(nproc)
+    - mise install -j $(nproc) node bun ubi:codacy/codacy-coverage-reporter
     - *activate-shims
 
 .gem_cache: &gem_cache
