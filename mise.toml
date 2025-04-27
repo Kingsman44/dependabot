@@ -1,6 +1,10 @@
 [tools]
-node = "23"
-bun = "1.2"
+node = "23.11.0"
+bun = "1.2.10"
+helm = "3.17.3"
+kubectl = "1.33.0"
+terraform = "1.11.4"
+"ubi:codacy/codacy-coverage-reporter" = "14.1.0"
 
 # ======================================================================
 # docker-compose

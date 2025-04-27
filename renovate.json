@@ -3,7 +3,8 @@
   "enabledManagers": [
     "gitlabci",
     "dockerfile",
-    "regex"
+    "regex",
+    "mise"
   ],
   "labels": [
     "dependencies"
@@ -23,29 +24,9 @@
         "\\.gitlab-ci\\.yml"
       ],
       "matchStrings": [
-        "CODACY_VERSION: \"(?<currentValue>.*?)\"\\n"
-      ],
-      "depNameTemplate": "codacy/codacy-coverage-reporter",
-      "datasourceTemplate": "github-releases"
-    },
-    {
-      "fileMatch": [
-        "\\.gitlab-ci\\.yml"
-      ],
-      "matchStrings": [
         "DOCKER_VERSION: \"(?<currentValue>.*?)\"\\n"
       ],
       "depNameTemplate": "docker",
-      "datasourceTemplate": "docker"
-    },
-    {
-      "fileMatch": [
-        "\\.gitlab-ci\\.yml"
-      ],
-      "matchStrings": [
-        "NODE_VERSION: \"(?<currentValue>.*?)\"\\n"
-      ],
-      "depNameTemplate": "node",
       "datasourceTemplate": "docker"
     },
     {
@@ -67,16 +48,6 @@
       ],
       "depNameTemplate": "jemalloc/jemalloc",
       "datasourceTemplate": "github-releases"
-    },
-    {
-      "fileMatch": [
-        "Dockerfile\\.core"
-      ],
-      "matchStrings": [
-        "ARG NODE_MAJOR=(?<currentValue>.*?)\\n"
-      ],
-      "depNameTemplate": "node",
-      "datasourceTemplate": "docker"
     }
   ],
   "packageRules": [
@@ -96,6 +67,22 @@
       ],
       "groupName": "gitlab-ci",
       "commitBody": "changelog: ci"
+    },
+    {
+      "matchFiles": [
+        "\\.mise\\.toml"
+      ],
+      "groupName": "mise-tools",
+      "commitBody": "changelog: ci"
+    },
+    {
+      "matchDepNames": [
+        "helm",
+        "kubectl",
+        "terraform"
+      ],
+      "groupName": "k8s-tools",
+      "commitBody": "changelog: deploy"
     }
   ]
 }
