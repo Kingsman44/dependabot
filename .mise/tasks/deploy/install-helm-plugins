@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 #MISE description="Install helm plugins"
 
+set -e
+
 # Function to install a plugin if not already installed
 install_plugin() {
   local plugin_url=$1
