@@ -21,6 +21,7 @@ variables:
   TF_VAR_log_level: info
   TF_VAR_kube_config: $KUBECONFIG
   TF_VAR_kube_context: dependabot-gitlab/dependabot:dependabot
+  MISE_ENV: deploy
 
 stages:
   - static analysis
