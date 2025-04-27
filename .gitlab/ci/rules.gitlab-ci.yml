@@ -30,8 +30,6 @@
   if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $SKIP_AUTO_DEPLOY == "true"'
   when: manual
   allow_failure: true
-.main_parent_pipeline: &main_parent_pipeline
-  if: '$CI_PIPELINE_SOURCE == "parent_pipeline" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
 .manual_deploy: &manual_deploy
   if: '$DEPLOY == "true"'
 .version_update: &version_update
@@ -396,40 +394,3 @@
     - <<: *mr-build-all-images
       allow_failure: true
     - <<: *manual_deploy
-
-.rules:update-agent:
-  rules:
-    - <<: *main_parent_pipeline
-      changes: *agent_changes
-    - <<: *mr
-      changes: *agent_changes
-
-.rules:tf:init:
-  rules:
-    - when: always
-
-.rules:tf:build:
-  rules:
-    - <<: *mr
-      changes: *tf_changes
-
-.rules:tf:static-analysis:
-  rules:
-    - <<: *manual_deploy
-      when: never
-    - <<: *mr
-      changes: *tf_changes
-    - <<: *main_parent_pipeline
-      changes: *tf_changes
-
-.rules:tf:deploy:
-  rules:
-    - *main_parent_pipeline
-    - <<: *mr-build-all-images
-      allow_failure: true
-      when: manual # allows to override variables on manual deploy
-
-.rules:tf:destroy:
-  rules:
-    - *main_parent_pipeline
-    - *mr-build-all-images
