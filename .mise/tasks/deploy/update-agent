@@ -1,13 +1,18 @@
-#!/bin/bash
+#!/usr/bin/env bash
+
+#MISE description="Update GitLab Agent"
 
 set -e
 
-source "$(dirname "$0")/utils.sh"
-
 token=$1
 
+if [ -n "$CI" ]; then
+  chmod 600 $KUBECONFIG
+  kubectl config use-context $TF_VAR_kube_context
+fi
+
 if [ -n "$CI_MERGE_REQUEST_IID" ]; then
-  log "MR pipeline detected, only showing changes"
+  echo "MR pipeline detected, only showing changes"
   command="diff upgrade"
   install_args="--allow-unreleased --color --context 5"
 else
@@ -15,12 +20,12 @@ else
   install_args="--atomic --create-namespace"
 fi
 
-log_info "Adding gitlab chart repo"
+echo "Adding gitlab chart repo"
 helm repo add gitlab https://charts.gitlab.io && helm repo update
 
-log_info "Installing GitLab Agent"
+echo "Installing GitLab Agent"
 helm $command dependabot gitlab/gitlab-agent \
   --namespace gitlab-agent \
-  --values deploy/agent/values.yaml \
+  --values $MISE_PROJECT_ROOT/deploy/agent/values.yaml \
   --set config.token=$token \
   $install_args
