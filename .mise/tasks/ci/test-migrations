@@ -1,8 +1,10 @@
-#!/bin/bash
+#!/usr/bin/env bash
+#MISE description="Run migrations validation"
+#MISE hide=true
 
-set -eu -o pipefail
+set -eu
 
-source "$(dirname "$0")/utils.sh"
+source "${MISE_PROJECT_ROOT}/.mise/tasks/utils.sh"
 
 release_version=$(cat VERSION)
 
@@ -15,19 +17,19 @@ function seed_data() {
   bundle exec rake "db:seed"
 }
 
-log "** Fetching latest release 'v${release_version}' **"
+info "** Fetching latest release 'v${release_version}' **"
 git fetch origin tag "v${release_version}" --no-tags
 git worktree add "release" "v${release_version}"
 
-log "** Initializing database from latest release **"
+info "** Initializing database from latest release **"
 (cd "release" && bundle install && run_migration && seed_data)
 cp release/tmp/local_secret.txt tmp/local_secret.txt
 
-log "** Running migrations **"
+info "** Running migrations **"
 run_migration
 
-log "** Validate no migrations are pending **"
+info "** Validate no migrations are pending **"
 bundle exec rake "background_tasks:check_migrations"
 
-log "** Running seed data on migrated db **"
+info "** Running seed data on migrated db **"
 seed_data

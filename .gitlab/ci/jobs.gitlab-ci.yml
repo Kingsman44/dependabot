@@ -105,7 +105,7 @@ include:
   extends: .node_runner
   before_script:
     - !reference [.install-tools, before_script]
-    - 'mise ci:install-gems ::: ci:install-node-modules'
+    - 'mise run -o keep-order ci:install-gems ::: ci:install-node-modules'
   cache:
     - *tools_cache
     - *gem_cache
@@ -140,7 +140,7 @@ include:
     COVERAGE: "true"
     COV_DIR: reports/coverage/${CI_JOB_NAME}
   script:
-    - bundle exec rspec ${RSPEC_TAGS} --format documentation --format RspecJunitFormatter --out tmp/rspec.xml
+    - mise run ci:rspec-tests ${RSPEC_TAGS}
   artifacts:
     reports:
       junit: tmp/rspec.xml
@@ -162,30 +162,17 @@ include:
       - ARCH: ["arm64", "amd64"]
   retry: 2
   before_script:
-    - source .gitlab/script/utils.sh
-    - docker_login
-    - setup_buildx
+    - 'mise run -o keep-order ci:docker-login ::: ci:setup-buildx'
   script:
-    - .gitlab/script/build-image.sh $APP_IMAGE_NAME $CURRENT_TAG $LATEST_TAG $IMAGE_TYPE
+    - mise ci:build-image $APP_IMAGE_NAME $CURRENT_TAG $LATEST_TAG $IMAGE_TYPE
 
 .multiarch_image_builder:
   extends: .docker_runner
   stage: build
   before_script:
-    - source .gitlab/script/utils.sh
-    - docker_login
+    - mise run ci:docker-login
   script:
-    - |
-      if [ "$IMAGE_TYPE" == "core" ]; then
-        export IMAGE="${APP_IMAGE_NAME}"
-      else
-        export IMAGE="${APP_IMAGE_NAME}/${IMAGE_TYPE}"
-      fi
-    - |
-      docker buildx imagetools create \
-        --tag ${IMAGE}:${CURRENT_TAG} \
-        --tag ${IMAGE}:${LATEST_TAG} \
-        ${IMAGE}:${CURRENT_TAG}-amd64 ${IMAGE}:${CURRENT_TAG}-arm64
+    - mise ci:create-multi-arch-image $APP_IMAGE_NAME $CURRENT_TAG $LATEST_TAG $IMAGE_TYPE
 
 # ======================================================================================================================
 # Jobs
@@ -354,11 +341,9 @@ include:
     MOCK_URL: https://smocker
     RSPEC_TAGS: --tag system
   before_script:
-    - git config --global http.version HTTP/1.1
     - !reference [.ruby_runner, before_script]
-    - source .gitlab/script/utils.sh
-    - add_mock_certs
-    - .gitlab/script/build-core-helpers.sh bundler
+    - git config --global http.version HTTP/1.1
+    - 'mise run -o keep-order build-core-helpers bundler ::: ci:add-mock-certs'
 
 .e2e-test:
   stage: test
@@ -374,17 +359,11 @@ include:
     SETUP_E2E_ENVIRONMENT: "true"
     UPDATER_IMAGE_PATTERN: ${APP_IMAGE_NAME}/%<package_ecosystem>s:${CURRENT_TAG}
   script:
-    - source .gitlab/script/utils.sh
-    - |
-      download_mock_cert $GITLAB_SSL_CERT_FILE
-      add_mock_certs $GITLAB_SSL_CERT_FILE
+    - 'mise run -o keep-order ci:add-mock-certs $GITLAB_SSL_CERT_FILE ::: ci:install-chrome'
     - export NODE_EXTRA_CA_CERTS=$GITLAB_SSL_CERT_FILE
-    - bun e2e:install-chrome
-    - bun e2e:test
+    - bun run e2e:test
   after_script:
-    - echo -e "\e[0Ksection_start:`date +%s`:log_deploy[collapsed=true]\r\e[0KEnv logs"
-    - .gitlab/script/log-deploy.sh
-    - echo -e "\e[0Ksection_end:`date +%s`:log_deploy\r\e[0K"
+    - mise ci:log-deployment
   cache:
     - *tools_cache
     - *node_cache
@@ -406,20 +385,7 @@ include:
     BUNDLE_PATH: $CI_PROJECT_DIR/vendor/bundle
     MONGODB_URL: mongodb:27017
   script:
-    - .gitlab/script/test-migration.sh
-
-.standalone-test:
-  stage: test
-  extends: .docker_runner
-  variables:
-    METRICS_REPORT: metrics.txt
-  script:
-    - .gitlab/script/test-standalone.sh
-  artifacts:
-    expire_in: 1 day
-    when: always
-    reports:
-      metrics: $METRICS_REPORT
+    - mise ci:test-migrations
 
 .standalone-e2e-test:
   stage: test

@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+#MISE description="Install helm plugins"
+
+set -u
+
+source "${MISE_PROJECT_ROOT}/.mise/tasks/utils.sh"
+
+plugin_url=$1
+
+info "Installing plugin from $plugin_url..."
+
+# Capture the output and exit code
+output=$(helm plugin install "$plugin_url" 2>&1)
+exit_code=$?
+
+if [ $exit_code -eq 0 ]; then
+  # Success
+  success "Plugin installed successfully!"
+  exit
+else
+  # Check if it failed because plugin already exists
+  if echo "$output" | grep -q "Error: plugin already exists"; then
+    warn "Plugin already installed, skipping..."
+  else
+    # Some other error occurred
+    error "ERROR: $output"
+    exit 1
+  fi
+fi

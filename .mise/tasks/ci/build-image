@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+#MISE description="Build dependabot-gitlab docker image"
+#USAGE arg "<app_image_name>" help="Name of the image to build" default="registry.gitlab.com/dependabot-gitlab/dependabot"
+#USAGE arg "<current_tag>" help="Image tag" default="local"
+#USAGE arg "<latest_tag>" help="Latest tag to use" default="latest"
+#USAGE arg "<image_type>" help="Image type, core or ecosystems" default="core"
+
+# Build script for image dependabot-gitlab image build
+
+set -e
+
+source "${MISE_PROJECT_ROOT}/.mise/tasks/utils.sh"
+
+# Push image directly when arm builds are not enabled
+if [ "$NO_ARM" == "true" ]; then
+  arch_postfix=""
+else
+  arch_postfix="-${ARCH:-$(uname -m)}"
+fi
+
+app_image_name="${usage_app_image_name}"
+current_tag="${usage_current_tag}${arch_postfix}"
+latest_tag="${usage_latest_tag}${arch_postfix}"
+image_type="${usage_image_type}"
+project_url="${CI_PROJECT_URL:-https://gitlab.com/dependabot-gitlab/dependabot-gitlab}"
+commit_sha=${CI_COMMIT_SHA:-local}
+version=${CI_COMMIT_TAG:-$current_tag}
+
+base_image="registry.gitlab.com/dependabot-gitlab/core-images/$image_type:$(dependabot_version)"
+
+if [ "$image_type" == "core" ]; then
+  dockerfile="Dockerfile.core"
+  image="$app_image_name"
+else
+  dockerfile="Dockerfile.ecosystem"
+  image="${app_image_name}/${image_type}"
+fi
+
+[ -z "$CI" ] && push=false || push=true
+
+images="${image}:${current_tag},${image}:${latest_tag}"
+
+title "Building image '$image:$current_tag'"
+docker buildx build \
+  --file "$dockerfile" \
+  --provenance "false" \
+  --build-arg COMMIT_SHA="${commit_sha}" \
+  --build-arg PROJECT_URL="${project_url}" \
+  --build-arg VERSION="${version}" \
+  --build-arg BASE_IMAGE="$base_image" \
+  --cache-from type=registry,ref="${image}:latest${arch_postfix}" \
+  --cache-from type=registry,ref="${image}:${latest_tag}" \
+  --cache-to type=inline \
+  --output type=image,\"name="${images}"\",push=${push} \
+  .

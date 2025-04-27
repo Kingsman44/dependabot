@@ -1,0 +1,67 @@
+# ======================================================================
+# ci
+# ======================================================================
+["ci:install-chrome"]
+description = "Install Chrome for CI"
+hide = true
+run = "bun run e2e:install-chrome"
+
+["ci:install-gems"]
+description = "Install ruby gems"
+hide = true
+run = "bundle install --jobs $(nproc) --retry 3"
+
+["ci:install-node-modules"]
+description = "Install node modules"
+hide = true
+run = "bun install --frozen-lockfile"
+
+["ci:rspec-tests"]
+description = "Run rspec tests"
+hide = true
+run = "bundle exec rspec --format documentation --format RspecJunitFormatter --out tmp/rspec.xml"
+
+["ci:docker-login"]
+description = "Login to docker registry"
+hide = true
+run = 'echo "$CI_REGISTRY_PASSWORD" | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY'
+
+["ci:setup-buildx"]
+description = "Setup docker buildx"
+run = "docker context create builder && docker buildx create --use --bootstrap builder"
+
+# ======================================================================
+# docker-compose
+# ======================================================================
+["compose:up"]
+description = "Start dev containers"
+run = "docker compose -f .devcontainer/docker-compose.yml up -d"
+
+["compose:down"]
+description = "Stop dev containers"
+run = "docker compose -f .devcontainer/docker-compose.yml down"
+
+# ======================================================================
+# database
+# ======================================================================
+["db:port-forward"]
+description = "Forward remote mongodb to local"
+run = "kubectl port-forward -n dependabot svc/dependabot-gitlab-mongodb 27017:27017"
+
+["db:dump"]
+description = "Creaete a dump of the database"
+run = "mongodump --host localhost:27017 --username=root --password=$MONGODB_PASSWORD"
+depends = ["db:port-forward"]
+
+["db:restore"]
+description = "Restore the database from a dump"
+run = "mongorestore"
+depends = ["compose:up"]
+
+# ======================================================================
+# testing
+# ======================================================================
+["test:e2e"]
+description = "Run e2e tests"
+env = { SETUP_E2E_ENVIRONMENT = "true", NO_TEARDOWN = "true" }
+run = "bun e2e:test"

@@ -107,5 +107,5 @@ function add_mock_certs() {
     curl -sSL https://gitlab.com/dependabot-gitlab/ci-images/-/raw/main/scripts/gogs/certs/cert.pem >$smocker_cert
   fi
   update-ca-certificates
-  log_success "success!"
+  log_success "done!"
 }

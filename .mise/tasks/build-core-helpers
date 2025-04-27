@@ -1,30 +1,32 @@
-#!/bin/bash
+#!/usr/bin/env bash
+#MISE description="Build dependabot core native helpers"
+#USAGE arg "<helpers>" help="Comma separated list of helpers to build"
 
 set -e
 
-source "$(dirname "$0")/utils.sh"
+source "${MISE_PROJECT_ROOT}/.mise/tasks/utils.sh"
 
 core_version="$(dependabot_version)"
 core_tgz="tmp/dependabot.tar.gz"
-helpers=("$@")
+helpers=($(echo "$usage_helpers" | tr ',' ' '))
 
-log_with_header "Setting up native build helpers v${core_version}"
-log "** Downloading native helpers **"
+title "Setting up native build helpers v${core_version}"
+info "** Downloading native helpers **"
 curl -s --fail --location --output $core_tgz \
   "https://github.com/dependabot/dependabot-core/archive/refs/tags/v${core_version}.tar.gz"
-log_success "success!\n"
+success "success!\n"
 
-log "** Extracting native helpers **"
+info "** Extracting native helpers **"
 for helper in "${helpers[@]}"; do
-  log_info "extracting $helper"
+  info "extracting $helper"
   tar -C tmp -xzf $core_tgz dependabot-core-${core_version}/${helper}/helpers
 done
-log_success "success!\n"
+success "success!\n"
 
-log "** Building native helpers **"
-export DEPENDABOT_NATIVE_HELPERS_PATH="${DEPENDABOT_NATIVE_HELPERS_PATH:-helpers}"
+info "** Building native helpers **"
+export DEPENDABOT_NATIVE_HELPERS_PATH="${DEPENDABOT_NATIVE_HELPERS_PATH:-$MISE_PROJECT_ROOT/helpers}"
 for helper in "${helpers[@]}"; do
-  log_info "building $helper"
+  info "building $helper"
 
   if [ "$helper" == "bundler" ]; then
     path=tmp/dependabot-core-${core_version}/${helper}/helpers/v2/build
@@ -35,6 +37,6 @@ for helper in "${helpers[@]}"; do
   bash $path
   echo
 done
-log_success "success!"
+success "done!"
 
 rm -rf $core_tgz tmp/dependabot-core-${core_version}
