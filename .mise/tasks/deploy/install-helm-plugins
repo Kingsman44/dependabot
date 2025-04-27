@@ -5,24 +5,23 @@
 install_plugin() {
   local plugin_url=$1
 
-  info "Installing plugin from $plugin_url..."
+  echo "Installing plugin from $plugin_url..."
 
   # Capture the output and exit code
   output=$(helm plugin install "$plugin_url" 2>&1)
   exit_code=$?
 
   if [ $exit_code -eq 0 ]; then
-    # Success
-    success "Plugin installed successfully!"
+    echo "Plugin installed successfully!"
     return 0
   else
     # Check if it failed because plugin already exists
     if echo "$output" | grep -q "Error: plugin already exists"; then
-      warn "Plugin already installed, skipping..."
+      echo "Plugin already installed, skipping..."
       return 0
     else
       # Some other error occurred
-      error "ERROR: $output"
+      echo "ERROR: $output"
       return 1
     fi
   fi
