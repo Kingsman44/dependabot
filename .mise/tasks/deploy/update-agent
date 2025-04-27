@@ -4,7 +4,11 @@
 
 set -e
 
-token=$1
+source "${MISE_PROJECT_ROOT}/.mise/tasks/utils.sh"
+
+token="$1"
+
+title "Updating GitLab Agent"
 
 if [ -n "$CI" ]; then
   chmod 600 $KUBECONFIG
@@ -12,7 +16,7 @@ if [ -n "$CI" ]; then
 fi
 
 if [ -n "$CI_MERGE_REQUEST_IID" ]; then
-  echo "MR pipeline detected, only showing changes"
+  warn "MR pipeline detected, only showing changes"
   command="diff upgrade"
   install_args="--allow-unreleased --color --context 5"
 else
@@ -20,10 +24,10 @@ else
   install_args="--atomic --create-namespace"
 fi
 
-echo "Adding gitlab chart repo"
+info "Adding gitlab chart repo"
 helm repo add gitlab https://charts.gitlab.io && helm repo update
 
-echo "Installing GitLab Agent"
+info "Installing GitLab Agent"
 helm $command dependabot gitlab/gitlab-agent \
   --namespace gitlab-agent \
   --values $MISE_PROJECT_ROOT/deploy/agent/values.yaml \

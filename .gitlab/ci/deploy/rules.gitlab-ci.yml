@@ -5,6 +5,11 @@
 .main: &main
   if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
 
+.ci_changes: &ci_changes
+  - .gitlab/ci/deploy/*
+  - .mise/tasks/deploy/*
+  - .mise/tasks/utils.sh
+
 .tf_changes: &tf_changes
   - deploy/*.tf
   - deploy/.terraform.lock.hcl
@@ -20,6 +25,8 @@
   rules:
     - <<: *mr
       changes: *agent_changes
+    - <<: *mr
+      changes: *ci_changes
     - <<: *main
       changes: *agent_changes
 
@@ -31,11 +38,15 @@
   rules:
     - <<: *mr
       changes: *tf_changes
+    - <<: *mr
+      changes: *ci_changes
 
 .rules:static-analysis:
   rules:
     - <<: *mr
       changes: *tf_changes
+    - <<: *mr
+      changes: *ci_changes
     - <<: *main
       changes: *tf_changes
 

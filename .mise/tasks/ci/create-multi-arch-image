@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+#MISE description="Create multi-arch image"
+#MISE hide=true
+#USAGE arg "<image_name>" help="Name of the image to build" default="registry.gitlab.com/dependabot-gitlab/dependabot"
+#USAGE arg "<current_tag>" help="Image tag"
+#USAGE arg "<latest_tag>" help="Latest tag to use"
+#USAGE arg "<image_type>" help="Image type, core or ecosystems"
+
+set -e
+
+if [ "${usage_image_type}" == "core" ]; then
+  image="${usage_image_name}:${usage_current_tag}"
+  latest_image="${usage_image_name}:${usage_latest_tag}"
+else
+  image="${usage_image_name}/${usage_image_type}:${usage_current_tag}"
+  latest_image="${usage_image_name}/${usage_image_type}:${usage_latest_tag}"
+fi
+
+docker buildx imagetools create \
+  --tag "$image" \
+  --tag "$latest_image" \
+  "${image}-amd64" \
+  "${image}-arm64"

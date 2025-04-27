@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+#MISE description="Add mock certs to system"
+#MISE hide=true
+#USAGE arg "<cert>" help="Cert file path" default="cert.pem"
+
+set -e
+
+source "${MISE_PROJECT_ROOT}/.mise/tasks/utils.sh"
+
+cert="${usage_cert}"
+system_cert="/usr/local/share/ca-certificates/smocker.crt"
+
+title "Adding mock certs to system"
+info "Fetching cert file from ci-images repo"
+curl -sSL https://gitlab.com/dependabot-gitlab/ci-images/-/raw/main/scripts/gogs/certs/cert.pem >$cert
+echo "done."
+
+info "Adding cert file to system"
+cp $cert $system_cert
+update-ca-certificates 2>&1

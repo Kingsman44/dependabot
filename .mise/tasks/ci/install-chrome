@@ -1,4 +1,0 @@
-#!/usr/bin/env bash
-#MISE description="Build helm chart"
-
-bun run e2e:install-chrome

@@ -9,7 +9,7 @@ source "${workspace}/.gitlab/script/utils.sh"
 if [[ "${ECOSYSTEM}" == "" ]]; then
   log_with_header "Update npm packages"
   bun install
-  log_success "success!"
+  log_success "done!"
   echo ""
 
   bash ${workspace}/.gitlab/script/build-core-helpers.sh bundler
@@ -19,13 +19,13 @@ fi
 if [[ "${PROXY_MOCKED_REQUESTS}" == "true" ]]; then
   log_with_header "Setting smocker to proxy all gitlab requests"
   set_mock "proxy"
-  log_success "success!"
+  log_success "done!"
   echo ""
 fi
 
 log_with_header "Setup database"
 bundle exec rake db:create_indexes
-log_success "success!"
+log_success "done!"
 echo ""
 
 if [[ "${ECOSYSTEM}" == "" ]]; then
