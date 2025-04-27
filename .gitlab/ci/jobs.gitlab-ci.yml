@@ -557,7 +557,6 @@ include:
     variables:
       - APP_IMAGE_NAME
       - CURRENT_TAG
-      - MISE_DATA_DIR
       - MISE_AUTO_INSTALL
   trigger:
     include: .gitlab/ci/deploy/main.gitlab-ci.yml

@@ -2,7 +2,7 @@
 # Global
 # ======================================================================================================================
 include:
-  - local: .gitlab/ci/rules.gitlab-ci.yml
+  - local: .gitlab/ci/deploy/rules.gitlab-ci.yml
   - local: .gitlab/ci/deploy/jobs.gitlab-ci.yml
 
 default:
@@ -21,14 +21,8 @@ variables:
   TF_VAR_log_level: info
   TF_VAR_kube_config: $KUBECONFIG
   TF_VAR_kube_context: dependabot-gitlab/dependabot:dependabot
-  MISE_ENV: deploy
-
-stages:
-  - static analysis
-  - build
-  - test
-  - deploy
-  - cleanup
+  MISE_DATA_DIR: $CI_PROJECT_DIR/.mise/mise-data
+  HELM_PLUGINS: $MISE_DATA_DIR/helm/plugins
 
 workflow:
   auto_cancel:
@@ -43,15 +37,10 @@ workflow:
 # ======================================================================================================================
 # Pre Stage
 # ======================================================================================================================
-update-agent:
-  extends:
-    - .update_agent
-    - .rules:update-agent
-
 init:
   extends:
     - .init
-    - .rules:tf:init
+    - .rules:init
 
 # ======================================================================================================================
 # Static analysis stage
@@ -59,12 +48,12 @@ init:
 fmt:
   extends:
     - .fmt
-    - .rules:tf:static-analysis
+    - .rules:static-analysis
 
 validate:
   extends:
     - .validate
-    - .rules:tf:static-analysis
+    - .rules:static-analysis
 
 # ======================================================================================================================
 # Build Stage
@@ -72,7 +61,7 @@ validate:
 build:
   extends:
     - .build
-    - .rules:tf:build
+    - .rules:build
 
 # ======================================================================================================================
 # Deploy Stage
@@ -80,9 +69,18 @@ build:
 deploy:
   extends:
     - .deploy
-    - .rules:tf:deploy
+    - .rules:deploy
 
 destroy:
   extends:
     - .destroy
-    - .rules:tf:destroy
+    - .rules:destroy
+
+update-agent:
+  extends:
+    - .update_agent
+    - .rules:update-agent
+  needs:
+    - job: deploy
+      optional: true
+  when: always
