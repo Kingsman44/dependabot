@@ -23,29 +23,9 @@
         "\\.gitlab-ci\\.yml"
       ],
       "matchStrings": [
-        "CODACY_VERSION: \"(?<currentValue>.*?)\"\\n"
-      ],
-      "depNameTemplate": "codacy/codacy-coverage-reporter",
-      "datasourceTemplate": "github-releases"
-    },
-    {
-      "fileMatch": [
-        "\\.gitlab-ci\\.yml"
-      ],
-      "matchStrings": [
         "DOCKER_VERSION: \"(?<currentValue>.*?)\"\\n"
       ],
       "depNameTemplate": "docker",
-      "datasourceTemplate": "docker"
-    },
-    {
-      "fileMatch": [
-        "\\.gitlab-ci\\.yml"
-      ],
-      "matchStrings": [
-        "NODE_VERSION: \"(?<currentValue>.*?)\"\\n"
-      ],
-      "depNameTemplate": "node",
       "datasourceTemplate": "docker"
     },
     {
@@ -67,16 +47,6 @@
       ],
       "depNameTemplate": "jemalloc/jemalloc",
       "datasourceTemplate": "github-releases"
-    },
-    {
-      "fileMatch": [
-        "Dockerfile\\.core"
-      ],
-      "matchStrings": [
-        "ARG NODE_MAJOR=(?<currentValue>.*?)\\n"
-      ],
-      "depNameTemplate": "node",
-      "datasourceTemplate": "docker"
     }
   ],
   "packageRules": [
