@@ -1,4 +1,4 @@
-.tf-cache: &tf-cache
+.tf_cache: &tf_cache
   key:
     prefix: terraform
     files:
@@ -7,7 +7,7 @@
     - $TF_ROOT/.terraform
   policy: pull
 
-.tools-cache: &tools-cache
+.tools_cache: &tools_cache
   key:
     prefix: deplopy-mise
     files: [mise.toml]
@@ -15,10 +15,10 @@
     - $MISE_DATA_DIR
   policy: pull
 
-.install-helm-plugins: &install-helm-plugins
-  mise deploy:install-helm-plugins
+.install_helm_plugins: &install_helm_plugins
+  mise deploy:install_helm_plugins
 
-.before_script:
+.default_before_script:
   - mise install -j $(nproc) helm kubectl terraform
   - eval "$(mise activate --shims)"
 
@@ -30,11 +30,11 @@ stages:
   - cleanup
 
 cache:
-  - *tf-cache
-  - *tools-cache
+  - *tf_cache
+  - *tools_cache
 
 before_script:
-  - !reference [.before_script]
+  - !reference [.default_before_script]
 
 # ======================================================================================================================
 # Jobs
@@ -44,12 +44,12 @@ before_script:
   script:
     - mise deploy:terraform init
   before_script:
-    - !reference [.before_script]
-    - *install-helm-plugins
+    - !reference [.default_before_script]
+    - *install_helm_plugins
   cache:
-    - <<: *tf-cache
+    - <<: *tf_cache
       policy: pull-push
-    - <<: *tools-cache
+    - <<: *tools_cache
       policy: pull-push
 
 .build:
@@ -87,8 +87,8 @@ before_script:
 .update_agent:
   stage: deploy
   before_script:
-    - !reference [.before_script]
-    - *install-helm-plugins
+    - !reference [.default_before_script]
+    - *install_helm_plugins
   script:
     - mise deploy:update-agent $GITLAB_AGENT_TOKEN
   interruptible: false
