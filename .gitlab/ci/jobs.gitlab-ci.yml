@@ -40,6 +40,9 @@ include:
     - mise install -j $(nproc)
     - *activate-shims
 
+.with-playwright-deps:
+  image: registry.gitlab.com/dependabot-gitlab/ci-images/docker-playwright:${DOCKER_VERSION}-1.52
+
 .gem_cache: &gem_cache
   key:
     prefix: ruby
@@ -209,7 +212,9 @@ include:
 
 .cache_node:
   stage: .pre
-  extends: .node_runner
+  extends:
+    - .node_runner
+    - .with-playwright-deps
   before_script:
     - !reference [.install-tools, before_script]
   script:
@@ -369,6 +374,7 @@ include:
   extends:
     - .docker_runner
     - .node_runner
+    - .with-playwright-deps
   variables:
     APP_URL: http://docker:3000
     MOCK_URL: https://docker
