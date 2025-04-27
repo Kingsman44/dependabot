@@ -17,25 +17,19 @@ FROM core AS development
 
 USER root
 
-ARG NODE_MAJOR=23
-ARG BUN_VERSION=1.2.10
 ARG HOME=/home/dependabot
 ARG CODE_DIR=${HOME}/app
 ENV APP_START_SCRIPT=${HOME}/start_app.sh
 
-# Install Node.js
-RUN set -eux; \
-    apt-get update; \
-    mkdir -p /etc/apt/keyrings; \
-    curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key | gpg --dearmor -o /etc/apt/keyrings/nodesource.gpg
-
-RUN set -eux; \
-    echo "deb [signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesource.com/node_$NODE_MAJOR.x nodistro main" | tee /etc/apt/sources.list.d/nodesource.list; \
-    apt-get update && apt-get install nodejs -y \
-    && npm install -g bun@${BUN_VERSION}
-
 USER dependabot
 WORKDIR ${CODE_DIR}
+
+ENV PATH=${HOME}/.local/share/mise/shims:${PATH}
+
+# Install mise
+RUN curl https://mise.run | MISE_INSTALL_PATH=/usr/local/bin/mise sh \
+  && mise --version \
+  && mise settings add idiomatic_version_file_enable_tools "[]"
 
 # Add app startup script
 RUN set -eux; \
@@ -58,22 +52,26 @@ RUN set -eux; \
     curl -sSL https://gitlab.com/dependabot-gitlab/ci-images/-/raw/main/scripts/gogs/certs/cert.pem >/usr/local/share/ca-certificates/smocker.crt; \
     update-ca-certificates
 
+# Install mise tools
+COPY --chown=dependabot:dependabot mise.toml ./
+RUN mise trust && mise install
+
 # Install playwright browser and dependencies with cache independent from the state of bun.lock
 COPY --from=playwright --chown=dependabot:dependabot /playwright_version /home/dependabot/playwright_version
-RUN bun install playwright@$(cat /home/dependabot/playwright_version)
+RUN bun install --no-save -g playwright@$(cat /home/dependabot/playwright_version)
 
 USER root
-RUN npx playwright install-deps chromium
+RUN bunx playwright install-deps chromium
 
 USER dependabot
-RUN npx playwright install chromium
+RUN bunx playwright install chromium
 
 # Install node modules
-COPY --chown=dependabot:dependabot package.json bun.lock ${CODE_DIR}/
+COPY --chown=dependabot:dependabot package.json bun.lock ./
 RUN bun install
 
 # Install gems
-COPY --chown=dependabot:dependabot Gemfile Gemfile.lock ${CODE_DIR}/
+COPY --chown=dependabot:dependabot Gemfile Gemfile.lock ./
 RUN bundle install
 
 FROM core AS production
@@ -134,7 +132,7 @@ RUN set -eux; \
     && bundle clean \
     && rm -rf vendor/bundle/ruby/*/cache
 
-COPY --chown=dependabot:dependabot --exclude=vendor/bundle --exclude=package.json --exclude=bun.lock ./ ./
+COPY --chown=dependabot:dependabot --exclude=vendor/bundle --exclude=package.json --exclude=bun.lock --exclude=mise.toml ./ ./
 
 # Precompile bootsnap code for faster boot times
 RUN set -eux; \
