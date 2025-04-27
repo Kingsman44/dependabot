@@ -38,7 +38,7 @@ workflow:
     - when: always
 
 default:
-  image: registry.gitlab.com/dependabot-gitlab/ci-images:latest
+  image: registry.gitlab.com/dependabot-gitlab/ci-images/ruby:latest
   interruptible: true
 
 variables:
@@ -56,11 +56,12 @@ variables:
   LICENSE_MANAGEMENT_DISABLED: "true"
   CONTAINER_SCANNING_DISABLED: "true"
   # Misc
-  CODACY_VERSION: "14.1.0"
   DOCKER_VERSION: "28.1"
-  NODE_VERSION: "23"
   PLAYWRIGHT_BROWSERS_PATH: $CI_PROJECT_DIR/.local-browsers
   FF_TIMESTAMPS: 1
+  # Mise related variables
+  MISE_DATA_DIR: $CI_PROJECT_DIR/.mise/mise-data
+  MISE_AUTO_INSTALL: "false"
   # Manual web triggers
   VERSION_COMPONENT: $[[ inputs.semver_component ]]
   DEPLOY: "$[[ inputs.deploy ]]"
@@ -71,10 +72,15 @@ include:
 # ======================================================================================================================
 # Pre Stage
 # ======================================================================================================================
-cache-dependencies:
+cache-node:
   extends:
-    - .cache_dependencies
-    - .rules:cache
+    - .cache_tools_node
+    - .rules:cache:tools-node
+
+cache-ruby:
+  extends:
+    - .cache_ruby
+    - .rules:cache:ruby
 
 # ======================================================================================================================
 # Compile Stage
@@ -83,17 +89,11 @@ compile-assets:
   extends:
     - .compile_assets
     - .rules:compile-assets
-  needs:
-    - job: cache-dependencies
-      optional: true
 
 build-docs:
   extends:
     - .build_docs
     - .rules:build-docs
-  needs:
-    - job: cache-dependencies
-      optional: true
 
 # ======================================================================================================================
 # Build Stage
@@ -145,7 +145,7 @@ rubocop:
     - .rubocop
     - .rules:main
   needs:
-    - job: cache-dependencies
+    - job: cache-ruby
       optional: true
 
 reek:
@@ -153,7 +153,7 @@ reek:
     - .reek
     - .rules:main
   needs:
-    - job: cache-dependencies
+    - job: cache-ruby
       optional: true
 
 gitlab-sast:
@@ -181,7 +181,7 @@ rspec unit-test-standalone:
     - .unit-test-standalone
     - .rules:main
   needs:
-    - job: cache-dependencies
+    - job: cache-ruby
       optional: true
 
 rspec unit-test-service:
@@ -189,7 +189,7 @@ rspec unit-test-service:
     - .unit-test-service
     - .rules:main
   needs:
-    - job: cache-dependencies
+    - job: cache-ruby
       optional: true
 
 rspec system-test:
@@ -197,7 +197,7 @@ rspec system-test:
     - .system-test
     - .rules:main
   needs:
-    - job: cache-dependencies
+    - job: cache-ruby
       optional: true
 
 migration-test:
@@ -205,19 +205,20 @@ migration-test:
     - .migration-test
     - .rules:migration-test
   needs:
-    - job: cache-dependencies
+    - job: cache-ruby
       optional: true
 
-# Image build dependencies are optional due to skipped arm jobs
 playwright e2e-test:
   extends:
     - .e2e-test
     - .rules:e2e-test
+  dependencies: []
 
 standalone test:
   extends:
     - .standalone-test
     - .rules:standalone-test
+  dependencies: []
 
 standalone e2e-test:
   extends:
@@ -232,11 +233,9 @@ publish-coverage:
     - .coverage
     - .rules:coverage
   needs:
-    - job: rspec unit-test-standalone
-    - job: rspec unit-test-service
-    - job: rspec system-test
-    - job: cache-dependencies
-      optional: true
+    - rspec unit-test-standalone
+    - rspec unit-test-service
+    - rspec system-test
 
 publish-e2e-report:
   extends:

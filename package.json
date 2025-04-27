@@ -6,7 +6,9 @@
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
     "docs:serve": "vitepress serve docs",
-    "e2e:test": "playwright test"
+    "e2e:test": "playwright test",
+    "e2e:install-chrome": "playwright install chromium",
+    "e2e:allure": "allure generate -c allure.mjs tmp/allure-results"
   },
   "repository": {
     "type": "git",
@@ -19,6 +21,7 @@
     "@types/js-yaml": "^4.0.9",
     "@types/node": "^22.14.1",
     "@types/tmp": "^0.2.6",
+    "allure": "^3.0.0-beta.11",
     "allure-playwright": "^3.2.1",
     "axios": "^1.8.4",
     "docker-compose": "^1.2.0",
