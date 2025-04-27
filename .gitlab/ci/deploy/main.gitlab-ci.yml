@@ -22,6 +22,7 @@ variables:
   TF_VAR_kube_config: $KUBECONFIG
   TF_VAR_kube_context: dependabot-gitlab/dependabot:dependabot
   MISE_DATA_DIR: $CI_PROJECT_DIR/.mise/mise-data
+  HELM_PLUGINS: $MISE_DATA_DIR/helm/plugins
 
 workflow:
   auto_cancel:
@@ -36,11 +37,6 @@ workflow:
 # ======================================================================================================================
 # Pre Stage
 # ======================================================================================================================
-update-agent:
-  extends:
-    - .update_agent
-    - .rules:update-agent
-
 init:
   extends:
     - .init
@@ -79,3 +75,11 @@ destroy:
   extends:
     - .destroy
     - .rules:destroy
+
+update-agent:
+  extends:
+    - .update_agent
+    - .rules:update-agent
+  needs:
+    - job: deploy
+      optional: true

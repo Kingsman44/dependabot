@@ -30,15 +30,11 @@ before_script:
   - cd $TF_ROOT
   - mise install -j $(nproc) helm kubectl terraform
   - eval "$(mise activate --shims)"
+  - mise deploy:install-helm-plugins
 
 # ======================================================================================================================
 # Jobs
 # ======================================================================================================================
-.update_agent:
-  stage: .pre
-  script:
-    - mise deploy:update-agent $GITLAB_AGENT_TOKEN
-
 .init:
   stage: .pre
   script:
@@ -79,6 +75,12 @@ before_script:
   script:
     - mise deploy:terraform plan
     - mise deploy:terraform apply
+  interruptible: false
+
+.update_agent:
+  stage: deploy
+  script:
+    - mise deploy:update-agent $GITLAB_AGENT_TOKEN
   interruptible: false
 
 .destroy:

@@ -26,6 +26,6 @@ helm repo add gitlab https://charts.gitlab.io && helm repo update
 echo "Installing GitLab Agent"
 helm $command dependabot gitlab/gitlab-agent \
   --namespace gitlab-agent \
-  --values deploy/agent/values.yaml \
+  --values $MISE_PROJECT_ROOT/deploy/agent/values.yaml \
   --set config.token=$token \
   $install_args
