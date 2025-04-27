@@ -38,7 +38,7 @@ workflow:
     - when: always
 
 default:
-  image: registry.gitlab.com/dependabot-gitlab/ci-images:latest
+  image: registry.gitlab.com/dependabot-gitlab/ci-images/ruby:latest
   interruptible: true
 
 variables:
