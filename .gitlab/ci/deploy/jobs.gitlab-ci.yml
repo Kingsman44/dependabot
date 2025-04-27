@@ -15,30 +15,21 @@
     - $MISE_DATA_DIR
   policy: pull
 
-default:
-  image: registry.gitlab.com/dependabot-gitlab/ci-images/ruby:latest
-  interruptible: true
-  cache:
-    - <<: *tf-cache
-    - <<: *tools-cache
-  before_script:
-    - cd $TF_ROOT
-    - mise install -j $(nproc)
-    - eval "$(mise activate --shims)"
+stages:
+  - static analysis
+  - build
+  - test
+  - deploy
+  - cleanup
 
-variables:
-  TF_STATE_NAME: production
-  TF_ROOT: $CI_PROJECT_DIR/deploy
-  TF_ADDRESS: ${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/terraform/state/${TF_STATE_NAME}
-  TF_VAR_image_registry: $APP_IMAGE_NAME
-  TF_VAR_image_tag: $CURRENT_TAG
-  TF_VAR_gitlab_access_token: $GITLAB_ACCESS_TOKEN
-  TF_VAR_github_access_token: $GITHUB_ACCESS_TOKEN
-  TF_VAR_dependabot_host: dependabot-gitlab.com
-  TF_VAR_log_level: info
-  TF_VAR_kube_config: $KUBECONFIG
-  TF_VAR_kube_context: dependabot-gitlab/dependabot:dependabot
-  MISE_ENV: deploy
+cache:
+  - *tf-cache
+  - *tools-cache
+
+before_script:
+  - cd $TF_ROOT
+  - mise install -j $(nproc)
+  - eval "$(mise activate --shims)"
 
 # ======================================================================================================================
 # Jobs
@@ -52,7 +43,7 @@ variables:
 .init:
   stage: .pre
   script:
-    - terraform init
+    - mise terraform init
   cache:
     - <<: *tf-cache
       policy: pull-push
@@ -63,7 +54,11 @@ variables:
   stage: build
   resource_group: $TF_STATE_NAME
   script:
-    - terraform plan
+    - mise terraform plan
+    - mise terraform plan-json
+  artifacts:
+    reports:
+      terraform: $TF_ROOT/plan.json
 
 .fmt:
   stage: static analysis
@@ -73,7 +68,7 @@ variables:
 .validate:
   stage: static analysis
   script:
-    - terraform validate
+    - mise terraform validate
 
 .deploy:
   stage: deploy
@@ -83,8 +78,8 @@ variables:
     url: https://$TF_VAR_dependabot_host
     on_stop: destroy
   script:
-    - terraform plan
-    - terraform apply
+    - mise terraform plan
+    - mise terraform apply
   interruptible: false
 
 .destroy:
@@ -94,7 +89,7 @@ variables:
     name: $TF_STATE_NAME
     action: stop
   script:
-    - terraform destroy
+    - mise terraform destroy
   interruptible: false
   allow_failure: true
   when: manual
