@@ -52,12 +52,11 @@ ecosystems = %w[
 ]
 
 images = ecosystems.map do |ecosystem|
-  release_image = "#{destination}-#{ecosystem}"
-  app_image = if ecosystem == "core"
-                "#{source}:#{current_tag}"
-              else
-                "#{source}/#{ecosystem}:#{current_tag}"
-              end
+  app_image, release_image = if ecosystem == "core"
+                               ["#{source}:#{current_tag}", destination]
+                             else
+                               ["#{source}/#{ecosystem}:#{current_tag}", "#{destination}-#{ecosystem}"]
+                             end
 
   {
     app_image: app_image,
@@ -89,6 +88,7 @@ def copy(src, dest)
   out = []
   cmd = [
     "regctl", "image", "copy",
+    "--verbosity", "info",
     "--force-recursive",
     "--referrers",
     src, dest

@@ -48,6 +48,11 @@ Layout/FirstHashElementIndentation:
   Enabled: true
   EnforcedStyle: consistent
 
+Layout/LeadingCommentSpace:
+  Enabled: true
+  Exclude:
+    - .mise/tasks/**/*
+
 Lint/RaiseException:
   Enabled: true
 
@@ -86,11 +91,6 @@ Style/Alias:
 
 Style/HashSyntax:
   Enabled: false
-
-Style/LeadingCommentSpace:
-  Enabled: true
-  Exclude:
-    - .mise/tasks/**/*
 
 Rails/HasManyOrHasOneDependent:
   Enabled: false
