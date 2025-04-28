@@ -19,7 +19,7 @@
     "@playwright/test": "1.52.0",
     "@readme/openapi-parser": "^4.0.0",
     "@types/js-yaml": "^4.0.9",
-    "@types/node": "^22.14.1",
+    "@types/node": "^22.15.3",
     "@types/tmp": "^0.2.6",
     "allure": "^3.0.0-beta.11",
     "allure-playwright": "^3.2.1",
