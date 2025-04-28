@@ -38,9 +38,14 @@ include:
 .activate-shims: &activate-shims
   eval "$(mise activate --shims)"
 
-.install-tools:
+.install-all-tools:
   before_script:
-    - mise install -j $(nproc) node bun ubi:codacy/codacy-coverage-reporter
+    - mise install -j $(nproc) node bun regctl ubi:codacy/codacy-coverage-reporter
+    - *activate-shims
+
+.install-node-tools:
+  before_script:
+    - mise install -j $(nproc) node bun
     - *activate-shims
 
 .gem_cache: &gem_cache
@@ -75,7 +80,7 @@ include:
 
 .with-mise-tools:
   before_script:
-    - !reference [.install-tools, before_script]
+    - !reference [.install-all-tools, before_script]
   cache:
     <<: *tools_cache
 
@@ -95,7 +100,7 @@ include:
     - .ruby_runner
     - .with-mise-tools
   before_script:
-    - !reference [.install-tools, before_script]
+    - !reference [.install-node-tools, before_script]
     - mise ci:install-node-modules
   cache:
     - *tools_cache
@@ -104,7 +109,7 @@ include:
 .node_ruby_runner:
   extends: .node_runner
   before_script:
-    - !reference [.install-tools, before_script]
+    - !reference [.install-node-tools, before_script]
     - 'mise run -o keep-order ci:install-gems ::: ci:install-node-modules'
   cache:
     - *tools_cache
@@ -195,6 +200,7 @@ include:
   extends:
     - .node_runner
     - .with-playwright-deps
+    - .install-all-tools
   script:
     - mise ci:install-node-modules
     - mise ci:install-chrome
@@ -445,17 +451,22 @@ include:
 #
 .release_image:
   stage: release
-  image: registry.gitlab.com/dependabot-gitlab/ci-images/skopeo:1.18
+  extends: .ruby_runner
   variables:
     DOCKERHUB_IMAGE: docker.io/andrcuns/dependabot-gitlab
     GITHUB_IMAGE: ${CONTAINER_REGISTRY}/dependabot-gitlab/dependabot-gitlab
   before_script:
-    - echo "$CI_REGISTRY_PASSWORD" | skopeo login --username $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
-    - echo "$CONTAINER_REGISTRY_PASSWORD" | skopeo login --username $CONTAINER_REGISTRY_USER --password-stdin $CONTAINER_REGISTRY
-    - echo "$DOCKERHUB_PASSWORD" | skopeo login --username "$DOCKERHUB_USERNAME" --password-stdin docker.io
+    - mise install regctl
+    - mise ci:regctl-login "$CI_REGISTRY_USER" "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+    - mise ci:regctl-login "$CONTAINER_REGISTRY_USER" "$CONTAINER_REGISTRY_PASSWORD" "$CONTAINER_REGISTRY"
+    - mise ci:regctl-login "$DOCKERHUB_USERNAME" "$DOCKERHUB_PASSWORD" docker.io
   script:
-    - .gitlab/script/release-image.sh
+    - mise run ci:publish-images "$CURRENT_TAG" "$CI_COMMIT_TAG" "$DOCKERHUB_IMAGE" "$CI_REGISTRY_IMAGE"
+    - mise run ci:publish-images "$CURRENT_TAG" "$CI_COMMIT_TAG" "$GITHUB_IMAGE" "$CI_REGISTRY_IMAGE"
   interruptible: false
+  cache:
+    - *gem_cache
+    - *tools_cache
 
 .gitlab_release:
   image: registry.gitlab.com/dependabot-gitlab/ci-images/glab:1.56

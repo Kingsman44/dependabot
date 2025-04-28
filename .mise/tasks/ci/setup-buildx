@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+#MISE description="Setup buildx builder"
+#MISE hide=true
+
+set -e
+
+name=builder
+docker context create $name 2>&1
+docker buildx create --use --bootstrap $name 2>&1
