@@ -26,10 +26,6 @@ description = "Login to docker registry"
 hide = true
 run = 'echo "$CI_REGISTRY_PASSWORD" | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY'
 
-["ci:setup-buildx"]
-description = "Setup docker buildx"
-run = "docker context create builder && docker buildx create --use --bootstrap builder"
-
 # ======================================================================
 # docker-compose
 # ======================================================================

@@ -1,0 +1,129 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+#MISE description="Publish images to release registry"
+#MISE hide=true
+#USAGE arg "<current_image_tag>" help="Current docker tag of the source image"
+#USAGE arg "<git_tag>" help="Git release tag"
+#USAGE arg "<destination_registry>" help="The registry for image to be published to"
+#USAGE arg "<source_registry>" help="Current docker tag of the source image" default="registry.gitlab.com/dependabot-gitlab/dependabot"
+
+require "bundler/inline"
+
+gemfile do
+  source "https://rubygems.org"
+  gem "parallel"
+end
+
+require "parallel"
+require "stringio"
+require "open3"
+
+current_tag = ENV["usage_current_image_tag"]
+destination = ENV["usage_destination_registry"]
+source = ENV["usage_source_registry"]
+nightly = ENV["NIGHTLY_BUILD"] == "true"
+release_version = nightly ? "nightly" : ENV["usage_git_tag"]&.delete("v") || raise("missing git tag for release")
+
+ecosystems = %w[
+  core
+  bundler
+  npm
+  gomod
+  pip
+  docker
+  composer
+  pub
+  cargo
+  nuget
+  maven
+  gradle
+  mix
+  terraform
+  elm
+  gitsubmodule
+  swift
+  devcontainers
+  docker-compose
+  bun
+  dotnet-sdk
+  uv
+  helm
+]
+
+images = ecosystems.map do |ecosystem|
+  release_image = "#{destination}-#{ecosystem}"
+  app_image = if ecosystem == "core"
+                "#{source}:#{current_tag}"
+              else
+                "#{source}/#{ecosystem}:#{current_tag}"
+              end
+
+  {
+    app_image: app_image,
+    release: "#{release_image}:#{release_version}",
+    latest: "#{release_image}:latest"
+  }
+end
+
+def colorize(message, color = :magenta)
+  code = case color
+         when :green
+           "\033[1;32m"
+         when :red
+           "\033[1;31m"
+         when :yellow
+           "\033[1;33m"
+         when :blue
+           "\033[1;34m"
+         when :magenta
+           "\033[1;35m"
+         else
+           "\033[0m"
+         end
+
+  "#{code}#{message}\033[0m"
+end
+
+def copy(src, dest)
+  out = []
+  cmd = [
+    "regctl", "image", "copy",
+    "--force-recursive",
+    "--referrers",
+    src, dest
+  ].join(" ")
+
+  out << colorize("Copying image from #{src} to #{dest}", :blue)
+  output, status = Open3.capture2e(cmd)
+
+  out << (status.success? ? output : colorize(output, :red))
+
+  [out, status.success?]
+end
+
+header = "Publishing images to #{destination}"
+puts colorize("=" * header.length, :magenta)
+puts colorize(header, :magenta)
+puts colorize("=" * header.length, :magenta)
+
+results = Parallel.map(images, isolation: true) do |image|
+  output = [colorize("Processing image: #{image[:app_image]}", :yellow)]
+  success = true
+
+  copy(image[:app_image], image[:release]).tap do |out, res|
+    output << out
+    success = res unless res
+  end
+  next { success: success, output: output } if nightly
+
+  copy(image[:app_image], image[:latest]).tap do |out, res|
+    output << out
+    success = res unless res
+  end
+
+  { success: success, output: output }
+end
+
+puts results.map { |result| result[:output] }.join("\n")
+exit 1 unless results.all? { |result| result[:success] }
