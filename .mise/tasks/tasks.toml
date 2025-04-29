@@ -61,3 +61,14 @@ depends = ["compose:up"]
 description = "Run e2e tests"
 env = { SETUP_E2E_ENVIRONMENT = "true", NO_TEARDOWN = "true" }
 run = "bun e2e:test"
+
+# ======================================================================
+# dependencies
+# ======================================================================
+["bun"]
+description = "Install node dependencies"
+run = "bun install"
+
+["chromium"]
+description = "Install playwright chromium dependency"
+run = "bunx playwright install chromium"

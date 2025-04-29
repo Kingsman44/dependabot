@@ -15,11 +15,11 @@ RUN jq -r '.devDependencies["@playwright/test"]' package.json > /playwright_vers
 
 FROM core AS development
 
-USER root
-
 ARG HOME=/home/dependabot
 ARG CODE_DIR=${HOME}/app
-ENV APP_START_SCRIPT=${HOME}/start_app.sh
+ENV MISE_AUTO_INSTALL=false \
+    PLAYWRIGHT_BROWSERS_PATH=${HOME}/.local-browsers \
+    BUNDLE_PATH=vendor/bundle
 
 USER dependabot
 WORKDIR ${CODE_DIR}
@@ -28,24 +28,11 @@ ENV PATH=${HOME}/.local/share/mise/shims:${PATH}
 
 # Install mise
 RUN curl https://mise.run | MISE_INSTALL_PATH=/usr/local/bin/mise sh \
-  && mise --version \
-  && mise settings add idiomatic_version_file_enable_tools "[]"
-
-# Add app startup script
-RUN set -eux; \
-    mkdir -p ${HOME}/log && \
-    echo "#!/bin/bash" > ${APP_START_SCRIPT} && \
-    echo "set -e" >> ${APP_START_SCRIPT} && \
-    echo "rm -rf ${CODE_DIR}/tmp/pids/server.pid" >> ${APP_START_SCRIPT} && \
-    echo "bundle exec sidekiq > ${CODE_DIR}/log/sidekiq.log 2>&1 &" >> ${APP_START_SCRIPT} && \
-    echo "bundle exec rails server > ${CODE_DIR}/log/puma.log 2>&1 &" >> ${APP_START_SCRIPT} && \
-    echo "sleep 5 && echo \"Started dependabot-giltab! Logging to '${CODE_DIR}/log' directory.\"" >> ${APP_START_SCRIPT} && \
-    echo "[ \"\${1}\" == \"tail\" ] && tail -f ${CODE_DIR}/log/puma.log || exit" >> ${APP_START_SCRIPT} && \
-    chmod +x ${APP_START_SCRIPT} && \
-    echo "alias start_app='bash ${APP_START_SCRIPT}'" >> ${HOME}/.bash_aliases
+    && mise --version \
+    && mise settings add idiomatic_version_file_enable_tools "[]"
 
 # Create folders so these are mounted with correct user permissions
-RUN mkdir -p ${CODE_DIR}/tmp ${CODE_DIR}/log ${CODE_DIR}/node_modules
+RUN mkdir -p ${CODE_DIR}/tmp ${CODE_DIR}/log ${CODE_DIR}/node_modules ${CODE_DIR}/vendor/bundle ${PLAYWRIGHT_BROWSERS_PATH}
 
 # Add mock certs
 RUN set -eux; \
@@ -54,7 +41,7 @@ RUN set -eux; \
 
 # Install mise tools
 COPY --chown=dependabot:dependabot mise.toml ./
-RUN mise trust && mise install
+RUN mise trust && mise install node bun
 
 # Install playwright browser and dependencies with cache independent from the state of bun.lock
 COPY --from=playwright --chown=dependabot:dependabot /playwright_version /home/dependabot/playwright_version
@@ -64,15 +51,6 @@ USER root
 RUN bunx playwright install-deps chromium
 
 USER dependabot
-RUN bunx playwright install chromium
-
-# Install node modules
-COPY --chown=dependabot:dependabot package.json bun.lock ./
-RUN bun install
-
-# Install gems
-COPY --chown=dependabot:dependabot Gemfile Gemfile.lock ./
-RUN bundle install
 
 FROM core AS production
 

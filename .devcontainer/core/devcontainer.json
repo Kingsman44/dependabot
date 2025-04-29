@@ -7,11 +7,10 @@
 		"../docker-compose.yml",
 		"docker-compose.yml"
 	],
-	"postCreateCommand": "bash ${containerWorkspaceFolder}/.devcontainer/setup.sh ${containerWorkspaceFolder}",
+	"postCreateCommand": "mise run -o keep-order devcontainer:setup ::: bun ::: chromium ::: build-core-helpers bundler",
 	"customizations": {
 		"vscode": {
 			"extensions": [
-				"castwide.solargraph",
 				"shopify.ruby-lsp",
 				"ms-azuretools.vscode-docker",
 				"ms-playwright.playwright",
@@ -24,12 +23,7 @@
 						"icon": "terminal-bash"
 					}
 				},
-				"terminal.integrated.defaultProfile.linux": "bash",
-				"solargraph.useBundler": true,
-				"solargraph.externalServer": {
-					"host": "localhost",
-					"port": 7658
-				}
+				"terminal.integrated.defaultProfile.linux": "bash"
 			}
 		}
 	}
