@@ -7,16 +7,30 @@ FROM registry.gitlab.com/dependabot-gitlab/core-images/${ECOSYSTEM}:latest AS de
 
 ARG HOME=/home/dependabot
 ARG CODE_DIR=${HOME}/app
-ENV EXECJS_RUNTIME=Disabled
+ENV MISE_AUTO_INSTALL=false \
+    EXECJS_RUNTIME=Disabled \
+    BUNDLE_PATH=vendor/bundle
 
 WORKDIR ${CODE_DIR}
 
-# Create folders so these are mounted with correct user permissions
-RUN mkdir -p ${CODE_DIR}/tmp ${CODE_DIR}/log
+ENV PATH=${HOME}/.local/share/mise/shims:${PATH}
 
-# Install gems
-COPY --chown=dependabot:dependabot Gemfile Gemfile.lock ${CODE_DIR}/
-RUN bundle install
+# Install mise
+RUN curl https://mise.run | MISE_INSTALL_PATH=/usr/local/bin/mise sh \
+    && mise --version \
+    && mise settings add idiomatic_version_file_enable_tools "[]"
+
+# Create folders so these are mounted with correct user permissions
+RUN mkdir -p ${CODE_DIR}/tmp ${CODE_DIR}/log ${CODE_DIR}/vendor/bundle
+
+# Add mock certs
+RUN set -eux; \
+    curl -sSL https://gitlab.com/dependabot-gitlab/ci-images/-/raw/main/scripts/gogs/certs/cert.pem >/usr/local/share/ca-certificates/smocker.crt; \
+    update-ca-certificates
+
+# Trust mise.toml
+COPY --chown=dependabot:dependabot mise.toml ./
+RUN mise trust
 
 FROM ${BASE_IMAGE} AS production
 
@@ -34,7 +48,7 @@ RUN set -eux; \
     && bundle clean \
     && rm -rf vendor/bundle/ruby/*/cache
 
-COPY --chown=dependabot:dependabot --exclude=vendor/bundle --exclude=package.json --exclude=bun.lock ./ ./
+COPY --chown=dependabot:dependabot --exclude=vendor/bundle --exclude=package.json --exclude=bun.lock --exclude=mise.toml ./ ./
 
 # Precompile bootsnap code for faster boot times
 RUN set -eux; \

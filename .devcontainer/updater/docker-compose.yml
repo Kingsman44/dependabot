@@ -9,14 +9,18 @@ services:
       args:
         - ECOSYSTEM=${ECOSYSTEM:-bundler}
     environment:
+      SETTINGS__APP_COMPONENT: "updater"
       ECOSYSTEM: ${ECOSYSTEM:-bundler}
-      GITLAB_URL: https://gitlab.com
-      SETTINGS__GITLAB_URL: https://gitlab.com
+      PROXY_MOCKED_REQUESTS: "true"
     volumes:
       - ${PWD}:/home/dependabot/app
+      - bundle:/home/dependabot/app/vendor/bundle
+      - bundle_config:/home/dependabot/app/.bundle
       - tmp:/home/dependabot/app/tmp
       - logs:/home/dependabot/app/log
 
 volumes:
   tmp:
   logs:
+  bundle:
+  bundle_config:

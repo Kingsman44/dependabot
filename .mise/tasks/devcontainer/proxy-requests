@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+#MISE description="Proxy all requests to real gitlab instance"
+
+set -e
+
+source "${MISE_PROJECT_ROOT}/.mise/tasks/utils.sh"
+
+title "Setting smocker to proxy all gitlab requests"
+set_mock "proxy"
+success "done!"

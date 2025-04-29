@@ -19,5 +19,4 @@ services:
       SETTINGS__DEPENDABOT_URL: http://dependabot-gitlab.com
       SETTINGS__GITLAB_ACCESS_TOKEN: ${SETTINGS__GITLAB_ACCESS_TOKEN:-dev}
       SETTINGS__GITHUB_ACCESS_TOKEN: ${SETTINGS__GITHUB_ACCESS_TOKEN}
-      SETTINGS__METRICS: "true"
-    command: /home/dependabot/app/.devcontainer/entrypoint.sh
+    command: tail -f /dev/null
