@@ -34,6 +34,7 @@ module V2
       params do
         requires :username, type: String, desc: "User name"
         requires :password, type: String, desc: "User password"
+        optional :role, type: String, desc: "User role", values: User::ROLES, default: "user"
       end
       post do
         username = params[:username]
@@ -41,7 +42,7 @@ module V2
         error!("User already exists", 409) if user
       rescue Mongoid::Errors::DocumentNotFound
         log(:info, "Creating user '#{username}'")
-        present User.create!(username: username, password: params[:password])
+        present User.create!(username: username, password: params[:password], role: params[:role])
       end
 
       route_param :username, type: String, desc: "User name" do

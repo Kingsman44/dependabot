@@ -18,6 +18,13 @@ module ViewsHelper
     "gitsubmodule" => "submodules"
   }.freeze
 
+  # Current user is an admin
+  #
+  # @return [Boolean]
+  def admin?
+    AppConfig.anonymous_access || Current.session&.user&.admin?
+  end
+
   # Fetch specific merge requests
   #
   # @param [Project] project
