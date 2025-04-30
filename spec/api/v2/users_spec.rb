@@ -41,7 +41,7 @@ describe "Users", :integration, type: :request do
       let(:created_user) { User.find_by(username: new_user.username) }
 
       context "with new user" do
-        let(:new_user) { build(:user) }
+        let(:new_user) { build(:user, role: "user") }
 
         it "creates user" do
           api_post(path, { username: new_user.username, password: new_user.password })

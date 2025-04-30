@@ -47,7 +47,7 @@ class User
     #
     # @return [Hash]
     def self.example_response
-      { username: "user" }
+      { username: "user", role: "user" }
     end
   end
 end
