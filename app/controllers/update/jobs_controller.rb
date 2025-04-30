@@ -5,6 +5,8 @@ require "active_record/type"
 module Update
   class JobsController < ApplicationController
     def execute
+      check_access!
+
       project = Project.find(job.project_id)
 
       UpdateRunnerJob.perform_later(
@@ -22,6 +24,8 @@ module Update
     # :reek:TooManyStatements
     #
     def toggle
+      check_access!
+
       job_name = job.name
       cron_job = Sidekiq::Cron::Job.find(job_name)
       enabled = ActiveRecord::Type::Boolean.new.cast(params.require(:enabled))
