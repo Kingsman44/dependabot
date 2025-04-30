@@ -39,8 +39,9 @@
                                         job.enabled,
                                         autocomplete: :off,
                                         class: "form-check-input",
+                                        disabled: !admin?,
                                         data: {
-                                          action: "job#toggle",
+                                          action: admin? ? "job#toggle" : nil,
                                           testid: "#{project_name}-#{ecosystem}-#{directory}-toggle"
                                         }
                       %>
@@ -61,6 +62,7 @@
                   </td>
                   <td>
                     <div class="d-flex justify-content-end">
+                      <% if admin? %>
                       <button class="btn btn-primary btn-sm me-1"
                               data-action="job#execute"
                               data-testid="<%= "#{project_name}-#{ecosystem}-#{directory}-execute"%>"
@@ -68,6 +70,7 @@
                       >
                         Execute
                       </button>
+                      <% end %>
                       <%= button_to "View Logs",
                                     project_run_path(project.id, job.last_run.id),
                                     method: :get,
@@ -82,12 +85,14 @@
           <% end %>
         </tbody>
       </table>
+      <% if admin? %>
       <div class="d-flex ms-2">
         <%= button_to "Sync", project_path(project.id), method: :put, title: "Sync project configuration", class: "btn btn-primary btn-sm me-1" %>
         <button type="button" class="btn btn-danger btn-sm" title="Delete project" id="delete-project" data-bs-toggle="modal" data-bs-target="#delete-project-modal-<%= project.id %>">Delete</button>
       </div>
       <%# TODO: remove hacky modal duplicates when single project page is implemented %>
       <%= render partial: "delete_project", locals: { id: project.id } %>
+      <% end %>
     </div>
   </div>
 <% end %>
