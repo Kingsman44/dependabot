@@ -57,7 +57,7 @@ export default class extends Controller {
     })
       .then((response) => {
         if (!response.ok) {
-          throw new Error("Oops, something went wrong!");
+          throw new Error("Oops, something went wrong! Error: " + response.statusText());
         }
 
         return response.text();
