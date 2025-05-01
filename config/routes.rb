@@ -9,7 +9,7 @@ Rails.application.routes.draw do
   end
 
   mount Sidekiq::Web, at: "/sidekiq", constraints: AuthConstraint
-  mount Yabeda::Prometheus::Exporter, at: "/metrics", via: :get, constraints: AuthConstraint
+  mount Yabeda::Prometheus::Exporter, at: "/metrics", constraints: AuthConstraint
   mount API => "/"
 
   root "sessions#new"
