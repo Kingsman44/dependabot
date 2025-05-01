@@ -2,6 +2,7 @@
 
 module Authentication
   extend ActiveSupport::Concern
+  include SessionHelper
 
   included do
     before_action :require_authentication
@@ -55,25 +56,6 @@ module Authentication
                         elsif cookies.permanent.encrypted[:remember_token].present?
                           find_session_by_remember_token(cookies.permanent.encrypted[:remember_token])
                         end
-  end
-
-  # Find session by cookie
-  #
-  # @return [Session]
-  def find_session_by_cookie(session_id)
-    Session.find_by(id: session_id) if session_id.present?
-  rescue Mongoid::Errors::DocumentNotFound
-    nil
-  end
-
-  # Find session by remember token
-  #
-  # @param [String] token
-  # @return [Session]
-  def find_session_by_remember_token(token)
-    Session.find_by(remember_token: token) if token.present?
-  rescue Mongoid::Errors::DocumentNotFound
-    nil
   end
 
   # Request authentication by redirecting to sign-in page
