@@ -416,6 +416,7 @@ include:
   before_script:
     - mise install ubi:codacy/codacy-coverage-reporter
     - *activate-shims
+    - !reference [.ruby_runner, before_script]
   script:
     - bundle exec rake "ci:merge_coverage"
     - |
