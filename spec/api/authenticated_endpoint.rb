@@ -1,5 +1,15 @@
 # frozen_string_literal: true
 
+RSpec.shared_examples "admin auth endpoint" do
+  let(:with_basic_auth) { true }
+  let(:user) { create(:user, role: "user") }
+
+  it "returns unauthorized for non admin user", :with_auth do
+    expect_status(403)
+    expect_json(error: "Admin access required")
+  end
+end
+
 RSpec.shared_examples "basic auth endpoint" do
   let(:with_basic_auth) { true }
 

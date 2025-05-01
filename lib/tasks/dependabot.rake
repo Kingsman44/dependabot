@@ -143,13 +143,13 @@ unless AppConfig.standalone?
     end
 
     desc "Create user"
-    task(:create_user, %i[username password] => :environment) do |_task, args|
+    task(:create_user, %i[username password role] => :environment) do |_task, args|
       include ApplicationHelper
 
-      username, password = args.values_at(:username, :password)
+      username, password, role = args.values_at(:username, :password, :role)
       raise("username and password arguments required") unless username && password
 
-      User.create!(username: username, password: password)
+      User.create!(username: username, password: password, role: role || "admin")
       log(:info, "Successfully created user '#{username}'")
     rescue Mongoid::Errors::Validations => e
       log(:error, e.summary)

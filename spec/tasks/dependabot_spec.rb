@@ -228,7 +228,7 @@ describe "rake" do # rubocop:disable RSpec/DescribeClass
     it "creates user" do
       task.invoke(username, password)
 
-      expect(User).to have_received(:create!).with(username: username, password: password)
+      expect(User).to have_received(:create!).with(username: username, password: password, role: "admin")
     end
   end
 
