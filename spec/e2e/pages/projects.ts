@@ -6,6 +6,7 @@ export class ProjectsPage {
 
   private readonly newProjectButton: Locator;
   private readonly searchInput: Locator;
+  private readonly searchButton: Locator;
   private readonly projectInput: Locator;
   private readonly tokenInput: Locator;
   private readonly addButton: Locator;
@@ -14,6 +15,7 @@ export class ProjectsPage {
     this.page = page;
     this.newProjectButton = page.locator("id=new-project");
     this.searchInput = page.locator("id=search-input");
+    this.searchButton = page.locator("id=search-button");
     this.projectInput = page.locator("id=project_name");
     this.tokenInput = page.locator("id=access_token");
     this.addButton = page.locator("id=add_project");
@@ -44,7 +46,7 @@ export class ProjectsPage {
 
   async searchForProject(projectName: string) {
     await this.searchInput.fill(projectName.replace(`${defaultNamespace}/`, ""));
-    await this.searchInput.press("Enter");
+    await this.searchButton.click();
   }
 
   async setUpdateJobState(projectName: string, ecosystem: string, directory: string, state: boolean) {

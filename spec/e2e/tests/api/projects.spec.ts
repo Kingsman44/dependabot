@@ -30,7 +30,7 @@ const test = base.extend<{ projectName: string; smocker: Smocker }>({
 test("adds new project without specific token", async ({ request, projectName }) => {
   const response = await request.post("/api/v2/projects", {
     headers: authHeader,
-    data: { project_name: projectName }
+    data: { name: projectName }
   });
 
   expectResponseOk(response);
@@ -40,7 +40,7 @@ test("adds new project without specific token", async ({ request, projectName })
 test("adds new project with specific token", async ({ request, projectName }) => {
   const response = await request.post("/api/v2/projects", {
     headers: authHeader,
-    data: { project_name: projectName, gitlab_access_token: "token" }
+    data: { name: projectName, gitlab_access_token: "token" }
   });
 
   expectResponseOk(response);
