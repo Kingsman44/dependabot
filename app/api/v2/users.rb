@@ -2,8 +2,8 @@
 
 module V2
   class Users < Grape::API
-    include AuthenticationSetup
-    include Pagination
+    include Concerns::Auth
+    include Concerns::Pagination
 
     helpers do
       include ApplicationHelper
@@ -29,11 +29,12 @@ module V2
       desc "Add user" do
         detail "Add new user"
         success model: User::Entity, examples: User::Entity.example_response, message: "Successful response"
-        failure [{ code: 409, message: "Project already exists" }]
+        failure [{ code: 409, message: "User already exists" }]
       end
       params do
         requires :username, type: String, desc: "User name"
         requires :password, type: String, desc: "User password"
+        optional :role, type: String, desc: "User role", values: User::ROLES, default: "user"
       end
       post do
         username = params[:username]
@@ -41,7 +42,7 @@ module V2
         error!("User already exists", 409) if user
       rescue Mongoid::Errors::DocumentNotFound
         log(:info, "Creating user '#{username}'")
-        present User.create!(username: username, password: params[:password])
+        present User.create!(username: username, password: params[:password], role: params[:role])
       end
 
       route_param :username, type: String, desc: "User name" do
@@ -51,7 +52,9 @@ module V2
           failure [{ code: 404, message: "User not found" }]
         end
         get do
-          present find_user
+          next present(find_user) if no_auth || current_user.admin? || current_user.username == params[:username]
+
+          error!("Admin access required", 403)
         end
 
         desc "Update user password" do

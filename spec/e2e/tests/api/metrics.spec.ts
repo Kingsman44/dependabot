@@ -28,11 +28,11 @@ const test = base.extend<{ projectName: string; smocker: Smocker; metricsRespons
   metricsResponse: async ({ request, projectName }, use) => {
     await request.post("/api/v2/projects", {
       headers: authHeader,
-      data: { project_name: projectName }
+      data: { name: projectName }
     });
     const response = await request.get("/metrics", {
       headers: authHeader,
-      data: { project_name: projectName }
+      data: { name: projectName }
     });
 
     expectResponseOk(response);
