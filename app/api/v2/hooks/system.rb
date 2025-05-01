@@ -2,10 +2,10 @@
 
 module V2
   module Hooks
-    class System < API
-      helpers do
-        include Helpers
+    class System < Grape::API
+      include Concerns::Hooks
 
+      helpers do
         # Check if event is supported
         #
         # @return [Boolean]
@@ -22,8 +22,6 @@ module V2
           params[:path_with_namespace].match?(Regexp.new(AppConfig.project_registration_allow_pattern))
         end
       end
-
-      before { authenticate! }
 
       params do
         requires :event_name, type: String, desc: "Event name"

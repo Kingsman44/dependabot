@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-# rubocop:disable RSpec/NestedGroups
-
 require "octokit/rate_limit"
 
 describe Dependabot::Update::Runner, :integration do
@@ -685,5 +683,3 @@ describe Dependabot::Update::Runner, :integration do
     end
   end
 end
-
-# rubocop:enable RSpec/NestedGroups

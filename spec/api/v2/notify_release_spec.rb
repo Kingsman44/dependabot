@@ -25,12 +25,14 @@ describe V2::NotifyRelease, type: :request do
     trigger_update
   end
 
-  describe api_path do
-    context "basic auth integraton", :integration do
+  describe api_path, :integration do
+    context "basic auth integraton" do
       it_behaves_like "basic auth endpoint"
     end
 
     context "post" do
+      it_behaves_like "admin auth endpoint"
+
       it "triggers updates" do
         expect_status(201)
         expect_json(dependency_update_triggered: true)
