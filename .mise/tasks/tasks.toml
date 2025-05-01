@@ -29,11 +29,11 @@ run = 'echo "$CI_REGISTRY_PASSWORD" | docker login -u $CI_REGISTRY_USER --passwo
 # ======================================================================
 # docker-compose
 # ======================================================================
-["compose:up"]
+["c:up"]
 description = "Start dev containers"
 run = "docker compose -f .devcontainer/docker-compose.yml up -d"
 
-["compose:down"]
+["c:down"]
 description = "Stop dev containers"
 run = "docker compose -f .devcontainer/docker-compose.yml down"
 
@@ -47,12 +47,10 @@ run = "kubectl port-forward -n dependabot svc/dependabot-gitlab-mongodb 27017:27
 ["db:dump"]
 description = "Creaete a dump of the database"
 run = "mongodump --host localhost:27017 --username=root --password=$MONGODB_PASSWORD"
-depends = ["db:port-forward"]
 
 ["db:restore"]
 description = "Restore the database from a dump"
 run = "mongorestore"
-depends = ["compose:up"]
 
 # ======================================================================
 # testing
