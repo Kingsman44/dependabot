@@ -48,7 +48,7 @@ export class ProjectFabricator {
 
     const response = await this._request.post("/api/v2/projects", {
       headers: this._headers,
-      data: { project_name: projectName, gitlab_access_token: options?.token }
+      data: { name: projectName, gitlab_access_token: options?.token }
     });
     const responseJson = await response.json();
     this.errorIfNotOk(response);

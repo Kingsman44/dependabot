@@ -64,11 +64,13 @@ describe V2::UpdateJobs, :integration, type: :request do
     context "post" do
       before do
         allow(UpdateRunnerJob).to receive(:perform_later)
+
+        api_post(path)
       end
 
-      it "triggers updates" do
-        api_post(path)
+      it_behaves_like "admin auth endpoint"
 
+      it "triggers updates" do
         expect_status(201)
         expect_json({ message: "Triggered dependency update job" })
         expect(UpdateRunnerJob).to have_received(:perform_later).with(

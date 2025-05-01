@@ -2,10 +2,10 @@
 
 module V2
   module Hooks
-    class Project < API # rubocop:disable Metrics/ClassLength
-      helpers do
-        include Helpers
+    class Project < Grape::API # rubocop:disable Metrics/ClassLength
+      include Concerns::Hooks
 
+      helpers do
         # Initialize Gitlab client with project access token
         #
         # @return [void]
@@ -83,7 +83,6 @@ module V2
         def work_item; end
       end
 
-      before { authenticate! }
       after_validation { init_gitlab! }
 
       params do
