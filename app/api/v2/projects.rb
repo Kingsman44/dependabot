@@ -2,11 +2,12 @@
 
 module V2
   class Projects < Grape::API
-    include AuthenticationSetup
-    include Pagination
+    include Concerns::Auth
+    include Concerns::Pagination
+    include Concerns::ProjectAccessors
 
     helpers do
-      include APIHelpers
+      include ApplicationHelper
 
       def create_or_sync_project(project_name: project.name, access_token: nil)
         updated_project = Dependabot::Projects::Creator.call(project_name, access_token: access_token)
@@ -35,13 +36,11 @@ module V2
         failure [{ code: 409, message: "Project already exists" }]
       end
       params do
-        requires :project_name, type: String, desc: "Project full path"
+        requires :name, type: String, desc: "Project full path"
         optional :gitlab_access_token, type: String, desc: "Project specific access token"
       end
       post do
-        project_name = params[:project_name]
-        project = project(id: project_name)
-        error!("Project already exists", 409) if project
+        error!("Project already exists", 409) if project(id: project_name)
       rescue Mongoid::Errors::DocumentNotFound
         log(:info, "Registering project '#{project_name}'")
         present create_or_sync_project(project_name: project_name, access_token: params[:gitlab_access_token])

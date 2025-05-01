@@ -2,8 +2,8 @@
 
 module V2
   class Users < Grape::API
-    include AuthenticationSetup
-    include Pagination
+    include Concerns::Auth
+    include Concerns::Pagination
 
     helpers do
       include ApplicationHelper

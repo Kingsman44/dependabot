@@ -56,7 +56,7 @@ describe V2::Projects, :aggregate_failures, :integration, type: :request do
         let(:project) { build(:project) }
 
         it "creates project and jobs" do
-          api_post(path, { project_name: project.name, gitlab_access_token: project_access_token })
+          api_post(path, { name: project.name, gitlab_access_token: project_access_token })
 
           expect_status(201)
           expect_entity_response(Project::Entity, project)
@@ -72,7 +72,7 @@ describe V2::Projects, :aggregate_failures, :integration, type: :request do
         let(:project) { create(:project) }
 
         it "returns error" do
-          api_post(path, { project_name: project.name })
+          api_post(path, { name: project.name })
           expect_status(409)
           expect_json(error: "Project already exists")
         end
