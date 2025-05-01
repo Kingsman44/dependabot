@@ -20,7 +20,8 @@ module V2
         Project::Entity,
         Configuration::Entity,
         Registries::Entity,
-        User::Entity
+        User::Entity,
+        MergeRequest::Entity
       ]
     )
   end

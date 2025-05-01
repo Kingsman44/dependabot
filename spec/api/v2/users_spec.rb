@@ -43,9 +43,13 @@ describe "Users", :integration, type: :request do
       context "with new user" do
         let(:new_user) { build(:user, role: "user") }
 
-        it "creates user" do
+        before do
           api_post(path, { username: new_user.username, password: new_user.password })
+        end
 
+        it_behaves_like "admin auth endpoint"
+
+        it "creates user" do
           expect_status(201)
           expect_entity_response(User::Entity, new_user)
           expect(created_user.authenticate(new_user.password)).to be_truthy
@@ -55,9 +59,13 @@ describe "Users", :integration, type: :request do
       context "with existing user" do
         let(:user) { create(:user) }
 
-        it "returns user already exists error" do
+        before do
           api_post(path, { username: user.username, password: "test" })
+        end
 
+        it_behaves_like "admin auth endpoint"
+
+        it "returns user already exists error" do
           expect_status(409)
           expect_json(error: "User already exists")
         end
@@ -66,32 +74,60 @@ describe "Users", :integration, type: :request do
   end
 
   describe "#{api_prefix}/:username" do
-    # Replace dot due to issue with route not matching: https://github.com/ruby-grape/grape/issues/1889
-    let!(:user) { create(:user, username: Faker::Internet.username.tr(".", "-")) }
+    let(:user) { create(:user, role: "user") }
     let(:path) { "#{api_prefix}/#{user.username}" }
 
     context "get" do
-      it "returns user" do
+      before do
         api_get(path)
+      end
 
-        expect_status(200)
-        expect_entity_response(User::Entity, user)
+      context "with auth", :with_auth do
+        let(:with_basic_auth) { true }
+
+        context "when fetching self" do
+          it "does not require admin role" do
+            expect_status(200)
+            expect_entity_response(User::Entity, user)
+          end
+        end
+
+        context "when fetching another user" do
+          let(:user) { create(:user, role: "admin") }
+          let(:other_user) { create(:user, role: "user") }
+          let(:path) { "#{api_prefix}/#{other_user.username}" }
+
+          it_behaves_like "basic auth endpoint"
+
+          it "requires admin role" do
+            expect_status(200)
+            expect_entity_response(User::Entity, other_user)
+          end
+        end
       end
     end
 
     context "update" do
-      it "updates user" do
+      before do
         api_put(path, { password: "new_password" })
+      end
 
+      it_behaves_like "admin auth endpoint"
+
+      it "updates user" do
         expect_status(200)
         expect(User.find_by(username: user.username).authenticate("new_password")).to be_truthy
       end
     end
 
     context "delete" do
-      it "deletes user" do
+      before do
         api_delete(path)
+      end
 
+      it_behaves_like "admin auth endpoint"
+
+      it "deletes user" do
         expect_status(200)
         expect(User.where(username: user.username)).to be_empty
       end

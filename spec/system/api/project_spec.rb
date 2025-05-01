@@ -3,6 +3,7 @@
 describe "project", :system, type: :request do
   include_context "with system helper"
 
+  let(:user) { create(:user, role: "admin") }
   let(:project) { build(:project) }
   let(:project_name) { project.name }
   let(:created_project) { Project.where(name: project.name).first }
