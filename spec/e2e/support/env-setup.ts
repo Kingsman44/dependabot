@@ -77,7 +77,7 @@ export const setupE2eEnvironment = async () => {
 
   try {
     console.log(`Creating test user '${user.name}'...`);
-    await compose.exec("web", `bundle exec rake dependabot:create_user[${user.name},${user.password}]`, options);
+    await compose.exec("web", `bundle exec rake dependabot:create_user[${user.name},${user.password},admin]`, options);
     console.log("  successfully created test user");
   } catch (error) {
     if (error.err.includes(`Username '${user.name}' has already been taken`)) {
