@@ -29,6 +29,8 @@ class ProjectsController < ApplicationController
   #
   # @return [void]
   def create
+    check_access!
+
     project_name = params.require(:project_name)
     access_token = params[:access_token].presence
 
@@ -48,6 +50,8 @@ class ProjectsController < ApplicationController
   #
   # @return [void]
   def update
+    check_access!
+
     project = find_project(id: params.require(:id))
 
     updated_project = Dependabot::Projects::Creator.call(project.name, access_token: project.gitlab_access_token)
@@ -62,6 +66,8 @@ class ProjectsController < ApplicationController
   #
   # @return [void]
   def destroy
+    check_access!
+
     project = find_project(id: params.require(:id))
     Dependabot::Projects::Remover.call(project)
 
