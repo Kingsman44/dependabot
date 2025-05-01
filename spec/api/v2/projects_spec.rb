@@ -55,9 +55,13 @@ describe V2::Projects, :aggregate_failures, :integration, type: :request do
       context "with new project" do
         let(:project) { build(:project) }
 
-        it "creates project and jobs" do
-          api_post(path, { project_name: project.name, gitlab_access_token: project_access_token })
+        before do
+          api_post(path, { name: project.name, gitlab_access_token: project_access_token })
+        end
 
+        it_behaves_like "admin auth endpoint"
+
+        it "creates project and jobs" do
           expect_status(201)
           expect_entity_response(Project::Entity, project)
           expect(Cron::JobSync).to have_received(:call).with(project)
@@ -72,7 +76,7 @@ describe V2::Projects, :aggregate_failures, :integration, type: :request do
         let(:project) { create(:project) }
 
         it "returns error" do
-          api_post(path, { project_name: project.name })
+          api_post(path, { name: project.name })
           expect_status(409)
           expect_json(error: "Project already exists")
         end
@@ -121,9 +125,13 @@ describe V2::Projects, :aggregate_failures, :integration, type: :request do
         }
       end
 
-      it "updates project" do
+      before do
         api_put("#{path}/#{project.id}", { name: new_name, configuration: { registries: registries } })
+      end
 
+      it_behaves_like "admin auth endpoint"
+
+      it "updates project" do
         project.reload
 
         expect_status(200)
@@ -134,9 +142,13 @@ describe V2::Projects, :aggregate_failures, :integration, type: :request do
     end
 
     context "delete" do
-      it "removes registered project and jobs" do
+      before do
         api_delete("#{path}/#{project.id}")
+      end
 
+      it_behaves_like "admin auth endpoint"
+
+      it "removes registered project and jobs" do
         expect_status(204)
         expect(Project.where(id: project.id).first).to be_nil
       end
@@ -146,11 +158,13 @@ describe V2::Projects, :aggregate_failures, :integration, type: :request do
       before do
         allow(Dependabot::Projects::Creator).to receive(:call) { project }
         allow(Cron::JobSync).to receive(:call).with(project)
+
+        api_post("#{path}/#{project.id}/sync")
       end
 
-      it "syncs project" do
-        api_post("#{path}/#{project.id}/sync")
+      it_behaves_like "admin auth endpoint"
 
+      it "syncs project" do
         expect(Dependabot::Projects::Creator).to have_received(:call).with(project.name, access_token: nil)
         expect(Cron::JobSync).to have_received(:call).with(project)
         expect_entity_response(Project::Entity, project)
