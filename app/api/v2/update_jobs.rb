@@ -2,8 +2,9 @@
 
 module V2
   class UpdateJobs < Grape::API # rubocop:disable Metrics/ClassLength
-    include AuthenticationSetup
-    include Pagination
+    include Concerns::Auth
+    include Concerns::Pagination
+    include Concerns::ProjectAccessors
 
     helpers do
       params :update_job_params do
@@ -142,8 +143,6 @@ module V2
     end
 
     namespace :projects do
-      helpers APIHelpers
-
       route_param :id, type: String, desc: "Project id or url encoded full path" do
         desc "Get all update jobs" do
           detail "Return array of update jobs for a project"

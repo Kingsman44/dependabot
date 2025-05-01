@@ -2,7 +2,7 @@
 
 module V2
   class NotifyRelease < Grape::API
-    include AuthenticationSetup
+    include Concerns::Auth
 
     desc "Update dependency" do
       detail "Trigger specific dependency update for given package ecosystem across projects"

@@ -212,7 +212,6 @@ describe Dependabot::MergeRequest::CreateService, :integration do
     end
   end
 
-  # rubocop:disable RSpec/NestedGroups
   describe "non standalone", :aggregate_failures do
     context "with new merge request" do
       context "with auto-approve" do
@@ -460,5 +459,4 @@ describe Dependabot::MergeRequest::CreateService, :integration do
       end
     end
   end
-  # rubocop:enable RSpec/NestedGroups
 end
