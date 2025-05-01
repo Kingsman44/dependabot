@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 RSpec.shared_context("with api helper") do
-  let(:user) { create(:user) }
+  let(:user) { create(:user, role: "user") }
   let(:with_basic_auth) { false }
   let(:basic_auth) { "#{user.username}:#{user.password}" }
 
