@@ -3,15 +3,13 @@
 require "sidekiq/web"
 require "sidekiq/cron/web"
 
-Sidekiq::Web.use(Auth)
-
 Rails.application.routes.draw do
   concern :paginatable do
     get "(page/:page)", action: :projects_table, on: :collection, as: ""
   end
 
-  mount Sidekiq::Web, at: "/sidekiq"
-  mount AuthHelper.with_auth(Yabeda::Prometheus::Exporter), at: "/metrics", via: :get if AppConfig.metrics?
+  mount Sidekiq::Web, at: "/sidekiq", constraints: AuthConstraint
+  mount Yabeda::Prometheus::Exporter, at: "/metrics", constraints: AuthConstraint
   mount API => "/"
 
   root "sessions#new"
