@@ -34,7 +34,7 @@ module V2
 
           error!("Missing basic authorization", 401) unless headers["authorization"]
 
-          @current_user = AuthHelper.authenticate_basic_auth_base64!(headers["authorization"])
+          @current_user = AuthHelper.authenticate_basic_auth(headers["authorization"])
           authenticate_admin! unless request.request_method == "GET"
         rescue AuthHelper::AuthError
           error!("Unauthorized", 401)
