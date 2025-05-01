@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+# :reek:MissingSafeMethod
+
 class ApplicationController < ActionController::Base
   include ApplicationHelper
   include Authentication
@@ -7,6 +9,16 @@ class ApplicationController < ActionController::Base
   protect_from_forgery with: :exception
 
   private
+
+  # Check if user is allowed to access resource
+  #
+  # @return [void] <description>
+  def check_access!
+    return if AppConfig.anonymous_access
+    return if Current.session&.user&.admin?
+
+    head :forbidden
+  end
 
   # Add success notification
   #
