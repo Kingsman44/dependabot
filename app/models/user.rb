@@ -13,12 +13,14 @@ class User
 
   field :username, type: String
   field :password_digest, type: String
-  field :role, type: String, default: "user"
+  field :role, type: String
 
   has_secure_password
   has_many :sessions, dependent: :destroy
 
   index({ username: 1 }, { unique: true })
+
+  before_validation :set_default_role, if: -> { role.blank? }
 
   validates! :username, presence: true, uniqueness: { message: "'%<value>s' has already been taken" }
   validates! :role, inclusion: { in: ROLES, message: "'%<value>s' is not a valid role" }
@@ -37,6 +39,15 @@ class User
   # @return [Boolean]
   def admin?
     role == "admin"
+  end
+
+  private
+
+  # Set default role
+  #
+  # @return [void]
+  def set_default_role
+    self.role = "user"
   end
 
   class Entity < Grape::Entity
