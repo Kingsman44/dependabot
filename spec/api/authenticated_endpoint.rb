@@ -2,7 +2,7 @@
 
 RSpec.shared_examples "admin auth endpoint" do
   let(:with_basic_auth) { true }
-  let(:user) { create(:user, role: "user") }
+  let(:user) { create(:user, role: "viewer") }
 
   it "returns unauthorized for non admin user", :with_auth do
     expect_status(403)
