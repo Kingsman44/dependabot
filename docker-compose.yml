@@ -99,7 +99,7 @@ services:
       - redis-data:${REDIS_DATA_DIR:-/data}
 
   mongodb:
-    image: ${MONGODB_IMAGE:-mongo:8.0.8}
+    image: ${MONGODB_IMAGE:-mongo:8.0.9}
     volumes:
       - mongodb-data:${MONGODB_DATA_DIR:-/data/db}
 
