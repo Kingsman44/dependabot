@@ -12,8 +12,10 @@ services:
   smocker:
     image: registry.gitlab.com/dependabot-gitlab/ci-images/smocker-gogs:0.18-0.13
     environment:
-      SMOCKER_MOCK_SERVER_LISTEN_PORT: 443
+      SMOCKER_MOCK_SERVER_LISTEN_PORT: ${SMOCKER_MOCK_SERVER_LISTEN_PORT:-443}
+      SMOCKER_TLS_ENABLE: ${SMOCKER_TLS_ENABLE:-true}
     ports:
       - 443:443
+      - 8080:8080
       - 8081:8081
       - 3443:3443
