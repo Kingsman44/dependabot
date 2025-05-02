@@ -53,12 +53,16 @@ description = "Restore the database from a dump"
 run = "mongorestore"
 
 # ======================================================================
-# testing
+# E2E testing
 # ======================================================================
-["test:e2e"]
+["e2e:test"]
 description = "Run e2e tests"
 env = { SETUP_E2E_ENVIRONMENT = "true", NO_TEARDOWN = "true" }
 run = "bun e2e:test"
+
+["e2e:chromium"]
+description = "Install playwright chromium dependency"
+run = "bunx playwright install chromium"
 
 # ======================================================================
 # dependencies
@@ -67,6 +71,10 @@ run = "bun e2e:test"
 description = "Install node dependencies"
 run = "bun install"
 
-["chromium"]
-description = "Install playwright chromium dependency"
-run = "bunx playwright install chromium"
+["gem"]
+description = "Install ruby dependencies"
+run = "bundle install"
+
+["setup"]
+description = "Setup dev environment"
+run = "bin/setup --skip-server"

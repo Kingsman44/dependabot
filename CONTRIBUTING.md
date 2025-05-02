@@ -48,6 +48,20 @@ Following prerequisites are required to run tests locally:
 - Up to date Ruby version (see `.ruby-version`)
 - `docker` executable to start database containers
 
+#### Installing tools
+
+Tools for local development are managed by [mise](https://mise.jdx.dev/). To install required tools, run:
+
+```bash
+mise install ruby node bun pre-commit
+```
+
+To install all dependecies, run:
+
+```bash
+mise setup
+```
+
 ### Devcontainer
 
 This is preferred way for running system tests (`bundle exec rspec --tag system`) and E2E tests (`bun e2e:test`).
@@ -64,10 +78,20 @@ To build specific ecosystem container, `.env` file needs to be created in `.devc
 To run E2E tests, web and sidekiq process needs to be started first. This can be done by running following command in devcontainer:
 
 ```bash
-start_app
+mise devcontainer:start
 ```
 
-App logs can be found in `/home/dependabot/log` directory.
+App logs can be found in `/home/dependabot/log` directory. To print logs to console, run:
+
+```bash
+mise devcontainer:logs
+```
+
+To run E2E tests, run:
+
+```bash
+bun e2e:test
+```
 
 ## References
 

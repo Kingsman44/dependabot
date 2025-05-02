@@ -7,7 +7,7 @@
 		"../docker-compose.yml",
 		"docker-compose.yml"
 	],
-	"postCreateCommand": "mise run -o keep-order devcontainer:setup ::: bun ::: chromium ::: build-core-helpers bundler",
+	"postCreateCommand": "mise run -o keep-order devcontainer:setup ::: bun ::: e2e:chromium ::: build-core-helpers bundler",
 	"customizations": {
 		"vscode": {
 			"extensions": [
