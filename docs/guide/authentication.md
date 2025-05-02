@@ -16,4 +16,4 @@ Once user is created, it can be used to authenticate and access both UI and API.
 Application supports two user roles:
 
 - `admin` - user with full access to all operations in UI and API, like creating and removing projects, triggering updates, etc.
-- `user` - user with limited read only access in UI and API, like viewing projects, updates, etc.
+- `viewer` - user with limited read only access in UI and API, like viewing projects, updates, etc.
