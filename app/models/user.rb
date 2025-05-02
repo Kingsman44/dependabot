@@ -9,7 +9,7 @@ class User
 
   extend ActiveRecord::SecurePassword::ClassMethods
 
-  ROLES = %w[admin user].freeze
+  ROLES = %w[admin viewer].freeze
 
   field :username, type: String
   field :password_digest, type: String
@@ -47,7 +47,7 @@ class User
   #
   # @return [void]
   def set_default_role
-    self.role = "user"
+    self.role = "viewer"
   end
 
   class Entity < Grape::Entity
@@ -58,7 +58,7 @@ class User
     #
     # @return [Hash]
     def self.example_response
-      { username: "user", role: "user" }
+      { username: "user", role: "viewer" }
     end
   end
 end
