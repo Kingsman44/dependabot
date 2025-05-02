@@ -134,7 +134,7 @@ include:
   services:
     - name: redis:7.4.3
       alias: redis
-    - name: mongo:8.0.8
+    - name: mongo:8.0.9
       alias: mongodb
   variables:
     REDIS_URL: redis://redis:6379
@@ -341,7 +341,7 @@ include:
         SMOCKER_MOCK_SERVER_LISTEN_PORT: 443
     - name: redis:7.4.3
       alias: redis
-    - name: mongo:8.0.8
+    - name: mongo:8.0.9
       alias: mongodb
   variables:
     MOCK_URL: https://smocker
@@ -385,7 +385,7 @@ include:
 .migration-test:
   extends: .ruby_runner
   services:
-    - name: mongo:8.0.8
+    - name: mongo:8.0.9
       alias: mongodb
   variables:
     BUNDLE_PATH: $CI_PROJECT_DIR/vendor/bundle
