@@ -1,5 +1,5 @@
 <% projects.each do |project| %>
-  <div class="card mb-2">
+  <div class="card mb-2" data-testid="project-entry">
     <h5 class="card-header">
       <%= link_to_if project.web_url, project.name, project.web_url %>
     </h5>
@@ -31,7 +31,7 @@
                 <% directory = job.directory %>
                 <% config_entry = project.configuration.entry(package_ecosystem: ecosystem, directory: directory) %>
                 <% next log(:error, "Tried to render job entry but missing configuration entry for project '#{project_name}=>#{ecosystem}=>#{directory}'") unless config_entry %>
-                <tr>
+                <tr data-testid="update-entry">
                   <td>
                     <div class="form-check form-switch">
                       <%= check_box_tag "toggle",

@@ -30,13 +30,15 @@ export default class extends Controller {
     const active = this.currentlyActiveTabPane().id === "active";
     const form = event.target;
     const formData = new FormData(form);
-    const activeParams = ["active", active];
-    const extraParams = Array.from(formData.entries()).filter(([_, value]) => {
-      return value !== null && value !== undefined && value.trim() !== "";
+    const params = [["active", active]];
+    Array.from(formData.entries()).forEach(([key, value]) => {
+      if (value !== null && value !== undefined && value.trim() !== "") {
+        params.push([key, value]);
+      }
     });
-    const params = new URLSearchParams([...activeParams, ...extraParams]).toString();
+    const urlParams = new URLSearchParams(params).toString();
     const uri = form.getAttribute("action");
-    this.renderProjectsTable(`${uri}?${params}`, this.currentlyActiveTabPane().id);
+    this.renderProjectsTable(`${uri}?${urlParams}`, this.currentlyActiveTabPane().id);
   }
 
   renderProjectsTable(url, id) {

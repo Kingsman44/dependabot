@@ -12,7 +12,7 @@ export class Smocker {
   context: APIRequestContext;
 
   constructor() {
-    this.baseUrl = `${process.env.MOCK_URL || "https://localhost"}:8081`;
+    this.baseUrl = `${process.env.MOCK_URL || "http://localhost"}:8081`;
     this.headers = { headers: { "Content-Type": "application/x-yaml" } };
   }
 
