@@ -41,7 +41,7 @@ describe "Users", :integration, type: :request do
       let(:created_user) { User.find_by(username: new_user.username) }
 
       context "with new user" do
-        let(:new_user) { build(:user, role: "user") }
+        let(:new_user) { build(:user, role: "viewer") }
 
         before do
           api_post(path, { username: new_user.username, password: new_user.password })
@@ -74,7 +74,7 @@ describe "Users", :integration, type: :request do
   end
 
   describe "#{api_prefix}/:username" do
-    let(:user) { create(:user, role: "user") }
+    let(:user) { create(:user, role: "viewer") }
     let(:path) { "#{api_prefix}/#{user.username}" }
 
     context "get" do
@@ -94,7 +94,7 @@ describe "Users", :integration, type: :request do
 
         context "when fetching another user" do
           let(:user) { create(:user, role: "admin") }
-          let(:other_user) { create(:user, role: "user") }
+          let(:other_user) { create(:user, role: "viewer") }
           let(:path) { "#{api_prefix}/#{other_user.username}" }
 
           it_behaves_like "basic auth endpoint"
