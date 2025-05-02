@@ -87,10 +87,10 @@ bundle exec rake 'dependabot:validate[project]'
 
 ## Create user
 
-Create a user to access projects page
+Create a user to access projects page. Role can be `admin` or `user`. If role is not specified, user will be created with `admin` role.
 
 ```sh
-bundle exec rake 'dependabot:create_user[username,password]'
+bundle exec rake 'dependabot:create_user[username,password,role]'
 ```
 
 ## Delete user

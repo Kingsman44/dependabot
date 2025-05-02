@@ -10,3 +10,10 @@ If anonymous access is disabled, user must be created in order to access UI. Cur
 - [add user](../api/reference.md#add-user) API endpoint
 
 Once user is created, it can be used to authenticate and access both UI and API.
+
+### User roles
+
+Application supports two user roles:
+
+- `admin` - user with full access to all operations in UI and API, like creating and removing projects, triggering updates, etc.
+- `user` - user with limited access read only access in UI and API, like viewing projects, updates, etc.
