@@ -7,8 +7,8 @@
 
 .ci_changes: &ci_changes
   - .gitlab/ci/deploy/*
-  - .mise/tasks/deploy/*
-  - .mise/tasks/utils.sh
+  - .mise-tasks/deploy/*
+  - .mise-tasks/utils.sh
 
 .tf_changes: &tf_changes
   - deploy/*.tf
@@ -16,7 +16,7 @@
 
 .agent_changes: &agent_changes
   - deploy/agent/values.yaml
-  - .mise/tasks/deploy/update-agent
+  - .mise-tasks/deploy/update-agent
 
 # ======================================================================================================================
 # Rules

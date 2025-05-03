@@ -1,8 +1,12 @@
 # frozen_string_literal: true
 
 class UpdaterConfig < ApplicationConfig
+  # @return [String] docker compose deployment
   COMPOSE_DEPLOYMENT = "compose"
+  # @return [String] kubernetes deployment
   K8S_DEPLOYMENT = "k8s"
+  # @return [String] plain sidekiq deployment used for testing
+  SIDEKIQ_DEPLOYMENT = "sidekiq"
 
   env_prefix :settings_
 
@@ -43,8 +47,8 @@ class UpdaterConfig < ApplicationConfig
   def deploy_mode
     mode = super
     raise("Deploy mode must be set via 'SETTINGS__DEPLOY_MODE' env variable!") unless mode
-    raise(<<~ERR.strip) unless [COMPOSE_DEPLOYMENT, K8S_DEPLOYMENT].include?(mode)
-      Unsupported deploy mode, must be set to '#{COMPOSE_DEPLOYMENT}' or '#{K8S_DEPLOYMENT}' via 'SETTINGS__DEPLOY_MODE' environment variable
+    raise(<<~ERR.strip) unless container_deployment?(mode) || test_deployment?(mode)
+      Unsupported deploy mode: #{mode}, must be set to '#{COMPOSE_DEPLOYMENT}' or '#{K8S_DEPLOYMENT}' via 'SETTINGS__DEPLOY_MODE' environment variable
     ERR
 
     mode
@@ -57,5 +61,25 @@ class UpdaterConfig < ApplicationConfig
     return super if super
     return "docker-compose.yml" if compose_deployment?
     raise("Updater template must be set via 'SETTINGS__UPDATER_TEMPLATE_PATH'") if k8s_deployment?
+  end
+
+  private
+
+  # Production deployment
+  #
+  # @param [String] mode
+  # @return [Boolean]
+  def container_deployment?(mode)
+    [COMPOSE_DEPLOYMENT, K8S_DEPLOYMENT].include?(mode)
+  end
+
+  # :reek:ControlParameter
+
+  # Test deployment
+  #
+  # @param [String] mode
+  # @return [Boolean]
+  def test_deployment?(mode)
+    mode == SIDEKIQ_DEPLOYMENT && Rails.env.test?
   end
 end

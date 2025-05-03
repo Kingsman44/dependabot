@@ -20,7 +20,7 @@ class UpdateRunnerJob < ApplicationJob
     )
 
     run_within_context(job_context, dependency_updates: true) do
-      next run_via_sidekiq if !Rails.env.production? && UpdaterConfig.deploy_mode.nil?
+      next run_via_sidekiq if !Rails.env.production? && UpdaterConfig.deploy_mode == UpdaterConfig::SIDEKIQ_DEPLOYMENT
 
       run_via_container_runner
     rescue StandardError => e

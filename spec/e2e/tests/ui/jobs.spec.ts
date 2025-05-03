@@ -49,12 +49,12 @@ test.afterEach(async ({ projectFabricator }) => {
 
 test("disables dependency update job", async ({ projectName, projectsPage, request }) => {
   await projectsPage.setUpdateJobState(projectName, "bundler", "/", false);
+  expect(await projectsPage.updateJobDisabled(projectName, "bundler", "/")).toBe(true);
 
   const response = await request.get(`/api/v2/projects/${projectName.replace("/", "%2F")}/update_jobs`, {
     headers: user.basicAuthHeader
   });
   const responseJson = await response.json();
-
   expect(responseJson[0]["enabled"]).toBe(false);
 });
 

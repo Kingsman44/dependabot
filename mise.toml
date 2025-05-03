@@ -13,6 +13,6 @@ pre-commit = "4.2.0"
 
 [task_config]
 includes = [
-  ".mise/tasks/tasks.toml",
-  ".mise/tasks",
+  ".mise-tasks/tasks.toml",
+  ".mise-tasks",
 ]

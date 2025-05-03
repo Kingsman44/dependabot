@@ -48,7 +48,13 @@ RUN set -eux; \
     && bundle clean \
     && rm -rf vendor/bundle/ruby/*/cache
 
-COPY --chown=dependabot:dependabot --exclude=vendor/bundle --exclude=package.json --exclude=bun.lock --exclude=mise.toml ./ ./
+COPY --chown=dependabot:dependabot \
+    --exclude=vendor/bundle \
+    --exclude=package.json \
+    --exclude=bun.lock \
+    --exclude=mise.toml \
+    --exclude=.mise-tasks \
+    ./ ./
 
 # Precompile bootsnap code for faster boot times
 RUN set -eux; \
