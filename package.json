@@ -21,7 +21,7 @@
     "@types/js-yaml": "^4.0.9",
     "@types/node": "^22.15.3",
     "@types/tmp": "^0.2.6",
-    "allure": "^3.0.0-beta.11",
+    "allure": "^3.0.0-beta.12",
     "allure-playwright": "^3.2.1",
     "axios": "^1.8.4",
     "docker-compose": "^1.2.0",
