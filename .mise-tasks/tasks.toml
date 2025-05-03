@@ -31,7 +31,6 @@ run = 'echo "$CI_REGISTRY_PASSWORD" | docker login -u $CI_REGISTRY_USER --passwo
 # ======================================================================
 ["c:up"]
 description = "Start dev containers"
-env = { SMOCKER_TLS_ENABLE = "false", SMOCKER_MOCK_SERVER_LISTEN_PORT = "8080" }
 run = "docker compose -f .devcontainer/docker-compose.yml up -d"
 
 ["c:down"]
@@ -56,20 +55,9 @@ run = "mongorestore"
 # ======================================================================
 # E2E testing
 # ======================================================================
-["e2e:test"]
-description = "Run e2e tests"
-env = { SETUP_E2E_ENVIRONMENT = "true", NO_TEARDOWN = "true" }
-run = "bun e2e:test"
-
 ["e2e:chromium"]
 description = "Install playwright chromium dependency"
 run = "bunx playwright install chromium"
-
-["e2e:start-server"]
-env = { SETTINGS__GITLAB_URL = "http://localhost:8080", MOCK_URL = "http://localhost", RAILS_ENV = "development", SETTINGS__DEPENDABOT_URL = "http://dependabot-gitlab.com" }
-description = "Start the server for e2e tests"
-depends = ["c:up"]
-run = "bin/rails s"
 
 # ======================================================================
 # dependencies

@@ -24,7 +24,8 @@ ENV MISE_AUTO_INSTALL=false \
 USER dependabot
 WORKDIR ${CODE_DIR}
 
-ENV PATH=${HOME}/.local/share/mise/shims:${PATH}
+ENV PATH=${HOME}/.local/share/mise/shims:${PATH} \
+    DEPENDABOT_NATIVE_HELPERS_PATH=/home/dependabot/native_helpers
 
 # Install mise
 RUN curl https://mise.run | MISE_INSTALL_PATH=/usr/local/bin/mise sh \
@@ -32,7 +33,12 @@ RUN curl https://mise.run | MISE_INSTALL_PATH=/usr/local/bin/mise sh \
     && mise settings add idiomatic_version_file_enable_tools "[]"
 
 # Create folders so these are mounted with correct user permissions
-RUN mkdir -p ${CODE_DIR}/tmp ${CODE_DIR}/log ${CODE_DIR}/node_modules ${CODE_DIR}/vendor/bundle ${PLAYWRIGHT_BROWSERS_PATH}
+RUN mkdir -p ${CODE_DIR}/tmp \
+    ${CODE_DIR}/log \
+    ${CODE_DIR}/node_modules \
+    ${CODE_DIR}/vendor/bundle \
+    ${PLAYWRIGHT_BROWSERS_PATH} \
+    ${DEPENDABOT_NATIVE_HELPERS_PATH}
 
 # Add mock certs
 RUN set -eux; \
@@ -51,6 +57,10 @@ USER root
 RUN bunx playwright install-deps chromium
 
 USER dependabot
+
+COPY --chown=dependabot:dependabot Gemfile.lock mise.toml ./
+COPY --chown=dependabot:dependabot .mise-tasks/build-core-helpers .mise-tasks/utils.sh .mise-tasks/
+RUN mise build-core-helpers bundler
 
 FROM core AS production
 
@@ -110,7 +120,13 @@ RUN set -eux; \
     && bundle clean \
     && rm -rf vendor/bundle/ruby/*/cache
 
-COPY --chown=dependabot:dependabot --exclude=vendor/bundle --exclude=package.json --exclude=bun.lock --exclude=mise.toml ./ ./
+COPY --chown=dependabot:dependabot \
+    --exclude=vendor/bundle \
+    --exclude=package.json \
+    --exclude=bun.lock \
+    --exclude=mise.toml \
+    --exclude=.mise-tasks \
+    ./ ./
 
 # Precompile bootsnap code for faster boot times
 RUN set -eux; \

@@ -59,6 +59,12 @@ export class ProjectsPage {
     await checkbox.setChecked(state);
   }
 
+  async updateJobDisabled(projectName: string, ecosystem: string, directory: string) {
+    const checkbox = this.page.locator(`data-testid=${projectName}-${ecosystem}-${directory}-toggle`);
+
+    return !(await checkbox.isChecked({ timeout: 5000 }));
+  }
+
   async triggerUpdateJob(projectName: string, ecosystem: string, directory: string) {
     const button = this.page.locator(`data-testid=${projectName}-${ecosystem}-${directory}-execute`);
 
