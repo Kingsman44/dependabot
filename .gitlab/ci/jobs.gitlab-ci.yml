@@ -513,18 +513,12 @@ include:
   stage: release
   variables:
     GIT_PUSH_TOKEN: $GITLAB_ACCESS_TOKEN
-  before_script:
-    - !reference [.ruby_runner, before_script]
-    - source .gitlab/script/utils.sh
-    - bundle exec rake "release:check_auto_version_bump"
-    - setup_git
   script:
-    - bundle exec rake "release:app[$VERSION_COMPONENT]"
-    - git push origin $CI_COMMIT_BRANCH
-    - git push origin --tags
+    - mise ci:bump-version $VERSION_COMPONENT || exit $?
   interruptible: false
   allow_failure:
-    exit_codes: 3
+    exit_codes:
+      - 3 # auto version bump is disabled or breaking changes present
 
 # ----------------------------------------------------------------------------------------------------------------------
 # deploy stage

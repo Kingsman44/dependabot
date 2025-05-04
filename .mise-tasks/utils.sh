@@ -55,7 +55,7 @@ function setup_git_user() {
   fi
   git config --global user.name "CI"
   git config --global user.email "$GITLAB_USER_EMAIL"
-  echo "Successfully set git user to 'CI <$GITLAB_USER_EMAIL>'"
+  success "Successfully set git user to 'CI <$GITLAB_USER_EMAIL>'"
 }
 
 function setup_git() {
@@ -72,8 +72,7 @@ function setup_git() {
     success "GIT_PUSH_TOKEN is present"
   fi
 
-  info "Configuring git"
-  log "Setting up git user"
+  info "Setting up git user"
   setup_git_user
 
   info "Setting origin to 'gitlab.com/${CI_MERGE_REQUEST_SOURCE_PROJECT_PATH:-$CI_PROJECT_PATH}'"
