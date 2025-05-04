@@ -169,7 +169,7 @@ include:
   before_script:
     - 'mise run -o keep-order ci:docker-login ::: ci:setup-buildx'
   script:
-    - mise ci:build-image $APP_IMAGE_NAME $CURRENT_TAG $LATEST_TAG $IMAGE_TYPE
+    - mise build-image $APP_IMAGE_NAME $CURRENT_TAG $LATEST_TAG $IMAGE_TYPE
 
 .multiarch_image_builder:
   extends: .docker_runner
