@@ -12,7 +12,7 @@ include:
 
 .dependabot-gitlab:
   variables:
-    PROJECT_PATH: $CI_PROJECT_NAMESPACE/testing/release-test
+    PROJECT_PATH: $CI_PROJECT_NAMESPACE/testing/standalone-test
 
 bundler:
   variables:
