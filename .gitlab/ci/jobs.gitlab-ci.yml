@@ -169,7 +169,7 @@ include:
   before_script:
     - 'mise run -o keep-order ci:docker-login ::: ci:setup-buildx'
   script:
-    - mise ci:build-image $APP_IMAGE_NAME $CURRENT_TAG $LATEST_TAG $IMAGE_TYPE
+    - mise build-image $APP_IMAGE_NAME $CURRENT_TAG $LATEST_TAG $IMAGE_TYPE
 
 .multiarch_image_builder:
   extends: .docker_runner
@@ -513,18 +513,12 @@ include:
   stage: release
   variables:
     GIT_PUSH_TOKEN: $GITLAB_ACCESS_TOKEN
-  before_script:
-    - !reference [.ruby_runner, before_script]
-    - source .gitlab/script/utils.sh
-    - bundle exec rake "release:check_auto_version_bump"
-    - setup_git
   script:
-    - bundle exec rake "release:app[$VERSION_COMPONENT]"
-    - git push origin $CI_COMMIT_BRANCH
-    - git push origin --tags
+    - mise ci:bump-version $VERSION_COMPONENT || exit $?
   interruptible: false
   allow_failure:
-    exit_codes: 3
+    exit_codes:
+      - 3 # auto version bump is disabled or breaking changes present
 
 # ----------------------------------------------------------------------------------------------------------------------
 # deploy stage

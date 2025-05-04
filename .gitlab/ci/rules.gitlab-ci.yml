@@ -38,8 +38,6 @@
   if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_MESSAGE =~ /Bump dependabot-omnibus from \d+\.\d+\.\d+ to \d+\.\d+\.\d+/'
   variables:
     VERSION_COMPONENT: minor
-    AUTOMATED_VERSION_BUMP: "true"
-    NIGHTLY_BUILD: "true" # ensure version bump pipeline only creates nightly builds
 
 .deploy_changes: &deploy_changes
   - app/**/*

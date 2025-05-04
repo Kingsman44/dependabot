@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+#MISE description="Bump app version"
+#MISE hide=true
+#USAGE arg "<version_component>" help="Version component to bump" {
+#USAGE choices "patch" "minor" "major"
+#USAGE }
+
+set -e
+
+source "${MISE_PROJECT_ROOT}/.mise-tasks/utils.sh"
+
+version_component=${usage_version_component}
+
+title "Validating auto-bump conditions"
+bundle exec rake "release:check_auto_version_bump[$version_component]" || exit 3
+
+setup_git
+
+title "Bumping version component: $version_component"
+bundle exec rake "release:app[$version_component]"
+
+if [[ "${CI:false}" == "true" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH ]]; then
+  git push origin $CI_COMMIT_BRANCH
+  git push origin --tags
+else
+  warn "Not on default branch, skipping git push"
+  exit 3
+fi
