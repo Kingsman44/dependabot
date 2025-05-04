@@ -25,6 +25,14 @@ function title() {
   echo -e "\033[1;35m$delimiter\033[0m"
 }
 
+function section_start() {
+  echo -e "\e[0Ksection_start:`date +%s`:${1}[collapsed=true]\r\e[0K${2}"
+}
+
+function section_end() {
+  echo -e "\e[0Ksection_end:`date +%s`:${1}\r\e[0K"
+}
+
 function dependabot_version() {
   echo "$(awk '/dependabot-omnibus \([0-9.]+\)/ {print $2}' Gemfile.lock | sed 's/[()]//g')"
 }

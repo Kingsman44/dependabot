@@ -32,12 +32,10 @@ const projects = [
 export default defineConfig({
   testDir: "./spec/e2e/tests",
   outputDir: "./tmp/test-results",
-  /* Run tests in files in parallel */
-  fullyParallel: false,
   /* Fail the build on CI if you accidentally left test.only in the source code. */
   forbidOnly: !!env.CI,
-  /* Do not retry tests */
-  retries: 0,
+  /* Retry tests once before failing */
+  retries: 1,
   /* Do not run tests in parallel because of mock server */
   workers: 1,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */

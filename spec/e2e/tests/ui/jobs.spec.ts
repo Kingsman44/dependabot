@@ -1,4 +1,4 @@
-import { expect, test as base } from "@playwright/test";
+import { expect, test as base, APIRequestContext } from "@playwright/test";
 import { SignInPage } from "@pages/signIn";
 import { ProjectsPage } from "@pages/projects";
 
@@ -13,6 +13,15 @@ type JobSetup = {
   projectName: string;
   projectFabricator: ProjectFabricator;
   projectsPage: ProjectsPage;
+};
+
+const updateJob = async (projectName: string, request: APIRequestContext) => {
+  const response = await request.get(`/api/v2/projects/${projectName.replace("/", "%2F")}/update_jobs`, {
+    headers: user.basicAuthHeader
+  });
+  const json = await response.json();
+
+  return json[0];
 };
 
 const test = base.extend<JobSetup>({
@@ -49,13 +58,9 @@ test.afterEach(async ({ projectFabricator }) => {
 
 test("disables dependency update job", async ({ projectName, projectsPage, request }) => {
   await projectsPage.setUpdateJobState(projectName, "bundler", "/", false);
-  expect(await projectsPage.updateJobDisabled(projectName, "bundler", "/")).toBe(true);
 
-  const response = await request.get(`/api/v2/projects/${projectName.replace("/", "%2F")}/update_jobs`, {
-    headers: user.basicAuthHeader
-  });
-  const responseJson = await response.json();
-  expect(responseJson[0]["enabled"]).toBe(false);
+  expect(await projectsPage.updateJobDisabled(projectName, "bundler", "/")).toBe(true);
+  expect((await updateJob(projectName, request))["enabled"]).toBe(false);
 });
 
 test.describe(() => {
@@ -68,18 +73,11 @@ test.describe(() => {
     await smocker.add(mocks.updateDependencies(projectName));
     await projectsPage.triggerUpdateJob(projectName, "bundler", "/");
 
-    let updateJob;
-
     await expect
       .poll(
         async () => {
-          const response = await request.get(`/api/v2/projects/${projectName.replace("/", "%2F")}/update_jobs`, {
-            headers: user.basicAuthHeader
-          });
-          const responseJson = await response.json();
-          updateJob = responseJson[0];
-
-          return updateJob["last_finished"];
+          await projectsPage.searchForProject(projectName);
+          return await projectsPage.updateJobStatus(projectName, "bundler", "/");
         },
         {
           message: "Expected update job to be executed",
@@ -87,8 +85,8 @@ test.describe(() => {
           intervals: [5_000]
         }
       )
-      .not.toBe(null);
-    expect(updateJob["last_failures"]).toBe("");
+      .toBe("success");
+    expect((await updateJob(projectName, request))["last_failures"]).toBe("");
 
     await smocker.verify();
   });
