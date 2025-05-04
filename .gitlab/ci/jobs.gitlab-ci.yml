@@ -514,7 +514,7 @@ include:
   variables:
     GIT_PUSH_TOKEN: $GITLAB_ACCESS_TOKEN
   script:
-    - mise ci:bump-version --version-component $VERSION_COMPONENT
+    - mise ci:bump-version --version-component minor
   interruptible: false
   allow_failure:
     exit_codes:
