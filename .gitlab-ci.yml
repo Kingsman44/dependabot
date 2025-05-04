@@ -277,6 +277,8 @@ bump-version:
     - .bump_version
     - .rules:bump-version
   needs:
+    - job: cache-ruby
+      optional: true
     - job: release-image
       optional: true
 

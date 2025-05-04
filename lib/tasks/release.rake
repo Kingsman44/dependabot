@@ -39,22 +39,21 @@ namespace :release do
   end
 
   desc "Check if release contains breaking changes"
-  task(:check_auto_version_bump) do
-    next unless ENV["AUTOMATED_VERSION_BUMP"] == "true"
-
+  task(:check_auto_version_bump, [:version_component]) do |_task, args|
+    version_component = args[:version_component]
     checker = Release::Checker.new
-
-    if checker.breaking_changes?
-      puts "Breaking changes detected! Skipping!"
-      exit(3)
-    end
 
     unless checker.auto_version_bump_enabled?
       puts "Auto version bump is disabled! Skipping!"
-      exit(3)
+      exit 1
     end
 
-    puts "Automated version bump enabled! Updating version!"
+    if checker.breaking_changes? && version_component != "major"
+      puts "Breaking changes detected for non-major version bump! Skipping!"
+      exit 1
+    end
+
+    puts "Automated version bump enabled and no breaking changes detected. Updating version!"
   end
 end
 # rubocop:enable Rails/RakeEnvironment, Metrics/BlockLength
