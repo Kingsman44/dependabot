@@ -35,8 +35,7 @@ include:
 .with-playwright-deps:
   image: registry.gitlab.com/dependabot-gitlab/ci-images/docker-playwright:${DOCKER_VERSION}-1.52
 
-.activate-shims: &activate-shims
-  eval "$(mise activate --shims)"
+.activate-shims: &activate-shims eval "$(mise activate --shims)"
 
 .install-all-tools:
   before_script:
@@ -110,7 +109,7 @@ include:
   extends: .node_runner
   before_script:
     - !reference [.install-node-tools, before_script]
-    - 'mise run -o keep-order ci:install-gems ::: ci:install-node-modules'
+    - "mise run -o keep-order ci:install-gems ::: ci:install-node-modules"
   cache:
     - *tools_cache
     - *gem_cache
@@ -167,9 +166,13 @@ include:
       - ARCH: ["arm64", "amd64"]
   retry: 2
   before_script:
-    - 'mise run -o keep-order ci:docker-login ::: ci:setup-buildx'
+    - "mise run -o keep-order ci:docker-login ::: ci:setup-buildx"
   script:
-    - mise build-image $APP_IMAGE_NAME $CURRENT_TAG $LATEST_TAG $IMAGE_TYPE
+    - |
+      mise build-image --image-name $APP_IMAGE_NAME \
+        --image-type $IMAGE_TYPE \
+        --current-tag $CURRENT_TAG \
+        --latest-tag $LATEST_TAG
 
 .multiarch_image_builder:
   extends: .docker_runner
@@ -177,7 +180,11 @@ include:
   before_script:
     - mise run ci:docker-login
   script:
-    - mise ci:create-multi-arch-image $APP_IMAGE_NAME $CURRENT_TAG $LATEST_TAG $IMAGE_TYPE
+    - |
+      mise ci:create-multi-arch-image --image-name $APP_IMAGE_NAME \
+        --image-type $IMAGE_TYPE \
+        --current-tag $CURRENT_TAG \
+        --latest-tag $LATEST_TAG
 
 # ======================================================================================================================
 # Jobs
@@ -349,7 +356,7 @@ include:
   before_script:
     - !reference [.ruby_runner, before_script]
     - git config --global http.version HTTP/1.1
-    - 'mise run -o keep-order build-core-helpers bundler ::: ci:add-mock-certs'
+    - "mise run -o keep-order build-core-helpers bundler ::: ci:add-mock-certs"
 
 .e2e-test:
   stage: test
@@ -365,7 +372,7 @@ include:
     SETUP_E2E_ENVIRONMENT: "true"
     UPDATER_IMAGE_PATTERN: ${APP_IMAGE_NAME}/%<package_ecosystem>s:${CURRENT_TAG}
   script:
-    - 'mise run -o keep-order ci:add-mock-certs $GITLAB_SSL_CERT_FILE ::: ci:install-chrome'
+    - "mise run -o keep-order ci:add-mock-certs $GITLAB_SSL_CERT_FILE ::: ci:install-chrome"
     - export NODE_EXTRA_CA_CERTS=$GITLAB_SSL_CERT_FILE
     - bun run e2e:test
   after_script:

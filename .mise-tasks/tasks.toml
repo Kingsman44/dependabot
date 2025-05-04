@@ -24,7 +24,7 @@ run = "bundle exec rspec --format documentation --format RspecJunitFormatter --o
 ["ci:docker-login"]
 description = "Login to docker registry"
 hide = true
-run = 'echo "$CI_REGISTRY_PASSWORD" | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY'
+run = 'echo "$CI_REGISTRY_PASSWORD" | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY 2>&1'
 
 # ======================================================================
 # docker-compose
