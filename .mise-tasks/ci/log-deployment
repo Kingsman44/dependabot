@@ -5,20 +5,29 @@
 source "${MISE_PROJECT_ROOT}/.mise-tasks/utils.sh"
 
 function print_service_logs() {
-  local service=$1
-
-  title "${service} container logs"
-  docker compose -f ${COMPOSE_PROJECT_NAME:-dependabot} logs --no-log-prefix $service
+  docker compose -f ${COMPOSE_PROJECT_NAME:-dependabot} logs --no-log-prefix $1
 }
 
-echo -e "\e[0Ksection_start:`date +%s`:log_deploy[collapsed=true]\r\e[0KEnv logs"
-
-title "Container states"
+section_start "container_states" "Container states"
 docker ps -a --no-trunc
+section_end "container_states"
 
+section_start "migration" "Migration logs"
 print_service_logs "migration"
-print_service_logs "web"
-print_service_logs "worker"
-print_service_logs "background-tasks"
+section_end "migration"
 
-echo -e "\e[0Ksection_end:`date +%s`:log_deploy\r\e[0K"
+section_start "web" "Web logs"
+print_service_logs "web"
+section_end "web"
+
+section_start "worker" "Worker logs"
+print_service_logs "worker"
+section_end "worker"
+
+section_start "background_tasks" "Background tasks logs"
+print_service_logs "background-tasks"
+section_end "background_tasks"
+
+section_start "smocker" "Smocker logs"
+print_service_logs "smocker"
+section_end "smocker"

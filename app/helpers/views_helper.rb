@@ -18,6 +18,13 @@ module ViewsHelper
     "gitsubmodule" => "submodules"
   }.freeze
 
+  STATUS_ICONS = {
+    Update::Run::SUCCESS => { icon: "status-success.svg", title: "success" },
+    Update::Run::FAILED => { icon: "status-failed.svg", title: "failed" },
+    Update::Run::RUNNING => { icon: "status-running.svg", title: "running" },
+    Update::Run::WARNING => { icon: "status-warning.svg", title: "warning" }
+  }.freeze
+
   # Current user is an admin
   #
   # @return [Boolean]
@@ -73,11 +80,9 @@ module ViewsHelper
   # @param [String] status
   # @return [String]
   def status_icon(status, **args)
-    {
-      Update::Run::SUCCESS => image_tag("status-success.svg", class: "status-icon", title: "success", **args),
-      Update::Run::FAILED => image_tag("status-failed.svg", class: "status-icon", title: "failed", **args),
-      Update::Run::RUNNING => image_tag("status-running.svg", class: "status-icon", title: "running", **args),
-      Update::Run::WARNING => image_tag("status-warning.svg", class: "status-icon", title: "warning", **args)
-    }.fetch(status, nil)
+    status = STATUS_ICONS.fetch(status, nil)
+    return unless status
+
+    image_tag(status[:icon], title: status[:title], class: "status-icon", **args)
   end
 end

@@ -54,20 +54,39 @@ export class ProjectsPage {
   }
 
   async setUpdateJobState(projectName: string, ecosystem: string, directory: string, state: boolean) {
-    const checkbox = this.page.locator(`data-testid=${projectName}-${ecosystem}-${directory}-toggle`);
-
-    await checkbox.setChecked(state);
+    const toggle = await this.jobStateToggle(projectName, ecosystem, directory);
+    await toggle.setChecked(state);
   }
 
   async updateJobDisabled(projectName: string, ecosystem: string, directory: string) {
-    const checkbox = this.page.locator(`data-testid=${projectName}-${ecosystem}-${directory}-toggle`);
-
-    return !(await checkbox.isChecked({ timeout: 5000 }));
+    const toggle = await this.jobStateToggle(projectName, ecosystem, directory);
+    return !(await toggle.isChecked());
   }
 
   async triggerUpdateJob(projectName: string, ecosystem: string, directory: string) {
-    const button = this.page.locator(`data-testid=${projectName}-${ecosystem}-${directory}-execute`);
+    const entry = await this.jobEntry(projectName, ecosystem, directory);
+    await entry.locator("data-testid=execute-job-button").click();
+  }
 
-    await button.click();
+  async updateJobStatus(projectName: string, ecosystem: string, directory: string) {
+    const entry = await this.jobEntry(projectName, ecosystem, directory);
+    const status = await entry.locator(".status-icon").getAttribute("title");
+
+    return status;
+  }
+
+  private async jobStateToggle(projectName: string, ecosystem: string, directory: string) {
+    const entry = await this.jobEntry(projectName, ecosystem, directory);
+    return entry.locator("data-testid=toggle-switch");
+  }
+
+  private async jobEntry(projectName: string, ecosystem: string, directory: string) {
+    const projectEntry = this.page.locator(`[id="project-entry"][data-testid="${projectName}"]`);
+    const jobEntry = projectEntry.locator(`[id="job-entry"][data-testid="${ecosystem}-${directory}"]`);
+    if (!(await jobEntry.isVisible())) {
+      throw new Error(`Job entry for project ${projectName}, ${ecosystem} and ${directory} not found`);
+    }
+
+    return jobEntry;
   }
 }

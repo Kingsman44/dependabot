@@ -1,5 +1,5 @@
 <% projects.each do |project| %>
-  <div class="card mb-2" data-testid="project-entry">
+  <div class="card mb-2" id="project-entry" data-testid="<%= project.name %>">
     <h5 class="card-header">
       <%= link_to_if project.web_url, project.name, project.web_url %>
     </h5>
@@ -31,7 +31,7 @@
                 <% directory = job.directory %>
                 <% config_entry = project.configuration.entry(package_ecosystem: ecosystem, directory: directory) %>
                 <% next log(:error, "Tried to render job entry but missing configuration entry for project '#{project_name}=>#{ecosystem}=>#{directory}'") unless config_entry %>
-                <tr data-testid="update-entry">
+                <tr id="job-entry" data-testid="<%= "#{ecosystem}-#{directory}" %>">
                   <td>
                     <div class="form-check form-switch">
                       <%= check_box_tag "toggle",
@@ -42,7 +42,7 @@
                                         disabled: !admin?,
                                         data: {
                                           action: admin? ? "job#toggle" : nil,
-                                          testid: "#{project_name}-#{ecosystem}-#{directory}-toggle"
+                                          testid: "toggle-switch"
                                         }
                       %>
                     </div>
@@ -65,7 +65,7 @@
                       <% if admin? %>
                       <button class="btn btn-primary btn-sm me-1"
                               data-action="job#execute"
-                              data-testid="<%= "#{project_name}-#{ecosystem}-#{directory}-execute"%>"
+                              data-testid="execute-job-button"
                               data-url="<%= execute_project_job_path(project.id, job.id) %>"
                       >
                         Execute
@@ -75,7 +75,8 @@
                                     project_run_path(project.id, job.last_run.id),
                                     method: :get,
                                     title: "View job logs",
-                                    class: "btn btn-primary btn-sm" if job.last_run
+                                    class: "btn btn-primary btn-sm",
+                                    data: { testid: "view-logs-button" } if job.last_run
                       %>
                     </button>
                   </td>
