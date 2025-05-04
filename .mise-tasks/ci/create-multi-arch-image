@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 #MISE description="Create multi-arch image"
 #MISE hide=true
-#USAGE arg "<image_name>" help="Name of the image to build" default="registry.gitlab.com/dependabot-gitlab/dependabot"
-#USAGE arg "<current_tag>" help="Image tag"
-#USAGE arg "<latest_tag>" help="Latest tag to use"
-#USAGE arg "<image_type>" help="Image type, core or ecosystems"
+#USAGE flag "--image-name <image_name>" help="Name of the image to build" default="registry.gitlab.com/dependabot-gitlab/dependabot"
+#USAGE flag "--image-type <image_type>" help="Image type, core or ecosystem specific type, example: bundler" default="core"
+#USAGE flag "--current-tag <current_tag>" help="Image tag" default="local"
+#USAGE flag "--latest-tag <latest_tag>" help="Latest tag to use" default="latest"
 
 set -e
 

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 #MISE description="Build dependabot-gitlab docker image"
-#USAGE arg "<app_image_name>" help="Name of the image to build" default="registry.gitlab.com/dependabot-gitlab/dependabot"
-#USAGE arg "<current_tag>" help="Image tag" default="local"
-#USAGE arg "<latest_tag>" help="Latest tag to use" default="latest"
-#USAGE arg "<image_type>" help="Image type, core or ecosystems" default="core"
+#USAGE flag "--image-name <image_name>" help="Name of the image to build" default="registry.gitlab.com/dependabot-gitlab/dependabot"
+#USAGE flag "--image-type <image_type>" help="Image type, core or ecosystem specific type, example: bundler" default="core"
+#USAGE flag "--current-tag <current_tag>" help="Image tag" default="local"
+#USAGE flag "--latest-tag <latest_tag>" help="Latest tag to use" default="latest"
 
 # Build script for image dependabot-gitlab image build
 
@@ -18,7 +18,7 @@ else
   arch_postfix="-${ARCH:-$(uname -m)}"
 fi
 
-app_image_name="${usage_app_image_name}"
+app_image_name="${usage_image_name}"
 current_tag="${usage_current_tag}${arch_postfix}"
 latest_tag="${usage_latest_tag}${arch_postfix}"
 image_type="${usage_image_type}"
