@@ -242,6 +242,7 @@ include:
   extends: .node_ruby_runner
   variables:
     RAILS_ENV: production
+    VITE_RUBY_SKIP_ASSETS_PRECOMPILE_INSTALL: "true"
   script:
     - bundle exec rake assets:precompile
   artifacts:
