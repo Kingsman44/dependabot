@@ -31,5 +31,5 @@ Rails.application.routes.draw do
     end
   end
 
-  get "/projects/table", to: "projects#table", concerns: :paginatable, as: "projects_table"
+  get "/projects/table", to: "projects#table", concerns: :paginatable, as: "projects_table", export: true
 end

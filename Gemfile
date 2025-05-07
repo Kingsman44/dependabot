@@ -50,7 +50,6 @@ group :test do
   gem "faker", "~> 3.5"
   gem "git", "~> 3.0", require: false
   gem "httparty", "~> 0.23.1"
-  gem "js_from_routes", "~> 4.0"
   gem "mustache", "~> 1.1", require: false
   gem "pry-byebug", "~> 3.11", require: false
   gem "reek", "~> 6.5", require: false
@@ -74,6 +73,7 @@ end
 group :development do
   gem "grape-swagger-entity", "~> 0.6.1"
   gem "grape-swagger-representable", "~> 0.2.2"
+  gem "js_from_routes", "~> 4.0"
   gem "pry-rails", "~> 0.3.11"
   gem "semver2", "~> 3.4", require: false
   gem "solargraph", "~> 0.54.1", require: false

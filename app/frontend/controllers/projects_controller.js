@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus";
+import { projects } from "@/api";
 
 // Connects to data-controller="projects"
 export default class extends Controller {
@@ -8,52 +9,33 @@ export default class extends Controller {
   connect() {
     document.getElementById("filter-form").reset();
 
-    this.renderProjectsTable(`${this.urlValue}?active=true`, "active");
+    this.renderProjectsTable({ active: true }, "active");
   }
 
   selectTab({ target }) {
     const id = target.getAttribute("data-bs-target").replace("#", "");
-    const url = `${this.urlValue}?active=${id === "active"}`;
-    this.renderProjectsTable(url, id);
+    this.renderProjectsTable({ active: id === "active" }, id);
   }
 
   selectPage(event) {
     event.preventDefault();
 
-    const url = event.target.getAttribute("href");
-    this.renderProjectsTable(url, this.currentlyActiveTabPane().id);
+    const formData = new URLSearchParams(new FormData(event.target));
+    this.renderProjectsTable(Object.fromEntries(formData.entries()), this.currentlyActiveTabPane().id);
   }
 
   filter(event) {
     event.preventDefault();
 
     const active = this.currentlyActiveTabPane().id === "active";
-    const form = event.target;
-    const formData = new FormData(form);
-    const params = [["active", active]];
-    Array.from(formData.entries()).forEach(([key, value]) => {
-      if (value !== null && value !== undefined && value.trim() !== "") {
-        params.push([key, value]);
-      }
-    });
-    const urlParams = new URLSearchParams(params).toString();
-    const uri = form.getAttribute("action");
-    this.renderProjectsTable(`${uri}?${urlParams}`, this.currentlyActiveTabPane().id);
+    const formData = new URLSearchParams(new FormData(event.target));
+    const params = Object.fromEntries([...formData.entries(), ["active", active]]);
+    this.renderProjectsTable(params, this.currentlyActiveTabPane().id);
   }
 
-  renderProjectsTable(url, id) {
-    if (!url.match(/^\/projects\/table\?active=(true|false)(\&project_name=\S+)?(\&page=\d+)?$/)) {
-      console.error(`${url} is not a valid URL`);
-      return this.renderAlert(id);
-    }
-
-    fetch(url, {
-      method: "GET",
-      headers: {
-        "X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content,
-        "Content-Type": "application/json"
-      }
-    })
+  renderProjectsTable(params, id) {
+    projects
+      .table({ query: params, responseAs: "response", headers: { Accept: "text/html" } })
       .then((response) => {
         if (!response.ok) {
           throw new Error(`Server responded with status: ${response.status}, ${response.statusText}`);
