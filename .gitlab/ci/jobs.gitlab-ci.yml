@@ -240,7 +240,7 @@ include:
 .compile_assets:
   stage: compile
   extends: .node_ruby_runner
-  environment:
+  variables:
     RAILS_ENV: production
   script:
     - bundle exec rake assets:precompile
