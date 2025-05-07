@@ -240,12 +240,14 @@ include:
 .compile_assets:
   stage: compile
   extends: .node_ruby_runner
+  variables:
+    RAILS_ENV: production
   script:
     - bundle exec rake assets:precompile
   artifacts:
     expire_in: 1 day
     paths:
-      - public/assets
+      - public/vite
 
 # ----------------------------------------------------------------------------------------------------------------------
 # build stage
