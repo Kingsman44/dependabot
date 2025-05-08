@@ -1,29 +1,34 @@
 import { Controller } from "@hotwired/stimulus";
+import { jobs } from "~/api";
 
 // Connects to data-controller="job"
 export default class extends Controller {
   execute({ target }) {
-    const url = target.getAttribute("data-url");
-    this.fetch(url);
+    this.processResponse(jobs.execute(this.requestArgs(target)));
   }
 
   toggle({ target }) {
-    const url = target.value;
     const enabled = target.checked;
+    const args = this.requestArgs(target);
 
-    this.fetch(`${url}?enabled=${enabled}`);
+    this.processResponse(jobs.toggle({ ...args, data: { enabled: enabled } }));
   }
 
-  fetch(url) {
-    fetch(url, {
-      method: "PUT",
-      headers: {
-        "X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content
-      }
-    })
+  requestArgs(target) {
+    const jobId = target.getAttribute("data-jobid");
+
+    return {
+      params: { id: jobId },
+      responseAs: "response",
+      headers: { Accept: "text/html" }
+    };
+  }
+
+  processResponse(promise) {
+    promise
       .then((response) => response.text())
       .then((html) => {
-        const header = this.header();
+        const header = document.getElementById("header");
         header.insertAdjacentHTML("afterend", html);
 
         window.scrollTo({
@@ -31,9 +36,5 @@ export default class extends Controller {
           behavior: "smooth"
         });
       });
-  }
-
-  header() {
-    return document.getElementById("header");
   }
 }

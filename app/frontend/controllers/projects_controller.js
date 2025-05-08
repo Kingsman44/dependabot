@@ -1,10 +1,9 @@
 import { Controller } from "@hotwired/stimulus";
-import { projects } from "@/api";
+import { projects } from "~/api";
 
 // Connects to data-controller="projects"
 export default class extends Controller {
   static targets = ["tabPane"];
-  static values = { url: String };
 
   connect() {
     document.getElementById("filter-form").reset();
