@@ -7,14 +7,12 @@ ruby "~> 3.3"
 gem "anyway_config", "~> 2.7"
 gem "bcrypt", "~> 3.1"
 gem "bootsnap", ">= 1.4.2", require: false
-gem "dartsass-sprockets", "~> 3.2"
 gem "dependabot-omnibus", "0.311.0"
 gem "grape", "~> 2.3"
 gem "grape-entity", "~> 1.0"
 gem "grape-kaminari", "~> 0.4.5"
 gem "grape-swagger", "~> 2.1"
 gem "graphql-client", "~> 0.25.0"
-gem "importmap-rails", "~> 2.1"
 gem "json_schemer", "~> 2.4"
 gem "kaminari-actionview", "~> 1.2"
 gem "kaminari-mongoid", "~> 1.0"
@@ -36,12 +34,11 @@ gem "sentry-sidekiq", "~> 5.22", require: false
 gem "sidekiq", "~> 7.3.9"
 gem "sidekiq-alive-next", "~> 3.2.0", require: false
 gem "sidekiq-cron", "~> 2.2"
-gem "sprockets-rails", "~> 3.5"
 gem "stackprof", "~> 0.2.27", require: false
 gem "stimulus-rails", "~> 1.3"
 gem "terminal-table", "~> 4.0"
-gem "turbo-rails", "~> 2.0"
 gem "tzinfo-data", "~> 1.2025"
+gem "vite_rails", "~> 3.0"
 gem "warning", "~> 1.5", require: false
 gem "yabeda", "~> 0.13.0"
 gem "yabeda-prometheus", "~> 0.9.1"
@@ -76,12 +73,9 @@ end
 group :development do
   gem "grape-swagger-entity", "~> 0.6.1"
   gem "grape-swagger-representable", "~> 0.2.2"
+  gem "js_from_routes", "~> 4.0"
   gem "pry-rails", "~> 0.3.11"
   gem "semver2", "~> 3.4", require: false
   gem "solargraph", "~> 0.54.1", require: false
   gem "solargraph-rspec", "~> 0.5.1", require: false
-end
-
-group :assets do
-  gem "bootstrap", "~> 5.3"
 end

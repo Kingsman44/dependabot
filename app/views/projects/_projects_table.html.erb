@@ -35,14 +35,15 @@
                   <td>
                     <div class="form-check form-switch">
                       <%= check_box_tag "toggle",
-                                        toggle_project_job_path(project.id, job.id),
+                                        "checked",
                                         job.enabled,
                                         autocomplete: :off,
                                         class: "form-check-input",
                                         disabled: !admin?,
                                         data: {
                                           action: admin? ? "job#toggle" : nil,
-                                          testid: "toggle-switch"
+                                          testid: "toggle-switch",
+                                          jobid: job.id.to_s
                                         }
                       %>
                     </div>
@@ -66,13 +67,13 @@
                       <button class="btn btn-primary btn-sm me-1"
                               data-action="job#execute"
                               data-testid="execute-job-button"
-                              data-url="<%= execute_project_job_path(project.id, job.id) %>"
+                              data-jobid="<%= job.id.to_s %>"
                       >
                         Execute
                       </button>
                       <% end %>
                       <%= button_to "View Logs",
-                                    project_run_path(project.id, job.last_run.id),
+                                    run_path(job.last_run.id),
                                     method: :get,
                                     title: "View job logs",
                                     class: "btn btn-primary btn-sm",
