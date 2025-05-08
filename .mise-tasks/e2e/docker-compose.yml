@@ -36,8 +36,10 @@ services:
     environment:
       <<: *environment
       SETTINGS__APP_COMPONENT: "web"
+      VITE_RUBY_HOST: "0.0.0.0"
     ports:
       - 3000:3000
+      - 3037:3037
     volumes:
       - ${ROOT_DIR}:/home/dependabot/app
       - npm:/home/dependabot/app/node_modules

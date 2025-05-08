@@ -83,6 +83,6 @@ module ViewsHelper
     status = STATUS_ICONS.fetch(status, nil)
     return unless status
 
-    image_tag(status[:icon], title: status[:title], class: "status-icon", **args)
+    vite_image_tag("images/#{status[:icon]}", title: status[:title], class: "status-icon", **args)
   end
 end
