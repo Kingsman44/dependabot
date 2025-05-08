@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Update::JobsController, :anonymous_access, :integration, type: :request do
+describe JobsController, :anonymous_access, :integration, type: :request do
   include_context "with api helper"
 
   let(:project) { create(:project) }
@@ -13,7 +13,7 @@ describe Update::JobsController, :anonymous_access, :integration, type: :request
     end
 
     it "enqueues dependency update job", :aggregate_failures do
-      put("/projects/#{project.id}/jobs/#{update_job.id}/execute")
+      put("/jobs/#{update_job.id}/execute")
 
       expect_status(200)
       expect(UpdateRunnerJob).to have_received(:perform_later).with(
@@ -44,7 +44,7 @@ describe Update::JobsController, :anonymous_access, :integration, type: :request
     before do
       cron_job
 
-      put("/projects/#{project.id}/jobs/#{update_job.id}/toggle", params: { enabled: initial_status == "disabled" })
+      put("/jobs/#{update_job.id}/toggle", params: { enabled: initial_status == "disabled" })
     end
 
     context "with enabled param set to true" do
