@@ -336,8 +336,11 @@ include:
     RSPEC_TAGS: --tag standalone
     SETTINGS__STANDALONE: "true"
 
+# unit tests require node to render the templates
 .unit-test-service:
-  extends: .rspec_runner
+  extends:
+    - .rspec_runner
+    - .node_ruby_runner
   variables:
     RSPEC_TAGS: --tag ~standalone
     SETTINGS__STANDALONE: "false"
