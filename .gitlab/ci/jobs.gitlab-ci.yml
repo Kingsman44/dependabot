@@ -248,7 +248,8 @@ include:
   artifacts:
     expire_in: 1 day
     paths:
-      - public/vite
+      - public/assets
+      - public/.vite
 
 # ----------------------------------------------------------------------------------------------------------------------
 # build stage
