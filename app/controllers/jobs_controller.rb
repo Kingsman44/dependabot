@@ -6,10 +6,8 @@ class JobsController < ApplicationController
   def execute
     check_access!
 
-    project = Project.find(job.project_id)
-
     UpdateRunnerJob.perform_later(
-      project_name: project.name,
+      project_name: job.project.name,
       package_ecosystem: job.package_ecosystem,
       directory: job.directory
     )
