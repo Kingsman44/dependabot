@@ -28,8 +28,8 @@ $compose_cmd up -d --force-recreate --scale web=0 --scale sidekiq=0 --scale setu
 
 echo ""
 info "Running migrations and dependency install"
-$compose_cmd up setup
+$compose_cmd up --build setup
 
 echo ""
 info "Starting rails service"
-$compose_cmd up web sidekiq
+$compose_cmd up --build web sidekiq

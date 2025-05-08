@@ -21,15 +21,13 @@ Rails.application.routes.draw do
   delete "logout", to: "sessions#destroy"
 
   resources :projects, only: %i[index create update destroy] do
-    scope module: :update do
-      resources :jobs, only: [] do
-        put "execute", on: :member
-        put "toggle", on: :member
-      end
-
-      resources :runs, only: [:show]
-    end
+    get "table", on: :collection, concerns: :paginatable, export: true
   end
 
-  get "/projects/table", to: "projects#table", concerns: :paginatable, as: "projects_table"
+  resources :jobs, only: [], export: true do
+    put "execute", on: :member
+    put "toggle", on: :member
+  end
+
+  resources :runs, only: [:show]
 end
