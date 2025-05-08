@@ -19,7 +19,7 @@
       <% end %>
     </div>
     <%= render partial: "add_project" if admin? %>
-    <div data-controller="projects" data-projects-url-value=<%= projects_table_path %>>
+    <div data-controller="projects">
       <div class="row bottom-border mt-3 mb-3">
         <ul class="nav nav-tabs bottom-border-0">
           <li class="nav-item" role="presentation">
@@ -29,7 +29,7 @@
             <button class="nav-link project-tab" title="Projects without configuration" id="inactive-tab" data-bs-toggle="tab" data-bs-target="#inactive" type="button" data-action="projects#selectTab">Inactive</button>
           </li>
           <li class="ms-auto">
-            <%= form_with url: projects_table_path,
+            <%= form_with url: table_projects_path,
                           method: :get,
                           id: "filter-form",
                           data: { action: "projects#filter" },
