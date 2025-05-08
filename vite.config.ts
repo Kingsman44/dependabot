@@ -5,6 +5,7 @@ import StimulusHMR from "vite-plugin-stimulus-hmr";
 
 export default defineConfig({
   plugins: [RubyPlugin(), StimulusHMR(), FullReload(["app/views/**/*", "config/routes.rb", "app/controllers/**/*"])],
+  // TODO: Remove deprecation ignore after migrating away from bootstrap
   css: {
     preprocessorOptions: {
       scss: {
