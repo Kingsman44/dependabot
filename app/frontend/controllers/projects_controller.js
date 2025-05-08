@@ -19,8 +19,9 @@ export default class extends Controller {
   selectPage(event) {
     event.preventDefault();
 
-    const formData = new URLSearchParams(new FormData(event.target));
-    this.renderProjectsTable(Object.fromEntries(formData.entries()), this.currentlyActiveTabPane().id);
+    const url = event.currentTarget.href;
+    const params = new URL(url).searchParams.entries();
+    this.renderProjectsTable(Object.fromEntries(params), this.currentlyActiveTabPane().id);
   }
 
   filter(event) {
