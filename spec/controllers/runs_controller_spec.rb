@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Update::RunsController, :anonymous_access, :integration, type: :request do
+describe RunsController, :anonymous_access, :integration, type: :request do
   include_context "with api helper"
 
   let(:project) { create(:project) }
