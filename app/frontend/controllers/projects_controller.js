@@ -35,7 +35,7 @@ export default class extends Controller {
 
   renderProjectsTable(params, id) {
     projects
-      .table({ query: params, responseAs: "response", headers: { Accept: "text/html" } })
+      .all({ query: params, responseAs: "response", headers: { Accept: "text/html" } })
       .then((response) => {
         if (!response.ok) {
           throw new Error(`Server responded with status: ${response.status}, ${response.statusText}`);

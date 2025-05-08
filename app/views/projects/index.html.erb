@@ -29,7 +29,7 @@
             <button class="nav-link project-tab" title="Projects without configuration" id="inactive-tab" data-bs-toggle="tab" data-bs-target="#inactive" type="button" data-action="projects#selectTab">Inactive</button>
           </li>
           <li class="ms-auto">
-            <%= form_with url: table_projects_path,
+            <%= form_with url: all_projects_path,
                           method: :get,
                           id: "filter-form",
                           data: { action: "projects#filter" },

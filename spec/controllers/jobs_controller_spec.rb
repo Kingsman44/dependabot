@@ -13,7 +13,7 @@ describe JobsController, :anonymous_access, :integration, type: :request do
     end
 
     it "enqueues dependency update job", :aggregate_failures do
-      put("/jobs/#{update_job.id}/execute")
+      put("/projects/jobs/#{update_job.id}/execute")
 
       expect_status(200)
       expect(UpdateRunnerJob).to have_received(:perform_later).with(
@@ -44,7 +44,7 @@ describe JobsController, :anonymous_access, :integration, type: :request do
     before do
       cron_job
 
-      put("/jobs/#{update_job.id}/toggle", params: { enabled: initial_status == "disabled" })
+      put("/projects/jobs/#{update_job.id}/toggle", params: { enabled: initial_status == "disabled" })
     end
 
     context "with enabled param set to true" do

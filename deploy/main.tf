@@ -147,7 +147,6 @@ resource "helm_release" "dependabot" {
               "/projects",
               "/api",
               "/sidekiq",
-              "/jobs/",
               "/assets/"
             ]
           }

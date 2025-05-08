@@ -6,10 +6,10 @@ class ProjectsController < ApplicationController
   # @return [void]
   def index; end
 
-  # Render projects table
+  # Render all projects as a table element
   #
   # @return [void]
-  def table
+  def all
     query = params[:active] == "true" ? { configuration: { "$ne" => nil } } : { configuration: nil }
     projects = if params[:project_name].blank?
                  Project.where(query).order(name: :asc).page(params[:page])
