@@ -41,7 +41,7 @@ unless AppConfig.standalone?
 
     desc "Update GitHub GraphQL schema"
     task(update_github_schema: :environment) do
-      GraphQL::Client.dump_schema(Github::GraphqlHelper::HTTPAdapter, "db/schemas/github_schema.json")
+      GraphQL::Client.dump_schema(Github::GraphqlHelper::HTTPAdapter, "config/schemas/github/github_schema.json")
     end
 
     desc "Update local vulnerability database"

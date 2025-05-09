@@ -43,7 +43,7 @@ module Schemas
     # @return [Hash]
     def configuration_schema
       @configuration_schema ||= JSON.parse(
-        File.read(Rails.root.join("config/schemas/configuration.schema.json").to_s)
+        File.read(Rails.root.join("config/schemas/dependabot/configuration.schema.json").to_s)
       )
     end
 
@@ -70,7 +70,7 @@ module Schemas
     # @return [Hash]
     def registries_hex_schema
       @registries_hex_schema ||= JSON.parse(
-        File.read(Rails.root.join("config/schemas/registries/hex.schema.json").to_s)
+        File.read(Rails.root.join("config/schemas/dependabot/registries/hex.schema.json").to_s)
       )
     end
 
@@ -79,7 +79,7 @@ module Schemas
     # @return [Hash]
     def registries_key_schema
       @registries_key_schema ||= JSON.parse(
-        File.read(Rails.root.join("config/schemas/registries/key.schema.json").to_s)
+        File.read(Rails.root.join("config/schemas/dependabot/registries/key.schema.json").to_s)
       )
     end
 
@@ -88,7 +88,7 @@ module Schemas
     # @return [Hash]
     def registries_no_auth_schema
       @registries_no_auth_schema ||= JSON.parse(
-        File.read(Rails.root.join("config/schemas/registries/no-auth.schema.json").to_s)
+        File.read(Rails.root.join("config/schemas/dependabot/registries/no-auth.schema.json").to_s)
       )
     end
 
@@ -97,7 +97,7 @@ module Schemas
     # @return [Hash]
     def registries_password_schema
       @registries_password_schema ||= JSON.parse(
-        File.read(Rails.root.join("config/schemas/registries/password.schema.json").to_s)
+        File.read(Rails.root.join("config/schemas/dependabot/registries/password.schema.json").to_s)
       )
     end
 
@@ -106,7 +106,7 @@ module Schemas
     # @return [Hash]
     def registries_token_schema
       @registries_token_schema ||= JSON.parse(
-        File.read(Rails.root.join("config/schemas/registries/token.schema.json").to_s)
+        File.read(Rails.root.join("config/schemas/dependabot/registries/token.schema.json").to_s)
       )
     end
 
