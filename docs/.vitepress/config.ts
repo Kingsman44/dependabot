@@ -110,7 +110,7 @@ export default defineConfig({
     ]
   },
   buildEnd: () => {
-    const source = resolve(__dirname, "../../config/schemas/configuration.schema.json");
+    const source = resolve(__dirname, "../../config/schemas/dependabot/configuration.schema.json");
     const target = resolve(__dirname, "../../vitepress/dependabot-gitlab-schema.json");
     copyFileSync(source, target);
   }
