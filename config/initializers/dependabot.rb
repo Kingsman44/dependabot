@@ -103,29 +103,6 @@ module SharedHelpersPatch
   end
 end
 
-module URIConstantOverride
-  def self.included(base)
-    uri_module = Module.new do
-      def self.method_missing(method_name, *args, &block)
-        if ::URI.respond_to?(method_name)
-          ::URI.send(method_name, *args, &block)
-        else
-          super
-        end
-      end
-
-      def self.respond_to_missing?(method_name, include_private = false)
-        ::URI.respond_to?(method_name, include_private) || super
-      end
-
-      # Latest version of URI uses RFC 3986 parser which does not work in dependabot-core
-      const_set(:DEFAULT_PARSER, ::URI::RFC2396_PARSER)
-    end
-
-    base.const_set(:URI, uri_module)
-  end
-end
-
 # Dependabot patches
 #
 module Dependabot
@@ -145,24 +122,6 @@ module Dependabot
   module SharedHelpers
     class << self
       prepend ::SharedHelpersPatch
-    end
-  end
-
-  module Composer
-    module Helpers
-      include ::URIConstantOverride
-    end
-  end
-
-  module Python
-    module Package
-      include ::URIConstantOverride
-    end
-  end
-
-  module Uv
-    module Package
-      include ::URIConstantOverride
     end
   end
 
