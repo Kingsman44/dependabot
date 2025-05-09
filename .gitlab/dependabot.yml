@@ -5,19 +5,19 @@ update-options:
   auto-approve: true
   auto-merge:
     merge-train: true
+  commit-message:
+    trailers:
+      - changelog: dependency
+    trailers-development:
+      - changelog: dev-dependency
+    trailers-security:
+      - changelog: security
 updates:
   - package-ecosystem: bundler
     directory: /
     schedule:
       interval: daily
       time: '10:00'
-    commit-message:
-      trailers:
-        - changelog: dependency
-      trailers-development:
-        - changelog: dev-dependency
-      trailers-security:
-        - changelog: security
     auto-merge:
       ignore:
         - dependency-name: "*"
@@ -55,9 +55,6 @@ updates:
     directory: /
     schedule:
       interval: weekly
-    commit-message:
-      trailers:
-        - changelog: dev-dependency
   - package-ecosystem: terraform
     directory: /deploy
     schedule:
