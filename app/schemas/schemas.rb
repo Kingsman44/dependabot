@@ -43,7 +43,7 @@ module Schemas
     # @return [Hash]
     def configuration_schema
       @configuration_schema ||= JSON.parse(
-        File.read(Rails.root.join("config/schemas/dependabot/dependabot/configuration.schema.json").to_s)
+        File.read(Rails.root.join("config/schemas/dependabot/configuration.schema.json").to_s)
       )
     end
 
