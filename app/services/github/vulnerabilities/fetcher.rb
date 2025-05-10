@@ -75,7 +75,7 @@ module Github
       def initialize(package_ecosystem)
         @package_ecosystem = package_ecosystem
         @advisory_ecosystem = PACKAGE_ECOSYSTEMS.fetch(package_ecosystem)
-        @max_retries = 1
+        @max_retries = 2
       end
 
       # :reek:DuplicateMethodCall
@@ -137,19 +137,23 @@ module Github
         end
       end
 
-      # Retry on github querry error
+      # Retry on github query error with exponential backoff
       #
       # @return [Object]
       def retry_query_failures
         retry_attempt = 0
+        base_delay = 1 # Initial delay in seconds
 
         begin
           yield
-        rescue QueryError => e
+        rescue QueryError, EOFError => e
           retry_attempt += 1
           raise unless retry_attempt <= max_retries
 
-          log(:warn, "  graphql query failed with: '#{e}'. Retrying...")
+          # Calculate exponential backoff delay (1s, 2s, 4s, etc.)
+          delay = base_delay * (2**(retry_attempt - 1))
+          log(:warn, "  graphql query failed with: '#{e}'. Retrying in #{delay} seconds...")
+          sleep delay
           retry
         end
       end
