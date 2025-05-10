@@ -30,11 +30,12 @@ describe Webhooks::PipelineEventHandler, :integration do
   end
 
   let(:merge_request) { project.merge_requests.first }
+  let(:mr_iid) { merge_request.iid }
   let(:auto_merge) { true }
 
   def event_result(
     name: project.name,
-    iid: merge_request.iid,
+    iid: mr_iid,
     source: "merge_request_event",
     status: "success",
     merge: "can_be_merged",
@@ -47,7 +48,8 @@ describe Webhooks::PipelineEventHandler, :integration do
       mr_iid: iid,
       merge_status: merge,
       source_project_id: 1,
-      target_project_id: target_project_id
+      target_project_id: target_project_id,
+      pipeline_id: 1
     )
   end
 
@@ -58,24 +60,36 @@ describe Webhooks::PipelineEventHandler, :integration do
   context "with actionable conditions" do
     context "with merge train" do
       let(:auto_merge) { { "merge-train" => true } }
+      let(:ref) { "some-ref" }
 
       before do
         allow(gitlab).to receive(:add_merge_request_to_merge_train)
+        allow(gitlab).to receive(:pipeline).with(project.name, 1)
+                                           .and_return(Gitlab::ObjectifiedHash.new({ "ref" => ref }))
       end
 
       it "adds merge request to merge train" do
-        expect(event_result).to eq({ merge_request_accepted: true })
+        expect(event_result).to eq({ skipped: false, message: "Merge request !#{mr_iid} added to merge train" })
         expect(gitlab).to have_received(:add_merge_request_to_merge_train).with(
           project.name,
           merge_request.iid,
           squash: false
         )
       end
+
+      context "with event from merge train pipeline" do
+        let(:ref) { "refs/merge-requests/1/train" }
+
+        it "skips event from merge train pipeline" do
+          expect(event_result).to eq({ message: "Merge request is already in merge train", skipped: true })
+          expect(gitlab).not_to have_received(:add_merge_request_to_merge_train)
+        end
+      end
     end
 
     context "without merge train" do
       it "accepts merge request" do
-        expect(event_result).to eq({ merge_request_accepted: true })
+        expect(event_result).to eq({ skipped: false, message: "Merge request !#{mr_iid} accepted" })
         expect(gitlab).to have_received(:accept_merge_request).with(project.name, merge_request.iid, squash: false)
       end
     end
