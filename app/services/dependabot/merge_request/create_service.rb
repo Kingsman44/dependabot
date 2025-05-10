@@ -120,7 +120,7 @@ module Dependabot
 
         gitlab.approve_merge_request(mr.project_id, mr.iid)
         log(:info, "  approved merge request")
-      rescue Gitlab::Error => e
+      rescue Gitlab::Error::Error => e
         log_error(e, message_prefix: "  failed to approve merge request")
       end
 

@@ -89,8 +89,10 @@ module Gitlab
                  .filter_map { |label| create_vulnerability_label(project.name, label) }
                  .join(",")
 
-        gitlab.update_merge_request(project.name, mr.iid, add_labels: labels)
+        gitlab.update_merge_request(target_project_id || project.name, mr.iid, add_labels: labels)
       rescue Gitlab::Error::Error => e
+        return log(:warn, "Failed to add severity label on target project") if target_project_id
+
         log_error(e, message_prefix: "Failed to add severity labels to merge request #{mr.web_url}")
       end
 
