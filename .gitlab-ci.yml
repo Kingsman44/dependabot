@@ -143,7 +143,7 @@ build-ecosystem-multiarch-images:
 rubocop:
   extends:
     - .rubocop
-    - .rules:main
+    - .rules:static-ruby
   needs:
     - job: cache-ruby
       optional: true
@@ -151,7 +151,7 @@ rubocop:
 reek:
   extends:
     - .reek
-    - .rules:main
+    - .rules:static-ruby
   needs:
     - job: cache-ruby
       optional: true

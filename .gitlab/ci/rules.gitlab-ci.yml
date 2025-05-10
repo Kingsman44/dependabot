@@ -70,10 +70,6 @@
   - deploy/*.tf
   - deploy/.terraform.lock.hcl
 
-.agent_changes: &agent_changes
-  - deploy/agent/values.yaml
-  - .gitlab/script/update-agent.sh
-
 .e2e_test_changes: &e2e_test_changes
   - app/javascript/**/*
   - app/assets/**/*
@@ -92,6 +88,9 @@
 
 .config_changes: &config_changes
   - config/**/*
+
+.standalone_pipeline_changes: &standalone_pipeline_changes
+  - .gitlab/ci/standalone/*
 
 # ======================================================================================================================
 # Rules
@@ -142,6 +141,8 @@
     - <<: *core-update-version-bump
       variables:
         LATEST_TAG: latest
+    - <<: *mr
+      changes: *standalone_pipeline_changes
     - *mr-build-arm-images
 
 # ---------------------------------------------------------------------------------------------
@@ -176,6 +177,8 @@
       changes: *config_changes
     - <<: *mr
       changes: *e2e_test_changes
+    - <<: *mr
+      changes: *standalone_pipeline_changes
 
 .rules:build-core-image:
   rules:
@@ -252,13 +255,27 @@
 # ---------------------------------------------------------------------------------------------
 # Static analysis stage rules
 # ---------------------------------------------------------------------------------------------
+.rules:static-ruby:
+  rules:
+    - *main
+    - *release
+    - <<: *mr
+      changes:
+        - '**/*.rb'
+
 .rules:sast:
   rules:
     - <<: *fork
       when: never
     - <<: *merge_train
       when: never
-    - !reference [.rules:main, rules]
+    - *main
+    - *release
+    - <<: *mr
+      changes:
+        - '**/*.rb'
+        - '**/*.js'
+        - '**/*.ts'
 
 .rules:dependency-scan:
   rules:
