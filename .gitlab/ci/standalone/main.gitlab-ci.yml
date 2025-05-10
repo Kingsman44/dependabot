@@ -10,6 +10,9 @@ include:
     dependabot_gitlab_version: ${CI_COMMIT_REF_SLUG}-${CI_COMMIT_SHORT_SHA}
     image_registry_separator: "/"
 
+default:
+  interruptible: true
+
 .dependabot-gitlab:
   variables:
     PROJECT_PATH: $CI_PROJECT_NAMESPACE/testing/standalone-test
@@ -53,5 +56,17 @@ docker:
 pip:
   variables:
     DIRECTORY: "/python"
+  rules:
+    - when: always
+
+composer:
+  variables:
+    DIRECTORY: "/composer"
+  rules:
+    - when: always
+
+terraform:
+  variables:
+    DIRECTORY: "/terraform"
   rules:
     - when: always
