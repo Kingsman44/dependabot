@@ -2,7 +2,8 @@
   "object_kind": "pipeline",
   "object_attributes":{
      "source": "merge_request_event",
-     "status": "success"
+     "status": "success",
+     "id": 1
   },
    "merge_request": {
      "iid": 1,
