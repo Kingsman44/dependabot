@@ -7,14 +7,19 @@ module Webhooks
     # @param [String] source
     # @param [String] status
     # @param [String] project
-    # @param [Number] mr_iid
     # @param [String] merge_status
+    # @param [String] project_name
+    # @param [Number] mr_iid
+    # @param [Number] pipeline_id
+    # @param [Number] source_project_id
+    # @param [Number] target_project_id
     def initialize(**args)
       super(args[:project_name])
 
       @source = args[:source]
       @status = args[:status]
       @mr_iid = args[:mr_iid]
+      @pipeline_id = args[:pipeline_id]
       @merge_status = args[:merge_status]
       @source_project_id = args[:source_project_id]
       @target_project_id = args[:target_project_id]
@@ -39,16 +44,15 @@ module Webhooks
                 :status,
                 :merge_status,
                 :source_project_id,
-                :target_project_id
+                :target_project_id,
+                :pipeline_id
 
     # Accept merge request
     #
     # @return [Hash]
     def accept
       log(:info, "Accepting merge request !#{mr_iid}")
-      merge_train? ? add_to_merge_train : merge
-
-      { merge_request_accepted: true }
+      merge_train_enabled? ? add_to_merge_train : merge
     end
 
     # Accept mr and merge immediately
@@ -57,6 +61,9 @@ module Webhooks
     def merge
       g_mr = gitlab.accept_merge_request(project_name, mr_iid, squash: mr.squash).to_h
       raise "Failed to accept merge request !#{mr_iid}. Error: #{g_mr['merge_error']}" if g_mr["merge_error"].present?
+
+      log(:info, "Merge request !#{mr_iid} accepted")
+      success_response("Merge request !#{mr_iid} accepted")
     rescue Gitlab::Error::MethodNotAllowed => e
       raise "Failed to accept merge request !#{mr_iid}. Error: #{e.message}"
     end
@@ -65,12 +72,16 @@ module Webhooks
     #
     # @return [void]
     def add_to_merge_train
+      if merge_train?
+        log(:info, "Merge request !#{mr_iid} is already in merge train")
+        return skip_response("Merge request is already in merge train")
+      end
+
       gitlab.add_merge_request_to_merge_train(project_name, mr_iid, squash: mr.squash)
-    rescue Gitlab::Error::BadRequest => e
-      # TODO: Handle pipeline event from merge train pipeline
-      # Currently there is no way to distinguish between merge train pipeline and normal merge request pipeline
-      # This causes to trigger adding to merge train pipeline based on the result of merge train pipeline itself
-      log(:debug, "Failed to add merge request to merge train !#{mr_iid}. Error: #{e.message}")
+      log(:info, "Merge request !#{mr_iid} added to merge train")
+      success_response("Merge request !#{mr_iid} added to merge train")
+    rescue Gitlab::Error => e
+      raise "Failed to accept merge request !#{mr_iid}. Error: #{e.message}"
     end
 
     # Is a merge request pipeline
@@ -80,7 +91,7 @@ module Webhooks
       source == "merge_request_event"
     end
 
-    # Successfull pipeline
+    # Successful pipeline
     #
     # @return [Boolean]
     def success?
@@ -101,10 +112,18 @@ module Webhooks
       source_project_id != target_project_id
     end
 
-    # Merge train option set?
+    # Pipeline event is from merge train
     #
     # @return [Boolean]
     def merge_train?
+      # TODO: Check if info if pipeline event is from merge train could be added upstream in GitLab
+      gitlab.pipeline(project_name, pipeline_id).ref&.end_with?("train")
+    end
+
+    # Merge train option set?
+    #
+    # @return [Boolean]
+    def merge_train_enabled?
       project.configuration
              .entry(package_ecosystem: mr.package_ecosystem, directory: mr.directory)
              .dig(:auto_merge, :merge_train)
@@ -119,6 +138,13 @@ module Webhooks
       @mr ||= project.merge_requests.find_by(iid: mr_iid, state: "opened")
     rescue Mongoid::Errors::DocumentNotFound
       raise MrNotFoundError, "Not dependency update merge request"
+    end
+
+    # Default successful response
+    #
+    # @return [Hash]
+    def success_response(message)
+      { skipped: false, message: message }
     end
   end
 end

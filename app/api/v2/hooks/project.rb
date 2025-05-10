@@ -57,6 +57,7 @@ module V2
             project_name: project_name,
             source: params.dig(:object_attributes, :source),
             status: params.dig(:object_attributes, :status),
+            pipeline_id: params.dig(:object_attributes, :id),
             mr_iid: params.dig(:merge_request, :iid),
             merge_status: params.dig(:merge_request, :merge_status),
             source_project_id: params.dig(:merge_request, :source_project_id),
@@ -116,6 +117,7 @@ module V2
           optional :discussion_id, type: String, desc: "Comment discussion id"
           # Pipeline attributes
           optional :status, type: String, desc: "Pipeline status"
+          optional :id, type: Integer, desc: "Pipeline id"
         end
       end
 
