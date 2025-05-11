@@ -103,13 +103,14 @@ describe "rake" do # rubocop:disable RSpec/DescribeClass
     end
   end
 
-  describe "dependabot:notify_release" do
+  describe "dependabot:update_single_dependency" do
     let(:args) do
       {
         dependency_name: "rspec",
-        package_ecosystem: "bundler",
         project_name: "test-project",
-        ignore_rules: false
+        package_ecosystem: "bundler",
+        directory: "/",
+        force_recreate: false
       }
     end
 
@@ -121,10 +122,11 @@ describe "rake" do # rubocop:disable RSpec/DescribeClass
       task.invoke(*args.values)
 
       expect(Job::Triggers::NotifyRelease).to have_received(:call).with(
-        args[:dependency_name],
-        args[:package_ecosystem],
-        args[:project_name],
-        args[:ignore_rules]
+        dependency_name: args[:dependency_name],
+        package_ecosystem: args[:package_ecosystem],
+        project_name: args[:project_name],
+        directory: args[:directory],
+        force_recreate: args[:force_recreate]
       )
     end
   end

@@ -113,7 +113,8 @@ describe Dependabot::Update::Runner, :integration do
       fetcher: fetcher,
       config_entry: config_entry,
       updated_dependency: updated_rspec,
-      credentials: kind_of(Array)
+      credentials: kind_of(Array),
+      recreate: false
     }
   end
 
@@ -123,7 +124,8 @@ describe Dependabot::Update::Runner, :integration do
       fetcher: fetcher,
       config_entry: config_entry,
       updated_dependency: updated_config,
-      credentials: kind_of(Array)
+      credentials: kind_of(Array),
+      recreate: false
     }
   end
 

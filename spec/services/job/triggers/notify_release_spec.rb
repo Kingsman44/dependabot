@@ -2,7 +2,12 @@
 
 describe Job::Triggers::NotifyRelease do
   subject(:trigger_update) do
-    described_class.call(dependency_name, package_ecosystem, project_name, ignore_rules)
+    described_class.call(
+      dependency_name: dependency_name,
+      package_ecosystem: package_ecosystem,
+      project_name: project_name,
+      ignore_rules: ignore_rules
+    )
   end
 
   let(:dependency_name) { "rspec" }
@@ -10,6 +15,7 @@ describe Job::Triggers::NotifyRelease do
   let(:directory) { "/" }
   let(:project_name) { nil }
   let(:ignore_rules) { true }
+  let(:force_recreate) { false }
 
   let(:project) { build(:project) }
 
@@ -27,7 +33,8 @@ describe Job::Triggers::NotifyRelease do
         package_ecosystem: package_ecosystem,
         directory: "/",
         project_name: project.name,
-        ignore_rules: ignore_rules
+        ignore_rules: ignore_rules,
+        force_recreate: force_recreate
       )
     end
   end
@@ -58,7 +65,8 @@ describe Job::Triggers::NotifyRelease do
         package_ecosystem: package_ecosystem,
         directory: "/",
         project_name: project.name,
-        ignore_rules: ignore_rules
+        ignore_rules: ignore_rules,
+        force_recreate: force_recreate
       )
     end
   end
