@@ -40,12 +40,14 @@ module Dependabot
         directory:,
         dependency_name: nil,
         ignore_rules: false,
+        force_recreate: false,
         run_id: nil
       )
         super(project_name: project_name, ignore_rules: ignore_rules, dependency_name: dependency_name, run_id: run_id)
 
         @package_ecosystem = package_ecosystem
         @directory = directory
+        @force_recreate = force_recreate
       end
 
       # Create or update mr's for dependencies
@@ -66,7 +68,7 @@ module Dependabot
 
       private
 
-      attr_reader :package_ecosystem, :directory
+      attr_reader :package_ecosystem, :directory, :force_recreate
 
       # Project
       #
@@ -168,7 +170,8 @@ module Dependabot
           fetcher: fetcher,
           config_entry: config_entry,
           updated_dependency: updated_dependency,
-          credentials: credentials
+          credentials: credentials,
+          recreate: force_recreate
         )&.iid
 
         if iid

@@ -217,14 +217,24 @@ namespace :dependabot do
   end
 
   desc "Trigger updates for specific dependency"
-  task(:notify_release,
-       %i[dependency_name package_ecosystem project_name ignore_rules] => :environment) do |_task, args|
+  task(
+    :update_single_dependency, %i[
+      dependency_name
+      project_name
+      package_ecosystem
+      directory
+      force_recreate
+    ] => :environment
+  ) do |_task, args|
     include ApplicationHelper
 
-    Job::Triggers::NotifyRelease.call(args[:dependency_name],
-                                      args[:package_ecosystem],
-                                      args[:project_name],
-                                      args[:ignore_rules])
+    Job::Triggers::NotifyRelease.call(
+      dependency_name: args[:dependency_name],
+      package_ecosystem: args[:package_ecosystem],
+      project_name: args[:project_name],
+      directory: args[:directory],
+      force_recreate: args[:force_recreate]
+    )
   rescue StandardError => e
     log_error(e)
 
