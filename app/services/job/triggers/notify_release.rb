@@ -5,10 +5,19 @@ module Job
     class NotifyRelease < ApplicationService
       using Rainbow
 
-      def initialize(dependency_name, package_ecosystem, project_name, ignore_rules)
+      def initialize(
+        dependency_name:,
+        package_ecosystem:,
+        project_name:,
+        directory: nil,
+        force_recreate: false,
+        ignore_rules: false
+      )
         @dependency_name = dependency_name
         @package_ecosystem = package_ecosystem
         @project_name = project_name
+        @directory = directory
+        @force_recreate = force_recreate
         @ignore_rules = ignore_rules
       end
 
@@ -29,6 +38,7 @@ module Job
               package_ecosystem: package_ecosystem,
               directory: config[:directory],
               project_name: config[:project_name],
+              force_recreate: force_recreate,
               ignore_rules: ignore_rules
             )
           rescue StandardError => e
@@ -42,14 +52,21 @@ module Job
 
       private
 
-      attr_reader :dependency_name, :package_ecosystem, :project_name, :ignore_rules
+      attr_reader :dependency_name,
+                  :package_ecosystem,
+                  :project_name,
+                  :ignore_rules,
+                  :directory,
+                  :force_recreate
 
       # Configurations for ecosystem
       #
       # @return [Array]
       def configurations
         (project_name ? ::Project.where(name: project_name) : ::Project.all).map do |project|
-          configs = project.configuration&.entries(package_ecosystem: package_ecosystem)
+          args = { package_ecosystem: package_ecosystem }
+          args[:directory] = directory if directory.present?
+          configs = project.configuration&.entries(**args)
           next if configs.blank?
 
           configs.map { |conf| { project_name: project.name, directory: conf[:directory] } }

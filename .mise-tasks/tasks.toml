@@ -53,14 +53,14 @@ description = "Restore the database from a dump"
 run = "mongorestore"
 
 # ======================================================================
-# E2E testing
+# e2e testing
 # ======================================================================
 ["e2e:chromium"]
 description = "Install playwright chromium dependency"
 run = "bunx playwright install chromium"
 
 # ======================================================================
-# dependencies
+# common
 # ======================================================================
 ["bun"]
 description = "Install node dependencies"
@@ -73,3 +73,8 @@ run = "bundle install"
 ["setup"]
 description = "Setup dev environment"
 run = "bin/setup --skip-server"
+
+["rspec"]
+description = "Run rspec tests with test containers disabled"
+env = { TESTCONTAINERS_DISABLED = "true" }
+run = "bundle exec rspec"
