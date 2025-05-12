@@ -1,3 +1,33 @@
+## 3.52.0-alpha.1 (2025-05-12)
+
+### 🚀 New features (1 change)
+
+- [Add rake task to trigger single dependency update](dependabot-gitlab/dependabot@81730140faa5f2f06e597f31e3b435e1a677d7c4) by @andrcuns. See merge request dependabot-gitlab/dependabot!3674
+
+### 🐞 Bug Fixes (4 changes)
+
+- [Fix error handling in automated approve](dependabot-gitlab/dependabot@abcd7d7a287fc92e95b9a4f3b459f530185cc429) by @andrcuns. See merge request dependabot-gitlab/dependabot!3670
+- [Use correct project when adding severity labels](dependabot-gitlab/dependabot@90a92dd93d81e4bdc84ea4d52012d07f7c8a72ce) by @andrcuns. See merge request dependabot-gitlab/dependabot!3670
+- [Correctly skip merge train pipeline events ](dependabot-gitlab/dependabot@5713bdbc59e60fa1faf3989b66ea84cb6f3630c6) by @andrcuns. See merge request dependabot-gitlab/dependabot!3669
+- [Improve error handling and add exponential backoff for vulnerability fetching](dependabot-gitlab/dependabot@d85a4b8f8389e7fc96abce928602ad71e3494edc) by @andrcuns. See merge request dependabot-gitlab/dependabot!3667
+
+### 📦🔧 Development dependency updates (1 change)
+
+- [Bump grape-swagger-entity from 0.6.1 to 0.6.2](dependabot-gitlab/dependabot@37bb1295fe3185d55b72450ab240a12f370c61a9) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3671
+
+### 🔧 CI changes (1 change)
+
+- [Add terraform and composer to standalone e2e tests](dependabot-gitlab/dependabot@7082e93adb52e8de808736d37c71ee4c5bd40016) by @andrcuns. See merge request dependabot-gitlab/dependabot!3668
+
+### 🧰 Maintenance (1 change)
+
+- [Move all json schemas to one common schemas folder](dependabot-gitlab/dependabot@7c52cc6ec5d89ccae3c8b1c3c4fce03bf1876012) by @andrcuns. See merge request dependabot-gitlab/dependabot!3666
+
+### 🚀 Deployment changes (2 changes)
+
+- [Simplify ingress setup](dependabot-gitlab/dependabot@3a9bfa58f16f3b94547dbdd16675c6335d8965c4) by @andrcuns. See merge request dependabot-gitlab/dependabot!3672
+- [Bump gitlab-org/cluster-integration/gitlab-agent/agentk in /deploy/agent](dependabot-gitlab/dependabot@f8460057a66963a2b7ba9387c169b0dc1b486947) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3664
+
 ## 3.51.0-alpha.1 (2025-05-09)
 
 ### ⚠️ Security updates (2 changes)
