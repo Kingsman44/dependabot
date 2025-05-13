@@ -1,3 +1,21 @@
+## 3.52.1-alpha.1 (2025-05-13)
+
+### 🐞 Bug Fixes (1 change)
+
+- [Correctly handle configuration fetching for single dep update task](dependabot-gitlab/dependabot@a87a548f864b63ff5bf4c058645a15849929ae17) by @andrcuns. See merge request dependabot-gitlab/dependabot!3678
+
+### 📦 Dependency updates (1 change)
+
+- [Bump sidekiq-cron from 2.2.0 to 2.3.0](dependabot-gitlab/dependabot@92f058bdb58a1f94c064da6cfb97e0b806427cd6) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3676
+
+### 📦🔧 Development dependency updates (1 change)
+
+- [Bump solargraph from 0.54.2 to 0.54.3](dependabot-gitlab/dependabot@0c8062dfb72a5001585379d2e0127cb305df8416) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3677
+
+### 🧰 Maintenance (1 change)
+
+- [Reduce verbosity of regctl copy command](dependabot-gitlab/dependabot@b92f8a9d11c8f5c40629c1f1629715d501746d84) by @andrcuns.
+
 ## 3.52.0-alpha.1 (2025-05-12)
 
 ### 🚀 New features (1 change)
