@@ -78,3 +78,8 @@ run = "bin/setup --skip-server"
 description = "Run rspec tests with test containers disabled"
 env = { TESTCONTAINERS_DISABLED = "true" }
 run = "bundle exec rspec"
+
+["rspec-standalone"]
+description = "Run rspec tests for standalone app mode"
+env = { TESTCONTAINERS_DISABLED = "true", SETTINGS__STANDALONE = "true" }
+run = "bundle exec rspec"

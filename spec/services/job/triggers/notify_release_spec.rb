@@ -82,4 +82,26 @@ describe Job::Triggers::NotifyRelease do
       )
     end
   end
+
+  context "with standalone mode", :standalone do
+    let(:project_name) { project.name }
+    let(:configuration) { project.configuration }
+
+    before do
+      allow(Dependabot::Config::Fetcher).to receive(:call).and_return(configuration)
+    end
+
+    it "triggers update for single dependency" do
+      trigger_update
+
+      expect(Dependabot::Update::Runner).to have_received(:call).with(
+        dependency_name: dependency_name,
+        package_ecosystem: package_ecosystem,
+        directory: "/",
+        project_name: project_name,
+        ignore_rules: ignore_rules,
+        force_recreate: force_recreate
+      )
+    end
+  end
 end
