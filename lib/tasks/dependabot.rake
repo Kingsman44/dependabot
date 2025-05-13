@@ -228,10 +228,18 @@ namespace :dependabot do
   ) do |_task, args|
     include ApplicationHelper
 
+    dependency_name, project_name, package_ecosystem = args.values_at(
+      :dependency_name, :project_name, :package_ecosystem
+    )
+
+    if dependency_name.blank? || project_name.blank? || package_ecosystem.blank?
+      raise(ArgumentError, "dependency name, project name and package ecosystem must be provided")
+    end
+
     Job::Triggers::NotifyRelease.call(
-      dependency_name: args[:dependency_name],
-      package_ecosystem: args[:package_ecosystem],
-      project_name: args[:project_name],
+      dependency_name: dependency_name,
+      package_ecosystem: package_ecosystem,
+      project_name: project_name,
       directory: args[:directory],
       force_recreate: args[:force_recreate]
     )

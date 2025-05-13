@@ -5,6 +5,8 @@ module Job
     class NotifyRelease < ApplicationService
       using Rainbow
 
+      include ServiceModeConcern
+
       def initialize(
         dependency_name:,
         package_ecosystem:,
@@ -63,14 +65,13 @@ module Job
       #
       # @return [Array]
       def configurations
-        (project_name ? ::Project.where(name: project_name) : ::Project.all).map do |project|
-          args = { package_ecosystem: package_ecosystem }
-          args[:directory] = directory if directory.present?
-          configs = project.configuration&.entries(**args)
-          next if configs.blank?
+        config = Dependabot::Config::Fetcher.call(project_name)
+        args = { package_ecosystem: package_ecosystem }
+        args[:directory] = directory if directory.present?
+        entries = config.entries(**args)
+        raise("Could not find config entry for #{package_ecosystem} in #{project_name}") if entries.blank?
 
-          configs.map { |conf| { project_name: project.name, directory: conf[:directory] } }
-        end.flatten.compact
+        entries.map { |entry| { project_name: project_name, directory: entry[:directory] } }
       end
     end
   end
