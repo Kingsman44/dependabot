@@ -1,0 +1,28 @@
+services:
+  updater:
+    build:
+      context: ${PWD}
+      target: development
+      dockerfile: ${PWD}/Dockerfile.ecosystem
+      args:
+        - ECOSYSTEM_IMAGE=${ECOSYSTEM_IMAGE}
+    environment:
+      SETTINGS__APP_COMPONENT: "updater"
+      RAILS_ENV: test
+      REDIS_URL: redis://redis:6379
+      MONGODB_URL: mongodb:27017
+      DISABLE_SIDEKIQ_ALIVE: "true"
+      SETTINGS__GITLAB_ACCESS_TOKEN: ${SETTINGS__GITLAB_ACCESS_TOKEN}
+      SETTINGS__GITHUB_ACCESS_TOKEN: ${SETTINGS__GITHUB_ACCESS_TOKEN}
+    volumes:
+      - ${PWD}:/home/dependabot/app
+      - bundle:/home/dependabot/app/vendor/bundle
+      - bundle_config:/home/dependabot/app/.bundle
+      - tmp:/home/dependabot/app/tmp
+      - logs:/home/dependabot/app/log
+
+volumes:
+  tmp:
+  logs:
+  bundle:
+  bundle_config:
