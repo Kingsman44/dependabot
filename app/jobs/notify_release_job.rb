@@ -21,7 +21,7 @@ class NotifyReleaseJob < ApplicationJob
       log(:info, "Triggering updates for #{package_ecosystem.bright}, package #{dependency_name.bright}")
       run_task_in_container(package_ecosystem,
                             "update_single_dependency",
-                            [dependency_name, package_ecosystem, project_name, nil, ignore_rules])
+                            [dependency_name, project_name, package_ecosystem, nil, ignore_rules])
     end
   end
 end
