@@ -71,7 +71,7 @@ description = "Install ruby dependencies"
 run = "bundle install"
 
 ["setup"]
-description = "Setup dev environment"
+description = "Setup local development environment"
 run = "bin/setup --skip-server"
 
 ["rspec"]

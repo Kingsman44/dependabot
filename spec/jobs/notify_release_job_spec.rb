@@ -29,8 +29,8 @@ describe NotifyReleaseJob, type: :job do
 
     expect(container_runner_class).to have_received(:call).with(
       package_ecosystem: package_ecosystem,
-      task_name: "notify_release",
-      task_args: args
+      task_name: "update_single_dependency",
+      task_args: [dependency_name, package_ecosystem, project_name, nil, ignore_rules]
     )
   end
 end

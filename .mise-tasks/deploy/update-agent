@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 
 #MISE description="Update GitLab Agent"
+#MISE hide=true
 
 set -e
 

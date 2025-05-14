@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Job::Triggers::NotifyRelease do
+describe Job::Triggers::SingleDependencyUpdate do
   subject(:trigger_update) do
     described_class.call(
       dependency_name: dependency_name,

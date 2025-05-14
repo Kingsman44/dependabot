@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+
+#MISE description="Run interactive shell in updater container"
+#USAGE flag "--standalone" help="Set standalone mode" default="true"
+#USAGE arg "<ecosystem>" help="Ecosystem to run the updater for" default="bundler"
+
+set -e
+
+source "${MISE_PROJECT_ROOT}/.mise-tasks/utils.sh"
+
+ecosystem="${usage_ecosystem}"
+services_file="${MISE_PROJECT_ROOT}/.devcontainer/docker-compose.yml"
+updater_file="${MISE_PROJECT_ROOT}/.mise-tasks/dev/docker-compose.yml"
+compose_cmd="docker compose -f ${updater_file} -f ${services_file} --project-name updater"
+
+export COMPOSE_BAKE=true
+export ECOSYSTEM_IMAGE="registry.gitlab.com/dependabot-gitlab/core-images/${ecosystem}:$(dependabot_version)"
+
+cleanup() {
+  echo ""
+  info "Cleaning up containers"
+  $compose_cmd down --remove-orphans
+  echo ""
+  success "Environment cleaned up successfully"
+  exit 0
+}
+
+trap cleanup EXIT
+
+title "Running dev setup for updater container"
+info "Building updater container"
+$compose_cmd build --pull updater
+
+info "Installing gem dependencies"
+$compose_cmd run --rm updater bash -c "bundle check || bundle install"
+
+if [ "${usage_standalone}" = "false" ]; then
+  info "Starting services"
+  $compose_cmd up -d --wait redis mongodb
+fi
+
+info "Starting interactive shell in updater container"
+$compose_cmd run --env SETTINGS__STANDALONE="${usage_standalone}" updater bash

@@ -2,7 +2,7 @@
 
 module Job
   module Triggers
-    class NotifyRelease < ApplicationService
+    class SingleDependencyUpdate < ApplicationService
       using Rainbow
 
       include ServiceModeConcern
@@ -26,15 +26,14 @@ module Job
       def call
         errors = []
 
-        configurations.each do |config|
-          context = {
-            job: "notify-release",
-            project: config[:project_name],
-            ecosystem: package_ecosystem,
-            dependency: dependency_name
-          }
+        run_within_context({ job: "single-dependency-update", project: project_name }.compact) do
+          configurations.each do |config|
+            execution_context.merge!({
+              project: config[:project_name],
+              ecosystem: package_ecosystem,
+              dependency: dependency_name
+            })
 
-          run_within_context(context) do
             Dependabot::Update::Runner.call(
               dependency_name: dependency_name,
               package_ecosystem: package_ecosystem,
@@ -47,9 +46,10 @@ module Job
             log_error(e)
             errors << e
           end
-
-          raise("One or more errors occurred while updating #{dependency_name} for #{package_ecosystem}") if errors.any?
         end
+        return unless errors.any?
+
+        raise("One or more errors occurred while updating #{dependency_name} for #{package_ecosystem}")
       end
 
       private

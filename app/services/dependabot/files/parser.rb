@@ -22,6 +22,7 @@ module Dependabot
         # Core file parsers always process single instance of specific dependency file
         # If multiple directories are processed, each directory has to be processed separately
         multi_dir_file_fetcher.files.map do |files|
+          log(:debug, "Fetching dependency information from files: [#{files.map(&:name).join(', ')}]")
           deps = Dependabot::FileParsers.for_package_manager(config_entry[:package_manager]).new(
             dependency_files: files,
             source: multi_dir_file_fetcher.source,
@@ -34,7 +35,7 @@ module Dependabot
           {
             name: files.first.directory,
             files: files,
-            dependencies: dependency_name ? deps.select { |dep| dep.name == dependency_name } : deps
+            dependencies: filtered_deps(deps)
           }
         end
       end
@@ -46,6 +47,19 @@ module Dependabot
                   :config_entry,
                   :credentials,
                   :dependency_name
+
+      def filtered_deps(dependencies)
+        return dependencies unless dependency_name
+
+        dependencies
+          .select { |dep| dep.name == dependency_name }
+          .tap do |deps|
+            next unless deps.empty?
+
+            log :warn, "Tried to fetch dependency '#{dependency_name}' but it was not found in manifest files "\
+              "of package ecosystem '#{config_entry[:package_ecosystem]}' in directory '#{config_entry[:directory]}'"
+          end
+      end
     end
   end
 end

@@ -119,6 +119,10 @@ module Dependabot
       #
       # @return [void]
       def update
+        if dependency_name && directories.all? { |dir| dir[:dependencies].empty? }
+          raise Dependabot::DependencyNotFound.new(dependency_name) # rubocop:disable Style/RaiseArgs
+        end
+
         directories.each_with_object({ mr: Set.new, security_mr: Set.new }) do |update_directory, created_mrs|
           execution_context.store(:directory, update_directory[:name]) if glob?(directory)
 
