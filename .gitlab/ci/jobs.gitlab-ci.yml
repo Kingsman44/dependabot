@@ -131,7 +131,7 @@ include:
   stage: test
   extends: .ruby_runner
   services:
-    - name: redis:8.0.0
+    - name: redis:8.0.1
       alias: redis
     - name: mongo:8.0.9
       alias: mongodb
@@ -353,7 +353,7 @@ include:
       alias: smocker
       variables:
         SMOCKER_MOCK_SERVER_LISTEN_PORT: 443
-    - name: redis:8.0.0
+    - name: redis:8.0.1
       alias: redis
     - name: mongo:8.0.9
       alias: mongodb
