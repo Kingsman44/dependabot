@@ -224,6 +224,7 @@ namespace :dependabot do
       package_ecosystem
       directory
       force_recreate
+      ignore_rules
     ] => :environment
   ) do |_task, args|
     include ApplicationHelper
@@ -232,16 +233,19 @@ namespace :dependabot do
       :dependency_name, :project_name, :package_ecosystem
     )
 
-    if dependency_name.blank? || project_name.blank? || package_ecosystem.blank?
+    if AppConfig.standalone? && (dependency_name.blank? || project_name.blank? || package_ecosystem.blank?)
       raise(ArgumentError, "dependency name, project name and package ecosystem must be provided")
+    elsif !AppConfig.standalone? && dependency_name.blank? && package_ecosystem.blank?
+      raise(ArgumentError, "dependency name and package ecosystem must be provided")
     end
 
-    Job::Triggers::NotifyRelease.call(
+    Job::Triggers::SingleDependencyUpdate.call(
       dependency_name: dependency_name,
       package_ecosystem: package_ecosystem,
       project_name: project_name,
       directory: args[:directory],
-      force_recreate: args[:force_recreate]
+      force_recreate: args[:force_recreate],
+      ignore_rules: args[:ignore_rules]
     )
   rescue StandardError => e
     log_error(e)

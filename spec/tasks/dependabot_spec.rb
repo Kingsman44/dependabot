@@ -115,17 +115,18 @@ describe "rake" do # rubocop:disable RSpec/DescribeClass
     end
 
     before do
-      allow(Job::Triggers::NotifyRelease).to receive(:call)
+      allow(Job::Triggers::SingleDependencyUpdate).to receive(:call)
     end
 
     it "Triggers update for specific dependency" do
       task.invoke(*args.values)
 
-      expect(Job::Triggers::NotifyRelease).to have_received(:call).with(
+      expect(Job::Triggers::SingleDependencyUpdate).to have_received(:call).with(
         dependency_name: args[:dependency_name],
         package_ecosystem: args[:package_ecosystem],
         project_name: args[:project_name],
         directory: args[:directory],
+        ignore_rules: nil,
         force_recreate: args[:force_recreate]
       )
     end

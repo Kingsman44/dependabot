@@ -3,7 +3,7 @@
 module Job
   module Triggers
     module ServiceMode
-      module NotifyRelease
+      module SingleDependencyUpdate
         # Configurations for ecosystem
         #
         # @return [Array]
