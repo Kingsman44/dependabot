@@ -1,3 +1,20 @@
+## 3.52.2-alpha.1 (2025-05-14)
+
+### 🔬 Improvements (1 change)
+
+- [Add healthcheck for redis, mongo and docker services in compose deployment](dependabot-gitlab/dependabot@2ca444723401d42e9cf3ea0c7c7d891578fb7e54) by @andrcuns. See merge request dependabot-gitlab/dependabot!3679
+
+### 🐞 Bug Fixes (3 changes)
+
+- [Add missing directory option to notify_release endpoint](dependabot-gitlab/dependabot@4f4e9e0818dfee66f5c511d17c3ce8a2a1c5bf3c) by @andrcuns. See merge request dependabot-gitlab/dependabot!3684
+- [Fix notify_release api endpoint](dependabot-gitlab/dependabot@f506650bbfaa808b25841b24d90c37c4bd167c8e) by @andrcuns. See merge request dependabot-gitlab/dependabot!3682
+- [Add error handling for single dependency update task](dependabot-gitlab/dependabot@77aff510997ca39a617de19db09bfdbae9cadf8e) by @andrcuns. See merge request dependabot-gitlab/dependabot!3681
+
+### 🧰 Maintenance (2 changes)
+
+- [Log task used to run updater container](dependabot-gitlab/dependabot@45df1642667d34978a96d5533c308abd04874451) by @andrcuns. See merge request dependabot-gitlab/dependabot!3683
+- [Add task to start interactive shell in updater container](dependabot-gitlab/dependabot@51c778debff2e2884a4ae517d85db2a470e384bc) by @andrcuns. See merge request dependabot-gitlab/dependabot!3681
+
 ## 3.52.1-alpha.1 (2025-05-13)
 
 ### 🐞 Bug Fixes (1 change)
