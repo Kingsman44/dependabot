@@ -36,8 +36,13 @@ describe V2::NotifyRelease, type: :request do
       it "triggers updates" do
         expect_status(201)
         expect_json(dependency_update_triggered: true)
-        expect(NotifyReleaseJob).to have_received(:perform_later).with(dependency_name,
-                                                                       package_ecosystem, project_name, nil)
+        expect(NotifyReleaseJob).to have_received(:perform_later).with(
+          dependency_name: dependency_name,
+          package_ecosystem: package_ecosystem,
+          project_name: project_name,
+          directory: nil,
+          ignore_rules: nil
+        )
       end
     end
   end

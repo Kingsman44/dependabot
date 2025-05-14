@@ -8,7 +8,14 @@ describe NotifyReleaseJob, type: :job do
   let(:project_name) { "project" }
   let(:ignore_rules) { false }
   let(:container_runner_class) { Container::Compose::Runner }
-  let(:args) { [dependency_name, package_ecosystem, project_name, ignore_rules] }
+  let(:args) do
+    {
+      dependency_name:,
+      package_ecosystem:,
+      project_name:,
+      ignore_rules:
+    }
+  end
 
   before do
     allow(container_runner_class).to receive(:call)
@@ -21,16 +28,16 @@ describe NotifyReleaseJob, type: :job do
   it { is_expected.to be_retryable false }
 
   it "queues job in low queue" do
-    expect { job.perform_later(*args) }.to enqueue_sidekiq_job.on("low")
+    expect { job.perform_later(**args) }.to enqueue_sidekiq_job.on("low")
   end
 
   it "triggers updates" do
-    job.perform_now(*args)
+    job.perform_now(**args)
 
     expect(container_runner_class).to have_received(:call).with(
       package_ecosystem: package_ecosystem,
       task_name: "update_single_dependency",
-      task_args: [dependency_name, project_name, package_ecosystem, nil, ignore_rules]
+      task_args: [dependency_name, project_name, package_ecosystem, nil, nil, ignore_rules]
     )
   end
 end

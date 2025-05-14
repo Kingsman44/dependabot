@@ -16,12 +16,12 @@ class NotifyReleaseJob < ApplicationJob
   # @param [String] project_name
   # @param [Boolean] ignore_rules
   # @return [void]
-  def perform(dependency_name, package_ecosystem, project_name, ignore_rules)
+  def perform(dependency_name:, package_ecosystem:, project_name:, directory: nil, ignore_rules: false)
     run_within_context({ job: "notify-release", ecosystem: package_ecosystem, dependency: dependency_name }) do
       log(:info, "Triggering updates for #{package_ecosystem.bright}, package #{dependency_name.bright}")
       run_task_in_container(package_ecosystem,
                             "update_single_dependency",
-                            [dependency_name, project_name, package_ecosystem, nil, ignore_rules])
+                            [dependency_name, project_name, package_ecosystem, directory, nil, ignore_rules])
     end
   end
 end
