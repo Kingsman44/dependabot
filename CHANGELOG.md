@@ -1,3 +1,17 @@
+## 3.53.0-alpha.1 (2025-05-15)
+
+### 📦 Dependency updates (3 changes)
+
+- [Bump dependabot-omnibus from 0.312.0 to 0.313.0](dependabot-gitlab/dependabot@088e4ecc5037427a08d00d614b09e643a4039ea4) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3692
+- [Bump bootsnap from 1.18.4 to 1.18.6](dependabot-gitlab/dependabot@682d7543f903ca33fccd7ca5a74b80a7c938e061) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3689
+- [Bump redis from 8.0.0 to 8.0.1](dependabot-gitlab/dependabot@6910906ff933f96840c05bcc2c1e9752a82e9b37) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3685
+
+### 📦🔧 Development dependency updates (3 changes)
+
+- [Bump solargraph from 0.54.3 to 0.54.4](dependabot-gitlab/dependabot@eacde62b5fa0ccecacdb762b8b509fc31e1ccb1e) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3691
+- [Bump git from 3.0.0 to 3.0.2](dependabot-gitlab/dependabot@0df217d7036186239df53ec6c97a51f69cc1d784) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3690
+- [Bump redis from 8.0.0 to 8.0.1 in /.devcontainer](dependabot-gitlab/dependabot@9e6f2e37bb3cd964cbbed8ba689ac674ec3e9ed0) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3686
+
 ## 3.52.2-alpha.1 (2025-05-14)
 
 ### 🔬 Improvements (1 change)
