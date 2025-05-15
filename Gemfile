@@ -76,6 +76,6 @@ group :development do
   gem "js_from_routes", "~> 4.0"
   gem "pry-rails", "~> 0.3.11"
   gem "semver2", "~> 3.4", require: false
-  gem "solargraph", "~> 0.54.3", require: false
+  gem "solargraph", "~> 0.54.4", require: false
   gem "solargraph-rspec", "~> 0.5.1", require: false
 end
