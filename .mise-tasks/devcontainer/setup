@@ -18,6 +18,13 @@ bundle install
 title "Run db migrations"
 bundle exec rails db:migrate
 bundle exec rake background_tasks:run_background_migrations
+echo ""
+
+title "Update global git settings and restore .keep files"
+touch "${MISE_PROJECT_ROOT}/log/.keep"
+touch "${MISE_PROJECT_ROOT}/vendor/bundle/.keep"
+mkdir -p "${MISE_PROJECT_ROOT}/tmp/cache" && touch "${MISE_PROJECT_ROOT}/tmp/cache/.keep"
+git config --global commit.gpgsign false
 success "done!"
 echo ""
 
