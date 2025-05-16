@@ -80,6 +80,13 @@ x-environment: &environment_variables
   SETTINGS__SENTRY_IGNORED_ERRORS:
   # Custom ssl certificate file for GitLab instance
   SSL_CERT_FILE: /etc/ssl/custom/tls-ca-bundle.pem
+  # Proxy related variables -- variables should be set in pairs as some tools can use capitalized names
+  http_proxy:
+  https_proxy:
+  no_proxy:
+  HTTP_PROXY:
+  HTTPS_PROXY:
+  NO_PROXY:
 
 # Updater container definition, app dynamically loads this definition when scheduling dependency updater containers
 # If custom volumes or variables are required for dependency update process, it should be placed here.
