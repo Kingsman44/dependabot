@@ -7,12 +7,15 @@ import { user } from "@support/user";
 import { expectResponseOk } from "@support/util";
 
 import randomstring from "randomstring";
+import * as allure from "allure-js-commons";
 
 const authHeader = user.basicAuthHeader;
 
 const test = base.extend<{ projectName: string; smocker: Smocker; projectsPage: ProjectsPage }>({
-  projectName: async ({ request }, use) => {
-    await use(randomstring.generate({ length: 10, charset: "alphabetic" }));
+  projectName: async ({}, use) => {
+    const projectName = randomstring.generate({ length: 10, charset: "alphabetic" });
+    await allure.label("projectName", projectName);
+    await use(projectName);
   },
   projectsPage: async ({ page }, use) => {
     await use(new ProjectsPage(page));
@@ -20,7 +23,6 @@ const test = base.extend<{ projectName: string; smocker: Smocker; projectsPage: 
   smocker: [
     async ({ projectName, request }, use) => {
       const smocker = await new Smocker().init();
-      await smocker.reset();
       await smocker.add(mocks.registerProject(projectName));
 
       const response = await request.post("/api/v2/projects", {

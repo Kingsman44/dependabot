@@ -7,6 +7,8 @@ import { user } from "@support/user";
 import { ProjectFabricator } from "@support/fabricators/projectFabricator";
 
 import randomstring from "randomstring";
+import * as allure from "allure-js-commons";
+import { ContentType } from "allure-js-commons";
 
 type JobSetup = {
   withGitRepo: boolean;
@@ -24,15 +26,25 @@ const updateJob = async (projectName: string, request: APIRequestContext) => {
   return json[0];
 };
 
+const mergeRequest = async (projectName: string, request: APIRequestContext) => {
+  const response = await request.get(`/api/v2/projects/${projectName.replace("/", "%2F")}/merge_requests`, {
+    headers: user.basicAuthHeader
+  });
+  const json = await response.json();
+  return json[0];
+};
+
 const test = base.extend<JobSetup>({
   withGitRepo: false,
   projectName: async ({}, use) => {
-    await use(`root/${randomstring.generate({ length: 10, charset: "alphabetic" })}`);
+    const projectName = `root/${randomstring.generate({ length: 10, charset: "alphabetic" })}`;
+    await allure.label("projectName", projectName);
+    await use(projectName);
   },
   projectFabricator: [
     async ({ withGitRepo, projectName, request }, use) => {
       const fabricator = new ProjectFabricator(request, user);
-      await fabricator.create(projectName, { reset: true, withGitRepo });
+      await fabricator.create(projectName, { withGitRepo });
       await use(fabricator);
     },
     { auto: true }
@@ -53,6 +65,9 @@ const test = base.extend<JobSetup>({
 });
 
 test.afterEach(async ({ projectFabricator }) => {
+  const sessionInfo = await projectFabricator.smocker.sessionInfo();
+
+  await allure.attachment("mock-session", sessionInfo, ContentType.JSON);
   await projectFabricator.dispose();
 });
 
@@ -66,7 +81,7 @@ test("disables dependency update job", async ({ projectName, projectsPage, reque
 test.describe(() => {
   test.use({ withGitRepo: true });
 
-  test("executes dependency update job", async ({ projectName, projectsPage, projectFabricator, request }) => {
+  test("executes dependency update job", async ({ projectName, projectsPage, projectFabricator, request, page }) => {
     test.slow(); // this spec is executing dependency update job which also requires pulling docker image
 
     const smocker = projectFabricator.smocker;
@@ -76,6 +91,7 @@ test.describe(() => {
     await expect
       .poll(
         async () => {
+          await page.reload();
           await projectsPage.searchForProject(projectName);
           return await projectsPage.updateJobStatus(projectName, "bundler", "/");
         },
@@ -86,8 +102,14 @@ test.describe(() => {
         }
       )
       .toBe("success");
-    expect((await updateJob(projectName, request))["last_failures"]).toBe("");
 
-    await smocker.verify();
+    expect((await updateJob(projectName, request))["last_failures"]).toBe("");
+    expect(await mergeRequest(projectName, request)).toMatchObject({
+      package_ecosystem: "bundler",
+      directory: "/",
+      state: "opened",
+      update_from: "faker-3.1.1",
+      main_dependency: "faker"
+    });
   });
 });

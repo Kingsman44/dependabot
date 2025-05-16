@@ -5,17 +5,19 @@ import { user } from "@support/user";
 import { expectResponseOk } from "@support/util";
 
 import randomstring from "randomstring";
+import * as allure from "allure-js-commons";
 
 const authHeader = user.basicAuthHeader;
 
 const test = base.extend<{ projectName: string; smocker: Smocker; metricsResponse: string }>({
   projectName: async ({}, use) => {
-    await use(randomstring.generate({ length: 10, charset: "alphabetic" }));
+    const projectName = randomstring.generate({ length: 10, charset: "alphabetic" });
+    await allure.label("projectName", projectName);
+    await use(projectName);
   },
   smocker: [
     async ({ projectName }, use) => {
       const smocker = await new Smocker().init();
-      await smocker.reset();
       await smocker.add(mocks.registerProject(projectName));
 
       await use(smocker);
