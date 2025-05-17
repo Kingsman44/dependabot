@@ -1,4 +1,4 @@
-import { APIRequestContext, APIResponse, expect, request } from "@playwright/test";
+import { APIRequestContext, request } from "@playwright/test";
 import { URL } from "url";
 import { writeFileSync } from "fs";
 import simpleGit from "simple-git";
@@ -13,6 +13,7 @@ export const defaultNamespace = "root";
 export class Gogs {
   readonly baseUrl: string;
   readonly headers: { headers: { [key: string]: string } };
+  readonly ci: boolean = process.env.CI === "true";
 
   context: APIRequestContext;
 
@@ -32,6 +33,8 @@ export class Gogs {
       baseURL: this.baseUrl,
       ignoreHTTPSErrors: true
     });
+
+    if (!this.ci) process.env.GIT_SSL_NO_VERIFY = "1";
 
     return this;
   }
@@ -59,6 +62,7 @@ export class Gogs {
     const repoPath = path.join(tmpDir.name, projectName.replace(`${defaultNamespace}/`, ""));
 
     const git = simpleGit({ baseDir: tmpDir.name });
+
     await git.clone(gitUrl);
 
     const userName = await git.cwd(repoPath).getConfig("user.name");

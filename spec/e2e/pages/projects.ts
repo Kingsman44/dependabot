@@ -23,7 +23,7 @@ export class ProjectsPage {
     this.tokenInput = page.locator("id=access_token");
     this.addButton = page.locator("id=add_project");
     this.projectEntries = page.locator("data-testid=project-entry");
-    this.alertMessage = page.locator("id=alert-message")
+    this.alertMessage = page.locator("id=alert-message");
   }
 
   async visit() {
@@ -59,8 +59,8 @@ export class ProjectsPage {
     await this.searchButton.hover();
     await this.searchButton.click();
 
-    if (await this.projectEntries.count() !== 0) {
-      throw new Error("Expected to find single project")
+    if ((await this.projectEntries.count()) !== 0) {
+      throw new Error("Expected to find single project");
     }
   }
 
@@ -69,9 +69,9 @@ export class ProjectsPage {
     await toggle.setChecked(state);
   }
 
-  async updateJobDisabled(projectName: string, ecosystem: string, directory: string) {
+  async expectUpdateJobToBeDisabled(projectName: string, ecosystem: string, directory: string) {
     const toggle = await this.jobStateToggle(projectName, ecosystem, directory);
-    return !(await toggle.isChecked());
+    await expect(toggle).not.toBeChecked();
   }
 
   async triggerUpdateJob(projectName: string, ecosystem: string, directory: string) {

@@ -24,6 +24,15 @@
         "\\.gitlab-ci\\.yml"
       ],
       "matchStrings": [
+        "GOGS_IMAGE: (?<depName>.*?):(?<currentValue>.*?)\\n"
+      ],
+      "datasourceTemplate": "docker"
+    },
+    {
+      "fileMatch": [
+        "\\.gitlab-ci\\.yml"
+      ],
+      "matchStrings": [
         "DOCKER_VERSION: \"(?<currentValue>.*?)\"\\n"
       ],
       "depNameTemplate": "docker",

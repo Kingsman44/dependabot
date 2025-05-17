@@ -48,7 +48,8 @@ variables:
   # App images
   APP_IMAGE_NAME: $CI_REGISTRY_IMAGE
   APP_IMAGE: ${APP_IMAGE_NAME}:${CURRENT_TAG}
-  MOCK_IMAGE: registry.gitlab.com/dependabot-gitlab/ci-images/smocker-gogs:0.18-0.13
+  MOCK_IMAGE: registry.gitlab.com/dependabot-gitlab/ci-images/smocker:0.18
+  GOGS_IMAGE: registry.gitlab.com/dependabot-gitlab/ci-images/gogs:0.13
   # GitLab security templates
   DEPENDENCY_SCANNING_DISABLED: "true"
   SAST_DISABLED: "true"

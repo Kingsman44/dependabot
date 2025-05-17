@@ -4,7 +4,7 @@
     headers:
       X-Gogs-Event: "true"
   proxy:
-    host: https://localhost:3443
+    host: https://gogs
     follow_redirect: true
     keep_host: true
 
@@ -15,6 +15,6 @@
         matcher: ShouldMatch
         value: git.*
   proxy:
-    host: https://localhost:3443
+    host: https://gogs
     follow_redirect: true
     keep_host: true

@@ -351,14 +351,16 @@ include:
   services:
     - name: ${MOCK_IMAGE}
       alias: smocker
-      variables:
-        SMOCKER_MOCK_SERVER_LISTEN_PORT: 443
+    - name: ${GOGS_IMAGE}
+      alias: gogs
     - name: redis:8.0.1
       alias: redis
     - name: mongo:8.0.9
       alias: mongodb
   variables:
+    FF_NETWORK_PER_BUILD: "true"
     MOCK_URL: https://smocker
+    GOGS_URL: https://gogs
     RSPEC_TAGS: --tag system
   before_script:
     - !reference [.ruby_runner, before_script]

@@ -74,7 +74,7 @@ test.afterEach(async ({ projectFabricator }) => {
 test("disables dependency update job", async ({ projectName, projectsPage, request }) => {
   await projectsPage.setUpdateJobState(projectName, "bundler", "/", false);
 
-  expect(await projectsPage.updateJobDisabled(projectName, "bundler", "/")).toBe(true);
+  await projectsPage.expectUpdateJobToBeDisabled(projectName, "bundler", "/");
   expect((await updateJob(projectName, request))["enabled"]).toBe(false);
 });
 

@@ -26,7 +26,7 @@ RUN mkdir -p ${CODE_DIR}/tmp ${CODE_DIR}/log ${CODE_DIR}/vendor/bundle
 
 # Add mock certs
 RUN set -eux; \
-    curl -sSL https://gitlab.com/dependabot-gitlab/ci-images/-/raw/main/scripts/gogs/certs/cert.pem >/usr/local/share/ca-certificates/smocker.crt; \
+    curl -sSL curl -sSL https://gitlab.com/dependabot-gitlab/ci-images/-/raw/main/lib/smocker/certs/cert.pem >/usr/local/share/ca-certificates/smocker.crt; \
     update-ca-certificates
 
 # Trust mise.toml

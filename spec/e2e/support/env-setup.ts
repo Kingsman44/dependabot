@@ -7,7 +7,8 @@ import { user } from "./user";
 import { resolve, join } from "path";
 
 const composeProjectName = env.COMPOSE_PROJECT_NAME || "dependabot";
-const mockImage = env.MOCK_IMAGE || "registry.gitlab.com/dependabot-gitlab/ci-images/smocker-gogs:0.18-0.13";
+const mockImage = env.MOCK_IMAGE || "registry.gitlab.com/dependabot-gitlab/ci-images/smocker:0.18";
+const gogsImage = env.GOGS_IMAGE || "registry.gitlab.com/dependabot-gitlab/ci-images/gogs:0.13";
 const baseImage = env.APP_IMAGE || env.BASE_IMAGE || "andrcuns/dependabot-gitlab:nightly";
 const updaterImagePattern = env.UPDATER_IMAGE_PATTERN || "andrcuns/dependabot-gitlab-%<package_ecosystem>s:nightly";
 
@@ -15,11 +16,11 @@ const composeYml = (() => {
   const yml = yaml.load(readFileSync("docker-compose.yml") as any) as any;
   yml["services"]["smocker"] = {
     image: mockImage,
-    environment: {
-      SMOCKER_MOCK_SERVER_LISTEN_PORT: "443"
-    },
     ports: ["443:443", "8081:8081"]
   };
+  yml["services"]["gogs"] = {
+    image: gogsImage
+  }
 
   return yaml.dump(yml, {
     styles: {
@@ -55,7 +56,7 @@ const composeOpts = async () => {
 const certFilePath = async () => {
   if (env.GITLAB_SSL_CERT_FILE) return env.GITLAB_SSL_CERT_FILE;
 
-  const resp = await axios.get("https://gitlab.com/dependabot-gitlab/ci-images/-/raw/main/scripts/gogs/certs/cert.pem");
+  const resp = await axios.get("https://gitlab.com/dependabot-gitlab/ci-images/-/raw/main/lib/smocker/certs/cert.pem");
   const certPath = join(resolve(), "tmp", "smocker-cert.pem");
   writeFileSync(certPath, resp.data);
 
