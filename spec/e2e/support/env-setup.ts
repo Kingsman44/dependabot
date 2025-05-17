@@ -3,7 +3,7 @@ import yaml from "js-yaml";
 import axios from "axios";
 import { env } from "process";
 import { readFileSync, writeFileSync } from "fs";
-import { user } from "./user";
+import { adminUser } from "./adminUser";
 import { resolve, join } from "path";
 
 const composeProjectName = env.COMPOSE_PROJECT_NAME || "dependabot";
@@ -16,11 +16,14 @@ const composeYml = (() => {
   const yml = yaml.load(readFileSync("docker-compose.yml") as any) as any;
   yml["services"]["smocker"] = {
     image: mockImage,
-    ports: ["443:443", "8081:8081"]
+    ports: ["443:443", "8081:8081"],
+    environment: {
+      SMOCKER_LOG_LEVEL: "warning"
+    }
   };
   yml["services"]["gogs"] = {
     image: gogsImage
-  }
+  };
 
   return yaml.dump(yml, {
     styles: {
@@ -77,11 +80,15 @@ export const setupE2eEnvironment = async () => {
   console.log("  successfully started test environment");
 
   try {
-    console.log(`Creating test user '${user.name}'...`);
-    await compose.exec("web", `bundle exec rake dependabot:create_user[${user.name},${user.password},admin]`, options);
+    console.log(`Creating test user '${adminUser.name}'...`);
+    await compose.exec(
+      "web",
+      `bundle exec rake dependabot:create_user[${adminUser.name},${adminUser.password},admin]`,
+      options
+    );
     console.log("  successfully created test user");
   } catch (error) {
-    if (error.err.includes(`Username '${user.name}' has already been taken`)) {
+    if (error.err.includes(`Username '${adminUser.name}' has already been taken`)) {
       console.log("  user already exists");
       return;
     }

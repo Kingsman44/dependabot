@@ -1,4 +1,5 @@
 import { APIRequestContext, APIResponse, expect } from "@playwright/test";
+import { User } from "../types/user";
 import { Smocker } from "../mocks/smocker";
 import { Gogs } from "../mocks/gogs";
 import { mocks } from "../mocks/mocks";
@@ -10,14 +11,14 @@ export class ProjectFabricator {
   private _gogs: Gogs;
   private _request: APIRequestContext;
 
-  constructor(request: APIRequestContext, user) {
+  constructor(request: APIRequestContext, user: User) {
     this._initialized = false;
     this._request = request;
     this._smocker = new Smocker();
     this._gogs = new Gogs();
     this._headers = {
       "Content-Type": "application/json",
-      ...user.basicAuthHeader
+      ...user.authHeader
     };
   }
 

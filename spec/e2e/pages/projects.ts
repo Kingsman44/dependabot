@@ -59,9 +59,7 @@ export class ProjectsPage {
     await this.searchButton.hover();
     await this.searchButton.click();
 
-    if ((await this.projectEntries.count()) !== 0) {
-      throw new Error("Expected to find single project");
-    }
+    await expect(this.projectEntry(projectName)).toBeVisible();
   }
 
   async setUpdateJobState(projectName: string, ecosystem: string, directory: string, state: boolean) {
@@ -69,9 +67,9 @@ export class ProjectsPage {
     await toggle.setChecked(state);
   }
 
-  async expectUpdateJobToBeDisabled(projectName: string, ecosystem: string, directory: string) {
-    const toggle = await this.jobStateToggle(projectName, ecosystem, directory);
-    await expect(toggle).not.toBeChecked();
+  async jobStateToggle(projectName: string, ecosystem: string, directory: string) {
+    const entry = await this.jobEntry(projectName, ecosystem, directory);
+    return entry.locator("data-testid=toggle-switch");
   }
 
   async triggerUpdateJob(projectName: string, ecosystem: string, directory: string) {
@@ -86,18 +84,14 @@ export class ProjectsPage {
     return status;
   }
 
-  private async jobStateToggle(projectName: string, ecosystem: string, directory: string) {
-    const entry = await this.jobEntry(projectName, ecosystem, directory);
-    return entry.locator("data-testid=toggle-switch");
+  private projectEntry(projectName: string) {
+    return this.page.locator(`[id="project-entry"][data-testid="${projectName}"]`);
   }
 
   private async jobEntry(projectName: string, ecosystem: string, directory: string) {
-    const projectEntry = this.page.locator(`[id="project-entry"][data-testid="${projectName}"]`);
-    const jobEntry = projectEntry.locator(`[id="job-entry"][data-testid="${ecosystem}-${directory}"]`);
-    if (!(await jobEntry.isVisible())) {
-      throw new Error(`Job entry for project ${projectName}, ${ecosystem} and ${directory} not found`);
-    }
+    const locator = this.projectEntry(projectName).locator(`[id="job-entry"][data-testid="${ecosystem}-${directory}"]`);
+    await expect(locator).toBeVisible();
 
-    return jobEntry;
+    return locator;
   }
 }

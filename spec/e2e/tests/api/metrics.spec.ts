@@ -1,19 +1,36 @@
 import { test as base, expect } from "@playwright/test";
 import { Smocker } from "@support/mocks/smocker";
+import { User } from "@support/types/user";
+import { UserFabricator } from "@support/fabricators/userFabricator";
 import { mocks } from "@support/mocks/mocks";
-import { user } from "@support/user";
 import { expectResponseOk } from "@support/util";
 
 import randomstring from "randomstring";
 import * as allure from "allure-js-commons";
 
-const authHeader = user.basicAuthHeader;
-
-const test = base.extend<{ projectName: string; smocker: Smocker; metricsResponse: string }>({
+const test = base.extend<{ user: User; projectName: string; smocker: Smocker; metricsResponse: string }>({
+  user: async ({ request }, use) => {
+    const fabricator = new UserFabricator(request);
+    const user = await fabricator.create();
+    await use(user);
+  },
   projectName: async ({}, use) => {
     const projectName = randomstring.generate({ length: 10, charset: "alphabetic" });
     await allure.label("projectName", projectName);
     await use(projectName);
+  },
+  metricsResponse: async ({ request, projectName, user }, use) => {
+    await request.post("/api/v2/projects", {
+      headers: user.authHeader,
+      data: { name: projectName }
+    });
+    const response = await request.get("/metrics", {
+      headers: user.authHeader,
+      data: { name: projectName }
+    });
+
+    expectResponseOk(response);
+    await use(await response.text());
   },
   smocker: [
     async ({ projectName }, use) => {
@@ -26,20 +43,7 @@ const test = base.extend<{ projectName: string; smocker: Smocker; metricsRespons
       await smocker.dispose();
     },
     { auto: true }
-  ],
-  metricsResponse: async ({ request, projectName }, use) => {
-    await request.post("/api/v2/projects", {
-      headers: authHeader,
-      data: { name: projectName }
-    });
-    const response = await request.get("/metrics", {
-      headers: authHeader,
-      data: { name: projectName }
-    });
-
-    expectResponseOk(response);
-    await use(await response.text());
-  }
+  ]
 });
 
 test("returns vulnerability metrics", async ({ projectName, metricsResponse }) => {
