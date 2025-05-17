@@ -3,11 +3,12 @@ import yaml from "js-yaml";
 import axios from "axios";
 import { env } from "process";
 import { readFileSync, writeFileSync } from "fs";
-import { user } from "./user";
+import { adminUser } from "./adminUser";
 import { resolve, join } from "path";
 
 const composeProjectName = env.COMPOSE_PROJECT_NAME || "dependabot";
-const mockImage = env.MOCK_IMAGE || "registry.gitlab.com/dependabot-gitlab/ci-images/smocker-gogs:0.18-0.13";
+const mockImage = env.MOCK_IMAGE || "registry.gitlab.com/dependabot-gitlab/ci-images/smocker:0.18";
+const gogsImage = env.GOGS_IMAGE || "registry.gitlab.com/dependabot-gitlab/ci-images/gogs:0.13";
 const baseImage = env.APP_IMAGE || env.BASE_IMAGE || "andrcuns/dependabot-gitlab:nightly";
 const updaterImagePattern = env.UPDATER_IMAGE_PATTERN || "andrcuns/dependabot-gitlab-%<package_ecosystem>s:nightly";
 
@@ -15,10 +16,13 @@ const composeYml = (() => {
   const yml = yaml.load(readFileSync("docker-compose.yml") as any) as any;
   yml["services"]["smocker"] = {
     image: mockImage,
+    ports: ["443:443", "8081:8081"],
     environment: {
-      SMOCKER_MOCK_SERVER_LISTEN_PORT: "443"
-    },
-    ports: ["443:443", "8081:8081"]
+      SMOCKER_LOG_LEVEL: "warning"
+    }
+  };
+  yml["services"]["gogs"] = {
+    image: gogsImage
   };
 
   return yaml.dump(yml, {
@@ -55,7 +59,7 @@ const composeOpts = async () => {
 const certFilePath = async () => {
   if (env.GITLAB_SSL_CERT_FILE) return env.GITLAB_SSL_CERT_FILE;
 
-  const resp = await axios.get("https://gitlab.com/dependabot-gitlab/ci-images/-/raw/main/scripts/gogs/certs/cert.pem");
+  const resp = await axios.get("https://gitlab.com/dependabot-gitlab/ci-images/-/raw/main/lib/smocker/certs/cert.pem");
   const certPath = join(resolve(), "tmp", "smocker-cert.pem");
   writeFileSync(certPath, resp.data);
 
@@ -76,11 +80,15 @@ export const setupE2eEnvironment = async () => {
   console.log("  successfully started test environment");
 
   try {
-    console.log(`Creating test user '${user.name}'...`);
-    await compose.exec("web", `bundle exec rake dependabot:create_user[${user.name},${user.password},admin]`, options);
+    console.log(`Creating test user '${adminUser.name}'...`);
+    await compose.exec(
+      "web",
+      `bundle exec rake dependabot:create_user[${adminUser.name},${adminUser.password},admin]`,
+      options
+    );
     console.log("  successfully created test user");
   } catch (error) {
-    if (error.err.includes(`Username '${user.name}' has already been taken`)) {
+    if (error.err.includes(`Username '${adminUser.name}' has already been taken`)) {
       console.log("  user already exists");
       return;
     }

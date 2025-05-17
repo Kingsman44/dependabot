@@ -2,13 +2,19 @@ import { test as base } from "@playwright/test";
 import { SignInPage } from "@pages/signIn";
 import { ProjectsPage } from "@pages/projects";
 import { Smocker } from "@support/mocks/smocker";
+import { User } from "@support/types/user";
+import { UserFabricator } from "@support/fabricators/userFabricator";
 import { mocks } from "@support/mocks/mocks";
-import { user } from "@support/user";
 
 import randomstring from "randomstring";
 import * as allure from "allure-js-commons";
 
-const test = base.extend<{ projectName: string; smocker: Smocker; projectsPage: ProjectsPage }>({
+const test = base.extend<{ projectName: string; smocker: Smocker; projectsPage: ProjectsPage; user: User }>({
+  user: async ({ request }, use) => {
+    const fabricator = new UserFabricator(request);
+    const user = await fabricator.create();
+    await use(user);
+  },
   projectName: async ({}, use) => {
     const projectName = randomstring.generate({ length: 10, charset: "alphabetic" });
     await allure.label("projectName", projectName);
@@ -23,7 +29,7 @@ const test = base.extend<{ projectName: string; smocker: Smocker; projectsPage: 
   }
 });
 
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page, user }) => {
   const signInPage = new SignInPage(page);
   await signInPage.visit();
   await signInPage.signIn(user.name, user.password);

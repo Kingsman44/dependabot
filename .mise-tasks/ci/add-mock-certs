@@ -12,7 +12,7 @@ system_cert="/usr/local/share/ca-certificates/smocker.crt"
 
 title "Adding mock certs to system"
 info "Fetching cert file from ci-images repo"
-curl -sSL https://gitlab.com/dependabot-gitlab/ci-images/-/raw/main/scripts/gogs/certs/cert.pem >$cert
+curl -sSL https://gitlab.com/dependabot-gitlab/ci-images/-/raw/main/lib/smocker/certs/cert.pem >$cert
 echo "done."
 
 info "Adding cert file to system"

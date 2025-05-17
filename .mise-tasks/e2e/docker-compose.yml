@@ -21,6 +21,7 @@ services:
       - mongodb
       - redis
       - smocker
+      - gogs
     environment: *environment
     volumes:
       - ${ROOT_DIR}:/home/dependabot/app

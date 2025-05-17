@@ -1,15 +1,20 @@
 import { test as base, expect } from "@playwright/test";
+
 import { Smocker } from "@support/mocks/smocker";
+import { User } from "@support/types/user";
+import { UserFabricator } from "@support/fabricators/userFabricator";
 import { mocks } from "@support/mocks/mocks";
-import { user } from "@support/user";
 import { expectResponseOk } from "@support/util";
 
 import randomstring from "randomstring";
 import * as allure from "allure-js-commons";
 
-const authHeader = user.basicAuthHeader;
-
-const test = base.extend<{ projectName: string; smocker: Smocker }>({
+const test = base.extend<{ user: User; projectName: string; smocker: Smocker }>({
+  user: async ({ request }, use) => {
+    const fabricator = new UserFabricator(request);
+    const user = await fabricator.create();
+    await use(user);
+  },
   projectName: async ({}, use) => {
     const projectName = randomstring.generate({ length: 10, charset: "alphabetic" });
     await allure.label("projectName", projectName);
@@ -29,9 +34,9 @@ const test = base.extend<{ projectName: string; smocker: Smocker }>({
   ]
 });
 
-test("adds new project without specific token", async ({ request, projectName }) => {
+test("adds new project without specific token", async ({ request, projectName, user }) => {
   const response = await request.post("/api/v2/projects", {
-    headers: authHeader,
+    headers: user.authHeader,
     data: { name: projectName }
   });
 
@@ -39,9 +44,9 @@ test("adds new project without specific token", async ({ request, projectName })
   expect((await response.json()).name).toEqual(projectName);
 });
 
-test("adds new project with specific token", async ({ request, projectName }) => {
+test("adds new project with specific token", async ({ request, projectName, user }) => {
   const response = await request.post("/api/v2/projects", {
-    headers: authHeader,
+    headers: user.authHeader,
     data: { name: projectName, gitlab_access_token: "token" }
   });
 
