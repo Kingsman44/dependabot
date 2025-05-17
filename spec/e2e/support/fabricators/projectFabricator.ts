@@ -22,23 +22,20 @@ export class ProjectFabricator {
   }
 
   public get smocker() {
-    this.init();
-
     return this._smocker;
   }
 
   async dispose() {
-    await this.smocker.dispose();
+    await this._smocker.dispose();
     await this._gogs.dispose();
   }
 
   async create(
     projectName: string,
-    options: { token?: string; reset?: boolean; withGitRepo?: boolean } = { reset: true, withGitRepo: false }
+    options: { token?: string; withGitRepo?: boolean } = { withGitRepo: false }
   ) {
     await this.init();
 
-    if (options.reset) await this._smocker.reset();
     await this._smocker.add(mocks.registerProject(projectName));
 
     if (options.withGitRepo) {

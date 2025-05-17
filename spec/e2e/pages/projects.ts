@@ -10,6 +10,7 @@ export class ProjectsPage {
   private readonly projectInput: Locator;
   private readonly tokenInput: Locator;
   private readonly addButton: Locator;
+  private readonly alertMessage: Locator;
 
   public readonly projectEntries: Locator;
 
@@ -22,6 +23,7 @@ export class ProjectsPage {
     this.tokenInput = page.locator("id=access_token");
     this.addButton = page.locator("id=add_project");
     this.projectEntries = page.locator("data-testid=project-entry");
+    this.alertMessage = page.locator("id=alert-message")
   }
 
   async visit() {
@@ -35,6 +37,11 @@ export class ProjectsPage {
 
   async expectProjectToBeVisible(projectName: string) {
     await expect(this.page.getByText(projectName)).toBeVisible();
+  }
+
+  async expectProjectAddedMessageToBeVisible() {
+    await expect(this.alertMessage).toBeVisible();
+    await expect(this.alertMessage).toHaveText(/Project added successfully!/);
   }
 
   async addProject(projectName: string, token?: string) {
@@ -51,6 +58,10 @@ export class ProjectsPage {
     await this.searchInput.fill(projectName.replace(`${defaultNamespace}/`, ""));
     await this.searchButton.hover();
     await this.searchButton.click();
+
+    if (await this.projectEntries.count() !== 0) {
+      throw new Error("Expected to find single project")
+    }
   }
 
   async setUpdateJobState(projectName: string, ecosystem: string, directory: string, state: boolean) {

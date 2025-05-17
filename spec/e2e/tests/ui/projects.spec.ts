@@ -6,14 +6,16 @@ import { mocks } from "@support/mocks/mocks";
 import { user } from "@support/user";
 
 import randomstring from "randomstring";
+import * as allure from "allure-js-commons";
 
-const test = base.extend<{projectName: string; smocker: Smocker, projectsPage: ProjectsPage}>({
+const test = base.extend<{ projectName: string; smocker: Smocker; projectsPage: ProjectsPage }>({
   projectName: async ({}, use) => {
-    await use(randomstring.generate({ length: 10, charset: "alphabetic" }));
+    const projectName = randomstring.generate({ length: 10, charset: "alphabetic" });
+    await allure.label("projectName", projectName);
+    await use(projectName);
   },
   smocker: async ({}, use) => {
     const smocker = await new Smocker().init();
-    await smocker.reset();
     await use(smocker);
   },
   projectsPage: async ({ page }, use) => {
@@ -39,6 +41,7 @@ test("renders main page", async ({ projectsPage }) => {
 test("adds new project without specific token", async ({ smocker, projectName, projectsPage }) => {
   await smocker.add(mocks.registerProject(projectName));
   await projectsPage.addProject(projectName);
+  await projectsPage.expectProjectAddedMessageToBeVisible();
 
   await projectsPage.searchForProject(projectName);
   await projectsPage.expectProjectToBeVisible(projectName);
@@ -49,6 +52,7 @@ test("adds new project with specific token", async ({ smocker, projectName, proj
 
   await smocker.add(mocks.registerProject(projectName));
   await projectsPage.addProject(projectName, token);
+  await projectsPage.expectProjectAddedMessageToBeVisible();
 
   await projectsPage.searchForProject(projectName);
   await projectsPage.expectProjectToBeVisible(projectName);
