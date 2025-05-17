@@ -14,7 +14,7 @@ Sentry.init do |config|
   config.enabled_environments = ["production"]
   config.release = "dependabot-gitlab@#{ENV['APP_VERSION']}"
   config.skip_rake_integration = true
-  config.logger = CustomLogger.logger(source: "sentry", logdev: :file)
+  config.sdk_logger = CustomLogger.logger(source: "sentry", logdev: :file)
   config.excluded_exceptions += AppConfig.sentry_ignored_errors if AppConfig.sentry_ignored_errors
 
   # Sentry performance and profiling
