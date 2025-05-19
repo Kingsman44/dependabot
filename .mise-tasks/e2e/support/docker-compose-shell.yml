@@ -1,0 +1,24 @@
+services:
+  setup:
+    extends:
+      file: base.yml
+      service: base
+    environment:
+      DEPENDABOT_NATIVE_HELPERS_PATH: /home/dependabot/app/tmp/helpers
+      ENV_TYPE: shell
+    command: bash /home/dependabot/app/.mise-tasks/e2e/support/setup.sh
+
+  shell:
+    extends:
+      file: base.yml
+      service: base
+    tty: true
+    environment:
+      MOCK_URL: https://wiremock
+      TESTCONTAINERS_DISABLED: "true"
+
+volumes:
+  tmp:
+  npm:
+  bundle:
+  bundle_config:

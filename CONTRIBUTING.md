@@ -33,38 +33,33 @@ We use GitLab issues to track public bugs. Report a bug by [opening a new issue]
 
 Issues have predefined templates, please use those when submitting a new issues. The more information you provide, the more chance for a certain feature to be implemented or a certain bug to be fixed.
 
-## Development
+## Environment setup
 
-Tests are executed using `bundle exec rspec` command. Tests are divided into 3 categories:
+Development setup relies on [mise](https://mise.jdx.dev/) and [docker](https://www.docker.com/) commands to be present.
 
-- `unit` - tests that do not require any external dependencies
-- `integration` - tests that require external dependencies (mongodb, redis)
-- `system` - tests that require external dependencies and external services (mock server)
+### Local
 
-### Locally
-
-Following prerequisites are required to run tests locally:
-
-- Up to date Ruby version (see `.ruby-version`)
-- `docker` executable to start database containers
-
-#### Installing tools
-
-Tools for local development are managed by [mise](https://mise.jdx.dev/). To install required tools, run:
+To set up local environment, run the following commands:
 
 ```bash
 mise install ruby node bun pre-commit
 ```
 
-To install all dependecies, run:
+Then install all dependencies:
 
 ```bash
-mise setup
+mise run bun ::: gem
+```
+
+### Docker container
+
+`mise` task exists to start development shell with all required dependencies for backend test execution. This task requires `docker compose`. To start development shell, run:
+
+```bash
+mise run e2e:shell
 ```
 
 ### Devcontainer
-
-This is preferred way for running system tests (`bundle exec rspec --tag system`) and E2E tests (`bun e2e:test`).
 
 [Remote development](https://code.visualstudio.com/docs/devcontainers/containers) is supported via [devcontainer](.devcontainer). It contains all required dependencies to run fully set up environment. To start development, open this repository in VSCode and click on `Reopen in Container` button.
 
@@ -73,24 +68,64 @@ This is preferred way for running system tests (`bundle exec rspec --tag system`
 
 To build specific ecosystem container, `.env` file needs to be created in `.devcontainer` directory with ecosystem name like `ECOSYSTEM=ecosystem_name`.
 
-#### E2E tests
+## Running tests
 
-To run E2E tests, web and sidekiq process needs to be started first. This can be done by running following command in devcontainer:
+### Unit tests
+
+Backend unit and integration tests can be executed with the following command:
+
+```bash
+bundle exec rspec
+```
+
+This command will automatically start database containers and run all tests.
+
+### System tests
+
+System tests require additional `mock` server setup. These tests should be executed in [development shell](#docker-container) or [devcontainer](#devcontainer) environment. To run system tests, run following command:
+
+```bash
+bundle exec rspec --tag system
+```
+
+### E2E tests
+
+To run E2E tests, run following command:
+
+```bash
+bun e2e:test
+```
+
+For tests to run, instance of application and mock server needs to be running. There are several ways to set up environment for E2E tests
+
+#### Local
+
+Preferred way to run E2E tests is running tests locally with application running in docker containers. This allows to debug tests by viewing browser window. To set up environment, run following commands:
+
+```bash
+mise run e2e:app
+```
+
+##### Logs
+
+To get logs for various components, run:
+
+```bash
+docker logs e2e-$(web|sidekiq|redis|mongodb|wiremock|gogs)
+```
+
+#### Devcontainer
+
+E2E tests can be run in a [devcontainer](#devcontainer) environment. Prior to running tests, instance of application and mock server needs to be running. To start application, run:
 
 ```bash
 mise devcontainer:start
 ```
 
-App logs can be found in `/home/dependabot/log` directory. To print logs to console, run:
+Application logs are available in `logs` directory. To quickly display logs, run:
 
 ```bash
 mise devcontainer:logs
-```
-
-To run E2E tests, run:
-
-```bash
-bun e2e:test
 ```
 
 ## References

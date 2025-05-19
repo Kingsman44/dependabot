@@ -70,10 +70,6 @@ run = "bun install"
 description = "Install ruby dependencies"
 run = "bundle install"
 
-["setup"]
-description = "Setup local development environment"
-run = "bin/setup --skip-server"
-
 ["rspec"]
 description = "Run rspec tests with test containers disabled"
 env = { TESTCONTAINERS_DISABLED = "true" }
