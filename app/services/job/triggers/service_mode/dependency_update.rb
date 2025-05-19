@@ -6,12 +6,6 @@ module Job
       module DependencyUpdate
         include UpdateRunHelper
 
-        def call
-          super
-        ensure
-          save_execution_details
-        end
-
         private
 
         # Project
@@ -32,6 +26,7 @@ module Job
         #
         # @return [void]
         def save_execution_details
+          log(:debug, "Saving execution details for dependency update run")
           finished_at = Time.zone.now
           failures = UpdateFailures.update_failures
           impossible_updates = UpdateFailures.update_impossible_failures

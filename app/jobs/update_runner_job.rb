@@ -96,6 +96,7 @@ class UpdateRunnerJob < ApplicationJob
   #
   # @return [void]
   def save_execution_details
+    log(:debug, "Saving execution details for update run")
     finished_at = Time.zone.now
     status = Update::Run::FAILED
 

@@ -29,6 +29,8 @@ module Job
             directory: directory,
             run_id: run_id || update_run.id.to_s
           )
+        ensure
+          save_execution_details
         end
 
         UpdateFailures.update_failures
@@ -47,6 +49,11 @@ module Job
           directory: directory
         ))
       end
+
+      # Mo-op method executed only in service mode
+      #
+      # @return [void]
+      def save_execution_details; end
     end
   end
 end
