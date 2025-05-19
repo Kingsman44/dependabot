@@ -3,7 +3,7 @@
 class SessionsController < ApplicationController
   allow_unauthenticated_access only: %i[new create]
 
-  rate_limit to: 10, within: 3.minutes, only: :create, with: lambda {
+  rate_limit to: AppConfig.ui_login_rate_limit, within: 1.minute, only: :create, with: lambda {
     notify_warning("Try again later.") { redirect_to(sign_in_url) }
   }
 
