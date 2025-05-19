@@ -41,7 +41,7 @@ export default defineConfig({
   forbidOnly: !!env.CI,
   /* Retry tests once before failing */
   retries: 1,
-  /* Do not run tests in parallel because of mock server */
+  /* Do not run tests in parallel due to flakiness */
   workers: 1,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
   reporter: [

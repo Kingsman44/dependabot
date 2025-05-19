@@ -48,6 +48,7 @@ or
 - `SETTINGS__COMMANDS_PREFIX` - bot name/prefix for comment commands in merge requests
 - `SETTINGS__ANONYMOUS_ACCESS` - unauthenticated access to projects page and API resources. Default: `true`
 - `SETTINGS__FORCE_SSL` - Force all access to the app over SSL. Default: `false`
+- `SETTINGS__UI_LOGIN_RATE_LIMIT` - rate limit for login attempts, default: `10` attempts in `1` minute
 
 ### Access
 
