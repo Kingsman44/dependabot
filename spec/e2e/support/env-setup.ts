@@ -44,7 +44,8 @@ const composeEnv = {
   SETTINGS__LOG_LEVEL: process.env.SETTINGS__LOG_LEVEL || "info",
   SETTINGS__LOG_COLOR: "true",
   SETTINGS__ANONYMOUS_ACCESS: "false",
-  SETTINGS__METRICS: "true"
+  SETTINGS__METRICS: "true",
+  SETTINGS__UI_LOGIN_RATE_LIMIT: "100"
 };
 
 const composeOpts = async () => {
