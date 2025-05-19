@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 import { env } from "process";
 
+const ci = env.CI == "true";
 const setupEnv = env.SETUP_E2E_ENVIRONMENT == "true";
 const setup = [
   {
@@ -38,11 +39,11 @@ export default defineConfig({
   testDir: "./spec/e2e/tests",
   outputDir: "./tmp/test-results",
   /* Fail the build on CI if you accidentally left test.only in the source code. */
-  forbidOnly: !!env.CI,
+  forbidOnly: ci,
   /* Retry tests once before failing */
   retries: 1,
-  /* Do not run tests in parallel because of mock server */
-  workers: 1,
+  /* Run tests in parallel on CI */
+  workers: ci ? 2 : 1,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
   reporter: [
     ["list"],
