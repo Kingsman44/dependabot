@@ -74,10 +74,12 @@ module Update
     #
     # @return [String]
     def last_failures
+      return if last_run&.failures.blank?
+
       last_run
-        &.failures
-        &.map { |failure| "- #{failure.message.truncate(100)}" }
-        &.join("\n")
+        .failures
+        .map { |failure| "- #{failure.message.truncate(100)}" }
+        .join("\n")
     end
 
     class Entity < Grape::Entity
@@ -97,6 +99,7 @@ module Update
       expose :package_ecosystem, documentation: { type: String, desc: "Package ecosystem" }
       expose :directory, documentation: { type: String, desc: "Directory" }
       expose :cron, documentation: { type: String, desc: "Job cron" }
+      expose :last_run_status, documentation: { type: String, desc: "Last run status" }
       expose :last_executed, format_with: :utc, documentation: { type: DateTime, desc: "Last executed" }
       expose :last_finished, format_with: :utc, documentation: { type: DateTime, desc: "Last finished" }
       expose :last_failures, documentation: { type: String, desc: "List of last run truncated failure messages" }
@@ -113,6 +116,7 @@ module Update
           directory: "/",
           enabled: true,
           cron: "5 0 * * 6 UTC",
+          last_run_status: "success",
           last_executed: Time.zone.now,
           last_finished: Time.zone.now,
           last_failures: "- Failure message",

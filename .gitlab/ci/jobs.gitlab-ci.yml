@@ -373,6 +373,8 @@ include:
     - .docker_runner
     - .node_runner
     - .with-playwright-deps
+  tags:
+    - saas-linux-medium-amd64
   variables:
     APP_URL: http://docker:3000
     MOCK_URL: https://docker
