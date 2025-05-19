@@ -1,6 +1,8 @@
-- request:
+- name: mr
+  request:
     method: GET
-    path: /api/v4/projects/{{project_name}}/merge_requests/{{iid}}
+    url: "/api/v4/projects/{{project_name}}/merge_requests/{{iid}}"
+
   response:
     status: 200
     headers:

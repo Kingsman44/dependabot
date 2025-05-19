@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe "dependency updates", :system, :with_gogs_proxy, type: :request do
+describe "dependency updates", :system, type: :request do
   describe "merge request update" do
     subject(:update_mr) do
       Dependabot::MergeRequest::RecreateService.call(

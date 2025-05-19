@@ -1,9 +1,10 @@
-- request:
-    path: /api/v4/projects/{{project_name}}/merge_requests
+- name: create_mr
+  request:
     method: POST
-    body:
-      matcher: ShouldContainSubstring
-      value: source_branch=dependabot-bundler-{{dependency}}
+    url: "/api/v4/projects/{{project_name}}/merge_requests"
+    bodyPatterns:
+      - contains: source_branch=dependabot-bundler-{{dependency}}
+
   response:
     status: 200
     headers:

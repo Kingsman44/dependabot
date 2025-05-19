@@ -28,9 +28,9 @@ section_start "background_tasks" "Background tasks logs"
 print_service_logs "background-tasks"
 section_end "background_tasks"
 
-section_start "smocker" "Smocker logs"
-print_service_logs "smocker"
-section_end "smocker"
+section_start "wiremock" "Wiremock logs"
+print_service_logs "wiremock"
+section_end "wiremock"
 
 section_start "gogs" "Git GOGS logs"
 print_service_logs "gogs"

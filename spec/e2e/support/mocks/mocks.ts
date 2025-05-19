@@ -30,11 +30,6 @@ reusable dynamic mock definitions
   params: params to be interpolated in the mock definition
 */
 export const mocks = {
-  gogsProxy: () => {
-    return {
-      definitions: [{ type: "gogs", name: "proxy" }]
-    };
-  },
   registerProject: (projectName: string) => {
     return {
       projectName: projectName,
@@ -48,7 +43,7 @@ export const mocks = {
         { name: "create_branch" },
         { name: "commits" },
         { name: "labels" },
-        { name: "mr_check" },
+        { name: "find_closed_mr" },
         { name: "no_branch", params: { dependency: "faker" } },
         { name: "create_commits", params: { dependency: "faker" } },
         { name: "create_mr", params: { dependency: "faker", iid: 1 } }

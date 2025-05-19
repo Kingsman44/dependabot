@@ -42,7 +42,7 @@ RUN mkdir -p ${CODE_DIR}/tmp \
 
 # Add mock certs
 RUN set -eux; \
-    curl -sSL https://gitlab.com/dependabot-gitlab/ci-images/-/raw/main/lib/smocker/certs/cert.pem >/usr/local/share/ca-certificates/smocker.crt; \
+    curl -sSL https://gitlab.com/dependabot-gitlab/ci-images/-/raw/main/lib/wiremock/certs/cert.pem >/usr/local/share/ca-certificates/wiremock.crt; \
     update-ca-certificates
 
 # Install mise tools

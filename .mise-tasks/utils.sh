@@ -83,14 +83,3 @@ function setup_git() {
   git fetch --no-tags && git checkout $ref
   success "Successfully configured git and set current branch to '$ref'"
 }
-
-function set_mock() {
-  local mock="${1}"
-  local url="${2:-https://smocker:8081}"
-
-  mocks="$(cat spec/fixture/gitlab/mocks/gitlab-mock-${mock}.yml)"
-  curl -k -X POST \
-    --header "content-type: application/x-yaml" \
-    --data "$mocks" \
-    "${url}/mocks?reset=true"
-}

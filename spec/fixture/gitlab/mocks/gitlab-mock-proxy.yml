@@ -1,7 +1,0 @@
-- request:
-    method:
-      matcher: ShouldMatch
-      value: (GET|PUT|POST)
-  proxy:
-    host: https://gitlab.com
-    follow_redirect: true

@@ -1,13 +1,13 @@
-- request:
-    path: /api/v4/projects/{{project_name}}/merge_requests
+- name: find_mr
+  request:
     method: GET
-    query_params:
+    urlPathPattern: /api/v4/projects/{{project_name}}/merge_requests
+    queryParameters:
       source_branch:
-        matcher: ShouldStartWith
-        value: dependabot-bundler-{{dependency}}
+        matches: "^dependabot-bundler-{{dependency}}.*"
       state:
-        matcher: ShouldNotEqual
-        value: closed
+        matches: "opened|all"
+
   response:
     status: 200
     headers:

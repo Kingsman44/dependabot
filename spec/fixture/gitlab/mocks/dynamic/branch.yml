@@ -1,8 +1,8 @@
-- request:
+- name: branch
+  request:
     method: GET
-    path:
-      matcher: ShouldStartWith
-      value: /api/v4/projects/{{project_name}}/repository/branches/dependabot-bundler-{{dependency}}
+    urlPathPattern: "/api/v4/projects/{{project_name}}/repository/branches/dependabot-bundler-{{dependency}}.*"
+
   response:
     status: 200
     headers:

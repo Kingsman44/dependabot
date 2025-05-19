@@ -1,9 +1,9 @@
 services:
   app:
     build:
-      context: ${PWD}
+      context: ..
       target: development
-      dockerfile: ${PWD}/Dockerfile.core
+      dockerfile: Dockerfile.core
     tty: true
     environment:
       RAILS_ENV: test
@@ -11,11 +11,10 @@ services:
       MONGODB_URL: mongodb:27017
       DISABLE_SIDEKIQ_ALIVE: "true"
       WITH_SERVICE: ${WITH_SERVICE:-false}
-      PROXY_MOCKED_REQUESTS: "${PROXY_MOCKED_REQUESTS:-false}"
-      MOCK_URL: https://smocker
+      MOCK_URL: https://wiremock
       APP_URL: http://localhost:3000
       TESTCONTAINERS_DISABLED: "true"
-      SETTINGS__GITLAB_URL: https://smocker
+      SETTINGS__GITLAB_URL: https://wiremock
       SETTINGS__DEPENDABOT_URL: http://dependabot-gitlab.com
       SETTINGS__GITLAB_ACCESS_TOKEN: ${SETTINGS__GITLAB_ACCESS_TOKEN:-dev}
       SETTINGS__GITHUB_ACCESS_TOKEN: ${SETTINGS__GITHUB_ACCESS_TOKEN}

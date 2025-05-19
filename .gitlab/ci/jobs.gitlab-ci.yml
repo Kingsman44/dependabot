@@ -350,7 +350,7 @@ include:
   extends: .rspec_runner
   services:
     - name: ${MOCK_IMAGE}
-      alias: smocker
+      alias: wiremock
     - name: ${GOGS_IMAGE}
       alias: gogs
     - name: redis:8.0.1
@@ -359,7 +359,7 @@ include:
       alias: mongodb
   variables:
     FF_NETWORK_PER_BUILD: "true"
-    MOCK_URL: https://smocker
+    MOCK_URL: https://wiremock
     GOGS_URL: https://gogs
     RSPEC_TAGS: --tag system
   before_script:

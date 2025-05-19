@@ -1,9 +1,10 @@
-- request:
-    path: /api/v4/projects/{{project_name}}/merge_requests/{{iid}}
+- name: update_mr
+  request:
     method: PUT
-    body:
-      matcher: ShouldContainSubstring
-      value: add_labels=severity%3A{{severity}}
+    url: "/api/v4/projects/{{project_name}}/merge_requests/{{iid}}"
+    bodyPatterns:
+      - contains: add_labels=severity%3A{{severity}}
+
   response:
     status: 200
     headers:

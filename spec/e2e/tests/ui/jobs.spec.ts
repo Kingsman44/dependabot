@@ -10,7 +10,6 @@ import { mocks } from "@support/mocks/mocks";
 
 import randomstring from "randomstring";
 import * as allure from "allure-js-commons";
-import { ContentType } from "allure-js-commons";
 
 type JobSetup = {
   withGitRepo: boolean;
@@ -50,8 +49,8 @@ const test = base.extend<JobSetup>({
     await use(projectName);
   },
   projectFabricator: [
-    async ({ withGitRepo, projectName, request, user }, use) => {
-      const fabricator = new ProjectFabricator(request, user);
+    async ({ withGitRepo, projectName, request, user }, use, testInfo) => {
+      const fabricator = new ProjectFabricator(request, user, testInfo.title);
       await fabricator.create(projectName, { withGitRepo });
       await use(fabricator);
     },
@@ -73,9 +72,6 @@ const test = base.extend<JobSetup>({
 });
 
 test.afterEach(async ({ projectFabricator }) => {
-  const sessionInfo = await projectFabricator.smocker.sessionInfo();
-
-  await allure.attachment("mock-session", sessionInfo, ContentType.JSON);
   await projectFabricator.dispose();
 });
 
@@ -99,8 +95,8 @@ test.describe(() => {
   }) => {
     test.slow(); // this spec is executing dependency update job which also requires pulling docker image
 
-    const smocker = projectFabricator.smocker;
-    await smocker.add(mocks.updateDependencies(projectName));
+    const wiremock = projectFabricator.wiremock;
+    await wiremock.add(mocks.updateDependencies(projectName));
     await projectsPage.triggerUpdateJob(projectName, "bundler", "/");
 
     await expect

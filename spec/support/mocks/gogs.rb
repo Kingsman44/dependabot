@@ -12,16 +12,25 @@ module Support
 
     # Create git repository
     #
-    # @return [Hash]
+    # @return [String]
     def create_git_repo(name)
       resp = self.class.post(
         "/api/v1/user/repos",
-        headers: headers,
-        body: { name: name.gsub("#{DEFAULT_NAMESPACE}/", ""), auto_init: true, readme: "Default" }.to_json
+        # root user token is baked in gogs image: https://gitlab.com/dependabot-gitlab/ci-images/-/blob/main/lib/gogs/Dockerfile?ref_type=heads
+        headers: {
+          "Content-Type" => "application/json",
+          "Authorization" => "token 149f5d3c282198a31d3e65a1fa4c1e19085d7930",
+          "X-Gogs-Event" => "true"
+        },
+        body: {
+          name: name.gsub("#{DEFAULT_NAMESPACE}/", ""),
+          auto_init: true,
+          readme: "Default"
+        }.to_json
       )
       validate_response!(resp)
 
-      "https://root:root@#{URI.parse(ENV['MOCK_URL']).host}/#{name}.git"
+      "#{uri.scheme}://root:root@#{uri.host}:#{uri.port}/#{name}.git"
     end
 
     private
@@ -34,12 +43,11 @@ module Support
       raise("Request to gogs server failed, code: #{resp.code}, body: #{resp.body}") if [200, 201].exclude?(resp.code)
     end
 
-    def headers
-      @headers ||= {
-        "Content-Type" => "application/json",
-        "Authorization" => "token 149f5d3c282198a31d3e65a1fa4c1e19085d7930",
-        "X-Gogs-Event" => "true"
-      }
+    # Mock uri
+    #
+    # @return [URI]
+    def uri
+      @uri ||= URI.parse(self.class.base_uri)
     end
   end
 end

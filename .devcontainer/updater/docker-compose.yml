@@ -2,10 +2,10 @@
 services:
   updater:
     extends:
-      file: ${PWD}/.devcontainer/app.yml
+      file: app.yml
       service: app
     build:
-      dockerfile: ${PWD}/Dockerfile.ecosystem
+      dockerfile: Dockerfile.ecosystem
       args:
         - ECOSYSTEM=${ECOSYSTEM:-bundler}
     environment:
@@ -13,7 +13,7 @@ services:
       ECOSYSTEM: ${ECOSYSTEM:-bundler}
       PROXY_MOCKED_REQUESTS: "true"
     volumes:
-      - ${PWD}:/home/dependabot/app
+      - ..:/home/dependabot/app
       - bundle:/home/dependabot/app/vendor/bundle
       - bundle_config:/home/dependabot/app/.bundle
       - tmp:/home/dependabot/app/tmp

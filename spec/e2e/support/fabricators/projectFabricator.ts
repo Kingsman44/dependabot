@@ -1,20 +1,20 @@
 import { APIRequestContext, APIResponse, expect } from "@playwright/test";
 import { User } from "../types/user";
-import { Smocker } from "../mocks/smocker";
+import { Wiremock } from "../mocks/wiremock";
 import { Gogs } from "../mocks/gogs";
 import { mocks } from "../mocks/mocks";
 
 export class ProjectFabricator {
   private _initialized: boolean;
   private _headers: { [key: string]: string };
-  private _smocker: Smocker;
+  private _wiremock: Wiremock;
   private _gogs: Gogs;
   private _request: APIRequestContext;
 
-  constructor(request: APIRequestContext, user: User) {
+  constructor(request: APIRequestContext, user: User, scenarioName: string) {
     this._initialized = false;
     this._request = request;
-    this._smocker = new Smocker();
+    this._wiremock = new Wiremock(scenarioName);
     this._gogs = new Gogs();
     this._headers = {
       "Content-Type": "application/json",
@@ -22,12 +22,12 @@ export class ProjectFabricator {
     };
   }
 
-  public get smocker() {
-    return this._smocker;
+  public get wiremock() {
+    return this._wiremock;
   }
 
   async dispose() {
-    await this._smocker.dispose();
+    await this._wiremock.dispose();
     await this._gogs.dispose();
   }
 
@@ -37,10 +37,9 @@ export class ProjectFabricator {
   ) {
     await this.init();
 
-    await this._smocker.add(mocks.registerProject(projectName));
+    await this._wiremock.add(mocks.registerProject(projectName));
 
     if (options.withGitRepo) {
-      await this._smocker.add(mocks.gogsProxy());
       await this._gogs.createGitRepo(projectName);
     }
 
@@ -64,7 +63,7 @@ export class ProjectFabricator {
   private async init() {
     if (this._initialized) return;
 
-    await this._smocker.init();
+    await this._wiremock.init();
     await this._gogs.init();
     this._initialized = true;
   }

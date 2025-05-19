@@ -1,6 +1,8 @@
-- request:
+- name: set_hook
+  request:
     method: POST
-    path: /api/v4/projects/{{project_name}}/hooks
+    url: "/api/v4/projects/{{project_name}}/hooks"
+
   response:
     status: 200
     headers:
