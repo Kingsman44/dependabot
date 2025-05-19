@@ -1,5 +1,5 @@
 import { test as base, expect } from "@playwright/test";
-import { Smocker } from "@support/mocks/smocker";
+import { Wiremock } from "@support/mocks/wiremock";
 import { SignInPage } from "@pages/signIn";
 import { ProjectsPage } from "@pages/projects";
 import { User } from "@support/types/user";
@@ -10,7 +10,7 @@ import { expectResponseOk } from "@support/util";
 import randomstring from "randomstring";
 import * as allure from "allure-js-commons";
 
-const test = base.extend<{ user: User, projectName: string; smocker: Smocker; projectsPage: ProjectsPage }>({
+const test = base.extend<{ user: User, projectName: string; wiremock: Wiremock; projectsPage: ProjectsPage }>({
   user: async ({ request }, use) => {
     const fabricator = new UserFabricator(request);
     const user = await fabricator.create();
@@ -24,10 +24,10 @@ const test = base.extend<{ user: User, projectName: string; smocker: Smocker; pr
   projectsPage: async ({ page }, use) => {
     await use(new ProjectsPage(page));
   },
-  smocker: [
-    async ({ projectName, request, user }, use) => {
-      const smocker = await new Smocker().init();
-      await smocker.add(mocks.registerProject(projectName));
+  wiremock: [
+    async ({ projectName, request, user }, use, testInfo) => {
+      const wiremock = await new Wiremock(testInfo.title).init();
+      await wiremock.add(mocks.registerProject(projectName));
 
       const response = await request.post("/api/v2/projects", {
         headers: user.authHeader,
@@ -35,7 +35,7 @@ const test = base.extend<{ user: User, projectName: string; smocker: Smocker; pr
       });
       expectResponseOk(response);
 
-      await use(smocker);
+      await use(wiremock);
     },
     { auto: true }
   ]
@@ -47,9 +47,9 @@ test.beforeEach(async ({ page, user }) => {
   await signInPage.signIn(user.name, user.password);
 });
 
-test.afterEach(async ({ smocker }) => {
-  await smocker.verify();
-  await smocker.dispose();
+test.afterEach(async ({ wiremock }) => {
+  await wiremock.verify();
+  await wiremock.dispose();
 });
 
 test("filters out only specific project", async ({ projectName, projectsPage }) => {

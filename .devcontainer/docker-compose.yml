@@ -9,14 +9,10 @@ services:
     ports:
       - 27017:27017
 
-  smocker:
-    image: registry.gitlab.com/dependabot-gitlab/ci-images/smocker:0.18
-    environment:
-      SMOCKER_MOCK_SERVER_LISTEN_PORT: ${SMOCKER_MOCK_SERVER_LISTEN_PORT:-443}
-      SMOCKER_TLS_ENABLE: ${SMOCKER_TLS_ENABLE:-true}
+  wiremock:
+    image: registry.gitlab.com/dependabot-gitlab/ci-images/wiremock:3.13
     ports:
       - 443:443
-      - 8081:8081
 
   gogs:
     image: registry.gitlab.com/dependabot-gitlab/ci-images/gogs:0.13

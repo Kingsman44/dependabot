@@ -13,16 +13,21 @@ const setup = [
     testMatch: "global-teardown.ts"
   }
 ];
+const resetMocks = {
+  name: "reset-mocks",
+  testMatch: "mock-reset.ts",
+  dependencies: setupEnv ? ["setup"] : []
+};
 const projects = [
   {
     name: "api",
     testMatch: "api/**/*.spec.ts",
-    dependencies: setupEnv ? ["setup"] : []
+    dependencies: setupEnv ? ["setup"] : ["reset-mocks"]
   },
   {
     name: "ui",
     testMatch: "ui/**/*.spec.ts",
-    dependencies: setupEnv ? ["setup"] : []
+    dependencies: setupEnv ? ["setup"] : ["reset-mocks"]
   }
 ];
 
@@ -55,5 +60,5 @@ export default defineConfig({
     ...devices["Desktop Chrome"]
   },
   /* Configure projects to run */
-  projects: setupEnv ? [...setup, ...projects] : projects
+  projects: setupEnv ? [...setup, resetMocks, ...projects] : [resetMocks, ...projects]
 });

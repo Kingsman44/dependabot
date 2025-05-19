@@ -5,13 +5,6 @@ set -e
 
 source "${MISE_PROJECT_ROOT}/.mise-tasks/utils.sh"
 
-if [[ "${PROXY_MOCKED_REQUESTS}" == "true" ]]; then
-  title "Setting smocker to proxy all gitlab requests"
-  set_mock "proxy"
-  success "done!"
-  echo ""
-fi
-
 title "Installing gems"
 bundle install
 

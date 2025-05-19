@@ -8,11 +8,11 @@ set -e
 source "${MISE_PROJECT_ROOT}/.mise-tasks/utils.sh"
 
 cert="${usage_cert}"
-system_cert="/usr/local/share/ca-certificates/smocker.crt"
+system_cert="/usr/local/share/ca-certificates/wiremock.crt"
 
 title "Adding mock certs to system"
 info "Fetching cert file from ci-images repo"
-curl -sSL https://gitlab.com/dependabot-gitlab/ci-images/-/raw/main/lib/smocker/certs/cert.pem >$cert
+curl -sSL https://gitlab.com/dependabot-gitlab/ci-images/-/raw/main/lib/wiremock/certs/cert.pem >$cert
 echo "done."
 
 info "Adding cert file to system"

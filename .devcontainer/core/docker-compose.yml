@@ -1,7 +1,7 @@
 services:
   core:
     extends:
-      file: ${PWD}/.devcontainer/app.yml
+      file: app.yml
       service: app
     environment:
       SETTINGS__APP_COMPONENT: "web"
@@ -9,7 +9,7 @@ services:
     ports:
       - 3000:3000
     volumes:
-      - ${PWD}:/home/dependabot/app
+      - ..:/home/dependabot/app
       - npm:/home/dependabot/app/node_modules
       - bundle:/home/dependabot/app/vendor/bundle
       - bundle_config:/home/dependabot/app/.bundle

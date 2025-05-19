@@ -1,9 +1,10 @@
-- request:
+- name: create_commits
+  request:
     method: POST
-    path: /api/v4/projects/{{project_name}}/repository/commits
-    body:
-      matcher: ShouldMatch
-      value: ^branch=dependabot-bundler-{{dependency}}.*
+    url: "/api/v4/projects/{{project_name}}/repository/commits"
+    bodyPatterns:
+      - contains: "branch=dependabot-bundler-{{dependency}}"
+
   response:
     status: 200
     headers:

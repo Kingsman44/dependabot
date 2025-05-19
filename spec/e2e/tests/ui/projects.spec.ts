@@ -1,7 +1,7 @@
 import { test as base } from "@playwright/test";
 import { SignInPage } from "@pages/signIn";
 import { ProjectsPage } from "@pages/projects";
-import { Smocker } from "@support/mocks/smocker";
+import { Wiremock } from "@support/mocks/wiremock";
 import { User } from "@support/types/user";
 import { UserFabricator } from "@support/fabricators/userFabricator";
 import { mocks } from "@support/mocks/mocks";
@@ -9,7 +9,7 @@ import { mocks } from "@support/mocks/mocks";
 import randomstring from "randomstring";
 import * as allure from "allure-js-commons";
 
-const test = base.extend<{ projectName: string; smocker: Smocker; projectsPage: ProjectsPage; user: User }>({
+const test = base.extend<{ projectName: string; wiremock: Wiremock; projectsPage: ProjectsPage; user: User }>({
   user: async ({ request }, use) => {
     const fabricator = new UserFabricator(request);
     const user = await fabricator.create();
@@ -20,9 +20,9 @@ const test = base.extend<{ projectName: string; smocker: Smocker; projectsPage: 
     await allure.label("projectName", projectName);
     await use(projectName);
   },
-  smocker: async ({}, use) => {
-    const smocker = await new Smocker().init();
-    await use(smocker);
+  wiremock: async ({}, use, testInfo) => {
+    const wiremock = await new Wiremock(testInfo.title).init();
+    await use(wiremock);
   },
   projectsPage: async ({ page }, use) => {
     await use(new ProjectsPage(page));
@@ -35,17 +35,17 @@ test.beforeEach(async ({ page, user }) => {
   await signInPage.signIn(user.name, user.password);
 });
 
-test.afterEach(async ({ smocker }) => {
-  await smocker.verify();
-  await smocker.dispose();
+test.afterEach(async ({ wiremock: wiremock }) => {
+  await wiremock.verify();
+  await wiremock.dispose();
 });
 
 test("renders main page", async ({ projectsPage }) => {
   await projectsPage.expectPageToBeVisible();
 });
 
-test("adds new project without specific token", async ({ smocker, projectName, projectsPage }) => {
-  await smocker.add(mocks.registerProject(projectName));
+test("adds new project without specific token", async ({ wiremock, projectName, projectsPage }) => {
+  await wiremock.add(mocks.registerProject(projectName));
   await projectsPage.addProject(projectName);
   await projectsPage.expectProjectAddedMessageToBeVisible();
 
@@ -53,10 +53,10 @@ test("adds new project without specific token", async ({ smocker, projectName, p
   await projectsPage.expectProjectToBeVisible(projectName);
 });
 
-test("adds new project with specific token", async ({ smocker, projectName, projectsPage }) => {
+test("adds new project with specific token", async ({ wiremock, projectName, projectsPage }) => {
   const token = "token";
 
-  await smocker.add(mocks.registerProject(projectName));
+  await wiremock.add(mocks.registerProject(projectName));
   await projectsPage.addProject(projectName, token);
   await projectsPage.expectProjectAddedMessageToBeVisible();
 

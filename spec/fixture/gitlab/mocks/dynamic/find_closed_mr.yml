@@ -1,0 +1,13 @@
+- name: mr_check
+  request:
+    method: GET
+    urlPathPattern: "/api/v4/projects/{{project_name}}/merge_requests"
+    queryParameters:
+      state:
+        equalTo: closed
+
+  response:
+    status: 200
+    headers:
+      Content-Type: application/json
+    body: "[]"

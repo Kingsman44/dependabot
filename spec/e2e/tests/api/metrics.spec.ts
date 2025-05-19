@@ -1,5 +1,5 @@
 import { test as base, expect } from "@playwright/test";
-import { Smocker } from "@support/mocks/smocker";
+import { Wiremock } from "@support/mocks/wiremock";
 import { User } from "@support/types/user";
 import { UserFabricator } from "@support/fabricators/userFabricator";
 import { mocks } from "@support/mocks/mocks";
@@ -8,7 +8,7 @@ import { expectResponseOk } from "@support/util";
 import randomstring from "randomstring";
 import * as allure from "allure-js-commons";
 
-const test = base.extend<{ user: User; projectName: string; smocker: Smocker; metricsResponse: string }>({
+const test = base.extend<{ user: User; projectName: string; wiremock: Wiremock; metricsResponse: string }>({
   user: async ({ request }, use) => {
     const fabricator = new UserFabricator(request);
     const user = await fabricator.create();
@@ -32,15 +32,15 @@ const test = base.extend<{ user: User; projectName: string; smocker: Smocker; me
     expectResponseOk(response);
     await use(await response.text());
   },
-  smocker: [
-    async ({ projectName }, use) => {
-      const smocker = await new Smocker().init();
-      await smocker.add(mocks.registerProject(projectName));
+  wiremock: [
+    async ({ projectName }, use, testInfo) => {
+      const wiremock = await new Wiremock(testInfo.title).init();
+      await wiremock.add(mocks.registerProject(projectName));
 
-      await use(smocker);
+      await use(wiremock);
 
-      await smocker.verify();
-      await smocker.dispose();
+      await wiremock.verify();
+      await wiremock.dispose();
     },
     { auto: true }
   ]

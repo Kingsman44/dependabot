@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe "dependency updates", :system, :with_gogs_proxy, type: :request do
+describe "dependency updates", :system, type: :request do
   include_context "with system helper"
   include_context "with dependabot helper"
 
@@ -88,7 +88,7 @@ describe "dependency updates", :system, :with_gogs_proxy, type: :request do
           { name: :create_branch },
           { name: :commits },
           { name: :labels },
-          { name: :mr_check },
+          { name: :find_closed_mr },
           { name: :user, params: { username: "john" } },
           { name: :user, params: { username: "jane" } },
           { name: :no_branch, params: { dependency: "faker" } },
@@ -131,7 +131,7 @@ describe "dependency updates", :system, :with_gogs_proxy, type: :request do
           { name: :create_branch },
           { name: :commits },
           { name: :labels },
-          { name: :mr_check },
+          { name: :find_closed_mr },
           { name: :user, params: { username: "john" } },
           { name: :user, params: { username: "jane" } },
           { name: :no_branch, params: { dependency: "rspec-retry" } },
@@ -181,13 +181,13 @@ describe "dependency updates", :system, :with_gogs_proxy, type: :request do
       let(:common_mock_definitions) do
         [
           { name: :project },
-          { name: :mr_check },
+          { name: :find_closed_mr },
           { name: :commits },
           { name: :user, params: { username: "john" } },
           { name: :user, params: { username: "jane" } },
           { name: :branch, params: { dependency: mr.main_dependency } },
           {
-            name: :find_mr,
+            name: :find_open_mr,
             params: { dependency: mr.main_dependency, id: mr.id, iid: mr.iid, has_conflicts: has_conflicts }
           }
         ]
@@ -237,7 +237,7 @@ describe "dependency updates", :system, :with_gogs_proxy, type: :request do
           { name: :project },
           { name: :create_branch },
           { name: :labels },
-          { name: :mr_check },
+          { name: :find_closed_mr },
           { name: :commits },
           { name: :user, params: { username: "john" } },
           { name: :user, params: { username: "jane" } },
@@ -279,7 +279,7 @@ describe "dependency updates", :system, :with_gogs_proxy, type: :request do
             { name: :project },
             { name: :create_branch },
             { name: :labels },
-            { name: :mr_check },
+            { name: :find_closed_mr },
             { name: :commits },
             { name: :user, params: { username: "john" } },
             { name: :user, params: { username: "jane" } },

@@ -9,7 +9,7 @@ export ROOT_DIR="${MISE_PROJECT_ROOT}"
 export COMPOSE_BAKE="true"
 
 services_file="${MISE_PROJECT_ROOT}/.devcontainer/docker-compose.yml"
-app_file="${MISE_PROJECT_ROOT}/.mise-tasks/e2e/docker-compose.yml"
+app_file="${MISE_PROJECT_ROOT}/.mise-tasks/e2e/support/docker-compose.yml"
 compose_cmd="docker-compose -f ${services_file} -f ${app_file} --project-name e2e"
 
 cleanup() {

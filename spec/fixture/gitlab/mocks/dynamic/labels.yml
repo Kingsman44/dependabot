@@ -1,6 +1,8 @@
-- request:
+- name: labels
+  request:
     method: GET
-    path: /api/v4/projects/{{project_name}}/labels
+    urlPathPattern: "/api/v4/projects/{{project_name}}/labels"
+
   response:
     status: 200
     headers:

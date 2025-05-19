@@ -1,8 +1,8 @@
-- request:
-    path: /api/v4/users
+- name: user
+  request:
     method: GET
-    query_params:
-      search: "{{username}}"
+    url: "/api/v4/users?search={{username}}"
+
   response:
     status: 200
     headers:
