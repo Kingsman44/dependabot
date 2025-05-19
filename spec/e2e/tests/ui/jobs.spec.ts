@@ -114,7 +114,7 @@ test.describe(() => {
       )
       .toBe("success");
 
-    expect((await updateJob(projectName, request, user))["last_failures"]).toBe("");
+    expect((await updateJob(projectName, request, user))["last_failures"]).toBe(null);
     expect(await mergeRequest(projectName, request, user)).toMatchObject({
       package_ecosystem: "bundler",
       directory: "/",
