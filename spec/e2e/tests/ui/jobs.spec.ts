@@ -93,7 +93,7 @@ test.describe(() => {
     user,
     page
   }) => {
-    test.slow(); // this spec is executing dependency update job which also requires pulling docker image
+    test.setTimeout(120_000); // this spec is executing dependency update job which also requires pulling docker image on the first run
 
     const wiremock = projectFabricator.wiremock;
     await wiremock.add(mocks.updateDependencies(projectName));
@@ -108,7 +108,7 @@ test.describe(() => {
         },
         {
           message: "Expected update job to be executed",
-          timeout: 60_000,
+          timeout: 90_000,
           intervals: [5_000]
         }
       )
