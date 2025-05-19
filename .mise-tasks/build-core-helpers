@@ -18,7 +18,7 @@ success "success!\n"
 
 info "** Extracting native helpers **"
 for helper in "${helpers[@]}"; do
-  info "extracting $helper"
+  echo "extracting $helper"
   tar -C tmp -xzf $core_tgz dependabot-core-${core_version}/${helper}/helpers
 done
 success "success!\n"
@@ -26,7 +26,7 @@ success "success!\n"
 info "** Building native helpers **"
 export DEPENDABOT_NATIVE_HELPERS_PATH="${DEPENDABOT_NATIVE_HELPERS_PATH:-$MISE_PROJECT_ROOT/helpers}"
 for helper in "${helpers[@]}"; do
-  info "building $helper"
+  echo "building $helper"
 
   if [ "$helper" == "bundler" ]; then
     path=tmp/dependabot-core-${core_version}/${helper}/helpers/v2/build

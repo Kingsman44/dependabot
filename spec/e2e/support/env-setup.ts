@@ -19,7 +19,12 @@ const composeYml = (() => {
     ports: ["443:443"]
   };
   yml["services"]["gogs"] = {
-    image: gogsImage
+    image: gogsImage,
+    healthcheck: {
+      interval: "1s",
+      timeout: "2s",
+      retries: 10
+    }
   };
 
   return yaml.dump(yml, {

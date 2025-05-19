@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-
 #MISE description="Start services containers, like db and mock services"
+#USAGE flag "--detached" help="Start services in detached mode" default="false"
 
 set -e
 
@@ -19,11 +19,15 @@ cleanup() {
   exit 0
 }
 
-trap cleanup EXIT
+if [[ "${usage_detached}" != "true" ]]; then
+  trap cleanup EXIT
+fi
 
 info "Starting services containers"
 $compose_cmd up -d --force-recreate --wait
 
-echo ""
-info "Tailing wiremock logs"
-$compose_cmd logs -f wiremock
+if [[ "${usage_detached}" != "true" ]]; then
+  echo ""
+  info "Tailing wiremock logs"
+  $compose_cmd logs -f wiremock
+fi
