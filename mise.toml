@@ -5,7 +5,7 @@ bun = "1.2.13"
 regctl = "0.8.3"
 "ubi:codacy/codacy-coverage-reporter" = "14.1.0"
 # Deployment pipeline related tools
-helm = "3.17.3"
+helm = "3.18.0"
 kubectl = "1.33.1"
 terraform = "1.12.0"
 # Pre-commit hooks
