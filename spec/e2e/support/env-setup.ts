@@ -11,6 +11,7 @@ const mockImage = env.MOCK_IMAGE || "registry.gitlab.com/dependabot-gitlab/ci-im
 const gogsImage = env.GOGS_IMAGE || "registry.gitlab.com/dependabot-gitlab/ci-images/gogs:0.13";
 const baseImage = env.APP_IMAGE || env.BASE_IMAGE || "andrcuns/dependabot-gitlab:nightly";
 const updaterImagePattern = env.UPDATER_IMAGE_PATTERN || "andrcuns/dependabot-gitlab-%<package_ecosystem>s:nightly";
+const updaterBundlerImage = updaterImagePattern.replace("%<package_ecosystem>s", "bundler");
 
 const composeYml = (() => {
   const yml = yaml.load(readFileSync("docker-compose.yml") as any) as any;
@@ -82,6 +83,10 @@ export const setupE2eEnvironment = async () => {
   console.log("Starting services...");
   await compose.upAll({ ...options, commandOptions: ["--wait"] });
   console.log("  successfully started test environment");
+
+  console.log("Pre-pull bundler updater image...");
+  await compose.exec("docker", `docker pull ${updaterBundlerImage}`, options);
+  console.log(`  successfully pulled '${updaterBundlerImage}' image`);
 
   try {
     console.log(`Creating admin user '${adminUser.name}'...`);
