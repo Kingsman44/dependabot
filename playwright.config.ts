@@ -7,29 +7,29 @@ const setup = [
   {
     name: "setup",
     testMatch: "global-setup.ts",
-    teardown: "teardown",
+    teardown: "teardown"
   },
   {
     name: "teardown",
-    testMatch: "global-teardown.ts",
-  },
+    testMatch: "global-teardown.ts"
+  }
 ];
 const resetMocks = {
   name: "reset-mocks",
   testMatch: "mock-reset.ts",
-  dependencies: setupEnv ? ["setup"] : [],
+  dependencies: setupEnv ? ["setup"] : []
 };
 const projects = [
   {
     name: "api",
     testMatch: "api/**/*.spec.ts",
-    dependencies: setupEnv ? ["setup"] : ["reset-mocks"],
+    dependencies: setupEnv ? ["setup"] : ["reset-mocks"]
   },
   {
     name: "ui",
     testMatch: "ui/**/*.spec.ts",
-    dependencies: setupEnv ? ["setup"] : ["reset-mocks"],
-  },
+    dependencies: setupEnv ? ["setup"] : ["reset-mocks"]
+  }
 ];
 
 /**
@@ -48,7 +48,7 @@ export default defineConfig({
   reporter: [
     ["list"],
     ["junit", { outputFile: "tmp/playwright.xml" }],
-    ["allure-playwright", { resultsDir: "tmp/allure-results", detail: false }],
+    ["allure-playwright", { resultsDir: "tmp/allure-results", detail: false }]
   ],
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
@@ -58,10 +58,8 @@ export default defineConfig({
     baseURL: env.APP_URL || "http://localhost:3000",
     /* Save screenshot on failure */
     screenshot: "only-on-failure",
-    ...devices["Desktop Chrome"],
+    ...devices["Desktop Chrome"]
   },
   /* Configure projects to run */
-  projects: setupEnv
-    ? [...setup, resetMocks, ...projects]
-    : [resetMocks, ...projects],
+  projects: setupEnv ? [...setup, resetMocks, ...projects] : [resetMocks, ...projects]
 });

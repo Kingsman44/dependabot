@@ -7,8 +7,8 @@ export default defineConfig({
     awesome: {
       options: {
         singleFile: true,
-        reportLanguage: "en",
-      },
-    },
-  },
+        reportLanguage: "en"
+      }
+    }
+  }
 });

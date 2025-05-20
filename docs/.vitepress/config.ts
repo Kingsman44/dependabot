@@ -1,19 +1,20 @@
-import { defineConfig } from "vitepress";
 import { env } from "process";
 import { resolve } from "path";
 import { copyFileSync } from "fs";
 
+import { defineConfig } from "vitepress";
+
 import { apiDocs } from "./apiDocs";
 import { imageDocs } from "./imageDocs";
 
-const ref = env["CI_COMMIT_TAG"] || "main";
-const base = env["DOCS_URL_BASE"] || "/dependabot/";
+const ref = env.CI_COMMIT_TAG || "main";
+const base = env.DOCS_URL_BASE || "/dependabot/";
 
 export default defineConfig({
   title: "dependabot-gitlab",
   description: "dependabot dependency updates with gitlab integration",
   outDir: "../vitepress",
-  base: base,
+  base,
   ignoreDeadLinks: "localhostLinks",
   themeConfig: {
     lastUpdated: true,

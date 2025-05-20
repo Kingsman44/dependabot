@@ -21,7 +21,7 @@ export default class extends Controller {
     return {
       params: { id: jobId },
       responseAs: "response",
-      headers: { Accept: "text/html" },
+      headers: { Accept: "text/html" }
     };
   }
 
@@ -34,7 +34,7 @@ export default class extends Controller {
 
         window.scrollTo({
           top: 0,
-          behavior: "smooth",
+          behavior: "smooth"
         });
       })
       .catch((error) => console.warn(error));
