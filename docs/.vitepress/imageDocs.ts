@@ -1,5 +1,4 @@
 import { writeFileSync } from "fs";
-import { env } from "process";
 
 const ecosystems = [
   "bundler",
@@ -20,7 +19,7 @@ const ecosystems = [
   "swift",
   "devcontainers"
 ];
-const tag = (env.CI_COMMIT_TAG || "nightly").replace(/^v/, "");
+const tag = (process.env.CI_COMMIT_TAG || "nightly").replace(/^v/, "");
 
 const coreImageDocsMd = () => {
   let doc = "";

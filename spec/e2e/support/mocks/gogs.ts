@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/naming-convention */
-import { URL } from "url";
 import { writeFileSync } from "fs";
 import path from "path";
 
