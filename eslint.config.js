@@ -38,6 +38,7 @@ export default defineConfig([
     rules: {
       "no-console": "off",
       "no-process-env": "off",
+      "no-return-await": "off",
       "import/no-extraneous-dependencies": "off",
       ...commonRules
     }
