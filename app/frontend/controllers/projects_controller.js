@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus";
+
 import { projects } from "~/api";
 
 // Connects to data-controller="projects"
@@ -21,7 +22,10 @@ export default class extends Controller {
 
     const url = event.currentTarget.href;
     const params = new URL(url).searchParams.entries();
-    this.renderProjectsTable(Object.fromEntries(params), this.currentlyActiveTabPane().id);
+    this.renderProjectsTable(
+      Object.fromEntries(params),
+      this.currentlyActiveTabPane().id,
+    );
   }
 
   filter(event) {
@@ -29,16 +33,25 @@ export default class extends Controller {
 
     const active = this.currentlyActiveTabPane().id === "active";
     const formData = new URLSearchParams(new FormData(event.target));
-    const params = Object.fromEntries([...formData.entries(), ["active", active]]);
+    const params = Object.fromEntries([
+      ...formData.entries(),
+      ["active", active],
+    ]);
     this.renderProjectsTable(params, this.currentlyActiveTabPane().id);
   }
 
   renderProjectsTable(params, id) {
     projects
-      .all({ query: params, responseAs: "response", headers: { Accept: "text/html" } })
+      .all({
+        query: params,
+        responseAs: "response",
+        headers: { Accept: "text/html" },
+      })
       .then((response) => {
         if (!response.ok) {
-          throw new Error(`Server responded with status: ${response.status}, ${response.statusText}`);
+          throw new Error(
+            `Server responded with status: ${response.status}, ${response.statusText}`,
+          );
         }
 
         return response.text();
@@ -52,7 +65,9 @@ export default class extends Controller {
   }
 
   currentlyActiveTabPane() {
-    return this.tabPaneTargets.find((tabPane) => tabPane.classList.contains("active"));
+    return this.tabPaneTargets.find((tabPane) =>
+      tabPane.classList.contains("active"),
+    );
   }
 
   renderAlert(id, errorMessage = "Oops, something went wrong!") {

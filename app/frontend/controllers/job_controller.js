@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus";
+
 import { jobs } from "~/api";
 
 // Connects to data-controller="job"
@@ -11,7 +12,7 @@ export default class extends Controller {
     const enabled = target.checked;
     const args = this.requestArgs(target);
 
-    this.processResponse(jobs.toggle({ ...args, data: { enabled: enabled } }));
+    this.processResponse(jobs.toggle({ ...args, data: { enabled } }));
   }
 
   requestArgs(target) {
@@ -20,7 +21,7 @@ export default class extends Controller {
     return {
       params: { id: jobId },
       responseAs: "response",
-      headers: { Accept: "text/html" }
+      headers: { Accept: "text/html" },
     };
   }
 
@@ -33,8 +34,9 @@ export default class extends Controller {
 
         window.scrollTo({
           top: 0,
-          behavior: "smooth"
+          behavior: "smooth",
         });
-      });
+      })
+      .catch((error) => console.warn(error));
   }
 }
