@@ -8,7 +8,7 @@ export default defineConfig([
     "docs/.vitepress/cache/**",
     "reports/**",
     // ingnore generated files
-    "app/frontend/api/**",
+    "app/frontend/api/**"
   ]),
   {
     extends: [shopifyEslintPlugin.configs.esnext],
@@ -22,21 +22,30 @@ export default defineConfig([
           allowAnonymousClass: true,
           allowAnonymousFunction: true,
           allowNew: true,
-          allowLiteral: true,
-        },
-      ],
-    },
+          allowLiteral: true
+        }
+      ]
+    }
   },
   {
-    extends: [
-      shopifyEslintPlugin.configs.node,
-      shopifyEslintPlugin.configs.typescript,
-    ],
+    extends: [shopifyEslintPlugin.configs.node, shopifyEslintPlugin.configs.typescript],
     files: ["**/*.ts", "**/*.tsx"],
     rules: {
       "no-console": "off",
-      "import/no-unresolved": "off",
-    },
+      "import/no-unresolved": "off"
+    }
   },
-  ...shopifyEslintPlugin.configs.prettier,
+  {
+    extends: [shopifyEslintPlugin.configs.prettier],
+    rules: {
+      "prettier/prettier": [
+        "error",
+        {
+          semi: true,
+          trailingComma: "none",
+          printWidth: 120
+        }
+      ]
+    }
+  }
 ]);
