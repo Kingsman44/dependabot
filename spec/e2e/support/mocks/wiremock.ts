@@ -34,7 +34,7 @@ export class Wiremock {
     return this;
   }
 
-  async add(params: { projectName?: string; definitions: { name: string; type?: string; params?: {} }[] }) {
+  async add(params: { projectName?: string; definitions: { name: string; type?: string; params?: object }[] }) {
     const stubDefinitions = this.definitionYml(params.projectName, params.definitions);
     const stubs = yaml.load(stubDefinitions) as any[];
 

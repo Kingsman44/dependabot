@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/naming-convention */
-import { env } from "process";
 import { readFileSync, writeFileSync } from "fs";
 import { resolve, join } from "path";
 
@@ -9,11 +8,12 @@ import axios from "axios";
 
 import { adminUser } from "./adminUser";
 
-const composeProjectName = env.COMPOSE_PROJECT_NAME || "dependabot";
-const mockImage = env.MOCK_IMAGE || "registry.gitlab.com/dependabot-gitlab/ci-images/wiremock:3.13";
-const gogsImage = env.GOGS_IMAGE || "registry.gitlab.com/dependabot-gitlab/ci-images/gogs:0.13";
-const baseImage = env.APP_IMAGE || env.BASE_IMAGE || "andrcuns/dependabot-gitlab:nightly";
-const updaterImagePattern = env.UPDATER_IMAGE_PATTERN || "andrcuns/dependabot-gitlab-%<package_ecosystem>s:nightly";
+const composeProjectName = process.env.COMPOSE_PROJECT_NAME || "dependabot";
+const mockImage = process.env.MOCK_IMAGE || "registry.gitlab.com/dependabot-gitlab/ci-images/wiremock:3.13";
+const gogsImage = process.env.GOGS_IMAGE || "registry.gitlab.com/dependabot-gitlab/ci-images/gogs:0.13";
+const baseImage = process.env.APP_IMAGE || process.env.BASE_IMAGE || "andrcuns/dependabot-gitlab:nightly";
+const updaterImagePattern =
+  process.env.UPDATER_IMAGE_PATTERN || "andrcuns/dependabot-gitlab-%<package_ecosystem>s:nightly";
 const updaterBundlerImage = updaterImagePattern.replace("%<package_ecosystem>s", "bundler");
 
 const composeYml = (() => {
@@ -55,7 +55,6 @@ const composeEnv = {
 const composeOpts = async () => {
   return {
     env: {
-      ...env,
       ...composeEnv,
       GITLAB_SSL_CERT_FILE: await certFilePath()
     },
@@ -65,7 +64,7 @@ const composeOpts = async () => {
 };
 
 const certFilePath = async () => {
-  if (env.GITLAB_SSL_CERT_FILE) return env.GITLAB_SSL_CERT_FILE;
+  if (process.env.GITLAB_SSL_CERT_FILE) return process.env.GITLAB_SSL_CERT_FILE;
 
   const resp = await axios.get("https://gitlab.com/dependabot-gitlab/ci-images/-/raw/main/lib/wiremock/certs/cert.pem");
   const certPath = join(resolve(), "tmp", "wiremock-cert.pem");
