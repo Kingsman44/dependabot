@@ -1,34 +1,35 @@
-import { defineConfig, devices } from "@playwright/test";
 import { env } from "process";
 
-const setupEnv = env.SETUP_E2E_ENVIRONMENT == "true";
+import { defineConfig, devices } from "@playwright/test";
+
+const setupEnv = env.SETUP_E2E_ENVIRONMENT === "true";
 const setup = [
   {
     name: "setup",
     testMatch: "global-setup.ts",
-    teardown: "teardown"
+    teardown: "teardown",
   },
   {
     name: "teardown",
-    testMatch: "global-teardown.ts"
-  }
+    testMatch: "global-teardown.ts",
+  },
 ];
 const resetMocks = {
   name: "reset-mocks",
   testMatch: "mock-reset.ts",
-  dependencies: setupEnv ? ["setup"] : []
+  dependencies: setupEnv ? ["setup"] : [],
 };
 const projects = [
   {
     name: "api",
     testMatch: "api/**/*.spec.ts",
-    dependencies: setupEnv ? ["setup"] : ["reset-mocks"]
+    dependencies: setupEnv ? ["setup"] : ["reset-mocks"],
   },
   {
     name: "ui",
     testMatch: "ui/**/*.spec.ts",
-    dependencies: setupEnv ? ["setup"] : ["reset-mocks"]
-  }
+    dependencies: setupEnv ? ["setup"] : ["reset-mocks"],
+  },
 ];
 
 /**
@@ -38,7 +39,7 @@ export default defineConfig({
   testDir: "./spec/e2e/tests",
   outputDir: "./tmp/test-results",
   /* Fail the build on CI if you accidentally left test.only in the source code. */
-  forbidOnly: !!env.CI,
+  forbidOnly: Boolean(env.CI),
   /* Retry tests once before failing */
   retries: 1,
   /* Do not run tests in parallel due to flakiness */
@@ -47,7 +48,7 @@ export default defineConfig({
   reporter: [
     ["list"],
     ["junit", { outputFile: "tmp/playwright.xml" }],
-    ["allure-playwright", { resultsDir: "tmp/allure-results", detail: false }]
+    ["allure-playwright", { resultsDir: "tmp/allure-results", detail: false }],
   ],
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
@@ -57,8 +58,10 @@ export default defineConfig({
     baseURL: env.APP_URL || "http://localhost:3000",
     /* Save screenshot on failure */
     screenshot: "only-on-failure",
-    ...devices["Desktop Chrome"]
+    ...devices["Desktop Chrome"],
   },
   /* Configure projects to run */
-  projects: setupEnv ? [...setup, resetMocks, ...projects] : [resetMocks, ...projects]
+  projects: setupEnv
+    ? [...setup, resetMocks, ...projects]
+    : [resetMocks, ...projects],
 });
