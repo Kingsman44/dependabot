@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/naming-convention */
 import { APIRequestContext, APIResponse } from "@playwright/test";
 import randomstring from "randomstring";
 

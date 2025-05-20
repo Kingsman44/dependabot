@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/naming-convention */
 import { APIRequestContext, APIResponse, expect } from "@playwright/test";
 
 import { User } from "../types/user";
