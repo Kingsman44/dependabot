@@ -1,4 +1,5 @@
 import { APIRequestContext, APIResponse, expect } from "@playwright/test";
+
 import { User } from "../types/user";
 import { Wiremock } from "../mocks/wiremock";
 import { Gogs } from "../mocks/gogs";
@@ -6,7 +7,7 @@ import { mocks } from "../mocks/mocks";
 
 export class ProjectFabricator {
   private _initialized: boolean;
-  private _headers: { [key: string]: string };
+  private _headers: Record<string, string>;
   private _wiremock: Wiremock;
   private _gogs: Gogs;
   private _request: APIRequestContext;
@@ -31,10 +32,7 @@ export class ProjectFabricator {
     await this._gogs.dispose();
   }
 
-  async create(
-    projectName: string,
-    options: { token?: string; withGitRepo?: boolean } = { withGitRepo: false }
-  ) {
+  async create(projectName: string, options: { token?: string; withGitRepo?: boolean } = { withGitRepo: false }) {
     await this.init();
 
     await this._wiremock.add(mocks.registerProject(projectName));

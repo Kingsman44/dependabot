@@ -267,6 +267,16 @@
       changes:
         - '**/*.rb'
 
+.rules:static-js:
+  rules:
+    - *main
+    - *release
+    - <<: *mr
+      changes:
+        - '**/*.js'
+        - '**/*.ts'
+        - '**/*.mjs'
+
 .rules:sast:
   rules:
     - <<: *fork

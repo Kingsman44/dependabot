@@ -1,10 +1,13 @@
+/* eslint-disable @typescript-eslint/naming-convention */
+import { env } from "process";
+import { readFileSync, writeFileSync } from "fs";
+import { resolve, join } from "path";
+
 import * as compose from "docker-compose";
 import yaml from "js-yaml";
 import axios from "axios";
-import { env } from "process";
-import { readFileSync, writeFileSync } from "fs";
+
 import { adminUser } from "./adminUser";
-import { resolve, join } from "path";
 
 const composeProjectName = env.COMPOSE_PROJECT_NAME || "dependabot";
 const mockImage = env.MOCK_IMAGE || "registry.gitlab.com/dependabot-gitlab/ci-images/wiremock:3.13";
@@ -15,11 +18,11 @@ const updaterBundlerImage = updaterImagePattern.replace("%<package_ecosystem>s",
 
 const composeYml = (() => {
   const yml = yaml.load(readFileSync("docker-compose.yml") as any) as any;
-  yml["services"]["wiremock"] = {
+  yml.services.wiremock = {
     image: mockImage,
     ports: ["443:443"]
   };
-  yml["services"]["gogs"] = {
+  yml.services.gogs = {
     image: gogsImage,
     healthcheck: {
       interval: "1s",
@@ -41,7 +44,7 @@ const composeEnv = {
   SETTINGS__GITLAB_URL: "https://wiremock",
   SETTINGS__DEPENDABOT_URL: "http://dependabot-gitlab.com",
   SETTINGS__GITLAB_ACCESS_TOKEN: "e2e-test",
-  SETTINGS__GITHUB_ACCESS_TOKEN: env.GITHUB_ACCESS_TOKEN_TEST,
+  SETTINGS__GITHUB_ACCESS_TOKEN: process.env.GITHUB_ACCESS_TOKEN_TEST,
   SETTINGS__LOG_LEVEL: process.env.SETTINGS__LOG_LEVEL || "info",
   SETTINGS__LOG_COLOR: "true",
   SETTINGS__ANONYMOUS_ACCESS: "false",

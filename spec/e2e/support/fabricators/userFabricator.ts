@@ -5,7 +5,7 @@ import { User } from "../types/user";
 import { adminUser } from "../adminUser";
 
 export class UserFabricator {
-  private readonly _headers: { [key: string]: string };
+  private readonly _headers: Record<string, string>;
   private readonly _request: APIRequestContext;
 
   constructor(request: APIRequestContext) {
@@ -26,15 +26,15 @@ export class UserFabricator {
 
     const response = await this._request.post("/api/v2/users", {
       headers: this._headers,
-      data: { username: username, password: password, role: role }
+      data: { username, password, role }
     });
 
     this.errorIfNotOk(response);
 
     return {
       name: username,
-      password: password,
-      role: role,
+      password,
+      role,
       authHeader: { Authorization: `Basic ${btoa(`${username}:${password}`)}` }
     };
   }
