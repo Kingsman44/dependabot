@@ -5,8 +5,9 @@ import { Locator, Page, expect } from "@playwright/test";
 import { defaultNamespace } from "../support/mocks/gogs";
 
 export class ProjectsPage {
-  private readonly page: Page;
+  public readonly projectEntries: Locator;
 
+  private readonly page: Page;
   private readonly newProjectButton: Locator;
   private readonly searchInput: Locator;
   private readonly searchButton: Locator;
@@ -14,8 +15,6 @@ export class ProjectsPage {
   private readonly tokenInput: Locator;
   private readonly addButton: Locator;
   private readonly alertMessage: Locator;
-
-  public readonly projectEntries: Locator;
 
   constructor(page: Page) {
     this.page = page;

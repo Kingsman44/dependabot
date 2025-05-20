@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/naming-convention */
 import { randomInt } from "crypto";
 import { readFileSync } from "fs";
 
@@ -9,12 +10,12 @@ import { APIRequestContext, request, expect } from "@playwright/test";
 import { expectResponseOk } from "../util";
 
 export class Wiremock {
+  readonly session: string;
+  context: APIRequestContext;
+
   private readonly baseUrl: string;
   private readonly headers: { headers: Record<string, string> };
   private readonly scenarioName: string;
-
-  readonly session: string;
-  context: APIRequestContext;
 
   constructor(scenarioName: string) {
     this.baseUrl = `${process.env.MOCK_URL || "https://localhost"}`;
@@ -86,7 +87,10 @@ export class Wiremock {
     };
   }
 
-  private definitionYml(projectName: string | undefined, definitions: { name: string; type?: string; params?: {} }[]) {
+  private definitionYml(
+    projectName: string | undefined,
+    definitions: { name: string; type?: string; params?: object }[]
+  ) {
     const definitionYmls = definitions.map((definition) => {
       const fileName = `spec/fixture/${definition.type || "gitlab"}/mocks/dynamic/${definition.name}.yml`;
       const template = Handlebars.compile(readFileSync(fileName).toString(), { noEscape: true });

@@ -1,3 +1,4 @@
+/* eslint-disable no-empty-pattern */
 import { test as base } from "@playwright/test";
 import { SignInPage } from "@pages/signIn";
 import { ProjectsPage } from "@pages/projects";

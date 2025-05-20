@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/naming-convention */
 import { expect, test as base, APIRequestContext } from "@playwright/test";
 import { SignInPage } from "@pages/signIn";
 import { ProjectsPage } from "@pages/projects";
@@ -40,6 +41,7 @@ const test = base.extend<JobSetup>({
     const user = await fabricator.create();
     await use(user);
   },
+  // eslint-disable-next-line no-empty-pattern
   projectName: async ({}, use) => {
     const projectName = `root/${randomstring.generate({ length: 10, charset: "alphabetic" })}`;
     await allure.parameter("projectName", projectName, { excluded: true });
@@ -90,7 +92,8 @@ test.describe(() => {
     user,
     page
   }) => {
-    test.setTimeout(120_000); // this spec is executing dependency update job which also requires pulling docker image on the first run
+    // this spec is executing dependency update job which also requires pulling docker image on the first run
+    test.setTimeout(120_000);
 
     const wiremock = projectFabricator.wiremock;
     await wiremock.add(mocks.updateDependencies(projectName));

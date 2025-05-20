@@ -15,6 +15,7 @@ const test = base.extend<{ user: User; projectName: string; wiremock: Wiremock; 
     const user = await fabricator.create();
     await use(user);
   },
+  // eslint-disable-next-line no-empty-pattern
   projectName: async ({}, use) => {
     const projectName = randomstring.generate({ length: 10, charset: "alphabetic" });
     await allure.parameter("projectName", projectName, { excluded: true });

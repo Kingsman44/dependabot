@@ -1,6 +1,20 @@
 import shopifyEslintPlugin from "@shopify/eslint-plugin";
 import { defineConfig, globalIgnores } from "eslint/config";
 
+const commonRules = {
+  "no-warning-comments": "off",
+  "import/no-unresolved": "off",
+  "import/no-anonymous-default-export": [
+    "error",
+    {
+      allowAnonymousClass: true,
+      allowAnonymousFunction: true,
+      allowNew: true,
+      allowLiteral: true
+    }
+  ]
+};
+
 export default defineConfig([
   globalIgnores([
     "public/**",
@@ -15,16 +29,7 @@ export default defineConfig([
     files: ["app/frontend/**/*.js", "eslint.config.js", "allure.mjs"],
     rules: {
       "no-console": ["error", { allow: ["warn", "error"] }],
-      "import/no-unresolved": "off",
-      "import/no-anonymous-default-export": [
-        "error",
-        {
-          allowAnonymousClass: true,
-          allowAnonymousFunction: true,
-          allowNew: true,
-          allowLiteral: true
-        }
-      ]
+      ...commonRules
     }
   },
   {
@@ -32,7 +37,9 @@ export default defineConfig([
     files: ["**/*.ts", "**/*.tsx"],
     rules: {
       "no-console": "off",
-      "import/no-unresolved": "off"
+      "no-process-env": "off",
+      "import/no-extraneous-dependencies": "off",
+      ...commonRules
     }
   },
   {

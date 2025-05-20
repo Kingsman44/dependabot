@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/naming-convention */
+/* eslint-disable no-empty-pattern */
 import { test as base, expect } from "@playwright/test";
 import { Wiremock } from "@support/mocks/wiremock";
 import { User } from "@support/types/user";
