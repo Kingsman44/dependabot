@@ -45,7 +45,7 @@ const test = base.extend<JobSetup>({
   },
   projectName: async ({}, use) => {
     const projectName = `root/${randomstring.generate({ length: 10, charset: "alphabetic" })}`;
-    await allure.label("projectName", projectName);
+    await allure.parameter("projectName", projectName, { excluded: true });
     await use(projectName);
   },
   projectFabricator: [

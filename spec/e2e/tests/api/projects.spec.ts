@@ -17,7 +17,7 @@ const test = base.extend<{ user: User; projectName: string; wiremock: Wiremock }
   },
   projectName: async ({}, use) => {
     const projectName = randomstring.generate({ length: 10, charset: "alphabetic" });
-    await allure.label("projectName", projectName);
+    await allure.parameter("projectName", projectName, { excluded: true });
     await use(projectName);
   },
   wiremock: [
