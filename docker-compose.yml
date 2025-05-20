@@ -108,9 +108,9 @@ services:
       - redis-data:${REDIS_DATA_DIR:-/data}
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 5s
-      retries: 6
+      interval: 2s
+      timeout: 2s
+      retries: 20
 
   mongodb:
     image: ${MONGODB_IMAGE:-mongo:8.0.9}
@@ -118,9 +118,9 @@ services:
       - mongodb-data:${MONGODB_DATA_DIR:-/data/db}
     healthcheck:
       test: ["CMD-SHELL", "echo 'db.runCommand(\"ping\").ok' | mongosh 127.0.0.1:27017 --quiet"]
-      interval: 5s
-      timeout: 5s
-      retries: 6
+      interval: 2s
+      timeout: 2s
+      retries: 20
 
   docker:
     image: ${DOCKER_DIND_IMAGE:-docker:28.1-dind}
@@ -134,9 +134,9 @@ services:
       - ${GITLAB_SSL_CERT_FILE:-custom-certs}:/etc/ssl/custom/tls-ca-bundle.pem:ro
     healthcheck:
       test: ["CMD-SHELL", "docker info || exit 1"]
-      interval: 15s
-      timeout: 10s
-      retries: 6
+      interval: 2s
+      timeout: 2s
+      retries: 20
 
   migration:
     image: *base_image
@@ -167,9 +167,9 @@ services:
     command: rails server
     healthcheck:
       test: ["CMD", "curl", "-f", "localhost:3000/healthcheck"]
-      interval: 10s
+      interval: 5s
       timeout: 2s
-      retries: 18
+      retries: 25
       start_period: 5s
 
   worker:
@@ -193,9 +193,9 @@ services:
     command: sidekiq
     healthcheck:
       test: ["CMD", "curl", "-f", "localhost:7433/healthcheck"]
-      interval: 10s
+      interval: 5s
       timeout: 2s
-      retries: 18
+      retries: 25
       start_period: 5s
 
   background-tasks:
