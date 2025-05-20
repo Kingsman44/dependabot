@@ -1,7 +1,8 @@
-import { defineConfig, devices } from "@playwright/test";
 import { env } from "process";
 
-const setupEnv = env.SETUP_E2E_ENVIRONMENT == "true";
+import { defineConfig, devices } from "@playwright/test";
+
+const setupEnv = env.SETUP_E2E_ENVIRONMENT === "true";
 const setup = [
   {
     name: "setup",
@@ -38,7 +39,7 @@ export default defineConfig({
   testDir: "./spec/e2e/tests",
   outputDir: "./tmp/test-results",
   /* Fail the build on CI if you accidentally left test.only in the source code. */
-  forbidOnly: !!env.CI,
+  forbidOnly: Boolean(env.CI),
   /* Retry tests once before failing */
   retries: 1,
   /* Do not run tests in parallel due to flakiness */

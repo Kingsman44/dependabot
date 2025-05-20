@@ -1,11 +1,9 @@
 import { test as base, expect } from "@playwright/test";
-
 import { Wiremock } from "@support/mocks/wiremock";
 import { User } from "@support/types/user";
 import { UserFabricator } from "@support/fabricators/userFabricator";
 import { mocks } from "@support/mocks/mocks";
 import { expectResponseOk } from "@support/util";
-
 import randomstring from "randomstring";
 import * as allure from "allure-js-commons";
 

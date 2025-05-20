@@ -1,6 +1,8 @@
-import { Locator, Page, expect } from "@playwright/test";
-import { defaultNamespace } from "../support/mocks/gogs";
 import { stat } from "fs";
+
+import { Locator, Page, expect } from "@playwright/test";
+
+import { defaultNamespace } from "../support/mocks/gogs";
 
 export class ProjectsPage {
   private readonly page: Page;

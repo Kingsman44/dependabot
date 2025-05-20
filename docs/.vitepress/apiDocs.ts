@@ -1,7 +1,8 @@
 import { readFileSync, writeFileSync } from "fs";
+
 import { dereference } from "@readme/openapi-parser";
 
-const codeBlock = (code: string, type: string = "txt") => {
+const codeBlock = (code: string, type = "txt") => {
   let block = "\n```";
   block += `${type}\n`;
   block += `${code}\n`;
@@ -33,27 +34,29 @@ const collapsedSection = (title: string, content: string) => {
   return `<details><summary>${title}</summary>\n\n${content}\n</details>\n\n`;
 };
 
-const getParameters = (parameters: Array<any>) => {
-  return parameters.map((parameter) => {
-    return parameter.schema
-    ? Object.entries(parameter.schema.properties as { [path: string]: any }).map(([name, props]) => {
-        return {
-          name,
-          in: parameter.in,
-          type: props.type,
-          required: parameter.schema.required?.includes(name),
-          description: props.description
-        };
-      })
-    : [parameter];
-  }).flat();
+const getParameters = (parameters: any[]) => {
+  return parameters
+    .map((parameter) => {
+      return parameter.schema
+        ? Object.entries(parameter.schema.properties as Record<string, any>).map(([name, props]) => {
+            return {
+              name,
+              in: parameter.in,
+              type: props.type,
+              required: parameter.schema.required?.includes(name),
+              description: props.description
+            };
+          })
+        : [parameter];
+    })
+    .flat();
 };
 
 const apiMethods = ["get", "post", "put", "delete", "patch"];
 const docsFile = "tmp/api_swagger_doc.json";
 const api = await dereference(JSON.parse(readFileSync(docsFile, "utf-8")));
 
-const v2Paths = Object.entries(api.paths as { [path: string]: any }).reduce((acc, [path, entry]) => {
+const v2Paths = Object.entries(api.paths as Record<string, any>).reduce((acc, [path, entry]) => {
   if (!path.includes("/v2/")) return acc;
 
   const tag = entry[Object.keys(entry)[0]].tags[0];
@@ -74,7 +77,7 @@ const apiDocMarkdown = Object.entries(v2Paths).reduce((acc, [type, paths]) => {
   Object.entries(paths as any)
     .sort()
     .forEach(([path, entry]) => {
-      Object.entries(entry as { [key: string]: any })
+      Object.entries(entry as Record<string, any>)
         .sort(([methodA], [methodB]) => apiMethods.indexOf(methodA) - apiMethods.indexOf(methodB))
         .forEach(([method, operation]) => {
           acc += `### ${operation.summary}\n\n`;
@@ -96,7 +99,7 @@ const apiDocMarkdown = Object.entries(v2Paths).reduce((acc, [type, paths]) => {
           }
 
           acc += `#### Responses\n\n`;
-          Object.entries(operation.responses as { [code: string]: any }).forEach(([code, response]) => {
+          Object.entries(operation.responses as Record<string, any>).forEach(([code, response]) => {
             acc += "<table>\n";
             acc += markdownTableRow(["Code", "Description"]);
             const description = response.examples

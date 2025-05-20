@@ -1,15 +1,16 @@
+import { randomInt } from "crypto";
+import { readFileSync } from "fs";
+
 import Handlebars from "handlebars";
 import randomstring from "randomstring";
 import yaml from "js-yaml";
-
 import { APIRequestContext, request, expect } from "@playwright/test";
-import { randomInt } from "crypto";
-import { readFileSync } from "fs";
+
 import { expectResponseOk } from "../util";
 
 export class Wiremock {
   private readonly baseUrl: string;
-  private readonly headers: { headers: { [key: string]: string } };
+  private readonly headers: { headers: Record<string, string> };
   private readonly scenarioName: string;
 
   readonly session: string;
@@ -32,9 +33,9 @@ export class Wiremock {
     return this;
   }
 
-  async add(params: { projectName?: string; definitions: Array<{ name: string; type?: string; params?: {} }> }) {
+  async add(params: { projectName?: string; definitions: { name: string; type?: string; params?: {} }[] }) {
     const stubDefinitions = this.definitionYml(params.projectName, params.definitions);
-    const stubs = yaml.load(stubDefinitions) as Array<any>;
+    const stubs = yaml.load(stubDefinitions) as any[];
 
     stubs.forEach(async (stub) => {
       const response = await this.context.post("/__admin/mappings", {
@@ -72,9 +73,7 @@ export class Wiremock {
     const response = await this.context.get("/__admin/mappings/unmatched");
     expectResponseOk(response);
 
-    return (await response.json()).mappings.filter(
-      (mapping: any) => mapping.scenarioName === this.scenarioName
-    );
+    return (await response.json()).mappings.filter((mapping: any) => mapping.scenarioName === this.scenarioName);
   }
 
   private defaultMockParams(projectName: string | undefined) {
@@ -87,10 +86,7 @@ export class Wiremock {
     };
   }
 
-  private definitionYml(
-    projectName: string | undefined,
-    definitions: Array<{ name: string; type?: string; params?: {} }>
-  ) {
+  private definitionYml(projectName: string | undefined, definitions: { name: string; type?: string; params?: {} }[]) {
     const definitionYmls = definitions.map((definition) => {
       const fileName = `spec/fixture/${definition.type || "gitlab"}/mocks/dynamic/${definition.name}.yml`;
       const template = Handlebars.compile(readFileSync(fileName).toString(), { noEscape: true });

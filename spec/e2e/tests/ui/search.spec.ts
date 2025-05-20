@@ -6,11 +6,10 @@ import { User } from "@support/types/user";
 import { UserFabricator } from "@support/fabricators/userFabricator";
 import { mocks } from "@support/mocks/mocks";
 import { expectResponseOk } from "@support/util";
-
 import randomstring from "randomstring";
 import * as allure from "allure-js-commons";
 
-const test = base.extend<{ user: User, projectName: string; wiremock: Wiremock; projectsPage: ProjectsPage }>({
+const test = base.extend<{ user: User; projectName: string; wiremock: Wiremock; projectsPage: ProjectsPage }>({
   user: async ({ request }, use) => {
     const fabricator = new UserFabricator(request);
     const user = await fabricator.create();
