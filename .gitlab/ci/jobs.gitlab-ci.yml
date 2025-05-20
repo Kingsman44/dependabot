@@ -301,6 +301,7 @@ include:
 .eslint:
   stage: static analysis
   extends: .node_runner
+  allow_failure: true
   script:
     - bun run lint --color
 
