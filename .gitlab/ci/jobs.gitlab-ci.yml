@@ -462,7 +462,12 @@ include:
   stage: report
   extends: .node_runner
   script:
-    - bun run e2e:allure
+    - |
+      if [ -d tmp/allure-results ]; then
+        bun run e2e:allure
+      else
+        echo "No allure results found, skipping report generation"
+      fi
   when: always
   artifacts:
     expose_as: E2E Test Report
