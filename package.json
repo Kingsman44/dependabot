@@ -3,6 +3,7 @@
   "description": "dependabot dependency updates with gitlab integration",
   "type": "module",
   "scripts": {
+    "lint": "eslint . --ext .js,.ts",
     "server": "conc --kill-others -n 'vite,rails' 'bin/vite dev' 'bin/rails s'",
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
@@ -30,6 +31,7 @@
   "devDependencies": {
     "@playwright/test": "1.52.0",
     "@readme/openapi-parser": "^4.0.0",
+    "@shopify/eslint-plugin": "^48.0.2",
     "@types/js-yaml": "^4.0.9",
     "@types/node": "^22.15.18",
     "@types/tmp": "^0.2.6",
@@ -38,6 +40,7 @@
     "axios": "^1.8.4",
     "concurrently": "^9.1.2",
     "docker-compose": "^1.2.0",
+    "eslint": "^9.27.0",
     "handlebars": "^4.7.8",
     "js-yaml": "^4.1.0",
     "prettier": "^3.5.3",
