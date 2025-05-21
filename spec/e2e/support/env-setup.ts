@@ -55,6 +55,7 @@ const composeEnv = {
 const composeOpts = async () => {
   return {
     env: {
+      ...process.env,
       ...composeEnv,
       GITLAB_SSL_CERT_FILE: await certFilePath()
     },
