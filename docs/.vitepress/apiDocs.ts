@@ -56,7 +56,7 @@ const apiMethods = ["get", "post", "put", "delete", "patch"];
 const docsFile = "tmp/api_swagger_doc.json";
 const api = await dereference(JSON.parse(readFileSync(docsFile, "utf-8")));
 
-const v2Paths = Object.entries(api.paths as Record<string, any>).reduce((acc, [path, entry]) => {
+const v2Paths = Object.entries(api.paths as object).reduce((acc, [path, entry]) => {
   if (!path.includes("/v2/")) return acc;
 
   const tag = entry[Object.keys(entry)[0]].tags[0];
@@ -67,53 +67,52 @@ const v2Paths = Object.entries(api.paths as Record<string, any>).reduce((acc, [p
   return acc;
 }, {});
 
-const apiDocMarkdown = Object.entries(v2Paths).reduce((acc, [type, paths]) => {
-  const header = type
-    .split("_")
-    .map((word) => word[0].toUpperCase() + word.slice(1))
-    .join(" ");
-  acc += `## ${header}\n\n`;
+const apiDocMarkdown = Object.entries(v2Paths)
+  .reduce((acc, [type, paths]) => {
+    const header = type
+      .split("_")
+      .map((word) => word[0].toUpperCase() + word.slice(1))
+      .join(" ");
 
-  Object.entries(paths as any)
-    .sort()
-    .forEach(([path, entry]) => {
-      Object.entries(entry as Record<string, any>)
-        .sort(([methodA], [methodB]) => apiMethods.indexOf(methodA) - apiMethods.indexOf(methodB))
-        .forEach(([method, operation]) => {
-          acc += `### ${operation.summary}\n\n`;
-          acc += `${operation.description}\n`;
-          acc += codeBlock(`${method.toUpperCase()} ${path}`);
+    const result = [...acc, `# ${header}\n\n`];
 
-          if (operation?.parameters?.length > 0) {
-            acc += tableHeader(["Attribute", "In", "Type", "Required", "Description"]);
-            getParameters(operation.parameters).forEach((parameter) => {
-              acc += tableRow([
-                parameter.name,
-                parameter.in,
-                parameter.type,
-                parameter.required,
-                parameter.description
-              ]);
+    Object.entries(paths as object)
+      .sort()
+      .forEach(([path, entry]) => {
+        Object.entries(entry as object)
+          .sort(([methodA], [methodB]) => apiMethods.indexOf(methodA) - apiMethods.indexOf(methodB))
+          .forEach(([method, operation]) => {
+            result.push(`### ${operation.summary}\n\n`);
+            result.push(`${operation.description}\n`);
+            result.push(codeBlock(`${method.toUpperCase()} ${path}`));
+
+            if (operation?.parameters?.length > 0) {
+              result.push(tableHeader(["Attribute", "In", "Type", "Required", "Description"]));
+              getParameters(operation.parameters).forEach((parameter) => {
+                result.push(
+                  tableRow([parameter.name, parameter.in, parameter.type, parameter.required, parameter.description])
+                );
+              });
+              result.push("\n");
+            }
+
+            result.push("#### Responses\n\n");
+            Object.entries(operation.responses as Record<string, any>).forEach(([code, response]) => {
+              result.push("<table>\n");
+              result.push(markdownTableRow(["Code", "Description"]));
+              const description = response.examples
+                ? collapsedSection(response.description, codeBlock(JSON.stringify(response.examples, null, 2), "json"))
+                : response.description;
+              result.push(markdownTableRow([code, description]));
+              result.push("</table>\n");
             });
-            acc += `\n`;
-          }
-
-          acc += `#### Responses\n\n`;
-          Object.entries(operation.responses as Record<string, any>).forEach(([code, response]) => {
-            acc += "<table>\n";
-            acc += markdownTableRow(["Code", "Description"]);
-            const description = response.examples
-              ? collapsedSection(response.description, codeBlock(JSON.stringify(response.examples, null, 2), "json"))
-              : response.description;
-            acc += markdownTableRow([code, description]);
-            acc += "</table>\n";
+            result.push("\n");
           });
-          acc += `\n`;
-        });
-    });
+      });
 
-  return acc;
-}, "");
+    return result;
+  }, [] as string[])
+  .join("");
 
 export function apiDocs() {
   writeFileSync("docs/api/v2-endpoints.md", apiDocMarkdown);
