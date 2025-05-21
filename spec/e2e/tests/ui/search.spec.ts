@@ -6,16 +6,16 @@ import { User } from "@support/types/user";
 import { UserFabricator } from "@support/fabricators/userFabricator";
 import { mocks } from "@support/mocks/mocks";
 import { expectResponseOk } from "@support/util";
-
 import randomstring from "randomstring";
 import * as allure from "allure-js-commons";
 
-const test = base.extend<{ user: User, projectName: string; wiremock: Wiremock; projectsPage: ProjectsPage }>({
+const test = base.extend<{ user: User; projectName: string; wiremock: Wiremock; projectsPage: ProjectsPage }>({
   user: async ({ request }, use) => {
     const fabricator = new UserFabricator(request);
     const user = await fabricator.create();
     await use(user);
   },
+  // eslint-disable-next-line no-empty-pattern
   projectName: async ({}, use) => {
     const projectName = randomstring.generate({ length: 10, charset: "alphabetic" });
     await allure.parameter("projectName", projectName, { excluded: true });

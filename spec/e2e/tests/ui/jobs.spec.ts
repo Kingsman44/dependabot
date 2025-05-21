@@ -1,23 +1,21 @@
+/* eslint-disable @typescript-eslint/naming-convention */
 import { expect, test as base, APIRequestContext } from "@playwright/test";
-
 import { SignInPage } from "@pages/signIn";
 import { ProjectsPage } from "@pages/projects";
-
 import { User } from "@support/types/user";
 import { UserFabricator } from "@support/fabricators/userFabricator";
 import { ProjectFabricator } from "@support/fabricators/projectFabricator";
 import { mocks } from "@support/mocks/mocks";
-
 import randomstring from "randomstring";
 import * as allure from "allure-js-commons";
 
-type JobSetup = {
+interface JobSetup {
   withGitRepo: boolean;
   user: User;
   projectName: string;
   projectFabricator: ProjectFabricator;
   projectsPage: ProjectsPage;
-};
+}
 
 const updateJob = async (projectName: string, request: APIRequestContext, user: User) => {
   const response = await request.get(`/api/v2/projects/${projectName.replace("/", "%2F")}/update_jobs`, {
@@ -43,6 +41,7 @@ const test = base.extend<JobSetup>({
     const user = await fabricator.create();
     await use(user);
   },
+  // eslint-disable-next-line no-empty-pattern
   projectName: async ({}, use) => {
     const projectName = `root/${randomstring.generate({ length: 10, charset: "alphabetic" })}`;
     await allure.parameter("projectName", projectName, { excluded: true });
@@ -79,7 +78,7 @@ test("disables dependency update job", async ({ projectName, projectsPage, reque
   await projectsPage.setUpdateJobState(projectName, "bundler", "/", false);
 
   await expect(await projectsPage.jobStateToggle(projectName, "bundler", "/")).not.toBeChecked();
-  expect((await updateJob(projectName, request, user))["enabled"]).toBe(false);
+  expect((await updateJob(projectName, request, user)).enabled).toBe(false);
 });
 
 test.describe(() => {
@@ -93,7 +92,8 @@ test.describe(() => {
     user,
     page
   }) => {
-    test.setTimeout(120_000); // this spec is executing dependency update job which also requires pulling docker image on the first run
+    // this spec is executing dependency update job which also requires pulling docker image on the first run
+    test.setTimeout(120_000);
 
     const wiremock = projectFabricator.wiremock;
     await wiremock.add(mocks.updateDependencies(projectName));
@@ -114,7 +114,7 @@ test.describe(() => {
       )
       .toBe("success");
 
-    expect((await updateJob(projectName, request, user))["last_failures"]).toBe(null);
+    expect((await updateJob(projectName, request, user)).last_failures).toBe(null);
     expect(await mergeRequest(projectName, request, user)).toMatchObject({
       package_ecosystem: "bundler",
       directory: "/",
