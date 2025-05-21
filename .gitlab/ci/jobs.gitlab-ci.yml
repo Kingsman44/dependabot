@@ -302,7 +302,7 @@ include:
   stage: static analysis
   extends: .node_runner
   script:
-    - bun run lint --color
+    - bun run lint --color .
 
 .gitlab_sast:
   stage: static analysis
