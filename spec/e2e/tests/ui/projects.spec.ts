@@ -1,3 +1,4 @@
+/* eslint-disable no-empty-pattern */
 import { test as base } from "@playwright/test";
 import { SignInPage } from "@pages/signIn";
 import { ProjectsPage } from "@pages/projects";
@@ -5,7 +6,6 @@ import { Wiremock } from "@support/mocks/wiremock";
 import { User } from "@support/types/user";
 import { UserFabricator } from "@support/fabricators/userFabricator";
 import { mocks } from "@support/mocks/mocks";
-
 import randomstring from "randomstring";
 import * as allure from "allure-js-commons";
 
@@ -35,7 +35,7 @@ test.beforeEach(async ({ page, user }) => {
   await signInPage.signIn(user.name, user.password);
 });
 
-test.afterEach(async ({ wiremock: wiremock }) => {
+test.afterEach(async ({ wiremock }) => {
   await wiremock.verify();
   await wiremock.dispose();
 });
