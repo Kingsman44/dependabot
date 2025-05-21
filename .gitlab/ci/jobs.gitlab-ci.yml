@@ -77,6 +77,12 @@ include:
     - $MISE_DATA_DIR
   policy: pull
 
+.eslint_cache: &eslint_cache
+  key: eslint
+  paths:
+    - tmp/cache
+  policy: pull-push
+
 .with-mise-tools:
   before_script:
     - !reference [.install-all-tools, before_script]
@@ -303,6 +309,10 @@ include:
   extends: .node_runner
   script:
     - bun run lint --color .
+  cache:
+    - *tools_cache
+    - *node_cache
+    - *eslint_cache
 
 .gitlab_sast:
   stage: static analysis
