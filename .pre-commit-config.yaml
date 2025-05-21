@@ -21,6 +21,12 @@ repos:
         language: system
         types: ['ruby']
         exclude: \.lock|\.json
+      - id: eslint
+        name: Check JavaScript style with eslint
+        description: Enforce JavaScript style guide with eslint
+        entry: bun run lint
+        language: system
+        types: ['javascript']
       - id: rspec
         name: Run unit tests with rspec
         description: Enforce tests passing with rspec
