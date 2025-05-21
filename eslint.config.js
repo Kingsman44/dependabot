@@ -1,9 +1,11 @@
 import shopifyEslintPlugin from "@shopify/eslint-plugin";
+import globals from "globals";
 import { defineConfig, globalIgnores } from "eslint/config";
 
 const commonRules = {
   "no-warning-comments": "off",
   "import/no-unresolved": "off",
+  "import/no-extraneous-dependencies": "off",
   "import/no-anonymous-default-export": [
     "error",
     {
@@ -27,6 +29,12 @@ export default defineConfig([
   {
     extends: [shopifyEslintPlugin.configs.esnext],
     files: ["app/frontend/**/*.js", "eslint.config.js", "allure.mjs"],
+    languageOptions: {
+      globals: {
+        ...globals.es2021,
+        ...globals.browser
+      }
+    },
     rules: {
       "no-console": ["error", { allow: ["warn", "error"] }],
       ...commonRules
@@ -39,7 +47,6 @@ export default defineConfig([
       "no-console": "off",
       "no-process-env": "off",
       "no-return-await": "off",
-      "import/no-extraneous-dependencies": "off",
       ...commonRules
     }
   },
