@@ -1,7 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
-import { env } from "process";
 
-const setupEnv = env.SETUP_E2E_ENVIRONMENT == "true";
+const setupEnv = process.env.SETUP_E2E_ENVIRONMENT === "true";
 const setup = [
   {
     name: "setup",
@@ -38,7 +37,7 @@ export default defineConfig({
   testDir: "./spec/e2e/tests",
   outputDir: "./tmp/test-results",
   /* Fail the build on CI if you accidentally left test.only in the source code. */
-  forbidOnly: !!env.CI,
+  forbidOnly: Boolean(process.env.CI),
   /* Retry tests once before failing */
   retries: 1,
   /* Do not run tests in parallel due to flakiness */
@@ -52,9 +51,9 @@ export default defineConfig({
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Set headless browser option */
-    headless: env.HEADLESS !== "false",
+    headless: process.env.HEADLESS !== "false",
     /* Base URL to use in actions like `await page.goto('/')`. */
-    baseURL: env.APP_URL || "http://localhost:3000",
+    baseURL: process.env.APP_URL || "http://localhost:3000",
     /* Save screenshot on failure */
     screenshot: "only-on-failure",
     ...devices["Desktop Chrome"]
