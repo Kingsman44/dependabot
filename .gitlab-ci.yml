@@ -157,6 +157,14 @@ reek:
     - job: cache-ruby
       optional: true
 
+eslint:
+  extends:
+    - .eslint
+    - .rules:static-js
+  needs:
+    - job: cache-tools-node
+      optional: true
+
 gitlab-sast:
   extends:
     - .gitlab_sast
