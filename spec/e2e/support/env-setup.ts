@@ -1,25 +1,28 @@
+/* eslint-disable @typescript-eslint/naming-convention */
+import { readFileSync, writeFileSync } from "fs";
+import { resolve, join } from "path";
+
 import * as compose from "docker-compose";
 import yaml from "js-yaml";
 import axios from "axios";
-import { env } from "process";
-import { readFileSync, writeFileSync } from "fs";
-import { adminUser } from "./adminUser";
-import { resolve, join } from "path";
 
-const composeProjectName = env.COMPOSE_PROJECT_NAME || "dependabot";
-const mockImage = env.MOCK_IMAGE || "registry.gitlab.com/dependabot-gitlab/ci-images/wiremock:3.13";
-const gogsImage = env.GOGS_IMAGE || "registry.gitlab.com/dependabot-gitlab/ci-images/gogs:0.13";
-const baseImage = env.APP_IMAGE || env.BASE_IMAGE || "andrcuns/dependabot-gitlab:nightly";
-const updaterImagePattern = env.UPDATER_IMAGE_PATTERN || "andrcuns/dependabot-gitlab-%<package_ecosystem>s:nightly";
+import { adminUser } from "./adminUser";
+
+const composeProjectName = process.env.COMPOSE_PROJECT_NAME || "dependabot";
+const mockImage = process.env.MOCK_IMAGE || "registry.gitlab.com/dependabot-gitlab/ci-images/wiremock:3.13";
+const gogsImage = process.env.GOGS_IMAGE || "registry.gitlab.com/dependabot-gitlab/ci-images/gogs:0.13";
+const baseImage = process.env.APP_IMAGE || process.env.BASE_IMAGE || "andrcuns/dependabot-gitlab:nightly";
+const updaterImagePattern =
+  process.env.UPDATER_IMAGE_PATTERN || "andrcuns/dependabot-gitlab-%<package_ecosystem>s:nightly";
 const updaterBundlerImage = updaterImagePattern.replace("%<package_ecosystem>s", "bundler");
 
 const composeYml = (() => {
   const yml = yaml.load(readFileSync("docker-compose.yml") as any) as any;
-  yml["services"]["wiremock"] = {
+  yml.services.wiremock = {
     image: mockImage,
     ports: ["443:443"]
   };
-  yml["services"]["gogs"] = {
+  yml.services.gogs = {
     image: gogsImage,
     healthcheck: {
       interval: "1s",
@@ -41,7 +44,7 @@ const composeEnv = {
   SETTINGS__GITLAB_URL: "https://wiremock",
   SETTINGS__DEPENDABOT_URL: "http://dependabot-gitlab.com",
   SETTINGS__GITLAB_ACCESS_TOKEN: "e2e-test",
-  SETTINGS__GITHUB_ACCESS_TOKEN: env.GITHUB_ACCESS_TOKEN_TEST,
+  SETTINGS__GITHUB_ACCESS_TOKEN: process.env.GITHUB_ACCESS_TOKEN_TEST,
   SETTINGS__LOG_LEVEL: process.env.SETTINGS__LOG_LEVEL || "info",
   SETTINGS__LOG_COLOR: "true",
   SETTINGS__ANONYMOUS_ACCESS: "false",
@@ -52,7 +55,7 @@ const composeEnv = {
 const composeOpts = async () => {
   return {
     env: {
-      ...env,
+      ...process.env,
       ...composeEnv,
       GITLAB_SSL_CERT_FILE: await certFilePath()
     },
@@ -62,7 +65,7 @@ const composeOpts = async () => {
 };
 
 const certFilePath = async () => {
-  if (env.GITLAB_SSL_CERT_FILE) return env.GITLAB_SSL_CERT_FILE;
+  if (process.env.GITLAB_SSL_CERT_FILE) return process.env.GITLAB_SSL_CERT_FILE;
 
   const resp = await axios.get("https://gitlab.com/dependabot-gitlab/ci-images/-/raw/main/lib/wiremock/certs/cert.pem");
   const certPath = join(resolve(), "tmp", "wiremock-cert.pem");
