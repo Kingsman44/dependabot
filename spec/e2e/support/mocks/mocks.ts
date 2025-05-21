@@ -32,13 +32,13 @@ reusable dynamic mock definitions
 export const mocks = {
   registerProject: (projectName: string) => {
     return {
-      projectName: projectName,
+      projectName,
       definitions: [{ name: "project" }, { name: "hook" }, { name: "set_hook" }, { name: "raw_config" }]
     };
   },
   updateDependencies: (projectName: string) => {
     return {
-      projectName: projectName,
+      projectName,
       definitions: [
         { name: "create_branch" },
         { name: "commits" },
