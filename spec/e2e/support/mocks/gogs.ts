@@ -1,18 +1,20 @@
-import { APIRequestContext, request } from "@playwright/test";
-import { URL } from "url";
+/* eslint-disable @typescript-eslint/naming-convention */
 import { writeFileSync } from "fs";
-import simpleGit from "simple-git";
-import tmp from "tmp";
 import path from "path";
 
-import { gemFile, lockFile } from "./mocks";
+import { APIRequestContext, request } from "@playwright/test";
+import simpleGit from "simple-git";
+import tmp from "tmp";
+
 import { expectResponseOk } from "../util";
+
+import { gemFile, lockFile } from "./mocks";
 
 export const defaultNamespace = "root";
 
 export class Gogs {
   readonly baseUrl: string;
-  readonly headers: { headers: { [key: string]: string } };
+  readonly headers: { headers: Record<string, string> };
   readonly ci: boolean = process.env.CI === "true";
 
   context: APIRequestContext;

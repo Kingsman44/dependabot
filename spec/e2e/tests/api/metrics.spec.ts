@@ -1,10 +1,10 @@
+/* eslint-disable no-empty-pattern */
 import { test as base, expect } from "@playwright/test";
 import { Wiremock } from "@support/mocks/wiremock";
 import { User } from "@support/types/user";
 import { UserFabricator } from "@support/fabricators/userFabricator";
 import { mocks } from "@support/mocks/mocks";
 import { expectResponseOk } from "@support/util";
-
 import randomstring from "randomstring";
 import * as allure from "allure-js-commons";
 
@@ -47,29 +47,29 @@ const test = base.extend<{ user: User; projectName: string; wiremock: Wiremock; 
 });
 
 test("returns vulnerability metrics", async ({ projectName, metricsResponse }) => {
-  const gauge_regexp = (type: string, severity: string, project: string, status = "opened") => {
+  const gaugeRegexp = (type: string, severity: string, project: string, status = "opened") => {
     return new RegExp(
       `vulnerabilities_${type}_count{severity="${severity}",project="${project}",status="${status}"} \\d+`
     );
   };
 
   ["low", "moderate", "high", "critical"].forEach((severity) => {
-    expect(metricsResponse).toMatch(gauge_regexp("issue", severity, "all"));
-    expect(metricsResponse).toMatch(gauge_regexp("issue", severity, projectName));
-    expect(metricsResponse).toMatch(gauge_regexp("merge_request", severity, "all"));
-    expect(metricsResponse).toMatch(gauge_regexp("merge_request", severity, projectName));
-    expect(metricsResponse).toMatch(gauge_regexp("merge_request", severity, "all", "merged"));
-    expect(metricsResponse).toMatch(gauge_regexp("merge_request", severity, projectName, "merged"));
+    expect(metricsResponse).toMatch(gaugeRegexp("issue", severity, "all"));
+    expect(metricsResponse).toMatch(gaugeRegexp("issue", severity, projectName));
+    expect(metricsResponse).toMatch(gaugeRegexp("merge_request", severity, "all"));
+    expect(metricsResponse).toMatch(gaugeRegexp("merge_request", severity, projectName));
+    expect(metricsResponse).toMatch(gaugeRegexp("merge_request", severity, "all", "merged"));
+    expect(metricsResponse).toMatch(gaugeRegexp("merge_request", severity, projectName, "merged"));
   });
 });
 
 test("returns update job run metrics", async ({ projectName, metricsResponse }) => {
-  const gauge_regexp = (type: string, project: string, ecosystem: string) => {
+  const gaugeRegexp = (type: string, project: string, ecosystem: string) => {
     return new RegExp(`update_runs_last_update_run_${type}{project="${project}",ecosystem="${ecosystem}"} \\d+`);
   };
 
-  expect(metricsResponse).toMatch(gauge_regexp("at", projectName, "all"));
-  expect(metricsResponse).toMatch(gauge_regexp("at", projectName, "bundler"));
-  expect(metricsResponse).toMatch(gauge_regexp("duration", projectName, "all"));
-  expect(metricsResponse).toMatch(gauge_regexp("duration", projectName, "bundler"));
+  expect(metricsResponse).toMatch(gaugeRegexp("at", projectName, "all"));
+  expect(metricsResponse).toMatch(gaugeRegexp("at", projectName, "bundler"));
+  expect(metricsResponse).toMatch(gaugeRegexp("duration", projectName, "all"));
+  expect(metricsResponse).toMatch(gaugeRegexp("duration", projectName, "bundler"));
 });
