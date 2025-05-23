@@ -1,3 +1,56 @@
+## 3.54.0-alpha.1 (2025-05-23)
+
+### 🔬 Improvements (3 changes)
+
+- [Add configurable rate limit for login page](dependabot-gitlab/dependabot@d4bf5485a30fcb80fb6273db319e87e03c90fd60) by @andrcuns. See merge request dependabot-gitlab/dependabot!3716
+- [Expose last run status in jobs api response](dependabot-gitlab/dependabot@988d97025abfb63947caa7ce8c82909f72a0f680) by @andrcuns. See merge request dependabot-gitlab/dependabot!3715
+- [Add proxy variables to docker-compose.yml variable definition section](dependabot-gitlab/dependabot@093a71b69c3e98efbf943fede913377a15acfa57) by @andrcuns. See merge request dependabot-gitlab/dependabot!3697
+
+### 📦 Dependency updates (3 changes)
+
+- [Bump dependabot-omnibus from 0.313.0 to 0.314.0](dependabot-gitlab/dependabot@12e9c6647cc2b0e5465eed67a69a6429bb2000e3) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3722
+- [Bump sass from 1.87.0 to 1.89.0](dependabot-gitlab/dependabot@b890d8d8313b70cc6928b2e70954e290ce5f3f40) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3701
+- [Bump sentry-rails from 5.23.0 to 5.24.0](dependabot-gitlab/dependabot@4e03c769dfcaee0052a4291cdc423e3d6ea3c971) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3695
+
+### 📦🔧 Development dependency updates (6 changes)
+
+- [Bump git from 3.0.2 to 3.1.0](dependabot-gitlab/dependabot@f272cedf524a2fcc5d6d91394c68458fa9c4e2ad) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3711
+- [Bump solargraph from 0.54.4 to 0.54.5](dependabot-gitlab/dependabot@be435c0df06206b11c3f6aef71b9b81965f3ac58) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3709
+- [Bump allure-playwright from 3.2.1 to 3.2.2](dependabot-gitlab/dependabot@f67822ee9514a8e0e7089719d4b85e5ca51e7641) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3704
+- [Bump vue from 3.5.13 to 3.5.14](dependabot-gitlab/dependabot@a13abd90a7d0356081bff2d465ddc9e64d26878b) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3705
+- [Bump allure from 3.0.0-beta.12 to 3.0.0-beta.13](dependabot-gitlab/dependabot@e6a69838b2ccdce295ef99757a680603f181791b) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3703
+- [Bump @types/node from 22.15.17 to 22.15.18](dependabot-gitlab/dependabot@947c650f8b36f6b8a56d6786ab73ec8adb9a0fc5) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3702
+
+### 🔧 CI changes (2 changes)
+
+- [Use larger runner for e2e tests](dependabot-gitlab/dependabot@dbbe12e316e7b2220577e3df795ff239cd731e8b) by @andrcuns. See merge request dependabot-gitlab/dependabot!3715
+- [Add ability to force regenerate cache in mr pipelines](dependabot-gitlab/dependabot@26c3e54b759b4d1df9ae0a5d8b022cd625f5671c) by @andrcuns. See merge request dependabot-gitlab/dependabot!3706
+
+### 🧰 Maintenance (15 changes)
+
+- [Add eslint for js code linting](dependabot-gitlab/dependabot@2614bc7404febecb34f7be695acfe3eb052fa394) by @andrcuns. See merge request dependabot-gitlab/dependabot!3718
+- [Do not save remember token in a separate transaction on new session creation](dependabot-gitlab/dependabot@59999d0998b2150c785f46cea1992a827e5a3338) by @andrcuns. See merge request dependabot-gitlab/dependabot!3717
+- [Reduce healthcheck intervals to speed up startup of compose environment](dependabot-gitlab/dependabot@5b8c3553ae452c5f3f878131061838d1b7d2f0fa) by @andrcuns. See merge request dependabot-gitlab/dependabot!3717
+- [Do not update run in progress in background migration](dependabot-gitlab/dependabot@331602376c9551ecedee4232049abd407f59e5c9) by @andrcuns. See merge request dependabot-gitlab/dependabot!3715
+- [Return nil for last_failure of job in case of no failures](dependabot-gitlab/dependabot@c643d14cb0af9d024901f081ed21420a988c991e) by @andrcuns. See merge request dependabot-gitlab/dependabot!3715
+- [Add log message when updating run status](dependabot-gitlab/dependabot@d179c399410cf31c0ad347bf5e2a6ebe9e844896) by @andrcuns. See merge request dependabot-gitlab/dependabot!3715
+- [Add option to set log level for e2e tests](dependabot-gitlab/dependabot@97ee0a10935a684cb1c83197d3927f722362c256) by @andrcuns. See merge request dependabot-gitlab/dependabot!3715
+- [Add additional options for test development](dependabot-gitlab/dependabot@5c823eec6671cfab28c8f45479b30b89868ac7d7) by @andrcuns. See merge request dependabot-gitlab/dependabot!3712
+- [Migrate from smocker to wiremock for testing](dependabot-gitlab/dependabot@231f62a6d023dce01c22026897d5c23bb29c2ef8) by @andrcuns. See merge request dependabot-gitlab/dependabot!3710
+- [Add unique user creation to e2e tests](dependabot-gitlab/dependabot@29e2589fa35d3e26ab533674ff4afa7be838551f) by @andrcuns. See merge request dependabot-gitlab/dependabot!3708
+- [Move gogs git server to separate container in e2e setup](dependabot-gitlab/dependabot@2733d8e6838cd0636d9afd1731f5ea98954af284) by @andrcuns. See merge request dependabot-gitlab/dependabot!3708
+- [Improve e2e tests](dependabot-gitlab/dependabot@3967dcab307597ab6b8cacb62910e661f0e55809) by @andrcuns. See merge request dependabot-gitlab/dependabot!3698
+- [Remove use of deprecated logger setter method in sentry](dependabot-gitlab/dependabot@9ec91c15b6d47bb47dd1f32d2845be04ad823313) by @andrcuns. See merge request dependabot-gitlab/dependabot!3707
+- [Disable gpg signing in devcontainer setup](dependabot-gitlab/dependabot@6357178b329d32aae9c1ab510c453fa9fd757c42) by @andrcuns. See merge request dependabot-gitlab/dependabot!3698
+- [Use longer id and exact find for vulnerability test](dependabot-gitlab/dependabot@2f7addf0fe7bb8f67ba2140720b51db1e1e80d5b) by @andrcuns. See merge request dependabot-gitlab/dependabot!3698
+
+### 🚀 Deployment changes (4 changes)
+
+- [Update dependency terraform to v1.12.1](dependabot-gitlab/dependabot@d36998315ae9197fa319cd5d3fbcbbbc4b63cbee) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3719
+- [Update dependency helm to v3.18.0](dependabot-gitlab/dependabot@64243a726737043a1623a803ed73fb0e963ad423) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3714
+- [Bump gitlab-org/cluster-integration/gitlab-agent/agentk in /deploy/agent](dependabot-gitlab/dependabot@174dc2c518f21ecf20c6445f493a577982b06d1e) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3699
+- [Update k8s-tools](dependabot-gitlab/dependabot@39b1315e3a1b4a2efaed87ec46d0b21b504c9eca) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3694
+
 ## 3.53.0-alpha.1 (2025-05-15)
 
 ### 📦 Dependency updates (3 changes)
