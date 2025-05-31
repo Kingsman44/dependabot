@@ -33,7 +33,7 @@
   when: manual
   allow_failure: true
 .manual_deploy: &manual_deploy
-  if: '$DEPLOY == "true"'
+  if: '$CI_PIPELINE_SOURCE == "web" && $DEPLOY == "true"'
 .version_update: &version_update
   if: '$CI_PIPELINE_SOURCE == "web" && $VERSION_COMPONENT != "none"'
 .core-update-version-bump: &core-update-version-bump
@@ -413,9 +413,10 @@
 # ----------------------------------------------------------------------------------------------------------------------
 .rules:deploy:
   rules:
-    - <<: *version_update
-      when: never
     - <<: *fork
+      when: never
+    - <<: *manual_deploy
+    - <<: *version_update
       when: never
     - <<: *auto_deploy_disabled
     - <<: *mr
@@ -429,4 +430,3 @@
       changes: *deploy_changes
     - <<: *mr-build-all-images
       allow_failure: true
-    - <<: *manual_deploy
