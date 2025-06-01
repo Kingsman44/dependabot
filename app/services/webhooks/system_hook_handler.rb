@@ -21,7 +21,7 @@ module Webhooks
     #
     # @return [Project]
     def project_create
-      Dependabot::Projects::Creator.call(project_name).tap { |project| Cron::JobSync.call(project) }
+      Dependabot::Projects::Creator.call(project_name).tap { |project| Cron::JobSync.perform_later(project.name) }
     end
 
     # Remove project on project_destroy event
@@ -41,13 +41,10 @@ module Webhooks
     # @return [nil]
     def project_rename
       old_project = Project.find_by(name: old_project_name)
-
       old_project.update_attributes!(name: project_name)
+      Cron::JobSync.perform_later(old_project.name)
 
-      Cron::JobRemover.call(old_project_name)
-      Cron::JobSync.call(old_project)
-
-      "project updated to #{project_name}"
+      "project renamed to #{project_name}"
     rescue Mongoid::Errors::DocumentNotFound
       log(:debug, "Project #{old_project_name} not found!")
       nil

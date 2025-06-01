@@ -125,7 +125,7 @@ module Dependabot
           new_project = Creator.call(project.gitlab_name, config: project.config)
 
           log(:info, "Adding dependency update jobs")
-          Cron::JobSync.call(new_project)
+          Cron::JobSync.perform_later(new_project.name)
           true
         end
 
@@ -154,8 +154,7 @@ module Dependabot
 
           log(:info, "Renaming project '#{old_project_name}' to '#{project.gitlab_name}'")
           project.existing.update_attributes!(name: project.gitlab_name)
-          Cron::JobRemover.call(old_project_name)
-          Cron::JobSync.call(project.existing)
+          Cron::JobSync.perform_later(project.existing_name)
           true
         end
 

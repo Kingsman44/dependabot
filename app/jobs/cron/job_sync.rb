@@ -1,16 +1,15 @@
 # frozen_string_literal: true
 
 module Cron
-  class JobSync < ApplicationService
-    # @param [Project] project
-    def initialize(project)
-      @project = project
-    end
+  class JobSync < ApplicationJob
+    queue_as :low
 
     # Sync cron jobs and return array
     #
+    # @param [String] project_name
     # @return [Array<Update::Job>]
-    def call
+    def perform(project_name)
+      @project_name = project_name
       return unless config
 
       sync_jobs
@@ -19,8 +18,12 @@ module Cron
 
     private
 
-    # @return [Project]
-    attr_reader :project
+    # @return [String]
+    attr_reader :project_name
+
+    def project
+      @project ||= Project.find_by(name: project_name)
+    end
 
     # Dependabot configuration
     #

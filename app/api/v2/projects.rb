@@ -11,7 +11,7 @@ module V2
 
       def create_or_sync_project(project_name: project.name, access_token: nil)
         updated_project = Dependabot::Projects::Creator.call(project_name, access_token: access_token)
-        Cron::JobSync.call(updated_project)
+        Cron::JobSync.perform_later(updated_project.name)
 
         updated_project
       end

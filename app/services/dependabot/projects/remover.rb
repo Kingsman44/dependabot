@@ -60,7 +60,7 @@ module Dependabot
       #
       # @return [void]
       def delete_all_jobs
-        Cron::JobRemover.call(project.name)
+        Cron::JobRemover.perform_later(project.name)
       end
     end
   end
