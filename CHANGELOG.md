@@ -1,3 +1,28 @@
+## 3.55.0-alpha.1 (2025-06-02)
+
+### 📦 Dependency updates (4 changes)
+
+- [Bump dependabot-omnibus from 0.314.0 to 0.315.0](dependabot-gitlab/dependabot@b0b8cde7faf04a416b5e61730c649e4074271e31) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3736
+- [Bump graphql-client from 0.25.0 to 0.26.0](dependabot-gitlab/dependabot@958cf69610700270df89a9c8f503d85fbb9975b1) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3735
+- [Update docker Docker tag to v28.2.2](dependabot-gitlab/dependabot@e1e680b87c6e15bded1ce30280213c8bab00f09f) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3734
+- [Bump sidekiq from 8.0.3 to 8.0.4](dependabot-gitlab/dependabot@df8ae697ded034f9e5a18336b55e4f20653ff75e) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3728
+
+### 📦🔧 Development dependency updates (2 changes)
+
+- [Bump rspec from 3.13.0 to 3.13.1](dependabot-gitlab/dependabot@925f15a0b6c74c53ab269c0b4a6a277dac46ae43) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3727
+- [Bump @types/node from 22.15.18 to 22.15.21](dependabot-gitlab/dependabot@310379969663b672b62202396ab1a6754a3742db) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3725
+
+### 🔧 CI changes (2 changes)
+
+- [Update docker Docker tag to v28.2](dependabot-gitlab/dependabot@ab59b5e46f9524c8393f0c0cbe487567b6ab373a) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3733
+- [Fix manual deployment rule](dependabot-gitlab/dependabot@91d7e176d6752c5df0a3c2ad7ceda51005be59c9) by @andrcuns. See merge request dependabot-gitlab/dependabot!3731
+
+### 🚀 Deployment changes (3 changes)
+
+- [Update dependency helm to v3.18.1](dependabot-gitlab/dependabot@33758c0a84f2e5b12b90f5d036394cb2372aac4c) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3730
+- [Bump hashicorp/kubernetes from 2.36.0 to 2.37.1 in /deploy](dependabot-gitlab/dependabot@8f2ceea50cb3507ba896ba6b8da08ce36d420fe9) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3726
+- [Bump gitlab-org/cluster-integration/gitlab-agent/agentk in /deploy/agent](dependabot-gitlab/dependabot@439a79ddb3f8c036eac56514b0f0fd9c0a1d3e48) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3723
+
 ## 3.54.0-alpha.1 (2025-05-23)
 
 ### 🔬 Improvements (3 changes)
