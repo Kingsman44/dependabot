@@ -103,7 +103,7 @@ x-updater:
 
 services:
   redis:
-    image: ${REDIS_IMAGE:-redis:8.0.1}
+    image: ${REDIS_IMAGE:-redis:8.0.2}
     volumes:
       - redis-data:${REDIS_DATA_DIR:-/data}
     healthcheck:
