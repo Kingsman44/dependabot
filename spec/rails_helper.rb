@@ -42,6 +42,7 @@ RSpec.configure do |config|
   config.filter_run_when_matching :focus
   config.order = :random
   config.threadsafe = false
+  config.example_status_persistence_file_path = "tmp/rspec_examples.txt"
 
   config.around do |example|
     env = {

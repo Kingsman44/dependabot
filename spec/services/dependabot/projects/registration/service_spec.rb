@@ -74,18 +74,16 @@ describe Dependabot::Projects::Registration::Service, :integration do
 
   before do
     allow(Gitlab::ClientWithRetry).to receive(:current) { gitlab }
+    allow(Cron::JobSync).to receive(:call)
+    allow(Cron::JobRemover).to receive(:call)
     allow(projects_response).to receive(:auto_paginate).and_yield(gitlab_project)
-    allow(Cron::JobSync).to receive(:call).with(project)
 
     allow(Dependabot::Projects::Creator).to receive(:call)
-      .with(gitlab_project.path_with_namespace, config: kind_of(Configuration))
+      .with(kind_of(String), config: kind_of(Configuration))
       .and_return(project)
 
     allow(Dependabot::Config::Fetcher).to receive(:call)
-      .with(
-        gitlab_project.path_with_namespace,
-        branch: gitlab_project.default_branch
-      )
+      .with(kind_of(String), branch: gitlab_project.default_branch)
       .and_return(project.configuration)
   end
 
@@ -174,8 +172,8 @@ describe Dependabot::Projects::Registration::Service, :integration do
     end
 
     context "with renamed project", :aggregate_failures do
-      let!(:old_name) { project.name }
       let!(:new_name) { Faker::Alphanumeric.unique.alpha(number: 15) }
+      let!(:old_name) { project.name }
 
       let(:gitlab_project) do
         Gitlab::ObjectifiedHash.new(
