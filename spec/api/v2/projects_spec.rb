@@ -108,7 +108,7 @@ describe V2::Projects, :aggregate_failures, :integration, type: :request do
         api_get("#{path}/not-found")
 
         expect_status(404)
-        expect_json(error: 'Document not found for class Project with attributes {:name=>"not-found"}.')
+        expect_json(error: 'Document not found for class Project with attributes {name: "not-found"}.')
       end
     end
 
