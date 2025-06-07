@@ -1,3 +1,26 @@
+## 3.56.0-alpha.1 (2025-06-07)
+
+### 📦 Dependency updates (5 changes)
+
+- [Bump dependabot-omnibus from 0.315.0 to 0.316.0](dependabot-gitlab/dependabot@f1c243152d734698e1801e67ff449d99ba3c3b1b) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3758
+- [Bump mongo from 8.0.9 to 8.0.10](dependabot-gitlab/dependabot@5359bafb2882391dc0c3d127c7bad52eb3c2bf4f) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3750
+- [Bump sass from 1.89.0 to 1.89.1](dependabot-gitlab/dependabot@a40e40ae2d59f5bc8f1e94053ce5db11879876cd) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3742
+- [Bump docker from 28.1-dind to 28.2-dind](dependabot-gitlab/dependabot@0b6ca973aa12aea802602198e2a4a1ba9846753f) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3739
+- [Bump redis from 8.0.1 to 8.0.2](dependabot-gitlab/dependabot@e1fbc81b40a28a5ac2bf5236c7cafe0a99e0eb1a) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3738
+
+### 📦🔧 Development dependency updates (6 changes)
+
+- [Bump mongo from 8.0.9 to 8.0.10 in /.devcontainer](dependabot-gitlab/dependabot@55aa94661a9de40cd740ad57d51d5d468e24c4cd) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3749
+- [Bump solargraph from 0.54.5 to 0.55.0](dependabot-gitlab/dependabot@eca9dba64a5bf96f74ded34416ffb61445bd9fd5) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3747
+- [Bump allure from 3.0.0-beta.13 to 3.0.0-beta.14](dependabot-gitlab/dependabot@194c2b945a5afefc367572a7d02d7bab121210bd) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3746
+- [Bump @types/node from 22.15.21 to 22.15.29](dependabot-gitlab/dependabot@b2a3368eede81b41184d69075fdc901e87f627cd) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3745
+- [Bump @readme/openapi-parser from 4.0.0 to 4.0.1](dependabot-gitlab/dependabot@4c6993afeda05bcd1eccf29ea525ebe87fd4e5e1) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3743
+- [Bump redis from 8.0.1 to 8.0.2 in /.devcontainer](dependabot-gitlab/dependabot@b0d4be41084102096a9b8092024a57511a7f2267) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3737
+
+### 🚀 Deployment changes (1 change)
+
+- [Update dependency helm to v3.18.2](dependabot-gitlab/dependabot@80d5cb9cec35fa91a5c34f6859cc46d6e735fc32) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3740
+
 ## 3.55.0-alpha.1 (2025-06-02)
 
 ### 📦 Dependency updates (4 changes)
