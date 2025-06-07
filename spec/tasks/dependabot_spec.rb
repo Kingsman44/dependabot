@@ -138,14 +138,14 @@ describe "rake" do # rubocop:disable RSpec/DescribeClass
 
     before do
       allow(Dependabot::Projects::Creator).to receive(:call) { project }
-      allow(Cron::JobSync).to receive(:call).with(project).and_call_original
+      allow(Cron::JobSync).to receive(:perform_later)
     end
 
     it "registers new project" do
       task.invoke(project_name)
 
       expect(Dependabot::Projects::Creator).to have_received(:call).with(project_name)
-      expect(Cron::JobSync).to have_received(:call).with(project)
+      expect(Cron::JobSync).to have_received(:perform_later).with(project_name)
     end
   end
 
@@ -156,7 +156,7 @@ describe "rake" do # rubocop:disable RSpec/DescribeClass
 
     before do
       allow(Dependabot::Projects::Creator).to receive(:call) { project }
-      allow(Cron::JobSync).to receive(:call).with(project).and_call_original
+      allow(Cron::JobSync).to receive(:perform_later)
     end
 
     it "registers new project" do
@@ -164,7 +164,7 @@ describe "rake" do # rubocop:disable RSpec/DescribeClass
 
       expect(Dependabot::Projects::Creator).to have_received(:call)
         .with(project_name, access_token: project_access_token)
-      expect(Cron::JobSync).to have_received(:call).with(project)
+      expect(Cron::JobSync).to have_received(:perform_later).with(project_name)
     end
   end
 

@@ -19,7 +19,7 @@ module Webhooks
       return skip_response("No configuration related changes present!") unless modified_config? || deleted_config?
       return clean if deleted_config?
 
-      Dependabot::Projects::Creator.call(project_name).tap { |project| Cron::JobSync.call(project) }
+      Dependabot::Projects::Creator.call(project_name).tap { |project| Cron::JobSync.perform_later(project.name) }
     end
 
     private

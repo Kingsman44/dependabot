@@ -126,7 +126,7 @@ unless AppConfig.standalone?
 
       args[:projects].split(" ").each do |project_name|
         log(:info, "Registering project '#{project_name}'")
-        Dependabot::Projects::Creator.call(project_name).tap { |project| Cron::JobSync.call(project) }
+        Dependabot::Projects::Creator.call(project_name).tap { |project| Cron::JobSync.perform_later(project.name) }
       end
     end
 
@@ -139,7 +139,7 @@ unless AppConfig.standalone?
 
       log(:info, "Registering project '#{project_name}'")
       project = Dependabot::Projects::Creator.call(project_name, access_token: access_token)
-      Cron::JobSync.call(project)
+      Cron::JobSync.perform_later(project.name)
     end
 
     desc "Create user"
