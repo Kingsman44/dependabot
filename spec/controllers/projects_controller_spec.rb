@@ -17,7 +17,7 @@ describe ProjectsController, :anonymous_access, :integration, type: :request do
   context "with #update route" do
     before do
       allow(Dependabot::Projects::Creator).to receive(:call).and_return(updated_project)
-      allow(Cron::JobSync).to receive(:call)
+      allow(Cron::JobSync).to receive(:perform_later)
     end
 
     it "triggers project sync" do
@@ -27,7 +27,7 @@ describe ProjectsController, :anonymous_access, :integration, type: :request do
       expect(Dependabot::Projects::Creator).to have_received(:call).with(
         project.name, access_token: project.gitlab_access_token
       )
-      expect(Cron::JobSync).to have_received(:call).with(updated_project)
+      expect(Cron::JobSync).to have_received(:perform_later).with(updated_project.name)
     end
   end
 end

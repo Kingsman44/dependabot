@@ -42,7 +42,9 @@ module Webhooks
     def project_rename
       old_project = Project.find_by(name: old_project_name)
       old_project.update_attributes!(name: project_name)
-      Cron::JobSync.perform_later(old_project.name)
+
+      Cron::JobRemover.perform_later(old_project_name)
+      Cron::JobSync.perform_later(project_name)
 
       "project renamed to #{project_name}"
     rescue Mongoid::Errors::DocumentNotFound

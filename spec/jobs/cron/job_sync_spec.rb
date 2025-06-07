@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
-describe Cron::JobSync, :integration do
+describe Cron::JobSync, :integration, type: :job do
+  subject(:job) { described_class }
+
   let(:project) { create(:project, config_yaml: config_yaml) }
   let(:config) { project.configuration.updates }
   let(:cron_job_transformer) { ->(job) { { name: job.name, args: job.args, cron: job.cron, klass: job.klass } } }
@@ -50,11 +52,12 @@ describe Cron::JobSync, :integration do
   end
 
   context "with new configuration", :aggregate_failures do
-    it "creates jobs" do
+    it "re-creates jobs" do
       expected_jobs = project.update_jobs.all.map { |job| [job.package_ecosystem, job.directory, job.cron] }
       project.update_jobs.destroy
 
-      actual_jobs = described_class.call(project).map { |job| [job.package_ecosystem, job.directory, job.cron] }
+      job.perform_now(project.name)
+      actual_jobs = project.update_jobs.all.map { |job| [job.package_ecosystem, job.directory, job.cron] }
 
       expect(actual_cron_jobs).to match_array(cron_jobs.map(&cron_job_transformer))
       expect(actual_jobs).to eq(expected_jobs)
@@ -70,7 +73,7 @@ describe Cron::JobSync, :integration do
     end
 
     it "removes non existing job" do
-      actual_jobs = described_class.call(project)
+      actual_jobs = described_class.perform_now(project.name)
 
       expect(actual_cron_jobs).to match_array(cron_jobs[0..1].map(&cron_job_transformer))
       expect(actual_jobs.to_a).to eq(project.update_jobs.to_a[0..1])

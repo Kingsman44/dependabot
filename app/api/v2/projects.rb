@@ -92,6 +92,8 @@ module V2
         end
         delete do
           Dependabot::Projects::Remover.call(project)
+
+          status :no_content
         end
 
         desc "Sync project" do
