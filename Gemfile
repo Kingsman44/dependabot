@@ -2,12 +2,12 @@
 
 source "https://rubygems.org"
 
-ruby "~> 3.3"
+ruby "~> 3.4"
 
 gem "anyway_config", "~> 2.7"
 gem "bcrypt", "~> 3.1"
 gem "bootsnap", ">= 1.4.2", require: false
-gem "dependabot-omnibus", "0.315.0"
+gem "dependabot-omnibus", "0.316.0"
 gem "grape", "~> 2.3"
 gem "grape-entity", "~> 1.0"
 gem "grape-kaminari", "~> 0.4.5"
@@ -22,7 +22,7 @@ gem "mongoid", "~> 9.0"
 # mongoid_rails_migrations fork with support for background migrations
 gem "mongoid_rails_migrations", "~> 1.6", github: "andrcuns/mongoid_rails_migrations", ref: "6eb0463f6198cc612806a4696126da64d33cb357" # rubocop:disable Layout/LineLength
 # sync parser version with ruby version of dependabot-core
-gem "parser", "~> 3.3.6.0"
+gem "parser", "~> 3.3.8.0"
 gem "puma", "~> 6.6"
 gem "rails", "~> 8.0.2"
 gem "rainbow", "~> 3.1"
