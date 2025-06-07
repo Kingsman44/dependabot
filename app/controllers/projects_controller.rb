@@ -40,7 +40,7 @@ class ProjectsController < ApplicationController
     project = Dependabot::Projects::Creator.call(params.require(:project_name), access_token: access_token)
     return notify(:warning, "Project without configuration added!") unless project.configuration
 
-    Cron::JobSync.call(project)
+    Cron::JobSync.perform_later(project_name)
     notify(:success, "Project added successfully!")
   rescue StandardError => e
     notify(:error, e.message)
@@ -55,9 +55,9 @@ class ProjectsController < ApplicationController
     project = find_project(id: params.require(:id))
 
     updated_project = Dependabot::Projects::Creator.call(project.name, access_token: project.gitlab_access_token)
-    Cron::JobSync.call(updated_project)
+    Cron::JobSync.perform_later(updated_project.name)
 
-    notify(:success, "Project synced successfully!")
+    notify(:success, "Project sync triggered successfully!")
   rescue StandardError => e
     notify(:error, e.message)
   end

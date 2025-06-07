@@ -49,7 +49,7 @@ describe V2::Projects, :aggregate_failures, :integration, type: :request do
 
       before do
         allow(Dependabot::Projects::Creator).to receive(:call) { creator_return }
-        allow(Cron::JobSync).to receive(:call).with(project)
+        allow(Cron::JobSync).to receive(:perform_later).with(project.name)
       end
 
       context "with new project" do
@@ -64,7 +64,7 @@ describe V2::Projects, :aggregate_failures, :integration, type: :request do
         it "creates project and jobs" do
           expect_status(201)
           expect_entity_response(Project::Entity, project)
-          expect(Cron::JobSync).to have_received(:call).with(project)
+          expect(Cron::JobSync).to have_received(:perform_later).with(project.name)
           expect(Dependabot::Projects::Creator).to have_received(:call).with(
             project.name,
             access_token: project_access_token
@@ -157,7 +157,7 @@ describe V2::Projects, :aggregate_failures, :integration, type: :request do
     context "sync" do
       before do
         allow(Dependabot::Projects::Creator).to receive(:call) { project }
-        allow(Cron::JobSync).to receive(:call).with(project)
+        allow(Cron::JobSync).to receive(:perform_later)
 
         api_post("#{path}/#{project.id}/sync")
       end
@@ -166,7 +166,7 @@ describe V2::Projects, :aggregate_failures, :integration, type: :request do
 
       it "syncs project" do
         expect(Dependabot::Projects::Creator).to have_received(:call).with(project.name, access_token: nil)
-        expect(Cron::JobSync).to have_received(:call).with(project)
+        expect(Cron::JobSync).to have_received(:perform_later).with(project.name)
         expect_entity_response(Project::Entity, project)
       end
     end

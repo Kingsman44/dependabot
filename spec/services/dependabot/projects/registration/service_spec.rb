@@ -5,7 +5,7 @@ shared_examples "project registration skipped" do
     sync.call
 
     expect(Dependabot::Projects::Creator).not_to have_received(:call)
-    expect(Cron::JobSync).not_to have_received(:call).with(project)
+    expect(Cron::JobSync).not_to have_received(:perform_now).with(project.name)
   end
 end
 
@@ -14,7 +14,7 @@ shared_examples "project registers" do
     sync.call
 
     expect(Dependabot::Projects::Creator).to have_received(:call).with(project.name, config: project.configuration)
-    expect(Cron::JobSync).to have_received(:call).with(project)
+    expect(Cron::JobSync).to have_received(:perform_now).with(project.name)
   end
 end
 
@@ -74,18 +74,16 @@ describe Dependabot::Projects::Registration::Service, :integration do
 
   before do
     allow(Gitlab::ClientWithRetry).to receive(:current) { gitlab }
+    allow(Cron::JobSync).to receive(:perform_now)
+    allow(Cron::JobRemover).to receive(:perform_now)
     allow(projects_response).to receive(:auto_paginate).and_yield(gitlab_project)
-    allow(Cron::JobSync).to receive(:call).with(project)
 
     allow(Dependabot::Projects::Creator).to receive(:call)
-      .with(gitlab_project.path_with_namespace, config: kind_of(Configuration))
+      .with(kind_of(String), config: kind_of(Configuration))
       .and_return(project)
 
     allow(Dependabot::Config::Fetcher).to receive(:call)
-      .with(
-        gitlab_project.path_with_namespace,
-        branch: gitlab_project.default_branch
-      )
+      .with(kind_of(String), branch: gitlab_project.default_branch)
       .and_return(project.configuration)
   end
 
@@ -161,7 +159,7 @@ describe Dependabot::Projects::Registration::Service, :integration do
         sync.call
 
         expect(Dependabot::Projects::Creator).to have_received(:call).with(project.name, config: project.configuration)
-        expect(Cron::JobSync).to have_received(:call).with(project)
+        expect(Cron::JobSync).to have_received(:perform_now).with(project.name)
       end
     end
 
@@ -174,8 +172,8 @@ describe Dependabot::Projects::Registration::Service, :integration do
     end
 
     context "with renamed project", :aggregate_failures do
-      let!(:old_name) { project.name }
       let!(:new_name) { Faker::Alphanumeric.unique.alpha(number: 15) }
+      let!(:old_name) { project.name }
 
       let(:gitlab_project) do
         Gitlab::ObjectifiedHash.new(
@@ -188,15 +186,16 @@ describe Dependabot::Projects::Registration::Service, :integration do
       end
 
       before do
-        allow(Cron::JobRemover).to receive(:call)
+        allow(Cron::JobRemover).to receive(:perform_now)
       end
 
       it "renames existing project" do
         sync.call
 
         expect(project.reload.name).to eq(new_name)
-        expect(Cron::JobRemover).to have_received(:call).with(old_name)
-        expect(Cron::JobSync).to have_received(:call).with(project)
+
+        expect(Cron::JobRemover).to have_received(:perform_now).with(old_name)
+        expect(Cron::JobSync).to have_received(:perform_now).with(new_name)
       end
     end
 
@@ -231,7 +230,7 @@ describe Dependabot::Projects::Registration::Service, :integration do
         sync.call
 
         expect(Dependabot::Projects::Creator).to have_received(:call).with(project.name, config: updated_config)
-        expect(Cron::JobSync).to have_received(:call).with(project)
+        expect(Cron::JobSync).to have_received(:perform_now).with(project.name)
       end
     end
   end
