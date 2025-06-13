@@ -276,6 +276,8 @@
         - '**/*.js'
         - '**/*.ts'
         - '**/*.mjs'
+        - package.json
+        - bun.lock
 
 .rules:sast:
   rules:
