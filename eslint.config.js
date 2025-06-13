@@ -36,6 +36,7 @@ export default defineConfig([
       }
     },
     rules: {
+      "@shopify/strict-component-boundaries": "off",
       "no-console": ["error", { allow: ["warn", "error"] }],
       ...commonRules
     }
@@ -44,6 +45,7 @@ export default defineConfig([
     extends: [shopifyEslintPlugin.configs.node, shopifyEslintPlugin.configs.typescript],
     files: ["**/*.ts", "**/*.tsx"],
     rules: {
+      "@shopify/strict-component-boundaries": "off",
       "no-console": "off",
       "no-process-env": "off",
       "no-return-await": "off",
