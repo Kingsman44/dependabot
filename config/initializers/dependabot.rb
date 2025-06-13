@@ -149,7 +149,7 @@ module Dependabot
           retry
         rescue Gitlab::Error::MethodNotAllowed, Gitlab::Error::NotAcceptable, *RETRYABLE_ERRORS => e
           retry_attempt += 1
-          handle_error(e)
+          handle_error(e, retry_attempt)
           retry
         end
       end
@@ -162,7 +162,7 @@ module Dependabot
         log(:warn, "GitLab rate limit reached. Waiting for #{retry_after} sec before retrying.") && sleep(retry_after)
       end
 
-      def handle_error(error)
+      def handle_error(error, retry_attempt)
         raise(error) unless retry_attempt <= @max_retries
 
         log(:warn, "Gitlab request failed with: '#{error}'. Retrying...") && sleep(@retry_interval)
