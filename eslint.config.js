@@ -4,9 +4,9 @@ import { defineConfig, globalIgnores } from "eslint/config";
 
 const commonRules = {
   "no-warning-comments": "off",
-  "import/no-unresolved": "off",
-  "import/no-extraneous-dependencies": "off",
-  "import/no-anonymous-default-export": [
+  "import-x/no-unresolved": "off",
+  "import-x/no-extraneous-dependencies": "off",
+  "import-x/no-anonymous-default-export": [
     "error",
     {
       allowAnonymousClass: true,
@@ -36,6 +36,7 @@ export default defineConfig([
       }
     },
     rules: {
+      "@shopify/strict-component-boundaries": "off",
       "no-console": ["error", { allow: ["warn", "error"] }],
       ...commonRules
     }
@@ -44,6 +45,7 @@ export default defineConfig([
     extends: [shopifyEslintPlugin.configs.node, shopifyEslintPlugin.configs.typescript],
     files: ["**/*.ts", "**/*.tsx"],
     rules: {
+      "@shopify/strict-component-boundaries": "off",
       "no-console": "off",
       "no-process-env": "off",
       "no-return-await": "off",
