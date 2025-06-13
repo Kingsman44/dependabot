@@ -1,3 +1,40 @@
+## 3.57.0-alpha.1 (2025-06-13)
+
+### ⚠️ Security updates (1 change)
+
+- [[Security] Bump rack from 3.1.15 to 3.1.16](dependabot-gitlab/dependabot@2196193ff422c763adb2c4a7f9d5fe81c7a4303f) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3752
+
+### 🐞 Bug Fixes (1 change)
+
+- [Fix name error in gitlab client retry logic](dependabot-gitlab/dependabot@575f51eca46e2e46744a4e899266037e7da13cd8) by @andrcuns. See merge request dependabot-gitlab/dependabot!3767
+
+### 📦 Dependency updates (2 changes)
+
+- [Bump dependabot-omnibus from 0.316.0 to 0.317.0](dependabot-gitlab/dependabot@67810ab082d88ead4ca373bb85764718545ca129) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3769
+- [Bump sentry-rails from 5.24.0 to 5.25.0](dependabot-gitlab/dependabot@0c133b46b9274727e46fb2b5459a8a9e055c6882) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3764
+
+### 📦🔧 Development dependency updates (6 changes)
+
+- [Bump solargraph from 0.55.0 to 0.55.1](dependabot-gitlab/dependabot@81daba267f65a154bf92ce80d924e7d7b2690789) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3761
+- [Bump @shopify/eslint-plugin from 48.0.2 to 50.0.0](dependabot-gitlab/dependabot@0fe258ddbced37d00fd1b3d1ea091ef895d62cc6) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3744
+- [Bump eslint from 9.27.0 to 9.28.0](dependabot-gitlab/dependabot@e4f7a1bfe57656c87fb85b4ea77977339b1aa729) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3756
+- [Bump allure from 3.0.0-beta.14 to 3.0.0-beta.15](dependabot-gitlab/dependabot@7f31de054faf9480ed5b36a38d3d28cc15de5ba4) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3755
+- [Bump @types/node from 22.15.29 to 22.15.30](dependabot-gitlab/dependabot@746f350c0dc33a78a7f71a0543e59f615d3b5830) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3754
+- [Bump @readme/openapi-parser from 4.0.1 to 4.1.0](dependabot-gitlab/dependabot@daa5fd43f9d1e355dff97bd5eb1e45b36cc19dac) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3753
+
+### 🔧 CI changes (1 change)
+
+- [Run eslint on dependency updates](dependabot-gitlab/dependabot@bd78091cdb3b62483f27ed3ac1a3d9b6a6282e33) by @andrcuns. See merge request dependabot-gitlab/dependabot!3768
+
+### 🧰 Maintenance (2 changes)
+
+- [Fix broken eslint job](dependabot-gitlab/dependabot@411532cadd66f57b009c7a67cea565c4f4d31a0d) by @andrcuns. See merge request dependabot-gitlab/dependabot!3770
+- [Save failed tests in examples file](dependabot-gitlab/dependabot@343df61490f3ba3ace7031ace188f80a82805c0b) by @andrcuns. See merge request dependabot-gitlab/dependabot!3759
+
+### 🚀 Deployment changes (1 change)
+
+- [Update dependency terraform to v1.12.2](dependabot-gitlab/dependabot@6465ac9bbf04f7730835f42e95c8727204db16dd) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3762
+
 ## 3.56.0-alpha.1 (2025-06-07)
 
 ### 📦 Dependency updates (5 changes)
