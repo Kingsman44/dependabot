@@ -46,7 +46,7 @@ gem "yabeda-sidekiq", "~> 0.12.0", require: false
 
 group :test do
   gem "debug", "~> 1.10", require: false
-  gem "factory_bot_rails", "~> 6.4"
+  gem "factory_bot_rails", "~> 6.5"
   gem "faker", "~> 3.5"
   gem "git", "~> 3.1", require: false
   gem "httparty", "~> 0.23.1"
