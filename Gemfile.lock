@@ -276,11 +276,11 @@ GEM
       tzinfo
     excon (1.2.7)
       logger
-    factory_bot (6.5.1)
+    factory_bot (6.5.4)
       activesupport (>= 6.1.0)
-    factory_bot_rails (6.4.4)
+    factory_bot_rails (6.5.0)
       factory_bot (~> 6.5)
-      railties (>= 5.0.0)
+      railties (>= 6.1.0)
     faker (3.5.1)
       i18n (>= 1.8.11, < 2)
     faraday (2.13.1)
@@ -781,7 +781,7 @@ DEPENDENCIES
   bootsnap (>= 1.4.2)
   debug (~> 1.10)
   dependabot-omnibus (= 0.317.0)
-  factory_bot_rails (~> 6.4)
+  factory_bot_rails (~> 6.5)
   faker (~> 3.5)
   git (~> 3.1)
   grape (~> 2.3)
