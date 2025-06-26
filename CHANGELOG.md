@@ -1,3 +1,23 @@
+## 3.59.0-alpha.1 (2025-06-26)
+
+### 📦 Dependency updates (2 changes)
+
+- [Bump dependabot-omnibus from 0.318.0 to 0.319.0](dependabot-gitlab/dependabot@4f5eff598f7d76b933a21cbdc1541ef0e22a05a0) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3798
+- [Bump bootstrap from 5.3.6 to 5.3.7](dependabot-gitlab/dependabot@b12b76adaba5f29f2e9da13489058f74844d9f4b) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3789
+
+### 📦🔧 Development dependency updates (6 changes)
+
+- [Bump solargraph from 0.55.2 to 0.55.3](dependabot-gitlab/dependabot@0a2a39954b96094ecbe701c9f2189cf56fea9b27) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3797
+- [Bump solargraph from 0.55.1 to 0.55.2](dependabot-gitlab/dependabot@ffbbb1072eeb93bc26bf28e4c939a9ce4e8d9e62) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3794
+- [Bump allure-js-commons from 3.2.2 to 3.3.0](dependabot-gitlab/dependabot@2a4801959699470d3860576ff7ca905426e13662) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3792
+- [Bump @types/node from 24.0.1 to 24.0.3](dependabot-gitlab/dependabot@684ec26ebaf211a1c6452bbd262eee615e01c73e) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3791
+- [Bump @playwright/test from 1.53.0 to 1.53.1](dependabot-gitlab/dependabot@008e89599a3c658506164c7f6e592021e0490d16) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3790
+- [Bump rspec-rails from 8.0.0 to 8.0.1](dependabot-gitlab/dependabot@ccf0f6163436e969049ce33c2c64a1addab1e45b) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3787
+
+### 🚀 Deployment changes (1 change)
+
+- [Bump gitlab-org/cluster-integration/gitlab-agent/agentk in /deploy/agent](dependabot-gitlab/dependabot@757a88f48b683c1f13b06f9b8d03be8f39fd5965) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3788
+
 ## 3.58.0-alpha.1 (2025-06-19)
 
 ### 📦 Dependency updates (3 changes)
