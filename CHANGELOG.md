@@ -1,3 +1,14 @@
+## 3.60.0-alpha.1 (2025-06-27)
+
+### 📦 Dependency updates (2 changes)
+
+- [Bump dependabot-omnibus from 0.319.0 to 0.319.1](dependabot-gitlab/dependabot@e730c952aaf3a7c6abb94734e7f9856a611ff80b) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3803
+- [Bump docker from 28.2-dind to 28.3-dind](dependabot-gitlab/dependabot@da45e5f714ee72c3f4fb275e2ce357732a37fabf) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3799
+
+### 📦🔧 Development dependency updates (1 change)
+
+- [Bump solargraph-rspec from 0.5.1 to 0.5.2](dependabot-gitlab/dependabot@bc2f86b4c8c85879086a37292e0ed4d59f12e78d) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3802
+
 ## 3.59.0-alpha.1 (2025-06-26)
 
 ### 📦 Dependency updates (2 changes)
