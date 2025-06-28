@@ -39,7 +39,7 @@
     "allure-js-commons": "^3.3.0",
     "allure-playwright": "^3.2.2",
     "axios": "^1.8.4",
-    "concurrently": "^9.1.2",
+    "concurrently": "^9.2.0",
     "docker-compose": "^1.2.0",
     "eslint": "^9.28.0",
     "globals": "^16.2.0",
