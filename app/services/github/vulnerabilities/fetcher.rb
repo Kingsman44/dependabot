@@ -13,12 +13,13 @@ module Github
         DependabotEcosystem::COMPOSER => "COMPOSER",
         DependabotEcosystem::GO => "GO",
         DependabotEcosystem::MAVEN => "MAVEN",
+        DependabotEcosystem::GRADLE => "MAVEN",
         DependabotEcosystem::NPM => "NPM",
         DependabotEcosystem::BUN => "NPM",
         DependabotEcosystem::PIP => "PIP",
+        DependabotEcosystem::UV => "PIP",
         DependabotEcosystem::NUGET => "NUGET",
-        DependabotEcosystem::CARGO => "RUST",
-        DependabotEcosystem::UV => "PIP"
+        DependabotEcosystem::CARGO => "RUST"
       }.freeze
 
       GQL_QUERY = <<~GRAPHQL
