@@ -48,7 +48,7 @@ group :test do
   gem "debug", "~> 1.11", require: false
   gem "factory_bot_rails", "~> 6.5"
   gem "faker", "~> 3.5"
-  gem "git", "~> 3.1", require: false
+  gem "git", "~> 4.0", require: false
   gem "httparty", "~> 0.23.1"
   gem "mustache", "~> 1.1", require: false
   gem "pry-byebug", "~> 3.11", require: false
