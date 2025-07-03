@@ -33,7 +33,7 @@ include:
 # Runners
 # ======================================================================================================================
 .with-playwright-deps:
-  image: registry.gitlab.com/dependabot-gitlab/ci-images/docker-playwright:${DOCKER_VERSION}-1.52
+  image: registry.gitlab.com/dependabot-gitlab/ci-images/docker-playwright:${DOCKER_VERSION}-1.53
 
 .activate-shims: &activate-shims eval "$(mise activate --shims)"
 
