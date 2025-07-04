@@ -4,7 +4,7 @@ terraform {
   required_providers {
     helm = {
       source  = "hashicorp/helm"
-      version = "~> 2.3"
+      version = "~> 3.0"
     }
 
     kubernetes = {
@@ -19,7 +19,7 @@ locals {
 }
 
 provider "helm" {
-  kubernetes {
+  kubernetes = {
     config_path    = var.kube_config
     config_context = var.kube_context
   }
@@ -45,10 +45,12 @@ resource "helm_release" "cert_manager" {
 
   timeout = 300
 
-  set {
-    name  = "crds.enabled"
-    value = true
-  }
+  set = [
+    {
+      name  = "crds.enabled"
+      value = true
+    }
+  ]
 }
 
 resource "kubernetes_manifest" "cert_manager_issuer" {
@@ -256,63 +258,55 @@ resource "helm_release" "dependabot" {
     })
   ]
 
-  set {
-    name  = "image.tag"
-    value = var.image_tag
-  }
+  set = [
+    {
+      name  = "image.tag"
+      value = var.image_tag
+    },
+    {
+      name  = "updater.imagePattern"
+      value = "${var.image_registry}/%<package_ecosystem>s:${var.image_tag}"
+    }
+  ]
 
-  set {
-    name  = "updater.imagePattern"
-    value = "${var.image_registry}/%<package_ecosystem>s:${var.image_tag}"
-  }
-
-  # App credentials
-  set_sensitive {
-    name  = "credentials.gitlab_access_token"
-    value = var.gitlab_access_token
-  }
-
-  set_sensitive {
-    name  = "credentials.github_access_token"
-    value = var.github_access_token
-  }
-
-  set_sensitive {
-    name  = "credentials.gitlab_auth_token"
-    value = var.gitlab_hooks_auth_token
-  }
-
-  set_sensitive {
-    name  = "credentials.secretKeyBase"
-    value = var.secret_key_base
-  }
-
-  # Registry credentials
-  set_sensitive {
-    name  = "registriesCredentials.GITLAB_DOCKER_REGISTRY_TOKEN"
-    value = var.gitlab_access_token
-  }
-
-  set_sensitive {
-    name  = "registriesCredentials.GITLAB_NPM_REGISTRY_TOKEN"
-    value = var.gitlab_access_token
-  }
-
-  set_sensitive {
-    name  = "registriesCredentials.GITLAB_TF_REGISTRY_TOKEN"
-    value = var.gitlab_access_token
-  }
-
-  set_sensitive {
-    name  = "registriesCredentials.GITLAB_PYPI_TOKEN"
-    value = var.gitlab_access_token
-  }
-
-  # Env
-  set_sensitive {
-    name  = "env.sentryDsn"
-    value = var.sentry_dsn
-  }
+  set_sensitive = [
+    {
+      name  = "credentials.gitlab_access_token"
+      value = var.gitlab_access_token
+    },
+    {
+      name  = "credentials.github_access_token"
+      value = var.github_access_token
+    },
+    {
+      name  = "credentials.gitlab_auth_token"
+      value = var.gitlab_hooks_auth_token
+    },
+    {
+      name  = "credentials.secretKeyBase"
+      value = var.secret_key_base
+    },
+    {
+      name  = "registriesCredentials.GITLAB_DOCKER_REGISTRY_TOKEN"
+      value = var.gitlab_access_token
+    },
+    {
+      name  = "registriesCredentials.GITLAB_NPM_REGISTRY_TOKEN"
+      value = var.gitlab_access_token
+    },
+    {
+      name  = "registriesCredentials.GITLAB_TF_REGISTRY_TOKEN"
+      value = var.gitlab_access_token
+    },
+    {
+      name  = "registriesCredentials.GITLAB_PYPI_TOKEN"
+      value = var.gitlab_access_token
+    },
+    {
+      name  = "env.sentryDsn"
+      value = var.sentry_dsn
+    }
+  ]
 
   depends_on = [kubernetes_manifest.cert_manager_issuer]
 }
