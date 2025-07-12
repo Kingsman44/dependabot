@@ -29,7 +29,7 @@
     "vite-plugin-ruby": "^5.1.0"
   },
   "devDependencies": {
-    "@playwright/test": "1.53.2",
+    "@playwright/test": "1.54.1",
     "@readme/openapi-parser": "^4.1.0",
     "@shopify/eslint-plugin": "^50.0.0",
     "@types/js-yaml": "^4.0.9",
