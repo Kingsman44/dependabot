@@ -10,7 +10,7 @@ module Dependabot
       # @return [Hash]
       def transform
         {
-          cooldown: opts[:cooldown]&.transform_keys { |key| key.tr("-", "_").to_sym }
+          cooldown: opts[:cooldown]&.transform_keys { |key| key.to_s.tr("-", "_").to_sym }
         }
       end
     end
