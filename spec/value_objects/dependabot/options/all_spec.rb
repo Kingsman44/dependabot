@@ -204,6 +204,40 @@ describe Dependabot::Options::All do
         parsed_config[:updates].each { |entry| expect(entry[:auto_merge]).to eq({ squash: false }) }
       end
     end
+
+    context "with cooldown options" do
+      let(:cooldown_options) do
+        {
+          default_days: 7,
+          semver_major_days: 14,
+          semver_minor_days: 7,
+          semver_patch_days: 3,
+          include: ["*"],
+          exclude: ["test-dep"]
+        }
+      end
+
+      let(:config_yml) do
+        <<~YAML
+          version: 2
+          update-options:
+            cooldown:
+              default-days: 7
+              semver-major-days: 14
+              semver-minor-days: 7
+              semver-patch-days: 3
+              include: ['*']
+              exclude: ['test-dep']
+          updates:
+            - package-ecosystem: bundler
+              directory: "/"
+        YAML
+      end
+
+      it "sets cooldown options" do
+        expect(parsed_config[:updates].first[:cooldown]).to eq(cooldown_options)
+      end
+    end
   end
 
   context "with invalid configuration" do

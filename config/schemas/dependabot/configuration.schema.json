@@ -609,6 +609,77 @@
               }
             }
           ]
+        },
+        "cooldown": {
+          "type": "object",
+          "description": "Configuration for cooldown periods between dependency updates.",
+          "additionalProperties": false,
+          "properties": {
+            "default-days": {
+              "type": "integer",
+              "description": "Default cooldown period for dependencies without specific rules (optional).",
+              "minimum": 0,
+              "examples": [
+                7,
+                14
+              ]
+            },
+            "semver-major-days": {
+              "type": "integer",
+              "description": "Cooldown period for major version updates (optional, applies only to package managers supporting SemVer).",
+              "minimum": 0,
+              "examples": [
+                30,
+                60
+              ]
+            },
+            "semver-minor-days": {
+              "type": "integer",
+              "description": "Cooldown period for minor version updates (optional, applies only to package managers supporting SemVer).",
+              "minimum": 0,
+              "examples": [
+                7,
+                14
+              ]
+            },
+            "semver-patch-days": {
+              "type": "integer",
+              "description": "Cooldown period for patch version updates (optional, applies only to package managers supporting SemVer).",
+              "minimum": 0,
+              "examples": [
+                1,
+                3
+              ]
+            },
+            "include": {
+              "type": "array",
+              "description": "List of dependencies to apply cooldown (up to 150 items). Supports wildcards (*).",
+              "maxItems": 150,
+              "items": {
+                "type": "string",
+                "description": "Dependency name pattern. Supports wildcards (*).",
+                "examples": [
+                  "lodash",
+                  "@types/*",
+                  "react*"
+                ]
+              }
+            },
+            "exclude": {
+              "type": "array",
+              "description": "List of dependencies excluded from cooldown (up to 150 items). Supports wildcards (*).",
+              "maxItems": 150,
+              "items": {
+                "type": "string",
+                "description": "Dependency name pattern. Supports wildcards (*).",
+                "examples": [
+                  "security-package",
+                  "@security/*",
+                  "critical-*"
+                ]
+              }
+            }
+          }
         }
       }
     }
