@@ -28,6 +28,7 @@ describe Dependabot::Update::Checker, :integration do
   let(:credentials) { [*Credentials.call(nil), *registries.values] }
   let(:advisories) { [] }
   let(:ignore_rules) { false }
+  let(:cooldown_options_arg) { cooldown_options ? kind_of(Dependabot::Package::ReleaseCooldownOptions) : nil }
 
   let(:skipped_dep) do
     Dependabot::UpdatedDependency.new(
@@ -77,7 +78,8 @@ describe Dependabot::Update::Checker, :integration do
       raise_on_ignored: true,
       security_advisories: advisories,
       options: config_entry[:updater_options],
-      requirements_update_strategy: Dependabot::RequirementsUpdateStrategy.deserialize(versioning_strategy.to_s)
+      requirements_update_strategy: Dependabot::RequirementsUpdateStrategy.deserialize(versioning_strategy.to_s),
+      update_cooldown: cooldown_options_arg
     }.compact
   end
 
@@ -286,6 +288,26 @@ describe Dependabot::Update::Checker, :integration do
             expect(advisory.vulnerable_versions).to eq(received_advisory.vulnerable_versions)
             expect(advisory.safe_versions).to eq(received_advisory.safe_versions)
           end
+        end
+      end
+    end
+
+    context "with cooldown options" do
+      let(:cooldown_options) do
+        {
+          default_days: 7,
+          semver_major_days: 14,
+          semver_minor_days: 7
+        }
+      end
+
+      it "passes cooldown options to update checker" do
+        update_checker
+
+        expect(Dependabot::Bundler::UpdateChecker).to have_received(:new) do |args|
+          expect(args[:update_cooldown].default_days).to eq(cooldown_options[:default_days])
+          expect(args[:update_cooldown].semver_major_days).to eq(cooldown_options[:semver_major_days])
+          expect(args[:update_cooldown].semver_minor_days).to eq(cooldown_options[:semver_minor_days])
         end
       end
     end
