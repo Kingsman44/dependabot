@@ -5,6 +5,7 @@ RSpec.shared_context("with dependabot helper") do
   let(:project_name) { Faker::Alphanumeric.unique.alpha(number: 15) }
   let(:package_manager) { "bundler" }
   let(:raw_config) { File.read("spec/fixture/gitlab/responses/dependabot.yml") }
+  let(:cooldown_options) { nil }
 
   let(:allow_conf) { [{ dependency_type: "direct" }] }
   let(:ignore_conf) do
@@ -105,6 +106,7 @@ RSpec.shared_context("with dependabot helper") do
         auto_merge: auto_merge_rules,
         registries: "*",
         security_updates: true,
+        cooldown: cooldown_options,
         vulnerability_alerts: {
           enabled: true,
           confidential: true
@@ -122,7 +124,7 @@ RSpec.shared_context("with dependabot helper") do
           email: "dependabot@example.com",
           name: "Dependabot"
         }
-      }
+      }.compact
     ]
   end
 end

@@ -107,7 +107,8 @@ module Dependabot
             raise_on_ignored: true,
             options: config_entry[:updater_options],
             requirements_update_strategy: versioning_strategy,
-            repo_contents_path: repo_contents_path
+            repo_contents_path: repo_contents_path,
+            update_cooldown: update_cooldown
           }.compact
 
           Dependabot::UpdateCheckers.for_package_manager(package_manager).new(**args)
@@ -247,6 +248,15 @@ module Dependabot
           vulnerabilities: vulnerabilities,
           error: args[:error]
         )
+      end
+
+      # Update cooldown options
+      #
+      # @return [Dependabot::Package::ReleaseCooldownOptions]
+      def update_cooldown
+        return unless config_entry[:cooldown]
+
+        Dependabot::Package::ReleaseCooldownOptions.new(**config_entry[:cooldown])
       end
     end
   end
