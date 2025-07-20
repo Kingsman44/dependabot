@@ -98,7 +98,8 @@ module Dependabot
             **AutoMerge.new(configuration).transform,
             **Rebase.new(configuration).transform,
             **SecurityUpdates.new(configuration).transform,
-            **DependencyGroups.new(configuration).transform
+            **DependencyGroups.new(configuration).transform,
+            **Cooldown.new(configuration).transform
           }.compact
         end
       end
