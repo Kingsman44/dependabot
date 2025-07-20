@@ -1,7 +1,5 @@
 version: 2
 update-options:
-  reviewers:
-    - andrcuns
   auto-approve: true
   auto-merge:
     merge-train: true
