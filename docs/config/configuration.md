@@ -59,8 +59,10 @@ Following configuration options are currently supported based on deploy mode:
 | `security-updates`                  | :white_check_mark: | :white_check_mark:    |
 | `vulnerability-alerts`              | :white_check_mark: | :white_check_mark:    |
 | `directories`                       | :white_check_mark: | :white_check_mark:    |
+| `cooldown`                          | :white_check_mark: | :white_check_mark:    |
 | `schedule.*`                        | :white_check_mark: | :x:                   |
 | `groups`                            | :x:                | :x:                   |
+| `multi-ecosystem-groups`            | :x:                | :x:                   |
 
 ## Defaults
 
@@ -108,6 +110,7 @@ updates:
     security-updates: 'default: true'
     vulnerability-alerts: 'default: enabled: true, confidential: true'
     unsubscribe-from-mr: 'default: false'
+    cooldown: 'default: none'
 ```
 
 ## Top level options
