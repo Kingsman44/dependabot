@@ -815,6 +815,7 @@ DEPENDENCIES
   reek (~> 6.5)
   request_store (~> 1.7)
   request_store-sidekiq (~> 0.1.0)
+  rexml (~> 3.4)
   rspec (~> 3.13)
   rspec-rails (~> 8.0.1)
   rspec-sidekiq (~> 5.2)
