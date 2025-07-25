@@ -149,7 +149,7 @@
             "time": {
               "type": "string",
               "description": "Time of day to run the schedule.",
-              "format": "time",
+              "format": "schedule-time",
               "examples": [
                 "00:00",
                 "12:00",
