@@ -116,7 +116,7 @@ module Schemas
     def formats
       @formats ||= {
         "hours" => ->(instance, _format) do HOURS_PATTERN.match?(instance) end,
-        "time" => ->(instance, _format) do TIME_PATTERN.match?(instance) end
+        "schedule-time" => ->(instance, _format) do TIME_PATTERN.match?(instance) end
       }
     end
   end
