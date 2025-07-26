@@ -1,3 +1,37 @@
+## 3.61.1-alpha.1 (2025-07-26)
+
+### ⚠️ Security updates (3 changes)
+
+- [Bump vite from 7.0.3 to 7.0.4](dependabot-gitlab/dependabot@772d66ece04a251532f9f07f65ed1a3f2ddcfc9d) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3879
+- [[Security] Bump thor from 1.3.2 to 1.4.0](dependabot-gitlab/dependabot@cd878e36f389d4d079c5592af05d7355101fde08) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3869
+- [[Security] Bump nokogiri from 1.18.8 to 1.18.9](dependabot-gitlab/dependabot@5727eb5f2281337c13979a1b03d9b9d0ff4efbbd) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3868
+
+### 🐞 Bug Fixes (1 change)
+
+- [Do not use built in time format in config json schema](dependabot-gitlab/dependabot@5b4286c2d1f964ca5c364a671369c677982a9a1a) by @andrcuns. See merge request dependabot-gitlab/dependabot!3878
+
+### 📦 Dependency updates (4 changes)
+
+- [Add rexml gem dependnecy](dependabot-gitlab/dependabot@390efc541f637147b37bd516453e029b28fa9e16) by @andrcuns. See merge request dependabot-gitlab/dependabot!3877
+- [Bump mongoid from 9.0.6 to 9.0.7](dependabot-gitlab/dependabot@16ea5673170811101fc8de6b17203f25d0e0d7b4) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3875
+- [Bump mongo from 8.0.11 to 8.0.12](dependabot-gitlab/dependabot@ddaf82823fbcb0b2085301fcfd94b0c786cf5121) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3872
+- [Bump sidekiq from 8.0.5 to 8.0.6](dependabot-gitlab/dependabot@6b59bf84bcc2d5e0740e9cdae3d982ac9e7f5025) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3867
+
+### 📦🔧 Development dependency updates (8 changes)
+
+- [Bump vue from 3.5.14 to 3.5.18](dependabot-gitlab/dependabot@c1590ece7a69f8e3e1cc8f63f5886cda2d56b302) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3884
+- [Bump typescript-eslint from 8.32.1 to 8.38.0](dependabot-gitlab/dependabot@7e7472a62b6a8c844954411bc67be34862a77373) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3883
+- [Bump eslint from 9.31.0 to 9.32.0](dependabot-gitlab/dependabot@089d8ce32cb736d596a2a222cfde85a6d2bafd95) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3882
+- [Bump axios from 1.10.0 to 1.11.0](dependabot-gitlab/dependabot@e986d885b33e4583fdf13070b013dd1bf8ffd973) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3881
+- [Bump @types/node from 24.0.14 to 24.1.0](dependabot-gitlab/dependabot@b4a561bfb0f756dacc570f81312b57003a067ce7) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3880
+- [Bump mongo from 8.0.11 to 8.0.12 in /.devcontainer](dependabot-gitlab/dependabot@f8f07748036ab1520a234e58243e7f9916002aee) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3873
+- [Bump simplecov-console from 0.9.3 to 0.9.4](dependabot-gitlab/dependabot@75efd35d16ed63774095cc3812c0fbc54ea96190) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3870
+- [Bump rspec-sidekiq from 5.1.0 to 5.2.0](dependabot-gitlab/dependabot@af469d00a6e3deab41c0d0443834f0deaa497e62) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3865
+
+### 🚀 Deployment changes (1 change)
+
+- [Bump gitlab-org/cluster-integration/gitlab-agent/agentk in /deploy/agent](dependabot-gitlab/dependabot@23a2f85f22bca3ef6b63eec7b40f2cc685ed8974) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3876
+
 ## 3.61.0-alpha.1 (2025-07-20)
 
 ### ⚠️ Security updates (4 changes)
