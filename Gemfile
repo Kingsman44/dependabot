@@ -22,7 +22,7 @@ gem "mongoid", "~> 9.0"
 # mongoid_rails_migrations fork with support for background migrations
 gem "mongoid_rails_migrations", "~> 1.6", github: "andrcuns/mongoid_rails_migrations", ref: "6eb0463f6198cc612806a4696126da64d33cb357" # rubocop:disable Layout/LineLength
 # sync parser version with ruby version of dependabot-core
-gem "parser", "~> 3.3.8.0"
+gem "parser", "~> 3.3.9.0"
 gem "puma", "~> 6.6"
 gem "rails", "~> 8.0.2"
 gem "rainbow", "~> 3.1"
