@@ -72,7 +72,7 @@ group :test do
 end
 
 group :development do
-  gem "grape-swagger-entity", "~> 0.6.2"
+  gem "grape-swagger-entity", "~> 0.7.0"
   gem "grape-swagger-representable", "~> 0.2.2"
   gem "js_from_routes", "~> 4.0"
   gem "pry-rails", "~> 0.3.11"
