@@ -37,7 +37,7 @@
     "@types/tmp": "^0.2.6",
     "allure": "^3.0.0-beta.16",
     "allure-js-commons": "^3.3.2",
-    "allure-playwright": "^3.3.2",
+    "allure-playwright": "^3.3.3",
     "axios": "^1.11.0",
     "concurrently": "^9.2.0",
     "docker-compose": "^1.2.0",
