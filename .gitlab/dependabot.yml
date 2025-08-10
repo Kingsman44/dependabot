@@ -52,7 +52,7 @@ updates:
   - package-ecosystem: bun
     directory: /
     schedule:
-      interval: weekly
+      interval: daily
   - package-ecosystem: terraform
     directory: /deploy
     schedule:
