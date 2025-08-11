@@ -9,7 +9,7 @@ helm = "3.18.4"
 kubectl = "1.33.3"
 terraform = "1.12.2"
 # Pre-commit hooks
-pre-commit = { version = "4.2.0", postinstall = "mise exec pre-commit -- pre-commit install --install-hooks || true" }
+pre-commit = { version = "4.3.0", postinstall = "mise exec pre-commit -- pre-commit install --install-hooks || true" }
 
 [task_config]
 includes = [
