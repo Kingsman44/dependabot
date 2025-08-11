@@ -59,7 +59,9 @@ variables:
   # Misc
   DOCKER_VERSION: "28.3"
   PLAYWRIGHT_BROWSERS_PATH: $CI_PROJECT_DIR/.local-browsers
-  FF_TIMESTAMPS: 1
+  # Runner flags
+  FF_TIMESTAMPS: "true"
+  FF_USE_FASTZIP: "true"
   # Mise related variables
   MISE_DATA_DIR: $CI_PROJECT_DIR/.mise/mise-data
   MISE_AUTO_INSTALL: "false"

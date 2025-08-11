@@ -60,6 +60,14 @@
   - bun.lock
   - Dockerfile.*
 
+.gem_changes: &gem_changes
+  - Gemfile
+  - Gemfile.lock
+
+.mise_node_changes: &mise_node_changes
+  - mise.toml
+  - bun.lock
+
 .db_changes: &db_changes
   - db/**/*.rb
 
@@ -103,27 +111,23 @@
 # ---------------------------------------------------------------------------------------------
 .rules:cache:ruby:
   rules:
-    # Always re-cache dependencies on main branch
-    - *main
-    - *mr-regenerate-cache
+    - <<: *main
+      changes: *gem_changes
     - <<: *mr
-      changes:
-        - mise.toml
-        - Gemfile.lock
-        - .gitlab/ci/jobs.gitlab-ci.yml
-        - .mise-tasks/tasks.toml
+      changes: *gem_changes
+    - <<: *merge_train
+      changes: *gem_changes
+    - *mr-regenerate-cache
 
 .rules:cache:tools-node:
   rules:
-    # Always re-cache dependencies on main branch
-    - *main
-    - *mr-regenerate-cache
+    - <<: *main
+      changes: *mise_node_changes
     - <<: *mr
-      changes:
-        - mise.toml
-        - bun.lock
-        - .gitlab/ci/jobs.gitlab-ci.yml
-        - .mise-tasks/tasks.toml
+      changes: *mise_node_changes
+    - <<: *merge_train
+      changes: *mise_node_changes
+    - *mr-regenerate-cache
 
 .rules:main:
   rules:
