@@ -17,7 +17,12 @@ const ecosystems = [
   "elm",
   "gitsubmodule",
   "swift",
-  "devcontainers"
+  "devcontainers",
+  "docker-compose",
+  "bun",
+  "dotnet-sdk",
+  "uv",
+  "helm"
 ];
 const tag = (process.env.CI_COMMIT_TAG || "nightly").replace(/^v/, "");
 
