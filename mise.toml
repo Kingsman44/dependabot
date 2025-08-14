@@ -5,8 +5,8 @@ bun = "1.2.20"
 regctl = "0.8.3"
 "ubi:codacy/codacy-coverage-reporter" = "14.1.0"
 # Deployment pipeline related tools
-helm = "3.18.4"
-kubectl = "1.33.3"
+helm = "3.18.5"
+kubectl = "1.33.4"
 terraform = "1.12.2"
 # Pre-commit hooks
 pre-commit = { version = "4.3.0", postinstall = "mise exec pre-commit -- pre-commit install --install-hooks || true" }
