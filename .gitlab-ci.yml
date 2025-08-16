@@ -242,12 +242,6 @@ publish-coverage:
     - rspec unit-test-service
     - rspec system-test
 
-publish-e2e-report:
-  extends:
-    - .e2e-report
-    - .rules:e2e-test-report
-  needs: [playwright e2e-test]
-
 # ======================================================================================================================
 # Release Stage
 # ======================================================================================================================
