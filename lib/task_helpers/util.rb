@@ -21,4 +21,19 @@ module Util
   def logger
     @logger ||= Logger.new($stdout)
   end
+
+  # Log message with level
+  #
+  # @param [Symbol] level
+  # @param [String] message
+  def log(level, message)
+    logger.send(level, message)
+  end
+
+  # Log error
+  #
+  # @param [Exception] error
+  def log_error(error)
+    logger.error("Error: #{error.message}")
+  end
 end
