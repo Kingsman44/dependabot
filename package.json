@@ -18,7 +18,8 @@
   },
   "author": "andrejs",
   "overrides": {
-    "brace-expansion": "^4.0.1"
+    "brace-expansion": "^4.0.1",
+    "esbuild": "^0.25.9"
   },
   "dependencies": {
     "@hotwired/stimulus": "^3.2.2",
