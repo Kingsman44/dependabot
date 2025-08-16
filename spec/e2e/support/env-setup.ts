@@ -2,6 +2,7 @@
 import { readFileSync, writeFileSync } from "fs";
 import { resolve, join } from "path";
 
+import * as allure from "allure-js-commons";
 import * as compose from "docker-compose";
 import yaml from "js-yaml";
 import axios from "axios";
@@ -60,6 +61,7 @@ const composeOpts = async () => {
       GITLAB_SSL_CERT_FILE: await certFilePath()
     },
     composeOptions: ["--project-name", composeProjectName],
+    configAsString: composeYml,
     log: false
   };
 };
@@ -75,8 +77,7 @@ const certFilePath = async () => {
 };
 
 export const setupE2eEnvironment = async () => {
-  const opts = await composeOpts();
-  const options = { ...opts, configAsString: composeYml };
+  const options = await composeOpts();
 
   console.log("*** Setting up E2E environment ***");
   console.log("Pulling images...");
@@ -117,6 +118,17 @@ export const teardownE2eEnvironment = async () => {
 
   console.log("*** Tearing down E2E environment ***");
   console.log("Stopping services...");
-  await compose.stop({ ...composeOpts, configAsString: composeYml });
+  await compose.stop(await composeOpts());
   console.log("  successfully stopped test environment");
+};
+
+export const saveEnvironmentLogs = async () => {
+  console.log("*** Saving environment logs ***");
+  const options = await composeOpts();
+
+  for (const service of ["migration", "web", "worker", "background_tasks", "wiremock", "gogs"]) {
+    console.log(`  adding service '${service}' logs as report attachment`);
+    await allure.attachment(`${service}.log`, (await compose.logs(service, options)).out, allure.ContentType.TEXT);
+  }
+  console.log("  successfully saved environment logs");
 };
