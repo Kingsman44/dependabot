@@ -10,7 +10,7 @@
     "docs:serve": "vitepress serve docs",
     "e2e:test": "playwright test",
     "e2e:install-chrome": "playwright install chromium",
-    "e2e:allure": "allure generate -c allure.mjs tmp/allure-results"
+    "e2e:allure": "allure generate tmp/allure-results -o tmp/allure-report"
   },
   "repository": {
     "type": "git",

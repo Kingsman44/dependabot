@@ -393,14 +393,16 @@ include:
     - export NODE_EXTRA_CA_CERTS=$GITLAB_SSL_CERT_FILE
     - bun run e2e:test
   after_script:
+    - mise exec -- bun run e2e:allure
     - mise ci:log-deployment
   cache:
     - *tools_cache
     - *node_cache
     - *browser_cache
   artifacts:
+    expose_as: E2E Test Report
     paths:
-      - tmp/allure-results
+      - tmp/allure-report/index.html
     reports:
       junit: tmp/playwright.xml
     expire_in: 1 day
@@ -457,24 +459,6 @@ include:
       coverage_report:
         coverage_format: cobertura
         path: coverage/coverage.xml
-
-.e2e-report:
-  stage: report
-  extends: .node_runner
-  script:
-    - |
-      if [ -d tmp/allure-results ]; then
-        bun run e2e:allure
-      else
-        echo "No allure results found, skipping report generation"
-      fi
-  when: always
-  artifacts:
-    expose_as: E2E Test Report
-    paths:
-      - tmp/allure-report/index.html
-    expire_in: 1 day
-    when: always
 
 # ----------------------------------------------------------------------------------------------------------------------
 # release stage
