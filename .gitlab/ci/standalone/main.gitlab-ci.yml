@@ -25,13 +25,21 @@ bundler:
 
 npm:
   variables:
-    CONFIG_ENTRY_NAME: "javascript"
+    CONFIG_ENTRY_NAME: "npm"
+  rules:
+    - when: always
+
+yarn:
+  extends: npm
+  variables:
+    CI_JOB_NAME: "npm"
+    CONFIG_ENTRY_NAME: "yarn"
   rules:
     - when: always
 
 gradle:
   variables:
-    DIRECTORY: "/java"
+    DIRECTORY: "*"
   rules:
     - when: always
 
