@@ -484,7 +484,7 @@ include:
     - *tools_cache
 
 .gitlab_release:
-  image: registry.gitlab.com/dependabot-gitlab/ci-images/glab:1.66
+  image: registry.gitlab.com/dependabot-gitlab/ci-images/glab:1.67
   extends: .ruby_runner
   stage: release
   variables:
