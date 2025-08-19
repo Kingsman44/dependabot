@@ -131,7 +131,7 @@ include:
   stage: test
   extends: .ruby_runner
   services:
-    - name: redis:8.2.0
+    - name: redis:8.2.1
       alias: redis
     - name: mongo:8.0.12
       alias: mongodb
@@ -359,7 +359,7 @@ include:
       alias: wiremock
     - name: ${GOGS_IMAGE}
       alias: gogs
-    - name: redis:8.2.0
+    - name: redis:8.2.1
       alias: redis
     - name: mongo:8.0.12
       alias: mongodb
