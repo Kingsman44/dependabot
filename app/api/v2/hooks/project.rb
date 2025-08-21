@@ -116,8 +116,9 @@ module V2
           optional :note, type: String, desc: "Comment text"
           optional :discussion_id, type: String, desc: "Comment discussion id"
           # Pipeline attributes
-          optional :status, type: String, desc: "Pipeline status"
           optional :id, type: Integer, desc: "Pipeline id"
+          # (Pipeline|issue) attributes
+          optional :status, types: [String, Hash], desc: "Pipeline status or issue status"
         end
       end
 
