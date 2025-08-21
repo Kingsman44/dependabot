@@ -4,7 +4,7 @@ class API < Grape::API
   format :json
 
   rescue_from :grape_exceptions do |error|
-    error!(error, 400)
+    error!(error.message, 400)
   end
   rescue_from Mongoid::Errors::DocumentNotFound do |e|
     error!(e.problem, 404)
