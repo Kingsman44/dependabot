@@ -106,6 +106,30 @@ end
 # Dependabot patches
 #
 module Dependabot
+  # monkey patch method visibility until https://github.com/dependabot/dependabot-core/pull/12719 is released
+  module Docker
+    class FileFetcher
+      public :fetch_files
+    end
+  end
+
+  module Composer
+    class UpdateChecker
+      class LatestVersionFinder
+        protected :fetch_latest_version
+      end
+    end
+  end
+
+  module Gradle
+    class UpdateChecker
+      class RequirementsUpdater
+        public :version_class
+        public :requirement_class
+      end
+    end
+  end
+
   class PullRequestUpdater
     class Gitlab
       # Hacky method override to be able to pass old commit message directly to pr updater
