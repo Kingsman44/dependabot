@@ -35,7 +35,6 @@ ecosystems = %w[
   composer
   pub
   cargo
-  nuget
   maven
   gradle
   mix
