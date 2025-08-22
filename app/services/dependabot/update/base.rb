@@ -177,7 +177,7 @@ module Dependabot
         end
       end
 
-      # Create job.json file for nuget ecosystem
+      # Create job.json file for dependabot ecosystem
       #
       # @return [void]
       def create_job_json
