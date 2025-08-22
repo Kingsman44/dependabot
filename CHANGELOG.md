@@ -1,3 +1,46 @@
+## 3.61.3-alpha.1 (2025-08-22)
+
+### ⚠️ Security updates (6 changes)
+
+- [Bump vite from 7.1.2 to 7.1.3](dependabot-gitlab/dependabot@89bb7d74abefe976c6c267c6a792f97798321942) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3944
+- [Update esbuild to version 0.25.9](dependabot-gitlab/dependabot@de319ac5ba1bd61c9c241f79b7131ca9f63c40ec) by @andrcuns. See merge request dependabot-gitlab/dependabot!3935
+- [Update brace-expansion to version 4.0.1](dependabot-gitlab/dependabot@6f8f390ee268cb029307612d27e40bbe2708122f) by @andrcuns. See merge request dependabot-gitlab/dependabot!3935
+- [[Security] Bump activestorage from 8.0.2 to 8.0.2.1](dependabot-gitlab/dependabot@c321c15ffa2bed02d9248ded1143c3a821a43673) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3929
+- [[Security] Bump activerecord from 8.0.2 to 8.0.2.1](dependabot-gitlab/dependabot@1a66697daeb2baef4c9197d42949fae78eb5e6b7) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3928
+- [Bump vite from 7.1.1 to 7.1.2](dependabot-gitlab/dependabot@0c9f5b8f7915797fcfae871ff3b9e59ad9267648) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3926
+
+### 🐞 Bug Fixes (1 change)
+
+- [Fix issue hook handling](dependabot-gitlab/dependabot@5001581e3d1f2e1eb449f6b28b17ade1765d9844) by @andrcuns. See merge request dependabot-gitlab/dependabot!3948
+
+### 📦 Dependency updates (2 changes)
+
+- [Bump redis from 8.0.2 to 8.2.1](dependabot-gitlab/dependabot@c59d5df55a2216ec74f3acffba9e6e522cd7d812) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3942
+- [Bump rails from 8.0.2 to 8.0.2.1](dependabot-gitlab/dependabot@6e2adcb1c7a0fdfbaf4a0f442a5d7e7058b3222e) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3927
+
+### 📦🔧 Development dependency updates (9 changes)
+
+- [Bump vue from 3.5.18 to 3.5.19](dependabot-gitlab/dependabot@f1071c4d3e625be33f434ddb68884679871bc1d0) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3951
+- [Bump git from 4.0.4 to 4.0.5](dependabot-gitlab/dependabot@c99e66bf60dacaed4c0aeae34560e4533d8f6084) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3949
+- [Bump @playwright/test from 1.54.2 to 1.55.0](dependabot-gitlab/dependabot@b8f287c8d4f698f24b69cfb20c610c94eddf60db) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3947
+- [Bump redis from 8.2.0 to 8.2.1 in /.devcontainer](dependabot-gitlab/dependabot@a8c7076690b0a484b0003cb0902fa00211a3508d) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3945
+- [Bump typescript-eslint from 8.39.1 to 8.40.0](dependabot-gitlab/dependabot@ff6f09b742ca6b7a62a70847cee835d32df3b454) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3941
+- [Bump @types/node from 24.2.1 to 24.3.0](dependabot-gitlab/dependabot@5f1839a092e45803caaea602951db6ad4beb8871) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3934
+- [Bump rspec-rails from 8.0.1 to 8.0.2](dependabot-gitlab/dependabot@5c176128b9665b08501d13025e805cbd6f9a235e) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3924
+- [Bump typescript-eslint from 8.39.0 to 8.39.1](dependabot-gitlab/dependabot@01329016cbfe88262bd651355ad7af9eefc2f6a3) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3923
+- [Bump allure from 3.0.0-beta.16 to 3.0.0-beta.17](dependabot-gitlab/dependabot@049e8234ac4d0ac1521ad4d48c146f4f07185edc) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3922
+
+### 🔧 CI changes (3 changes)
+
+- [Save e2e test environment logs to allure report](dependabot-gitlab/dependabot@446176363910e5d2fbe4fecd2f187f9a2cc31ff7) by @andrcuns. See merge request dependabot-gitlab/dependabot!3938
+- [Split npm jobs in standalone e2e test](dependabot-gitlab/dependabot@0c99081230c7cd1d6a51ff389affa71deb8dc41c) by @andrcuns. See merge request dependabot-gitlab/dependabot!3937
+- [Remove separate job for e2e report publishing](dependabot-gitlab/dependabot@e6f1c35a69d5befb034343ef5708493cfdcddf57) by @andrcuns. See merge request dependabot-gitlab/dependabot!3936
+
+### 🚀 Deployment changes (2 changes)
+
+- [Update k8s-tools](dependabot-gitlab/dependabot@31f5cc4e28622294f1936e10c098989f9822c7f2) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3946
+- [Update k8s-tools](dependabot-gitlab/dependabot@35a8397feef66a435b0ceecde0f6006c185b6a34) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3931
+
 ## 3.61.2-alpha.1 (2025-08-11)
 
 ### ⚠️ Security updates (5 changes)
