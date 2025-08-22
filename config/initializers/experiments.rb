@@ -2,8 +2,7 @@
 
 class Experiments
   FEATURES = {
-    enable_shared_helpers_command_timeout: true,
-    nuget_native_updater: true
+    enable_shared_helpers_command_timeout: true
   }.freeze
 
   def self.set!
