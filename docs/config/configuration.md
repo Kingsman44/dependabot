@@ -67,7 +67,7 @@ Following configuration options are currently supported based on deploy mode:
 ## Ecosystems
 
 ::: warning
-`nuget` ecosystem is not supported due to support being from `dependabot-omnibus` gem: <https://github.com/dependabot/dependabot-core/pull/12752>
+`nuget` ecosystem is not supported due to support being removed from `dependabot-omnibus` gem: <https://github.com/dependabot/dependabot-core/pull/12752>
 :::
 
 ## Defaults
