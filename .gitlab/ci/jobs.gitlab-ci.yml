@@ -15,7 +15,6 @@ include:
   - composer
   - pub
   - cargo
-  - nuget
   - maven
   - gradle
   - mix

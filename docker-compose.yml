@@ -18,7 +18,6 @@ x-environment: &environment_variables
   #  composer
   #  pub
   #  cargo
-  #  nuget
   #  maven
   #  gradle
   #  mix
