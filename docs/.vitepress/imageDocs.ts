@@ -9,7 +9,6 @@ const ecosystems = [
   "composer",
   "pub",
   "cargo",
-  "nuget",
   "maven",
   "gradle",
   "mix",
