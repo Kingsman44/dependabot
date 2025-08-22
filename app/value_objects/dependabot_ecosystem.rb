@@ -10,7 +10,6 @@ class DependabotEcosystem
   NPM = "npm"
   BUN = "bun"
   PIP = "pip"
-  NUGET = "nuget"
   GIT = "gitsubmodule"
   MIX = "mix"
   CARGO = "cargo"
