@@ -117,6 +117,7 @@ module Dependabot
     class UpdateChecker
       class LatestVersionFinder
         protected :fetch_latest_version
+        protected :fetch_lowest_security_fix_version
       end
     end
   end
