@@ -694,7 +694,7 @@ GEM
       docile (~> 1.1)
       simplecov-html (~> 0.11)
       simplecov_json_formatter (~> 0.1)
-    simplecov-cobertura (3.0.0)
+    simplecov-cobertura (3.1.0)
       rexml
       simplecov (~> 0.19)
     simplecov-console (0.9.4)
@@ -849,7 +849,7 @@ DEPENDENCIES
   sidekiq-alive-next (~> 3.2.0)
   sidekiq-cron (~> 2.3)
   simplecov (~> 0.22.0)
-  simplecov-cobertura (~> 3.0.0)
+  simplecov-cobertura (~> 3.1.0)
   simplecov-console (~> 0.9.4)
   solargraph (~> 0.56.2)
   solargraph-rspec (~> 0.5.2)
