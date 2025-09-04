@@ -1,3 +1,16 @@
+## 3.63.0-alpha.1 (2025-09-04)
+
+### 📦 Dependency updates (2 changes)
+
+- [Bump dependabot-omnibus from 0.330.0 to 0.331.0](dependabot-gitlab/dependabot@8c30a0ff48b7265c4f6c37c0998619d6d85255f2) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3984
+- [Bump sass from 1.91.0 to 1.92.0](dependabot-gitlab/dependabot@6a820e65b3a0c2e084e8d0139d4ae3fe6abfacb5) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3978
+
+### 📦🔧 Development dependency updates (3 changes)
+
+- [Bump solargraph-rspec from 0.5.2 to 0.5.3](dependabot-gitlab/dependabot@2d97fe026a2b1ab43b116418de9089a5cb945e11) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3981
+- [Bump vue from 3.5.20 to 3.5.21](dependabot-gitlab/dependabot@5830afa8454cb6848c576d28db7d484665f5edef) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3980
+- [Bump typescript-eslint from 8.41.0 to 8.42.0](dependabot-gitlab/dependabot@365c1ad2a6c01035229ea40a0fdfcd4745f61fd6) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3979
+
 ## 3.62.0-alpha.1 (2025-09-02)
 
 ### 💥 Breaking changes (1 change)
