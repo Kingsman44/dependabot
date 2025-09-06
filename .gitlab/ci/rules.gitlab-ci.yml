@@ -115,8 +115,10 @@
       changes: *gem_changes
     - <<: *mr
       changes: *gem_changes
-    - <<: *merge_train
-      changes: *gem_changes
+    - <<: *mr
+      changes:
+        - '**/*.rb'
+        - Gemfile.lock
     - *mr-regenerate-cache
 
 .rules:cache:tools-node:
@@ -125,8 +127,12 @@
       changes: *mise_node_changes
     - <<: *mr
       changes: *mise_node_changes
-    - <<: *merge_train
-      changes: *mise_node_changes
+    - <<: *mr
+      changes:
+        - '**/*.js'
+        - '**/*.ts'
+        - mise.toml
+        - bun.lock
     - *mr-regenerate-cache
 
 .rules:main:
