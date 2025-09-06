@@ -85,6 +85,11 @@ cache-ruby:
     - .cache_ruby
     - .rules:cache:ruby
 
+get-playwright-version:
+  extends:
+    - .get_playwright_version
+    - .rules:e2e-test
+
 # ======================================================================================================================
 # Compile Stage
 # ======================================================================================================================
@@ -223,7 +228,8 @@ playwright e2e-test:
   extends:
     - .e2e-test
     - .rules:e2e-test
-  dependencies: []
+  dependencies:
+    - get-playwright-version
 
 standalone e2e-test:
   extends:
