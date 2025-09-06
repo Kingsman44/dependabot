@@ -32,7 +32,7 @@ include:
 # Runners
 # ======================================================================================================================
 .with-playwright-deps:
-  image: registry.gitlab.com/dependabot-gitlab/ci-images/docker-playwright:${DOCKER_VERSION}-1.53
+  image: registry.gitlab.com/dependabot-gitlab/ci-images/docker-playwright:${DOCKER_VERSION}-${PLAYWRIGHT_VERSION}
 
 .activate-shims: &activate-shims eval "$(mise activate --shims)"
 
@@ -61,12 +61,10 @@ include:
   policy: pull
 
 .browser_cache: &browser_cache
-  key:
-    prefix: playwright
-    files: [bun.lock]
+  key: playwright-${PLAYWRIGHT_VERSION}
   paths:
     - $PLAYWRIGHT_BROWSERS_PATH
-  policy: pull
+  policy: pull-push
 
 .tools_cache: &tools_cache
   key:
@@ -205,18 +203,23 @@ include:
   stage: .pre
   extends:
     - .node_runner
-    - .with-playwright-deps
     - .install-all-tools
   script:
     - mise ci:install-node-modules
-    - mise ci:install-chrome
   cache:
     - <<: *tools_cache
       policy: pull-push
     - <<: *node_cache
       policy: pull-push
-    - <<: *browser_cache
-      policy: pull-push
+
+.get_playwright_version:
+  stage: .pre
+  image: apteno/alpine-jq
+  script:
+    - echo "PLAYWRIGHT_VERSION=$(jq -r '.devDependencies["@playwright/test"] | split(".")[0:2] | join(".")' package.json)" > build.env
+  artifacts:
+    reports:
+      dotenv: build.env
 
 # ----------------------------------------------------------------------------------------------------------------------
 # compile stage
