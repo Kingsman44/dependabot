@@ -1,3 +1,46 @@
+## 3.63.1-alpha.1 (2025-09-11)
+
+### ⚠️ Security updates (1 change)
+
+- [Bump vite from 7.1.4 to 7.1.5](dependabot-gitlab/dependabot@a6c0f6eca29406fb2aa4be1a1f44481193a273d8) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4000
+
+### 🐞 Bug Fixes (1 change)
+
+- [Fix method visibility errors for maven ecosystem](dependabot-gitlab/dependabot@cb8c24d2fc0983a3b949d29ce30be7fa89f17cfa) by @andrcuns. See merge request dependabot-gitlab/dependabot!4010
+
+### 📦 Dependency updates (9 changes)
+
+- [Bump yabeda from 0.13.1 to 0.14.0](dependabot-gitlab/dependabot@a2cd013e07766c1dcd58792b27bb1297289c0668) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4006
+- [Bump sentry-rails from 5.26.0 to 5.27.0](dependabot-gitlab/dependabot@b9be6212c7aaae8431faa3927c443149af84c499) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4003
+- [Bump puma from 7.0.1 to 7.0.2](dependabot-gitlab/dependabot@c70aece0cd13f67728d854aa6316d2701fba5be6) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4002
+- [Bump rexml from 3.4.2 to 3.4.3](dependabot-gitlab/dependabot@6f9a8f08384839fc92edbff789a0df12b7726a78) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3997
+- [Bump puma from 7.0.0 to 7.0.1](dependabot-gitlab/dependabot@54f56965de19eba167c9d5700a44b71a6766d579) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3995
+- [Bump sass from 1.92.0 to 1.92.1](dependabot-gitlab/dependabot@880549dda84850536b7e36399db581ae807813d5) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3991
+- [Update docker Docker tag to v28.4.0](dependabot-gitlab/dependabot@68a087705bd52c726cb28502b1a94fc7d1c15d78) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3989
+- [Bump docker from 28.3-dind to 28.4-dind](dependabot-gitlab/dependabot@a376d63269ded003416961140e1c92bbcb9e2a00) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3988
+- [Bump puma from 6.6.1 to 7.0.0](dependabot-gitlab/dependabot@e6c7a5d8c21bed1a3dbc11bbc3221aa091ed068a) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3983
+
+### 📦🔧 Development dependency updates (8 changes)
+
+- [Bump allure-playwright from 3.3.3 to 3.4.0](dependabot-gitlab/dependabot@62dcc45fb05805bb2b67fb58600f495c4a80991b) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4009
+- [Bump allure-js-commons from 3.3.3 to 3.4.0](dependabot-gitlab/dependabot@c2a0c7d22be84bcab3a3e824226f9494f53af13f) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4008
+- [Bump globals from 16.3.0 to 16.4.0](dependabot-gitlab/dependabot@415c7ac8ce2054588559fb3520a98dcd663c53d8) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4005
+- [Bump typescript-eslint from 8.42.0 to 8.43.0](dependabot-gitlab/dependabot@1b3bce7e3ed3847a34ebd634780d8969d0305118) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4001
+- [Bump solargraph-rspec from 0.5.3 to 0.5.4](dependabot-gitlab/dependabot@cf0615df8a54fb54d0219e05eb4296e7b6bfe8d1) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3998
+- [Bump factory_bot_rails from 6.5.0 to 6.5.1](dependabot-gitlab/dependabot@905722248dac90a87bde9b03180a5cfab8ca9c4d) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3996
+- [Bump eslint from 9.34.0 to 9.35.0](dependabot-gitlab/dependabot@1fe9e9512cb093fe8e0b3a96699b1f5de860878d) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3992
+- [Bump @types/node from 24.3.0 to 24.3.1](dependabot-gitlab/dependabot@ea875e5e262a52e1e25d714b233b57cedec55e3e) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3987
+
+### 🔧 CI changes (3 changes)
+
+- [Update rules for cache generation](dependabot-gitlab/dependabot@963298c2d25e2a1bf6c84b4202db31eecbba8a14) by @andrcuns. See merge request dependabot-gitlab/dependabot!3994
+- [Fetch playwright version in docker image dynamically](dependabot-gitlab/dependabot@7761ea4b85779d39ba707728b6f670389000c44e) by @andrcuns. See merge request dependabot-gitlab/dependabot!3993
+- [Update docker Docker tag to v28.4](dependabot-gitlab/dependabot@caf580c6d5778a15068e8c50eb93b051e856591c) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!3986
+
+### 🚀 Deployment changes (1 change)
+
+- [Update k8s-tools](dependabot-gitlab/dependabot@c7fe20d30888b22f96d20a38d1d57f80bbd33609) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4007
+
 ## 3.63.0-alpha.1 (2025-09-04)
 
 ### 📦 Dependency updates (2 changes)
