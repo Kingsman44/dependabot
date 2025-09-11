@@ -131,6 +131,15 @@ module Dependabot
     end
   end
 
+  module Maven
+    class UpdateChecker
+      class RequirementsUpdater
+        public :version_class
+        public :requirement_class
+      end
+    end
+  end
+
   class PullRequestUpdater
     class Gitlab
       # Hacky method override to be able to pass old commit message directly to pr updater
