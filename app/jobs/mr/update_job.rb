@@ -90,7 +90,7 @@ module Mr
       return @details = SKIP_DETAILS[:closed] if gitlab_mr.state != "opened"
       return @details = SKIP_DETAILS[:assignee_not_matched] if rebase_assignee && rebase_assignee != mr_assignee
 
-      @details = SKIP_DETAILS[:strategy] if ecosystem_update && (rebase_auto? && !conflicts?)
+      @details = SKIP_DETAILS[:strategy] if ecosystem_update && rebase_auto? && !conflicts?
     end
 
     # Emphasized loggable mr iid
