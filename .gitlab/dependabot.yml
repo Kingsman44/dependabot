@@ -10,6 +10,8 @@ update-options:
       - changelog: dev-dependency
     trailers-security:
       - changelog: security
+  cooldown:
+    semver-patch-days: 7
 updates:
   - package-ecosystem: bundler
     directory: /
