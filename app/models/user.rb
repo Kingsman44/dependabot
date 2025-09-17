@@ -30,7 +30,7 @@ class User
   #
   # @param [<String, Symbol>] attribute_name
   # @return [Boolean]
-  def self.has_attribute?(attribute_name) # rubocop:disable Naming/PredicateName
+  def self.has_attribute?(attribute_name) # rubocop:disable Naming/PredicatePrefix -- called by rails internals
     fields.key?(attribute_name.to_s)
   end
 
