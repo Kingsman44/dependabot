@@ -58,7 +58,7 @@ group :test do
   gem "rspec_junit_formatter", "~> 0.6.0"
   gem "rspec-rails", "~> 8.0.2"
   gem "rspec-sidekiq", "~> 5.2", require: false
-  gem "rubocop", "~> 1.74.0", require: false
+  gem "rubocop", "~> 1.80.2", require: false
   gem "rubocop-factory_bot", "~> 2.27", require: false
   gem "rubocop-performance", "~> 1.24.0", require: false
   gem "rubocop-rails", "~> 2.30", require: false
@@ -77,6 +77,6 @@ group :development do
   gem "js_from_routes", "~> 4.0"
   gem "pry-rails", "~> 0.3.11"
   gem "semver2", "~> 3.4", require: false
-  gem "solargraph", "~> 0.56.2", require: false
+  gem "solargraph", "~> 0.57.0", require: false
   gem "solargraph-rspec", "~> 0.5.4", require: false
 end
