@@ -1,3 +1,44 @@
+## 3.64.0-alpha.1 (2025-09-26)
+
+### ⚠️ Security updates (3 changes)
+
+- [Bump vite from 7.1.5 to 7.1.6](dependabot-gitlab/dependabot@da06973e948066ce75d00ea2f9015413b2214702) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4038
+- [Bump axios from 1.12.1 to 1.12.2](dependabot-gitlab/dependabot@952811ef5dd3d0e09542af29fc8f0e45d9c0f075) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4023
+- [Bump axios from 1.12.0 to 1.12.1](dependabot-gitlab/dependabot@21b35313a53c8a8caa71e5781b6d1caed44c9ce0) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4019
+
+### 📦 Dependency updates (5 changes)
+
+- [Bump dependabot-omnibus from 0.331.0 to 0.335.0](dependabot-gitlab/dependabot@16a679de4e920675b38ad1a31d06b71f2cf6b4ae) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4040
+- [Bump mongoid from 9.0.7 to 9.0.8](dependabot-gitlab/dependabot@bda2415bfa7bbdd99abeca9c66320a25085ad179) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4039
+- [Bump sass from 1.92.1 to 1.93.0](dependabot-gitlab/dependabot@41db0394dc47e0f58c7538a6d816ed54dc1198e5) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4032
+- [Bump puma from 7.0.2 to 7.0.3](dependabot-gitlab/dependabot@6899cfc5aab0998f5580cc213722ee7659afed6a) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4020
+- [Bump rexml from 3.4.3 to 3.4.4](dependabot-gitlab/dependabot@e622cac20c292adb28e1f37bcd18a0584a37560c) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4011
+
+### 📦🔧 Development dependency updates (12 changes)
+
+- [Bump @types/node from 24.5.1 to 24.5.2](dependabot-gitlab/dependabot@ca480b7252341ca14dc35994a371dcb9e71df724) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4037
+- [Bump mongo from 8.0.13 to 8.0.14 in /.devcontainer](dependabot-gitlab/dependabot@4e8b17123bde76a18d061bccbbce5fd7d32be9ab) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4034
+- [Bump eslint from 9.35.0 to 9.36.0](dependabot-gitlab/dependabot@634a650ef9bb11b907545ac46ffa5f191c4f21e9) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4033
+- [Bump solargraph and rubocop](dependabot-gitlab/dependabot@dbb79e97fde813bd3696e068cf6e967ec31ce516) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4028
+- [Bump @types/node from 24.5.0 to 24.5.1](dependabot-gitlab/dependabot@9f1fcb447919b876cb4d20eec7e8420987f3de7a) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4027
+- [Bump typescript-eslint from 8.43.0 to 8.44.0](dependabot-gitlab/dependabot@c5162cb93fe56a51a5a99ecbc1df45b2fcf4f702) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4025
+- [Bump @types/node from 24.4.0 to 24.5.0](dependabot-gitlab/dependabot@a7b84bb74b1923b7b9ec3c07c1d892215ff9a4d4) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4024
+- [Bump allure-playwright from 3.4.0 to 3.4.1](dependabot-gitlab/dependabot@cb99f076eb33bb4203fb1f65bc3a4efa8219d253) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4014
+- [Bump @types/node from 24.3.3 to 24.4.0](dependabot-gitlab/dependabot@ce16dd2f476ba9b46e7c8a47a20b2cab15d299c8) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4022
+- [Bump @types/node from 24.3.1 to 24.3.3](dependabot-gitlab/dependabot@b10f0f7a575770a20be9021a275ea463dff8bc39) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4018
+- [Bump axios from 1.11.0 to 1.12.0](dependabot-gitlab/dependabot@b560e4e241daf5c80672f0ae52c3da186a10fc21) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4015
+- [Bump allure-js-commons from 3.4.0 to 3.4.1](dependabot-gitlab/dependabot@a3096b8c0bcb7c15286e7a88bbc5f8f37e5f2dda) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4013
+
+### 🧰 Maintenance (1 change)
+
+- [Fix rubbocop issues](dependabot-gitlab/dependabot@17112c290e1db07d4b79170b1bbb61d72cb23dd9) by @andrcuns. See merge request dependabot-gitlab/dependabot!4029
+
+### 🚀 Deployment changes (3 changes)
+
+- [Update dependency terraform to v1.13.3](dependabot-gitlab/dependabot@871ae03bd350a6145715148983a3f7521bdabe6a) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4030
+- [Update dependency helm to v3.19.0](dependabot-gitlab/dependabot@79fd9fd8e64f00a89c840e993a786274f1e9fa58) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4017
+- [Bump gitlab-org/cluster-integration/gitlab-agent/agentk in /deploy/agent](dependabot-gitlab/dependabot@0ede94ff1ef01d3499ee57b32a86dfd8bff78b17) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4016
+
 ## 3.63.1-alpha.1 (2025-09-11)
 
 ### ⚠️ Security updates (1 change)
