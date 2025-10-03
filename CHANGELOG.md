@@ -1,3 +1,26 @@
+## 3.65.0-alpha.1 (2025-10-03)
+
+### ⚠️ Security updates (1 change)
+
+- [Bump vite from 7.1.6 to 7.1.7](dependabot-gitlab/dependabot@b2bbd2859baf20fa9235059865c5c851b15405b3) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4047
+
+### 📦 Dependency updates (7 changes)
+
+- [Bump dependabot-omnibus from 0.335.0 to 0.336.0](dependabot-gitlab/dependabot@1181ab24e1108ddf67c5bcc66033147c12b77c81) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4057
+- [Bump puma from 7.0.3 to 7.0.4](dependabot-gitlab/dependabot@11af6e6422dcff3864de5f4253f8deff4fffbbf8) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4054
+- [Bump sass from 1.93.1 to 1.93.2](dependabot-gitlab/dependabot@ff84e7bea20a9676d595f6a7d7f6f4c0bcc0f72a) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4051
+- [Bump rails from 8.0.2.1 to 8.0.3](dependabot-gitlab/dependabot@38ea40495fd9994bd6fede4e0637eb59ee046bd6) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4050
+- [Bump sass from 1.93.0 to 1.93.1](dependabot-gitlab/dependabot@6ddd1e097e4a18f6ac6d15b9852b0d8cde689da8) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4046
+- [Bump sentry-rails from 5.27.0 to 5.28.0](dependabot-gitlab/dependabot@e553cff37f1db77d85239fa82c972c074a959dfa) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4043
+- [Bump mongo from 8.0.13 to 8.0.14](dependabot-gitlab/dependabot@8a803481f3d0a53a5f446cade7f4e79bb0131e12) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4035
+
+### 📦🔧 Development dependency updates (4 changes)
+
+- [Bump vue from 3.5.21 to 3.5.22](dependabot-gitlab/dependabot@a1e00c27e3e85b2572a84d8b1dff0fe76cf069dc) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4056
+- [Bump @types/node from 24.5.2 to 24.6.1](dependabot-gitlab/dependabot@d50a6dcd0fd734fc874401621f042b04f22a67ec) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4053
+- [Bump @playwright/test from 1.55.0 to 1.55.1](dependabot-gitlab/dependabot@48e717e60f31a106bd66deeedb5564eb9f4f0366) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4052
+- [Bump typescript-eslint from 8.44.0 to 8.45.0](dependabot-gitlab/dependabot@4010b565d038f68da75a1b81d5a8f7d0617d305a) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4049
+
 ## 3.64.0-alpha.1 (2025-09-26)
 
 ### ⚠️ Security updates (3 changes)
