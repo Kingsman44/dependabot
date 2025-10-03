@@ -112,7 +112,7 @@ services:
       retries: 20
 
   mongodb:
-    image: ${MONGODB_IMAGE:-mongo:8.0.14}
+    image: ${MONGODB_IMAGE:-mongo:8.0.15}
     volumes:
       - mongodb-data:${MONGODB_DATA_DIR:-/data/db}
     healthcheck:
