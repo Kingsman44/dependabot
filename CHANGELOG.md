@@ -1,3 +1,26 @@
+## 3.66.0-alpha.1 (2025-10-07)
+
+### 📦 Dependency updates (5 changes)
+
+- [Bump dependabot-omnibus from 0.336.0 to 0.337.0](dependabot-gitlab/dependabot@229407ac4019cd62f4252baaf73d62b6c95762e8) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4073
+- [Update docker Docker tag to v28.5.0](dependabot-gitlab/dependabot@91c1aa0c7a39993b0d525a1aa32fbe804d9c8872) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4069
+- [Bump docker from 28.4-dind to 28.5-dind](dependabot-gitlab/dependabot@34654c7f7487c2c84b5d19a05f82ca2c8c4f90d6) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4066
+- [Bump @hotwired/turbo from 8.0.13 to 8.0.18](dependabot-gitlab/dependabot@a9985c231d234bf80f88e9984d4a983d5c23b1cd) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4062
+- [Bump mongo from 8.0.14 to 8.0.15](dependabot-gitlab/dependabot@e37556b150e03a9d071664df1cfbdedba3a15659) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4059
+
+### 📦🔧 Development dependency updates (6 changes)
+
+- [Bump typescript-eslint from 8.45.0 to 8.46.0](dependabot-gitlab/dependabot@fb4634b46bd5623e9af28e2a807a74b0dd50e52e) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4072
+- [Bump @types/node from 24.6.1 to 24.7.0](dependabot-gitlab/dependabot@6ed9d34f3d19ca24f45af6e1dedd76fba9e31740) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4071
+- [Bump @playwright/test from 1.55.1 to 1.56.0](dependabot-gitlab/dependabot@86cac19e244b72182f53f83679baf1a719116949) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4070
+- [Bump redis from 8.2.1 to 8.2.2 in /.devcontainer](dependabot-gitlab/dependabot@5d0ea1f012436c80dd2679c4cdaa10e3138f25bd) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4064
+- [Bump eslint from 9.36.0 to 9.37.0](dependabot-gitlab/dependabot@101732c0410ec7fc4c98d75bb9865dfaf3b765cd) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4063
+- [Bump mongo from 8.0.14 to 8.0.15 in /.devcontainer](dependabot-gitlab/dependabot@b0f00cb3066df4da5bc30bf8c45d18b97cbfa55f) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4058
+
+### 🔧 CI changes (1 change)
+
+- [Update docker Docker tag to v28.5](dependabot-gitlab/dependabot@264505c41ae0173809cdab86861e18d2674a95be) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4068
+
 ## 3.65.0-alpha.1 (2025-10-03)
 
 ### ⚠️ Security updates (1 change)
