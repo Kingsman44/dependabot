@@ -1,3 +1,18 @@
+## 3.67.0-alpha.1 (2025-10-10)
+
+### ⚠️ Security updates (1 change)
+
+- [Bump vite from 7.1.7 to 7.1.8](dependabot-gitlab/dependabot@ddf5152e20586b539a935743636a82e801497007) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4077
+
+### 📦 Dependency updates (2 changes)
+
+- [Bump dependabot-omnibus from 0.337.0 to 0.340.0](dependabot-gitlab/dependabot@3b82682a35c3bdb4b62f7f35deca202f99b03a51) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4078
+- [Update docker Docker tag to v28.5.1](dependabot-gitlab/dependabot@70a5d6f3e498486465ef073318ccbcaa0f95724d) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4076
+
+### 🚀 Deployment changes (1 change)
+
+- [Use oci registry for chart deployment](dependabot-gitlab/dependabot@a07aefc9162176021c2e39a71bd989fd60706200) by @andrcuns. See merge request dependabot-gitlab/dependabot!4075
+
 ## 3.66.0-alpha.1 (2025-10-07)
 
 ### 📦 Dependency updates (5 changes)
