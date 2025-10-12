@@ -78,5 +78,5 @@ group :development do
   gem "pry-rails", "~> 0.3.11"
   gem "semver2", "~> 3.4", require: false
   gem "solargraph", "~> 0.57.0", require: false
-  gem "solargraph-rspec", "~> 0.5.4", require: false
+  gem "solargraph-rspec", "~> 0.5.5", require: false
 end
