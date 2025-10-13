@@ -9,10 +9,6 @@ spec:
         - "patch"
         - "pre"
         - "none"
-    deploy:
-      description: Trigger a deployment.
-      default: false
-      type: boolean
 ---
 # ======================================================================================================================
 # Global
@@ -67,7 +63,6 @@ variables:
   MISE_AUTO_INSTALL: "false"
   # Manual web triggers
   VERSION_COMPONENT: $[[ inputs.semver_component ]]
-  DEPLOY: "$[[ inputs.deploy ]]"
 
 include:
   - local: .gitlab/ci/*.gitlab-ci.yml

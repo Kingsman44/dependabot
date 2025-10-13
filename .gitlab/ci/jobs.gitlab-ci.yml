@@ -546,6 +546,7 @@ include:
       - APP_IMAGE_NAME
       - CURRENT_TAG
       - MISE_AUTO_INSTALL
+      - MANUAL_DEPLOY
   trigger:
     include: .gitlab/ci/deploy/main.gitlab-ci.yml
     strategy: depend

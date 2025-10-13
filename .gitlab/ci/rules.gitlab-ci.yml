@@ -32,8 +32,6 @@
   if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $SKIP_AUTO_DEPLOY == "true"'
   when: manual
   allow_failure: true
-.manual_deploy: &manual_deploy
-  if: '$CI_PIPELINE_SOURCE == "web" && $DEPLOY == "true"'
 .version_update: &version_update
   if: '$CI_PIPELINE_SOURCE == "web" && $VERSION_COMPONENT != "none"'
 .core-update-version-bump: &core-update-version-bump
@@ -418,7 +416,9 @@
   rules:
     - <<: *fork
       when: never
-    - <<: *manual_deploy
+    - <<: *web
+      variables:
+        MANUAL_DEPLOY: "true"
     - <<: *version_update
       when: never
     - <<: *auto_deploy_disabled
