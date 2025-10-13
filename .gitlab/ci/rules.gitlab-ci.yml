@@ -47,8 +47,9 @@
   - db/**/*
   - deploy/**/*
   - kube/**/*
-  - lib/tasks/dependabot.rake
   - public/**/*
+  - .gitlab/ci/deploy/**/*
+  - lib/tasks/dependabot.rake
   - config.ru
   - Dockerfile.*
   - Gemfile
