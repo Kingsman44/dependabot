@@ -514,7 +514,7 @@ GEM
       nio4r (~> 2.0)
     raabro (1.4.0)
     racc (1.8.1)
-    rack (3.2.1)
+    rack (3.2.3)
     rack-proxy (0.7.7)
       rack
     rack-session (2.1.1)
@@ -569,7 +569,7 @@ GEM
       ostruct
     redis (5.4.1)
       redis-client (>= 0.22.0)
-    redis-client (0.25.1)
+    redis-client (0.26.1)
       connection_pool
     reek (6.5.0)
       dry-schema (~> 1.13)
@@ -676,7 +676,7 @@ GEM
     sentry-sidekiq (5.28.0)
       sentry-ruby (~> 5.28.0)
       sidekiq (>= 3.0)
-    sidekiq (8.0.7)
+    sidekiq (8.0.8)
       connection_pool (>= 2.5.0)
       json (>= 2.9.0)
       logger (>= 1.6.2)
@@ -850,7 +850,7 @@ DEPENDENCIES
   semver2 (~> 3.4)
   sentry-rails (~> 5.28)
   sentry-sidekiq (~> 5.22)
-  sidekiq (~> 8.0.7)
+  sidekiq (~> 8.0.8)
   sidekiq-alive-next (~> 3.2.0)
   sidekiq-cron (~> 2.3)
   simplecov (~> 0.22.0)
