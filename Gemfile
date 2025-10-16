@@ -16,7 +16,7 @@ gem "graphql-client", "~> 0.26.0"
 gem "json_schemer", "~> 2.4"
 gem "kaminari-actionview", "~> 1.2"
 gem "kaminari-mongoid", "~> 1.0"
-gem "kubeclient", "~> 4.12"
+gem "kubeclient", "~> 4.13"
 gem "lograge", "~> 0.14.0"
 gem "mongoid", "~> 9.0"
 # mongoid_rails_migrations fork with support for background migrations
