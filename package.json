@@ -37,7 +37,7 @@
     "@readme/openapi-parser": "^5.0.2",
     "@shopify/eslint-plugin": "^50.0.0",
     "@types/js-yaml": "^4.0.9",
-    "@types/node": "^24.7.0",
+    "@types/node": "^24.8.0",
     "@types/tmp": "^0.2.6",
     "allure": "^3.0.0-beta.19",
     "allure-js-commons": "^3.4.1",
