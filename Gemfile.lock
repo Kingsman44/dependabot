@@ -111,7 +111,7 @@ GEM
     backport (1.2.0)
     base64 (0.3.0)
     bcrypt (3.1.20)
-    benchmark (0.4.1)
+    benchmark (0.5.0)
     bigdecimal (3.3.1)
     bootsnap (1.18.6)
       msgpack (~> 1.2)
@@ -284,7 +284,7 @@ GEM
       dry-inflector (~> 1.0)
       dry-logic (~> 1.4)
       zeitwerk (~> 2.6)
-    erb (5.0.2)
+    erb (5.1.1)
     erubi (1.13.1)
     et-orbi (1.3.0)
       tzinfo
@@ -434,7 +434,7 @@ GEM
     mime-types-data (3.2025.0924)
     mini_mime (1.1.5)
     mini_portile2 (2.8.9)
-    minitest (5.25.5)
+    minitest (5.26.0)
     mongo (2.21.3)
       base64
       bson (>= 4.14.1, < 6.0.0)
@@ -489,7 +489,7 @@ GEM
     parser (3.3.9.0)
       ast (~> 2.4.1)
       racc
-    pp (0.6.2)
+    pp (0.6.3)
       prettyprint
     prettyprint (0.2.0)
     prism (1.5.2)
@@ -561,9 +561,10 @@ GEM
     rbs (3.9.5)
       logger
     rchardet (1.9.0)
-    rdoc (6.14.2)
+    rdoc (6.15.0)
       erb
       psych (>= 4.0.0)
+      tsort
     recursive-open-struct (1.3.1)
       ostruct
     redis (5.4.1)
@@ -666,10 +667,10 @@ GEM
       faraday (>= 0.17.3, < 3)
     securerandom (0.4.1)
     semver2 (3.4.2)
-    sentry-rails (5.28.0)
+    sentry-rails (5.28.1)
       railties (>= 5.0)
-      sentry-ruby (~> 5.28.0)
-    sentry-ruby (5.28.0)
+      sentry-ruby (~> 5.28.1)
+    sentry-ruby (5.28.1)
       bigdecimal
       concurrent-ruby (~> 1.0, >= 1.0.2)
     sentry-sidekiq (5.28.0)
