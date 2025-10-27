@@ -52,7 +52,7 @@ module Dependabot
         return dependencies unless dependency_name
 
         dependencies
-          .select { |dep| dep.name == dependency_name }
+          .select { |dep| dep.name == dependency_name || dep.name.match?(/#{dependency_name}\[.*\]/) }
           .tap do |deps|
             next unless deps.empty?
 
