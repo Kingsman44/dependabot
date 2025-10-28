@@ -1,3 +1,15 @@
+## 3.68.1-alpha.1 (2025-10-28)
+
+### 🐞 Bug Fixes (1 change)
+
+- [Allow matching python extra dependencies](dependabot-gitlab/dependabot@d2cf6588798ed75c42cc34a3e25883a59ad7b46e) by @andrcuns. See merge request dependabot-gitlab/dependabot!4111
+
+### 📦🔧 Development dependency updates (3 changes)
+
+- [Bump rspec from 3.13.1 to 3.13.2](dependabot-gitlab/dependabot@95499b2841322dfe7a0ad9d538d66c971c53be9a) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4114
+- [Bump typescript-eslint from 8.46.1 to 8.46.2](dependabot-gitlab/dependabot@ce8695b4c6bae84e7473e8ce589560c636f8bc29) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4113
+- [Bump axios from 1.12.2 to 1.13.0](dependabot-gitlab/dependabot@1bfd5ad6dd6699bb059396421c4a4374130af21e) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4112
+
 ## 3.68.0-alpha.1 (2025-10-25)
 
 ### ⚠️ Security updates (3 changes)
