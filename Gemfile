@@ -24,7 +24,7 @@ gem "mongoid_rails_migrations", "~> 1.6", github: "andrcuns/mongoid_rails_migrat
 # sync parser version with ruby version of dependabot-core
 gem "parser", "~> 3.3.9.0"
 gem "puma", "~> 7.1"
-gem "rails", "~> 8.0.3"
+gem "rails", "~> 8.0.4"
 gem "rainbow", "~> 3.1"
 gem "redis", "~> 5.4"
 gem "request_store", "~> 1.7"
