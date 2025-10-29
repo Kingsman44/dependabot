@@ -34,7 +34,7 @@
   },
   "devDependencies": {
     "@playwright/test": "1.56.1",
-    "@readme/openapi-parser": "^5.0.2",
+    "@readme/openapi-parser": "^5.1.0",
     "@shopify/eslint-plugin": "^50.0.0",
     "@types/js-yaml": "^4.0.9",
     "@types/node": "^24.9.1",
