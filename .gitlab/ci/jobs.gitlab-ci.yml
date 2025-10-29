@@ -130,7 +130,7 @@ include:
   services:
     - name: redis:8.2.2
       alias: redis
-    - name: mongo:8.0.15
+    - name: mongo:8.2.1
       alias: mongodb
   variables:
     REDIS_URL: redis://redis:6379
@@ -363,7 +363,7 @@ include:
       alias: gogs
     - name: redis:8.2.2
       alias: redis
-    - name: mongo:8.0.15
+    - name: mongo:8.2.1
       alias: mongodb
   variables:
     FF_NETWORK_PER_BUILD: "true"
@@ -414,7 +414,7 @@ include:
 .migration-test:
   extends: .ruby_runner
   services:
-    - name: mongo:8.0.15
+    - name: mongo:8.2.1
       alias: mongodb
   variables:
     BUNDLE_PATH: $CI_PROJECT_DIR/vendor/bundle
