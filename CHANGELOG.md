@@ -1,3 +1,15 @@
+## 3.69.0-alpha.1 (2025-10-30)
+
+### 📦 Dependency updates (2 changes)
+
+- [Bump dependabot-omnibus from 0.343.0 to 0.345.0](dependabot-gitlab/dependabot@ae415792223325d1e6500f79101b62c8091bfbbe) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4123
+- [Bump rails from 8.0.3 to 8.0.4](dependabot-gitlab/dependabot@5cd0a892c320c175f63c3ef49591f182bcacd52f) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4118
+
+### 📦🔧 Development dependency updates (2 changes)
+
+- [Bump @readme/openapi-parser from 5.1.0 to 5.2.0](dependabot-gitlab/dependabot@0c3d7000d14c9f52deb7e45d1b60f1a3919c9227) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4122
+- [Bump @readme/openapi-parser from 5.0.2 to 5.1.0](dependabot-gitlab/dependabot@4daef2e2108505ae5aad6613e1661aac6c574ed1) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4117
+
 ## 3.68.1-alpha.1 (2025-10-28)
 
 ### 🐞 Bug Fixes (1 change)
