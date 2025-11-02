@@ -4,12 +4,12 @@ terraform {
   required_providers {
     helm = {
       source  = "hashicorp/helm"
-      version = "~> 3.0"
+      version = "~> 3.1.0"
     }
 
     kubernetes = {
       source  = "hashicorp/kubernetes"
-      version = "~> 2.32"
+      version = "~> 2.38.0"
     }
   }
 }
@@ -40,6 +40,8 @@ resource "helm_release" "cert_manager" {
   atomic           = true
   wait             = true
   create_namespace = true
+  upgrade_install  = true
+  take_ownership   = true
 
   namespace = "cert-manager"
 
@@ -113,6 +115,8 @@ resource "helm_release" "dependabot" {
   wait              = true
   dependency_update = true
   create_namespace  = true
+  upgrade_install   = true
+  take_ownership    = true
 
   namespace = local.namespace
 
