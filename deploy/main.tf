@@ -34,7 +34,7 @@ resource "helm_release" "cert_manager" {
   name       = "cert-manager"
   chart      = "cert-manager"
   repository = "https://charts.jetstack.io"
-  version    = "v1.16.0"
+  version    = "v1.19.1"
 
   lint             = true
   atomic           = true
