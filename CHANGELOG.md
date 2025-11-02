@@ -1,3 +1,24 @@
+## 3.69.1-alpha.1 (2025-11-02)
+
+### ⚠️ Security updates (1 change)
+
+- [Bump vite from 7.1.11 to 7.1.12](dependabot-gitlab/dependabot@cf62e574207894926d29ecfff85b6a4661b77888) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4125
+
+### 🐞 Bug Fixes (1 change)
+
+- [Fix remember me login functionality](dependabot-gitlab/dependabot@b6b1f184158a6c6420c0dcf0100829e4cd74f3c2) by @andrcuns. See merge request dependabot-gitlab/dependabot!4131
+
+### 📦🔧 Development dependency updates (3 changes)
+
+- [Bump globals from 16.4.0 to 16.5.0](dependabot-gitlab/dependabot@a28fdda00b840d68a68ae0726f6a950632c090d3) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4130
+- [Bump simple-git from 3.28.0 to 3.29.0](dependabot-gitlab/dependabot@b3a7b1a98eb9b9f0641349be0526479a0b3611da) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4127
+- [Bump allure from 3.0.0-beta.20 to 3.0.0-beta.21](dependabot-gitlab/dependabot@82f3cca26d143b95bf1ec7f71aacf2f3df8dcc01) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4126
+
+### 🚀 Deployment changes (2 changes)
+
+- [Bump cert-manager version](dependabot-gitlab/dependabot@64e53b3a332498861755605d67ee5ed3f60ed921) by @andrcuns. See merge request dependabot-gitlab/dependabot!4132
+- [Upgrade provider and add upgrade_install option to cert_manager](dependabot-gitlab/dependabot@ebf86d3b72f629cb98fa577602754df243b63482) by @andrcuns. See merge request dependabot-gitlab/dependabot!4132
+
 ## 3.69.0-alpha.1 (2025-10-30)
 
 ### 📦 Dependency updates (2 changes)
