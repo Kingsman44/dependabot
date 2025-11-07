@@ -7,7 +7,7 @@ ruby "~> 3.4"
 gem "anyway_config", "~> 2.7"
 gem "bcrypt", "~> 3.1"
 gem "bootsnap", ">= 1.4.2", require: false
-gem "dependabot-omnibus", "0.345.0"
+gem "dependabot-omnibus", "0.346.0"
 gem "grape", "~> 2.4"
 gem "grape-entity", "~> 1.0"
 gem "grape-kaminari", "~> 0.4.5"
