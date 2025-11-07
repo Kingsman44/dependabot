@@ -1,3 +1,28 @@
+## 3.70.0-alpha.1 (2025-11-07)
+
+### ⚠️ Security updates (1 change)
+
+- [Bump vite from 7.1.12 to 7.2.0](dependabot-gitlab/dependabot@599e771004bfaa7d2cae6c1b2af54e7bafc5bbcd) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4145
+
+### 📦 Dependency updates (2 changes)
+
+- [Bump dependabot-omnibus from 0.345.0 to 0.346.0](dependabot-gitlab/dependabot@5357a3e833ebe67b5360429990beb8aa5bed6cac) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4148
+- [Bump @hotwired/turbo from 8.0.18 to 8.0.20](dependabot-gitlab/dependabot@a1b26844ab83d240ac9da1ad7948c56466504316) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4138
+
+### 📦🔧 Development dependency updates (7 changes)
+
+- [Bump allure-playwright from 3.4.1 to 3.4.2](dependabot-gitlab/dependabot@a26fc977d4d815aed8038992cefb6d212d228b2c) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4140
+- [Bump allure from 3.0.0-beta.21 to 3.0.0-beta.22](dependabot-gitlab/dependabot@a06fc2c5fe3c3f2cb27f21acb9edef7423286b15) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4146
+- [Bump axios from 1.13.0 to 1.13.1](dependabot-gitlab/dependabot@f522ab4911939ce4c32fc2c938ec974e5972c341) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4141
+- [Bump allure-js-commons from 3.4.1 to 3.4.2](dependabot-gitlab/dependabot@7e8ffb282ab6c03740a0012c641332601949b3b7) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4139
+- [Bump eslint from 9.38.0 to 9.39.1](dependabot-gitlab/dependabot@e98e9b2838eb2586adb8d91f900740e679eea21e) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4137
+- [Bump @types/node from 24.9.1 to 24.10.0](dependabot-gitlab/dependabot@ac40c2aaf4ed20cc8b4bb7f08de63f42b3bc19ae) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4136
+- [Bump simple-git from 3.29.0 to 3.30.0](dependabot-gitlab/dependabot@d2088f02dd89e8c117112c0af996330cb4985cb9) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4134
+
+### 🧰 Maintenance (1 change)
+
+- [Update local ruby version to 3.4.7](dependabot-gitlab/dependabot@dd9cdd88ab603ca3c9ba3fd6dcf84f385087fe87) by @andrcuns.
+
 ## 3.69.1-alpha.1 (2025-11-02)
 
 ### ⚠️ Security updates (1 change)
