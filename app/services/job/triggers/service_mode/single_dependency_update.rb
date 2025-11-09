@@ -8,7 +8,7 @@ module Job
         #
         # @return [Array]
         def configurations
-          (project_name ? [Project.find_by(name: project_name)] : Project.all).map do |project|
+          (project_name ? [Project.find_by!(name: project_name)] : Project.all).map do |project|
             args = { package_ecosystem: package_ecosystem }
             args[:directory] = directory if directory.present?
             configs = project.configuration&.entries(**args)

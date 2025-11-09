@@ -46,7 +46,7 @@ module Dependabot
 
           project.update_jobs
                  .find_by(package_ecosystem: package_ecosystem, directory: directory)
-                 .update_attributes!(dependency_files: dep_files)
+                 .update!(dependency_files: dep_files)
         end
 
         # No-op method to skip vulnerability fetching in service mode
