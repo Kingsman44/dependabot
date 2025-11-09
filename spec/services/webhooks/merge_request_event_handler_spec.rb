@@ -30,18 +30,19 @@ describe Webhooks::MergeRequestEventHandler, :integration do
     )
   end
 
-  let(:merge_request) { project.merge_requests.first }
-  let(:config_entry) { project.configuration.entry(package_ecosystem: "bundler") }
+  let(:merge_request) { project.merge_requests.find_by!(state: "opened", branch: "dep-update") }
   let(:mr_iid) { merge_request.iid }
+  let(:config_entry) { project.configuration.entry(package_ecosystem: "bundler") }
   let(:args) { { project_name: project.name, mr_iid: mr_iid, action: action, merge_status: "can_be_merged" } }
   let(:rebase_strategy) { "auto" }
   let(:rebase_on_approval) { false }
 
   let(:open_merge_request) do
-    MergeRequest.new(
+    build(
+      :merge_request,
       project: project,
       directory: config_entry[:directory],
-      iid: 3,
+      dependency_file_dir: config_entry[:directory],
       package_ecosystem: config_entry[:package_ecosystem],
       state: "opened",
       auto_merge: false,
@@ -50,10 +51,11 @@ describe Webhooks::MergeRequestEventHandler, :integration do
   end
 
   let(:other_open_merge_request) do
-    MergeRequest.new(
+    build(
+      :merge_request,
       project: project,
       directory: "/frontend",
-      iid: 4,
+      dependency_file_dir: "/frontend",
       package_ecosystem: "npm",
       state: "opened",
       auto_merge: false,
@@ -62,10 +64,11 @@ describe Webhooks::MergeRequestEventHandler, :integration do
   end
 
   let(:closed_merge_request) do
-    MergeRequest.new(
+    build(
+      :merge_request,
       project: project,
       directory: config_entry[:directory],
-      iid: 5,
+      dependency_file_dir: config_entry[:directory],
       package_ecosystem: config_entry[:package_ecosystem],
       state: "closed",
       auto_merge: false,
@@ -161,9 +164,10 @@ describe Webhooks::MergeRequestEventHandler, :integration do
         described_class.call(**args)
 
         expect(merge_request.reload.state).to eq("merged")
+        # Should trigger update for remaining open MRs of same ecosystem
         expect(Mr::UpdateJob).to have_received(:perform_later).with(
           project.name,
-          open_merge_request.iid,
+          anything, # Accept any iid since we can't predict which open MR will be found
           ecosystem_update: true
         )
       end

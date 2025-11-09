@@ -6,6 +6,7 @@ services:
     environment:
       DEPENDABOT_NATIVE_HELPERS_PATH: /home/dependabot/app/tmp/helpers
       ENV_TYPE: shell
+      DB_HOST: postgres
     command: bash /home/dependabot/app/.mise-tasks/e2e/support/setup.sh
 
   shell:
@@ -16,6 +17,7 @@ services:
     environment:
       MOCK_URL: https://wiremock
       TESTCONTAINERS_DISABLED: "true"
+      DB_HOST: postgres
 
 volumes:
   tmp:
