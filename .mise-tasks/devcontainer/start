@@ -9,6 +9,6 @@ mkdir -p ${MISE_PROJECT_ROOT}/log
 rm -rf ${MISE_PROJECT_ROOT}/tmp/pids/server.pid
 
 # Start services in the background with process groups so they can be terminated properly
-bundle exec sidekiq >${MISE_PROJECT_ROOT}/log/sidekiq.log 2>&1 &
+bundle exec good_job start >${MISE_PROJECT_ROOT}/log/jobs.log 2>&1 &
 bundle exec rails server >${MISE_PROJECT_ROOT}/log/puma.log 2>&1 &
 sleep 5 && success "Started dependabot-giltab! Logging to '${MISE_PROJECT_ROOT}/log' directory."

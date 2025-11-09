@@ -30,7 +30,7 @@ $compose_cmd build --pull
 echo ""
 info "Starting service containers"
 info "==> Pulling latest images"
-$compose_cmd pull redis mongodb wiremock gogs
+$compose_cmd pull postgres wiremock gogs
 info "==> Starting containers"
 $compose_cmd up -d --force-recreate --wait --scale setup=0 --scale shell=0
 
