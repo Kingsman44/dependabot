@@ -15,6 +15,10 @@ describe Dependabot::Update::Runner, :integration do
 
   include_context "with dependabot helper"
 
+  around do |example|
+    with_env("DOCKERHUB_PASSWORD" => "test_password") { example.run }
+  end
+
   let(:config_yaml) do
     <<~YAML
       version: 2
@@ -24,7 +28,7 @@ describe Dependabot::Update::Runner, :integration do
           type: docker-registry
           url: registry.hub.docker.com
           username: octocat
-          password: password
+          password: ${{DOCKERHUB_PASSWORD}}
       updates:
         - package-ecosystem: bundler
           directory: "#{directory}"
@@ -272,8 +276,6 @@ describe Dependabot::Update::Runner, :integration do
         create(
           :merge_request,
           project: project,
-          id: 1,
-          iid: 1,
           main_dependency: rspec_dep.name,
           state: "opened",
           branch: "mr-branch",

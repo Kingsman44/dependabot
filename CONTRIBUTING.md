@@ -63,7 +63,7 @@ mise run e2e:shell
 
 [Remote development](https://code.visualstudio.com/docs/devcontainers/containers) is supported via [devcontainer](.devcontainer). It contains all required dependencies to run fully set up environment. To start development, open this repository in VSCode and click on `Reopen in Container` button.
 
-- `core` container builds and starts applications "core" container which is capable of running web and sidekiq processes
+- `core` container builds and starts applications "core" container which is capable of running web and background jobs processes
 - `updater` container builds and starts applications "updater" container which contains ecosystem specific dependencies
 
 To build specific ecosystem container, `.env` file needs to be created in `.devcontainer` directory with ecosystem name like `ECOSYSTEM=ecosystem_name`.
@@ -111,7 +111,7 @@ mise run e2e:app
 To get logs for various components, run:
 
 ```bash
-docker logs e2e-$(web|sidekiq|redis|mongodb|wiremock|gogs)
+docker logs e2e-$(web|jobs|postgres|wiremock|gogs)
 ```
 
 #### Devcontainer

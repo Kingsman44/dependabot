@@ -84,7 +84,7 @@ describe Gitlab::Vulnerabilities::IssueCreator, :integration do
         "web_url" => gitlab_vulnerability_issue.web_url,
         "status" => "opened"
       })
-      expect(created_issue).to eq(VulnerabilityIssue.find_by(id: created_issue.id))
+      expect(created_issue).to eq(VulnerabilityIssue.find(created_issue.id))
     end
 
     context "with custom labels" do
@@ -140,7 +140,7 @@ describe Gitlab::Vulnerabilities::IssueCreator, :integration do
     it "creates vulnerability issue without labels", :aggregate_failures do
       created_issue = issue_creator.call
 
-      expect(created_issue).to eq(VulnerabilityIssue.find_by(id: created_issue.id))
+      expect(created_issue).to eq(VulnerabilityIssue.find(created_issue.id))
       expect(gitlab).to have_received(:create_issue).with(
         project.name,
         vulnerability.summary,
