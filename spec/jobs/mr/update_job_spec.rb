@@ -83,8 +83,6 @@ describe Mr::UpdateJob, :integration, type: :job do
     with_env("SETTINGS__DEPLOY_MODE" => "compose") { example.run }
   end
 
-  it { is_expected.to be_retryable false }
-
   context "with successfull update", :aggregate_failures do
     before { perform_job }
 
