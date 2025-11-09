@@ -3,35 +3,25 @@
 module Update
   # Update job failures
   #
-  # @!attribute message
-  #   @return [String]
+  # @!attribute id
+  #   @return [Integer]
+  # @!attribute created_at
+  #   @return [DateTime]
+  # @!attribute updated_at
+  #   @return [DateTime]
   # @!attribute backtrace
   #   @return [String]
-  #
-  class Failure
-    include Mongoid::Document
+  # @!attribute klass
+  #   @return [String]
+  # @!attribute message
+  #   @return [String]
+  # @!attribute update_run_id
+  #   @return [Integer]
+  # @!attribute run
+  #   @return [Update::Run]
+  class Failure < ApplicationRecord
+    self.table_name = "update_failures"
 
-    field :klass, type: String
-    field :message, type: String
-    field :backtrace, type: String
-
-    belongs_to :run, class_name: "Update::Run"
-
-    class Entity < Grape::Entity
-      expose :klass, documentation: { type: String, desc: "Failure class" }
-      expose :message, documentation: { type: String, desc: "Failure message" }
-      expose :backtrace, documentation: { type: String, desc: "Failure backtrace" }
-
-      # Example response hash
-      #
-      # @return [Hash]
-      def self.example_response
-        {
-          klass: "StandardError",
-          message: "Error message",
-          backtrace: "Full error backtrace"
-        }
-      end
-    end
+    belongs_to :run, class_name: "Update::Run", foreign_key: "update_run_id", inverse_of: :failures
   end
 end
