@@ -6,8 +6,8 @@ class API < Grape::API
   rescue_from :grape_exceptions do |error|
     error!(error.message, 400)
   end
-  rescue_from Mongoid::Errors::DocumentNotFound do |e|
-    error!(e.problem, 404)
+  rescue_from ActiveRecord::RecordNotFound do |e|
+    error!(e.message.split(" with").first, 404)
   end
   rescue_from :all do |error|
     ApplicationHelper.log_error(error)

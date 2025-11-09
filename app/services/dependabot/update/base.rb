@@ -34,7 +34,7 @@ module Dependabot
         # @param [String] project_name
         # @return [void]
         def set_environment!(run_id, project_name)
-          ENV["DEPENDABOT_JOB_ID"] = run_id.presence || SecureRandom.uuid
+          ENV["DEPENDABOT_JOB_ID"] = (run_id.presence || SecureRandom.uuid).to_s
           ENV["DEPENDABOT_REPO_CONTENTS_PATH"] = repo_path(project_name)
 
           Experiments.register(:enable_beta_ecosystems, true)
