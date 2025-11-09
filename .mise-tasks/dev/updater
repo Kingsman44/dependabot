@@ -36,7 +36,7 @@ $compose_cmd run --rm updater bash -c "bundle check || bundle install"
 
 if [ "${usage_standalone}" = "false" ]; then
   info "Starting services"
-  $compose_cmd up -d --wait redis mongodb
+  $compose_cmd up -d --wait postgres
 fi
 
 info "Starting interactive shell in updater container"

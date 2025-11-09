@@ -43,7 +43,7 @@
                                         data: {
                                           action: admin? ? "job#toggle" : nil,
                                           testid: "toggle-switch",
-                                          jobid: job.id.to_s
+                                          jobid: job.id
                                         }
                       %>
                     </div>
@@ -67,7 +67,7 @@
                       <button class="btn btn-primary btn-sm me-1"
                               data-action="job#execute"
                               data-testid="execute-job-button"
-                              data-jobid="<%= job.id.to_s %>"
+                              data-jobid="<%= job.id %>"
                       >
                         Execute
                       </button>

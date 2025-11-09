@@ -6,10 +6,6 @@ Application exposes several metrics that can be used to monitor its health and p
 
 Following metrics are exposed.
 
-### Generic metrics
-
-* [sidekiq](https://github.com/yabeda-rb/yabeda-sidekiq#global-cluster-wide-metrics) - global cluster-wide metrics for Sidekiq
-
 ### Custom app metrics
 
 * `vulnerabilities` gauge - number of merge requests with vulnerabilities and number of vulnerability issues per project

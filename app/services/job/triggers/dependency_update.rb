@@ -27,7 +27,7 @@ module Job
             project_name: project_name,
             package_ecosystem: package_ecosystem,
             directory: directory,
-            run_id: run_id || update_run.id.to_s
+            run_id: run_id || update_run.id
           )
         ensure
           save_execution_details
