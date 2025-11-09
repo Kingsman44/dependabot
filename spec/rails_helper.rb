@@ -15,19 +15,24 @@ require_relative "support/test_containers"
 TestContainers.start!
 
 require_relative "../config/environment"
-
 require_relative "support/system/system_helper"
 
-require "rspec-sidekiq"
 require "rspec/rails"
 
 abort("The Rails environment is running in production mode!") if Rails.env.production?
+
+begin
+  ActiveRecord::Migration.maintain_test_schema!
+rescue ActiveRecord::PendingMigrationError => e
+  abort e.to_s.strip
+end
 
 RSpec.configure do |config|
   config.include Anyway::Testing::Helpers
   config.include FactoryBot::Syntax::Methods
 
-  config.use_active_record = false
+  config.use_active_record = true
+  config.use_transactional_fixtures = true
   config.filter_rails_from_backtrace!
 
   config.expect_with :rspec do |expectations|
@@ -74,8 +79,4 @@ RSpec.configure do |config|
   config.after(:suite) do
     TestContainers.stop!
   end
-end
-
-RSpec::Sidekiq.configure do |config|
-  config.warn_when_jobs_not_processed_by_sidekiq = false
 end

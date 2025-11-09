@@ -41,7 +41,7 @@ module V2
       end
       post do
         error!("Project already exists", 409) if project(id: project_name)
-      rescue Mongoid::Errors::DocumentNotFound
+      rescue ActiveRecord::RecordNotFound
         log(:info, "Registering project '#{project_name}'")
         present create_or_sync_project(project_name: project_name, access_token: params[:gitlab_access_token])
       end

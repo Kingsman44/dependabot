@@ -52,7 +52,7 @@ module Dependabot
       # @return [void]
       def remove_project
         project.destroy
-      rescue Mongoid::Errors::DocumentNotFound
+      rescue ActiveRecord::RecordNotFound
         log(:error, "Project #{project.name} doesn't exist!")
       end
 

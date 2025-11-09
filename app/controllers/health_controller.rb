@@ -20,9 +20,9 @@ class HealthController < ApplicationController
   private
 
   def check_database
-    Mongoid.default_client.database_names.present?
+    ActiveRecord::Base.connection.execute("SELECT 1")
   rescue StandardError => e
-    log(:error, "MongoDB healthcheck failed - #{e.message}", tags: ["Healthcheck"])
+    log(:error, "Database healthcheck failed - #{e.message}", tags: ["Healthcheck"])
     raise e
   end
 

@@ -15,23 +15,13 @@ module Update
   #   @return [Project]
   # @!attribute runs
   #   @return [Array<Update::Run>]
-  class Job
-    include Mongoid::Document
-
-    field :name, type: String
-    field :package_ecosystem, type: String
-    field :directory, type: String
-    field :cron, type: String
-    field :enabled, type: Boolean, default: true
-    field :dependency_files, type: Array, default: []
+  class Job < ApplicationRecord
+    self.table_name = "update_jobs"
 
     belongs_to :project
-
     has_many :runs, class_name: "Update::Run", dependent: :destroy
 
     validates! :name, presence: true, uniqueness: { message: "'%<value>s' has already been taken" }
-
-    index({ name: 1 }, { unique: true })
 
     # Last run of the job
     #
@@ -89,7 +79,7 @@ module Update
         job.id.to_s
       end
       expose :project_id, documentation: { type: Integer, desc: "Project ID" } do |job, _options|
-        job.project.id
+        job.project.project_id
       end
       expose :project_name, documentation: { type: String, desc: "Project name" } do |job, _options|
         job.project.name
