@@ -32,7 +32,7 @@ gem "request_store-sidekiq", "~> 0.1.0"
 gem "rexml", "~> 3.4", require: false # required at runtime by some transitive dependencies
 gem "sentry-rails", "~> 6.1", require: false
 gem "sentry-sidekiq", "~> 6.1", require: false
-gem "sidekiq", "~> 8.0.8"
+gem "sidekiq", "~> 8.0.9"
 gem "sidekiq-alive-next", "~> 3.2.0", require: false
 gem "sidekiq-cron", "~> 2.3"
 gem "stackprof", "~> 0.2.27", require: false
