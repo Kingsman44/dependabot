@@ -1,3 +1,31 @@
+## 3.71.0-alpha.1 (2025-11-14)
+
+### ⚠️ Security updates (1 change)
+
+- [Bump vite from 7.2.0 to 7.2.1](dependabot-gitlab/dependabot@35cb988b4bcc7b6bb7fdcc677c406ff022e8cb3e) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4166
+
+### 📦 Dependency updates (5 changes)
+
+- [Bump dependabot-omnibus from 0.346.0 to 0.347.0](dependabot-gitlab/dependabot@c28eac686ca351a9726a49f4d90c91785548a18c) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4168
+- [Bump sidekiq from 8.0.8 to 8.0.9](dependabot-gitlab/dependabot@18ec05ba8b8169dd43b7aebd48f81872f8f7c7b2) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4155
+- [Bump sass from 1.93.3 to 1.94.0](dependabot-gitlab/dependabot@f9927090e5bf218f8309c9b8b21cb20830d93056) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4153
+- [Bump sass from 1.93.2 to 1.93.3](dependabot-gitlab/dependabot@a2a81b99fa17a7fb52c9ca18138ce36d00b5b087) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4150
+- [Bump sentry-rails and sentry-sidekiq](dependabot-gitlab/dependabot@c6c8b7e9a5a1ce4eaeb52c4320a9267b8151347b) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4142
+
+### 📦🔧 Development dependency updates (5 changes)
+
+- [Bump vue from 3.5.22 to 3.5.23](dependabot-gitlab/dependabot@57d95b08d98cea621e62182d839344a85b993cd2) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4167
+- [Bump rubocop-rspec_rails from 2.31.0 to 2.32.0](dependabot-gitlab/dependabot@d60c24ad607c5c02d5158d12664a50d89fe35ca5) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4163
+- [Bump rubocop-factory_bot from 2.27.1 to 2.28.0](dependabot-gitlab/dependabot@8d277f9dcf145b8d7c9c089667ca0dab30a8626c) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4161
+- [Bump axios from 1.13.1 to 1.13.2](dependabot-gitlab/dependabot@a3fbc31c729439b4f06dccd037f4df16ff703418) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4158
+- [Bump typescript-eslint from 8.46.2 to 8.46.3](dependabot-gitlab/dependabot@55718685805bea047d1d55d7684dfbaaedb67566) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4154
+
+### 🚀 Deployment changes (3 changes)
+
+- [Update k8s-tools](dependabot-gitlab/dependabot@dc51ae77816fdeac24f3f2259ef0848a6095a6f7) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4160
+- [Update dependency helm to v3.19.1](dependabot-gitlab/dependabot@09c90e89f0b035c506277361306c24e3183a88b1) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4156
+- [Update dependency terraform to v1.13.5](dependabot-gitlab/dependabot@059836d19f14caa6c3b8e69bba756bafcf1ccb23) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4143
+
 ## 3.70.0-alpha.1 (2025-11-07)
 
 ### ⚠️ Security updates (1 change)
