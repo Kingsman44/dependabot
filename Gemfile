@@ -58,11 +58,11 @@ group :test do
   gem "rspec_junit_formatter", "~> 0.6.0"
   gem "rspec-rails", "~> 8.0.2"
   gem "rspec-sidekiq", "~> 5.2", require: false
-  gem "rubocop", "~> 1.80.2", require: false
+  gem "rubocop", "~> 1.81.7", require: false
   gem "rubocop-factory_bot", "~> 2.28", require: false
   gem "rubocop-performance", "~> 1.24.0", require: false
   gem "rubocop-rails", "~> 2.30", require: false
-  gem "rubocop-rspec", "~> 3.7", require: false
+  gem "rubocop-rspec", "~> 3.8", require: false
   gem "rubocop-rspec_rails", "~> 2.32", require: false
   gem "simplecov", "~> 0.22.0", require: false
   gem "simplecov-cobertura", "~> 3.1.0", require: false
