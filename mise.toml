@@ -7,7 +7,7 @@ regctl = "0.8.3"
 # Deployment pipeline related tools
 helm = "4.0.0"
 kubectl = "1.34.2"
-terraform = "1.13.5"
+terraform = "1.14.0"
 # Pre-commit hooks
 pre-commit = { version = "4.4.0", postinstall = "mise exec pre-commit -- pre-commit install --install-hooks || true" }
 
