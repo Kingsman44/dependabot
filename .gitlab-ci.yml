@@ -53,7 +53,7 @@ variables:
   LICENSE_MANAGEMENT_DISABLED: "true"
   CONTAINER_SCANNING_DISABLED: "true"
   # Misc
-  DOCKER_VERSION: "28.5"
+  DOCKER_VERSION: "29.0"
   PLAYWRIGHT_BROWSERS_PATH: $CI_PROJECT_DIR/.local-browsers
   # Runner flags
   FF_TIMESTAMPS: "true"
