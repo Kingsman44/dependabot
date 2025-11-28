@@ -1,3 +1,42 @@
+## 3.72.0-alpha.1 (2025-11-28)
+
+### ⚠️ Security updates (2 changes)
+
+- [[Security] Bump js-yaml from 4.1.0 to 4.1.1](dependabot-gitlab/dependabot@0ab8b399635a243cf02284e006100b91b701d980) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4183
+- [Bump vite from 7.2.1 to 7.2.2](dependabot-gitlab/dependabot@85c91605e75a8046e0e8a410a61ba931782e3ff7) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4171
+
+### 📦 Dependency updates (7 changes)
+
+- [Bump dependabot-omnibus from 0.347.0 to 0.350.0](dependabot-gitlab/dependabot@a28ddf9f7c3861796afccded98293c4af51a191d) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4201
+- [Bump sentry-rails from 6.1.0 to 6.2.0](dependabot-gitlab/dependabot@68081f12648d954ca079f317e7c8d7c444fe51f9) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4199
+- [Bump sass from 1.94.1 to 1.94.2](dependabot-gitlab/dependabot@3c670c165973f1298898142c61d6a3abca5330a5) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4196
+- [Bump sass from 1.94.0 to 1.94.1](dependabot-gitlab/dependabot@1a822f9b2ef24322e081b91acb3ed5b2d8ec9136) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4194
+- [Bump grape from 2.4.0 to 3.0.0](dependabot-gitlab/dependabot@6c5358527faf26c47d498a40b7793a54ced27de2) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4185
+- [Update docker Docker tag to v29](dependabot-gitlab/dependabot@d56ee464e513666b9b11ed80e2fa257a56fd5553) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4157
+- [Bump bootsnap from 1.18.6 to 1.19.0](dependabot-gitlab/dependabot@d56b02c620514180cb5cd31bb2bf265facd2ea46) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4175
+
+### 📦🔧 Development dependency updates (10 changes)
+
+- [Bump prettier from 3.6.2 to 3.7.1](dependabot-gitlab/dependabot@93c2bdf7e592a8f314c4c4f8dc31132649c8c78b) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4198
+- [Bump @playwright/test from 1.56.1 to 1.57.0](dependabot-gitlab/dependabot@07e33a5cdd8be7b111423b6a72e9ac29775e2ce6) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4195
+- [Bump typescript-eslint from 8.47.0 to 8.48.0](dependabot-gitlab/dependabot@10b306db08df729ba42706b5654dfe7769ad0239) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4191
+- [Bump allure from 3.0.0-beta.22 to 3.0.0-beta.23](dependabot-gitlab/dependabot@b300d2fec43484d30f3ff4084e2836eaca3c0e1f) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4182
+- [Bump git from 4.0.5 to 4.0.6](dependabot-gitlab/dependabot@8ad635de7ae2050139382eece6006af65b5711b4) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4179
+- [Bump @types/node from 24.10.0 to 24.10.1](dependabot-gitlab/dependabot@73fa1efe89f1228c5867ad156c964589fb7642a5) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4178
+- [Bump @readme/openapi-parser from 5.2.0 to 5.2.1](dependabot-gitlab/dependabot@31fe314bb74a373a9e1836af2935a2320e9c115b) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4177
+- [Bump typescript-eslint from 8.46.3 to 8.47.0](dependabot-gitlab/dependabot@f8b70ab0e1dd8bbe0fe856418d002002b0169d36) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4176
+- [Bump rubocop-rspec and rubocop](dependabot-gitlab/dependabot@7523509c024f5721d0bc58669434efdd818a65e3) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4162
+- [Bump vue from 3.5.23 to 3.5.24](dependabot-gitlab/dependabot@29f81d94b23bf52ecc76073b773e7b8d55c1a8b2) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4172
+
+### 🔧 CI changes (1 change)
+
+- [Update docker Docker tag to v29](dependabot-gitlab/dependabot@28fc749971f92806431580b8b485e101bdcc85d3) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4174
+
+### 🚀 Deployment changes (2 changes)
+
+- [Update dependency terraform to v1.14.0](dependabot-gitlab/dependabot@544635abacd468548ac4c981039659b18d7ff6a8) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4180
+- [Update dependency helm to v4](dependabot-gitlab/dependabot@24e24edb1c4c2a716390b55c929e1c8e04c362bd) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4170
+
 ## 3.71.0-alpha.1 (2025-11-14)
 
 ### ⚠️ Security updates (1 change)
