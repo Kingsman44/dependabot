@@ -17,20 +17,20 @@ if [ -n "$CI" ]; then
 fi
 
 if [ -n "$CI_MERGE_REQUEST_IID" ]; then
-  warn "MR pipeline detected, only showing changes"
-  command="diff upgrade"
-  install_args="--allow-unreleased --color --context 5"
+  warn "MR pipeline detected, running in dry run mode"
+  install_args="--dry-run=server"
 else
-  command="upgrade"
-  install_args="--atomic --create-namespace"
+  install_args="--rollback-on-failure --create-namespace"
 fi
 
 info "Adding gitlab chart repo"
 helm repo add gitlab https://charts.gitlab.io && helm repo update
 
 info "Installing GitLab Agent"
-helm $command dependabot gitlab/gitlab-agent \
+helm upgrade "dependabot" "gitlab/gitlab-agent" \
+  --install \
   --namespace gitlab-agent \
   --values $MISE_PROJECT_ROOT/deploy/agent/values.yaml \
   --set config.token=$token \
+  --color always \
   $install_args
