@@ -11,7 +11,7 @@ plugin_url=$1
 info "Installing plugin from $plugin_url..."
 
 # Capture the output and exit code
-output=$(helm plugin install "$plugin_url" 2>&1)
+output=$(helm plugin install --verify=false "$plugin_url" 2>&1)
 exit_code=$?
 
 if [ $exit_code -eq 0 ]; then

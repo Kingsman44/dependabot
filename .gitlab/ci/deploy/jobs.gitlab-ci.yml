@@ -15,9 +15,6 @@
     - $MISE_DATA_DIR
   policy: pull
 
-.install_diff_plugin: &install_diff_plugin
-  mise deploy:install-helm-plugin https://github.com/databus23/helm-diff
-
 .default_before_script:
   - mise install -j $(nproc) helm kubectl terraform
   - eval "$(mise activate --shims)"
@@ -43,9 +40,6 @@ before_script:
   stage: .pre
   script:
     - mise deploy:terraform init
-  before_script:
-    - !reference [.default_before_script]
-    - *install_diff_plugin
   cache:
     - <<: *tf_cache
       policy: pull-push
@@ -86,9 +80,6 @@ before_script:
 
 .update_agent:
   stage: deploy
-  before_script:
-    - !reference [.default_before_script]
-    - *install_diff_plugin
   script:
     - mise deploy:update-agent $GITLAB_AGENT_TOKEN
   interruptible: false
