@@ -1,3 +1,27 @@
+## 3.73.0-alpha.1 (2025-12-05)
+
+### 📦 Dependency updates (3 changes)
+
+- [Bump dependabot-omnibus from 0.350.0 to 0.351.0](dependabot-gitlab/dependabot@5cf6e9cebe9194ea9f69f4c1ace00fce4438b23f) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4209
+- [Update docker Docker tag to v29.1.1](dependabot-gitlab/dependabot@6dc6d056862e5bc02a9c5062acfcaf732bede2ae) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4193
+- [Bump grape from 3.0.0 to 3.0.1](dependabot-gitlab/dependabot@b3b2749c41ee36a1856e1e42f203fdcf54b48d92) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4204
+
+### 📦🔧 Development dependency updates (3 changes)
+
+- [Bump allure from 3.0.0-beta.24 to 3.0.0-beta.25](dependabot-gitlab/dependabot@e3c7d0a1ba5e6453071cd26772a7a32545c01747) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4208
+- [Bump allure from 3.0.0-beta.23 to 3.0.0-beta.24](dependabot-gitlab/dependabot@b87ca76a081e9ec84b13ffc99cb9c632ec085f67) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4206
+- [Bump vue from 3.5.24 to 3.5.25](dependabot-gitlab/dependabot@4ae81eefb72a6201f65d98507af28c91593c8484) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4203
+
+### 🔧 CI changes (2 changes)
+
+- [Fix helm plugin installation](dependabot-gitlab/dependabot@81beb78d33135418ab2e905e8429f6b90e0f9801) by @andrcuns. See merge request dependabot-gitlab/dependabot!4187
+- [Update docker Docker tag to v29.1](dependabot-gitlab/dependabot@2ecef67668c53dcefdee37a76fd4a2bd975f16ee) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4205
+
+### 🚀 Deployment changes (2 changes)
+
+- [Update k8s-tools](dependabot-gitlab/dependabot@6eeadeaa0f68f498dfbeb3fecb0d5a6c56bb85de) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4192
+- [Bump hashicorp/helm from 3.1.0 to 3.1.1 in /deploy](dependabot-gitlab/dependabot@76619033c67b31f01b70923d89782c2f18175f92) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4190
+
 ## 3.72.0-alpha.1 (2025-11-28)
 
 ### ⚠️ Security updates (2 changes)
