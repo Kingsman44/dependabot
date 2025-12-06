@@ -1,7 +1,7 @@
 # This child pipeline executes a set of jobs against testing repo to validate full flow of dependency updates in standalone mode
 
 include:
-  component: gitlab.com/dependabot-gitlab/dependabot-standalone/template@3.72.0
+  component: gitlab.com/dependabot-gitlab/dependabot-standalone/template@3.73.0
   inputs:
     gitlab_access_token: ${GITLAB_ACCESS_TOKEN_TEST}
     github_access_token: ${GITHUB_ACCESS_TOKEN_TEST}
