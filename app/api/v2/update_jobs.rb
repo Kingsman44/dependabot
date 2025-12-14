@@ -26,8 +26,8 @@ module V2
       desc "Get all update jobs" do
         detail "Return array of all update jobs"
         is_array true
-        success model: Update::Job::Entity,
-                examples: [Update::Job::Entity.example_response],
+        success model: Entities::Update::Job,
+                examples: [Entities::Update::Job.example_response],
                 message: "Successful response"
       end
       params do
@@ -41,8 +41,8 @@ module V2
       route_param :id, type: String, desc: "Update job id" do
         desc "Get single update job" do
           detail "Return single update job"
-          success model: Update::Job::Entity,
-                  examples: Update::Job::Entity.example_response,
+          success model: Entities::Update::Job,
+                  examples: Entities::Update::Job.example_response,
                   message: "Successful response"
         end
         get do
@@ -69,8 +69,8 @@ module V2
           desc "Get all update job runs" do
             detail "Return array of all update job runs"
             is_array true
-            success model: Update::Run::Entity,
-                    examples: [Update::Run::Entity.example_response],
+            success model: Entities::Update::Run,
+                    examples: [Entities::Update::Run.example_response],
                     message: "Successful response"
           end
           params do
@@ -93,8 +93,8 @@ module V2
 
             desc "Get single update job run" do
               detail "Return single update job run"
-              success model: Update::Run::Entity,
-                      examples: Update::Run::Entity.example_response,
+              success model: Entities::Update::Run,
+                      examples: Entities::Update::Run.example_response,
                       message: "Successful response"
             end
             get do
@@ -104,8 +104,8 @@ module V2
             desc "Get update job run failures" do
               detail "Return array of update job run failures"
               is_array true
-              success model: Update::Failure::Entity,
-                      examples: [Update::Failure::Entity.example_response],
+              success model: Entities::Update::Failure,
+                      examples: [Entities::Update::Failure.example_response],
                       message: "Successful response"
             end
             params do
@@ -118,8 +118,8 @@ module V2
             desc "Get update job run log entries" do
               detail "Get all update job run log entries"
               is_array true
-              success model: Update::LogEntry::Entity,
-                      examples: [Update::LogEntry::Entity.example_response],
+              success model: Entities::Update::LogEntry,
+                      examples: [Entities::Update::LogEntry.example_response],
                       message: "Successful response"
             end
             params do
@@ -147,8 +147,8 @@ module V2
         desc "Get all update jobs" do
           detail "Return array of update jobs for a project"
           is_array true
-          success model: Update::Job::Entity,
-                  examples: [Update::Job::Entity.example_response],
+          success model: Entities::Update::Job,
+                  examples: [Entities::Update::Job.example_response],
                   message: "Successful response"
         end
         params do

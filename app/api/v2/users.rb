@@ -9,14 +9,15 @@ module V2
       include ApplicationHelper
 
       def find_user(username: params[:username])
-        User.find_by(username: username)
+        User.find_by!(username: username)
       end
     end
 
     namespace :users do
       desc "Get all users" do
         detail "Return array of all users"
-        success model: User::Entity, examples: [User::Entity.example_response], message: "Successful response"
+        success model: Entities::User, examples: [Entities::User.example_response],
+                message: "Successful response"
         is_array true
       end
       params do
@@ -28,19 +29,20 @@ module V2
 
       desc "Add user" do
         detail "Add new user"
-        success model: User::Entity, examples: User::Entity.example_response, message: "Successful response"
+        success model: Entities::User, examples: Entities::User.example_response,
+                message: "Successful response"
         failure [{ code: 409, message: "User already exists" }]
       end
       params do
         requires :username, type: String, desc: "User name"
         requires :password, type: String, desc: "User password"
-        optional :role, type: String, desc: "User role", values: User::ROLES, default: "viewer"
+        optional :role, type: String, desc: "User role", values: -> { User::ROLES }, default: "viewer"
       end
       post do
         username = params[:username]
         user = find_user(username: username)
         error!("User already exists", 409) if user
-      rescue Mongoid::Errors::DocumentNotFound
+      rescue ActiveRecord::RecordNotFound
         log(:info, "Creating user '#{username}'")
         present User.create!(username: username, password: params[:password], role: params[:role])
       end
@@ -48,7 +50,8 @@ module V2
       route_param :username, type: String, desc: "User name" do
         desc "Get single user" do
           detail "Return single user"
-          success model: User::Entity, examples: User::Entity.example_response, message: "Successful response"
+          success model: Entities::User, examples: Entities::User.example_response,
+                  message: "Successful response"
           failure [{ code: 404, message: "User not found" }]
         end
         get do
@@ -59,14 +62,15 @@ module V2
 
         desc "Update user password" do
           detail "Update user password"
-          success model: User::Entity, examples: User::Entity.example_response, message: "Successful response"
+          success model: Entities::User, examples: Entities::User.example_response,
+                  message: "Successful response"
           failure [{ code: 404, message: "User not found" }]
         end
         params do
           requires :password, type: String, desc: "User password"
         end
         put do
-          present find_user.update_attributes!(password: params[:password])
+          present find_user.update!(password: params[:password])
         end
 
         desc "Remove user" do

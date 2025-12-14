@@ -29,7 +29,7 @@ info "** Running migrations **"
 run_migration
 
 info "** Validate no migrations are pending **"
-bundle exec rake "background_tasks:check_migrations"
+bundle exec rake "db:migrations:status" | grep "down" && (echo "There are pending migrations!" && exit 1) || echo "No pending migrations."
 
 info "** Running seed data on migrated db **"
 seed_data
