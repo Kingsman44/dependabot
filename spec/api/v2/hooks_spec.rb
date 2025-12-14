@@ -26,7 +26,7 @@ describe V2::Hooks, :aggregate_failures, type: :request do
     let(:project) { build(:project, name: "dependabot-gitlab/test") }
 
     before do
-      allow(Project).to receive(:find_by).with(name: project.name) { project }
+      allow(Project).to receive(:find_by!).with(name: project.name) { project }
     end
 
     context "with successful response" do
