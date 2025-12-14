@@ -73,14 +73,14 @@ module V2
           end
         end
         put do
-          project.update_attributes!(**params.slice(
+          project.update!(**params.slice(
             :name,
             :forked_from_id,
             :forked_from_name,
             :webhook_id,
             :web_url
           ))
-          project.configuration.update_attributes!(**params[:configuration]) if params[:configuration]
+          project.configuration.update!(**params[:configuration]) if params[:configuration]
 
           present project
         end

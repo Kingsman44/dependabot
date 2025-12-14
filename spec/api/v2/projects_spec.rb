@@ -34,7 +34,10 @@ describe V2::Projects, :aggregate_failures, :integration, type: :request do
 
       context "with pagination" do
         before do
-          allow(Project).to receive(:all).and_return(Project.where(id: project.id).or(id: create(:project).id))
+          allow(Project).to receive(:all).and_return(
+            Project.where(id: project.id).or(Project.where(id: create(:project).id))
+          )
+
           api_get(path)
         end
 

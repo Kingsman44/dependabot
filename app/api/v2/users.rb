@@ -66,7 +66,7 @@ module V2
           requires :password, type: String, desc: "User password"
         end
         put do
-          present find_user.update_attributes!(password: params[:password])
+          present find_user.update!(password: params[:password])
         end
 
         desc "Remove user" do

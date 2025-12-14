@@ -66,7 +66,7 @@ describe Cron::JobSync, :integration do
 
     before do
       cron_jobs.each(&:save)
-      project.configuration.update_attributes!(updates: modified_config)
+      project.configuration.update!(updates: modified_config)
     end
 
     it "removes non existing job" do

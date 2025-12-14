@@ -66,7 +66,7 @@ module Webhooks
     def reopen_mr
       log(:info, "Reopening merge request !#{mr(state: 'closed').iid} for project #{project_name}!")
 
-      mr.update_attributes!(state: "opened")
+      mr.update!(state: "opened")
       recreated = recreate_branch
       args = [project_name, mr_iid]
       recreated ? Mr::RecreateJob.perform_later(*args) : Mr::UpdateJob.perform_later(*args)
@@ -79,7 +79,7 @@ module Webhooks
     # @return [Hash]
     def update_ecosystem_mrs
       log(:info, "Setting merge request !#{mr.iid} state to merged for project #{project_name}!")
-      mr.update_attributes!(state: "merged")
+      mr.update!(state: "merged")
       update_mrs unless rebase_strategy_none?
 
       {
