@@ -11,7 +11,7 @@ FactoryBot.define do
               type: docker-registry
               url: registry.hub.docker.com
               username: octocat
-              password: password
+              password: ${{DOCKER_PASSWORD}}
           updates:
             - package-ecosystem: bundler
               directory: "/"
@@ -24,7 +24,7 @@ FactoryBot.define do
       unique_name { Faker::Alphanumeric.unique.alpha(number: 15) }
     end
 
-    id { Faker::Number.number(digits: 10) }
+    project_id { Faker::Number.number(digits: 7) }
     name { namespace.present? ? "#{namespace}/#{unique_name}" : unique_name }
     web_url { "#{AppConfig.gitlab_url}/#{name}" }
 
@@ -36,7 +36,7 @@ FactoryBot.define do
           :update_job,
           project: project,
           package_ecosystem: conf[:package_ecosystem],
-          directory: conf[:directory],
+          directory: conf[:directory] || "/",
           cron: conf[:cron]
         )
       end
@@ -48,11 +48,9 @@ FactoryBot.define do
           :update_job,
           project: project,
           package_ecosystem: conf[:package_ecosystem],
-          directory: conf[:directory],
+          directory: conf[:directory] || "/",
           cron: conf[:cron]
         )
-
-        project.reload
       end
     end
 
@@ -96,8 +94,6 @@ FactoryBot.define do
           auto_merge: evaluator.auto_merge,
           squash: evaluator.squash
         )
-
-        project.reload
       end
     end
   end

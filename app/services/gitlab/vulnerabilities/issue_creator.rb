@@ -105,7 +105,7 @@ module Gitlab
                        status: "opened"
                      )
                    end
-      rescue Mongoid::Errors::DocumentNotFound
+      rescue ActiveRecord::RecordNotFound
         nil
       end
 
