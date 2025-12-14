@@ -32,6 +32,7 @@ detectors:
     max_statements: 15
     exclude:
       - initialize
+      - change
 
   DuplicateMethodCall:
     max_calls: 2
