@@ -24,9 +24,11 @@ describe "Users", :integration, type: :request do
       end
 
       context "with pagination" do
+        let!(:second_user) { create(:user) }
+
         before do
           allow(User).to receive(:all).and_return(
-            User.where(username: user.username).or(User.where(username: create(:user).username))
+            User.where(username: [user.username, second_user.username])
           )
 
           api_get(path)

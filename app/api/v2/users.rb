@@ -9,7 +9,7 @@ module V2
       include ApplicationHelper
 
       def find_user(username: params[:username])
-        User.find_by(username: username)
+        User.find_by!(username: username)
       end
     end
 
