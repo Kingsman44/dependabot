@@ -7,7 +7,6 @@ end
 
 require "sentry-ruby"
 require "sentry-rails"
-require "sentry-sidekiq"
 
 # rubocop:disable Metrics/BlockLength
 Sentry.init do |config|
@@ -32,13 +31,8 @@ Sentry.init do |config|
       else
         AppConfig.sentry_traces_sample_rate
       end
-    when /sidekiq/
-      case transaction_name
-      when /SidekiqAlive/
-        0.0
-      else
-        AppConfig.sentry_traces_sample_rate
-      end
+    when /active_job/
+      AppConfig.sentry_traces_sample_rate
     else
       0.0
     end

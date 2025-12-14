@@ -136,7 +136,7 @@ module Webhooks
     # @return [MergeRequest]
     def mr
       @mr ||= project.merge_requests.find_by(iid: mr_iid, state: "opened")
-    rescue Mongoid::Errors::DocumentNotFound
+    rescue ActiveRecord::RecordNotFound
       raise MrNotFoundError, "Not dependency update merge request"
     end
 

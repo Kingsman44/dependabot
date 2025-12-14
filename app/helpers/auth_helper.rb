@@ -18,7 +18,7 @@ module AuthHelper
       raise AuthError, "Unauthorized" unless user.authenticate(password)
 
       user
-    rescue Mongoid::Errors::DocumentNotFound
+    rescue ActiveRecord::RecordNotFound
       raise AuthError, "Unauthorized"
     end
   end

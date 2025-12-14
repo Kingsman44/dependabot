@@ -11,7 +11,7 @@ module V2
         # @return [void]
         def init_gitlab!
           Gitlab::ClientWithRetry.client_access_token = project.gitlab_access_token
-        rescue Mongoid::Errors::DocumentNotFound
+        rescue ActiveRecord::RecordNotFound
           ApplicationHelper.log(:warn, "Received webhook for unknown project: #{project_name}")
         end
 
