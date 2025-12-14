@@ -36,7 +36,7 @@ module V2
       params do
         requires :username, type: String, desc: "User name"
         requires :password, type: String, desc: "User password"
-        optional :role, type: String, desc: "User role", values: User::ROLES, default: "viewer"
+        optional :role, type: String, desc: "User role", values: -> { User::ROLES }, default: "viewer"
       end
       post do
         username = params[:username]

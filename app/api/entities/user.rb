@@ -3,7 +3,7 @@
 module Entities
   class User < Grape::Entity
     expose :username, documentation: { type: String, desc: "Username of registered user" }
-    expose :role, documentation: { type: String, desc: "Role of registered user: #{::User::ROLES}" }
+    expose :role, documentation: { type: String, desc: "Role of registered user" }
 
     # Example response
     #
