@@ -26,16 +26,4 @@ class User < ApplicationRecord
   def set_default_role
     self.role = "viewer"
   end
-
-  class Entity < Grape::Entity
-    expose :username, documentation: { type: String, desc: "Username of registered user" }
-    expose :role, documentation: { type: String, desc: "Role of registered user: #{ROLES}" }
-
-    # Example response
-    #
-    # @return [Hash]
-    def self.example_response
-      { username: "user", role: "viewer" }
-    end
-  end
 end

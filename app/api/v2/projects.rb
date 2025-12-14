@@ -20,7 +20,8 @@ module V2
     namespace :projects do
       desc "Get all projects" do
         detail "Return array of all projects registered for dependency updates"
-        success model: Project::Entity, examples: [Project::Entity.example_response], message: "Successful response"
+        success model: Entities::Project, examples: [Entities::Project.example_response],
+                message: "Successful response"
         is_array true
       end
       params do
@@ -32,7 +33,8 @@ module V2
 
       desc "Add project" do
         detail "Register project for dependency updates"
-        success model: Project::Entity, examples: Project::Entity.example_response, message: "Successful response"
+        success model: Entities::Project, examples: Entities::Project.example_response,
+                message: "Successful response"
         failure [{ code: 409, message: "Project already exists" }]
       end
       params do
@@ -49,7 +51,8 @@ module V2
       route_param :id, type: String, desc: "Project id or url encoded full path" do
         desc "Get single project" do
           detail "Return single project"
-          success model: Project::Entity, examples: Project::Entity.example_response, message: "Successful response"
+          success model: Entities::Project, examples: Entities::Project.example_response,
+                  message: "Successful response"
           failure [{ code: 404, message: "Project not found" }]
         end
         get do
@@ -58,7 +61,8 @@ module V2
 
         desc "Update project" do
           detail "Update project attributes"
-          success model: Project::Entity, examples: Project::Entity.example_response, message: "Successful response"
+          success model: Entities::Project, examples: Entities::Project.example_response,
+                  message: "Successful response"
           failure [{ code: 404, message: "Project not found" }]
         end
         params do
@@ -96,7 +100,8 @@ module V2
 
         desc "Sync project" do
           detail "Sync project configuration with GitLab"
-          success model: Project::Entity, examples: Project::Entity.example_response, message: "Successful response"
+          success model: Entities::Project, examples: Entities::Project.example_response,
+                  message: "Successful response"
           failure [{ code: 404, message: "Project not found" }]
         end
         post :sync do

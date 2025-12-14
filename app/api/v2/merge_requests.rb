@@ -26,8 +26,8 @@ module V2
       desc "Get all merge requests" do
         detail "Return array of all merge requests"
         is_array true
-        success model: MergeRequest::Entity,
-                examples: [MergeRequest::Entity.example_response],
+        success model: Entities::MergeRequest,
+                examples: [Entities::MergeRequest.example_response],
                 message: "Successful response"
       end
       params do
@@ -42,8 +42,8 @@ module V2
       route_param :id, type: String, desc: "Merge request id" do
         desc "Get single merge request" do
           detail "Return single merge request"
-          success model: MergeRequest::Entity,
-                  examples: MergeRequest::Entity.example_response,
+          success model: Entities::MergeRequest,
+                  examples: Entities::MergeRequest.example_response,
                   message: "Successful response"
         end
         get do
@@ -58,8 +58,8 @@ module V2
           desc "Get all merge requests" do
             detail "Return array of merge requests for a project"
             is_array true
-            success model: MergeRequest::Entity,
-                    examples: [MergeRequest::Entity.example_response],
+            success model: Entities::MergeRequest,
+                    examples: [Entities::MergeRequest.example_response],
                     message: "Successful response"
           end
           params do
