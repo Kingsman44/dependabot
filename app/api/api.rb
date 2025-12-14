@@ -7,7 +7,7 @@ class API < Grape::API
     error!(error.message, 400)
   end
   rescue_from ActiveRecord::RecordNotFound do |e|
-    error!(e.problem, 404)
+    error!(e.message.split(" with").first, 404)
   end
   rescue_from :all do |error|
     ApplicationHelper.log_error(error)
