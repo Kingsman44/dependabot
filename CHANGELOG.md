@@ -1,3 +1,31 @@
+## 3.74.0-alpha.1 (2025-12-14)
+
+### 📦 Dependency updates (5 changes)
+
+- [Bump dependabot-omnibus from 0.351.0 to 0.352.0](dependabot-gitlab/dependabot@545d525f076b7e884d1ad2b95c01f9955cb41d80) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4231
+- [Bump sass from 1.95.0 to 1.96.0](dependabot-gitlab/dependabot@7be58479b0cb5364bf3c147e27fd5ed5d688967b) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4229
+- [Bump json_schemer from 2.4.0 to 2.5.0](dependabot-gitlab/dependabot@e84668d2b4f5added9d8f5df2b9bf610b4ff53a5) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4218
+- [Bump sass from 1.94.2 to 1.95.0](dependabot-gitlab/dependabot@918a8f6adc0512f6fec816a85bec83167015df4e) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4216
+- [Update docker Docker tag to v29.1.2](dependabot-gitlab/dependabot@5739499cae7d277fbfe79cbe400aecf4d1996cc1) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4207
+
+### 📦🔧 Development dependency updates (10 changes)
+
+- [Bump @readme/openapi-parser from 5.2.1 to 5.3.1](dependabot-gitlab/dependabot@a44ff0cef66f3eac6b6b30d68de4028a7ae50fa3) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4230
+- [Bump allure-playwright from 3.4.2 to 3.4.3](dependabot-gitlab/dependabot@cabf18265e8092bbaafb67c9b7d8c7ba1ac3a70a) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4222
+- [Bump prettier from 3.7.3 to 3.7.4](dependabot-gitlab/dependabot@9a80ef1834e1e11a89d1a70e5031f87a60969c7d) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4228
+- [Bump allure from 3.0.0-beta.25 to 3.0.0-beta.27](dependabot-gitlab/dependabot@94b7dd4ffcccfd99598883aea71fc30f627c09c5) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4227
+- [Bump @types/node from 24.10.1 to 25.0.0](dependabot-gitlab/dependabot@0fd9329c2ae37202ba1195622d5449666bb0f9e6) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4226
+- [Bump faker from 3.5.2 to 3.5.3](dependabot-gitlab/dependabot@1c37237031466e8ce1503417048aef8d50a6ff0b) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4223
+- [Bump allure-js-commons from 3.4.2 to 3.4.3](dependabot-gitlab/dependabot@7dab227c69000f300d34cf4c24d62b78633773ec) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4221
+- [Bump typescript-eslint from 8.48.0 to 8.49.0](dependabot-gitlab/dependabot@7e6233bb2672f7e43c69c5a46b0c6ac380d812e0) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4217
+- [Bump prettier from 3.7.2 to 3.7.3](dependabot-gitlab/dependabot@37c7f3c0668f1dcd950799afd2adc6e9c08b47eb) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4213
+- [Bump prettier from 3.7.1 to 3.7.2](dependabot-gitlab/dependabot@c26c8d8e417fa08886f3015f3e522bd4158c2ff3) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4211
+
+### 🚀 Deployment changes (2 changes)
+
+- [Update k8s-tools](dependabot-gitlab/dependabot@a04fd1e5bc9ad3e34468daab430654fe0c1eb4df) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4224
+- [Bump hashicorp/kubernetes from 2.38.0 to 3.0.0 in /deploy](dependabot-gitlab/dependabot@9e822cc748b335936f78859f17b43ea792ccda1a) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4215
+
 ## 3.73.0-alpha.1 (2025-12-05)
 
 ### 📦 Dependency updates (3 changes)
