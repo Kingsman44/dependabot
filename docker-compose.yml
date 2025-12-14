@@ -30,8 +30,10 @@ x-environment: &environment_variables
   #
   SETTINGS__UPDATER_IMAGE_PATTERN: "${UPDATER_IMAGE_PATTERN:-andrcuns/dependabot-gitlab-%<package_ecosystem>s:3.74.0-alpha.1}"
   # Persistance
-  REDIS_URL: redis://redis:6379
-  MONGODB_URL: mongodb:27017
+  DB_HOST: postgres
+  DB_PORT: 5432
+  DB_USERNAME: postgres
+  DB_PASSWORD: ${DB_PASSWORD:-password}
   # Rails
   RAILS_ENV: production
   # https://dependabot-gitlab.gitlab.io/dependabot/config/environment.html#concurrency
@@ -101,22 +103,16 @@ x-updater:
     <<: *environment_variables
 
 services:
-  redis:
-    image: ${REDIS_IMAGE:-redis:8.2.1}
+  postgres:
+    image: ${POSTGRES_IMAGE:-postgres:18.0}
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-password}
+    ports:
+      - "5432:5432"
     volumes:
-      - redis-data:${REDIS_DATA_DIR:-/data}
+      - postgres-data:${POSTGRES_DATA_DIR:-/var/lib/postgresql/data}
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 2s
-      timeout: 2s
-      retries: 20
-
-  mongodb:
-    image: ${MONGODB_IMAGE:-mongo:8.0.15}
-    volumes:
-      - mongodb-data:${MONGODB_DATA_DIR:-/data/db}
-    healthcheck:
-      test: ["CMD-SHELL", "echo 'db.runCommand(\"ping\").ok' | mongosh 127.0.0.1:27017 --quiet"]
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 2s
       timeout: 2s
       retries: 20
@@ -140,7 +136,7 @@ services:
   migration:
     image: *base_image
     depends_on:
-      - mongodb
+      - postgres
     volumes:
       - cache:/home/dependabot/app/tmp/cache
     environment:
@@ -151,7 +147,7 @@ services:
   web:
     image: *base_image
     depends_on:
-      - redis
+      - postgres
       - migration
     volumes:
       - cache:/home/dependabot/app/tmp/cache
@@ -174,7 +170,7 @@ services:
   worker:
     image: *base_image
     depends_on:
-      - redis
+      - postgres
       - migration
     volumes:
       - cache:/home/dependabot/app/tmp/cache
@@ -187,11 +183,10 @@ services:
       DOCKER_TLS_VERIFY: 1
       SETTINGS__APP_COMPONENT: worker
       SETTINGS__UPDATER_TEMPLATE_PATH: ${UPDATER_TEMPLATE_PATH:-docker-compose.yml}
-      SETTINGS__SIDEKIQ_ALIVE_KEY_TTL:
     entrypoint: kube/compose-entrypoint.sh
-    command: sidekiq
+    command: bin/jobs
     healthcheck:
-      test: ["CMD", "curl", "-f", "localhost:7433/healthcheck"]
+      test: ["CMD", "pgrep", "-f", "solid_queue"]
       interval: 5s
       timeout: 2s
       retries: 25
@@ -211,8 +206,7 @@ services:
     command: rails background_tasks:run_post_deploy_tasks
 
 volumes:
-  redis-data:
-  mongodb-data:
+  postgres-data:
   cache:
   docker-images:
   docker-certs-ca:
