@@ -3,7 +3,7 @@
 RSpec.shared_context("with api helper") do
   let(:user) { create(:user, role: "viewer") }
   let(:with_basic_auth) { false }
-  let(:basic_auth) { "#{user.username}:#{user.password}" }
+  let(:basic_auth) { "#{user.username}:password123" }
 
   def api_get(uri, body = {})
     get(uri, params: json(body), headers: headers(nil))
