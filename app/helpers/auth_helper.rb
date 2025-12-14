@@ -14,8 +14,8 @@ module AuthHelper
                            .split(" ").last
                            .then { |encoded| Base64.decode64(encoded).split(":") }
 
-      user = User.find_by(username: username)
-      raise AuthError, "Unauthorized" unless user&.authenticate(password)
+      user = User.find_by!(username: username)
+      raise AuthError, "Unauthorized" unless user.authenticate(password)
 
       user
     rescue ActiveRecord::RecordNotFound
