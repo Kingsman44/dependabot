@@ -10,19 +10,10 @@ module Update
   # @!attribute message
   #   @return [String]
   #
-  class LogEntry
-    include Mongoid::Document
-    include Mongoid::Timestamps
+  class LogEntry < ApplicationRecord
+    self.table_name = "update_log_entries"
 
-    field :timestamp, type: DateTime
-    field :level, type: Integer
-    field :message, type: String
-
-    belongs_to :run, class_name: "Update::Run"
-
-    index({ created_at: 1 }, { expire_after_seconds: UpdaterConfig.expire_run_data })
-    index({ level: 1, timestamp: 1 })
-    index({ run_id: 1 })
+    belongs_to :run, class_name: "Update::Run", foreign_key: "update_run_id"
 
     class Entity < Grape::Entity
       format_with(:utc) { |dt| dt&.utc }
