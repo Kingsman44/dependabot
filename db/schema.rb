@@ -31,9 +31,9 @@ ActiveRecord::Schema[8.1].define(version: 2025_11_09_085136) do
     t.datetime "created_at", null: false
     t.string "dependency_file_dir", null: false
     t.string "directory", null: false
-    t.integer "iid", null: false
+    t.bigint "iid", null: false
     t.string "main_dependency"
-    t.integer "merge_request_id", null: false
+    t.bigint "merge_request_id", null: false
     t.string "package_ecosystem", null: false
     t.bigint "project_id", null: false
     t.boolean "squash"
@@ -60,16 +60,16 @@ ActiveRecord::Schema[8.1].define(version: 2025_11_09_085136) do
 
   create_table "projects", force: :cascade do |t|
     t.datetime "created_at", null: false
-    t.integer "forked_from_id"
+    t.bigint "forked_from_id"
     t.string "forked_from_name"
     t.text "gitlab_access_token"
     t.string "last_run_status"
     t.datetime "last_update_run_at"
     t.string "name", null: false
-    t.integer "project_id", null: false
+    t.bigint "project_id", null: false
     t.datetime "updated_at", null: false
     t.string "web_url"
-    t.integer "webhook_id"
+    t.bigint "webhook_id"
     t.index ["name"], name: "index_projects_on_name", unique: true
     t.index ["project_id"], name: "index_projects_on_project_id", unique: true
   end
@@ -153,7 +153,7 @@ ActiveRecord::Schema[8.1].define(version: 2025_11_09_085136) do
     t.string "severity", null: false
     t.string "summary"
     t.datetime "updated_at", null: false
-    t.integer "vulnerability_id", null: false
+    t.bigint "vulnerability_id", null: false
     t.text "vulnerable_version_range", default: [], array: true
     t.datetime "withdrawn_at"
     t.index ["package_ecosystem", "package", "vulnerability_id"], name: "index_vulnerabilities_on_ecosystem_package_id"
@@ -163,7 +163,7 @@ ActiveRecord::Schema[8.1].define(version: 2025_11_09_085136) do
   create_table "vulnerability_issues", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "directory", null: false
-    t.integer "iid", null: false
+    t.bigint "iid", null: false
     t.string "package", null: false
     t.string "package_ecosystem", null: false
     t.bigint "project_id", null: false

@@ -30,8 +30,6 @@ describe Mr::RecreateJob, type: :job do
     )
   end
 
-  it { is_expected.to be_retryable false }
-
   context "without errors", :integration do
     it "recreates merge request and replies mr status" do
       job.perform_now(project.name, mr.iid, discussion_id)

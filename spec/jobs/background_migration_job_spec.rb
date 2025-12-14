@@ -14,10 +14,8 @@ describe BackgroundMigrationJob, type: :job do
       .and_return(migrator)
   end
 
-  it { is_expected.to be_retryable false }
-
   it "queues job in low queue" do
-    expect { job.perform_later }.to enqueue_sidekiq_job.on("low")
+    expect { job.perform_later }.to have_enqueued_job(described_class).on_queue("low")
   end
 
   it "performs migrations" do
