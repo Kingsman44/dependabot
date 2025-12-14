@@ -34,7 +34,7 @@ class Project < ApplicationRecord
   has_many :merge_requests, dependent: :destroy
   has_many :vulnerability_issues, dependent: :destroy
   has_many :update_jobs, class_name: "Update::Job", dependent: :destroy
-  has_one :configuration, dependent: :destroy
+  has_one :configuration, dependent: :destroy, autosave: true
 
   # All open merge requests
   #
