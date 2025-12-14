@@ -31,7 +31,7 @@ module Dependabot
       def project
         @project ||= begin
           find_by = project_id.is_a?(Integer) ? { id: project_id } : { name: project_id }
-          Project.find_by(**find_by)
+          Project.find_by!(**find_by)
         end
       end
 
