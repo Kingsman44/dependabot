@@ -20,3 +20,4 @@
 - **Error handling**: Explicit rescue blocks, avoid silent failures, use specific exception classes
 - **Testing**: Use RSpec with factory_bot, max 15 lines per test, max 4 expectations, integration tag for DB tests
 - **JS/TS**: Semicolons, no trailing commas, 120 char line length, prefer const/let, Shopify ESLint config
+- **Comments**: Avoid describing obvious behavior of code that code itself makes clear

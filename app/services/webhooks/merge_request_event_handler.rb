@@ -36,7 +36,7 @@ module Webhooks
     # @param [String] state
     # @return [MergeRequest]
     def mr(state: "opened")
-      @mr ||= project.merge_requests.find_by(iid: mr_iid, state: state)
+      @mr ||= project.merge_requests.find_by!(iid: mr_iid, state: state)
     rescue ActiveRecord::RecordNotFound
       raise MrNotFoundError, "Not dependency update merge request"
     end

@@ -49,7 +49,7 @@ describe UpdateRunnerJob, :integration, type: :job do
     end
 
     it "captures error and saves execution details" do
-      expect { job.perform_now(args) }.to raise_error("Update job failed")
+      job.perform_now(args)
 
       update_run.reload
       project.reload

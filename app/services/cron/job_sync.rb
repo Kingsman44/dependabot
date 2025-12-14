@@ -33,12 +33,8 @@ module Cron
     #
     # @return [void]
     def sync_jobs
-      removed_jobs = project.update_jobs.where.not(
-        saved_project_jobs.map { |job| { package_ecosystem: job.package_ecosystem, directory: job.directory } }
-          .reduce(:or)
-      )
-
-      removed_jobs.destroy_all if removed_jobs.any?
+      job_ids_to_keep = saved_project_jobs.map(&:id)
+      project.update_jobs.where.not(id: job_ids_to_keep).destroy_all
     end
 
     # Persist project jobs
@@ -60,15 +56,15 @@ module Cron
       # TODO: With Solid Queue, recurring tasks will be configured via config/recurring.yml
       # For now, we just persist the Update::Job record
 
-      Update::Job.find_or_create_by!(
+      job = Update::Job.find_or_initialize_by(
         name: name,
         project: project,
         package_ecosystem: package_ecosystem,
         directory: directory
-      ).tap do |job|
-        job.cron = opts[:cron]
-        job.save!
-      end
+      )
+      job.cron = opts[:cron]
+      job.save!
+      job
     end
 
     # Cron job name

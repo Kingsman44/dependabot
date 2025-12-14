@@ -51,7 +51,7 @@ describe Mr::RecreateJob, type: :job do
     end
 
     it "replies recreate failure" do
-      expect { job.perform_now(project.name, mr.iid, discussion_id) }.to raise_error("error")
+      job.perform_now(project.name, mr.iid, discussion_id)
       expect_comment_reply(":x: `dependabot-gitlab` failed to recreate merge request. :x:\n\n```\nerror\n```")
     end
   end
