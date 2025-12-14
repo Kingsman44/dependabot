@@ -6,7 +6,7 @@ class UpdateRunnerJob < ApplicationJob
 
   queue_as :default
 
-  sidekiq_options retry: UpdaterConfig.job_retries
+  retry_on StandardError, wait: :polynomially_longer, attempts: UpdaterConfig.job_retries + 1
 
   # Trigger update runner
   #

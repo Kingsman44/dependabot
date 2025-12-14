@@ -17,7 +17,7 @@ module Mr
 
     queue_as :high
 
-    sidekiq_options retry: false
+    discard_on StandardError
 
     # Perform merge request rebase
     #

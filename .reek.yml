@@ -52,6 +52,7 @@ detectors:
       - h
       - k
       - v
+      - t
 
   UncommunicativeModuleName:
     accept:
@@ -62,6 +63,7 @@ detectors:
     exclude:
       - init_gitlab!
       - authenticate!
+      - validate_secrets!
 
 exclude_paths:
   - bin

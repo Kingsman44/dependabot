@@ -19,22 +19,17 @@ module Update
   #   @return [Boolean]
   # @!attribute status
   #   @return [String]
-  class Run
-    include Mongoid::Document
-    include Mongoid::Timestamps
+  class Run < ApplicationRecord
+    self.table_name = "update_runs"
 
     SUCCESS = "success"
     FAILED = "failed"
     WARNING = "warning"
     RUNNING = "running"
 
-    field :finished_at, type: DateTime
-    field :status, type: String
-
-    has_many :log_entries, class_name: "Update::LogEntry", dependent: :destroy
-    has_many :failures, class_name: "Update::Failure", dependent: :destroy
-
-    belongs_to :job, class_name: "Update::Job"
+    has_many :log_entries, class_name: "Update::LogEntry", dependent: :destroy, foreign_key: "update_run_id"
+    has_many :failures, class_name: "Update::Failure", dependent: :destroy, foreign_key: "update_run_id"
+    belongs_to :job, class_name: "Update::Job", foreign_key: "update_job_id"
 
     validates! :status, inclusion: { in: [SUCCESS, FAILED, WARNING, RUNNING] }
 

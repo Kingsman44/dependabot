@@ -9,7 +9,7 @@ module V2
       include ApplicationHelper
 
       def find_user(username: params[:username])
-        User.find_by(username: username)
+        User.find_by!(username: username)
       end
     end
 
@@ -40,7 +40,7 @@ module V2
         username = params[:username]
         user = find_user(username: username)
         error!("User already exists", 409) if user
-      rescue Mongoid::Errors::DocumentNotFound
+      rescue ActiveRecord::RecordNotFound
         log(:info, "Creating user '#{username}'")
         present User.create!(username: username, password: params[:password], role: params[:role])
       end
@@ -66,7 +66,7 @@ module V2
           requires :password, type: String, desc: "User password"
         end
         put do
-          present find_user.update_attributes!(password: params[:password])
+          present find_user.update!(password: params[:password])
         end
 
         desc "Remove user" do

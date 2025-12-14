@@ -3,7 +3,7 @@
 RSpec.shared_context("with api helper") do
   let(:user) { create(:user, role: "viewer") }
   let(:with_basic_auth) { false }
-  let(:basic_auth) { "#{user.username}:#{user.password}" }
+  let(:basic_auth) { "#{user.username}:password123" }
 
   def api_get(uri, body = {})
     get(uri, params: json(body), headers: headers(nil))
@@ -38,7 +38,7 @@ RSpec.shared_context("with api helper") do
   end
 
   def expect_entity_response(entity, object)
-    expect(response.body).to eq(entity.represent(object).to_json)
+    expect(response.body.force_encoding("UTF-8")).to eq(entity.represent(object).to_json)
   end
 
   def expect_paginated_response(total:, total_pages:)

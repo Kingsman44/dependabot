@@ -3,10 +3,6 @@
 # Load metrics only on web containers
 return unless AppConfig.app_component == "web" && AppConfig.metrics?
 
-ENV["YABEDA_SIDEKIQ_COLLECT_CLUSTER_METRICS"] = AppConfig.metrics_collect_sidekiq_cluster_info.to_s
-
-require "yabeda/sidekiq"
-
 Yabeda.configure do
   aggregation = { aggregation: :most_recent }
 

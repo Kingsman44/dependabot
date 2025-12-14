@@ -16,7 +16,7 @@ module ApplicationHelper
   # @return [Project]
   def find_project(raise_on_missing: false, **args)
     Project.find_by(**args)
-  rescue Mongoid::Errors::DocumentNotFound => e
+  rescue ActiveRecord::RecordNotFound => e
     raise e if raise_on_missing
 
     nil
