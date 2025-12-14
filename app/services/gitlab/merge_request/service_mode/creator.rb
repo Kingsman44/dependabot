@@ -21,7 +21,7 @@ module Gitlab
         def persist_mr
           ::MergeRequest.create!(
             project: project,
-            id: mr.id,
+            merge_request_id: mr.id,
             iid: mr.iid,
             web_url: mr.web_url,
             package_ecosystem: config_entry[:package_ecosystem],
@@ -44,7 +44,7 @@ module Gitlab
 
         # List of open superseded merge requests
         #
-        # @return [Mongoid::Criteria]
+        # @return [ActiveRecord::Relation]
         def superseded_mrs
           project.superseded_mrs(
             update_from: updated_dependency.previous_versions,

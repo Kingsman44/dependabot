@@ -11,7 +11,7 @@ module V2
         # @return [void]
         def init_gitlab!
           Gitlab::ClientWithRetry.client_access_token = project.gitlab_access_token
-        rescue Mongoid::Errors::DocumentNotFound
+        rescue ActiveRecord::RecordNotFound
           ApplicationHelper.log(:warn, "Received webhook for unknown project: #{project_name}")
         end
 
@@ -152,6 +152,7 @@ module V2
           work_item: -> { work_item }
         }
 
+        # TODO: define entities for responses
         present handlers.fetch(
           params[:object_kind].to_sym, -> { error!("Event '#{params[:object_kind]}' not supported", 400) }
         ).call

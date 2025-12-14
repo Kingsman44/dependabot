@@ -53,12 +53,7 @@ unless AppConfig.standalone?
     task(check_db: :environment) do
       include ApplicationHelper
 
-      Mongo::Logger.logger = Logger.new($stdout, level: :error)
-
-      Mongoid
-        .client(:default)
-        .database_names
-        .present?
+      ActiveRecord::Base.connection.execute("SELECT 1")
 
       log(:info, "DB connection functional!")
     rescue StandardError => e
@@ -66,37 +61,10 @@ unless AppConfig.standalone?
       exit(1)
     end
 
-    desc "Check redis connection"
-    task(check_redis: :environment) do
-      include ApplicationHelper
-
-      RedisClient.config(**AppConfig.redis_config).new_client.with do |redis|
-        redis.call("PING")
-        redis.close
-      end
-      log(:info, "Redis connection functional!")
-    rescue StandardError => e
-      log(:error, e.message)
-      exit(1)
-    end
-
-    desc "Check pending migrations"
-    task(check_migrations: :environment) do
-      include ApplicationHelper
-
-      migrator = Mongoid::Migrator.new(:up, "db/migrate")
-      pending_migrations = migrator.pending_migrations
-      next log(:info, "No migrations are pending!") if pending_migrations.empty?
-
-      raise("There are pending migrations: #{pending_migrations}")
-    rescue StandardError => e
-      log(:error, e.message)
-      exit(1)
-    end
-
     desc "Run background migrations"
     task(run_background_migrations: :environment) do
-      BackgroundMigrationJob.perform_now
+      # TODO: Implement background migrations with default ActiveRecord functionality
+      exit(1)
     end
   end
 

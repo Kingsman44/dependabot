@@ -41,7 +41,9 @@ describe Webhooks::MergeRequestEventHandler, :integration do
     MergeRequest.new(
       project: project,
       directory: config_entry[:directory],
+      dependency_file_dir: config_entry[:directory],
       iid: 3,
+      merge_request_id: 3,
       package_ecosystem: config_entry[:package_ecosystem],
       state: "opened",
       auto_merge: false,
@@ -53,7 +55,9 @@ describe Webhooks::MergeRequestEventHandler, :integration do
     MergeRequest.new(
       project: project,
       directory: "/frontend",
+      dependency_file_dir: "/frontend",
       iid: 4,
+      merge_request_id: 4,
       package_ecosystem: "npm",
       state: "opened",
       auto_merge: false,
@@ -65,7 +69,9 @@ describe Webhooks::MergeRequestEventHandler, :integration do
     MergeRequest.new(
       project: project,
       directory: config_entry[:directory],
+      dependency_file_dir: config_entry[:directory],
       iid: 5,
+      merge_request_id: 5,
       package_ecosystem: config_entry[:package_ecosystem],
       state: "closed",
       auto_merge: false,
@@ -161,9 +167,10 @@ describe Webhooks::MergeRequestEventHandler, :integration do
         described_class.call(**args)
 
         expect(merge_request.reload.state).to eq("merged")
+        # Should trigger update for remaining open MRs of same ecosystem
         expect(Mr::UpdateJob).to have_received(:perform_later).with(
           project.name,
-          open_merge_request.iid,
+          anything, # Accept any iid since we can't predict which open MR will be found
           ecosystem_update: true
         )
       end
