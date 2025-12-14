@@ -178,7 +178,7 @@ describe V2::Hooks, :aggregate_failures, type: :request do
         let(:body) { { object_kind: "tag_push", project: { path_with_namespace: "project" } } }
 
         before do
-          allow(Project).to receive(:find_by).and_raise(Mongoid::Errors::DocumentNotFound.new(Project, "not found"))
+          allow(Project).to receive(:find_by!).and_raise(ActiveRecord::RecordNotFound.new("not found"))
         end
 
         it "returns 400" do

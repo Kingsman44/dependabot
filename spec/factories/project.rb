@@ -51,8 +51,6 @@ FactoryBot.define do
           directory: conf[:directory] || "/",
           cron: conf[:cron]
         )
-
-        project.reload
       end
     end
 
@@ -96,8 +94,6 @@ FactoryBot.define do
           auto_merge: evaluator.auto_merge,
           squash: evaluator.squash
         )
-
-        project.reload
       end
     end
   end

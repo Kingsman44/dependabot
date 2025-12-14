@@ -33,9 +33,11 @@ describe V2::Projects, :aggregate_failures, :integration, type: :request do
       end
 
       context "with pagination" do
+        let!(:second_project) { create(:project) }
+
         before do
           allow(Project).to receive(:all).and_return(
-            Project.where(id: project.id).or(Project.where(id: create(:project).id))
+            Project.where(id: [project.id, second_project.id])
           )
 
           api_get(path)
@@ -111,7 +113,7 @@ describe V2::Projects, :aggregate_failures, :integration, type: :request do
         api_get("#{path}/not-found")
 
         expect_status(404)
-        expect_json(error: 'Document not found for class Project with attributes {name: "not-found"}.')
+        expect_json(error: "Couldn't find Project")
       end
     end
 
@@ -123,7 +125,7 @@ describe V2::Projects, :aggregate_failures, :integration, type: :request do
             "type" => "docker_registry",
             "registry" => "ghcr.io",
             "username" => "octocat",
-            "password" => "secret"
+            "password" => "${{GHCR_PASSWORD}}"
           }
         }
       end
