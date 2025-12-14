@@ -16,6 +16,7 @@ TestContainers.start!
 
 require_relative "../config/environment"
 require_relative "support/system/system_helper"
+require_relative "support/active_job_helpers"
 
 require "rspec/rails"
 
