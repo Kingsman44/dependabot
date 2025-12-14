@@ -31,7 +31,7 @@ module Webhooks
       Dependabot::Projects::Remover.call(project_name)
 
       "project removed successfully"
-    rescue Mongoid::Errors::DocumentNotFound
+    rescue ActiveRecord::RecordNotFound
       log(:debug, "Project #{project_name} not found!")
       nil
     end
@@ -42,13 +42,13 @@ module Webhooks
     def project_rename
       old_project = Project.find_by(name: old_project_name)
 
-      old_project.update_attributes!(name: project_name)
+      old_project.update!(name: project_name)
 
       Cron::JobRemover.call(old_project_name)
       Cron::JobSync.call(old_project)
 
       "project updated to #{project_name}"
-    rescue Mongoid::Errors::DocumentNotFound
+    rescue ActiveRecord::RecordNotFound
       log(:debug, "Project #{old_project_name} not found!")
       nil
     end

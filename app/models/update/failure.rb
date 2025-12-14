@@ -8,14 +8,10 @@ module Update
   # @!attribute backtrace
   #   @return [String]
   #
-  class Failure
-    include Mongoid::Document
+  class Failure < ApplicationRecord
+    self.table_name = "update_failures"
 
-    field :klass, type: String
-    field :message, type: String
-    field :backtrace, type: String
-
-    belongs_to :run, class_name: "Update::Run"
+    belongs_to :run, class_name: "Update::Run", foreign_key: "update_run_id"
 
     class Entity < Grape::Entity
       expose :klass, documentation: { type: String, desc: "Failure class" }

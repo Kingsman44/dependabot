@@ -26,7 +26,7 @@ describe "Users", :integration, type: :request do
       context "with pagination" do
         before do
           allow(User).to receive(:all).and_return(
-            User.where(username: user.username).or(username: create(:user).username)
+            User.where(username: user.username).or(User.where(username: create(:user).username))
           )
 
           api_get(path)

@@ -5,15 +5,47 @@
 # @!attribute updates
 #   @return [Array]
 # @!attribute registries
-#   @return [Registries]
-class Configuration
-  include Mongoid::Document
+#   @return [Hash]
+class Configuration < ApplicationRecord
+  belongs_to :project
 
-  field :forked, type: Boolean, default: false
-  field :updates, type: Array, default: []
-  field :registries, type: Registries, default: Registries.new({})
+  # Getter for updates that returns array with symbolized keys
+  #
+  # @return [Array<Hash>]
+  def updates
+    symbolize_entries(read_attribute(:updates) || [])
+  end
 
-  embedded_in :project
+  # Setter for updates
+  #
+  # @param [Array] value
+  # @return [void]
+  def updates=(value)
+    write_attribute(:updates, value)
+  end
+
+  # Getter for registries that returns a Registries object
+  #
+  # @return [Registries]
+  def registries
+    @registries ||= Registries.new(read_attribute(:registries) || {})
+  end
+
+  # Setter for registries that accepts Hash or Registries object
+  #
+  # @param [Hash, Registries] value
+  # @return [void]
+  def registries=(value)
+    @registries = nil
+    case value
+    when Hash
+      write_attribute(:registries, value)
+    when Registries
+      write_attribute(:registries, value.registries)
+    else
+      write_attribute(:registries, value)
+    end
+  end
 
   # Allowed registries for config entry
   #
@@ -42,14 +74,14 @@ class Configuration
   # @param [Hash] find_by
   # @return [Array<Hash>]
   def entries(**find_by)
-    entries = updates.select { |conf| find_by.all? { |key, value| conf[key] == value } }
+    entries = updates.select { |conf| find_by.all? { |key, value| conf[key] == value || conf[key.to_s] == value } }
 
-    updates_to_h(entries)
+    symbolize_entries(entries)
   end
 
   # Object comparator
   # @param [Configuration] other
-  # @return [Booelan]
+  # @return [Boolean]
   def ==(other)
     self.class == other.class && updates_eql?(updates, other.updates) && registries == other.registries
   end
@@ -62,17 +94,17 @@ class Configuration
   # @param [Array] other_updates
   # @return [Boolean]
   def updates_eql?(updates, other_updates)
-    updates_to_h(updates) == updates_to_h(other_updates)
+    symbolize_entries(updates) == symbolize_entries(other_updates)
   end
 
-  # Convert array of BSON documents to array of hashes
+  # Convert array entries to hashes with symbolized keys
   #
-  # @param [Array<Object>] updates
+  # @param [Array<Object>] entries
   # @return [Array<Hash>]
-  def updates_to_h(updates)
-    return updates unless updates.any? { |entry| entry.is_a?(BSON::Document) }
-
-    updates.map { |entry| entry.to_h.deep_symbolize_keys }
+  def symbolize_entries(entries)
+    entries.map do |entry|
+      entry.is_a?(Hash) ? entry.deep_symbolize_keys : entry
+    end
   end
 
   class Entity < Grape::Entity
