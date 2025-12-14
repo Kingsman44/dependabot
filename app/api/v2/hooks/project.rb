@@ -38,7 +38,7 @@ module V2
 
         # Handle comment hook event
         #
-        # @return [void]
+        # @return [Hash]
         def note
           Webhooks::CommentEventHandler.call(
             project_name: project_name,
@@ -144,18 +144,18 @@ module V2
       end
       post :hooks do
         handlers = {
-          push: -> { push },
-          merge_request: -> { merge_request },
-          pipeline: -> { pipeline },
-          note: -> { note },
-          issue: -> { issue },
-          work_item: -> { work_item }
+          push: [-> { push }, Entities::Project],
+          merge_request: [-> { merge_request }],
+          pipeline: [-> { pipeline }],
+          note: [-> { note }],
+          issue: [-> { issue }],
+          work_item: [-> { work_item }]
         }
+        handler, entity = handlers.fetch(
+          params[:object_kind].to_sym, [-> { error!("Event '#{params[:object_kind]}' not supported", 400) }]
+        )
 
-        # TODO: define entities for responses
-        present handlers.fetch(
-          params[:object_kind].to_sym, -> { error!("Event '#{params[:object_kind]}' not supported", 400) }
-        ).call
+        present handler.call, with: entity || Grape::Presenters::Presenter
       end
     end
   end
