@@ -28,7 +28,7 @@ module V2
         use :pagination_params
       end
       get do
-        present paginate(Project.all)
+        present paginate(Project.all), with: Entities::Project
       end
 
       desc "Add project" do
@@ -45,7 +45,7 @@ module V2
         error!("Project already exists", 409) if project(id: project_name)
       rescue ActiveRecord::RecordNotFound
         log(:info, "Registering project '#{project_name}'")
-        present create_or_sync_project(project_name: project_name, access_token: params[:gitlab_access_token])
+        present create_or_sync_project(project_name: project_name, access_token: params[:gitlab_access_token]), with: Entities::Project
       end
 
       route_param :id, type: String, desc: "Project id or url encoded full path" do
@@ -56,7 +56,7 @@ module V2
           failure [{ code: 404, message: "Project not found" }]
         end
         get do
-          present project
+          present project, with: Entities::Project
         end
 
         desc "Update project" do
@@ -86,7 +86,7 @@ module V2
           ))
           project.configuration.update!(**params[:configuration]) if params[:configuration]
 
-          present project
+          present project, with: Entities::Project
         end
 
         desc "Remove project" do
@@ -105,7 +105,7 @@ module V2
           failure [{ code: 404, message: "Project not found" }]
         end
         post :sync do
-          present create_or_sync_project(project_name: project.name)
+          present create_or_sync_project(project_name: project.name), with: Entities::Project
         end
       end
     end

@@ -29,16 +29,17 @@ describe V2::Projects, :aggregate_failures, :integration, type: :request do
         api_get(path)
 
         expect_status(200)
-        expect_entity_response(Project::Entity, [project])
+        expect_entity_response(Entities::Project, [project])
       end
 
       context "with pagination" do
         let!(:second_project) { create(:project) }
 
         before do
-          allow(Project).to receive(:all).and_return(
-            Project.where(id: [project.id, second_project.id])
-          )
+          allow(Project).to receive(:all).and_call_original
+          allow(Project).to receive(:all).and_wrap_original do |m|
+            m.call.where(id: [project.id, second_project.id])
+          end
 
           api_get(path)
         end
@@ -68,7 +69,7 @@ describe V2::Projects, :aggregate_failures, :integration, type: :request do
 
         it "creates project and jobs" do
           expect_status(201)
-          expect_entity_response(Project::Entity, project)
+          expect_entity_response(Entities::Project, project)
           expect(Cron::JobSync).to have_received(:call).with(project)
           expect(Dependabot::Projects::Creator).to have_received(:call).with(
             project.name,
@@ -99,14 +100,14 @@ describe V2::Projects, :aggregate_failures, :integration, type: :request do
         api_get("#{path}/#{CGI.escape(project.name)}")
 
         expect_status(200)
-        expect_entity_response(Project::Entity, project)
+        expect_entity_response(Entities::Project, project)
       end
 
       it "returns single project using project id" do
         api_get("#{path}/#{project.id}")
 
         expect_status(200)
-        expect_entity_response(Project::Entity, project)
+        expect_entity_response(Entities::Project, project)
       end
 
       it "returns 404 when project is not found" do
@@ -140,7 +141,7 @@ describe V2::Projects, :aggregate_failures, :integration, type: :request do
         project.reload
 
         expect_status(200)
-        expect_entity_response(Project::Entity, project)
+        expect_entity_response(Entities::Project, project)
         expect(project.name).to eq(new_name)
         expect(project.configuration.registries).to eq(Registries.new(registries))
       end
@@ -172,7 +173,7 @@ describe V2::Projects, :aggregate_failures, :integration, type: :request do
       it "syncs project" do
         expect(Dependabot::Projects::Creator).to have_received(:call).with(project.name, access_token: nil)
         expect(Cron::JobSync).to have_received(:call).with(project)
-        expect_entity_response(Project::Entity, project)
+        expect_entity_response(Entities::Project, project)
       end
     end
   end

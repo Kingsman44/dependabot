@@ -36,7 +36,7 @@ module V2
       end
       get do
         mrs = mr_filter_args.any? ? MergeRequest.where(**mr_filter_args) : MergeRequest.all
-        present paginate(mrs)
+        present paginate(mrs), with: Entities::MergeRequest
       end
 
       route_param :id, type: String, desc: "Merge request id" do
@@ -47,7 +47,7 @@ module V2
                   message: "Successful response"
         end
         get do
-          present MergeRequest.find_by(id: params[:id])
+          present MergeRequest.find_by(id: params[:id]), with: Entities::MergeRequest
         end
       end
     end
@@ -68,7 +68,7 @@ module V2
           end
           get do
             mrs = mr_filter_args.any? ? project.merge_requests.where(**mr_filter_args) : project.merge_requests
-            present paginate(mrs)
+            present paginate(mrs), with: Entities::MergeRequest
           end
         end
       end

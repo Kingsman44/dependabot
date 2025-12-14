@@ -24,7 +24,7 @@ module V2
         use :pagination_params
       end
       get do
-        present paginate(User.all)
+        present paginate(User.all), with: Entities::User
       end
 
       desc "Add user" do
@@ -44,7 +44,7 @@ module V2
         error!("User already exists", 409) if user
       rescue ActiveRecord::RecordNotFound
         log(:info, "Creating user '#{username}'")
-        present User.create!(username: username, password: params[:password], role: params[:role])
+        present User.create!(username: username, password: params[:password], role: params[:role]), with: Entities::User
       end
 
       route_param :username, type: String, desc: "User name" do
@@ -55,7 +55,9 @@ module V2
           failure [{ code: 404, message: "User not found" }]
         end
         get do
-          next present(find_user) if no_auth || current_user.admin? || current_user.username == params[:username]
+          if no_auth || current_user.admin? || current_user.username == params[:username]
+            next present(find_user, with: Entities::User)
+          end
 
           error!("Admin access required", 403)
         end
@@ -70,7 +72,9 @@ module V2
           requires :password, type: String, desc: "User password"
         end
         put do
-          present find_user.update!(password: params[:password])
+          user = find_user
+          user.update!(password: params[:password])
+          present user, with: Entities::User
         end
 
         desc "Remove user" do

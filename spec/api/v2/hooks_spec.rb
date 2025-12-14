@@ -45,7 +45,7 @@ describe V2::Hooks, :aggregate_failures, type: :request do
           receive_webhook
 
           expect_status(201)
-          expect_entity_response(Project::Entity, project)
+          expect_entity_response(Entities::Project, project)
           expect(Webhooks::PushEventHandler).to have_received(:call).with(
             project_name: project.name,
             commits: body[:commits]

@@ -38,7 +38,10 @@ RSpec.shared_context("with api helper") do
   end
 
   def expect_entity_response(entity, object)
-    expect(response.body.force_encoding("UTF-8")).to eq(entity.represent(object).to_json)
+    expected = JSON.parse(entity.represent(object).to_json)
+    actual = JSON.parse(response.body.force_encoding("UTF-8"))
+
+    expect(actual).to eq(expected)
   end
 
   def expect_paginated_response(total:, total_pages:)

@@ -152,6 +152,7 @@ module V2
           work_item: -> { work_item }
         }
 
+        # TODO: define entities for responses
         present handlers.fetch(
           params[:object_kind].to_sym, -> { error!("Event '#{params[:object_kind]}' not supported", 400) }
         ).call
