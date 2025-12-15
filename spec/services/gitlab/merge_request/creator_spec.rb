@@ -56,7 +56,7 @@ describe Gitlab::MergeRequest::Creator, :integration do
   let(:approvers) { [12] }
 
   let(:mr_db) { create_mr(:build, "opened") }
-  let(:mr) { Gitlab::ObjectifiedHash.new(id: mr_db.merge_request_id, iid: mr_db.iid, web_url: "mr-url", created_at: Time.zone.now) }
+  let(:mr) { Gitlab::ObjectifiedHash.new(id: mr_db.id, iid: mr_db.iid, web_url: "mr-url", created_at: Time.zone.now) }
 
   let(:updated_dependency) do
     Dependabot::UpdatedDependency.new(
@@ -157,7 +157,7 @@ describe Gitlab::MergeRequest::Creator, :integration do
     it "creates and persists merge request" do
       expect(creator_call).to eq(mr)
 
-      expected_attributes = MergeRequest.find_by(project: project, merge_request_id: mr.id)
+      expected_attributes = MergeRequest.find_by(project: project, id: mr.id)
                                         .attributes.except(*filtered_attributes)
 
       expect(expected_attributes).to eq(mr_db.attributes.except(*filtered_attributes))

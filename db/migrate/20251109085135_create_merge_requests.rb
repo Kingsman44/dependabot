@@ -2,9 +2,10 @@
 
 class CreateMergeRequests < ActiveRecord::Migration[8.1]
   def change
-    create_table :merge_requests do |t|
+    create_table :merge_requests, id: false do |t|
       t.references :project, null: false, foreign_key: true
-      t.bigint :merge_request_id, null: false
+
+      t.bigint :id, null: false, primary_key: true
       t.bigint :iid, null: false
       t.string :package_ecosystem, null: false
       t.string :directory, null: false

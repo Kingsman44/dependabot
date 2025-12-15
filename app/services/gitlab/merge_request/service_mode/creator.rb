@@ -21,7 +21,7 @@ module Gitlab
         def persist_mr
           ::MergeRequest.create!(
             project: project,
-            merge_request_id: mr.id,
+            id: mr.id,
             iid: mr.iid,
             web_url: mr.web_url,
             package_ecosystem: config_entry[:package_ecosystem],

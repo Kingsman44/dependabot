@@ -33,7 +33,6 @@ ActiveRecord::Schema[8.1].define(version: 2025_11_09_085136) do
     t.string "directory", null: false
     t.bigint "iid", null: false
     t.string "main_dependency"
-    t.bigint "merge_request_id", null: false
     t.string "package_ecosystem", null: false
     t.bigint "project_id", null: false
     t.boolean "squash"

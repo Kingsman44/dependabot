@@ -2,7 +2,7 @@
 
 FactoryBot.define do
   factory :merge_request do
-    merge_request_id { Faker::Number.number(digits: 10) }
+    id { Faker::Number.number(digits: 10) }
     iid { Faker::Number.number(digits: 10) }
     package_ecosystem { "bundler" }
     directory { "/" }
