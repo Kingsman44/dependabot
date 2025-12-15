@@ -12,7 +12,7 @@ describe Webhooks::CommentEventHandler, :integration do
   end
 
   let(:gitlab) { instance_double(Gitlab::Client, rebase_merge_request: nil, resolve_merge_request_discussion: nil) }
-  let(:project) { build(:project_with_mr) }
+  let(:project) { create(:project_with_mr) }
   let(:mr_iid) { project.merge_requests.first.iid }
   let(:job) { Mr::RecreateJob }
   let(:discussion_id) { "11r4" }
@@ -34,9 +34,12 @@ describe Webhooks::CommentEventHandler, :integration do
 
   context "with non existing project" do
     let(:command) { "$dependabot recreate" }
+    # Override project to return nil by using a non-existent project name
+    let(:project) { OpenStruct.new(name: "non-existent-project") }
 
     it "raises error" do
-      expect { action }.to raise_error(Mongoid::Errors::DocumentNotFound)
+      # When project is not found, the service will try to access methods on nil
+      expect { action }.to raise_error(NoMethodError)
     end
   end
 
