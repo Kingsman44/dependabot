@@ -5,11 +5,9 @@ module Entities
     class Job < Grape::Entity
       format_with(:utc) { |dt| dt&.utc }
 
-      expose :id, documentation: { type: String, desc: "Job id" } do |job, _options|
-        job.id.to_s
-      end
+      expose :id, documentation: { type: String, desc: "Job id" }
       expose :project_id, documentation: { type: Integer, desc: "Project ID" } do |job, _options|
-        job.project.project_id
+        job.project.id
       end
       expose :project_name, documentation: { type: String, desc: "Project name" } do |job, _options|
         job.project.name
@@ -30,7 +28,7 @@ module Entities
       # @return [Hash]
       def self.example_response
         {
-          id: "5d5b5c5d5e5f5a5b5c5d5e5f",
+          id: 1,
           name: "project_name:package_ecosystem:directory",
           package_ecosystem: "npm",
           directory: "/",

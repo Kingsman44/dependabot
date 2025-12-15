@@ -4,7 +4,7 @@
 
 # Gitlab project
 #
-# @!attribute project_id
+# @!attribute id
 #   @return [Integer]
 # @!attribute name
 #   @return [String]
@@ -98,7 +98,7 @@ class Project < ApplicationRecord
   # @return [Hash]
   def to_hash
     {
-      id: project_id,
+      id: id,
       name: name,
       forked_from_id: forked_from_id,
       forked_from_name: forked_from_name,

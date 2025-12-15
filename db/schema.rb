@@ -66,12 +66,10 @@ ActiveRecord::Schema[8.1].define(version: 2025_11_09_085136) do
     t.string "last_run_status"
     t.datetime "last_update_run_at"
     t.string "name", null: false
-    t.bigint "project_id", null: false
     t.datetime "updated_at", null: false
     t.string "web_url"
     t.bigint "webhook_id"
     t.index ["name"], name: "index_projects_on_name", unique: true
-    t.index ["project_id"], name: "index_projects_on_project_id", unique: true
   end
 
   create_table "sessions", force: :cascade do |t|

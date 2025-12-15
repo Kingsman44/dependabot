@@ -66,7 +66,7 @@ module Dependabot
       #
       # @return [Project]
       def save_project
-        project.project_id = gitlab_project.id
+        project.id = gitlab_project.id
         project.web_url = gitlab_project.web_url
         update_configuration if config
         project.gitlab_access_token = access_token if access_token

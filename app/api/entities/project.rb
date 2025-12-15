@@ -2,9 +2,7 @@
 
 module Entities
   class Project < Grape::Entity
-    expose :id, documentation: { type: Integer, desc: "Project ID" } do |project, _options|
-      project.project_id
-    end
+    expose :id, documentation: { type: Integer, desc: "Project ID" }
     expose :name, documentation: { type: String, desc: "Project full path" }
     expose :forked_from_id, documentation: { type: Integer, desc: "Forked from project ID" }
     expose :forked_from_name, documentation: { type: String, desc: "Forked from project full path" }

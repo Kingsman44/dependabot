@@ -32,7 +32,7 @@ describe Dependabot::Projects::Creator, :integration do
 
   let(:gitlab_project) do
     Gitlab::ObjectifiedHash.new(
-      id: project.project_id,
+      id: project.id,
       web_url: "project-url",
       default_branch: branch,
       forked_from_project: { id: 1 },

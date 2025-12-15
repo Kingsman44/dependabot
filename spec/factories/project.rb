@@ -24,7 +24,7 @@ FactoryBot.define do
       unique_name { Faker::Alphanumeric.unique.alpha(number: 15) }
     end
 
-    project_id { Faker::Number.number(digits: 7) }
+    id { Faker::Number.number(digits: 7) }
     name { namespace.present? ? "#{namespace}/#{unique_name}" : unique_name }
     web_url { "#{AppConfig.gitlab_url}/#{name}" }
 
