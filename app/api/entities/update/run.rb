@@ -15,7 +15,7 @@ module Entities
       # @return [Hash]
       def self.example_response
         {
-          id: "5d5b5c5d5e5f5a5b5c5d5e5f",
+          id: 1,
           created_at: Time.zone.now.utc,
           finished_at: Time.zone.now.utc,
           status: "success"
