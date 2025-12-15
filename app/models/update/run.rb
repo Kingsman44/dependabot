@@ -27,9 +27,11 @@ module Update
     WARNING = "warning"
     RUNNING = "running"
 
-    has_many :log_entries, class_name: "Update::LogEntry", dependent: :destroy, foreign_key: "update_run_id"
-    has_many :failures, class_name: "Update::Failure", dependent: :destroy, foreign_key: "update_run_id"
-    belongs_to :job, class_name: "Update::Job", foreign_key: "update_job_id"
+    has_many :log_entries, class_name: "Update::LogEntry", dependent: :destroy, foreign_key: "update_run_id",
+                           inverse_of: :run
+    has_many :failures, class_name: "Update::Failure", dependent: :destroy, foreign_key: "update_run_id",
+                        inverse_of: :run
+    belongs_to :job, class_name: "Update::Job", foreign_key: "update_job_id", inverse_of: :runs
 
     validates! :status, inclusion: { in: [SUCCESS, FAILED, WARNING, RUNNING] }
 

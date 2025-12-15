@@ -20,7 +20,7 @@ module Update
 
     belongs_to :project
 
-    has_many :runs, class_name: "Update::Run", dependent: :destroy, foreign_key: "update_job_id"
+    has_many :runs, class_name: "Update::Run", dependent: :destroy, foreign_key: "update_job_id", inverse_of: :job
 
     validates! :name, presence: true, uniqueness: { message: "'%<value>s' has already been taken" }
 

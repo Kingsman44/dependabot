@@ -13,6 +13,6 @@ module Update
   class LogEntry < ApplicationRecord
     self.table_name = "update_log_entries"
 
-    belongs_to :run, class_name: "Update::Run", foreign_key: "update_run_id"
+    belongs_to :run, class_name: "Update::Run", foreign_key: "update_run_id", inverse_of: :log_entries
   end
 end
