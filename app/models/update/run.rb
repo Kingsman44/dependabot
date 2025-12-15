@@ -5,20 +5,24 @@
 module Update
   # Dependency update run
   #
+  # @!attribute id
+  #   @return [Integer]
   # @!attribute created_at
   #   @return [DateTime]
   # @!attribute updated_at
   #   @return [DateTime]
+  # @!attribute finished_at
+  #   @return [DateTime]
+  # @!attribute status
+  #   @return [String]
+  # @!attribute update_job_id
+  #   @return [Integer]
   # @!attribute job
   #   @return [Update::Job]
   # @!attribute log_entries
   #   @return [Array<LogEntry>]
   # @!attribute failures
   #   @return [Array<Failure>]
-  # @!attribute failed
-  #   @return [Boolean]
-  # @!attribute status
-  #   @return [String]
   class Run < ApplicationRecord
     self.table_name = "update_runs"
 

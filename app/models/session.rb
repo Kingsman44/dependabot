@@ -1,5 +1,23 @@
 # frozen_string_literal: true
 
+# User session
+#
+# @!attribute id
+#   @return [Integer]
+# @!attribute created_at
+#   @return [DateTime]
+# @!attribute updated_at
+#   @return [DateTime]
+# @!attribute ip_address
+#   @return [String]
+# @!attribute remember_token
+#   @return [String]
+# @!attribute user_agent
+#   @return [String]
+# @!attribute user_id
+#   @return [Integer]
+# @!attribute user
+#   @return [User]
 class Session < ApplicationRecord
   belongs_to :user
 

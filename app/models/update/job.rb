@@ -3,14 +3,26 @@
 module Update
   # Dependency update job
   #
+  # @!attribute id
+  #   @return [Integer]
+  # @!attribute created_at
+  #   @return [DateTime]
+  # @!attribute updated_at
+  #   @return [DateTime]
+  # @!attribute cron
+  #   @return [String]
+  # @!attribute dependency_files
+  #   @return [Array<String>]
+  # @!attribute directory
+  #   @return [String]
+  # @!attribute enabled
+  #   @return [Boolean]
   # @!attribute name
   #   @return [String]
   # @!attribute package_ecosystem
   #   @return [String]
-  # @!attribute directory
-  #   @return [String]
-  # @!attribute cron
-  #   @return [String]
+  # @!attribute project_id
+  #   @return [Integer]
   # @!attribute project
   #   @return [Project]
   # @!attribute runs

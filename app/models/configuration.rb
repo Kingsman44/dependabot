@@ -2,10 +2,22 @@
 
 # Configuration object
 #
+# @!attribute id
+#   @return [Integer]
+# @!attribute created_at
+#   @return [DateTime]
+# @!attribute updated_at
+#   @return [DateTime]
+# @!attribute forked
+#   @return [Boolean]
+# @!attribute project_id
+#   @return [Integer]
 # @!attribute updates
 #   @return [Array]
 # @!attribute registries
 #   @return [Hash]
+# @!attribute project
+#   @return [Project]
 class Configuration < ApplicationRecord
   belongs_to :project
 

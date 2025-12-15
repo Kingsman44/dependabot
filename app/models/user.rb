@@ -1,5 +1,21 @@
 # frozen_string_literal: true
 
+# User account
+#
+# @!attribute id
+#   @return [Integer]
+# @!attribute created_at
+#   @return [DateTime]
+# @!attribute updated_at
+#   @return [DateTime]
+# @!attribute password_digest
+#   @return [String]
+# @!attribute role
+#   @return [String]
+# @!attribute username
+#   @return [String]
+# @!attribute sessions
+#   @return [Array<Session>]
 class User < ApplicationRecord
   ROLES = %w[admin viewer].freeze
 

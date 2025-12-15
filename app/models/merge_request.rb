@@ -1,5 +1,51 @@
 # frozen_string_literal: true
 
+# Merge request for dependency updates
+#
+# @!attribute id
+#   @return [Integer]
+# @!attribute auto_merge
+#   @return [Boolean]
+# @!attribute branch
+#   @return [String]
+# @!attribute commit_message
+#   @return [String]
+# @!attribute created_at
+#   @return [DateTime]
+# @!attribute updated_at
+#   @return [DateTime]
+# @!attribute dependency_file_dir
+#   @return [String]
+# @!attribute directory
+#   @return [String]
+# @!attribute iid
+#   @return [Integer]
+# @!attribute main_dependency
+#   @return [String]
+# @!attribute package_ecosystem
+#   @return [String]
+# @!attribute project_id
+#   @return [Integer]
+# @!attribute squash
+#   @return [Boolean]
+# @!attribute state
+#   @return [String]
+# @!attribute target_branch
+#   @return [String]
+# @!attribute target_project_id
+#   @return [String]
+# @!attribute update_from
+#   @return [String]
+# @!attribute update_to
+#   @return [String]
+# @!attribute vulnerability_severities
+#   @return [Array<String>]
+# @!attribute web_url
+#   @return [String]
+# @!attribute project
+#   @return [Project]
+# @!attribute vulnerabilities
+#   @return [Array<Vulnerability>]
 class MergeRequest < ApplicationRecord
   belongs_to :project
 
