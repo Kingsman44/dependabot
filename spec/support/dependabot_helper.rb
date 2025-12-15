@@ -76,7 +76,7 @@ RSpec.shared_context("with dependabot helper") do
         "type" => "docker_registry",
         "registry" => "registry.hub.docker.com",
         "username" => "octocat",
-        "password" => "password"
+        "password" => "${{DOCKERHUB_PASSWORD}}"
       }
     }
   end
