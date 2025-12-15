@@ -7,10 +7,6 @@ class MergeRequest < ApplicationRecord
 
   before_save :update_metadata
 
-  def vulnerability_ids
-    vulnerabilities.pluck(:id)
-  end
-
   def source_branch
     branch
   end
