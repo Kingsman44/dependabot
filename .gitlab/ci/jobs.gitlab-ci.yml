@@ -128,14 +128,12 @@ include:
   stage: test
   extends: .ruby_runner
   services:
-    - name: redis:8.4.0
-      alias: redis
-    - name: mongo:8.2.2
-      alias: mongodb
+    - name: postgres:18.0
+      alias: postgres
   variables:
-    REDIS_URL: redis://redis:6379
-    REDIS_PASSWORD: $REDIS_PASSWORD
-    MONGODB_URL: mongodb:27017
+    POSTGRES_PASSWORD: default
+    POSTGRES_DB: dependabot_test
+    DB_HOST: postgres
     MAX_ROWS: 5
     OUTPUT_STYLE: block
     COVERAGE: "true"
@@ -361,10 +359,8 @@ include:
       alias: wiremock
     - name: ${GOGS_IMAGE}
       alias: gogs
-    - name: redis:8.4.0
-      alias: redis
-    - name: mongo:8.2.2
-      alias: mongodb
+    - name: postgres:18.0
+      alias: postgres
   variables:
     FF_NETWORK_PER_BUILD: "true"
     MOCK_URL: https://wiremock

@@ -1,20 +1,13 @@
 services:
-  redis:
-    image: redis:8.2.2
+  postgres:
+    image: postgres:18.0
     ports:
-      - 6379:6379
+      - 5432:5432
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-default}
+      POSTGRES_DB: dependabot_test
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 1s
-      timeout: 2s
-      retries: 10
-
-  mongodb:
-    image: mongo:8.0.15
-    ports:
-      - 27017:27017
-    healthcheck:
-      test: ["CMD-SHELL", "echo 'db.runCommand(\"ping\").ok' | mongosh 127.0.0.1:27017 --quiet"]
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 1s
       timeout: 2s
       retries: 10

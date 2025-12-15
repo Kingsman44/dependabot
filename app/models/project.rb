@@ -4,7 +4,7 @@
 
 # Gitlab project
 #
-# @!attribute id
+# @!attribute project_id
 #   @return [Integer]
 # @!attribute name
 #   @return [String]
@@ -26,33 +26,15 @@
 #   @return [Array<Update::Job>]
 # @!attribute configuration
 #   @return [Configuration]
-class Project
-  include Mongoid::Document
-
+class Project < ApplicationRecord
   paginates_per 10
 
-  unalias_attribute :id
-
-  field :name, type: String
-  field :id, type: Integer
-  field :forked_from_id, type: Integer
-  field :forked_from_name, type: String
-  field :webhook_id, type: Integer
-  field :web_url, type: String
-  field :gitlab_access_token, type: EncryptedString
-
-  field :last_run_status, type: String
-  field :last_update_run_at, type: DateTime
+  encrypts :gitlab_access_token, deterministic: false
 
   has_many :merge_requests, dependent: :destroy
   has_many :vulnerability_issues, dependent: :destroy
   has_many :update_jobs, class_name: "Update::Job", dependent: :destroy
-
-  embeds_one :configuration
-
-  index({ id: 1 }, { unique: true })
-  index({ name: 1 }, { unique: true })
-  index(name: "text")
+  has_one :configuration, dependent: :destroy, autosave: true
 
   # All open merge requests
   #
@@ -75,7 +57,6 @@ class Project
   def open_dependency_merge_requests(dependency_name, directory)
     merge_requests
       .where(main_dependency: dependency_name, dependency_file_dir: directory, state: "opened")
-      .compact
   end
 
   # Open superseded merge requests
@@ -93,8 +74,7 @@ class Project
         dependency_file_dir: directory,
         state: "opened"
       )
-      .not(iid: mr_iid)
-      .compact
+      .where.not(iid: mr_iid)
   end
 
   # Open vulnerability issues
@@ -118,7 +98,7 @@ class Project
   # @return [Hash]
   def to_hash
     {
-      id: id,
+      id: project_id,
       name: name,
       forked_from_id: forked_from_id,
       forked_from_name: forked_from_name,
@@ -126,30 +106,5 @@ class Project
       web_url: web_url,
       configuration: configuration&.updates
     }
-  end
-
-  class Entity < Grape::Entity
-    expose :id, documentation: { type: Integer, desc: "Project ID" }
-    expose :name, documentation: { type: String, desc: "Project full path" }
-    expose :forked_from_id, documentation: { type: Integer, desc: "Forked from project ID" }
-    expose :forked_from_name, documentation: { type: String, desc: "Forked from project full path" }
-    expose :webhook_id, documentation: { type: Integer, desc: "Project webhook ID" }
-    expose :web_url, documentation: { type: String, desc: "Project web URL" }
-    expose :configuration, using: Configuration::Entity
-
-    # Example response hash
-    #
-    # @return [Hash]
-    def self.example_response
-      {
-        id: 1,
-        name: "foo/bar",
-        forked_from_id: 2,
-        forked_from_name: nil,
-        webhook_id: 3,
-        web_url: "https://gitlab.com/foo/bar",
-        configuration: Configuration::Entity.example_response
-      }
-    end
   end
 end
