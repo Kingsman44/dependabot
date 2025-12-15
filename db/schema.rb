@@ -150,11 +150,9 @@ ActiveRecord::Schema[8.1].define(version: 2025_11_09_085136) do
     t.string "severity", null: false
     t.string "summary"
     t.datetime "updated_at", null: false
-    t.bigint "vulnerability_id", null: false
     t.text "vulnerable_version_range", default: [], array: true
     t.datetime "withdrawn_at"
-    t.index ["package_ecosystem", "package", "vulnerability_id"], name: "index_vulnerabilities_on_ecosystem_package_id"
-    t.index ["vulnerability_id"], name: "index_vulnerabilities_on_vulnerability_id", unique: true
+    t.index ["package_ecosystem", "package", "id"], name: "index_vulnerabilities_on_ecosystem_package_id"
   end
 
   create_table "vulnerability_issues", force: :cascade do |t|

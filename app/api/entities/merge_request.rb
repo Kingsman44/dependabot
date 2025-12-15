@@ -21,7 +21,7 @@ module Entities
       type: "Array",
       desc: "IDs of vulnerabilities fixed by merge request"
     } do |mr, _options|
-      mr.vulnerabilities.pluck(:vulnerability_id)
+      mr.vulnerabilities.pluck(:id)
     end
     expose :vulnerability_severities, documentation: {
       type: "Array",
