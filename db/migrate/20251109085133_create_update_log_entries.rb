@@ -11,6 +11,6 @@ class CreateUpdateLogEntries < ActiveRecord::Migration[8.1]
       t.timestamps
     end
 
-    add_index :update_log_entries, [:level, :timestamp]
+    add_index :update_log_entries, %i[level timestamp]
   end
 end

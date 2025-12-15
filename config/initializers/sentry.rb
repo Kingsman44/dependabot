@@ -8,7 +8,6 @@ end
 require "sentry-ruby"
 require "sentry-rails"
 
-# rubocop:disable Metrics/BlockLength
 Sentry.init do |config|
   config.enabled_environments = ["production"]
   config.release = "dependabot-gitlab@#{ENV['APP_VERSION']}"
@@ -38,8 +37,6 @@ Sentry.init do |config|
     end
   end
 end
-# rubocop:enable Metrics/BlockLength
-
 Sentry.configure_scope do |scope|
   scope.add_event_processor do |event, _hint|
     ApplicationHelper.execution_context.each { |key, value| event.tags[key] = value }
