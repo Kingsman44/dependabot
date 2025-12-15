@@ -5,7 +5,7 @@ module Entities
     class Job < Grape::Entity
       format_with(:utc) { |dt| dt&.utc }
 
-      expose :id, documentation: { type: String, desc: "Job id" }
+      expose :id, documentation: { type: Integer, desc: "Job id" }
       expose :project_id, documentation: { type: Integer, desc: "Project ID" } do |job, _options|
         job.project.id
       end

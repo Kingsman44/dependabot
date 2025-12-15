@@ -5,9 +5,7 @@ module Entities
     class Run < Grape::Entity
       format_with(:utc) { |dt| dt&.utc }
 
-      expose :id, documentation: { type: String, desc: "Run id" } do |run, _options|
-        run.id.to_s
-      end
+      expose :id, documentation: { type: Integer, desc: "Run id" }
       expose :status, documentation: { type: String, desc: "Run status" }
       expose :created_at, format_with: :utc, documentation: { type: DateTime, desc: "Run created at" }
       expose :finished_at, format_with: :utc, documentation: { type: DateTime, desc: "Run finished at" }
