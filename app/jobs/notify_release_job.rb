@@ -7,7 +7,7 @@ class NotifyReleaseJob < ApplicationJob
 
   queue_as :low
 
-  sidekiq_options retry: false
+  discard_on StandardError
 
   # Trigger package updates
   #

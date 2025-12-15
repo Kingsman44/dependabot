@@ -31,7 +31,7 @@ class SessionsController < ApplicationController
 
   def authenticate_user
     User.authenticate_by(params.permit(:username, :password))
-  rescue Mongoid::Errors::DocumentNotFound
+  rescue ActiveRecord::RecordNotFound
     nil
   end
 end
