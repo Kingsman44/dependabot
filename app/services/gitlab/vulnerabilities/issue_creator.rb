@@ -125,6 +125,7 @@ module Gitlab
         @issue_labels ||= ["security", "severity:#{severity.downcase}"]
                           .filter_map { |label| create_vulnerability_label(project_name, label) }
                           .then { |labels| labels + custom_labels }
+                          .uniq
                           .join(",")
       end
     end
