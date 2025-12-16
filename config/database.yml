@@ -24,7 +24,7 @@ test:
 production:
   primary:
     <<: *default
-    database: <%= ENV.fetch("DB_NAME", "dependabot_production") %>
+    database: <%= ENV.fetch("DB_NAME", "dependabot_gitlab") %>
     host: <%= ENV["DB_HOST"] %>
     port: <%= ENV.fetch("DB_PORT", 5432) %>
     username: <%= ENV["DB_USERNAME"] %>

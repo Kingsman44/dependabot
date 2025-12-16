@@ -34,6 +34,7 @@ x-environment: &environment_variables
   DB_PORT: 5432
   DB_USERNAME: postgres
   DB_PASSWORD: ${DB_PASSWORD:-password}
+  DB_NAME: ${DB_NAME:-dependabot_gitlab}
   # Rails
   RAILS_ENV: production
   # https://dependabot-gitlab.gitlab.io/dependabot/config/environment.html#concurrency
@@ -107,6 +108,7 @@ services:
     image: ${POSTGRES_IMAGE:-postgres:18.0}
     environment:
       POSTGRES_PASSWORD: ${DB_PASSWORD:-password}
+      POSTGRES_DB: ${DB_NAME:-dependabot_gitlab}
     ports:
       - "5432:5432"
     volumes:
@@ -181,12 +183,13 @@ services:
       DOCKER_HOST: tcp://docker:2376
       DOCKER_CERT_PATH: "/certs/client"
       DOCKER_TLS_VERIFY: 1
+      GOOD_JOB_PROBE_PORT: 7001
       SETTINGS__APP_COMPONENT: worker
       SETTINGS__UPDATER_TEMPLATE_PATH: ${UPDATER_TEMPLATE_PATH:-docker-compose.yml}
     entrypoint: kube/compose-entrypoint.sh
-    command: bin/jobs
+    command: good_job start
     healthcheck:
-      test: ["CMD", "pgrep", "-f", "good_job"]
+      test: ["CMD", "curl", "-f", "localhost:7001/status/connected"]
       interval: 5s
       timeout: 2s
       retries: 25
