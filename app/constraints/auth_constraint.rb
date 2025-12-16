@@ -12,8 +12,6 @@ class AuthConstraint
       return true if AppConfig.anonymous_access
 
       case request.path
-      when "/sidekiq/"
-        auth_sidekiq(request)
       when "/metrics/"
         auth_metrics(request)
       else
@@ -31,17 +29,6 @@ class AuthConstraint
       return false unless AppConfig.metrics?
 
       auth(request)
-    end
-
-    # Authenticate Sidekiq route
-    #
-    # @param [ActionDispatch::Request] request
-    # @return [Boolean]
-    def auth_sidekiq(request)
-      session = current_session(request)
-      return false unless session
-
-      session.user.admin?
     end
 
     # Authenticate request

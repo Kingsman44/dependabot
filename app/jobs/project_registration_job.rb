@@ -3,7 +3,7 @@
 class ProjectRegistrationJob < ApplicationJob
   queue_as :low
 
-  sidekiq_options retry: false
+  discard_on StandardError
 
   def perform
     run_within_context({ job: "project-registration" }) do

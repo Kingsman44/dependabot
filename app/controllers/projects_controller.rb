@@ -10,14 +10,15 @@ class ProjectsController < ApplicationController
   #
   # @return [void]
   def all
-    query = params[:active] == "true" ? { configuration: { "$ne" => nil } } : { configuration: nil }
-    projects = if params[:project_name].blank?
-                 Project.where(query).order(name: :asc).page(params[:page])
+    projects = if params[:active] == "true"
+                 active_projects_scope
                else
-                 Project.where("$text" => { "$search" => params[:project_name] })
-                        .where(query).order(name: :asc)
-                        .page(params[:page])
+                 inactive_projects_scope
                end
+
+    projects = filter_by_name(projects) if params[:project_name].present?
+    projects = projects.order(name: :asc).page(params[:page])
+
     return render partial: "empty_content" if projects.empty?
 
     render partial: "projects_table", locals: { projects: projects }
@@ -77,6 +78,28 @@ class ProjectsController < ApplicationController
   end
 
   private
+
+  # Scope for projects with configuration
+  #
+  # @return [ActiveRecord::Relation]
+  def active_projects_scope
+    Project.joins(:configuration)
+  end
+
+  # Scope for projects without configuration
+  #
+  # @return [ActiveRecord::Relation]
+  def inactive_projects_scope
+    Project.left_joins(:configuration).where(configurations: { id: nil })
+  end
+
+  # Filter projects by name using case-insensitive search
+  #
+  # @param [ActiveRecord::Relation] scope
+  # @return [ActiveRecord::Relation]
+  def filter_by_name(scope)
+    scope.where("name ILIKE ?", "%#{Project.sanitize_sql_like(params[:project_name])}%")
+  end
 
   # Add notification popup
   #
