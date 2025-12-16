@@ -68,13 +68,28 @@ module Dependabot
       def save_project
         project.id = gitlab_project.id
         project.web_url = gitlab_project.web_url
-        project.configuration = config if config
+        update_configuration if config
         project.gitlab_access_token = access_token if access_token
         project.forked_from_id = forked_from[:forked_from_id]
         project.forked_from_name = forked_from[:forked_from_name]
         project.save!
 
         project
+      end
+
+      # Update or create configuration
+      #
+      # @return [void]
+      def update_configuration
+        if project.configuration
+          project.configuration.assign_attributes(
+            updates: config.updates,
+            registries: config.registries,
+            forked: config.forked
+          )
+        else
+          project.configuration = config
+        end
       end
 
       # Existing project
