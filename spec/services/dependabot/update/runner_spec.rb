@@ -276,8 +276,6 @@ describe Dependabot::Update::Runner, :integration do
         create(
           :merge_request,
           project: project,
-          id: 1,
-          iid: 1,
           main_dependency: rspec_dep.name,
           state: "opened",
           branch: "mr-branch",

@@ -301,7 +301,6 @@ GEM
       net-http (~> 0.5)
     faraday-retry (2.3.2)
       faraday (~> 2.0)
-    ffi (1.17.2)
     ffi (1.17.2-aarch64-linux-gnu)
     ffi (1.17.2-arm64-darwin)
     ffi (1.17.2-x86_64-linux-gnu)
@@ -322,6 +321,13 @@ GEM
       terminal-table (>= 1.5.1)
     globalid (1.3.0)
       activesupport (>= 6.1)
+    good_job (4.13.0)
+      activejob (>= 6.1.0)
+      activerecord (>= 6.1.0)
+      concurrent-ruby (>= 1.3.1)
+      fugit (>= 1.11.0)
+      railties (>= 6.1.0)
+      thor (>= 1.0.0)
     grape (3.0.1)
       activesupport (>= 7.0)
       dry-configurable
@@ -683,13 +689,6 @@ GEM
       yard-solargraph (~> 0.1)
     solargraph-rspec (0.5.5)
       solargraph (>= 0.52.0)
-    solid_queue (1.2.4)
-      activejob (>= 7.1)
-      activerecord (>= 7.1)
-      concurrent-ruby (>= 1.3.1)
-      fugit (~> 1.11)
-      railties (>= 7.1)
-      thor (>= 1.3.1)
     sorbet-runtime (0.6.12846)
     stackprof (0.2.27)
     stimulus-rails (1.3.4)
@@ -763,6 +762,7 @@ DEPENDENCIES
   factory_bot_rails (~> 6.5)
   faker (~> 3.5)
   git (~> 4.0)
+  good_job (~> 4.13.0)
   grape (~> 3.0)
   grape-entity (~> 1.0)
   grape-kaminari (~> 0.4.5)
@@ -804,7 +804,6 @@ DEPENDENCIES
   simplecov-console (~> 0.9.4)
   solargraph (~> 0.57.0)
   solargraph-rspec (~> 0.5.5)
-  solid_queue (~> 1.2)
   stackprof (~> 0.2.27)
   stimulus-rails (~> 1.3)
   terminal-table (~> 4.0)
@@ -913,7 +912,6 @@ CHECKSUMS
   faraday (2.14.0) sha256=8699cfe5d97e55268f2596f9a9d5a43736808a943714e3d9a53e6110593941cd
   faraday-net_http (3.4.2) sha256=f147758260d3526939bf57ecf911682f94926a3666502e24c69992765875906c
   faraday-retry (2.3.2) sha256=2402d2029032ebd238a2046221e67f6ef0da78c5a8ce8cd4f8b9c62e4d6451d1
-  ffi (1.17.2) sha256=297235842e5947cc3036ebe64077584bff583cd7a4e94e9a02fdec399ef46da6
   ffi (1.17.2-aarch64-linux-gnu) sha256=c910bd3cae70b76690418cce4572b7f6c208d271f323d692a067d59116211a1a
   ffi (1.17.2-arm64-darwin) sha256=54dd9789be1d30157782b8de42d8f887a3c3c345293b57ffb6b45b4d1165f813
   ffi (1.17.2-x86_64-linux-gnu) sha256=05d2026fc9dbb7cfd21a5934559f16293815b7ce0314846fee2ac8efbdb823ea
@@ -923,6 +921,7 @@ CHECKSUMS
   git (4.0.6) sha256=73e19fd15e014be53410f0a2b6a746ff3634e4bda830e2507c47a617c7163ef4
   gitlab (5.0.0) sha256=ad0836386555bd228cbc4fe6442d12354562141229f72f668027a92fdd33800d
   globalid (1.3.0) sha256=05c639ad6eb4594522a0b07983022f04aa7254626ab69445a0e493aa3786ff11
+  good_job (4.13.0) sha256=6b3dac64c542b4ae723fe082dc5d60001c60fe58ffc554b6c8fdd94404ab2363
   grape (3.0.1) sha256=c0623ae756b9b36594f5e8b03d149081b2ae4ad5810f2b1d80ffc43a78acf971
   grape-entity (1.0.1) sha256=e00f9e94e407aff77aa2945d741f544d07e48501927942988799913151d02634
   grape-kaminari (0.4.5) sha256=37491801a7c6fd5e1d3c19da535e4fed4ec8d5aa76e1c39d5bb135ac6eebee75
@@ -1061,7 +1060,6 @@ CHECKSUMS
   simpleidn (0.2.3) sha256=08ce96f03fa1605286be22651ba0fc9c0b2d6272c9b27a260bc88be05b0d2c29
   solargraph (0.57.0) sha256=87a3a0ec974aba63430ea7a23dcf1fda32d705841a2176ffd32394bdc4a1a24c
   solargraph-rspec (0.5.5) sha256=6d982a8247c09a865e70d89e2657b6ce5b7245d33518bd9e86aceba048a753a6
-  solid_queue (1.2.4) sha256=bb60f9552a969ac377d87601b0ff6a088f5e6f20b0cbbe3844a59d022cac0e4b
   sorbet-runtime (0.6.12846) sha256=d19597575dd3ad17cd144791fd889d3b20c5caf0bf1493f9e1749e80c800eeb2
   stackprof (0.2.27) sha256=aff6d28656c852e74cf632cc2046f849033dc1dedffe7cb8c030d61b5745e80c
   stimulus-rails (1.3.4) sha256=765676ffa1f33af64ce026d26b48e8ffb2e0b94e0f50e9119e11d6107d67cb06
@@ -1099,4 +1097,4 @@ RUBY VERSION
    ruby 3.4.7
 
 BUNDLED WITH
-   2.7.2
+   2.6.9
