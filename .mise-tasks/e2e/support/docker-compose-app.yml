@@ -12,7 +12,7 @@ services:
     environment:
       VITE_RUBY_HOST: "0.0.0.0"
       SETTINGS__APP_COMPONENT: "web"
-      SETTINGS__DEPLOY_MODE: "test"
+      SETTINGS__DEPLOY_MODE: "compose"
     ports:
       - 3000:3000
       - 3037:3037
@@ -28,13 +28,13 @@ services:
       timeout: 2s
       retries: 10
 
-  sidekiq:
+  jobs:
     extends:
       file: base.yml
       service: base
     environment:
       SETTINGS__APP_COMPONENT: "worker"
-      SETTINGS__DEPLOY_MODE: "test"
+      SETTINGS__DEPLOY_MODE: "compose"
     volumes:
       - ${ROOT_DIR}:/home/dependabot/app
       - bundle:/home/dependabot/app/vendor/bundle

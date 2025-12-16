@@ -186,7 +186,7 @@ services:
     entrypoint: kube/compose-entrypoint.sh
     command: bin/jobs
     healthcheck:
-      test: ["CMD", "pgrep", "-f", "solid_queue"]
+      test: ["CMD", "pgrep", "-f", "good_job"]
       interval: 5s
       timeout: 2s
       retries: 25

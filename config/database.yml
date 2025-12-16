@@ -22,14 +22,10 @@ test:
   password: <%= ENV.fetch("DB_PASSWORD", "default") %>
 
 production:
-  primary: &primary_production
+  primary:
     <<: *default
     database: <%= ENV.fetch("DB_NAME", "dependabot_production") %>
     host: <%= ENV["DB_HOST"] %>
     port: <%= ENV.fetch("DB_PORT", 5432) %>
     username: <%= ENV["DB_USERNAME"] %>
     password: <%= ENV["DB_PASSWORD"] %>
-  queue:
-    <<: *primary_production
-    database: dependabot_queue
-    migrations_paths: db/queue_migrate
