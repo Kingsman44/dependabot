@@ -36,10 +36,6 @@ Rails.application.configure do
   # Prepend all log lines with the following tags.
   config.log_tags = [:request_id]
 
-  # Use a real queuing backend for Active Job (and separate queues per environment).
-  # config.active_job.queue_adapter     = :resque
-  # config.active_job.queue_name_prefix = "dependabot_gitlab_production"
-
   # Enable locale fallbacks for I18n (makes lookups for any locale fall back to
   # the I18n.default_locale when a translation cannot be found).
   config.i18n.fallbacks = true
@@ -50,22 +46,6 @@ Rails.application.configure do
   # Prevent health checks from clogging up the logs.
   config.silence_healthcheck_path = "/healthcheck"
 
-  # Use redis for caching
-  config.cache_store = if AppConfig.standalone?
-                         [:memory_store, { size: 64.megabytes }]
-                       else
-                         [:redis_cache_store,
-                          {
-                            url: ENV["REDIS_URL"],
-                            password: ENV["REDIS_PASSWORD"],
-                            expires_in: 24.hours,
-                            namespace: "cache",
-                            read_timeout: 0.2,
-                            write_timeout: 0.2,
-                            reconnect_attempts: 1,
-                            error_handler: lambda do |method:, returning:, exception:| # rubocop:disable Lint/UnusedBlockArgument
-                              Sentry.capture_exception(exception, tags: { method: method })
-                            end
-                          }.compact]
-                       end
+  # Use memory store for caching
+  config.cache_store = [:memory_store, { size: 64.megabytes }]
 end

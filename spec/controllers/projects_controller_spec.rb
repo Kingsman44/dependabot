@@ -14,6 +14,53 @@ describe ProjectsController, :anonymous_access, :integration, type: :request do
     end
   end
 
+  context "with #all route" do
+    let!(:active_project) { create(:project, name: "my-active-project") }
+    let!(:inactive_project) { create(:project, name: "my-inactive-project", configuration: nil) }
+    let!(:another_active) { create(:project, name: "another-active") }
+
+    it "returns all projects when no filters applied" do
+      get("/projects/all")
+
+      expect_status(200)
+    end
+
+    it "returns only active projects when active=true" do
+      get("/projects/all?active=true")
+
+      expect_status(200)
+      expect(response.body).to include(active_project.name)
+      expect(response.body).to include(another_active.name)
+      expect(response.body).not_to include(inactive_project.name)
+    end
+
+    it "returns only inactive projects when active=false" do
+      get("/projects/all?active=false")
+
+      expect_status(200)
+      expect(response.body).to include(inactive_project.name)
+      expect(response.body).not_to include(active_project.name)
+    end
+
+    it "filters projects by name with case-insensitive search" do
+      get("/projects/all?active=true&project_name=ACTIVE")
+
+      expect_status(200)
+      expect(response.body).to include(active_project.name)
+      expect(response.body).to include(another_active.name)
+      expect(response.body).not_to include(inactive_project.name)
+    end
+
+    it "combines active filter and name search" do
+      get("/projects/all?active=true&project_name=my-active")
+
+      expect_status(200)
+      expect(response.body).to include(active_project.name)
+      expect(response.body).not_to include(another_active.name)
+      expect(response.body).not_to include(inactive_project.name)
+    end
+  end
+
   context "with #update route" do
     before do
       allow(Dependabot::Projects::Creator).to receive(:call).and_return(updated_project)

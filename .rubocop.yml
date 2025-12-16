@@ -12,6 +12,8 @@ AllCops:
     - vendor/**/*
     - node_modules/**/*
     - helpers/**/*
+    - db/schema.rb
+    - db/queue_schema.rb
 
 Metrics/AbcSize:
   Enabled: false
@@ -30,6 +32,8 @@ Metrics/MethodLength:
     - array
     - hash
     - heredoc
+  Exclude:
+    - db/migrate/**/*
 
 Metrics/ParameterLists:
   Enabled: true
@@ -40,6 +44,7 @@ Layout/LineLength:
   Max: 120
   Exclude:
     - .mise-tasks/**/*
+    - db/migrate/**/*
 
 Layout/SpaceAroundMethodCallOperator:
   Enabled: true
