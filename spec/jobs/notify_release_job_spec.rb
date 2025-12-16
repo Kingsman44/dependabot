@@ -25,10 +25,8 @@ describe NotifyReleaseJob, type: :job do
     with_env("SETTINGS__DEPLOY_MODE" => "compose") { example.run }
   end
 
-  it { is_expected.to be_retryable false }
-
   it "queues job in low queue" do
-    expect { job.perform_later(**args) }.to enqueue_sidekiq_job.on("low")
+    expect { job.perform_later(**args) }.to have_enqueued_job(described_class).on_queue("low")
   end
 
   it "triggers updates" do

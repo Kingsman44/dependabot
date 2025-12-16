@@ -1,100 +1,72 @@
 # frozen_string_literal: true
 
-class MergeRequest
-  include Mongoid::Document
-  include Mongoid::Timestamps
-
-  unalias_attribute :id
-
-  field :id, type: Integer
-  field :iid, type: Integer
-  field :package_ecosystem, type: String
-  field :directory, type: String # directory entry of configuration file, can be a glob pattern
-  field :dependency_file_dir, type: String # actual directory of the dependency file
-  field :state, type: String
-  field :auto_merge, type: Boolean
-  field :squash, type: Boolean
-  field :update_from, type: String
-  field :update_to, type: String
-  field :main_dependency, type: String
-  field :branch, type: String
-  field :target_branch, type: String
-  field :target_project_id, type: String
-  field :commit_message, type: String
-  field :web_url, type: String, default: ""
-  field :vulnerability_severities, type: Array, default: []
-
+# Merge request for dependency updates
+#
+# @!attribute id
+#   @return [Integer]
+# @!attribute auto_merge
+#   @return [Boolean]
+# @!attribute branch
+#   @return [String]
+# @!attribute commit_message
+#   @return [String]
+# @!attribute created_at
+#   @return [DateTime]
+# @!attribute updated_at
+#   @return [DateTime]
+# @!attribute dependency_file_dir
+#   @return [String]
+# @!attribute directory
+#   @return [String]
+# @!attribute iid
+#   @return [Integer]
+# @!attribute main_dependency
+#   @return [String]
+# @!attribute package_ecosystem
+#   @return [String]
+# @!attribute project_id
+#   @return [Integer]
+# @!attribute squash
+#   @return [Boolean]
+# @!attribute state
+#   @return [String]
+# @!attribute target_branch
+#   @return [String]
+# @!attribute target_project_id
+#   @return [String]
+# @!attribute update_from
+#   @return [String]
+# @!attribute update_to
+#   @return [String]
+# @!attribute vulnerability_severities
+#   @return [Array<String>]
+# @!attribute web_url
+#   @return [String]
+# @!attribute project
+#   @return [Project]
+# @!attribute vulnerabilities
+#   @return [Array<Vulnerability>]
+class MergeRequest < ApplicationRecord
   belongs_to :project
-  has_and_belongs_to_many :vulnerabilities, inverse_of: nil
+
+  has_and_belongs_to_many :vulnerabilities, join_table: :merge_requests_vulnerabilities
 
   before_save :update_metadata
 
-  index({ state: 1, package_ecosystem: 1, directory: 1, iid: -1 })
-  index({ project_id: 1, state: 1, vulnerability_severities: 1 })
-
-  alias_method :source_branch, :branch
+  def source_branch
+    branch
+  end
 
   # Set merge request status to closed
   #
   # @return [void]
   def close
-    update_attributes!(state: "closed")
+    update!(state: "closed")
   end
 
   private
 
   def update_metadata
-    self.vulnerability_severities = vulnerabilities.distinct(:severity)
-  end
-
-  class Entity < Grape::Entity
-    expose :id, documentation: { type: Integer, desc: "Merge Request ID" }
-    expose :iid, documentation: { type: Integer, desc: "Merge Request IID" }
-    expose :package_ecosystem, documentation: { type: String, desc: "Package ecosystem" }
-    expose :directory, documentation: { type: String, desc: "Directory" }
-    expose :state, documentation: { type: String, desc: "Merge Request state" }
-    expose :auto_merge, documentation: { type: "Boolean", desc: "Auto merge flag" }
-    expose :squash, documentation: { type: "Boolean", desc: "Squash flag" }
-    expose :update_from, documentation: { type: String, desc: "Package version updating from" }
-    expose :update_to, documentation: { type: String, desc: "Package version updating to" }
-    expose :main_dependency, documentation: { type: String, desc: "Main dependency being updated" }
-    expose :branch, documentation: { type: String, desc: "Branch name" }
-    expose :target_branch, documentation: { type: String, desc: "Target branch name" }
-    expose :target_project_id, documentation: { type: String, desc: "Target project ID" }
-    expose :commit_message, documentation: { type: String, desc: "Commit message" }
-    expose :web_url, documentation: { type: String, desc: "Merge Request URL" }
-    expose :vulnerability_ids, documentation: {
-      type: "Array",
-      desc: "IDs of vulnerabilities fixed by merge request"
-    }
-    expose :vulnerability_severities, documentation: {
-      type: "Array",
-      desc: "Severities of vulnerabilities fixed by merge request"
-    }
-
-    # Example response hash
-    #
-    # @return [Hash]
-    def self.example_response
-      {
-        id: 1,
-        iid: 1,
-        package_ecosystem: "npm_and_yarn",
-        directory: "/",
-        state: "opened",
-        auto_merge: false,
-        squash: false,
-        update_from: "1.0.0",
-        update_to: "1.0.1",
-        main_dependency: "lodash",
-        branch: "dependabot/npm_and_yarn/lodash-1.0.1",
-        target_branch: "main",
-        target_project_id: nil,
-        commit_message: "Update lodash to version 1.0.1",
-        web_url: "https://gitlab.com/foo/bar/-/merge_requests/1",
-        vulnerability_severities: ["LOW"],
-        vulnerability_ids: [1, 2]
-      }
-    end
+    self.vulnerability_severities = vulnerabilities.distinct.pluck(:severity)
   end
 end

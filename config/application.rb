@@ -4,6 +4,7 @@ require_relative "boot"
 
 require "rails"
 require "action_cable"
+require "active_record/railtie"
 require "active_model/railtie"
 require "active_job/railtie"
 require "action_controller/railtie"
@@ -21,12 +22,10 @@ module DependabotGitlab
     logger = ActiveSupport::TaggedLogging.new(CustomLogger.logger(source: "dependabot"))
 
     config.load_defaults 8.0
-    config.active_job.queue_adapter = :sidekiq
+    config.active_job.queue_adapter = :good_job
 
     config.log_level = AppConfig.log_level
     config.logger = logger
-
-    config.mongoid.logger = CustomLogger.logger(source: "mongodb", logdev: :file)
 
     config.lograge.enabled = true
     config.lograge.base_controller_class = ["ActionController::API", "ActionController::Base"]
