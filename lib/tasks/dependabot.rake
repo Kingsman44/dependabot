@@ -10,18 +10,6 @@ unless AppConfig.standalone?
       errors = []
       tasks = [
         {
-          message: "Running registration job creator task",
-          task: -> { Dependabot::Projects::Registration::JobCreator.call }
-        },
-        {
-          message: "Running vulnerability database sync job creator task",
-          task: -> { Github::Vulnerabilities::UpdateJobCreator.call }
-        },
-        {
-          message: "Running log entry expiry value update task",
-          task: -> { LogEntryExpiryUpdater.call }
-        },
-        {
           message: "Schedule background migrations",
           task: -> { BackgroundMigrationJob.set(wait: 1.minute).perform_later }
         }

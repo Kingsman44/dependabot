@@ -44,6 +44,7 @@ Layout/LineLength:
   Max: 120
   Exclude:
     - .mise-tasks/**/*
+    - db/migrate/**/*
 
 Layout/SpaceAroundMethodCallOperator:
   Enabled: true

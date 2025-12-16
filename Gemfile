@@ -8,6 +8,7 @@ gem "anyway_config", "~> 2.7"
 gem "bcrypt", "~> 3.1"
 gem "bootsnap", ">= 1.4.2", require: false
 gem "dependabot-omnibus", "0.352.0"
+gem "good_job", "~> 4.13.0"
 gem "grape", "~> 3.0"
 gem "grape-entity", "~> 1.0"
 gem "grape-kaminari", "~> 0.4.5"
@@ -27,7 +28,6 @@ gem "rainbow", "~> 3.1"
 gem "request_store", "~> 1.7"
 gem "rexml", "~> 3.4", require: false # required at runtime by some transitive dependencies
 gem "sentry-rails", "~> 6.2.0", require: false
-gem "solid_queue", "~> 1.2"
 gem "stackprof", "~> 0.2.27", require: false
 gem "stimulus-rails", "~> 1.3"
 gem "terminal-table", "~> 4.0"

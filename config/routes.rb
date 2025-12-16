@@ -5,7 +5,7 @@ Rails.application.routes.draw do
     get "(page/:page)", action: :projects_table, on: :collection, as: ""
   end
 
-  # Solid Queue web UI can be mounted here in the future if needed
+  mount GoodJob::Engine => "/jobs"
   mount Yabeda::Prometheus::Exporter, at: "/metrics", constraints: AuthConstraint
   mount API => "/"
 

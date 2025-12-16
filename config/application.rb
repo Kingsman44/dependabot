@@ -22,7 +22,7 @@ module DependabotGitlab
     logger = ActiveSupport::TaggedLogging.new(CustomLogger.logger(source: "dependabot"))
 
     config.load_defaults 8.0
-    config.active_job.queue_adapter = :solid_queue
+    config.active_job.queue_adapter = :good_job
 
     config.log_level = AppConfig.log_level
     config.logger = logger
