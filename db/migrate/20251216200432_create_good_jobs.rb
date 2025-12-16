@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class CreateGoodJobs < ActiveRecord::Migration[8.1]
+  # :reek:DuplicateMethodCall
   def change
     # Uncomment for Postgres v12 or earlier to enable gen_random_uuid() support
     # enable_extension 'pgcrypto'
