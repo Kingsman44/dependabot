@@ -15,9 +15,9 @@ describe ProjectsController, :anonymous_access, :integration, type: :request do
   end
 
   context "with #all route" do
-    let!(:active_project) { create(:project, name: "my-active-project") }
-    let!(:inactive_project) { create(:project, name: "my-inactive-project", configuration: nil) }
-    let!(:another_active) { create(:project, name: "another-active") }
+    let!(:active_project) { create(:project) }
+    let!(:inactive_project) { create(:project, configuration: nil) }
+    let!(:another_active) { create(:project) }
 
     it "returns all projects when no filters applied" do
       get("/projects/all")
