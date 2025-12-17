@@ -16,7 +16,7 @@
     <ul class="dropdown-menu">
       <li><h6 class="dropdown-header"><%= "v#{version}" %></h6></li>
       <li><%= link_to "Documentation", "https://dependabot-gitlab.gitlab.io/dependabot", class: "dropdown-item" %></li>
-      <li><%= link_to "Sidekiq UI", "/sidekiq", class: "dropdown-item" if admin? %></li>
+      <li><%= link_to "Jobs UI", "/jobs", class: "dropdown-item" if admin? %></li>
       <% unless AppConfig.anonymous_access %>
       <li><hr class="dropdown-divider"></li>
       <li><%= button_to "Logout", logout_path, method: :delete, class: "dropdown-item" %></li>
