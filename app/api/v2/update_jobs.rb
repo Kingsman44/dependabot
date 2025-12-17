@@ -26,8 +26,8 @@ module V2
       desc "Get all update jobs" do
         detail "Return array of all update jobs"
         is_array true
-        success model: Update::Job::Entity,
-                examples: [Update::Job::Entity.example_response],
+        success model: Entities::Update::Job,
+                examples: [Entities::Update::Job.example_response],
                 message: "Successful response"
       end
       params do
@@ -35,18 +35,19 @@ module V2
         use :update_job_params
       end
       get do
-        present paginate(Update::Job.where(**job_filter_args))
+        jobs = job_filter_args.any? ? Update::Job.where(**job_filter_args) : Update::Job.all
+        present paginate(jobs), with: Entities::Update::Job
       end
 
       route_param :id, type: String, desc: "Update job id" do
         desc "Get single update job" do
           detail "Return single update job"
-          success model: Update::Job::Entity,
-                  examples: Update::Job::Entity.example_response,
+          success model: Entities::Update::Job,
+                  examples: Entities::Update::Job.example_response,
                   message: "Successful response"
         end
         get do
-          present update_job
+          present update_job, with: Entities::Update::Job
         end
 
         desc "Trigger update job" do
@@ -69,8 +70,8 @@ module V2
           desc "Get all update job runs" do
             detail "Return array of all update job runs"
             is_array true
-            success model: Update::Run::Entity,
-                    examples: [Update::Run::Entity.example_response],
+            success model: Entities::Update::Run,
+                    examples: [Entities::Update::Run.example_response],
                     message: "Successful response"
           end
           params do
@@ -81,7 +82,7 @@ module V2
           get do
             runs = update_job.runs
             status = params[:status] || params[:has_failures] ? Update::Run::FAILED : nil
-            present paginate(status ? runs.where(status: status) : runs.all)
+            present paginate(status ? runs.where(status: status) : runs.all), with: Entities::Update::Run
           end
 
           route_param :run_id, type: String, desc: "Update run id" do
@@ -93,33 +94,33 @@ module V2
 
             desc "Get single update job run" do
               detail "Return single update job run"
-              success model: Update::Run::Entity,
-                      examples: Update::Run::Entity.example_response,
+              success model: Entities::Update::Run,
+                      examples: Entities::Update::Run.example_response,
                       message: "Successful response"
             end
             get do
-              present update_run
+              present update_run, with: Entities::Update::Run
             end
 
             desc "Get update job run failures" do
               detail "Return array of update job run failures"
               is_array true
-              success model: Update::Failure::Entity,
-                      examples: [Update::Failure::Entity.example_response],
+              success model: Entities::Update::Failure,
+                      examples: [Entities::Update::Failure.example_response],
                       message: "Successful response"
             end
             params do
               use :pagination_params
             end
             get :failures do
-              present paginate(update_run.failures.all)
+              present paginate(update_run.failures.all), with: Entities::Update::Failure
             end
 
             desc "Get update job run log entries" do
               detail "Get all update job run log entries"
               is_array true
-              success model: Update::LogEntry::Entity,
-                      examples: [Update::LogEntry::Entity.example_response],
+              success model: Entities::Update::LogEntry,
+                      examples: [Entities::Update::LogEntry.example_response],
                       message: "Successful response"
             end
             params do
@@ -134,8 +135,8 @@ module V2
             end
             get :log_entries do
               present paginate(
-                update_run.log_entries.where(:level.gte => LogLevel.to_numeric(params[:log_level]))
-              )
+                update_run.log_entries.where("level >= ?", LogLevel.to_numeric(params[:log_level]))
+              ), with: Entities::Update::LogEntry
             end
           end
         end
@@ -147,8 +148,8 @@ module V2
         desc "Get all update jobs" do
           detail "Return array of update jobs for a project"
           is_array true
-          success model: Update::Job::Entity,
-                  examples: [Update::Job::Entity.example_response],
+          success model: Entities::Update::Job,
+                  examples: [Entities::Update::Job.example_response],
                   message: "Successful response"
         end
         params do
@@ -157,7 +158,8 @@ module V2
         end
         get :update_jobs do
           update_jobs = project.update_jobs
-          present paginate(update_jobs.where(**job_filter_args))
+          update_jobs = update_jobs.where(**job_filter_args) if job_filter_args.any?
+          present paginate(update_jobs), with: Entities::Update::Job
         end
       end
     end
