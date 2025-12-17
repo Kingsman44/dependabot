@@ -33,7 +33,7 @@ RSpec.configure do |config|
   config.include FactoryBot::Syntax::Methods
 
   config.use_active_record = true
-  config.use_transactional_fixtures = true
+  config.use_transactional_fixtures = false
   config.filter_rails_from_backtrace!
 
   config.expect_with :rspec do |expectations|
