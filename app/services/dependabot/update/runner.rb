@@ -41,9 +41,11 @@ module Dependabot
         dependency_name: nil,
         ignore_rules: false,
         force_recreate: false,
-        run_id: nil
+        run_id: nil,
+        config_name: nil
       )
-        super(project_name: project_name, ignore_rules: ignore_rules, dependency_name: dependency_name, run_id: run_id)
+        super(project_name: project_name, ignore_rules: ignore_rules, dependency_name: dependency_name, run_id: run_id,
+              config_name: config_name)
 
         @package_ecosystem = package_ecosystem
         @directory = directory

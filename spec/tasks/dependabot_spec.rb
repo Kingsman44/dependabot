@@ -24,6 +24,7 @@ describe "rake" do # rubocop:disable RSpec/DescribeClass
         args[:project],
         args[:package_ecosystem],
         args[:directory],
+        nil,
         nil
       )
     end
@@ -35,7 +36,8 @@ describe "rake" do # rubocop:disable RSpec/DescribeClass
         args[:project],
         args[:package_ecosystem],
         args[:directory],
-        "run-id"
+        "run-id",
+        nil
       )
     end
 
@@ -72,7 +74,8 @@ describe "rake" do # rubocop:disable RSpec/DescribeClass
             args[:project],
             args[:package_ecosystem],
             dir,
-            nil
+            nil,
+            config_name
           )
         end
       end
