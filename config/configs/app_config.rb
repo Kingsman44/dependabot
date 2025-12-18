@@ -72,6 +72,13 @@ class AppConfig < ApplicationConfig
     !standalone
   end
 
+  # App standalone mode
+  #
+  # @return [Boolean]
+  def standalone?
+    Rails.env.standalone? || standalone
+  end
+
   # Rails max threads
   #
   # @return [Integer]

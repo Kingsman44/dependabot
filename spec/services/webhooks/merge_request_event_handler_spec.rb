@@ -30,20 +30,19 @@ describe Webhooks::MergeRequestEventHandler, :integration do
     )
   end
 
-  let(:merge_request) { project.merge_requests.first }
-  let(:config_entry) { project.configuration.entry(package_ecosystem: "bundler") }
+  let(:merge_request) { project.merge_requests.find_by!(state: "opened", branch: "dep-update") }
   let(:mr_iid) { merge_request.iid }
+  let(:config_entry) { project.configuration.entry(package_ecosystem: "bundler") }
   let(:args) { { project_name: project.name, mr_iid: mr_iid, action: action, merge_status: "can_be_merged" } }
   let(:rebase_strategy) { "auto" }
   let(:rebase_on_approval) { false }
 
   let(:open_merge_request) do
-    MergeRequest.new(
+    build(
+      :merge_request,
       project: project,
       directory: config_entry[:directory],
       dependency_file_dir: config_entry[:directory],
-      iid: 3,
-      id: Faker::Number.number(digits: 10),
       package_ecosystem: config_entry[:package_ecosystem],
       state: "opened",
       auto_merge: false,
@@ -52,12 +51,11 @@ describe Webhooks::MergeRequestEventHandler, :integration do
   end
 
   let(:other_open_merge_request) do
-    MergeRequest.new(
+    build(
+      :merge_request,
       project: project,
       directory: "/frontend",
       dependency_file_dir: "/frontend",
-      iid: 4,
-      id: Faker::Number.number(digits: 10),
       package_ecosystem: "npm",
       state: "opened",
       auto_merge: false,
@@ -66,12 +64,11 @@ describe Webhooks::MergeRequestEventHandler, :integration do
   end
 
   let(:closed_merge_request) do
-    MergeRequest.new(
+    build(
+      :merge_request,
       project: project,
       directory: config_entry[:directory],
       dependency_file_dir: config_entry[:directory],
-      iid: 5,
-      id: Faker::Number.number(digits: 10),
       package_ecosystem: config_entry[:package_ecosystem],
       state: "closed",
       auto_merge: false,

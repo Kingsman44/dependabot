@@ -107,8 +107,8 @@ unless AppConfig.standalone?
 
       User.create!(username: username, password: password, role: role || "admin")
       log(:info, "Successfully created user '#{username}'")
-    rescue Mongoid::Errors::Validations => e
-      log(:error, e.summary)
+    rescue ActiveRecord::RecordNotFound => e
+      log(:error, e.message)
     end
 
     desc "Delete user"
@@ -120,7 +120,7 @@ unless AppConfig.standalone?
 
       User.find_by(username: args[:username]).delete
       log(:info, "Successfully delete user '#{username}'")
-    rescue Mongoid::Errors::DocumentNotFound
+    rescue ActiveRecord::RecordNotFound
       log(:error, "User with username: #{args[:username]} not found!")
     end
   end

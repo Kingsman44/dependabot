@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+return if AppConfig.standalone?
+
 Rails.application.configure do
   config.good_job.max_threads = ENV.fetch("RAILS_MAX_THREADS", 5).to_i
   config.good_job.enable_cron = true
