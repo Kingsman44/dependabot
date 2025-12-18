@@ -29,7 +29,7 @@ describe V2::UpdateJobs, :integration, type: :request do
         api_get(path, package_ecosystem: update_job.package_ecosystem)
 
         expect_status(200)
-        expect_entity_response(Update::Job::Entity, [update_job])
+        expect_entity_response(Entities::Update::Job, [update_job])
       end
 
       context "with pagination" do
@@ -57,7 +57,7 @@ describe V2::UpdateJobs, :integration, type: :request do
         api_get(path)
 
         expect_status(200)
-        expect_entity_response(Update::Job::Entity, update_job)
+        expect_entity_response(Entities::Update::Job, update_job)
       end
     end
 
@@ -96,7 +96,7 @@ describe V2::UpdateJobs, :integration, type: :request do
         api_get(path, has_failures: true)
 
         expect_status(200)
-        expect_entity_response(Update::Run::Entity, [failed_run])
+        expect_entity_response(Entities::Update::Run, [failed_run])
       end
 
       context "with pagination" do
@@ -123,7 +123,7 @@ describe V2::UpdateJobs, :integration, type: :request do
         api_get(path)
 
         expect_status(200)
-        expect_entity_response(Update::Run::Entity, update_run)
+        expect_entity_response(Entities::Update::Run, update_run)
       end
     end
   end
@@ -142,7 +142,7 @@ describe V2::UpdateJobs, :integration, type: :request do
         api_get(path, log_level: "INFO")
 
         expect_status(200)
-        expect_entity_response(Update::LogEntry::Entity, [run.log_entries.first])
+        expect_entity_response(Entities::Update::LogEntry, [run.log_entries.first])
       end
 
       context "with pagination" do
@@ -164,7 +164,7 @@ describe V2::UpdateJobs, :integration, type: :request do
         api_get(path)
 
         expect_status(200)
-        expect_entity_response(Update::Failure::Entity, run.failures)
+        expect_entity_response(Entities::Update::Failure, run.failures)
       end
 
       context "with pagination" do
@@ -187,7 +187,7 @@ describe V2::UpdateJobs, :integration, type: :request do
         api_get(path)
 
         expect_status(200)
-        expect_entity_response(Update::Job::Entity, [update_job])
+        expect_entity_response(Entities::Update::Job, [update_job])
       end
     end
   end

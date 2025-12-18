@@ -41,16 +41,16 @@ run = "docker compose -f .devcontainer/docker-compose.yml down"
 # database
 # ======================================================================
 ["db:port-forward"]
-description = "Forward remote mongodb to local"
-run = "kubectl port-forward -n dependabot svc/dependabot-gitlab-mongodb 27017:27017"
+description = "Forward remote postgresql to local"
+run = "kubectl port-forward -n dependabot svc/dependabot-gitlab-postgres 5432:5432"
 
-["db:dump"]
-description = "Creaete a dump of the database"
-run = "mongodump --host localhost:27017 --username=root --password=$MONGODB_PASSWORD"
+["db:up"]
+description = "Start local instance of postgresql"
+run = "docker compose -f .devcontainer/docker-compose.yml up postgres -d"
 
-["db:restore"]
-description = "Restore the database from a dump"
-run = "mongorestore"
+["db:down"]
+description = "Stop local instance of postgresql"
+run = "docker compose -f .devcontainer/docker-compose.yml down postgres"
 
 # ======================================================================
 # e2e testing
