@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #MISE description="Fetch service logs"
-#USAGE flag "--sidekiq" help="Fetch sidekiq logs"
+#USAGE flag "--jobs" help="Fetch background job logs"
 #USAGE flag "--puma" help="Fetch puma logs"
 #USAGE flag "--all" help="Fetch all logs" default="true"
 
@@ -9,13 +9,13 @@ set -e
 source "${MISE_PROJECT_ROOT}/.mise-tasks/utils.sh"
 
 if [ "$usage_all" = "true" ]; then
-  usage_sidekiq="true"
+  usage_jobs="true"
   usage_puma="true"
 fi
 
-if [ "$usage_sidekiq" = "true" ]; then
-  title "Sidekiq logs"
-  tail "${MISE_PROJECT_ROOT}/log/sidekiq.log"
+if [ "$usage_jobs" = "true" ]; then
+  title "Background job logs"
+  tail "${MISE_PROJECT_ROOT}/log/jobs.log"
 fi
 
 if [ "$usage_puma" = "true" ]; then
@@ -23,7 +23,7 @@ if [ "$usage_puma" = "true" ]; then
   tail "${MISE_PROJECT_ROOT}/log/puma.log"
 fi
 
-if [ "$usage_sidekiq" = "false" ] && [ "$usage_puma" = "false" ]; then
+if [ "$usage_jobs" = "false" ] && [ "$usage_puma" = "false" ]; then
   title "No logs to fetch"
   success "done!"
 fi

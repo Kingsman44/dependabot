@@ -34,7 +34,7 @@ function section_end() {
 }
 
 function dependabot_version() {
-  echo "$(awk '/dependabot-omnibus \([0-9.]+\)/ {print $2}' Gemfile.lock | sed 's/[()]//g')"
+  echo "$(awk '/^    dependabot-omnibus \([0-9.]+\)/ {print $2; exit}' Gemfile.lock | sed 's/[()]//g')"
 }
 
 function setup_buildx() {
