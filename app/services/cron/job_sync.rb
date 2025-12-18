@@ -53,9 +53,6 @@ module Cron
       directory = opts[:directory]
       name = cron_job_name(package_ecosystem, directory)
 
-      # TODO: With Solid Queue, recurring tasks will be configured via config/recurring.yml
-      # For now, we just persist the Update::Job record
-
       job = Update::Job.find_or_initialize_by(
         name: name,
         project: project,

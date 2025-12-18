@@ -2,9 +2,22 @@
 
 return if AppConfig.standalone?
 
+GoodJob.active_record_parent_class = "ApplicationRecord"
+
 Rails.application.configure do
-  config.good_job.max_threads = ENV.fetch("RAILS_MAX_THREADS", 5).to_i
   config.good_job.enable_cron = true
+  config.good_job.poll_interval = 5
+  config.good_job.shutdown_timeout = 60
+  config.good_job.retry_on_unhandled_error = false
+
+  max_threads = ENV.fetch("GOOD_JOB_MAX_THREADS", 10).to_i
+  extra_threads = 2
+  remaining_threads = [max_threads - extra_threads, 2].max
+  high_threads = remaining_threads / 2
+  default_threads = remaining_threads - high_threads
+
+  config.good_job.max_threads = max_threads
+  config.good_job.queues = "default:#{default_threads};high:#{high_threads};low:#{extra_threads - 1};scheduler:1"
 
   config.good_job.cron = {
     project_registration: {
@@ -18,6 +31,16 @@ Rails.application.configure do
       class: "SecurityVulnerabilityUpdateJob",
       description: "Update local copy of GitHub security vulnerability database",
       enabled_by_default: -> { CredentialsConfig.github_access_token.present? }
+    },
+    dynamic_job_scheduler: {
+      cron: "*/30 * * * * *",
+      class: "DynamicJobSchedulerJob",
+      description: "Evaluates and schedules Update::Jobs based on their cron expressions"
+    },
+    log_entry_cleanup: {
+      cron: "0 */2 * * *",
+      class: "LogEntryCleanupJob",
+      description: "Delete expired log entries based on expire_run_data configuration"
     }
   }
 end
