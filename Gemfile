@@ -4,10 +4,13 @@ source "https://rubygems.org"
 
 ruby "~> 3.4"
 
+# nulldb adapter for standalone mode
+gem "activerecord-nulldb-adapter", "~> 1.2", require: false
 gem "anyway_config", "~> 2.7"
 gem "bcrypt", "~> 3.1"
 gem "bootsnap", ">= 1.4.2", require: false
 gem "dependabot-omnibus", "0.352.0"
+gem "good_job", "~> 4.13.0"
 gem "grape", "~> 3.0"
 gem "grape-entity", "~> 1.0"
 gem "grape-kaminari", "~> 0.4.5"
@@ -15,26 +18,18 @@ gem "grape-swagger", "~> 2.1"
 gem "graphql-client", "~> 0.26.0"
 gem "json_schemer", "~> 2.5"
 gem "kaminari-actionview", "~> 1.2"
-gem "kaminari-mongoid", "~> 1.0"
+gem "kaminari-activerecord", "~> 1.2"
 gem "kubeclient", "~> 4.13"
 gem "lograge", "~> 0.14.0"
-gem "mongoid", "~> 9.0"
-# mongoid_rails_migrations fork with support for background migrations
-gem "mongoid_rails_migrations", "~> 1.6", github: "andrcuns/mongoid_rails_migrations", ref: "6eb0463f6198cc612806a4696126da64d33cb357" # rubocop:disable Layout/LineLength
 # sync parser version with ruby version of dependabot-core
-gem "parser", "~> 3.3.9.0"
+gem "parser", "~> 3.3.10.0"
+gem "pg", "~> 1.5"
 gem "puma", "~> 7.1"
-gem "rails", "~> 8.0.4"
+gem "rails", "~> 8.1.0"
 gem "rainbow", "~> 3.1"
-gem "redis", "~> 5.4"
 gem "request_store", "~> 1.7"
-gem "request_store-sidekiq", "~> 0.1.0"
 gem "rexml", "~> 3.4", require: false # required at runtime by some transitive dependencies
-gem "sentry-rails", "~> 6.2", require: false
-gem "sentry-sidekiq", "~> 6.1", require: false
-gem "sidekiq", "~> 8.0.9"
-gem "sidekiq-alive-next", "~> 3.2.0", require: false
-gem "sidekiq-cron", "~> 2.3"
+gem "sentry-rails", "~> 6.2.0", require: false
 gem "stackprof", "~> 0.2.27", require: false
 gem "stimulus-rails", "~> 1.3"
 gem "terminal-table", "~> 4.0"
@@ -43,7 +38,6 @@ gem "vite_rails", "~> 3.0"
 gem "warning", "~> 1.5", require: false
 gem "yabeda", "~> 0.14.0"
 gem "yabeda-prometheus", "~> 0.9.1"
-gem "yabeda-sidekiq", "~> 0.12.0", require: false
 
 group :test do
   gem "debug", "~> 1.11", require: false
@@ -57,7 +51,6 @@ group :test do
   gem "rspec", "~> 3.13"
   gem "rspec_junit_formatter", "~> 0.6.0"
   gem "rspec-rails", "~> 8.0.2"
-  gem "rspec-sidekiq", "~> 5.2", require: false
   gem "rubocop", "~> 1.81.7", require: false
   gem "rubocop-factory_bot", "~> 2.28", require: false
   gem "rubocop-performance", "~> 1.24.0", require: false
@@ -67,8 +60,7 @@ group :test do
   gem "simplecov", "~> 0.22.0", require: false
   gem "simplecov-cobertura", "~> 3.1.0", require: false
   gem "simplecov-console", "~> 0.9.4", require: false
-  gem "testcontainers-mongo", "~> 0.2.0"
-  gem "testcontainers-redis", "~> 0.2.0"
+  gem "testcontainers-postgres", "~> 0.2.0"
 end
 
 group :development do
