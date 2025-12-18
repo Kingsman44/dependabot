@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Webhooks::MergeRequestEventHandler, :integration, skip: "flaky" do
+describe Webhooks::MergeRequestEventHandler, :integration do
   let(:gitlab) do
     instance_double(Gitlab::Client, create_branch: "response", accept_merge_request: nil, rebase_merge_request: nil)
   end
@@ -30,9 +30,9 @@ describe Webhooks::MergeRequestEventHandler, :integration, skip: "flaky" do
     )
   end
 
-  let(:merge_request) { project.merge_requests.first }
-  let(:config_entry) { project.configuration.entry(package_ecosystem: "bundler") }
+  let(:merge_request) { project.merge_requests.find_by!(state: "opened", branch: "dep-update") }
   let(:mr_iid) { merge_request.iid }
+  let(:config_entry) { project.configuration.entry(package_ecosystem: "bundler") }
   let(:args) { { project_name: project.name, mr_iid: mr_iid, action: action, merge_status: "can_be_merged" } }
   let(:rebase_strategy) { "auto" }
   let(:rebase_on_approval) { false }
