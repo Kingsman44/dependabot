@@ -67,8 +67,8 @@ describe Dependabot::Projects::Registration::Service, :integration do
 
   let(:jobs) do
     [
-      Sidekiq::Cron::Job.new(name: "#{project.name}:bundler:/", cron: cron, class: UpdateRunnerJob.to_s),
-      Sidekiq::Cron::Job.new(name: "#{project.name}:npm:/", cron: cron, class: UpdateRunnerJob.to_s)
+      build(:update_job, project: project, package_ecosystem: "bundler", directory: "/", cron: cron),
+      build(:update_job, project: project, package_ecosystem: "npm", directory: "/", cron: cron)
     ]
   end
 
@@ -152,7 +152,9 @@ describe Dependabot::Projects::Registration::Service, :integration do
 
     context "with out of sync jobs", :aggregate_failures do
       before do
-        allow(Sidekiq::Cron::Job).to receive(:all).and_return([jobs[0]])
+        # Clear existing jobs and add only one to create out-of-sync state
+        project.update_jobs.destroy_all
+        jobs[0].save!
       end
 
       it "syncs project and jobs" do
@@ -164,10 +166,6 @@ describe Dependabot::Projects::Registration::Service, :integration do
     end
 
     context "with jobs in sync", :aggregate_failures do
-      before do
-        allow(Sidekiq::Cron::Job).to receive(:all).and_return(jobs)
-      end
-
       it_behaves_like "project registration skipped"
     end
 
@@ -221,7 +219,7 @@ describe Dependabot::Projects::Registration::Service, :integration do
       end
 
       before do
-        allow(Sidekiq::Cron::Job).to receive(:all).and_return(jobs)
+        # Jobs already exist from project creation
         allow(Dependabot::Config::Fetcher).to receive(:call).and_return(updated_config)
       end
 

@@ -34,9 +34,9 @@ $compose_cmd build
 echo ""
 info "Starting service containers"
 info "==> Pulling latest images"
-$compose_cmd pull redis mongodb wiremock gogs
+$compose_cmd pull postgres wiremock gogs
 info "==> Starting containers"
-$compose_cmd up -d --force-recreate --wait --scale web=0 --scale sidekiq=0 --scale setup=0
+$compose_cmd up -d --force-recreate --wait --scale web=0 --scale jobs=0 --scale setup=0
 
 echo ""
 info "Running migrations and dependency install"
@@ -44,4 +44,4 @@ $compose_cmd run --rm setup
 
 echo ""
 info "Starting rails service"
-$compose_cmd up web sidekiq $detached
+$compose_cmd up web jobs $detached

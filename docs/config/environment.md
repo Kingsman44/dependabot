@@ -23,21 +23,10 @@ Not applicable for standalone mode
 
 Following environment variables are used for database connection configuration:
 
-- `MONGODB_URI` - all configuration options in a single uri parameter
-
-or
-
-- `MONGODB_URL` - mongodb instance url
-- `MONGODB_USER` - mongodb username
-- `MONGODB_PASSWORD` - user password
-- `MONGODB_DATABASE` - database name
-- `MONGODB_RETRY_WRITES` - retry writes parameter, `true` by default
-
-### Redis
-
-- `REDIS_URL` - redis instance url
-- `REDIS_PASSWORD` - redis password
-- `REDIS_TIMEOUT` - redis timeout value, default: 1s
+- `DB_HOST` - mongodb instance url
+- `DB_USER` - mongodb username
+- `DB_PASSWORD` - user password
+- `DB_NAME` - database name
 
 ## Application
 
@@ -97,7 +86,6 @@ Not applicable for standalone mode
 - `SETTINGS__DEPLOY_MODE` - application deployment mode, `compose` or `k8s`. This setting is used internally to determine how updater containers should be created.
 - `SETTINGS__UPDATER_IMAGE_PATTERN` - Ecosystem specific image pattern, where package_ecosystem is one of the supported ecosystems: `[bundler, npm, gomod, pip, docker, composer, pub, cargo, buget, maven, gradle, mix, terraform, elm, gitsubmodule]`, example: `andrcuns/dependabot-gitlab-%<package_ecosystem>s:latest`. Default: `none`
 - `SETTINGS__COMPOSE_UPDATER_ALWAYS_PULL` - always pull updater image before running it. Only applicable when deploy mode is `compose`. Default: `false`
-- `SETTINGS__SIDEKIQ_ALIVE_KEY_TTL` - allows to configure redis key ttl value for worker healthcheck implementation. More about this option in [sidekiq_alive `Time to live` value configuration section](https://github.com/arturictus/sidekiq_alive#options). Increasing this value can be useful if worker container is processing a lot of jobs and too small of a value can lead to sidekiq not being able to schedule healtcheck jobs in time. Default: `60`
 
 ### Project registration
 
