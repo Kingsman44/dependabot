@@ -13,6 +13,7 @@ services:
       VITE_RUBY_HOST: "0.0.0.0"
       SETTINGS__APP_COMPONENT: "web"
       SETTINGS__DEPLOY_MODE: "test"
+      GOOD_JOB_EXECUTION_MODE: "external"
     ports:
       - 3000:3000
       - 3037:3037

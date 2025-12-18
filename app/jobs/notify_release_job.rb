@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class NotifyReleaseJob < ApplicationJob
+  self.good_job_labels = ["notify_release"]
+
   using Rainbow
 
   include RunnerHelperConcern

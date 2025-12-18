@@ -73,11 +73,7 @@ describe V2::UpdateJobs, :integration, type: :request do
       it "triggers updates" do
         expect_status(201)
         expect_json({ message: "Triggered dependency update job" })
-        expect(UpdateRunnerJob).to have_received(:perform_later).with(
-          project_name: project.name,
-          package_ecosystem: update_job.package_ecosystem,
-          directory: update_job.directory
-        )
+        expect(UpdateRunnerJob).to have_received(:perform_later).with(update_job.id)
       end
     end
   end

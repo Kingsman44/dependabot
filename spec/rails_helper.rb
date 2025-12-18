@@ -36,6 +36,7 @@ end
 RSpec.configure do |config|
   config.include Anyway::Testing::Helpers
   config.include FactoryBot::Syntax::Methods
+  config.include ActiveSupport::Testing::TimeHelpers
   config.include NullDB::RSpec::NullifiedDatabase if AppConfig.standalone?
 
   config.use_active_record = true

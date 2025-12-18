@@ -6,11 +6,7 @@ class JobsController < ApplicationController
   def execute
     check_access!
 
-    UpdateRunnerJob.perform_later(
-      project_name: job.project.name,
-      package_ecosystem: job.package_ecosystem,
-      directory: job.directory
-    )
+    UpdateRunnerJob.perform_later(job.id)
 
     render_alert("Dependency update job was successfully triggered!")
   rescue StandardError => e
@@ -26,9 +22,8 @@ class JobsController < ApplicationController
     enabled = ActiveRecord::Type::Boolean.new.cast(params.require(:enabled))
 
     job.update!(enabled: enabled)
-    log(:info, "Set job '#{job.name}' state: enabled=#{enabled}")
+    log(:info, "Set job '#{job.id}' state: enabled=#{enabled}")
     render_alert("Successfully #{enabled ? 'enabled' : 'disabled'} dependency update job!")
-    # TODO: With Solid Queue recurring tasks, enable/disable will need to be handled differently
   rescue StandardError => e
     capture_error(e)
     render_alert("Failed to change dependency update state: #{e.message}", "danger")
