@@ -56,6 +56,7 @@ FactoryBot.define do
 
     factory :project_with_mr do
       transient do
+        mr_iid { Faker::Number.number(digits: 10) }
         dependency { "rspec-retry" }
         update_from { "0.6.1" }
         update_to { "0.6.2" }

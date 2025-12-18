@@ -47,6 +47,8 @@
 # @!attribute vulnerabilities
 #   @return [Array<Vulnerability>]
 class MergeRequest < ApplicationRecord
+  array_attribute :vulnerability_severities, :string, default: []
+
   belongs_to :project
 
   has_and_belongs_to_many :vulnerabilities, join_table: :merge_requests_vulnerabilities

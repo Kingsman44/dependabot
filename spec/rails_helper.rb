@@ -18,12 +18,17 @@ require_relative "../config/environment"
 require_relative "support/system/system_helper"
 require_relative "support/active_job_helpers"
 
+if AppConfig.standalone?
+  require "nulldb_rspec"
+  require "nulldb/rails"
+end
+
 require "rspec/rails"
 
 abort("The Rails environment is running in production mode!") if Rails.env.production?
 
 begin
-  ActiveRecord::Migration.maintain_test_schema!
+  ActiveRecord::Migration.maintain_test_schema! unless AppConfig.standalone?
 rescue ActiveRecord::PendingMigrationError => e
   abort e.to_s.strip
 end
@@ -31,6 +36,7 @@ end
 RSpec.configure do |config|
   config.include Anyway::Testing::Helpers
   config.include FactoryBot::Syntax::Methods
+  config.include NullDB::RSpec::NullifiedDatabase if AppConfig.standalone?
 
   config.use_active_record = true
   config.use_transactional_fixtures = false

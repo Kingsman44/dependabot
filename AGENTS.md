@@ -21,3 +21,58 @@
 - **Testing**: Use RSpec with factory_bot, max 15 lines per test, max 4 expectations, integration tag for DB tests
 - **JS/TS**: Semicolons, no trailing commas, 120 char line length, prefer const/let, Shopify ESLint config
 - **Comments**: Avoid describing obvious behavior of code that code itself makes clear
+
+## Change Management Workflow
+
+When making changes to the codebase, always follow this workflow:
+
+### 1. Explain Before Implementing
+
+- **Never apply changes immediately** without first explaining what will be changed and why
+- Provide a clear description of:
+  - What files/code will be modified
+  - What specific changes will be made
+  - Why these changes are necessary
+  - What the expected outcome is
+  - Any potential risks or side effects
+
+### 2. Justify Your Approach
+
+- When debugging or operating on assumptions, always:
+  - State your assumptions explicitly
+  - Explain the reasoning behind your proposed solution
+  - Discuss alternative approaches considered (if applicable)
+  - Highlight any uncertainties or areas where you need clarification
+
+### 3. Wait for Approval
+
+- After explaining the proposed changes, **wait for explicit approval** before:
+  - Modifying any files
+  - Running destructive commands
+  - Making configuration changes
+  - Committing code
+
+### 4. Example Workflow
+
+**Good:**
+
+```
+I found that the User model is missing validation for email uniqueness.
+I propose adding `validates :email, uniqueness: true` to app/models/user.rb:15.
+This will prevent duplicate email addresses in the database.
+
+Risk: Existing duplicate emails in the database will cause validation errors.
+Should I proceed?
+```
+
+**Bad:**
+
+```
+Fixed the email validation issue.
+[Already made changes without explanation or approval]
+```
+
+### 5. Exceptions
+
+- Simple, non-controversial changes like fixing obvious typos may not require approval
+- Always use judgment and err on the side of over-communication
