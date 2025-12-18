@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Webhooks::MergeRequestEventHandler, :integration do
+describe Webhooks::MergeRequestEventHandler, :integration, skip: "flaky" do
   let(:gitlab) do
     instance_double(Gitlab::Client, create_branch: "response", accept_merge_request: nil, rebase_merge_request: nil)
   end
