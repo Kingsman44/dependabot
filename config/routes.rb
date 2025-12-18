@@ -1,14 +1,11 @@
 # frozen_string_literal: true
 
-require "sidekiq/web"
-require "sidekiq/cron/web"
-
 Rails.application.routes.draw do
   concern :paginatable do
     get "(page/:page)", action: :projects_table, on: :collection, as: ""
   end
 
-  mount Sidekiq::Web, at: "/sidekiq", constraints: AuthConstraint
+  mount GoodJob::Engine => "/jobs"
   mount Yabeda::Prometheus::Exporter, at: "/metrics", constraints: AuthConstraint
   mount API => "/"
 

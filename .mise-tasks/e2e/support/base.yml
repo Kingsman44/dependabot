@@ -8,8 +8,7 @@ services:
         BASE_IMAGE: registry.gitlab.com/dependabot-gitlab/core-images/core:${DEPENDABOT_VERSION}
     environment:
       RAILS_ENV: test
-      REDIS_URL: redis://redis:6379
-      MONGODB_URL: mongodb:27017
+      DB_HOST: postgres
       SETTINGS__GITLAB_URL: https://wiremock
       SETTINGS__DEPENDABOT_URL: http://dependabot-gitlab.com
       SETTINGS__GITLAB_ACCESS_TOKEN: ${SETTINGS__GITLAB_ACCESS_TOKEN:-dev}

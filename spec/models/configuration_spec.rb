@@ -7,16 +7,16 @@ describe Configuration, :integration do
 
   let(:docker_username) { "octocat" }
   let(:docker_parsed_username) { docker_username }
-  let(:docker_password) { "docker-password" }
-  let(:docker_parsed_password) { docker_password }
+  let(:docker_password) { "${{DOCKER_PASSWORD}}" }
+  let(:docker_parsed_password) { "docker-password-from-env" }
 
-  let(:npm_token) { "npm-token" }
-  let(:npm_parsed_token) { npm_token }
+  let(:npm_token) { "${{NPM_TOKEN}}" }
+  let(:npm_parsed_token) { "npm-token-from-env" }
 
-  let(:hex_key) { "key" }
-  let(:hex_fingerprint) { "fingerprint" }
-  let(:hex_parsed_key) { hex_key }
-  let(:hex_parsed_fingerprint) { hex_fingerprint }
+  let(:hex_key) { "${{HEX_KEY}}" }
+  let(:hex_fingerprint) { "${{HEX_FINGERPRINT}}" }
+  let(:hex_parsed_key) { "key-from-env" }
+  let(:hex_parsed_fingerprint) { "fingerprint-from-env" }
 
   let(:config_yaml) do
     <<~YAML
@@ -81,8 +81,21 @@ describe Configuration, :integration do
 
   describe "#registries", feature: "registries config" do
     context "without value from environment variable" do
+      let(:env) do
+        {
+          "DOCKER_PASSWORD" => docker_parsed_password,
+          "NPM_TOKEN" => npm_parsed_token,
+          "HEX_KEY" => hex_parsed_key,
+          "HEX_FINGERPRINT" => hex_parsed_fingerprint
+        }
+      end
+
+      around do |example|
+        with_env(env) { example.run }
+      end
+
       it "returns registries credentials" do
-        expect(persisted_project.configuration.registries.select(".*").map(&:to_h)).to eq(registries)
+        expect(persisted_project.configuration.registries.select(".*").map(&:to_h)).to match_array(registries)
       end
     end
 
@@ -115,7 +128,7 @@ describe Configuration, :integration do
       end
 
       it "returns registries credentials with correct password" do
-        expect(persisted_project.configuration.registries.select(".*").map(&:to_h)).to eq(registries)
+        expect(persisted_project.configuration.registries.select(".*").map(&:to_h)).to match_array(registries)
       end
     end
   end
