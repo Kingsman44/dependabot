@@ -5,7 +5,7 @@ module SessionHelper
   #
   # @return [Session]
   def find_session_by_cookie(session_id)
-    Session.find_by(id: session_id) if session_id.present?
+    Session.find(session_id) if session_id.present?
   rescue ActiveRecord::RecordNotFound
     nil
   end

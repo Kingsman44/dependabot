@@ -3,13 +3,6 @@
 # Helper methods for finalizing update run details
 #
 module UpdateRunHelper
-  # Project
-  #
-  # @return [Project]
-  def project
-    @project ||= Project.find_by(name: project_name)
-  end
-
   # Update run details
   #
   # @params [Update::Run] update_run
@@ -28,7 +21,7 @@ module UpdateRunHelper
   # @param [Time] finished_at
   # @param [String] status
   # @return [void]
-  def update_project_details(finished_at:, status:)
+  def update_project_details(project:, finished_at:, status:)
     project.update!(last_update_run_at: finished_at)
     project.update!(last_run_status: status)
   end

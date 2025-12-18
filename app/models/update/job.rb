@@ -17,8 +17,6 @@ module Update
   #   @return [String]
   # @!attribute enabled
   #   @return [Boolean]
-  # @!attribute name
-  #   @return [String]
   # @!attribute package_ecosystem
   #   @return [String]
   # @!attribute project_id
@@ -36,7 +34,9 @@ module Update
 
     has_many :runs, class_name: "Update::Run", dependent: :destroy, foreign_key: "update_job_id", inverse_of: :job
 
-    validates! :name, presence: true, uniqueness: { message: "'%<value>s' has already been taken" }
+    validates! :package_ecosystem, :directory, :cron, presence: true
+
+    before_save :calculate_next_run
 
     # Last run of the job
     #
@@ -85,6 +85,15 @@ module Update
         .failures
         .map { |failure| "- #{failure.message.truncate(100)}" }
         .join("\n")
+    end
+
+    # Update next_run timestamp
+    #
+    # @return [void]
+    def calculate_next_run
+      return unless next_run_at.nil? || (cron_changed? && !new_record?)
+
+      self.next_run_at = Cron::NextRunCalculator.call(cron)
     end
   end
 end

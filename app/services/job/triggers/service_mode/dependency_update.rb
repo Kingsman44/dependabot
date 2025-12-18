@@ -12,14 +12,14 @@ module Job
         #
         # @return [Project]
         def project
-          @project ||= Project.find_by(name: project_name)
+          @project ||= Project.find_by!(name: project_name)
         end
 
         # Dependency update run
         #
         # @return [Update::Run]
         def update_run
-          @update_run ||= Update::Run.find_by(id: run_id)
+          @update_run ||= Update::Run.find_by!(id: run_id)
         end
 
         # Persist execution details
@@ -45,6 +45,7 @@ module Job
             errors: failures
           )
           update_project_details(
+            project: project,
             finished_at: finished_at,
             status: status
           )
