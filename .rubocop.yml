@@ -21,6 +21,7 @@ Metrics/AbcSize:
 Metrics/BlockLength:
   Exclude:
     - config/environments/*.rb
+    - config/initializers/good_job.rb
     - spec/**/*
     - app/api/v1/**/*
     - app/api/v2/**/*

@@ -53,9 +53,6 @@ module Cron
       directory = opts[:directory]
       name = cron_job_name(package_ecosystem, directory)
 
-      # TODO: With Solid Queue, recurring tasks will be configured via config/recurring.yml
-      # For now, we just persist the Update::Job record
-
       job = Update::Job.find_or_initialize_by(
         name: name,
         project: project,
@@ -63,8 +60,21 @@ module Cron
         directory: directory
       )
       job.cron = opts[:cron]
+
+      # Calculate and set next_run_at for newly created or updated jobs
+      calculate_next_run(job) if job.new_record? || job.cron_changed?
+
       job.save!
       job
+    end
+
+    # Calculate and set next_run_at for a job
+    # Note: Assumes job.cron is valid (validated at configuration parsing)
+    #
+    # @param [Update::Job] job
+    # @return [void]
+    def calculate_next_run(job)
+      job.next_run_at = Cron::NextRunCalculator.call(job)
     end
 
     # Cron job name

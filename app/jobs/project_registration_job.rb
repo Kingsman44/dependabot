@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class ProjectRegistrationJob < ApplicationJob
+  self.good_job_labels = ["project_registration"]
+
   queue_as :low
 
   discard_on StandardError
