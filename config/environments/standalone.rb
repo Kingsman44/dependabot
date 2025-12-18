@@ -1,9 +1,7 @@
 # frozen_string_literal: true
 
-require_relative "production"
 Rails.application.configure do
   # Faster boot for rake tasks
-  config.eager_load = false
   config.cache_classes = false
 
   # Disable web server features
