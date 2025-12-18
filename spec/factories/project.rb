@@ -22,6 +22,7 @@ FactoryBot.define do
 
       namespace { "" }
       unique_name { Faker::Alphanumeric.unique.alpha(number: 15) }
+      jobs_enabled { true }
     end
 
     id { Faker::Number.number(digits: 7) }
@@ -30,26 +31,28 @@ FactoryBot.define do
 
     configuration { association :configuration, strategy: :build, project_name: name, config_yaml: config_yaml }
 
-    after(:build) do |project, _evaluator|
+    after(:build) do |project, evaluator|
       project.configuration&.updates&.each do |conf|
         build(
           :update_job,
           project: project,
           package_ecosystem: conf[:package_ecosystem],
           directory: conf[:directory] || "/",
-          cron: conf[:cron]
+          cron: conf[:cron],
+          enabled: evaluator.jobs_enabled
         )
       end
     end
 
-    after(:create) do |project, _evaluator|
+    after(:create) do |project, evaluator|
       project.configuration&.updates&.each do |conf|
         create(
           :update_job,
           project: project,
           package_ecosystem: conf[:package_ecosystem],
           directory: conf[:directory] || "/",
-          cron: conf[:cron]
+          cron: conf[:cron],
+          enabled: evaluator.jobs_enabled
         )
       end
     end

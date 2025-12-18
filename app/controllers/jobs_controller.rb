@@ -28,7 +28,6 @@ class JobsController < ApplicationController
     job.update!(enabled: enabled)
     log(:info, "Set job '#{job.name}' state: enabled=#{enabled}")
     render_alert("Successfully #{enabled ? 'enabled' : 'disabled'} dependency update job!")
-    # TODO: With Solid Queue recurring tasks, enable/disable will need to be handled differently
   rescue StandardError => e
     capture_error(e)
     render_alert("Failed to change dependency update state: #{e.message}", "danger")

@@ -10,8 +10,9 @@ Not applicable for standalone mode
 
 It is possible to configure concurrent thread amount for worker and web containers.
 
-- `RAILS_MAX_THREADS` - sets amount of [sidekiq](https://github.com/mperham/sidekiq/wiki/Advanced-Options#concurrency) threads for worker container or [puma](https://github.com/puma/puma#thread-pool) threads for web container
-- `RAILS_MIN_THREADS` - set minimum amount of [puma](https://github.com/puma/puma#thread-pool) threads for web container. Not applicable for worker container
+- `GOOD_JOB_MAX_THREADS` - sets maximum amount of [GoodJob](https://github.com/bensheldon/good_job) worker threads for background job processing in worker container. Default: `10`. Job queue allocation dynamically scales with this setting, distributing threads across `high`, `default`, and `low` priority queues
+- `RAILS_MAX_THREADS` - sets maximum amount of [puma](https://github.com/puma/puma#thread-pool) threads for web container. Default: `5`
+- `RAILS_MIN_THREADS` - sets minimum amount of [puma](https://github.com/puma/puma#thread-pool) threads for web container. Default: same as `RAILS_MAX_THREADS`
 
 ## Databases
 
@@ -19,13 +20,14 @@ It is possible to configure concurrent thread amount for worker and web containe
 Not applicable for standalone mode
 :::
 
-### MongoDb
+### PostgreSQL
 
 Following environment variables are used for database connection configuration:
 
-- `DB_HOST` - mongodb instance url
-- `DB_USER` - mongodb username
-- `DB_PASSWORD` - user password
+- `DB_HOST` - PostgreSQL instance hostname
+- `DB_PORT` - PostgreSQL port, default: `5432`
+- `DB_USERNAME` - PostgreSQL username
+- `DB_PASSWORD` - PostgreSQL password
 - `DB_NAME` - database name
 
 ## Application
@@ -57,10 +59,10 @@ Not applicable for standalone mode
 :::
 
 - `SETTINGS__DEPENDABOT_URL` - url application can be reached on, example: `https://dependabot-gitlab.com`. This url will be used to automatically
-add necessary webhooks to project
+  add necessary webhooks to project
 - `SETTINGS__CREATE_PROJECT_HOOK` - enable or disable automated hook creation, default `true`. This can be useful if the user associated with used access token, does not have maintainer role
 - `SETTINGS__GITLAB_AUTH_TOKEN` - optional gitlab webhook token which can be configured under webhook settings in gitlab, if not present,
-token set in gitlab webhook configuration will be ignored
+  token set in gitlab webhook configuration will be ignored
 
 ### Configuration file
 
