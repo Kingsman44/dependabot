@@ -3,6 +3,7 @@
 Rails.application.configure do
   # Faster boot for rake tasks
   config.cache_classes = false
+  config.eager_load = true
 
   # Disable web server features
   config.public_file_server.enabled = false
