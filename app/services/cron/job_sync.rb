@@ -51,13 +51,8 @@ module Cron
     def save_project_job(opts)
       package_ecosystem = opts[:package_ecosystem]
       directory = opts[:directory]
-      name = cron_job_name(package_ecosystem, directory)
-
-      # TODO: With Solid Queue, recurring tasks will be configured via config/recurring.yml
-      # For now, we just persist the Update::Job record
 
       job = Update::Job.find_or_initialize_by(
-        name: name,
         project: project,
         package_ecosystem: package_ecosystem,
         directory: directory
@@ -65,15 +60,6 @@ module Cron
       job.cron = opts[:cron]
       job.save!
       job
-    end
-
-    # Cron job name
-    #
-    # @param [String] package_ecosystem
-    # @param [String] directory
-    # @return [String]
-    def cron_job_name(package_ecosystem, directory)
-      "#{project.name}:#{package_ecosystem}:#{directory}"
     end
   end
 end

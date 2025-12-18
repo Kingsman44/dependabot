@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2025_12_16_200432) do
+ActiveRecord::Schema[8.1].define(version: 2025_12_18_194811) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -189,11 +189,11 @@ ActiveRecord::Schema[8.1].define(version: 2025_12_16_200432) do
     t.text "dependency_files", default: [], array: true
     t.string "directory", null: false
     t.boolean "enabled", default: true, null: false
-    t.string "name", null: false
+    t.datetime "last_scheduled_at"
+    t.datetime "next_run_at"
     t.string "package_ecosystem", null: false
     t.bigint "project_id", null: false
     t.datetime "updated_at", null: false
-    t.index ["name"], name: "index_update_jobs_on_name", unique: true
     t.index ["project_id"], name: "index_update_jobs_on_project_id"
   end
 

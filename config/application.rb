@@ -24,6 +24,8 @@ module DependabotGitlab
     logger = ActiveSupport::TaggedLogging.new(CustomLogger.logger(source: "dependabot"))
 
     config.load_defaults 8.0
+    config.time_zone = "UTC"
+    config.active_record.default_timezone = :utc
     config.active_job.queue_adapter = :good_job
 
     config.log_level = AppConfig.log_level

@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class BackgroundMigrationJob < ApplicationJob
+  self.good_job_labels = ["background_migrations"]
+
   queue_as :low
 
   # Run background migration
