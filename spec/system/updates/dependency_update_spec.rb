@@ -101,7 +101,7 @@ describe "dependency updates", :system, type: :request do
       end
 
       it "performs dependency update job and creates dependency update merge requests" do
-        service.call(*args.values, update_run.id.to_s)
+        service.call(*args.values, update_run.id)
 
         expect(mrs.map(&:main_dependency)).to eq(%w[faker rubocop])
         expect(mrs.find { |mr| mr.main_dependency == "faker" }.auto_merge).to be(true)

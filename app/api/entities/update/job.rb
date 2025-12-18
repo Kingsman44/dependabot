@@ -12,7 +12,6 @@ module Entities
       expose :project_name, documentation: { type: String, desc: "Project name" } do |job, _options|
         job.project.name
       end
-      expose :name, documentation: { type: String, desc: "Job name" }
       expose :enabled, documentation: { type: "Boolean", desc: "Job enabled" }
       expose :package_ecosystem, documentation: { type: String, desc: "Package ecosystem" }
       expose :directory, documentation: { type: String, desc: "Directory" }
@@ -29,7 +28,6 @@ module Entities
       def self.example_response
         {
           id: 1,
-          name: "project_name:package_ecosystem:directory",
           package_ecosystem: "npm",
           directory: "/",
           enabled: true,

@@ -218,17 +218,18 @@ module Dependabot
         # @return [Boolean]
         def jobs_synced?(project_name, config)
           cron_jobs = all_project_jobs(project_name).map do |job|
-            { name: job.name, cron: job.cron }
+            { cron: job.cron, package_ecosystem: job.package_ecosystem, directory: job.directory }
           end
 
           configured_jobs = config.updates.map do |conf|
             {
-              name: "#{project_name}:#{conf[:package_ecosystem]}:#{conf[:directory]}",
-              cron: conf[:cron]
+              cron: conf[:cron],
+              package_ecosystem: conf[:package_ecosystem],
+              directory: conf[:directory]
             }
           end
 
-          cron_jobs.sort_by { |job| job[:name] } == configured_jobs.sort_by { |job| job[:name] }
+          cron_jobs.sort_by { |job| job[:cron] } == configured_jobs.sort_by { |job| job[:cron] }
         end
 
         # All project cron jobs

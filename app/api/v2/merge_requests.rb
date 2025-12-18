@@ -47,7 +47,7 @@ module V2
                   message: "Successful response"
         end
         get do
-          present MergeRequest.find_by(id: params[:id]), with: Entities::MergeRequest
+          present MergeRequest.find(params[:id]), with: Entities::MergeRequest
         end
       end
     end
