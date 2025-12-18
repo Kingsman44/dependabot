@@ -30,6 +30,8 @@ module Update
   class Job < ApplicationRecord
     self.table_name = "update_jobs"
 
+    array_attribute :dependency_files, :string, default: []
+
     belongs_to :project
 
     has_many :runs, class_name: "Update::Run", dependent: :destroy, foreign_key: "update_job_id", inverse_of: :job

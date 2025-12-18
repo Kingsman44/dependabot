@@ -106,6 +106,14 @@ Rails/HasAndBelongsToMany:
 Rails/ActiveRecordAliases:
   Enabled: false
 
+Rails/UnknownEnv:
+  Enabled: true
+  Environments:
+    - development
+    - test
+    - production
+    - standalone
+
 RSpec/MultipleExpectations:
   Max: 4
 

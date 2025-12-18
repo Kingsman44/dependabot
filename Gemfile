@@ -4,9 +4,10 @@ source "https://rubygems.org"
 
 ruby "~> 3.4"
 
+gem "activerecord-nulldb-adapter", "~> 1.2", require: false # nulldb adapter for standalone mode
 gem "anyway_config", "~> 2.7"
 gem "bcrypt", "~> 3.1"
-gem "bootsnap", ">= 1.4.2", require: false
+gem "bootsnap", "~> 1.19", require: false
 gem "dependabot-omnibus", "0.352.0"
 gem "good_job", "~> 4.13.0"
 gem "grape", "~> 3.0"
@@ -19,8 +20,7 @@ gem "kaminari-actionview", "~> 1.2"
 gem "kaminari-activerecord", "~> 1.2"
 gem "kubeclient", "~> 4.13"
 gem "lograge", "~> 0.14.0"
-# sync parser version with ruby version of dependabot-core
-gem "parser", "~> 3.3.10.0"
+gem "parser", "~> 3.3.10.0" # sync parser version with ruby version of dependabot-core
 gem "pg", "~> 1.5"
 gem "puma", "~> 7.1"
 gem "rails", "~> 8.1.0"
