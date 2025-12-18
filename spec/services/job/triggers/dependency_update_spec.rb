@@ -12,7 +12,8 @@ describe Job::Triggers::DependencyUpdate, :integration do
       project_name: project.name,
       package_ecosystem: "bundler",
       directory: "/",
-      run_id: update_run.id.to_s
+      run_id: update_run.id.to_s,
+      config_name: nil
     }
   end
 

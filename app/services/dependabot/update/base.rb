@@ -7,7 +7,7 @@ module Dependabot
 
     # Base class for dependency updater implementations
     #
-    class Base < ApplicationService
+    class Base < ApplicationService # rubocop:disable Metrics/ClassLength
       using Rainbow
 
       class << self
@@ -55,10 +55,11 @@ module Dependabot
       # rubocop:disable Lint/UnusedMethodArgument
       # :reek:UnusedParameters
 
-      def initialize(project_name:, ignore_rules: false, dependency_name: nil, run_id: nil)
+      def initialize(project_name:, ignore_rules: false, dependency_name: nil, run_id: nil, config_name: nil)
         @project_name = project_name
         @ignore_rules = ignore_rules
         @dependency_name = dependency_name
+        @config_name = config_name
         @repo_contents_path = self.class.repo_path(project_name)
       end
 
@@ -66,7 +67,7 @@ module Dependabot
 
       private
 
-      attr_reader :project_name, :ignore_rules, :dependency_name, :repo_contents_path
+      attr_reader :project_name, :ignore_rules, :dependency_name, :config_name, :repo_contents_path
 
       # :nocov:
 
@@ -145,7 +146,7 @@ module Dependabot
       # @param [Configuration] config
       # @return [Hash]
       def config_entry
-        @config_entry ||= configuration_entry(project_configuration, package_ecosystem, directory)
+        @config_entry ||= configuration_entry(project_configuration, package_ecosystem, directory, config_name)
       end
 
       # Combined credentials
