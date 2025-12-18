@@ -4,6 +4,8 @@ source "https://rubygems.org"
 
 ruby "~> 3.4"
 
+# nulldb adapter for standalone mode
+gem "activerecord-nulldb-adapter", "~> 1.2", require: false
 gem "anyway_config", "~> 2.7"
 gem "bcrypt", "~> 3.1"
 gem "bootsnap", ">= 1.4.2", require: false

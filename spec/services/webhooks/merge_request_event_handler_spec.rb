@@ -38,12 +38,11 @@ describe Webhooks::MergeRequestEventHandler, :integration do
   let(:rebase_on_approval) { false }
 
   let(:open_merge_request) do
-    MergeRequest.new(
+    build(
+      :merge_request,
       project: project,
       directory: config_entry[:directory],
       dependency_file_dir: config_entry[:directory],
-      iid: 3,
-      id: Faker::Number.number(digits: 10),
       package_ecosystem: config_entry[:package_ecosystem],
       state: "opened",
       auto_merge: false,
@@ -52,12 +51,11 @@ describe Webhooks::MergeRequestEventHandler, :integration do
   end
 
   let(:other_open_merge_request) do
-    MergeRequest.new(
+    build(
+      :merge_request,
       project: project,
       directory: "/frontend",
       dependency_file_dir: "/frontend",
-      iid: 4,
-      id: Faker::Number.number(digits: 10),
       package_ecosystem: "npm",
       state: "opened",
       auto_merge: false,
@@ -66,12 +64,11 @@ describe Webhooks::MergeRequestEventHandler, :integration do
   end
 
   let(:closed_merge_request) do
-    MergeRequest.new(
+    build(
+      :merge_request,
       project: project,
       directory: config_entry[:directory],
       dependency_file_dir: config_entry[:directory],
-      iid: 5,
-      id: Faker::Number.number(digits: 10),
       package_ecosystem: config_entry[:package_ecosystem],
       state: "closed",
       auto_merge: false,
