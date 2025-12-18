@@ -1,10 +1,21 @@
 # frozen_string_literal: true
 
 class UpdateRunnerJob < ApplicationJob
+  self.good_job_labels = ["dependency_update"]
+
   include RunnerHelperConcern
   include UpdateRunHelper
 
   queue_as :default
+
+  # Prevent concurrent execution of the same update job
+  good_job_control_concurrency_with(
+    total_limit: 1,
+    key: lambda {
+      args = arguments.first
+      "update_job:#{args[:project_name]}:#{args[:package_ecosystem]}:#{args[:directory]}"
+    }
+  )
 
   retry_on StandardError, wait: :polynomially_longer, attempts: UpdaterConfig.job_retries + 1
 
