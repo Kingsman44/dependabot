@@ -30,7 +30,7 @@ module Update
   class Job < ApplicationRecord
     self.table_name = "update_jobs"
 
-    attribute :dependency_files, :string, array: true, default: []
+    array_attribute :dependency_files, :string, default: []
 
     belongs_to :project
 
