@@ -4,7 +4,7 @@
 class DynamicJobSchedulerJob < ApplicationJob
   queue_as :scheduler
 
-  good_job_control_concurrency_with(total_limit: 1, key: "dynamic_job_scheduler")
+  BATCH_SIZE = 100
 
   # Run scheduler to evaluate and schedule update jobs
   #
@@ -36,6 +36,9 @@ class DynamicJobSchedulerJob < ApplicationJob
     (project_id ? Update::Job.where(project_id: project_id) : Update::Job)
       .where(enabled: true)
       .where("next_run_at <= ?", Time.zone.now)
+      .order(:next_run_at)
+      .limit(BATCH_SIZE)
+      .lock("FOR UPDATE SKIP LOCKED")
   end
 
   # Schedule the update job and update tracking fields
