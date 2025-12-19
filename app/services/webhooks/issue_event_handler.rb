@@ -34,7 +34,7 @@ module Webhooks
                                  iid: issue_iid,
                                  status: "opened"
                                )
-    rescue Mongoid::Errors::DocumentNotFound
+    rescue ActiveRecord::RecordNotFound
       false
     end
   end

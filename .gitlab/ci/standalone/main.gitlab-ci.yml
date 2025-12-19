@@ -16,6 +16,7 @@ default:
 .dependabot-gitlab:
   variables:
     PROJECT_PATH: $CI_PROJECT_NAMESPACE/testing/standalone-test
+    RAILS_ENV: "standalone"
 
 bundler:
   variables:
