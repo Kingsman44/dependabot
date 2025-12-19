@@ -23,15 +23,10 @@ class JobsController < ApplicationController
   def toggle
     check_access!
 
-    job_name = job.name
-    cron_job = Sidekiq::Cron::Job.find(job_name)
     enabled = ActiveRecord::Type::Boolean.new.cast(params.require(:enabled))
 
-    success = enabled ? cron_job.enable! : cron_job.disable!
-    return render_alert("Failed to change cron job state", "danger") unless success
-
     job.update!(enabled: enabled)
-    log(:info, "Set cron job '#{job_name}' state: enabled=#{enabled}")
+    log(:info, "Set job '#{job.name}' state: enabled=#{enabled}")
     render_alert("Successfully #{enabled ? 'enabled' : 'disabled'} dependency update job!")
   rescue StandardError => e
     capture_error(e)

@@ -27,12 +27,10 @@ describe UpdateRunnerJob, :integration, type: :job do
     with_env("SETTINGS__DEPLOY_MODE" => "compose") { example.run }
   end
 
-  it { is_expected.to be_retryable UpdaterConfig.job_retries }
-
   it "queues job on default queue" do
-    expect { job.perform_later(args) }.to enqueue_sidekiq_job
+    expect { job.perform_later(args) }.to have_enqueued_job(described_class)
       .with(args)
-      .on("default")
+      .on_queue("default")
   end
 
   it "performs enqueued job", :aggregate_failures do
@@ -51,7 +49,7 @@ describe UpdateRunnerJob, :integration, type: :job do
     end
 
     it "captures error and saves execution details" do
-      expect { job.perform_now(args) }.to raise_error("Update job failed")
+      job.perform_now(args)
 
       update_run.reload
       project.reload
