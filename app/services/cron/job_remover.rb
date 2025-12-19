@@ -11,18 +11,14 @@ module Cron
     # @return [void]
     def call
       log(:info, "Removing all dependency update jobs for project: #{project_name}")
-      cron_jobs.each(&:destroy)
+      # TODO: With Solid Queue, recurring tasks are configured differently
+      # For now, just remove the Update::Job records
+      project = Project.find_by(name: project_name)
+      project&.update_jobs&.destroy_all
     end
 
     private
 
     attr_reader :project_name
-
-    # Sidekiq cron jobs
-    #
-    # @return [Array<Sidekiq::Cron::Job>]
-    def cron_jobs
-      Sidekiq::Cron::Job.all.select { |job| job.name.match?(/^#{project_name}:.*/) }
-    end
   end
 end
