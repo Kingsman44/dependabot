@@ -36,6 +36,11 @@ Rails.application.configure do
       cron: "*/30 * * * * *",
       class: "DynamicJobSchedulerJob",
       description: "Evaluates and schedules Update::Jobs based on their cron expressions"
+    },
+    log_entry_cleanup: {
+      cron: "0 */2 * * *",
+      class: "LogEntryCleanupJob",
+      description: "Delete expired log entries based on expire_run_data configuration"
     }
   }
 end
