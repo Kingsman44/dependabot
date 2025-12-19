@@ -1,12 +1,23 @@
 # frozen_string_literal: true
 
 class UpdateRunnerJob < ApplicationJob
+  self.good_job_labels = ["dependency_update"]
+
   include RunnerHelperConcern
   include UpdateRunHelper
 
   queue_as :default
 
-  sidekiq_options retry: UpdaterConfig.job_retries
+  # Prevent concurrent execution of the same update job
+  good_job_control_concurrency_with(
+    total_limit: 1,
+    key: lambda {
+      args = arguments.first
+      "update_job:#{args[:project_name]}:#{args[:package_ecosystem]}:#{args[:directory]}"
+    }
+  )
+
+  retry_on StandardError, wait: :polynomially_longer, attempts: UpdaterConfig.job_retries + 1
 
   # Trigger update runner
   #
@@ -20,7 +31,7 @@ class UpdateRunnerJob < ApplicationJob
     )
 
     run_within_context(job_context, dependency_updates: true) do
-      next run_via_sidekiq if !Rails.env.production? && UpdaterConfig.deploy_mode == UpdaterConfig::SIDEKIQ_DEPLOYMENT
+      next run_inline if !Rails.env.production? && UpdaterConfig.deploy_mode == UpdaterConfig::TEST_DEPLOYMENT
 
       run_via_container_runner
     rescue StandardError => e
@@ -34,10 +45,10 @@ class UpdateRunnerJob < ApplicationJob
 
   attr_reader :project_name, :package_ecosystem, :directory
 
-  # Trigger update run directly via sidekiq
+  # Trigger update run directly inline for testing
   #
   # @return [void]
-  def run_via_sidekiq
+  def run_inline
     Job::Triggers::DependencyUpdate.call(project_name, package_ecosystem, directory, update_run.id.to_s)
   end
 
