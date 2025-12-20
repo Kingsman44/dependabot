@@ -12,7 +12,7 @@ class CustomLogger
     "ERROR" => :red
   }.freeze
 
-  class SimpleLogFormatter < Sidekiq::Logger::Formatters::Base
+  class SimpleLogFormatter < Logger::Formatter
     def call(severity, time, _program_name, message)
       prefix = "[#{time}] #{severity.ljust(5)} -- "
 

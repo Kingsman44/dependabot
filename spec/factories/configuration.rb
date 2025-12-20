@@ -8,7 +8,7 @@ FactoryBot.define do
       config_yaml { "" }
     end
 
-    forked { parsed_config[:forked] }
+    forked { parsed_config[:forked] || false }
     updates { parsed_config[:updates] }
     registries { parsed_config[:registries] }
   end
