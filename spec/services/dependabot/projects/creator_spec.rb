@@ -11,7 +11,7 @@ describe Dependabot::Projects::Creator, :integration do
           type: docker-registry
           url: registry.hub.docker.com
           username: octocat
-          password: password
+          password: ${{DOCKERHUB_PASSWORD}}
       updates:
         - package-ecosystem: bundler
           directory: "/"

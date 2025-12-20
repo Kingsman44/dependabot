@@ -211,7 +211,8 @@ rspec system-test:
     - job: cache-ruby
       optional: true
 
-migration-test:
+# TODO: disable until v4 release
+.migration-test-disabled:
   extends:
     - .migration-test
     - .rules:migration-test

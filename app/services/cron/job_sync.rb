@@ -7,7 +7,7 @@ module Cron
       @project = project
     end
 
-    # Sync cron jobs and return array
+    # Sync jobs and return array
     #
     # @return [Array<Update::Job>]
     def call
@@ -24,7 +24,7 @@ module Cron
 
     # Dependabot configuration
     #
-    # @return [Config]
+    # @return [Configuration]
     def config
       @config ||= project.configuration
     end
@@ -33,19 +33,13 @@ module Cron
     #
     # @return [void]
     def sync_jobs
-      removed_jobs = project.update_jobs.where(
-        "$nor" => saved_project_jobs.map do |job|
-                    { package_ecosystem: job.package_ecosystem, directory: job.directory }
-                  end
-      )
-
-      removed_jobs.each { |job| Sidekiq::Cron::Job.destroy(cron_job_name(job.package_ecosystem, job.directory)) }
-      removed_jobs.destroy
+      job_ids_to_keep = saved_project_jobs.map(&:id)
+      project.update_jobs.where.not(id: job_ids_to_keep).destroy_all
     end
 
     # Persist project jobs
     #
-    # @return [Update::Job]
+    # @return [Array<Update::Job>]
     def saved_project_jobs
       @saved_project_jobs ||= config.updates.map { |opts| save_project_job(opts) }
     end
@@ -53,39 +47,19 @@ module Cron
     # Persist project dependency update job
     #
     # @param [Hash] opts
-    # @return [ProjectJob]
+    # @return [Update::Job]
     def save_project_job(opts)
       package_ecosystem = opts[:package_ecosystem]
       directory = opts[:directory]
-      name = cron_job_name(package_ecosystem, directory)
 
-      Sidekiq::Cron::Job.new(
-        name: name,
-        cron: opts[:cron],
-        class: UpdateRunnerJob.to_s,
-        args: { "project_name" => project.name, "package_ecosystem" => package_ecosystem, "directory" => directory },
-        active_job: true,
-        description: "Update #{package_ecosystem} dependencies for #{project.name} in #{directory}"
-      ).save
-
-      Update::Job.find_or_create_by(
-        name: name,
+      job = Update::Job.find_or_initialize_by(
         project: project,
         package_ecosystem: package_ecosystem,
         directory: directory
-      ).tap do |job|
-        job.cron = opts[:cron]
-        job.save!
-      end
-    end
-
-    # Cron job name
-    #
-    # @param [String] package_ecosystem
-    # @param [String] directory
-    # @return [String]
-    def cron_job_name(package_ecosystem, directory)
-      "#{project.name}:#{package_ecosystem}:#{directory}"
+      )
+      job.cron = opts[:cron]
+      job.save!
+      job
     end
   end
 end
