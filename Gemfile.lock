@@ -785,7 +785,6 @@ DEPENDENCIES
   kubeclient (~> 4.13)
   lograge (~> 0.14.0)
   mustache (~> 1.1)
-  parser (~> 3.3.10.0)
   pg (~> 1.5)
   pry-byebug (~> 3.11)
   pry-rails (~> 0.3.11)

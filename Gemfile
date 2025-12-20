@@ -20,7 +20,6 @@ gem "kaminari-actionview", "~> 1.2"
 gem "kaminari-activerecord", "~> 1.2"
 gem "kubeclient", "~> 4.13"
 gem "lograge", "~> 0.14.0"
-gem "parser", "~> 3.3.10.0" # sync parser version with ruby version of dependabot-core
 gem "pg", "~> 1.5"
 gem "puma", "~> 7.1"
 gem "rails", "~> 8.1.0"
