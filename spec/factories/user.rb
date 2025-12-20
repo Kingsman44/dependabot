@@ -3,7 +3,7 @@
 FactoryBot.define do
   factory :user do
     username { Faker::Alphanumeric.alpha(number: 10) }
-    password { Faker::Internet.password }
+    password { "password123" }
     role { "admin" }
   end
 end

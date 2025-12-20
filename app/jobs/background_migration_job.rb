@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
 class BackgroundMigrationJob < ApplicationJob
-  queue_as :low
+  self.good_job_labels = ["background_migrations"]
 
-  sidekiq_options retry: false
+  queue_as :low
 
   # Run background migration
   #
@@ -12,7 +12,8 @@ class BackgroundMigrationJob < ApplicationJob
     run_within_context({ job: "background-migrations" }) do
       log(:info, "Running background migrations")
 
-      Mongoid::Migrator.new(:up, "db/migrate", background_migration: true).migrate
+      # ActiveRecord migrations are run via rails db:migrate
+      # This job can be used for data migrations if needed
     end
   end
 end
