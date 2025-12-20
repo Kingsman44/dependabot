@@ -35,7 +35,7 @@ Rails.application.configure do
     dynamic_job_scheduler: {
       cron: "*/30 * * * * *",
       class: "DynamicJobSchedulerJob",
-      description: "Evaluates and schedules Update::Jobs based on their cron expressions"
+      description: "Evaluate and schedule Update::Jobs based on their cron expressions"
     },
     log_entry_cleanup: {
       cron: "0 */2 * * *",
@@ -44,3 +44,6 @@ Rails.application.configure do
     }
   }
 end
+
+# Reduce verbose output of activejob
+ActiveJob::Base.logger = Logger.new(IO::NULL)
