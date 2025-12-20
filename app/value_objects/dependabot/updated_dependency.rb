@@ -122,7 +122,7 @@ module Dependabot
     #
     # @return [Hash]
     def actual_vulnerabilities
-      @actual_vulnerabilities ||= vulnerabilities.select { |entry| entry.vulnerable?(version) }
+      @actual_vulnerabilities ||= vulnerabilities.select { |vuln| vuln.advisory(package_manager).vulnerable?(version) }
     end
 
     # Updates present
