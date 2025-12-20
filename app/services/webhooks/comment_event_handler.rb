@@ -63,7 +63,7 @@ module Webhooks
 
     # Trigger merge request recreate
     #
-    # @return [void]
+    # @return [Hash]
     def recreate
       Mr::RecreateJob.perform_later(project_name, mr_iid, discussion_id)
 

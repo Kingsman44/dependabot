@@ -15,5 +15,5 @@ bun install
 
 echo ""
 info "==> Running db migrations..."
+bundle exec rails db:create
 bundle exec rails db:migrate
-bundle exec rake background_tasks:run_background_migrations

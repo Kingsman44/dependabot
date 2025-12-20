@@ -153,7 +153,7 @@ module Dependabot
           old_project_name = project.existing_name
 
           log(:info, "Renaming project '#{old_project_name}' to '#{project.gitlab_name}'")
-          project.existing.update_attributes!(name: project.gitlab_name)
+          project.existing.update!(name: project.gitlab_name)
           Cron::JobRemover.call(old_project_name)
           Cron::JobSync.call(project.existing)
           true
@@ -207,7 +207,7 @@ module Dependabot
         # @return [Boolean]
         def saved_project(**args)
           Project.find_by(args)
-        rescue Mongoid::Errors::DocumentNotFound
+        rescue ActiveRecord::RecordNotFound
           nil
         end
 
@@ -218,14 +218,13 @@ module Dependabot
         # @return [Boolean]
         def jobs_synced?(project_name, config)
           cron_jobs = all_project_jobs(project_name).map do |job|
-            { name: job.name, cron: job.cron, class: job.klass }
+            { name: job.name, cron: job.cron }
           end
 
           configured_jobs = config.updates.map do |conf|
             {
               name: "#{project_name}:#{conf[:package_ecosystem]}:#{conf[:directory]}",
-              cron: conf[:cron],
-              class: UpdateRunnerJob.to_s
+              cron: conf[:cron]
             }
           end
 
@@ -235,9 +234,10 @@ module Dependabot
         # All project cron jobs
         #
         # @param [String] project_name
-        # @return [Array<Sidekiq::Cron::Job>]
+        # @return [Array<Update::Job>]
         def all_project_jobs(project_name)
-          Sidekiq::Cron::Job.all.select { |job| job.name.match?(/^#{project_name}:.*/) }
+          project = Project.find_by(name: project_name)
+          project&.update_jobs || []
         end
 
         # Handle registration error
