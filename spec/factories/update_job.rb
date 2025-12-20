@@ -2,7 +2,6 @@
 
 FactoryBot.define do
   factory :update_job, class: "Update::Job" do
-    name { "#{project.name}:#{package_ecosystem}:#{directory}" }
     package_ecosystem { "bundler" }
     directory { "/#{Faker::Alphanumeric.alpha(number: 10)}" }
     cron { "#{Faker::Number.between(from: 0, to: 59)} #{Faker::Number.between(from: 0, to: 23)} * * *" }

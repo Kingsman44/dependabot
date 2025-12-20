@@ -18,7 +18,7 @@ class DynamicJobSchedulerJob < ApplicationJob
       schedule_job(job)
       scheduled_count += 1
     rescue StandardError => e
-      log(:error, "Failed to schedule job '#{job.name}': #{e.message}")
+      log(:error, "Failed to schedule job '#{job.id}': #{e.message}")
       capture_error(e)
     end
 
@@ -48,6 +48,6 @@ class DynamicJobSchedulerJob < ApplicationJob
   def schedule_job(job)
     UpdateRunnerJob.perform_later(job.id)
     job.update!(last_scheduled_at: Time.zone.now, next_run_at: Cron::NextRunCalculator.call(job.cron))
-    log(:info, "Scheduled update job: #{job.name}")
+    log(:info, "Scheduled update job: #{job.id}")
   end
 end
