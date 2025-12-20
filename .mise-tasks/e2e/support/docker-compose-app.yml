@@ -12,7 +12,8 @@ services:
     environment:
       VITE_RUBY_HOST: "0.0.0.0"
       SETTINGS__APP_COMPONENT: "web"
-      SETTINGS__DEPLOY_MODE: "sidekiq"
+      SETTINGS__DEPLOY_MODE: "test"
+      GOOD_JOB_EXECUTION_MODE: "external"
     ports:
       - 3000:3000
       - 3037:3037
@@ -28,13 +29,13 @@ services:
       timeout: 2s
       retries: 10
 
-  sidekiq:
+  jobs:
     extends:
       file: base.yml
       service: base
     environment:
       SETTINGS__APP_COMPONENT: "worker"
-      SETTINGS__DEPLOY_MODE: "sidekiq"
+      SETTINGS__DEPLOY_MODE: "test"
     volumes:
       - ${ROOT_DIR}:/home/dependabot/app
       - bundle:/home/dependabot/app/vendor/bundle

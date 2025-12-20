@@ -22,7 +22,7 @@ success "done!"
 echo ""
 
 if [[ "${ECOSYSTEM}" == "" ]]; then
-  success "Setup completed for 'core' container! To start web server and sidekiq process, use 'mise devcontainer:start'"
+  success "Setup completed for 'core' container! To start web server and background job process, use 'mise devcontainer:start'"
 else
   success "Setup completed for '${ECOSYSTEM}' container!"
 fi
