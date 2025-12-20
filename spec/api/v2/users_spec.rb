@@ -20,14 +20,17 @@ describe "Users", :integration, type: :request do
         api_get(path)
 
         expect_status(200)
-        expect_entity_response(User::Entity, [user])
+        expect_entity_response(Entities::User, [user])
       end
 
       context "with pagination" do
+        let!(:second_user) { create(:user) }
+
         before do
-          allow(User).to receive(:all).and_return(
-            User.where(username: user.username).or(username: create(:user).username)
-          )
+          allow(User).to receive(:all).and_call_original
+          allow(User).to receive(:all).and_wrap_original do |m|
+            m.call.where(username: [user.username, second_user.username])
+          end
 
           api_get(path)
         end
@@ -51,7 +54,7 @@ describe "Users", :integration, type: :request do
 
         it "creates user" do
           expect_status(201)
-          expect_entity_response(User::Entity, new_user)
+          expect_entity_response(Entities::User, new_user)
           expect(created_user.authenticate(new_user.password)).to be_truthy
         end
       end
@@ -88,7 +91,7 @@ describe "Users", :integration, type: :request do
         context "when fetching self" do
           it "does not require admin role" do
             expect_status(200)
-            expect_entity_response(User::Entity, user)
+            expect_entity_response(Entities::User, user)
           end
         end
 
@@ -101,7 +104,7 @@ describe "Users", :integration, type: :request do
 
           it "requires admin role" do
             expect_status(200)
-            expect_entity_response(User::Entity, other_user)
+            expect_entity_response(Entities::User, other_user)
           end
         end
       end
