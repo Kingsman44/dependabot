@@ -29,7 +29,7 @@ module Github
         }
         nodes {
           advisory {
-            databaseId
+            ghsaId
             summary
             description
             origin
@@ -168,7 +168,7 @@ module Github
           advisory = node.advisory
 
           Vulnerability.new(
-            id: advisory.database_id,
+            ghsa_id: advisory.ghsa_id,
             identifiers: advisory.identifiers.map(&:value),
             package: node.package.name,
             package_ecosystem: package_ecosystem,
@@ -193,7 +193,7 @@ module Github
       # @return [Array<Vulnerability>]
       def merged_vulnerabilities(vulnerabilities)
         vulnerabilities.each_with_object({}) do |vulnerability, hash|
-          id = "#{vulnerability.id}-#{vulnerability.package}"
+          id = "#{vulnerability.ghsa_id}-#{vulnerability.package}"
           existing = hash[id]
 
           next hash[id] = vulnerability unless existing
