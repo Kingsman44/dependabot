@@ -33,7 +33,7 @@ module V2
         desc "Process system hook" do
           detail "Create or update project based on received system webhook event"
           success [
-            { model: ::Project::Entity, examples: ::Project::Entity.example_response, message: "Successful response" },
+            { model: Entities::Project, examples: Entities::Project.example_response, message: "Successful response" },
             { code: 204, message: "Skipped, event not supported|Skipped, does not match allowed namespace pattern" }
           ]
         end
