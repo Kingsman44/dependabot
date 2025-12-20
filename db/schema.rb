@@ -227,14 +227,15 @@ ActiveRecord::Schema[8.1].define(version: 2025_12_18_194811) do
   end
 
   create_table "vulnerabilities", force: :cascade do |t|
+    t.string "advisory_ecosystem", null: false
     t.datetime "created_at", null: false
+    t.bigint "db_id", null: false
     t.text "description"
     t.text "first_patched_version", default: [], array: true
+    t.string "ghsa_id", null: false
     t.text "identifiers", default: [], array: true
     t.string "origin"
     t.string "package", null: false
-    t.string "package_ecosystem", null: false
-    t.string "package_manager", null: false
     t.string "permalink"
     t.datetime "published_at"
     t.text "references", default: [], array: true
@@ -243,7 +244,7 @@ ActiveRecord::Schema[8.1].define(version: 2025_12_18_194811) do
     t.datetime "updated_at", null: false
     t.text "vulnerable_version_range", default: [], array: true
     t.datetime "withdrawn_at"
-    t.index ["package_ecosystem", "package", "id"], name: "index_vulnerabilities_on_ecosystem_package_id"
+    t.index ["db_id", "advisory_ecosystem", "package"], name: "index_vulnerabilities_on_id_ecosystem_package"
   end
 
   create_table "vulnerability_issues", force: :cascade do |t|
