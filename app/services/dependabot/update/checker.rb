@@ -134,13 +134,14 @@ module Dependabot
       #
       # @return [Array<Vulnerability>]
       def vulnerabilities
-        @vulnerabilities ||= if security_updates?(config_entry)
-                               Github::Vulnerabilities::LocalStore
-                                 .call(config_entry[:package_ecosystem])
-                                 .select { |vulnerability| vulnerability.package == dependency.name }
-                             else
-                               []
-                             end
+        return @vulnerabilities if @vulnerabilities
+
+        ecosystem = Github::Vulnerabilities::Fetcher::PACKAGE_ECOSYSTEMS[config_entry[:package_ecosystem]]
+        return @vulnerabilities = [] unless ecosystem && security_updates?(config_entry)
+
+        @vulnerabilities = Github::Vulnerabilities::LocalStore
+                           .call(ecosystem)
+                           .select { |vulnerability| vulnerability.package == dependency.name }
       end
 
       # Versioning strategy enum

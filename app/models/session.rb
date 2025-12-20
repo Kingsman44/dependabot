@@ -1,22 +1,30 @@
 # frozen_string_literal: true
 
-class Session
-  include Mongoid::Document
-  include Mongoid::Timestamps
-
-  field :user_agent, type: String
-  field :ip_address, type: String
-  field :remember_token, type: String
-
+# User session
+#
+# @!attribute id
+#   @return [Integer]
+# @!attribute created_at
+#   @return [DateTime]
+# @!attribute updated_at
+#   @return [DateTime]
+# @!attribute ip_address
+#   @return [String]
+# @!attribute remember_token
+#   @return [String]
+# @!attribute user_agent
+#   @return [String]
+# @!attribute user_id
+#   @return [Integer]
+# @!attribute user
+#   @return [User]
+class Session < ApplicationRecord
   belongs_to :user
-
-  index({ user_id: 1 })
-  index({ remember_token: 1 }, { unique: true })
 
   before_create :generate_remember_token
 
   def regenerate_remember_token
-    update_attributes!(remember_token: new_remember_token)
+    update!(remember_token: new_remember_token)
   end
 
   private

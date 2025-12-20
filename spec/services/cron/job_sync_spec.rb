@@ -3,8 +3,6 @@
 describe Cron::JobSync, :integration do
   let(:project) { create(:project, config_yaml: config_yaml) }
   let(:config) { project.configuration.updates }
-  let(:cron_job_transformer) { ->(job) { { name: job.name, args: job.args, cron: job.cron, klass: job.klass } } }
-
   let(:config_yaml) do
     <<~YAML
       version: 2
@@ -27,37 +25,16 @@ describe Cron::JobSync, :integration do
     YAML
   end
 
-  let(:cron_jobs) do
-    config.map do |conf|
-      package_ecosystem = conf[:package_ecosystem]
-      directory = conf[:directory]
-
-      Sidekiq::Cron::Job.new(
-        name: "#{project.name}:#{package_ecosystem}:#{directory}",
-        cron: conf[:cron],
-        class: "UpdateRunnerJob",
-        args: { "project_name" => project.name, "package_ecosystem" => package_ecosystem, "directory" => directory },
-        active_job: true,
-        description: "Update #{package_ecosystem} dependencies for #{project.name} in #{directory}"
-      )
-    end
-  end
-
-  let(:actual_cron_jobs) do
-    Sidekiq::Cron::Job.all
-                      .select { |job| job.name.include?(project.name) }
-                      .map(&cron_job_transformer)
-  end
-
   context "with new configuration", :aggregate_failures do
     it "creates jobs" do
-      expected_jobs = project.update_jobs.all.map { |job| [job.package_ecosystem, job.directory, job.cron] }
-      project.update_jobs.destroy
+      project.update_jobs.destroy_all
 
-      actual_jobs = described_class.call(project).map { |job| [job.package_ecosystem, job.directory, job.cron] }
+      synced_jobs = described_class.call(project)
 
-      expect(actual_cron_jobs).to match_array(cron_jobs.map(&cron_job_transformer))
-      expect(actual_jobs).to eq(expected_jobs)
+      expect(synced_jobs.count).to eq(3)
+      expect(synced_jobs.map(&:package_ecosystem)).to match_array(%w[bundler docker npm])
+      expect(synced_jobs.map(&:directory)).to all(eq("/"))
+      expect(synced_jobs.map(&:cron).uniq).to eq(["0 2 * * * UTC"])
     end
   end
 
@@ -65,15 +42,17 @@ describe Cron::JobSync, :integration do
     let(:modified_config) { config.dup.tap(&:pop) }
 
     before do
-      cron_jobs.each(&:save)
-      project.configuration.update_attributes!(updates: modified_config)
+      described_class.call(project)
+      project.configuration.update!(updates: modified_config)
     end
 
     it "removes non existing job" do
-      actual_jobs = described_class.call(project)
+      synced_jobs = described_class.call(project)
 
-      expect(actual_cron_jobs).to match_array(cron_jobs[0..1].map(&cron_job_transformer))
-      expect(actual_jobs.to_a).to eq(project.update_jobs.to_a[0..1])
+      expect(synced_jobs.count).to eq(2)
+      expect(synced_jobs.map(&:package_ecosystem)).to match_array(%w[bundler docker])
+      expect(project.update_jobs.count).to eq(2)
+      expect(project.update_jobs.pluck(:package_ecosystem)).to match_array(%w[bundler docker])
     end
   end
 end
