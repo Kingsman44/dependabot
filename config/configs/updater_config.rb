@@ -5,8 +5,8 @@ class UpdaterConfig < ApplicationConfig
   COMPOSE_DEPLOYMENT = "compose"
   # @return [String] kubernetes deployment
   K8S_DEPLOYMENT = "k8s"
-  # @return [String] plain sidekiq deployment used for testing
-  SIDEKIQ_DEPLOYMENT = "sidekiq"
+  # @return [String] inline job execution mode used for testing
+  TEST_DEPLOYMENT = "test"
 
   env_prefix :settings_
 
@@ -80,6 +80,6 @@ class UpdaterConfig < ApplicationConfig
   # @param [String] mode
   # @return [Boolean]
   def test_deployment?(mode)
-    mode == SIDEKIQ_DEPLOYMENT && Rails.env.test?
+    mode == TEST_DEPLOYMENT && Rails.env.test?
   end
 end
