@@ -5,7 +5,7 @@ if [ -z "$SSL_CERT_FILE" ] || [ ! -f "$SSL_CERT_FILE" ] || [ ! -s "$SSL_CERT_FIL
 fi
 
 if [ "$1" = "rails" ] && [ "$2" = "db:migrate" ]; then
-  bundle exec rails db:prepare
+  bundle exec rails db:create
 fi
 
 exec bundle exec "$@"
