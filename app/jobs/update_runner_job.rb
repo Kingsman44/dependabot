@@ -46,7 +46,7 @@ class UpdateRunnerJob < ApplicationJob
       update_job.project.name,
       update_job.package_ecosystem,
       update_job.directory,
-      update_run.id.to_s
+      update_run.id
     )
   end
 
@@ -57,7 +57,7 @@ class UpdateRunnerJob < ApplicationJob
     run_task_in_container(
       update_job.package_ecosystem,
       "update",
-      [update_job.project.name, update_job.package_ecosystem, update_job.directory, "", update_run.id.to_s]
+      [update_job.project.name, update_job.package_ecosystem, update_job.directory, "", update_run.id]
     )
   end
 
