@@ -28,14 +28,14 @@ Rails.application.configure do
     },
     security_vulnerability_update: {
       cron: "every 12 hours",
-      class: "SecurityVulnerabilityUpdateJob",
-      description: "Update local copy of GitHub security vulnerability database",
+      class: "VulnerabilityUpdateJob",
+      description: "Update local copy of GitHub Advisory Database",
       enabled_by_default: -> { CredentialsConfig.github_access_token.present? }
     },
     dynamic_job_scheduler: {
       cron: "*/30 * * * * *",
       class: "DynamicJobSchedulerJob",
-      description: "Evaluates and schedules Update::Jobs based on their cron expressions"
+      description: "Schedule dependency update jobs based on their cron expressions"
     },
     log_entry_cleanup: {
       cron: "0 */2 * * *",
@@ -44,3 +44,6 @@ Rails.application.configure do
     }
   }
 end
+
+# Reduce verbose output of activejob
+ActiveJob::Base.logger = Logger.new(IO::NULL)
