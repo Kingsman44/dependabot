@@ -2,6 +2,8 @@
 
 # Dynamic job scheduler that evaluates Update::Job records and schedules them based on cron expressions
 class DynamicJobSchedulerJob < ApplicationJob
+  self.good_job_labels = ["cron"]
+
   queue_as :scheduler
 
   BATCH_SIZE = 100

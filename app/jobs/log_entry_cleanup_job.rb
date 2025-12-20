@@ -2,6 +2,8 @@
 
 # Cleanup expired log entries based on expire_run_data configuration
 class LogEntryCleanupJob < ApplicationJob
+  self.good_job_labels = ["log_cleanup"]
+
   queue_as :low
 
   good_job_control_concurrency_with(total_limit: 1, key: "log_entry_cleanup")
