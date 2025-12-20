@@ -2,11 +2,11 @@
 
 class CreateVulnerabilities < ActiveRecord::Migration[8.1]
   def change
-    create_table :vulnerabilities, id: false do |t|
-      t.bigint :id, null: false, primary_key: true
+    create_table :vulnerabilities do |t|
+      t.string :ghsa_id, null: false
+      t.bigint :db_id, null: false
       t.string :package, null: false
-      t.string :package_ecosystem, null: false
-      t.string :package_manager, null: false
+      t.string :advisory_ecosystem, null: false
       t.string :severity, null: false
       t.string :summary
       t.text :description
@@ -24,7 +24,7 @@ class CreateVulnerabilities < ActiveRecord::Migration[8.1]
       t.timestamps
     end
 
-    add_index :vulnerabilities, %i[package_ecosystem package id],
-              name: "index_vulnerabilities_on_ecosystem_package_id"
+    add_index :vulnerabilities, %i[db_id advisory_ecosystem package],
+              name: "index_vulnerabilities_on_id_ecosystem_package"
   end
 end
