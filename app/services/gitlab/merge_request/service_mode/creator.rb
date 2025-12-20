@@ -44,7 +44,7 @@ module Gitlab
 
         # List of open superseded merge requests
         #
-        # @return [Mongoid::Criteria]
+        # @return [ActiveRecord::Relation]
         def superseded_mrs
           project.superseded_mrs(
             update_from: updated_dependency.previous_versions,

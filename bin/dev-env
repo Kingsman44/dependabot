@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# This script starts mongodb, redis and mock server in docker containers
+# This script starts postgres and mock server in docker containers
 
 set -e
 
