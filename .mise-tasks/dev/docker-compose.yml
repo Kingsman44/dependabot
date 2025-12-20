@@ -9,9 +9,7 @@ services:
     environment:
       SETTINGS__APP_COMPONENT: "updater"
       RAILS_ENV: test
-      REDIS_URL: redis://redis:6379
-      MONGODB_URL: mongodb:27017
-      DISABLE_SIDEKIQ_ALIVE: "true"
+      DB_HOST: postgres
       SETTINGS__GITLAB_ACCESS_TOKEN: ${SETTINGS__GITLAB_ACCESS_TOKEN}
       SETTINGS__GITHUB_ACCESS_TOKEN: ${SETTINGS__GITHUB_ACCESS_TOKEN}
     volumes:
