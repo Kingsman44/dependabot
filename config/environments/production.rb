@@ -46,6 +46,6 @@ Rails.application.configure do
   # Prevent health checks from clogging up the logs.
   config.silence_healthcheck_path = "/healthcheck"
 
-  # Use memory store for caching
-  config.cache_store = [:memory_store, { size: 64.megabytes }]
+  # Use solid cache store for caching
+  config.cache_store = :solid_cache_store
 end
