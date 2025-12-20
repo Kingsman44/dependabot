@@ -92,6 +92,12 @@ x-environment: &environment_variables
   HTTPS_PROXY:
   NO_PROXY:
 
+x-service-dependencies: &service_dependencies
+  postgres:
+    condition: service_healthy
+  migration:
+    condition: service_completed_successfully
+
 # Updater container definition, app dynamically loads this definition when scheduling dependency updater containers
 # If custom volumes or variables are required for dependency update process, it should be placed here.
 # Be aware that any volumes are in the context of the docker (dind) service, if you want to mount local directories,
@@ -138,7 +144,8 @@ services:
   migration:
     image: *base_image
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
     volumes:
       - cache:/home/dependabot/app/tmp/cache
     environment:
@@ -148,9 +155,7 @@ services:
 
   web:
     image: *base_image
-    depends_on:
-      - postgres
-      - migration
+    depends_on: *service_dependencies
     volumes:
       - cache:/home/dependabot/app/tmp/cache
       - ${GITLAB_SSL_CERT_FILE:-custom-certs}:/etc/ssl/custom/tls-ca-bundle.pem:ro
@@ -171,9 +176,7 @@ services:
 
   worker:
     image: *base_image
-    depends_on:
-      - postgres
-      - migration
+    depends_on: *service_dependencies
     volumes:
       - cache:/home/dependabot/app/tmp/cache
       - docker-certs-client:/certs/client:ro
@@ -198,8 +201,10 @@ services:
   background-tasks:
     image: *base_image
     depends_on:
-      - web
-      - worker
+      web:
+        condition: service_healthy
+      worker:
+        condition: service_healthy
     volumes:
       - cache:/home/dependabot/app/tmp/cache
       - ${GITLAB_SSL_CERT_FILE:-custom-certs}:/etc/ssl/custom/tls-ca-bundle.pem:ro
