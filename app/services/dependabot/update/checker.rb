@@ -3,6 +3,7 @@
 module Dependabot
   module Update
     # :reek:TooManyStatements
+    # :reek:InstanceVariableAssumption
 
     # Checker class for new version availability
     #
@@ -103,7 +104,7 @@ module Dependabot
             dependency_files: dependency_files,
             credentials: credentials,
             ignored_versions: ignored_versions,
-            security_advisories: vulnerabilities.map(&:advisory),
+            security_advisories: vulnerabilities.map { |v| v.advisory(package_manager) },
             raise_on_ignored: true,
             options: config_entry[:updater_options],
             requirements_update_strategy: versioning_strategy,
@@ -134,13 +135,14 @@ module Dependabot
       #
       # @return [Array<Vulnerability>]
       def vulnerabilities
-        @vulnerabilities ||= if security_updates?(config_entry)
-                               Github::Vulnerabilities::LocalStore
-                                 .call(config_entry[:package_ecosystem])
-                                 .select { |vulnerability| vulnerability.package == dependency.name }
-                             else
-                               []
-                             end
+        return @vulnerabilities if @vulnerabilities
+
+        ecosystem = Github::Vulnerabilities::Fetcher::PACKAGE_ECOSYSTEMS[config_entry[:package_ecosystem]]
+        return @vulnerabilities = [] unless ecosystem && security_updates?(config_entry)
+
+        @vulnerabilities = Github::Vulnerabilities::LocalStore
+                           .call(ecosystem)
+                           .select { |vulnerability| vulnerability.package == dependency.name }
       end
 
       # Versioning strategy enum
@@ -234,19 +236,22 @@ module Dependabot
 
       # UpdatedDependency container
       #
-      # @param [Hash] **args
+      # @param [Integer] state
+      # @param [Array<Dependabot::Dependency>] updated_dependencies
+      # @param [Array<Dependabot::DependencyFile>] updated_files
+      # @param [StandardError] error
       # @return [Dependabot::UpdatedDependency]
-      def dependency_container(**args)
+      def dependency_container(state:, updated_dependencies: nil, updated_files: nil, error: nil)
         UpdatedDependency.new(
           dependency: dependency,
           dependency_files: dependency_files,
           vulnerable: checker.vulnerable?,
           auto_merge_rules: config_entry[:auto_merge],
-          state: args[:state],
-          updated_dependencies: args[:updated_dependencies],
-          updated_files: args[:updated_files],
+          state: state,
+          updated_dependencies: updated_dependencies,
+          updated_files: updated_files,
           vulnerabilities: vulnerabilities,
-          error: args[:error]
+          error: error
         )
       end
 

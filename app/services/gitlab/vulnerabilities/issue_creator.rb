@@ -17,13 +17,23 @@ module Gitlab
       # @param [Array] assignees
       # @param [Boolean] confidential
       # @param [Array] custom_labels
-      def initialize(project:, vulnerability:, dependency_file:, assignees:, confidential:, custom_labels:)
+      # @param [Array] package_ecosystem
+      def initialize(
+        project:,
+        vulnerability:,
+        dependency_file:,
+        assignees:,
+        confidential:,
+        custom_labels:,
+        package_ecosystem:
+      )
         @project = project
         @vulnerability = vulnerability
         @dependency_file = dependency_file
         @assignees = assignees
         @confidential = confidential
         @custom_labels = custom_labels || []
+        @package_ecosystem = package_ecosystem
       end
 
       def call
@@ -45,7 +55,7 @@ module Gitlab
           project: project,
           directory: directory,
           package: vulnerability.package,
-          package_ecosystem: vulnerability.package_ecosystem,
+          package_ecosystem: package_ecosystem,
           vulnerability: vulnerability,
           web_url: gitlab_issue.web_url,
           severity: severity
@@ -54,7 +64,13 @@ module Gitlab
 
       private
 
-      attr_reader :project, :vulnerability, :dependency_file, :assignees, :confidential, :custom_labels
+      attr_reader :project,
+                  :vulnerability,
+                  :dependency_file,
+                  :assignees,
+                  :confidential,
+                  :custom_labels,
+                  :package_ecosystem
 
       delegate :directory, to: :dependency_file
       delegate :standalone?, to: AppConfig
