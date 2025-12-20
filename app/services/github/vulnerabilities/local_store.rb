@@ -12,7 +12,7 @@ module Github
       end
 
       def call
-        RequestStore.fetch(:"#{package_ecosystem}-vulnerabilities") { fetch_vulnerabilities }
+        RequestStore.fetch(:"#{advisory_ecosystem}-vulnerabilities") { fetch_vulnerabilities }
       end
 
       private
@@ -23,11 +23,11 @@ module Github
       #
       # @return [Array<Vulnerability>]
       def fetch_vulnerabilities
-        log(:info, "Fetching vulnerability data from GitHub advisory database")
+        log(:info, "Fetching vulnerability data from GitHub Advisory Database")
         return [] unless supported?
 
         Github::Vulnerabilities::Fetcher
-          .call(package_ecosystem)
+          .call(advisory_ecosystem)
           .select { |vulnerability| vulnerability.withdrawn_at.nil? }
           .tap { |vulnerabilities| log(:info, "  fetched #{vulnerabilities.size.to_s.bright} vulnerabilities") }
       rescue StandardError => e
@@ -39,17 +39,24 @@ module Github
       #
       # @return [Boolean]
       def supported?
-        unless Fetcher::PACKAGE_ECOSYSTEMS.key?(package_ecosystem)
-          log(:info, "  ecosystem #{package_ecosystem.bright} not supported, skipping")
-          return false
-        end
-
         if CredentialsConfig.github_access_token.blank?
           log(:warn, "  missing GitHub access token, skipping")
           return false
         end
 
+        unless Fetcher::PACKAGE_ECOSYSTEMS.value?(advisory_ecosystem)
+          log(:info, "  ecosystem '#{package_ecosystem.bright}' not supported by GitHub Advisory Database, skipping")
+          return false
+        end
+
         true
+      end
+
+      # Github Advisory Database ecosystem name
+      #
+      # @return [String]
+      def advisory_ecosystem
+        @advisory_ecosystem ||= Fetcher::PACKAGE_ECOSYSTEMS[package_ecosystem]
       end
     end
   end
