@@ -18,7 +18,7 @@ module V2
           #
           # @return [Project]
           def project
-            Project.find_by(name: project_name)
+            Project.find_by!(name: project_name)
           end
         end
 
