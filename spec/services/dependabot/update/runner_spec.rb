@@ -526,7 +526,8 @@ describe Dependabot::Update::Runner, :integration do
             dependency_file: dependency_file,
             assignees: nil,
             confidential: true,
-            custom_labels: nil
+            custom_labels: nil,
+            package_ecosystem: config_entry[:package_ecosystem]
           )
         end
 
@@ -548,7 +549,7 @@ describe Dependabot::Update::Runner, :integration do
         let(:vulnerability_issue) do
           create(
             :vulnerability_issue,
-            package_ecosystem: vulnerability.package_ecosystem,
+            package_ecosystem: config_entry[:package_ecosystem],
             package: dependency_name,
             project: project,
             vulnerability: vulnerability

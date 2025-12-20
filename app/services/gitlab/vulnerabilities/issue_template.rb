@@ -16,7 +16,7 @@ module Gitlab
         @patched_versions = vulnerability.first_patched_version
         @affected_versions = vulnerability.vulnerable_version_range
         @severity = vulnerability.severity
-        @package_ecosystem = vulnerability.package_ecosystem
+        @advisory_ecosystem = vulnerability.advisory_ecosystem
         @identifiers = vulnerability.identifiers
         @references = vulnerability.references
         @dependency_file = dependency_file
@@ -28,7 +28,7 @@ module Gitlab
                   :patched_versions,
                   :affected_versions,
                   :severity,
-                  :package_ecosystem,
+                  :advisory_ecosystem,
                   :identifiers,
                   :references,
                   :dependency_file
@@ -39,7 +39,7 @@ module Gitlab
         heading_table = Terminal::Table.new(style: { border: :markdown }) do |table|
           table.headings = ["Package", "Severity", "Affected versions", "Patched versions", "IDs"]
           table << [
-            "#{package} (#{Github::Vulnerabilities::Fetcher::PACKAGE_ECOSYSTEMS[package_ecosystem]})",
+            "#{package} (#{advisory_ecosystem})",
             severity,
             affected_versions.join(","),
             patched_versions.join(","),
