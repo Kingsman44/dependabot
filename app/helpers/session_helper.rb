@@ -5,8 +5,8 @@ module SessionHelper
   #
   # @return [Session]
   def find_session_by_cookie(session_id)
-    Session.find_by(id: session_id) if session_id.present?
-  rescue Mongoid::Errors::DocumentNotFound
+    Session.find(session_id) if session_id.present?
+  rescue ActiveRecord::RecordNotFound
     nil
   end
 
@@ -16,7 +16,7 @@ module SessionHelper
   # @return [Session]
   def find_session_by_remember_token(token)
     Session.find_by(remember_token: token) if token.present?
-  rescue Mongoid::Errors::DocumentNotFound
+  rescue ActiveRecord::RecordNotFound
     nil
   end
 end

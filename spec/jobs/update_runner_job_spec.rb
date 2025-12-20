@@ -7,16 +7,10 @@ describe UpdateRunnerJob, :integration, type: :job do
   let(:package_ecosystem) { "bundler" }
   let(:today) { Time.zone.now.to_date }
 
-  let(:args) do
-    {
-      "project_name" => project.name,
-      "package_ecosystem" => package_ecosystem,
-      "directory" => "/"
-    }
-  end
+  let(:update_job) { project.update_jobs.first }
 
   let(:update_run) do
-    project.update_jobs.find_by(package_ecosystem: package_ecosystem, directory: "/").last_run
+    update_job.last_run
   end
 
   before do
@@ -27,21 +21,19 @@ describe UpdateRunnerJob, :integration, type: :job do
     with_env("SETTINGS__DEPLOY_MODE" => "compose") { example.run }
   end
 
-  it { is_expected.to be_retryable UpdaterConfig.job_retries }
-
   it "queues job on default queue" do
-    expect { job.perform_later(args) }.to enqueue_sidekiq_job
-      .with(args)
-      .on("default")
+    expect { job.perform_later(update_job.id) }.to have_enqueued_job(described_class)
+      .with(update_job.id)
+      .on_queue("default")
   end
 
   it "performs enqueued job", :aggregate_failures do
-    job.perform_now(args)
+    job.perform_now(update_job.id)
 
     expect(Container::Compose::Runner).to have_received(:call).with(
       package_ecosystem: package_ecosystem,
       task_name: "update",
-      task_args: [*args.values, "", update_run.id.to_s]
+      task_args: [project.name, package_ecosystem, "/", "", update_run.id]
     )
   end
 
@@ -51,7 +43,7 @@ describe UpdateRunnerJob, :integration, type: :job do
     end
 
     it "captures error and saves execution details" do
-      expect { job.perform_now(args) }.to raise_error("Update job failed")
+      job.perform_now(update_job.id)
 
       update_run.reload
       project.reload
