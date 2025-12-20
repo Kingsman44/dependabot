@@ -56,7 +56,7 @@ services:
   worker:
     image: *base_image
     depends_on:
-      - redis
+      - postgres
       - migration
     volumes:
       - tmp:/home/dependabot/app/tmp

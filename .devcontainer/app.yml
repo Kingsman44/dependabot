@@ -7,9 +7,7 @@ services:
     tty: true
     environment:
       RAILS_ENV: test
-      REDIS_URL: redis://redis:6379
-      MONGODB_URL: mongodb:27017
-      DISABLE_SIDEKIQ_ALIVE: "true"
+      DB_HOST: postgres
       WITH_SERVICE: ${WITH_SERVICE:-false}
       MOCK_URL: https://wiremock
       APP_URL: http://localhost:3000
