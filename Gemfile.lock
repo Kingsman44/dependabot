@@ -691,6 +691,10 @@ GEM
       yard-solargraph (~> 0.1)
     solargraph-rspec (0.5.5)
       solargraph (>= 0.52.0)
+    solid_cache (1.0.10)
+      activejob (>= 7.2)
+      activerecord (>= 7.2)
+      railties (>= 7.2)
     sorbet-runtime (0.6.12846)
     stackprof (0.2.27)
     stimulus-rails (1.3.4)
@@ -781,7 +785,6 @@ DEPENDENCIES
   kubeclient (~> 4.13)
   lograge (~> 0.14.0)
   mustache (~> 1.1)
-  parser (~> 3.3.10.0)
   pg (~> 1.5)
   pry-byebug (~> 3.11)
   pry-rails (~> 0.3.11)
@@ -807,6 +810,7 @@ DEPENDENCIES
   simplecov-console (~> 0.9.4)
   solargraph (~> 0.57.0)
   solargraph-rspec (~> 0.5.5)
+  solid_cache (~> 1.0)
   stackprof (~> 0.2.27)
   stimulus-rails (~> 1.3)
   terminal-table (~> 4.0)
@@ -1064,6 +1068,7 @@ CHECKSUMS
   simpleidn (0.2.3) sha256=08ce96f03fa1605286be22651ba0fc9c0b2d6272c9b27a260bc88be05b0d2c29
   solargraph (0.57.0) sha256=87a3a0ec974aba63430ea7a23dcf1fda32d705841a2176ffd32394bdc4a1a24c
   solargraph-rspec (0.5.5) sha256=6d982a8247c09a865e70d89e2657b6ce5b7245d33518bd9e86aceba048a753a6
+  solid_cache (1.0.10) sha256=bc05a2fb3ac78a6f43cbb5946679cf9db67dd30d22939ededc385cb93e120d41
   sorbet-runtime (0.6.12846) sha256=d19597575dd3ad17cd144791fd889d3b20c5caf0bf1493f9e1749e80c800eeb2
   stackprof (0.2.27) sha256=aff6d28656c852e74cf632cc2046f849033dc1dedffe7cb8c030d61b5745e80c
   stimulus-rails (1.3.4) sha256=765676ffa1f33af64ce026d26b48e8ffb2e0b94e0f50e9119e11d6107d67cb06

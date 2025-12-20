@@ -23,14 +23,16 @@ module DependabotGitlab
 
     logger = ActiveSupport::TaggedLogging.new(CustomLogger.logger(source: "dependabot"))
 
-    config.load_defaults 8.0
+    config.load_defaults 8.1
     config.time_zone = "UTC"
+
     config.active_record.default_timezone = :utc
     config.active_job.queue_adapter = :good_job
+    config.solid_cache.expiry_method = :job
+    config.solid_cache.expiry_queue = :low
 
     config.log_level = AppConfig.log_level
     config.logger = logger
-
     config.lograge.enabled = true
     config.lograge.base_controller_class = ["ActionController::API", "ActionController::Base"]
 

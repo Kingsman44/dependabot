@@ -51,8 +51,7 @@ unless AppConfig.standalone?
 
     desc "Run background migrations"
     task(run_background_migrations: :environment) do
-      # TODO: Implement background migrations with default ActiveRecord functionality
-      exit(1)
+      BackgroundMigrationJob.perform_now
     end
   end
 
