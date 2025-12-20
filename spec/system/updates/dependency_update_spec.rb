@@ -255,8 +255,9 @@ describe "dependency updates", :system, type: :request do
     end
 
     context "with existing security vulnerability" do
+      # where call is stubbed in order for query to not return all generated vulnerabilities
+      let(:vulnerabilities) { create_list(:vulnerability, 1, package: dependency_name) }
       let(:dependency_name) { "nokogiri" }
-      let(:vulnerabilities) { create_list(:vulnerability, 1) }
       let(:created_vulnerability_issue) do
         project.open_vulnerability_issues(
           package_ecosystem: package_ecosystem,

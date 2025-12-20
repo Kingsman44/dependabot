@@ -230,7 +230,6 @@ describe Dependabot::Update::Checker, :integration do
         build(
           :vulnerability,
           package: dependency.name,
-          package_manager: config_entry[:package_ecosystem],
           vulnerable_version_range: ["> 1.0.0"],
           first_patched_version: ["2.0.0"]
         )
@@ -250,7 +249,7 @@ describe Dependabot::Update::Checker, :integration do
           allow(Vulnerability).to receive(:where)
             .with(
               package: dependency.name,
-              package_ecosystem: config_entry[:package_ecosystem],
+              advisory_ecosystem: "RUBYGEMS",
               withdrawn_at: nil
             )
             .and_return([vulnerability])
@@ -273,7 +272,7 @@ describe Dependabot::Update::Checker, :integration do
       context "with standalone mode", :standalone do
         before do
           allow(Github::Vulnerabilities::LocalStore).to receive(:call)
-            .with(config_entry[:package_ecosystem])
+            .with("RUBYGEMS")
             .and_return([vulnerability])
         end
 
