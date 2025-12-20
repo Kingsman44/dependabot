@@ -7,10 +7,8 @@ describe ProjectRegistrationJob, type: :job do
     allow(Dependabot::Projects::Registration::Service).to receive(:call)
   end
 
-  it { is_expected.to be_retryable false }
-
   it "queues job in low queue" do
-    expect { job.perform_later }.to enqueue_sidekiq_job.on("low")
+    expect { job.perform_later }.to have_enqueued_job(described_class).on_queue("low")
   end
 
   it "runs job sync" do
