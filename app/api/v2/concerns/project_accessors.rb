@@ -22,7 +22,7 @@ module V2
             id ||= params[:id]
             find_args = id.match?(/\d+/) ? { id: id.to_i } : { name: id }
 
-            Project.find_by(**find_args)
+            Project.find_by!(**find_args)
           end
         end
       end
