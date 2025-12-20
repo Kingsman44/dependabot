@@ -57,7 +57,6 @@ module Dependabot
       # @return [void]
       def call
         fetch_gitlab_project
-        fetch_vulnerabilities
 
         update
       rescue Octokit::TooManyRequests
@@ -106,15 +105,6 @@ module Dependabot
       # @return [Configuration]
       def fetch_config
         Config::Fetcher.call(project_name)
-      end
-
-      # Fetch package ecosystem vulnerability info
-      #
-      # @return [void]
-      def fetch_vulnerabilities
-        return unless security_updates?(config_entry)
-
-        Github::Vulnerabilities::LocalStore.call(package_ecosystem)
       end
 
       # Update project dependencies
