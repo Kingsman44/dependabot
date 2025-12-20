@@ -60,11 +60,7 @@ RSpec.describe DynamicJobSchedulerJob, type: :job do
       run_scheduler
 
       # Assert
-      expect(UpdateRunnerJob).to have_received(:perform_later).with(
-        project_name: job_to_run.project.name,
-        package_ecosystem: job_to_run.package_ecosystem,
-        directory: job_to_run.directory
-      )
+      expect(UpdateRunnerJob).to have_received(:perform_later).with(job_to_run.id)
     end
   end
 
@@ -97,19 +93,11 @@ RSpec.describe DynamicJobSchedulerJob, type: :job do
     let!(:bad_job) { create(:update_job, project: project, enabled: true, next_run_at: 1.hour.ago) }
 
     it "continues scheduling other jobs" do
-      allow(UpdateRunnerJob).to receive(:perform_later).with(
-        project_name: bad_job.project.name,
-        package_ecosystem: bad_job.package_ecosystem,
-        directory: bad_job.directory
-      ).and_raise(StandardError, "Test error")
+      allow(UpdateRunnerJob).to receive(:perform_later).with(bad_job.id).and_raise(StandardError, "Test error")
 
       run_scheduler
 
-      expect(UpdateRunnerJob).to have_received(:perform_later).with(
-        project_name: good_job.project.name,
-        package_ecosystem: good_job.package_ecosystem,
-        directory: good_job.directory
-      )
+      expect(UpdateRunnerJob).to have_received(:perform_later).with(good_job.id)
     end
   end
 

@@ -6,11 +6,7 @@ class JobsController < ApplicationController
   def execute
     check_access!
 
-    UpdateRunnerJob.perform_later(
-      project_name: job.project.name,
-      package_ecosystem: job.package_ecosystem,
-      directory: job.directory
-    )
+    UpdateRunnerJob.perform_later(job.id)
 
     render_alert("Dependency update job was successfully triggered!")
   rescue StandardError => e

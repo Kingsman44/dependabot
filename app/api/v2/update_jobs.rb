@@ -55,13 +55,7 @@ module V2
           success message: "Successful response", examples: [{ message: "Triggered dependency update job" }]
         end
         post do
-          project = Project.find(update_job.project_id)
-
-          UpdateRunnerJob.perform_later(
-            project_name: project.name,
-            package_ecosystem: update_job.package_ecosystem,
-            directory: update_job.directory
-          )
+          UpdateRunnerJob.perform_later(update_job.id)
 
           present({ message: "Triggered dependency update job" })
         end

@@ -46,25 +46,8 @@ class DynamicJobSchedulerJob < ApplicationJob
   # @param [Update::Job] job
   # @return [void]
   def schedule_job(job)
-    UpdateRunnerJob.perform_later(
-      project_name: job.project.name,
-      package_ecosystem: job.package_ecosystem,
-      directory: job.directory
-    )
-
-    update_job_schedule(job)
-
+    UpdateRunnerJob.perform_later(job.id)
+    job.update!(last_scheduled_at: Time.zone.now, next_run_at: Cron::NextRunCalculator.call(job.cron))
     log(:info, "Scheduled update job: #{job.name}")
-  end
-
-  # Update job's scheduling tracking fields
-  #
-  # @param [Update::Job] job
-  # @return [void]
-  def update_job_schedule(job)
-    job.update!(
-      last_scheduled_at: Time.zone.now,
-      next_run_at: Cron::NextRunCalculator.call(job.cron)
-    )
   end
 end

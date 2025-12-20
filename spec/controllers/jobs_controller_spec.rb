@@ -16,11 +16,7 @@ describe JobsController, :anonymous_access, :integration, type: :request do
       put("/projects/jobs/#{update_job.id}/execute")
 
       expect_status(200)
-      expect(UpdateRunnerJob).to have_received(:perform_later).with(
-        project_name: project.name,
-        package_ecosystem: update_job.package_ecosystem,
-        directory: update_job.directory
-      )
+      expect(UpdateRunnerJob).to have_received(:perform_later).with(update_job.id)
     end
   end
 
