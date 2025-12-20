@@ -11,7 +11,7 @@ unless AppConfig.standalone?
       tasks = [
         {
           message: "Schedule background migrations",
-          task: -> { BackgroundMigrationJob.set(wait: 1.minute).perform_later }
+          task: -> { BackgroundMigrationJob.perform_later }
         }
       ]
 
