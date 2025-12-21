@@ -2,6 +2,7 @@
 
 describe Github::Vulnerabilities::LocalStore do
   let(:vulnerability) { build(:vulnerability) }
+  let(:ecosystem) { "NPM" }
 
   before do
     allow(Github::Vulnerabilities::Fetcher).to receive(:call).and_return([vulnerability])
@@ -19,7 +20,7 @@ describe Github::Vulnerabilities::LocalStore do
     end
 
     it "returns empty array without github access token" do
-      expect(described_class.call("npm")).to eq([])
+      expect(described_class.call(ecosystem)).to eq([])
     end
   end
 
@@ -30,7 +31,7 @@ describe Github::Vulnerabilities::LocalStore do
 
     context "with active vulnerabilities" do
       it "fetches vulnerabilities for supported ecosystems" do
-        expect(described_class.call("npm")).to eq([vulnerability])
+        expect(described_class.call(ecosystem)).to eq([vulnerability])
       end
     end
 
@@ -40,7 +41,7 @@ describe Github::Vulnerabilities::LocalStore do
       end
 
       it "skips withdrawn vulnerabilities" do
-        expect(described_class.call("npm")).to eq([])
+        expect(described_class.call(ecosystem)).to eq([])
       end
     end
   end

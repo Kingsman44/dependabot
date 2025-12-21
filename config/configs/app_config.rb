@@ -18,7 +18,6 @@ class AppConfig < ApplicationConfig
               commands_prefix: "$dependabot",
               # /metrics endpoint
               metrics: false,
-              metrics_collect_sidekiq_cluster_info: false,
               # project registration
               project_registration: "manual",
               project_registration_cron: "0 6 * * *",
@@ -31,8 +30,6 @@ class AppConfig < ApplicationConfig
               sentry_ignored_errors: nil,
               # authentication
               anonymous_access: true,
-              # sidekiq health check configuration
-              sidekiq_alive_key_ttl: 60,
               # force ssl
               force_ssl: false,
               # application component
@@ -75,16 +72,11 @@ class AppConfig < ApplicationConfig
     !standalone
   end
 
-  # Redis configuration
+  # App standalone mode
   #
-  # @return [Hash]
-  def redis_config
-    @redis_config ||= {
-      url: ENV["REDIS_URL"],
-      password: ENV["REDIS_PASSWORD"],
-      timeout: ENV.fetch("REDIS_TIMEOUT", 1).to_i,
-      reconnect_attempts: 2
-    }.compact
+  # @return [Boolean]
+  def standalone?
+    Rails.env.standalone? || standalone
   end
 
   # Rails max threads

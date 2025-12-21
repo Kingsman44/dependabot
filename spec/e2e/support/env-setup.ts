@@ -126,7 +126,7 @@ export const saveEnvironmentLogs = async () => {
   console.log("*** Saving environment logs ***");
   const options = await composeOpts();
 
-  for (const service of ["migration", "web", "worker", "background_tasks", "wiremock", "gogs"]) {
+  for (const service of ["migration", "web", "worker", "background-tasks", "wiremock", "gogs"]) {
     console.log(`  adding service '${service}' logs as report attachment`);
     await allure.attachment(`${service}.log`, (await compose.logs(service, options)).out, allure.ContentType.TEXT);
   }
