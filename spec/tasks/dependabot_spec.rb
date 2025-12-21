@@ -24,7 +24,6 @@ describe "rake" do # rubocop:disable RSpec/DescribeClass
         args[:project],
         args[:package_ecosystem],
         args[:directory],
-        nil,
         nil
       )
     end
@@ -36,8 +35,7 @@ describe "rake" do # rubocop:disable RSpec/DescribeClass
         args[:project],
         args[:package_ecosystem],
         args[:directory],
-        "run-id",
-        nil
+        "run-id"
       )
     end
 
@@ -74,8 +72,7 @@ describe "rake" do # rubocop:disable RSpec/DescribeClass
             args[:project],
             args[:package_ecosystem],
             dir,
-            nil,
-            config_name
+            nil
           )
         end
       end
@@ -197,29 +194,9 @@ describe "rake" do # rubocop:disable RSpec/DescribeClass
     end
   end
 
-  # rubocop:disable RSpec/MessageChain
   describe "background_tasks:check_db" do
-    before do
-      allow(Mongoid).to receive_message_chain("client.database_names.present?")
-    end
-
     it "passes successfully" do
       expect { task.invoke }.not_to raise_error
-    end
-  end
-
-  describe "background_tasks:check_redis" do
-    let(:redis) { instance_double(RedisClient, call: nil, close: nil) }
-
-    before do
-      allow(RedisClient).to receive_message_chain("config.new_client.with").and_yield(redis)
-    end
-
-    it "passes successfully", :aggregate_failure do
-      task.invoke
-
-      expect(redis).to have_received(:call).with("PING")
-      expect(redis).to have_received(:close)
     end
   end
 
@@ -252,5 +229,4 @@ describe "rake" do # rubocop:disable RSpec/DescribeClass
       expect(user).to have_received(:delete)
     end
   end
-  # rubocop:enable RSpec/MessageChain
 end

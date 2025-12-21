@@ -10,20 +10,8 @@ unless AppConfig.standalone?
       errors = []
       tasks = [
         {
-          message: "Running registration job creator task",
-          task: -> { Dependabot::Projects::Registration::JobCreator.call }
-        },
-        {
-          message: "Running vulnerability database sync job creator task",
-          task: -> { Github::Vulnerabilities::UpdateJobCreator.call }
-        },
-        {
-          message: "Running log entry expiry value update task",
-          task: -> { LogEntryExpiryUpdater.call }
-        },
-        {
           message: "Schedule background migrations",
-          task: -> { BackgroundMigrationJob.set(wait: 1.minute).perform_later }
+          task: -> { BackgroundMigrationJob.perform_later }
         }
       ]
 
@@ -53,42 +41,9 @@ unless AppConfig.standalone?
     task(check_db: :environment) do
       include ApplicationHelper
 
-      Mongo::Logger.logger = Logger.new($stdout, level: :error)
-
-      Mongoid
-        .client(:default)
-        .database_names
-        .present?
+      ActiveRecord::Base.connection.execute("SELECT 1")
 
       log(:info, "DB connection functional!")
-    rescue StandardError => e
-      log(:error, e.message)
-      exit(1)
-    end
-
-    desc "Check redis connection"
-    task(check_redis: :environment) do
-      include ApplicationHelper
-
-      RedisClient.config(**AppConfig.redis_config).new_client.with do |redis|
-        redis.call("PING")
-        redis.close
-      end
-      log(:info, "Redis connection functional!")
-    rescue StandardError => e
-      log(:error, e.message)
-      exit(1)
-    end
-
-    desc "Check pending migrations"
-    task(check_migrations: :environment) do
-      include ApplicationHelper
-
-      migrator = Mongoid::Migrator.new(:up, "db/migrate")
-      pending_migrations = migrator.pending_migrations
-      next log(:info, "No migrations are pending!") if pending_migrations.empty?
-
-      raise("There are pending migrations: #{pending_migrations}")
     rescue StandardError => e
       log(:error, e.message)
       exit(1)
@@ -151,8 +106,8 @@ unless AppConfig.standalone?
 
       User.create!(username: username, password: password, role: role || "admin")
       log(:info, "Successfully created user '#{username}'")
-    rescue Mongoid::Errors::Validations => e
-      log(:error, e.summary)
+    rescue ActiveRecord::RecordNotFound => e
+      log(:error, e.message)
     end
 
     desc "Delete user"
@@ -164,7 +119,7 @@ unless AppConfig.standalone?
 
       User.find_by(username: args[:username]).delete
       log(:info, "Successfully delete user '#{username}'")
-    rescue Mongoid::Errors::DocumentNotFound
+    rescue ActiveRecord::RecordNotFound
       log(:error, "User with username: #{args[:username]} not found!")
     end
   end
@@ -204,7 +159,7 @@ namespace :dependabot do
     log(:info, "Running updates for multiple directories: #{directories}") if directories.size > 1
 
     errors = directories.each_with_object([]) do |dir, err|
-      err << Job::Triggers::DependencyUpdate.call(project, package_ecosystem, dir, run_id, name)
+      err << Job::Triggers::DependencyUpdate.call(project, package_ecosystem, dir, run_id)
     end
     next if errors.flatten.empty?
 
