@@ -24,7 +24,7 @@ describe V2::MergeRequests, :integration, type: :request do
         api_get(path, main_dependency: mr.main_dependency)
 
         expect_status(200)
-        expect_entity_response(MergeRequest::Entity, [mr])
+        expect_entity_response(Entities::MergeRequest, [mr])
       end
 
       context "with pagination" do
@@ -48,7 +48,7 @@ describe V2::MergeRequests, :integration, type: :request do
         api_get(path)
 
         expect_status(200)
-        expect_entity_response(MergeRequest::Entity, project.merge_requests.first)
+        expect_entity_response(Entities::MergeRequest, project.merge_requests.first)
       end
     end
   end
@@ -62,7 +62,7 @@ describe V2::MergeRequests, :integration, type: :request do
         api_get(path)
 
         expect_status(200)
-        expect_entity_response(MergeRequest::Entity, project.merge_requests.all)
+        expect_entity_response(Entities::MergeRequest, project.merge_requests.all)
       end
 
       context "with pagination" do

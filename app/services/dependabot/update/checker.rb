@@ -3,6 +3,7 @@
 module Dependabot
   module Update
     # :reek:TooManyStatements
+    # :reek:InstanceVariableAssumption
 
     # Checker class for new version availability
     #
@@ -103,7 +104,7 @@ module Dependabot
             dependency_files: dependency_files,
             credentials: credentials,
             ignored_versions: ignored_versions,
-            security_advisories: vulnerabilities.map(&:advisory),
+            security_advisories: vulnerabilities.map { |v| v.advisory(package_manager) },
             raise_on_ignored: true,
             options: config_entry[:updater_options],
             requirements_update_strategy: versioning_strategy,
@@ -134,13 +135,14 @@ module Dependabot
       #
       # @return [Array<Vulnerability>]
       def vulnerabilities
-        @vulnerabilities ||= if security_updates?(config_entry)
-                               Github::Vulnerabilities::LocalStore
-                                 .call(config_entry[:package_ecosystem])
-                                 .select { |vulnerability| vulnerability.package == dependency.name }
-                             else
-                               []
-                             end
+        return @vulnerabilities if @vulnerabilities
+
+        ecosystem = Github::Vulnerabilities::Fetcher::PACKAGE_ECOSYSTEMS[config_entry[:package_ecosystem]]
+        return @vulnerabilities = [] unless ecosystem && security_updates?(config_entry)
+
+        @vulnerabilities = Github::Vulnerabilities::LocalStore
+                           .call(ecosystem)
+                           .select { |vulnerability| vulnerability.package == dependency.name }
       end
 
       # Versioning strategy enum

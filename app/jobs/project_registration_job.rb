@@ -1,9 +1,11 @@
 # frozen_string_literal: true
 
 class ProjectRegistrationJob < ApplicationJob
+  self.good_job_labels = ["project_registration"]
+
   queue_as :low
 
-  sidekiq_options retry: false
+  discard_on StandardError
 
   def perform
     run_within_context({ job: "project-registration" }) do

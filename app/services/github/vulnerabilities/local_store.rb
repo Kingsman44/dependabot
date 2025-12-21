@@ -7,17 +7,17 @@ module Github
     class LocalStore < ApplicationService
       using Rainbow
 
-      def initialize(package_ecosystem)
-        @package_ecosystem = package_ecosystem
+      def initialize(advisory_ecosystem)
+        @advisory_ecosystem = advisory_ecosystem
       end
 
       def call
-        RequestStore.fetch(:"#{package_ecosystem}-vulnerabilities") { fetch_vulnerabilities }
+        RequestStore.fetch(:"#{advisory_ecosystem}-vulnerabilities") { fetch_vulnerabilities }
       end
 
       private
 
-      attr_reader :package_ecosystem
+      attr_reader :advisory_ecosystem
 
       # Active vulnerabilities
       #
@@ -27,7 +27,7 @@ module Github
         return [] unless supported?
 
         Github::Vulnerabilities::Fetcher
-          .call(package_ecosystem)
+          .call(advisory_ecosystem)
           .select { |vulnerability| vulnerability.withdrawn_at.nil? }
           .tap { |vulnerabilities| log(:info, "  fetched #{vulnerabilities.size.to_s.bright} vulnerabilities") }
       rescue StandardError => e
@@ -39,13 +39,13 @@ module Github
       #
       # @return [Boolean]
       def supported?
-        unless Fetcher::PACKAGE_ECOSYSTEMS.key?(package_ecosystem)
-          log(:info, "  ecosystem #{package_ecosystem.bright} not supported, skipping")
+        if CredentialsConfig.github_access_token.blank?
+          log(:warn, "  missing GitHub access token, skipping")
           return false
         end
 
-        if CredentialsConfig.github_access_token.blank?
-          log(:warn, "  missing GitHub access token, skipping")
+        unless Fetcher::PACKAGE_ECOSYSTEMS.value?(advisory_ecosystem)
+          log(:info, "  ecosystem #{advisory_ecosystem.bright} not supported, skipping")
           return false
         end
 
