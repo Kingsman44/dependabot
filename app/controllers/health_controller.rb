@@ -3,14 +3,8 @@
 class HealthController < ApplicationController
   allow_unauthenticated_access
 
-  def self.redis_connection_pool
-    @redis_connection_pool ||= RedisClient.config(**AppConfig.redis_config)
-                                          .new_pool(size: ENV.fetch("RAILS_MAX_THREADS", 5))
-  end
-
   def show
     check_database
-    check_redis
 
     render json: { status: "ok" }
   rescue StandardError => e
@@ -20,19 +14,9 @@ class HealthController < ApplicationController
   private
 
   def check_database
-    Mongoid.default_client.database_names.present?
+    ActiveRecord::Base.connection.execute("SELECT 1")
   rescue StandardError => e
-    log(:error, "MongoDB healthcheck failed - #{e.message}", tags: ["Healthcheck"])
-    raise e
-  end
-
-  def check_redis
-    self.class.redis_connection_pool.with do |redis|
-      redis.call("PING")
-      redis.close
-    end
-  rescue StandardError => e
-    log(:error, "Redis healthcheck failed - #{e.message}", tags: ["Healthcheck"])
+    log(:error, "Database healthcheck failed - #{e.message}", tags: ["Healthcheck"])
     raise e
   end
 end

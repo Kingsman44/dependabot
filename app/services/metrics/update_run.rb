@@ -3,7 +3,7 @@
 module Metrics
   class UpdateRun < ApplicationService
     def call
-      Project.each do |project|
+      Project.all.each do |project|
         label = { project: project.name, ecosystem: "all" }
         last_run_at, last_run_duration = process_jobs(project.update_jobs, label)
 

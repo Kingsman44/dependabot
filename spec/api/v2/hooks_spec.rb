@@ -26,7 +26,7 @@ describe V2::Hooks, :aggregate_failures, type: :request do
     let(:project) { build(:project, name: "dependabot-gitlab/test") }
 
     before do
-      allow(Project).to receive(:find_by).with(name: project.name) { project }
+      allow(Project).to receive(:find_by!).with(name: project.name) { project }
     end
 
     context "with successful response" do
@@ -45,7 +45,7 @@ describe V2::Hooks, :aggregate_failures, type: :request do
           receive_webhook
 
           expect_status(201)
-          expect_entity_response(Project::Entity, project)
+          expect_entity_response(Entities::Project, project)
           expect(Webhooks::PushEventHandler).to have_received(:call).with(
             project_name: project.name,
             commits: body[:commits]
@@ -178,7 +178,7 @@ describe V2::Hooks, :aggregate_failures, type: :request do
         let(:body) { { object_kind: "tag_push", project: { path_with_namespace: "project" } } }
 
         before do
-          allow(Project).to receive(:find_by).and_raise(Mongoid::Errors::DocumentNotFound.new(Project, "not found"))
+          allow(Project).to receive(:find_by!).and_raise(ActiveRecord::RecordNotFound.new("not found"))
         end
 
         it "returns 400" do
