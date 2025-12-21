@@ -14,11 +14,11 @@ module AuthHelper
                            .split(" ").last
                            .then { |encoded| Base64.decode64(encoded).split(":") }
 
-      user = User.find_by(username: username)
+      user = User.find_by!(username: username)
       raise AuthError, "Unauthorized" unless user.authenticate(password)
 
       user
-    rescue Mongoid::Errors::DocumentNotFound
+    rescue ActiveRecord::RecordNotFound
       raise AuthError, "Unauthorized"
     end
   end
