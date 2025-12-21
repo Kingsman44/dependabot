@@ -8,10 +8,12 @@ module Dependabot
         #
         # @return [Array<Vulnerability>]
         def vulnerabilities
-          @vulnerabilities ||= Vulnerability.active_vulnerability(
-            package_ecosystem: config_entry[:package_ecosystem],
-            package: dependency.name
-          )
+          return @vulnerabilities if @vulnerabilities
+
+          ecosystem = Github::Vulnerabilities::Fetcher::PACKAGE_ECOSYSTEMS[config_entry[:package_manager]]
+          return @vulnerabilities = [] unless ecosystem
+
+          @vulnerabilities = Vulnerability.active_vulnerability(advisory_ecosystem: ecosystem, package: dependency.name)
         end
       end
     end
