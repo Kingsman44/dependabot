@@ -7,7 +7,7 @@ module Dependabot
 
     # Base class for dependency updater implementations
     #
-    class Base < ApplicationService # rubocop:disable Metrics/ClassLength
+    class Base < ApplicationService
       using Rainbow
 
       class << self
@@ -34,7 +34,7 @@ module Dependabot
         # @param [String] project_name
         # @return [void]
         def set_environment!(run_id, project_name)
-          ENV["DEPENDABOT_JOB_ID"] = run_id.presence || SecureRandom.uuid
+          ENV["DEPENDABOT_JOB_ID"] = (run_id.presence || SecureRandom.uuid).to_s
           ENV["DEPENDABOT_REPO_CONTENTS_PATH"] = repo_path(project_name)
 
           Experiments.register(:enable_beta_ecosystems, true)
@@ -55,11 +55,10 @@ module Dependabot
       # rubocop:disable Lint/UnusedMethodArgument
       # :reek:UnusedParameters
 
-      def initialize(project_name:, ignore_rules: false, dependency_name: nil, run_id: nil, config_name: nil)
+      def initialize(project_name:, ignore_rules: false, dependency_name: nil, run_id: nil)
         @project_name = project_name
         @ignore_rules = ignore_rules
         @dependency_name = dependency_name
-        @config_name = config_name
         @repo_contents_path = self.class.repo_path(project_name)
       end
 
@@ -67,7 +66,7 @@ module Dependabot
 
       private
 
-      attr_reader :project_name, :ignore_rules, :dependency_name, :config_name, :repo_contents_path
+      attr_reader :project_name, :ignore_rules, :dependency_name, :repo_contents_path
 
       # :nocov:
 
@@ -146,7 +145,7 @@ module Dependabot
       # @param [Configuration] config
       # @return [Hash]
       def config_entry
-        @config_entry ||= configuration_entry(project_configuration, package_ecosystem, directory, config_name)
+        @config_entry ||= configuration_entry(project_configuration, package_ecosystem, directory)
       end
 
       # Combined credentials

@@ -41,11 +41,9 @@ module Dependabot
         dependency_name: nil,
         ignore_rules: false,
         force_recreate: false,
-        run_id: nil,
-        config_name: nil
+        run_id: nil
       )
-        super(project_name: project_name, ignore_rules: ignore_rules, dependency_name: dependency_name, run_id: run_id,
-              config_name: config_name)
+        super(project_name: project_name, ignore_rules: ignore_rules, dependency_name: dependency_name, run_id: run_id)
 
         @package_ecosystem = package_ecosystem
         @directory = directory
@@ -101,20 +99,18 @@ module Dependabot
         }
       end
 
+      # Fetch vulnerabilities from advisory database and cache for later use
+      #
+      # @return [Array<Vulnerability>]
+      def fetch_vulnerabilities
+        Github::Vulnerabilities::LocalStore.call(package_ecosystem)
+      end
+
       # Project configuration fetched from gitlab
       #
       # @return [Configuration]
       def fetch_config
         Config::Fetcher.call(project_name)
-      end
-
-      # Fetch package ecosystem vulnerability info
-      #
-      # @return [void]
-      def fetch_vulnerabilities
-        return unless security_updates?(config_entry)
-
-        Github::Vulnerabilities::LocalStore.call(package_ecosystem)
       end
 
       # Update project dependencies

@@ -17,7 +17,7 @@ module Webhooks
     #
     # @return [Project]
     def project
-      @project ||= Project.find_by(name: project_name)
+      @project ||= Project.find_by!(name: project_name)
     end
 
     # Response for skipped processing
