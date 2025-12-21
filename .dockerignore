@@ -2,7 +2,6 @@
 
 !.mise-tasks/
 !app/
-!db
 !public/
 !bin/rails
 !lib/tasks/dependabot.rake
@@ -17,6 +16,9 @@
 !docker-compose.yml
 !VERSION
 !LICENSE
+
+!db/
+db/seeds.rb
 
 !config/
 config/environments/
