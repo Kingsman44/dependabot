@@ -159,7 +159,7 @@ namespace :dependabot do
     log(:info, "Running updates for multiple directories: #{directories}") if directories.size > 1
 
     errors = directories.each_with_object([]) do |dir, err|
-      err << Job::Triggers::DependencyUpdate.call(project, package_ecosystem, dir, run_id, name)
+      err << Job::Triggers::DependencyUpdate.call(project, package_ecosystem, dir, run_id)
     end
     next if errors.flatten.empty?
 
