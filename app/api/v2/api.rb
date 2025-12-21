@@ -17,11 +17,11 @@ module V2
 
     add_swagger_documentation(
       models: [
-        Project::Entity,
-        Configuration::Entity,
-        Registries::Entity,
-        User::Entity,
-        MergeRequest::Entity
+        Entities::Project,
+        Entities::Configuration,
+        Entities::Registries,
+        Entities::User,
+        Entities::MergeRequest
       ]
     )
   end
