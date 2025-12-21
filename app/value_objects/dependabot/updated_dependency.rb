@@ -109,7 +109,9 @@ module Dependabot
     # @return [Hash]
     def fixed_vulnerabilities
       @fixed_vulnerabilities ||= begin
-        fixed = vulnerabilities.select { |entry| updated_dependencies&.any? { |dep| entry.fixed_by?(dep) } }
+        fixed = vulnerabilities.select do |vuln|
+          updated_dependencies&.any? { |dep| vuln.advisory(package_manager).fixed_by?(dep) }
+        end
 
         # group fixed vulnerabilities by package name
         merge_vulnerabilities(fixed).values.each_with_object(Hash.new { |hsh, key| hsh[key] = [] }) do |vuln, hsh|
@@ -122,7 +124,7 @@ module Dependabot
     #
     # @return [Hash]
     def actual_vulnerabilities
-      @actual_vulnerabilities ||= vulnerabilities.select { |entry| entry.vulnerable?(version) }
+      @actual_vulnerabilities ||= vulnerabilities.select { |vuln| vuln.advisory(package_manager).vulnerable?(version) }
     end
 
     # Updates present
@@ -177,6 +179,13 @@ module Dependabot
 
     private
 
+    # Package ecosystem of package manager
+    #
+    # @return [String]
+    def package_ecosystem
+      @package_ecosystem ||= DependabotEcosystem::PACKAGE_MANAGER_MAPPING.fetch(package_manager, package_manager)
+    end
+
     # Version class
     #
     # @return [Class]
@@ -219,7 +228,7 @@ module Dependabot
           next
         end
 
-        hsh[id] = vuln.to_hash
+        hsh[id] = vuln.to_hash.merge("package_ecosystem" => package_ecosystem)
       end
     end
 
