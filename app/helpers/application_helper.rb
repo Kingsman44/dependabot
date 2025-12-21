@@ -27,13 +27,9 @@ module ApplicationHelper
   # @param [Configuration] configuration
   # @param [String] package_ecosystem
   # @param [String] directory
-  # @param [String] name
   # @return [Hash]
-  def configuration_entry(configuration, package_ecosystem, directory, name = nil)
-    find_by = { package_ecosystem: package_ecosystem, directory: directory }
-    find_by[:name] = name if name.present?
-
-    configuration.entry(**find_by).tap do |entry|
+  def configuration_entry(configuration, package_ecosystem, directory)
+    configuration.entry(package_ecosystem: package_ecosystem, directory: directory).tap do |entry|
       next if entry
 
       raise("Configuration is missing entry with package-ecosystem: #{package_ecosystem}, directory: #{directory}")
