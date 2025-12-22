@@ -24,8 +24,6 @@ class UpdateRunnerJob < ApplicationJob
     @update_job_id = job_id
 
     run_within_context(job_context, dependency_updates: true) do
-      next run_inline if !Rails.env.production? && UpdaterConfig.deploy_mode == UpdaterConfig::TEST_DEPLOYMENT
-
       run_via_container_runner
     rescue StandardError => e
       handle_failure(e)
@@ -37,13 +35,6 @@ class UpdateRunnerJob < ApplicationJob
   private
 
   attr_reader :update_job_id
-
-  # Trigger update run directly inline for testing
-  #
-  # @return [void]
-  def run_inline
-    Job::Triggers::DependencyUpdate.call(update_run.id)
-  end
 
   # Trigger update run via container runner
   #
@@ -83,7 +74,7 @@ class UpdateRunnerJob < ApplicationJob
   # @param [StandardError] error
   # @return [void]
   def handle_failure(error)
-    return with_ignored_sentry_error { raise(error) } unless update_run.finished_at.nil?
+    return with_ignored_sentry_error { raise(error) } unless update_run.reload.finished_at.nil?
 
     # If update_run is missing finished_at, update job did not finish properly or container did not even start
     # Save execution details in order for update job to not fail silently
