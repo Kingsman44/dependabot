@@ -13,10 +13,23 @@ class CustomLogger
   }.freeze
 
   class SimpleLogFormatter < Logger::Formatter
-    def call(severity, time, _program_name, message)
-      prefix = "[#{time}] #{severity.ljust(5)} -- "
+    def initialize(exclude_patterns = [])
+      @exclude_patterns = exclude_patterns
 
+      super()
+    end
+
+    def call(severity, time, _program_name, message)
+      return if skip_message?(message)
+
+      prefix = "[#{time}] #{severity.ljust(5)} -- "
       Rainbow(prefix).send(LOG_COLORS.fetch(severity, :silver)) + "#{message}\n"
+    end
+
+    private
+
+    def skip_message?(message)
+      @exclude_patterns.any? { |pattern| message.match?(pattern) }
     end
   end
 
@@ -25,12 +38,15 @@ class CustomLogger
     #
     # @param [String] source
     # @param [Object] logdev
-    # @return [ActiveSupport::Logger]
-    def logger(source:, logdev: :stdout)
-      ActiveSupport::Logger.new(log_device(source, logdev)).tap do |log|
-        log.formatter = SimpleLogFormatter.new
-        log.level = AppConfig.log_level
+    # @param [String] log_level
+    # @return [ActiveSupport::TaggedLogging]
+    def logger(source:, logdev: :stdout, log_level: AppConfig.log_level, exclude_patterns: [])
+      instance = ActiveSupport::Logger.new(log_device(source, logdev)).tap do |log|
+        log.formatter = SimpleLogFormatter.new(exclude_patterns)
+        log.level = log_level
       end
+
+      ActiveSupport::TaggedLogging.new(instance)
     end
 
     private
