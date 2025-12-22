@@ -49,13 +49,11 @@ module Cron
     # @param [Hash] opts
     # @return [Update::Job]
     def save_project_job(opts)
-      package_ecosystem = opts[:package_ecosystem]
-      directory = opts[:directory]
-
       job = Update::Job.find_or_initialize_by(
         project: project,
-        package_ecosystem: package_ecosystem,
-        directory: directory
+        package_ecosystem: opts[:package_ecosystem],
+        directory: opts[:directory],
+        name: opts[:name]
       )
       job.cron = opts[:cron]
       job.save!

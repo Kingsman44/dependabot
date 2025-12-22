@@ -46,11 +46,16 @@ run = "kubectl port-forward -n dependabot svc/dependabot-gitlab-postgres 5432:54
 
 ["db:up"]
 description = "Start local instance of postgresql"
-run = "docker compose -f .devcontainer/docker-compose.yml up postgres -d"
+run = "docker compose -f .devcontainer/docker-compose.yml up postgres --wait"
 
 ["db:down"]
 description = "Stop local instance of postgresql"
 run = "docker compose -f .devcontainer/docker-compose.yml down postgres"
+
+["db:update-schema"]
+description = "Update database schema"
+depends = ["db:up"]
+run = "bundle exec rake db:create db:migrate db:schema:dump"
 
 # ======================================================================
 # e2e testing

@@ -33,7 +33,7 @@ describe UpdateRunnerJob, :integration, type: :job do
     expect(Container::Compose::Runner).to have_received(:call).with(
       package_ecosystem: package_ecosystem,
       task_name: "update",
-      task_args: [project.name, package_ecosystem, "/", "", update_run.id]
+      task_args: [update_run.id]
     )
   end
 

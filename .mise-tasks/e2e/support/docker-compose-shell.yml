@@ -13,6 +13,9 @@ services:
     extends:
       file: base.yml
       service: base
+    depends_on:
+      setup:
+        condition: service_completed_successfully
     tty: true
     environment:
       MOCK_URL: https://wiremock

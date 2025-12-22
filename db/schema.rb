@@ -195,7 +195,6 @@ ActiveRecord::Schema[8.1].define(version: 2025_12_16_200432) do
     t.string "package_ecosystem", null: false
     t.bigint "project_id", null: false
     t.datetime "updated_at", null: false
-    t.index ["name"], name: "index_update_jobs_on_name", unique: true, where: "(name IS NOT NULL)"
     t.index ["project_id"], name: "index_update_jobs_on_project_id"
   end
 

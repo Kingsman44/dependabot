@@ -42,23 +42,14 @@ class UpdateRunnerJob < ApplicationJob
   #
   # @return [void]
   def run_inline
-    Job::Triggers::DependencyUpdate.call(
-      update_job.project.name,
-      update_job.package_ecosystem,
-      update_job.directory,
-      update_run.id
-    )
+    Job::Triggers::DependencyUpdate.call(update_run.id)
   end
 
   # Trigger update run via container runner
   #
   # @return [void]
   def run_via_container_runner
-    run_task_in_container(
-      update_job.package_ecosystem,
-      "update",
-      [update_job.project.name, update_job.package_ecosystem, update_job.directory, "", update_run.id]
-    )
+    run_task_in_container(update_job.package_ecosystem, "update", [update_run.id])
   end
 
   # Job context used for logging and error tagging

@@ -576,6 +576,7 @@ describe Dependabot::Update::Runner, :integration do
       let(:dependency_name) { "rspec" }
 
       before do
+        allow(Github::Vulnerabilities::LocalStore).to receive(:call).and_return([])
         allow(Dependabot::Config::Fetcher).to receive(:call).with(project.name) { config }
         allow(Dependabot::MergeRequest::CreateService).to receive(:call) do |args|
           create_calls << args
