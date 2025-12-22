@@ -65,6 +65,7 @@ detectors:
       - init_gitlab!
       - authenticate!
       - validate_secrets!
+      - validate_errors!
 
 exclude_paths:
   - bin

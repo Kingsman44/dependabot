@@ -30,7 +30,6 @@ module Update
     has_many :runs, dependent: :destroy, foreign_key: :update_job_id, inverse_of: :job
 
     validates! :package_ecosystem, :directory, :cron, presence: true
-    validates! :name, uniqueness: true, allow_nil: true
 
     before_save :calculate_next_run
 

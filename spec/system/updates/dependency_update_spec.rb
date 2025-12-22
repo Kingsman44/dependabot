@@ -71,14 +71,6 @@ describe "dependency updates", :system, type: :request do
     subject(:service) { Job::Triggers::DependencyUpdate }
 
     context "with dependency update job", :aggregate_failures do
-      let(:args) do
-        {
-          "project_name" => project.name,
-          "package_ecosystem" => package_ecosystem,
-          "directory" => directory
-        }
-      end
-
       let(:update_job) { project.update_jobs.first }
       let(:update_run) { create(:update_run, job: update_job) }
 
@@ -101,7 +93,7 @@ describe "dependency updates", :system, type: :request do
       end
 
       it "performs dependency update job and creates dependency update merge requests" do
-        service.call(*args.values, update_run.id)
+        service.call(update_run.id)
 
         expect(mrs.map(&:main_dependency)).to eq(%w[faker rubocop])
         expect(mrs.find { |mr| mr.main_dependency == "faker" }.auto_merge).to be(true)

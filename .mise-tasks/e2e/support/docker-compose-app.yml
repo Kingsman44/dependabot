@@ -9,6 +9,9 @@ services:
     extends:
       file: base.yml
       service: base
+    depends_on:
+      setup:
+        condition: service_completed_successfully
     environment:
       VITE_RUBY_HOST: "0.0.0.0"
       SETTINGS__APP_COMPONENT: "web"
@@ -33,6 +36,9 @@ services:
     extends:
       file: base.yml
       service: base
+    depends_on:
+      setup:
+        condition: service_completed_successfully
     environment:
       SETTINGS__APP_COMPONENT: "worker"
       SETTINGS__DEPLOY_MODE: "test"

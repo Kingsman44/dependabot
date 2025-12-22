@@ -36,17 +36,25 @@ module ApplicationHelper
     end
   end
 
+  # :reek:ControlParameter
+
   # Log error message and backtrace
   #
   # @param [StandardError] error
   # @param [String] message_prefix
   # @return [void]
-  def log_error(error, message_prefix: nil)
+  def log_error(error, message_prefix: nil, with_stacktrace: true)
     Sentry.capture_exception(error)
 
     msg = message_prefix ? "#{message_prefix}, error: #{error}" : error.message
-    log(:error, msg)
-    log(:error, error.backtrace.join("\n")) if error.backtrace
+    backtrace = error.backtrace
+    tags = [error.class.name]
+    log(:error, msg, tags: tags)
+    return unless backtrace
+
+    app_trace = backtrace.reject { |line| line.match?(%r{/vendor/|/gems/|/ruby/}) }
+    log(:error, "App stacktrace:\n#{app_trace.join("\n")}", tags: tags) if app_trace.any? && with_stacktrace
+    log(:debug, "Full stacktrace:\n#{backtrace.join("\n")}", tags: tags)
   end
 
   # Save dependency update error
