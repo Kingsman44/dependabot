@@ -5,6 +5,7 @@ FactoryBot.define do
     package_ecosystem { "bundler" }
     directory { "/#{Faker::Alphanumeric.alpha(number: 10)}" }
     cron { "#{Faker::Number.between(from: 0, to: 59)} #{Faker::Number.between(from: 0, to: 23)} * * *" }
+    name { nil }
 
     project
 
