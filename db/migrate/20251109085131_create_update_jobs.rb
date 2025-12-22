@@ -15,7 +15,5 @@ class CreateUpdateJobs < ActiveRecord::Migration[8.1]
 
       t.timestamps
     end
-
-    add_index :update_jobs, :name, unique: true, where: "name IS NOT NULL"
   end
 end

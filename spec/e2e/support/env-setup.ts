@@ -50,7 +50,8 @@ const composeEnv = {
   SETTINGS__LOG_COLOR: "true",
   SETTINGS__ANONYMOUS_ACCESS: "false",
   SETTINGS__METRICS: "true",
-  SETTINGS__UI_LOGIN_RATE_LIMIT: "100"
+  SETTINGS__UI_LOGIN_RATE_LIMIT: "100",
+  SETTINGS__UPDATE_RETRY: "0"
 };
 
 const composeOpts = async () => {

@@ -122,55 +122,52 @@ unless AppConfig.standalone?
     rescue ActiveRecord::RecordNotFound
       log(:error, "User with username: #{args[:username]} not found!")
     end
+
+    desc "Update project dependencies"
+    task(:update, [:run_id] => :environment) do |_task, args|
+      include ApplicationHelper
+
+      run_id = args[:run_id]
+      raise(ArgumentError, "run_id must be provided") if run_id.blank?
+
+      Job::Triggers::DependencyUpdate.call(run_id)
+    rescue StandardError => e
+      log_error(e, with_stacktrace: false)
+
+      exit(1)
+    end
+  end
+end
+
+if AppConfig.standalone?
+  namespace :dependabot do
+    desc "Update project dependencies"
+    task(:update, %i[project package_ecosystem directory config_name] => :environment) do |_task, args|
+      include ApplicationHelper
+
+      project, package_ecosystem, directory, config_name = args.values_at(
+        :project,
+        :package_ecosystem,
+        :directory,
+        :config_name
+      )
+
+      if [project, package_ecosystem].any?(&:blank?)
+        raise(ArgumentError, "project name and package ecosystem must be provided")
+      elsif directory.blank? && config_name.blank?
+        raise(ArgumentError, "directory or config entry name must be provided")
+      end
+
+      Job::Triggers::DependencyUpdate.call(project, package_ecosystem, directory, config_name)
+    rescue StandardError => e
+      log_error(e, with_stacktrace: false)
+
+      exit(1)
+    end
   end
 end
 
 namespace :dependabot do
-  desc "Update project dependencies"
-  task(:update, %i[project package_ecosystem directory name run_id] => :environment) do |_task, args|
-    include ApplicationHelper
-
-    project, package_ecosystem, directory, name, run_id = args.values_at(
-      :project, :package_ecosystem, :directory, :name, :run_id
-    )
-
-    if [project, package_ecosystem].any?(&:blank?)
-      raise(ArgumentError, "project name and package ecosystem must be provided")
-    end
-
-    if !AppConfig.standalone? && directory.blank?
-      raise(ArgumentError, "directory must be provided in non standalone mode")
-    elsif AppConfig.standalone? && directory.blank? && name.blank?
-      raise(ArgumentError, "directory or config entry name must be provided")
-    end
-
-    directories = if !AppConfig.standalone? || name.blank?
-                    [directory]
-                  else
-                    log(:info, "Running updates for config entry: #{name}")
-                    entries = Dependabot::Config::Fetcher.call(project).entries(
-                      name: name, package_ecosystem: package_ecosystem
-                    )
-                    raise(ArgumentError, "No config entry found with name: #{name}") if entries.empty?
-
-                    entries.map { |entry| entry[:directory] }
-                  end
-
-    log(:info, "Running updates for multiple directories: #{directories}") if directories.size > 1
-
-    errors = directories.each_with_object([]) do |dir, err|
-      err << Job::Triggers::DependencyUpdate.call(project, package_ecosystem, dir, run_id)
-    end
-    next if errors.flatten.empty?
-
-    log(:error, "Update run contained errors, marking as failed!")
-    exit(1)
-  rescue StandardError => e
-    log_error(e)
-
-    exit(1)
-  end
-
   desc "Trigger updates for specific dependency"
   task(
     :update_single_dependency, %i[
