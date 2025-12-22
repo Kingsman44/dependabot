@@ -25,6 +25,7 @@ Metrics/BlockLength:
     - spec/**/*
     - app/api/v1/**/*
     - app/api/v2/**/*
+    - db/migrate/**/*
 
 Metrics/MethodLength:
   Enabled: true
