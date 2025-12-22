@@ -19,22 +19,18 @@ module Update
   #   @return [Boolean]
   # @!attribute package_ecosystem
   #   @return [String]
-  # @!attribute project_id
-  #   @return [Integer]
   # @!attribute project
   #   @return [Project]
   # @!attribute runs
   #   @return [Array<Update::Run>]
   class Job < ApplicationRecord
-    self.table_name = "update_jobs"
-
     array_attribute :dependency_files, :string, default: []
 
     belongs_to :project
-
-    has_many :runs, class_name: "Update::Run", dependent: :destroy, foreign_key: "update_job_id", inverse_of: :job
+    has_many :runs, dependent: :destroy, foreign_key: :update_job_id, inverse_of: :job
 
     validates! :package_ecosystem, :directory, :cron, presence: true
+    validates! :name, uniqueness: true, allow_nil: true
 
     before_save :calculate_next_run
 
@@ -86,6 +82,8 @@ module Update
         .map { |failure| "- #{failure.message.truncate(100)}" }
         .join("\n")
     end
+
+    private
 
     # Update next_run timestamp
     #
