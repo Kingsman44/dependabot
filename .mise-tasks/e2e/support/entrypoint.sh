@@ -8,5 +8,5 @@ if [[ "${SETTINGS__APP_COMPONENT}" == "web" ]]; then
   gem install bundler -v $(cat ./Gemfile.lock | grep "BUNDLED WITH" -A 1 | tail -n 1 | tr -d ' ')
   exec bun run server
 else
-  exec bundle exec good_job start
+  exec bundle exec good_job start --probe-port=7001
 fi
