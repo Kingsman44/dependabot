@@ -1,3 +1,33 @@
+## 3.75.0-alpha.1 (2025-12-23)
+
+### 🐞 Bug Fixes (2 changes)
+
+- [fix: missing config name propagation](dependabot-gitlab/dependabot@bff80905222554cfce5750cdd5521214cfc46ebb) by @amalysh. See merge request dependabot-gitlab/dependabot!4241
+- [Issue search has to use unique labels otherwise issue is not found](dependabot-gitlab/dependabot@0183ec591bdff17275482465f4180682e2b9bf32) by @amalysh. See merge request dependabot-gitlab/dependabot!4240
+
+### 📦 Dependency updates (4 changes)
+
+- [Update docker dind image version to 29.1.3](dependabot-gitlab/dependabot@1c554fca13c36db47d1ace436298e61311521270) by @andrcuns.
+- [Bump dependabot-omnibus from 0.352.0 to 0.353.0](dependabot-gitlab/dependabot@d8ea17b1f3602ee407153a510ee8cf34fe8a297d) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4247
+- [Bump sass from 1.96.0 to 1.97.0](dependabot-gitlab/dependabot@0c26a6fcd523d8a63b6d0ccf8fa1678c5ef7c77d) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4242
+- [Update docker Docker tag to v29.1.3](dependabot-gitlab/dependabot@2642482eda42b65f79ba190c3dfbec0526b334ad) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4233
+
+### 📦🔧 Development dependency updates (7 changes)
+
+- [chore(deps-dev): bump allure from 3.0.0-beta.27 to 3.0.0](dependabot-gitlab/dependabot@609a8688566b7b2889b6b993c736a0de06d717ef) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4254
+- [chore(deps-dev): bump @types/node from 25.0.1 to 25.0.2](dependabot-gitlab/dependabot@20adda5ceca38bb5777e743743e2b0249227dd93) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4252
+- [Bump eslint from 9.39.1 to 9.39.2](dependabot-gitlab/dependabot@3dcff6f9ba57c682464eb88a5dd373686ac0490a) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4250
+- [Bump @types/node from 25.0.0 to 25.0.1](dependabot-gitlab/dependabot@14aa76637e4f0efd700714232aa67e5ac4a86a66) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4249
+- [Bump @readme/openapi-parser from 5.3.1 to 5.4.0](dependabot-gitlab/dependabot@9af2817f1e87c6b6323e19cd39cfeb3839562f23) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4246
+- [Bump typescript-eslint from 8.49.0 to 8.50.0](dependabot-gitlab/dependabot@c35e4e9e974369b57e9034f9d2d9a5a11c45d539) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4239
+- [Update dependency node to 25.2.0](dependabot-gitlab/dependabot@7fdfa6e8b9637655d773d3ae2ad0892ce9f8018c) by @andrcuns. See merge request dependabot-gitlab/dependabot!4234
+
+### 🚀 Deployment changes (3 changes)
+
+- [chore(deps): update k8s-tools](dependabot-gitlab/dependabot@d926cf642cf2a32f206e6c8bfee916f8cef65694) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4245
+- [Bump hashicorp/kubernetes from 3.0.0 to 3.0.1 in /deploy](dependabot-gitlab/dependabot@0336c93400d6c3f59f84cc8b04e1be071795bd46) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4238
+- [Update dependency helm to v4.0.4](dependabot-gitlab/dependabot@12ebde2ea9ee0663bd312d93999200269c285859) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4232
+
 ## 3.74.0-alpha.1 (2025-12-14)
 
 ### 📦 Dependency updates (5 changes)
