@@ -5,7 +5,6 @@ describe RunsController, :anonymous_access, :integration, type: :request do
 
   let(:project) { create(:project) }
   let(:update_job) { project.update_jobs.first }
-  let(:job_name) { update_job.name }
   let(:update_run) { create(:update_run_with_failures, job: update_job) }
 
   it "returns update run page", :aggregate_failures do

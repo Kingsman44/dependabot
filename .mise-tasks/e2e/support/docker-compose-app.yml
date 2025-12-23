@@ -9,10 +9,14 @@ services:
     extends:
       file: base.yml
       service: base
+    depends_on:
+      setup:
+        condition: service_completed_successfully
     environment:
       VITE_RUBY_HOST: "0.0.0.0"
       SETTINGS__APP_COMPONENT: "web"
-      SETTINGS__DEPLOY_MODE: "sidekiq"
+      SETTINGS__DEPLOY_MODE: "test"
+      GOOD_JOB_EXECUTION_MODE: "external"
     ports:
       - 3000:3000
       - 3037:3037
@@ -28,20 +32,24 @@ services:
       timeout: 2s
       retries: 10
 
-  sidekiq:
+  jobs:
     extends:
       file: base.yml
       service: base
+    depends_on:
+      setup:
+        condition: service_completed_successfully
     environment:
       SETTINGS__APP_COMPONENT: "worker"
-      SETTINGS__DEPLOY_MODE: "sidekiq"
+      SETTINGS__DEPLOY_MODE: "test"
+      SETTINGS__UPDATE_RETRY: "0"
     volumes:
       - ${ROOT_DIR}:/home/dependabot/app
       - bundle:/home/dependabot/app/vendor/bundle
       - bundle_config:/home/dependabot/app/.bundle
     command: bash /home/dependabot/app/.mise-tasks/e2e/support/entrypoint.sh
     healthcheck:
-      test: ["CMD", "curl", "-f", "localhost:7433/healthcheck"]
+      test: ["CMD", "curl", "-f", "localhost:7001/status/connected"]
       interval: 2s
       timeout: 2s
       retries: 10

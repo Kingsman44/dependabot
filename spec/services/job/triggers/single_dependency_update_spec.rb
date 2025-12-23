@@ -13,45 +13,51 @@ describe Job::Triggers::SingleDependencyUpdate do
   let(:dependency_name) { "rspec" }
   let(:package_ecosystem) { "bundler" }
   let(:directory) { "/" }
-  let(:project_name) { nil }
+  let(:project_name) { project.name }
   let(:ignore_rules) { true }
   let(:force_recreate) { false }
+  let(:config_entry) { project.configuration.entry(package_ecosystem: package_ecosystem, directory: directory) }
 
   let(:project) { build(:project) }
 
   before do
-    allow(Project).to receive(:all).and_return([project])
     allow(Dependabot::Update::Runner).to receive(:call)
   end
 
-  context "with valid existing project" do
-    it "triggers updates" do
-      trigger_update
+  context "without specific project name" do
+    let(:project_name) { nil }
 
-      expect(Dependabot::Update::Runner).to have_received(:call).with(
-        dependency_name: dependency_name,
-        package_ecosystem: package_ecosystem,
-        directory: "/",
-        project_name: project.name,
-        ignore_rules: ignore_rules,
-        force_recreate: force_recreate
-      )
+    before do
+      allow(Project).to receive(:all).and_return([project, build(:project)])
     end
-  end
 
-  context "without valid existing project" do
-    let(:package_ecosystem) { "npm" }
+    context "with valid existing project" do
+      it "triggers updates" do
+        trigger_update
 
-    it "does not trigger updates" do
-      trigger_update
+        expect(Dependabot::Update::Runner).to have_received(:call).twice
+        expect(Dependabot::Update::Runner).to have_received(:call).with(
+          dependency_name: dependency_name,
+          config_entry: config_entry,
+          project_name: project.name,
+          ignore_rules: ignore_rules,
+          force_recreate: force_recreate
+        ).once
+      end
+    end
 
-      expect(Dependabot::Update::Runner).not_to have_received(:call)
+    context "without valid existing project" do
+      let(:package_ecosystem) { "npm" }
+
+      it "does not trigger updates" do
+        trigger_update
+
+        expect(Dependabot::Update::Runner).not_to have_received(:call)
+      end
     end
   end
 
   context "with specific project name", :integration do
-    let(:project_name) { project.name }
-
     before do
       project.save!
     end
@@ -59,27 +65,25 @@ describe Job::Triggers::SingleDependencyUpdate do
     it "triggers updates" do
       trigger_update
 
-      expect(Project).not_to have_received(:all)
       expect(Dependabot::Update::Runner).to have_received(:call).with(
         dependency_name: dependency_name,
-        package_ecosystem: package_ecosystem,
-        directory: "/",
+        config_entry: config_entry,
         project_name: project.name,
         ignore_rules: ignore_rules,
         force_recreate: force_recreate
-      )
-    end
-  end
-
-  context "with errors during update" do
-    before do
-      allow(Dependabot::Update::Runner).to receive(:call).and_raise(StandardError)
+      ).once
     end
 
-    it "fails update run" do
-      expect { trigger_update }.to raise_error(
-        "One or more errors occurred while updating #{dependency_name} for #{package_ecosystem}"
-      )
+    context "with errors during update" do
+      before do
+        allow(Dependabot::Update::Runner).to receive(:call).and_raise(StandardError)
+      end
+
+      it "fails update run" do
+        expect { trigger_update }.to raise_error(
+          "One or more errors occurred while updating #{dependency_name} for #{package_ecosystem}"
+        )
+      end
     end
   end
 
@@ -96,8 +100,7 @@ describe Job::Triggers::SingleDependencyUpdate do
 
       expect(Dependabot::Update::Runner).to have_received(:call).with(
         dependency_name: dependency_name,
-        package_ecosystem: package_ecosystem,
-        directory: "/",
+        config_entry: config_entry,
         project_name: project_name,
         ignore_rules: ignore_rules,
         force_recreate: force_recreate
