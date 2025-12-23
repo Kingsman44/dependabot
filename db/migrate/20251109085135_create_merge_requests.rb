@@ -11,6 +11,7 @@ class CreateMergeRequests < ActiveRecord::Migration[8.1]
       t.string :directory, null: false
       t.string :dependency_file_dir, null: false
       t.string :state, null: false
+      t.string :config_name
       t.boolean :auto_merge
       t.boolean :squash
       t.string :update_from

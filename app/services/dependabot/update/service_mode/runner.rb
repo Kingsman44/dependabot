@@ -35,7 +35,7 @@ module Dependabot
         #
         # @return [Project]
         def project
-          @project ||= Project.find_by(name: project_name)
+          @project ||= Project.find_by!(name: project_name)
         end
 
         # Save list of processed dependency files

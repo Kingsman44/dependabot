@@ -61,14 +61,10 @@ class Configuration < ApplicationRecord
 
   # Allowed registries for config entry
   #
-  # @param [Hash] find_by
+  # @param [String, Array<String>] allowed_pattern
   # @return [Array<Hash>]
-  def allowed_registries(**find_by)
-    config_entry = entry(**find_by)
-    return unless config_entry
-
-    allowed_registries = config_entry[:registries]
-    filter = allowed_registries == "*" ? ".*" : allowed_registries.join("|")
+  def allowed_registries(allowed_pattern)
+    filter = allowed_pattern == "*" ? ".*" : allowed_pattern.join("|")
 
     registries.select(filter)
   end
