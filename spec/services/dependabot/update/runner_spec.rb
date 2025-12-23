@@ -6,8 +6,7 @@ describe Dependabot::Update::Runner, :integration do
   subject(:update_dependencies) do
     described_class.call(
       project_name: project.name,
-      package_ecosystem: package_manager,
-      directory: directory,
+      config_entry: config_entry,
       dependency_name: dependency_name,
       ignore_rules: ignore_rules
     )
@@ -464,18 +463,6 @@ describe Dependabot::Update::Runner, :integration do
               package_ecosystem - '#{package_manager}'
               directory - '/'
           MSG
-        end
-      end
-
-      context "with missing config entry" do
-        let(:error) { StandardError }
-        let(:package_manager) { "docker" }
-
-        it "raises missing config entry error" do
-          expect { update_dependencies }.to raise_error(
-            error,
-            "Configuration is missing entry with package-ecosystem: #{package_manager}, directory: /"
-          )
         end
       end
     end

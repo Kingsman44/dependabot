@@ -40,7 +40,7 @@ module Dependabot
 
       private
 
-      delegate :package_ecosystem, :directory, to: :mr
+      delegate :package_ecosystem, :directory, :config_name, to: :mr
       delegate :configuration, to: :project, prefix: :project
 
       attr_reader :project_name, :mr_iid, :discussion_id
@@ -49,14 +49,22 @@ module Dependabot
       #
       # @return [MergeRequest]
       def mr
-        @mr ||= project.merge_requests.find_by(iid: mr_iid)
+        @mr ||= project.merge_requests.find_by!(iid: mr_iid)
       end
 
       # Persisted project
       #
       # @return [Project]
       def project
-        @project ||= Project.find_by(name: project_name)
+        @project ||= Project.find_by!(name: project_name)
+      end
+
+      # Config entry for specific package ecosystem and directory
+      #
+      # @param [Configuration] config
+      # @return [Hash]
+      def config_entry
+        @config_entry ||= configuration_entry(project_configuration, package_ecosystem, directory, config_name)
       end
 
       # Updated dependency

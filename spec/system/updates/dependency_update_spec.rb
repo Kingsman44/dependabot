@@ -110,8 +110,7 @@ describe "dependency updates", :system, type: :request do
     subject(:update_dependencies) do
       Dependabot::Update::Runner.call(
         project_name: project.name,
-        package_ecosystem: package_ecosystem,
-        directory: directory,
+        config_entry: project.configuration.entry(package_ecosystem: package_ecosystem, directory: directory),
         dependency_name: dependency_name
       )
     end

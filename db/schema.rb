@@ -119,6 +119,7 @@ ActiveRecord::Schema[8.1].define(version: 2025_12_16_200432) do
     t.boolean "auto_merge"
     t.string "branch"
     t.text "commit_message"
+    t.string "config_name"
     t.datetime "created_at", null: false
     t.string "dependency_file_dir", null: false
     t.string "directory", null: false

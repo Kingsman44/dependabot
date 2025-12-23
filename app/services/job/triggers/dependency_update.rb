@@ -22,12 +22,13 @@ module Job
         end
 
         if config_name.present?
-          raise(ArgumentError, "No configuration entries found for name: #{config_name}") if directories.empty?
+          raise(ArgumentError, "No configuration entries found for name: #{config_name}") if config_entries.empty?
 
-          log(:info, "Running updates for multiple directories: #{directories}") if directories.size > 1
-          directories.each { |dir| run_update(dir) }
+          log(:info, "Running updates for multiple config entries") if config_entries.size > 1
+          config_entries.each { |config| run_update(config) }
         else
-          run_update(directory)
+          # if config name is not provided, run dependency for first match by ecosystem and directory
+          run_update(config_entries.first)
         end
 
         validate_errors!
@@ -39,21 +40,21 @@ module Job
 
       # Execute dependency updates for single directory
       #
-      # @param [String] directory
+      # @param [Hash] config_entry
+      # @param [Integer, nil] run_id
       # @return [void]
-      def run_update(directory)
+      def run_update(config_entry, run_id = nil)
         context = job_details(
           job: "dep-update",
           project: project_name,
           ecosystem: package_ecosystem,
-          directory: directory
+          directory: config_entry[:directory]
         )
 
         run_within_context(context, dependency_updates: true) do
           Dependabot::Update::Runner.call(
             project_name: project_name,
-            package_ecosystem: package_ecosystem,
-            directory: directory,
+            config_entry: config_entry,
             run_id: run_id
           )
         end
@@ -62,17 +63,10 @@ module Job
       # Get directories based on named configuration entry
       #
       # @return [Array<String>]
-      def directories
-        @directories ||= Dependabot::Config::Fetcher.call(project_name)
-                                                    .entries(name: config_name, package_ecosystem: package_ecosystem)
-                                                    .map { |entry| entry[:directory] }
-      end
-
-      # Generate random id of dependabot job id variable
-      #
-      # @return [String]
-      def run_id
-        SecureRandom.uuid
+      def config_entries
+        @config_entries ||= Dependabot::Config::Fetcher.call(project_name).entries(
+          **{ name: config_name, package_ecosystem: package_ecosystem, directory: directory }.compact
+        )
       end
 
       # Check if update run produced any errors

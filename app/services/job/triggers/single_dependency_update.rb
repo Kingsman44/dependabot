@@ -2,6 +2,8 @@
 
 module Job
   module Triggers
+    # Single dependency update on demand run
+    #
     class SingleDependencyUpdate < ApplicationService
       using Rainbow
 
@@ -36,9 +38,8 @@ module Job
 
             Dependabot::Update::Runner.call(
               dependency_name: dependency_name,
-              package_ecosystem: package_ecosystem,
-              directory: config[:directory],
               project_name: config[:project_name],
+              config_entry: config[:config_entry],
               force_recreate: force_recreate,
               ignore_rules: ignore_rules
             )
@@ -71,7 +72,7 @@ module Job
         entries = config.entries(**args)
         raise("Could not find config entry for #{package_ecosystem} in #{project_name}") if entries.blank?
 
-        entries.map { |entry| { project_name: project_name, directory: entry[:directory] } }
+        entries.map { |entry| { project_name: project_name, config_entry: entry } }
       end
     end
   end
