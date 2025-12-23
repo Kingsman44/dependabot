@@ -16,8 +16,7 @@ describe Job::Triggers::DependencyUpdate, :integration do
 
     expect(Dependabot::Update::Runner).to have_received(:call).with(
       project_name: project.name,
-      package_ecosystem: update_job.package_ecosystem,
-      directory: update_job.directory,
+      config_entry: project.configuration.updates.first,
       run_id: update_run.id
     )
   end

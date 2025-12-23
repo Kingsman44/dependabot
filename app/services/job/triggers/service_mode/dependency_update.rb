@@ -14,12 +14,12 @@ module Job
           @run_id = run_id
         end
 
-        # Run single update directory
-        # In service mode, only single directory per update run is supported
+        # Run dependency updates for single configuration entry
+        # In service mode, all configuration entries are split per job
         #
         # @return [void]
         def call
-          run_update(directory)
+          run_update(config_entry, run_id)
 
           validate_errors!
         ensure
@@ -35,6 +35,15 @@ module Job
         # @return [Update::Run]
         def update_run
           @update_run ||= Update::Run.includes(job: :project).find(run_id)
+        end
+
+        # Get config entry for current update run
+        #
+        # @return [Hash]
+        def config_entry
+          @config_entry ||= project.configuration.entry(
+            **{ name: update_run.job.name, package_ecosystem: package_ecosystem, directory: directory }.compact
+          )
         end
 
         # Project name

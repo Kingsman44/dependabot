@@ -36,17 +36,14 @@ module Dependabot
 
       def initialize(
         project_name:,
-        package_ecosystem:,
-        directory:,
-        dependency_name: nil,
+        config_entry:,
         ignore_rules: false,
         force_recreate: false,
-        run_id: nil
+        dependency_name: nil
       )
-        super(project_name: project_name, ignore_rules: ignore_rules, dependency_name: dependency_name, run_id: run_id)
+        super(project_name: project_name, ignore_rules: ignore_rules, dependency_name: dependency_name)
 
-        @package_ecosystem = package_ecosystem
-        @directory = directory
+        @config_entry = config_entry
         @force_recreate = force_recreate
       end
 
@@ -68,7 +65,21 @@ module Dependabot
 
       private
 
-      attr_reader :package_ecosystem, :directory, :force_recreate
+      attr_reader :config_entry, :force_recreate
+
+      # Package ecosystem
+      #
+      # @return [String]
+      def package_ecosystem
+        config_entry[:package_ecosystem]
+      end
+
+      # Update directory
+      #
+      # @return [String]
+      def directory
+        config_entry[:directory]
+      end
 
       # Project
       #

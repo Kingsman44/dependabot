@@ -18,6 +18,8 @@
 #   @return [String]
 # @!attribute directory
 #   @return [String]
+# @!attribute config_name
+#   @return [String]
 # @!attribute iid
 #   @return [Integer]
 # @!attribute main_dependency
