@@ -27,13 +27,14 @@ module ApplicationHelper
   # @param [Configuration] configuration
   # @param [String] package_ecosystem
   # @param [String] directory
+  # @param [String] config_name
   # @return [Hash]
-  def configuration_entry(configuration, package_ecosystem, directory)
-    configuration.entry(package_ecosystem: package_ecosystem, directory: directory).tap do |entry|
-      next if entry
+  def configuration_entry(configuration, package_ecosystem, directory, config_name = nil)
+    search_args = { package_ecosystem: package_ecosystem, directory: directory, name: config_name }.compact
+    entry = configuration.entry(**search_args)
+    return entry if entry
 
-      raise("Configuration is missing entry with package-ecosystem: #{package_ecosystem}, directory: #{directory}")
-    end
+    raise("Configuration is missing entry with package-ecosystem: #{package_ecosystem}, directory: #{directory}")
   end
 
   # :reek:ControlParameter

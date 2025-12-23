@@ -6,7 +6,7 @@ module MrJobConcern
   included do
     include RunnerHelperConcern
 
-    delegate :package_ecosystem, :directory, :web_url, to: :mr
+    delegate :package_ecosystem, :directory, :config_name, :web_url, to: :mr
 
     attr_reader :project_name, :mr_iid
   end
