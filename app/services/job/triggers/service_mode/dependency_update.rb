@@ -3,23 +3,66 @@
 module Job
   module Triggers
     module ServiceMode
+      # :reek:ModuleInitialize
       module DependencyUpdate
         include UpdateRunHelper
 
+        # Override initialize to accept run_id only in non-standalone mode
+        #
+        # @param [Integer] run_id
+        def initialize(run_id)
+          @run_id = run_id
+        end
+
+        # Run single update directory
+        # In service mode, only single directory per update run is supported
+        #
+        # @return [void]
+        def call
+          run_update(directory)
+
+          validate_errors!
+        ensure
+          save_execution_details
+        end
+
         private
 
-        # Project
-        #
-        # @return [Project]
-        def project
-          @project ||= Project.find_by(name: project_name)
-        end
+        attr_reader :run_id
 
         # Dependency update run
         #
         # @return [Update::Run]
         def update_run
-          @update_run ||= Update::Run.find_by(id: run_id)
+          @update_run ||= Update::Run.includes(job: :project).find(run_id)
+        end
+
+        # Project name
+        #
+        # @return [String]
+        def project_name
+          project.name
+        end
+
+        # Package ecosystem
+        #
+        # @return [String]
+        def package_ecosystem
+          update_run.job.package_ecosystem
+        end
+
+        # Directory
+        #
+        # @return [String]
+        def directory
+          update_run.job.directory
+        end
+
+        # Project
+        #
+        # @return [Project]
+        def project
+          update_run.job.project
         end
 
         # Persist execution details
@@ -45,6 +88,7 @@ module Job
             errors: failures
           )
           update_project_details(
+            project: project,
             finished_at: finished_at,
             status: status
           )

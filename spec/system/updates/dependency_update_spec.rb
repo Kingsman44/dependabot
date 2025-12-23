@@ -71,14 +71,6 @@ describe "dependency updates", :system, type: :request do
     subject(:service) { Job::Triggers::DependencyUpdate }
 
     context "with dependency update job", :aggregate_failures do
-      let(:args) do
-        {
-          "project_name" => project.name,
-          "package_ecosystem" => package_ecosystem,
-          "directory" => directory
-        }
-      end
-
       let(:update_job) { project.update_jobs.first }
       let(:update_run) { create(:update_run, job: update_job) }
 
@@ -101,7 +93,7 @@ describe "dependency updates", :system, type: :request do
       end
 
       it "performs dependency update job and creates dependency update merge requests" do
-        service.call(*args.values, update_run.id.to_s)
+        service.call(update_run.id)
 
         expect(mrs.map(&:main_dependency)).to eq(%w[faker rubocop])
         expect(mrs.find { |mr| mr.main_dependency == "faker" }.auto_merge).to be(true)
@@ -255,8 +247,9 @@ describe "dependency updates", :system, type: :request do
     end
 
     context "with existing security vulnerability" do
+      # where call is stubbed in order for query to not return all generated vulnerabilities
+      let(:vulnerabilities) { create_list(:vulnerability, 1, package: dependency_name) }
       let(:dependency_name) { "nokogiri" }
-      let(:vulnerabilities) { create_list(:vulnerability, 1) }
       let(:created_vulnerability_issue) do
         project.open_vulnerability_issues(
           package_ecosystem: package_ecosystem,
