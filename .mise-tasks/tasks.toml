@@ -78,9 +78,9 @@ run = "bundle install"
 ["rspec"]
 description = "Run rspec tests with test containers disabled"
 env = { TESTCONTAINERS_DISABLED = "true" }
-run = "bundle exec rspec"
+run = "bundle exec rspec --tag ~standalone"
 
 ["rspec-standalone"]
 description = "Run rspec tests for standalone app mode"
 env = { TESTCONTAINERS_DISABLED = "true", SETTINGS__STANDALONE = "true" }
-run = "bundle exec rspec"
+run = "bundle exec rspec --tag standalone"
