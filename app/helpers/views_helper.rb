@@ -37,7 +37,7 @@ module ViewsHelper
   # @param [Project] project
   # @param [String] package_ecosystem
   # @param [String] directory
-  # @return [Mongoid::Criteria]
+  # @return [ActiveRecord::Relation]
   def open_merge_requests(project, package_ecosystem, directory)
     project.merge_requests.where(package_ecosystem: package_ecosystem, directory: directory, state: "opened")
   end

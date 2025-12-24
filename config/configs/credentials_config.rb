@@ -9,5 +9,5 @@ class CredentialsConfig < ApplicationConfig
               :github_access_token,
               :gitlab_auth_token
 
-  required :gitlab_access_token
+  required :gitlab_access_token, env: %i[production standalone]
 end
