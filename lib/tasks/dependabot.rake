@@ -34,7 +34,7 @@ unless AppConfig.standalone?
 
     desc "Update local vulnerability database"
     task(update_vulnerability_db: :environment) do
-      SecurityVulnerabilityUpdateJob.perform_now
+      VulnerabilityUpdateJob.perform_now
     end
 
     desc "Check db connection"
