@@ -68,4 +68,5 @@ exclude_paths:
   - node_modules
   - vendor/bundle
   - spec
+  - lib/tasks/data_migration
   - config/initializers/dependabot.rb
