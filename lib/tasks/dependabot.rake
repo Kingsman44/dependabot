@@ -38,7 +38,7 @@ unless AppConfig.standalone?
     end
 
     desc "Check db connection"
-    task(:check_db, [:db_name] => :environment) do |_task, args|
+    task(:check_db, %i[db_name attempts period] => :environment) do |_task, args|
       require "pg"
       include ApplicationHelper
 
@@ -46,18 +46,30 @@ unless AppConfig.standalone?
       host = config[:host]
       port = config[:port]
       db_name = args[:db_name] || config[:database]
+      attempts = (args[:attempts] || 5).to_i
+      period = (args[:period] || 5).to_i
 
-      conn = PG.connect(
-        host: host,
-        port: port,
-        user: config[:username],
-        password: config[:password],
-        dbname: db_name,
-        connect_timeout: 5
-      )
+      attempts.times do |attempt|
+        conn = PG.connect(
+          host: host,
+          port: port,
+          user: config[:username],
+          password: config[:password],
+          dbname: db_name,
+          connect_timeout: 5
+        )
 
-      conn.exec("SELECT 1")
-      conn.close
+        conn.exec("SELECT 1")
+        break
+      rescue StandardError => e
+        log(:warn, "PostgreSQL connection attempt #{attempt + 1} failed at #{host}:#{port}: #{e.message.strip}")
+        raise(e) if attempt + 1 == attempts
+
+        sleep(period)
+        log(:info, "Retrying after waiting #{period} seconds")
+      ensure
+        conn&.close
+      end
 
       log(:info, "DB connection functional!")
     rescue PG::ConnectionBad => e
