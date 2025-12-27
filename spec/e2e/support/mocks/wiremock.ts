@@ -3,7 +3,6 @@ import { randomInt } from "crypto";
 import { readFileSync } from "fs";
 
 import Handlebars from "handlebars";
-import randomstring from "randomstring";
 import yaml from "js-yaml";
 import { APIRequestContext, request, expect } from "@playwright/test";
 
