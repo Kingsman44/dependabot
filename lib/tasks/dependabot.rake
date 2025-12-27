@@ -49,6 +49,32 @@ unless AppConfig.standalone?
       exit(1)
     end
 
+    desc "Check PostgreSQL server availability"
+    task(check_postgres_connection: :environment) do
+      require "socket"
+      include ApplicationHelper
+
+      config = ActiveRecord::Base.connection_db_config.configuration_hash
+      host = config[:host]
+      port = config[:port]
+
+      Socket.tcp(host, port, connect_timeout: 3, &:close)
+
+      log(:info, "PostgreSQL server is available at #{host}:#{port}!")
+    rescue Errno::ECONNREFUSED
+      log(:error, "PostgreSQL connection refused at #{host}:#{port} - is the server running?")
+      exit(1)
+    rescue Errno::ETIMEDOUT, Errno::EHOSTUNREACH
+      log(:error, "Cannot reach PostgreSQL server at #{host}:#{port} - check network/firewall")
+      exit(1)
+    rescue SocketError => e
+      log(:error, "Cannot resolve PostgreSQL host '#{host}': #{e.message}")
+      exit(1)
+    rescue StandardError => e
+      log(:error, "Unexpected error checking PostgreSQL: #{e.message}")
+      exit(1)
+    end
+
     desc "Run background migrations"
     task(run_background_migrations: :environment) do
       BackgroundMigrationJob.perform_now
