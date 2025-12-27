@@ -11,7 +11,7 @@ FactoryBot.define do
               type: docker-registry
               url: registry.hub.docker.com
               username: octocat
-              password: password
+              password: ${{DOCKER_PASSWORD}}
           updates:
             - package-ecosystem: bundler
               directory: "/"
@@ -22,42 +22,44 @@ FactoryBot.define do
 
       namespace { "" }
       unique_name { Faker::Alphanumeric.unique.alpha(number: 15) }
+      jobs_enabled { true }
     end
 
-    id { Faker::Number.number(digits: 10) }
+    id { Faker::Number.number(digits: 7) }
     name { namespace.present? ? "#{namespace}/#{unique_name}" : unique_name }
     web_url { "#{AppConfig.gitlab_url}/#{name}" }
 
     configuration { association :configuration, strategy: :build, project_name: name, config_yaml: config_yaml }
 
-    after(:build) do |project, _evaluator|
+    after(:build) do |project, evaluator|
       project.configuration&.updates&.each do |conf|
         build(
           :update_job,
           project: project,
           package_ecosystem: conf[:package_ecosystem],
-          directory: conf[:directory],
-          cron: conf[:cron]
+          directory: conf[:directory] || "/",
+          cron: conf[:cron],
+          enabled: evaluator.jobs_enabled
         )
       end
     end
 
-    after(:create) do |project, _evaluator|
+    after(:create) do |project, evaluator|
       project.configuration&.updates&.each do |conf|
         create(
           :update_job,
           project: project,
           package_ecosystem: conf[:package_ecosystem],
-          directory: conf[:directory],
-          cron: conf[:cron]
+          directory: conf[:directory] || "/",
+          cron: conf[:cron],
+          enabled: evaluator.jobs_enabled
         )
-
-        project.reload
       end
     end
 
     factory :project_with_mr do
       transient do
+        mr_iid { Faker::Number.number(digits: 10) }
         dependency { "rspec-retry" }
         update_from { "0.6.1" }
         update_to { "0.6.2" }
@@ -96,8 +98,6 @@ FactoryBot.define do
           auto_merge: evaluator.auto_merge,
           squash: evaluator.squash
         )
-
-        project.reload
       end
     end
   end
