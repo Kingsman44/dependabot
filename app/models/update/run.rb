@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-# :reek:MissingSafeMethod
-
 module Update
   # Dependency update run
   #

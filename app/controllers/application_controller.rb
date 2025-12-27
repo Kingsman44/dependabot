@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-# :reek:MissingSafeMethod
-
 class ApplicationController < ActionController::Base
   include ApplicationHelper
   include Authentication
