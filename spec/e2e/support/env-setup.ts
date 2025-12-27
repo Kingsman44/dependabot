@@ -50,7 +50,8 @@ const composeEnv = {
   SETTINGS__LOG_COLOR: "true",
   SETTINGS__ANONYMOUS_ACCESS: "false",
   SETTINGS__METRICS: "true",
-  SETTINGS__UI_LOGIN_RATE_LIMIT: "100"
+  SETTINGS__UI_LOGIN_RATE_LIMIT: "100",
+  SETTINGS__UPDATE_RETRY: "0"
 };
 
 const composeOpts = async () => {
@@ -126,7 +127,7 @@ export const saveEnvironmentLogs = async () => {
   console.log("*** Saving environment logs ***");
   const options = await composeOpts();
 
-  for (const service of ["migration", "web", "worker", "background_tasks", "wiremock", "gogs"]) {
+  for (const service of ["migration", "web", "worker", "background-tasks", "wiremock", "gogs"]) {
     console.log(`  adding service '${service}' logs as report attachment`);
     await allure.attachment(`${service}.log`, (await compose.logs(service, options)).out, allure.ContentType.TEXT);
   }

@@ -12,6 +12,8 @@ AllCops:
     - vendor/**/*
     - node_modules/**/*
     - helpers/**/*
+    - db/schema.rb
+    - db/cache_schema.rb
 
 Metrics/AbcSize:
   Enabled: false
@@ -19,9 +21,11 @@ Metrics/AbcSize:
 Metrics/BlockLength:
   Exclude:
     - config/environments/*.rb
+    - config/initializers/good_job.rb
     - spec/**/*
     - app/api/v1/**/*
     - app/api/v2/**/*
+    - db/migrate/**/*
 
 Metrics/MethodLength:
   Enabled: true
@@ -30,6 +34,8 @@ Metrics/MethodLength:
     - array
     - hash
     - heredoc
+  Exclude:
+    - db/migrate/**/*
 
 Metrics/ParameterLists:
   Enabled: true
@@ -40,6 +46,7 @@ Layout/LineLength:
   Max: 120
   Exclude:
     - .mise-tasks/**/*
+    - db/migrate/**/*
 
 Layout/SpaceAroundMethodCallOperator:
   Enabled: true
@@ -100,6 +107,14 @@ Rails/HasAndBelongsToMany:
 
 Rails/ActiveRecordAliases:
   Enabled: false
+
+Rails/UnknownEnv:
+  Enabled: true
+  Environments:
+    - development
+    - test
+    - production
+    - standalone
 
 RSpec/MultipleExpectations:
   Max: 4

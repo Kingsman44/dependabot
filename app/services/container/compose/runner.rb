@@ -87,40 +87,6 @@ module Container
         run_shell_cmd(compose_run_cmd, stdin_data: updater_conf.to_yaml)
       end
 
-      # :reek:ControlParameter
-
-      # Run shell command
-      #
-      # @param [Array] cmd <description>
-      # @param [String] stdin_data <description>
-      # @param [Boolean] print_output <description>
-      # @return [void]
-      def run_shell_cmd(cmd, stdin_data: nil, print_output: true)
-        Open3.popen3(*cmd) do |stdin, out, err, wait_thr|
-          if stdin_data
-            stdin.write(stdin_data)
-            stdin.close
-          end
-
-          out.each { |line| puts line.strip } if print_output
-          next if wait_thr.value.success?
-
-          handle_command_failure(err.read, wait_thr.value.exitstatus)
-        end
-      end
-
-      # Handle failure of update run
-      #
-      # @param [String] stderr
-      # @return [void]
-      def handle_command_failure(stderr, exit_code)
-        msg = "Command exited with code: #{exit_code}!"
-
-        log(:error, msg)
-        log(:error, "Command '#{compose_run_cmd.join(' ')}' stderr output:\n#{stderr}".strip) if stderr.present?
-        raise(Failure, msg)
-      end
-
       # Custom ssl cert file
       #
       # @return [String]
