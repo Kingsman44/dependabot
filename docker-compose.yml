@@ -186,6 +186,7 @@ services:
       DOCKER_HOST: tcp://docker:2376
       DOCKER_CERT_PATH: "/certs/client"
       DOCKER_TLS_VERIFY: 1
+      GOOD_JOB_MAX_THREADS: ${GOOD_JOB_MAX_THREADS:-10}
       GOOD_JOB_PROBE_PORT: 7001
       SETTINGS__APP_COMPONENT: worker
       SETTINGS__UPDATER_TEMPLATE_PATH: ${UPDATER_TEMPLATE_PATH:-docker-compose.yml}
