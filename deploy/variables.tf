@@ -2,6 +2,7 @@
 variable "gitlab_access_token" {
   description = "Gitlab access token"
   type        = string
+  sensitive   = true
 }
 
 variable "image_registry" {
@@ -19,30 +20,28 @@ variable "github_access_token" {
   default     = ""
   description = "Github access token"
   type        = string
+  sensitive   = true
 }
 
 variable "gitlab_hooks_auth_token" {
   default     = ""
   description = "Gitlab webhook token"
   type        = string
+  sensitive   = true
 }
 
 variable "secret_key_base" {
   default     = ""
   description = "Application base key"
   type        = string
-}
-
-variable "redis_password" {
-  default     = ""
-  description = "Redis password"
-  type        = string
+  sensitive   = true
 }
 
 variable "sentry_dsn" {
   default     = ""
   description = "Sentry DSN"
   type        = string
+  sensitive   = true
 }
 
 variable "dependabot_host" {
@@ -51,22 +50,17 @@ variable "dependabot_host" {
   type        = string
 }
 
-variable "mongodb_username" {
+variable "postgresql_username" {
   default     = "dependabot"
-  description = "Monodb username"
+  description = "Postgresql username"
   type        = string
 }
 
-variable "mongodb_password" {
+variable "postgresql_password" {
   default     = ""
-  description = "Mongodb password"
+  description = "Postgresql password"
   type        = string
-}
-
-variable "mongodb_db_name" {
-  default     = "dependabot"
-  description = "Mongodb database name"
-  type        = string
+  sensitive   = true
 }
 
 variable "image_tag" {

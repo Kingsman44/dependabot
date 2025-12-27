@@ -7,7 +7,7 @@
     <div class="card-header text-body-secondary">Update logs</div>
     <div class="card-body">
       <div class="text-mono text-small my-1 overflow-auto">
-        <% @run.log_entries.where(:level.gte => 1).order_by(timestamp: :asc).each do |entry| %>
+        <% @run.log_entries.where("level >= ?", 1).order(timestamp: :asc).each do |entry| %>
           <div class="text-start text-wrap font-monospace"><%= "#{entry.timestamp.strftime('%Y-%m-%d %H:%M:%S %Z')} | #{LogLevel.to_s(entry.level)}: #{entry.message}" %></div>
         <% end %>
       </div>

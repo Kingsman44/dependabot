@@ -111,7 +111,7 @@ describe Container::Compose::Runner do
     it "raises Container::Failure error with stderr output" do
       expect { create_container }.to raise_error(
         Container::Failure,
-        "Command exited with code: #{exitstatus}!"
+        "Command '#{compose_cmd.join(' ')}' failed with code: #{exitstatus}! Stderr output:\ncommand error output"
       )
     end
   end
