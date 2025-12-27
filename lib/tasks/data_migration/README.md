@@ -165,10 +165,11 @@ List of environment variables to set if running rake tasks locally and not withi
 - `SECRET_KEY_BASE` - encryption key used for production environment (should match production deployment)
 - `RAILS_ENV` - should be set to `production`, otherwise development configuration is used
 - `DB_NAME` - PostgreSQL database name (default: dependabot_gitlab_${RAILS_ENV})
-- `DB_USER` - PostgreSQL username (if authentication is used), required for RAILS_ENV=production
+- `DB_USERNAME` - PostgreSQL username (if authentication is used), required for RAILS_ENV=production
 - `DB_PASSWORD` - PostgreSQL password (if authentication is used), required for RAILS_ENV=production
-- `DB_HOST` - PostgreSQL host (default: localhost)
+- `DB_HOST` - PostgreSQL host, required for RAILS_ENV=production
 - `DB_PORT` - PostgreSQL port (default: 5432)
+- `SETTINGS__GITHUB_ACCESS_TOKEN` - GitHub access token to import vulnerability issues (optional)
 
 ## Security Considerations
 
