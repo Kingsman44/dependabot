@@ -242,9 +242,6 @@ resource "helm_release" "dependabot" {
       postgresql = {
         enabled      = true
         storageClass = "local-path"
-        postgres = {
-          user = var.postgresql_username
-        }
       }
     })
   ]

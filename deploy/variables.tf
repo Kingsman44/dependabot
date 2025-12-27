@@ -50,12 +50,6 @@ variable "dependabot_host" {
   type        = string
 }
 
-variable "postgresql_username" {
-  default     = "dependabot"
-  description = "Postgresql username"
-  type        = string
-}
-
 variable "postgresql_password" {
   default     = ""
   description = "Postgresql password"
