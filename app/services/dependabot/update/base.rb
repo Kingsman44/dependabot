@@ -3,7 +3,6 @@
 module Dependabot
   module Update
     # :reek:InstanceVariableAssumption
-    # :reek:MissingSafeMethod
 
     # Base class for dependency updater implementations
     #

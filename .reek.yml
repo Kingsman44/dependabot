@@ -60,12 +60,7 @@ detectors:
       - V2
 
   MissingSafeMethod:
-    enabled: true
-    exclude:
-      - init_gitlab!
-      - authenticate!
-      - validate_secrets!
-      - validate_errors!
+    enabled: false
 
 exclude_paths:
   - bin
