@@ -85,6 +85,13 @@ class AppConfig < ApplicationConfig
     ENV.fetch("RAILS_MAX_THREADS", 5)
   end
 
+  # Ignored exceptions for sentry
+  #
+  # @return [Array]
+  def sentry_ignored_errors
+    super&.split(",")&.map(&:strip) || []
+  end
+
   private
 
   attr_config :standalone
