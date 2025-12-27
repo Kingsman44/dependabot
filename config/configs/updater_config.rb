@@ -38,7 +38,7 @@ class UpdaterConfig < ApplicationConfig
   #
   # @return [Numeric, Boolean]
   def job_retries
-    update_retry.is_a?(Numeric) ? update_retry : update_retry == "true"
+    update_retry.is_a?(Numeric) ? update_retry : 0
   end
 
   # App deployment mode

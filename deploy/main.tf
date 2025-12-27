@@ -153,7 +153,6 @@ resource "helm_release" "dependabot" {
     yamlencode({
       env = {
         dependabotUrl            = "https://${var.dependabot_host}"
-        redisTimeout             = 3
         commandsPrefix           = "@dependabot-bot"
         updateRetry              = false
         logColor                 = false
@@ -161,10 +160,7 @@ resource "helm_release" "dependabot" {
         expireRunData            = 604800
         sentryTracesSampleRate   = "1.0"
         sentryProfilesSampleRate = "1.0"
-        sentryIgnoredErrors = [
-          "RedisClient::CannotConnectError",
-          "Dependabot::PrivateSourceAuthenticationFailure"
-        ]
+        sentryIgnoredErrors      = ["Dependabot::PrivateSourceAuthenticationFailure"]
       }
     }),
     yamlencode({
@@ -243,22 +239,11 @@ resource "helm_release" "dependabot" {
       }
     }),
     yamlencode({
-      global = {
-        defaultStorageClass = "local-path"
-      }
-      redis = {
-        enabled = true,
-        master = {
-          resourcesPreset = "small"
-        }
-      }
-      mongodb = {
-        enabled         = true
-        resourcesPreset = "small"
-        auth = {
-          databases = [var.mongodb_db_name]
-          usernames = [var.mongodb_username]
-          passwords = [var.mongodb_password]
+      postgresql = {
+        enabled      = true
+        storageClass = "local-path"
+        postgres = {
+          user = var.postgresql_username
         }
       }
     })
@@ -291,6 +276,10 @@ resource "helm_release" "dependabot" {
     {
       name  = "credentials.secretKeyBase"
       value = var.secret_key_base
+    },
+    {
+      name  = "postgresql.postgres.password"
+      value = var.postgresql_password
     },
     {
       name  = "registriesCredentials.GITLAB_DOCKER_REGISTRY_TOKEN"
