@@ -42,7 +42,7 @@ run = "docker compose -f .devcontainer/docker-compose.yml down"
 # ======================================================================
 ["db:port-forward"]
 description = "Forward remote postgresql to local"
-run = "kubectl port-forward -n dependabot svc/dependabot-gitlab-postgres 5432:5432"
+run = "kubectl port-forward -n dependabot svc/dependabot-gitlab-postgresql 5432:5432"
 
 ["db:up"]
 description = "Start local instance of postgresql"
