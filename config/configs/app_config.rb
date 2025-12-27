@@ -89,7 +89,9 @@ class AppConfig < ApplicationConfig
   #
   # @return [Array]
   def sentry_ignored_errors
-    super&.split(",")&.map(&:strip) || []
+    return [] unless super
+
+    (super.is_a?(Array) ? super : [super]).map(&:strip)
   end
 
   private
