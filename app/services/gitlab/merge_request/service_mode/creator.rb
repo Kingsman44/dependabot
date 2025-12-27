@@ -36,6 +36,7 @@ module Gitlab
             commit_message: gitlab_creator.commit_message,
             target_project_id: target_project_id,
             directory: config_entry[:directory],
+            config_name: config_entry[:name],
             vulnerabilities: updated_dependency.vulnerable? ? vulnerabilities : [],
             # config entry can contain glob patterns, store the actual directory of dependency file
             dependency_file_dir: dependency_file_dir
@@ -44,7 +45,7 @@ module Gitlab
 
         # List of open superseded merge requests
         #
-        # @return [Mongoid::Criteria]
+        # @return [ActiveRecord::Relation]
         def superseded_mrs
           project.superseded_mrs(
             update_from: updated_dependency.previous_versions,

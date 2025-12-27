@@ -1,27 +1,29 @@
 # frozen_string_literal: true
 
 class UpdateRunnerJob < ApplicationJob
+  self.good_job_labels = ["dependency_update"]
+
   include RunnerHelperConcern
   include UpdateRunHelper
 
   queue_as :default
 
-  sidekiq_options retry: UpdaterConfig.job_retries
+  # Prevent concurrent execution of the same update job
+  good_job_control_concurrency_with(
+    total_limit: 1,
+    key: -> { "update_job:#{arguments.first}" }
+  )
+
+  retry_on StandardError, wait: :polynomially_longer, attempts: UpdaterConfig.job_retries + 1
 
   # Trigger update runner
   #
-  # @param [Hash] args
+  # @param [Integer] job_id
   # @return [void]
-  def perform(args)
-    @project_name, @package_ecosystem, @directory = args.symbolize_keys.values_at(
-      :project_name,
-      :package_ecosystem,
-      :directory
-    )
+  def perform(job_id)
+    @update_job_id = job_id
 
     run_within_context(job_context, dependency_updates: true) do
-      next run_via_sidekiq if !Rails.env.production? && UpdaterConfig.deploy_mode == UpdaterConfig::SIDEKIQ_DEPLOYMENT
-
       run_via_container_runner
     rescue StandardError => e
       handle_failure(e)
@@ -32,21 +34,13 @@ class UpdateRunnerJob < ApplicationJob
 
   private
 
-  attr_reader :project_name, :package_ecosystem, :directory
-
-  # Trigger update run directly via sidekiq
-  #
-  # @return [void]
-  def run_via_sidekiq
-    Job::Triggers::DependencyUpdate.call(project_name, package_ecosystem, directory, update_run.id.to_s)
-  end
+  attr_reader :update_job_id
 
   # Trigger update run via container runner
   #
   # @return [void]
   def run_via_container_runner
-    task_args = [project_name, package_ecosystem, directory, "", update_run.id.to_s]
-    run_task_in_container(package_ecosystem, "update", task_args)
+    run_task_in_container(update_job.package_ecosystem, "update", [update_run.id])
   end
 
   # Job context used for logging and error tagging
@@ -55,9 +49,9 @@ class UpdateRunnerJob < ApplicationJob
   def job_context
     job_details(
       job: "dep-update",
-      project: project_name,
-      ecosystem: package_ecosystem,
-      directory: directory
+      project: update_job.project.name,
+      ecosystem: update_job.package_ecosystem,
+      directory: update_job.directory
     )
   end
 
@@ -65,10 +59,7 @@ class UpdateRunnerJob < ApplicationJob
   #
   # @return [Update::Job]
   def update_job
-    @update_job ||= project.update_jobs.find_or_initialize_by(
-      package_ecosystem: package_ecosystem,
-      directory: directory
-    )
+    @update_job ||= Update::Job.find(update_job_id)
   end
 
   # Dependency update run
@@ -83,7 +74,7 @@ class UpdateRunnerJob < ApplicationJob
   # @param [StandardError] error
   # @return [void]
   def handle_failure(error)
-    return with_ignored_sentry_error { raise(error) } unless update_run.finished_at.nil?
+    return with_ignored_sentry_error { raise(error) } unless update_run.reload.finished_at.nil?
 
     # If update_run is missing finished_at, update job did not finish properly or container did not even start
     # Save execution details in order for update job to not fail silently
@@ -108,6 +99,7 @@ class UpdateRunnerJob < ApplicationJob
       logs: []
     )
     update_project_details(
+      project: update_job.project,
       finished_at: finished_at,
       status: status
     )

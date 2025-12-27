@@ -35,7 +35,7 @@ module Dependabot
         #
         # @return [Project]
         def project
-          @project ||= Project.find_by(name: project_name)
+          @project ||= Project.find_by!(name: project_name)
         end
 
         # Save list of processed dependency files
@@ -46,7 +46,7 @@ module Dependabot
 
           project.update_jobs
                  .find_by(package_ecosystem: package_ecosystem, directory: directory)
-                 .update_attributes!(dependency_files: dep_files)
+                 .update!(dependency_files: dep_files)
         end
 
         # No-op method to skip vulnerability fetching in service mode

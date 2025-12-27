@@ -4,6 +4,7 @@ include:
 exclude:
  - spec/**/*
  - vendor/bundle/**/*
+ - tmp/worktrees/**/*
 require:
   - dependabot/omnibus
 domains: []
