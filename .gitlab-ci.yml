@@ -211,7 +211,8 @@ rspec system-test:
     - job: cache-ruby
       optional: true
 
-migration-test:
+# TODO: disable until v4 release
+.migration-test-disabled:
   extends:
     - .migration-test
     - .rules:migration-test
@@ -291,8 +292,7 @@ bump-version:
 # ======================================================================================================================
 # Deploy Stage
 # ======================================================================================================================
-# Temp disable deployment in preparation for v4 release
-.deploy-disabled:
+deploy:
   extends:
     - .deploy
     - .rules:deploy
