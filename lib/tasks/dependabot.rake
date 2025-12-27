@@ -38,14 +38,36 @@ unless AppConfig.standalone?
     end
 
     desc "Check db connection"
-    task(check_db: :environment) do
+    task(:check_db, [:db_name] => :environment) do |_task, args|
+      require "pg"
       include ApplicationHelper
 
-      ActiveRecord::Base.connection.execute("SELECT 1")
+      config = ActiveRecord::Base.connection_db_config.configuration_hash
+      host = config[:host]
+      port = config[:port]
+      db_name = args[:db_name] || config[:database]
+
+      conn = PG.connect(
+        host: host,
+        port: port,
+        user: config[:username],
+        password: config[:password],
+        dbname: db_name,
+        connect_timeout: 5
+      )
+
+      conn.exec("SELECT 1")
+      conn.close
 
       log(:info, "DB connection functional!")
+    rescue PG::ConnectionBad => e
+      log(:error, "PostgreSQL connection failed at #{host}:#{port}: #{e.message}")
+      exit(1)
+    rescue PG::Error => e
+      log(:error, "PostgreSQL error: #{e.message}")
+      exit(1)
     rescue StandardError => e
-      log(:error, e.message)
+      log(:error, "Unexpected error checking PostgreSQL: #{e.message}")
       exit(1)
     end
 
