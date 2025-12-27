@@ -142,6 +142,9 @@ unless AppConfig.standalone?
       log(:info, "Successfully created user '#{username}'")
     rescue ActiveRecord::RecordNotFound => e
       log(:error, e.message)
+    rescue ActiveModel::StrictValidationFailed
+      User.find_by(username: username).update!({ password: password, role: role }.compact)
+      log(:info, "Successfully updated user '#{username}'")
     end
 
     desc "Delete user"
