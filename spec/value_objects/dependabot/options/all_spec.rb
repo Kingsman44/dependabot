@@ -427,7 +427,7 @@ describe Dependabot::Options::All do
       let(:base_yml) do
         <<~YML
           version: 2
-          updates:
+          update-options:
             milestone: "4"
             directory: "/"
             invalid-option: true
@@ -435,7 +435,7 @@ describe Dependabot::Options::All do
       end
 
       let(:schema_errors) do
-        ["Object property at `/updates/invalid-option` is a disallowed additional property"]
+        ["Object property at `/update-options/invalid-option` is a disallowed additional property"]
       end
 
       it_behaves_like "schema validation", base_filename
