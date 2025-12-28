@@ -16,15 +16,16 @@ class DynamicJobSchedulerJob < ApplicationJob
 
     scheduled_count = 0
 
-    schedulable_jobs.each do |job|
-      schedule_job(job)
-      scheduled_count += 1
-    rescue StandardError => e
-      log(:error, "Failed to schedule job '#{job.id}': #{e.message}")
-      capture_error(e)
-    end
+    run_within_context({ job: "update-job-scheduler" }) do
+      schedulable_jobs.each do |job|
+        schedule_job(job)
+        scheduled_count += 1
+      rescue StandardError => e
+        log_error(e, message_prefix: "Failed to schedule job: '#{job.id}'")
+      end
 
-    log(:debug, "Dynamic scheduler evaluated jobs, scheduled: #{scheduled_count}") if scheduled_count.positive?
+      log(:debug, "Dynamic scheduler evaluated jobs, scheduled: #{scheduled_count}") if scheduled_count.positive?
+    end
   end
 
   private

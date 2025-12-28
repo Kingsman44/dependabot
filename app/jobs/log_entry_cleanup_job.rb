@@ -12,14 +12,14 @@ class LogEntryCleanupJob < ApplicationJob
   #
   # @return [void]
   def perform
-    cutoff_time = Time.zone.now - UpdaterConfig.expire_run_data.seconds
-
-    deleted_count = Update::LogEntry.where(created_at: ...cutoff_time).delete_all
-
-    log(:info, "Deleted #{deleted_count} expired log entries older than #{cutoff_time}")
-  rescue StandardError => e
-    log(:error, "Failed to cleanup log entries: #{e.message}")
-    capture_error(e)
-    raise
+    run_within_context({ job: "log-entry-cleanup" }) do
+      log(:info, "Starting expired log entry cleanup")
+      cutoff_time = Time.zone.now - UpdaterConfig.expire_run_data.seconds
+      deleted_count = Update::LogEntry.where(created_at: ...cutoff_time).delete_all
+      log(:info, "Deleted #{deleted_count} expired log entries older than #{cutoff_time}")
+    rescue StandardError => e
+      log_error(e, message_prefix: "Log entry cleanup job failed")
+      raise
+    end
   end
 end
