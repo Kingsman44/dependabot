@@ -1,9 +1,7 @@
 # frozen_string_literal: true
 
 # Load stackprof if sentry profiling is enabled
-if [AppConfig.sentry_traces_sample_rate, AppConfig.sentry_profiles_sample_rate].all? { |rate| rate == 1 }
-  require "stackprof"
-end
+require "stackprof" if [AppConfig.sentry_traces_sample_rate, AppConfig.sentry_profiles_sample_rate].all?(1)
 
 require "sentry-ruby"
 require "sentry-rails"

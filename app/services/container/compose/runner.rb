@@ -98,7 +98,7 @@ module Container
       #
       # @return [Boolean]
       def valid_custom_cert?
-        cert_file && File.file?(cert_file) && !File.zero?(cert_file)
+        cert_file && File.file?(cert_file) && !File.empty?(cert_file)
       end
     end
   end

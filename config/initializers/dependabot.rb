@@ -59,9 +59,9 @@ module SharedHelpersPatch
   # @return [Boolean]
   def arg_is_credential?(arg)
     arg.is_a?(Array) && arg.any? do |item|
-      item.is_a?(Dependabot::Credential) || item.is_a?(Hash) && ::Registries::AUTH_FIELDS.any? do |key|
+      item.is_a?(Dependabot::Credential) || (item.is_a?(Hash) && ::Registries::AUTH_FIELDS.any? do |key|
         item.key?(key)
-      end
+      end)
     end
   end
 
@@ -85,7 +85,7 @@ module SharedHelpersPatch
   # @return [Hash]
   def sanitize_credentials(credentials_hash)
     credentials_hash.each_with_object({}) do |(key, value), hsh|
-      next hsh[key] = value unless ::Registries::AUTH_FIELDS.any? { |name| name == key }
+      next hsh[key] = value unless ::Registries::AUTH_FIELDS.any?(key)
       next hsh[key] = sanitize_registry(value) if key == ::Registries::REGISTRY_FIELD
 
       hsh[key] = "*****"

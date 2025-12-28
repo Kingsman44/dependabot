@@ -129,7 +129,7 @@ module V2
             end
             get :log_entries do
               present paginate(
-                update_run.log_entries.where("level >= ?", LogLevel.to_numeric(params[:log_level]))
+                update_run.log_entries.where(level: LogLevel.to_numeric(params[:log_level])..)
               ), with: Entities::Update::LogEntry
             end
           end

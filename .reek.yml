@@ -62,6 +62,9 @@ detectors:
   MissingSafeMethod:
     enabled: false
 
+  InstanceVariableAssumption:
+    enabled: false
+
 exclude_paths:
   - bin
   - node_modules

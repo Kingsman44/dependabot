@@ -88,7 +88,7 @@ class ProjectsController < ApplicationController
   #
   # @return [ActiveRecord::Relation]
   def inactive_projects_scope
-    Project.left_joins(:configuration).where(configurations: { id: nil })
+    Project.where.missing(:configuration)
   end
 
   # Filter projects by name using case-insensitive search

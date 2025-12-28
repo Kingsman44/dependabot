@@ -50,8 +50,6 @@ class Configuration < ApplicationRecord
   def registries=(value)
     @registries = nil
     case value
-    when Hash
-      write_attribute(:registries, value)
     when Registries
       write_attribute(:registries, value.registries)
     else

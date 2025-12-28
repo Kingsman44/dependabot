@@ -5,8 +5,6 @@ require "pathname"
 
 module Dependabot
   module Options
-    # :reek:InstanceVariableAssumption
-
     # All options contained in dependabot configuration file
     #
     class All
