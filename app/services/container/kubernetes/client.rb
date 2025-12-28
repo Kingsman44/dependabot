@@ -14,8 +14,8 @@ module Container
         )
       end
 
-      def method_missing(name, *args, &block)
-        client.public_send(name, *args, &block)
+      def method_missing(name, *, &)
+        client.public_send(name, *, &)
       end
 
       # :reek:ManualDispatch

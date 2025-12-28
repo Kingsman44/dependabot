@@ -27,7 +27,7 @@ class Registries
     registries
       .select { |name, _registry| name.match?(filter) }
       .map do |name, registry|
-        cred = registry.map { |key, value| [key, env_value(name, key, value)] }.to_h
+        cred = registry.to_h { |key, value| [key, env_value(name, key, value)] }
 
         Dependabot::Credential.new(cred)
       end

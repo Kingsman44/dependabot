@@ -6,6 +6,6 @@ FactoryBot.define do
     message { "test log message" }
     level { 1 }
 
-    run { create(:update_run) }
+    run { create(:update_run) } # rubocop:disable FactoryBot/FactoryAssociationWithStrategy
   end
 end

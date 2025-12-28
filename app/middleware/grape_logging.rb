@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-# :reek:InstanceVariableAssumption
-
 class GrapeLogging < Grape::Middleware::Base
   include ApplicationHelper
 

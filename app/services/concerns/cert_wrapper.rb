@@ -53,7 +53,7 @@ module CertWrapper
     if !File.file?(cert_file)
       log(:warn, "  SSL_CERT_FILE is set to an invalid path: '#{cert_file}'")
       return false
-    elsif File.read(cert_file).empty?
+    elsif File.empty?(cert_file)
       log(:warn, "  SSL_CERT_FILE is empty: '#{cert_file}'")
       return false
     elsif File.file?(LOCAL_CA_CERT)

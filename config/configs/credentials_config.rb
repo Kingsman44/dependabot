@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-# :reek:InstanceVariableAssumption
-
 # Credentials configuration
 #
 class CredentialsConfig < ApplicationConfig

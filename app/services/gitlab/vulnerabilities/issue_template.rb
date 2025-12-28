@@ -43,7 +43,7 @@ module Gitlab
             severity,
             affected_versions.join(","),
             patched_versions.join(","),
-            identifiers.map { |it| "`#{it}`" }.join(",")
+            identifiers.map { |identifier| "`#{identifier}`" }.join(",")
           ]
         end
 

@@ -5,6 +5,6 @@ FactoryBot.define do
     message { "Error message" }
     backtrace { "Full error backtrace" }
 
-    run { create(:update_run) }
+    run { create(:update_run) } # rubocop:disable FactoryBot/FactoryAssociationWithStrategy
   end
 end
