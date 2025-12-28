@@ -8,7 +8,8 @@ describe Gitlab::Vulnerabilities::IssueCreator, :integration do
       dependency_file: dependency_file,
       assignees: assignees,
       confidential: true,
-      custom_labels: custom_labels
+      custom_labels: custom_labels,
+      package_ecosystem: package_ecosystem
     )
   end
 
@@ -23,6 +24,7 @@ describe Gitlab::Vulnerabilities::IssueCreator, :integration do
   let(:labels) { { "security" => "#eee600", "severity:high" => "#ed9121" } }
   let(:custom_labels) { [] }
   let(:issue_create_labels) { [*labels.keys, *custom_labels].join(",") }
+  let(:package_ecosystem) { "bundler" }
 
   let(:dependency_file) do
     Dependabot::DependencyFile.new(
@@ -80,11 +82,11 @@ describe Gitlab::Vulnerabilities::IssueCreator, :integration do
         "iid" => gitlab_vulnerability_issue.iid,
         "directory" => dependency_file.directory,
         "package" => vulnerability.package,
-        "package_ecosystem" => vulnerability.package_ecosystem,
+        "package_ecosystem" => package_ecosystem,
         "web_url" => gitlab_vulnerability_issue.web_url,
         "status" => "opened"
       })
-      expect(created_issue).to eq(VulnerabilityIssue.find_by(id: created_issue.id))
+      expect(created_issue).to eq(VulnerabilityIssue.find(created_issue.id))
     end
 
     context "with custom labels" do
@@ -109,7 +111,7 @@ describe Gitlab::Vulnerabilities::IssueCreator, :integration do
         project: project,
         directory: dependency_file.directory,
         package: vulnerability.package,
-        package_ecosystem: vulnerability.package_ecosystem,
+        package_ecosystem: package_ecosystem,
         vulnerability: vulnerability,
         web_url: gitlab_vulnerability_issue.web_url,
         severity: vulnerability.severity
@@ -140,7 +142,7 @@ describe Gitlab::Vulnerabilities::IssueCreator, :integration do
     it "creates vulnerability issue without labels", :aggregate_failures do
       created_issue = issue_creator.call
 
-      expect(created_issue).to eq(VulnerabilityIssue.find_by(id: created_issue.id))
+      expect(created_issue).to eq(VulnerabilityIssue.find(created_issue.id))
       expect(gitlab).to have_received(:create_issue).with(
         project.name,
         vulnerability.summary,

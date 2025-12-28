@@ -49,6 +49,9 @@ class Credentials < ApplicationService
     })
   end
 
+  # Sanitized gitlab access token
+  #
+  # @return [String]
   def gitlab_access_token
     (@gitlab_access_token || CredentialsConfig.gitlab_access_token).then do |token|
       sanitize_token(token, "GitLab")

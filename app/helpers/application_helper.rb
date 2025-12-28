@@ -16,7 +16,7 @@ module ApplicationHelper
   # @return [Project]
   def find_project(raise_on_missing: false, **args)
     Project.find_by(**args)
-  rescue Mongoid::Errors::DocumentNotFound => e
+  rescue ActiveRecord::RecordNotFound => e
     raise e if raise_on_missing
 
     nil
@@ -27,30 +27,35 @@ module ApplicationHelper
   # @param [Configuration] configuration
   # @param [String] package_ecosystem
   # @param [String] directory
-  # @param [String] name
+  # @param [String] config_name
   # @return [Hash]
-  def configuration_entry(configuration, package_ecosystem, directory, name = nil)
-    find_by = { package_ecosystem: package_ecosystem, directory: directory }
-    find_by[:name] = name if name.present?
+  def configuration_entry(configuration, package_ecosystem, directory, config_name = nil)
+    search_args = { package_ecosystem: package_ecosystem, directory: directory, name: config_name }.compact
+    entry = configuration.entry(**search_args)
+    return entry if entry
 
-    configuration.entry(**find_by).tap do |entry|
-      next if entry
-
-      raise("Configuration is missing entry with package-ecosystem: #{package_ecosystem}, directory: #{directory}")
-    end
+    raise("Configuration is missing entry with package-ecosystem: #{package_ecosystem}, directory: #{directory}")
   end
+
+  # :reek:ControlParameter
 
   # Log error message and backtrace
   #
   # @param [StandardError] error
   # @param [String] message_prefix
   # @return [void]
-  def log_error(error, message_prefix: nil)
+  def log_error(error, message_prefix: nil, with_stacktrace: true)
     Sentry.capture_exception(error)
 
     msg = message_prefix ? "#{message_prefix}, error: #{error}" : error.message
-    log(:error, msg)
-    log(:error, error.backtrace.join("\n")) if error.backtrace
+    backtrace = error.backtrace
+    tags = [error.class.name]
+    log(:error, msg, tags: tags)
+    return unless backtrace
+
+    app_trace = backtrace.reject { |line| line.match?(%r{/vendor/|/gems/|/ruby/}) }
+    log(:error, "App stacktrace:\n#{app_trace.join("\n")}", tags: tags) if app_trace.any? && with_stacktrace
+    log(:debug, "Full stacktrace:\n#{backtrace.join("\n")}", tags: tags)
   end
 
   # Save dependency update error
