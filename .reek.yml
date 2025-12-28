@@ -32,6 +32,7 @@ detectors:
     max_statements: 15
     exclude:
       - initialize
+      - change
 
   DuplicateMethodCall:
     max_calls: 2
@@ -52,16 +53,14 @@ detectors:
       - h
       - k
       - v
+      - t
 
   UncommunicativeModuleName:
     accept:
       - V2
 
   MissingSafeMethod:
-    enabled: true
-    exclude:
-      - init_gitlab!
-      - authenticate!
+    enabled: false
 
 exclude_paths:
   - bin

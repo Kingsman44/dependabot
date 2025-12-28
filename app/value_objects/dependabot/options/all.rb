@@ -5,7 +5,6 @@ require "pathname"
 
 module Dependabot
   module Options
-    # :reek:MissingSafeMethod
     # :reek:InstanceVariableAssumption
 
     # All options contained in dependabot configuration file

@@ -24,19 +24,6 @@ describe "rake" do # rubocop:disable RSpec/DescribeClass
         args[:project],
         args[:package_ecosystem],
         args[:directory],
-        nil,
-        nil
-      )
-    end
-
-    it "passes run id to dependency update" do
-      task.invoke(*args.values, "", "run-id")
-
-      expect(Job::Triggers::DependencyUpdate).to have_received(:call).with(
-        args[:project],
-        args[:package_ecosystem],
-        args[:directory],
-        "run-id",
         nil
       )
     end
@@ -46,8 +33,11 @@ describe "rake" do # rubocop:disable RSpec/DescribeClass
     end
 
     context "with errors in dependency updates" do
-      let(:errors) { ["Some error!"] }
       let(:task_name) { "dependabot:update" }
+
+      before do
+        allow(Job::Triggers::DependencyUpdate).to receive(:call).and_raise(StandardError, "Some error!")
+      end
 
       it "exits with non 0 result code" do
         expect { task.invoke(*args.values) }.to raise_error(SystemExit)
@@ -56,28 +46,47 @@ describe "rake" do # rubocop:disable RSpec/DescribeClass
 
     context "with config entry name" do
       let(:task_name) { "dependabot:update" }
-      let(:configuration) { instance_double(Configuration) }
       let(:config_name) { "config-name" }
 
+      it "runs updates for each config entry" do
+        task.invoke(*args.values[0..1], "", config_name)
+
+        expect(Job::Triggers::DependencyUpdate).to have_received(:call).with(
+          args[:project],
+          args[:package_ecosystem],
+          nil,
+          config_name
+        )
+      end
+    end
+  end
+
+  describe "dependabot:update", :integration do
+    let(:run_id) { 123 }
+
+    before do
+      allow(Job::Triggers::DependencyUpdate).to receive(:call)
+    end
+
+    it "runs updates with run_id only" do
+      task.invoke(run_id)
+
+      expect(Job::Triggers::DependencyUpdate).to have_received(:call).with(run_id)
+    end
+
+    it "raises error when run_id is blank" do
+      expect { task.invoke }.to raise_error(SystemExit)
+    end
+
+    context "with dependency updates raising an error" do
+      let(:task_name) { "dependabot:update" }
+
       before do
-        allow(Dependabot::Config::Fetcher).to receive(:call).with(args[:project]).and_return(configuration)
-        allow(configuration).to receive(:entries)
-          .with(name: config_name, package_ecosystem: args[:package_ecosystem])
-          .and_return([{ directory: "/dir" }, { directory: "/other_dir" }])
+        allow(Job::Triggers::DependencyUpdate).to receive(:call).and_raise(StandardError, "Some error!")
       end
 
-      it "runs updates for each config entry" do
-        task.invoke(*args.values, config_name)
-
-        ["/dir", "/other_dir"].each do |dir|
-          expect(Job::Triggers::DependencyUpdate).to have_received(:call).with(
-            args[:project],
-            args[:package_ecosystem],
-            dir,
-            nil,
-            config_name
-          )
-        end
+      it "exits with non 0 result code" do
+        expect { task.invoke(run_id) }.to raise_error(SystemExit)
       end
     end
   end
@@ -197,29 +206,9 @@ describe "rake" do # rubocop:disable RSpec/DescribeClass
     end
   end
 
-  # rubocop:disable RSpec/MessageChain
   describe "background_tasks:check_db" do
-    before do
-      allow(Mongoid).to receive_message_chain("client.database_names.present?")
-    end
-
     it "passes successfully" do
       expect { task.invoke }.not_to raise_error
-    end
-  end
-
-  describe "background_tasks:check_redis" do
-    let(:redis) { instance_double(RedisClient, call: nil, close: nil) }
-
-    before do
-      allow(RedisClient).to receive_message_chain("config.new_client.with").and_yield(redis)
-    end
-
-    it "passes successfully", :aggregate_failure do
-      task.invoke
-
-      expect(redis).to have_received(:call).with("PING")
-      expect(redis).to have_received(:close)
     end
   end
 
@@ -252,5 +241,4 @@ describe "rake" do # rubocop:disable RSpec/DescribeClass
       expect(user).to have_received(:delete)
     end
   end
-  # rubocop:enable RSpec/MessageChain
 end

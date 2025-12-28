@@ -3,17 +3,17 @@
 module Dependabot
   module Update
     # :reek:InstanceVariableAssumption
-    # :reek:MissingSafeMethod
 
     # Base class for dependency updater implementations
     #
-    class Base < ApplicationService # rubocop:disable Metrics/ClassLength
+    class Base < ApplicationService
       using Rainbow
 
       class << self
         def call(**kwargs)
           set_environment!(kwargs[:run_id], kwargs[:project_name])
-          new(**kwargs).call
+
+          new(**kwargs.except(:run_id)).call
         ensure
           reset_environment!
         end
@@ -28,13 +28,15 @@ module Dependabot
 
         private
 
-        # Add dependabot related environment variables and global settings
+        # Add dependabot-core related environment variables and global settings
         #
-        # @param [String] run_id
+        # @param [Integer, nil] run_id
         # @param [String] project_name
         # @return [void]
         def set_environment!(run_id, project_name)
-          ENV["DEPENDABOT_JOB_ID"] = run_id.presence || SecureRandom.uuid
+          # for standalone mode or ad hoc single dependency update or mr recreate jobs, no internal run_id is created
+          # for dependabot-core to work, a random uniq id needs to be generated
+          ENV["DEPENDABOT_JOB_ID"] = (run_id.presence || SecureRandom.uuid).to_s
           ENV["DEPENDABOT_REPO_CONTENTS_PATH"] = repo_path(project_name)
 
           Experiments.register(:enable_beta_ecosystems, true)
@@ -52,22 +54,16 @@ module Dependabot
         end
       end
 
-      # rubocop:disable Lint/UnusedMethodArgument
-      # :reek:UnusedParameters
-
-      def initialize(project_name:, ignore_rules: false, dependency_name: nil, run_id: nil, config_name: nil)
+      def initialize(project_name:, ignore_rules: false, dependency_name: nil)
         @project_name = project_name
         @ignore_rules = ignore_rules
         @dependency_name = dependency_name
-        @config_name = config_name
         @repo_contents_path = self.class.repo_path(project_name)
       end
 
-      # rubocop:enable Lint/UnusedMethodArgument
-
       private
 
-      attr_reader :project_name, :ignore_rules, :dependency_name, :config_name, :repo_contents_path
+      attr_reader :project_name, :ignore_rules, :dependency_name, :repo_contents_path
 
       # :nocov:
 
@@ -83,6 +79,13 @@ module Dependabot
       # @return [Configuration]
       def project_configuration
         raise("Implement #{self.class}#project_configuration")
+      end
+
+      # Specific update configuration entry
+      #
+      # @return [Hash]
+      def config_entry
+        raise("Implement #{self.class}#config_entry")
       end
 
       # Gitlab project
@@ -141,14 +144,6 @@ module Dependabot
         )
       end
 
-      # Config entry for specific package ecosystem and directory
-      #
-      # @param [Configuration] config
-      # @return [Hash]
-      def config_entry
-        @config_entry ||= configuration_entry(project_configuration, package_ecosystem, directory, config_name)
-      end
-
       # Combined credentials
       #
       # @return [Array<Dependabot::Credential>]
@@ -163,10 +158,7 @@ module Dependabot
       #
       # @return [Array<Hash>]
       def registries
-        @registries ||= project_configuration.allowed_registries(
-          package_ecosystem: package_ecosystem,
-          directory: directory
-        )
+        @registries ||= project_configuration.allowed_registries(config_entry[:registries])
       end
 
       # Dependency groups
