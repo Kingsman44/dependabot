@@ -59,7 +59,7 @@ module Container
           stdin.close
         end
 
-        out.each { |line| puts line.strip } if print_output
+        out.each { |line| puts line.strip } if print_output # rubocop:disable Rails/Output
         next if wait_thr.value.success?
 
         msg = "Command '#{cmd.join(' ')}' failed with code: #{wait_thr.value.exitstatus}!"
