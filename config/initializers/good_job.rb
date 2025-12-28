@@ -44,7 +44,7 @@ Rails.application.configure do
     log_entry_cleanup: {
       cron: "0 */2 * * *",
       class: "LogEntryCleanupJob",
-      description: "Delete expired log entries based on expire_run_data configuration"
+      description: "Delete expired dependency update execution log entries"
     }
   }
 end
