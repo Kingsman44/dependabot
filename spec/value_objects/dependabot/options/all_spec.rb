@@ -375,8 +375,7 @@ describe Dependabot::Options::All do
   end
 
   context "with base config template" do
-    base_filename = "base.yml"
-
+    let(:base_filename) { "base.yml" }
     let(:config_yml) do
       <<~YAML
         version: 2
@@ -438,7 +437,7 @@ describe Dependabot::Options::All do
         ["Object property at `/update-options/invalid-option` is a disallowed additional property"]
       end
 
-      it_behaves_like "schema validation", base_filename
+      it_behaves_like "schema validation", "base.yml"
     end
   end
 end

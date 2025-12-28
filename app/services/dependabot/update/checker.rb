@@ -3,7 +3,6 @@
 module Dependabot
   module Update
     # :reek:TooManyStatements
-    # :reek:InstanceVariableAssumption
 
     # Checker class for new version availability
     #
@@ -120,15 +119,15 @@ module Dependabot
       #
       # @return [Symbol]
       def requirements_to_unlock
-        @requirements_to_unlock ||= begin
-          unless checker.requirements_unlocked_or_can_be?
-            return checker.can_update?(requirements_to_unlock: :none) ? :none : :update_not_possible
-          end
-          return :own if checker.can_update?(requirements_to_unlock: :own)
-          return :all if checker.can_update?(requirements_to_unlock: :all)
-
-          :update_not_possible
-        end
+        @requirements_to_unlock ||= if !checker.requirements_unlocked_or_can_be?
+                                      checker.can_update?(requirements_to_unlock: :none) ? :none : :update_not_possible
+                                    elsif checker.can_update?(requirements_to_unlock: :own)
+                                      :own
+                                    elsif checker.can_update?(requirements_to_unlock: :all)
+                                      :all
+                                    else
+                                      :update_not_possible
+                                    end
       end
 
       # List of advisories for dependency

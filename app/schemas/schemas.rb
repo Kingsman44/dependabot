@@ -31,8 +31,7 @@ module Schemas
 
     def errors
       @errors ||= result.to_a
-                        .map { |error| error["error"]&.capitalize }
-                        .compact
+                        .filter_map { |error| error["error"]&.capitalize }
                         .sort
     end
   end
@@ -114,8 +113,12 @@ module Schemas
     # @return [Hash]
     def formats
       @formats ||= {
-        "hours" => ->(instance, _format) do HOURS_PATTERN.match?(instance) end,
-        "schedule-time" => ->(instance, _format) do TIME_PATTERN.match?(instance) end
+        "hours" => lambda do |instance, _format|
+          HOURS_PATTERN.match?(instance)
+        end,
+        "schedule-time" => lambda do |instance, _format|
+          TIME_PATTERN.match?(instance)
+        end
       }
     end
   end

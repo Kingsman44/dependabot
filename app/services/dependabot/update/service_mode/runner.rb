@@ -5,6 +5,7 @@ module Dependabot
     module ServiceMode
       module Runner
         include ServiceHelpersConcern
+
         using Rainbow
 
         # Initialize gitlab client and sync config and run update

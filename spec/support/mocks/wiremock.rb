@@ -7,6 +7,7 @@ module Support
     include HTTParty
 
     PATH = "/__admin"
+    GIT_HEADERS = %w[gogs-git gogs-header].freeze
 
     base_uri ENV["MOCK_URL"]
 
@@ -25,7 +26,7 @@ module Support
 
     def unmatched_mappings
       resp = self.class.get("#{PATH}/mappings/unmatched")
-      response(resp)[:mappings].reject { |stub| %w[gogs-git gogs-header].include?(stub[:name]) }
+      response(resp)[:mappings].reject { |stub| GIT_HEADERS.include?(stub[:name]) }
     end
 
     # Add mock definitions

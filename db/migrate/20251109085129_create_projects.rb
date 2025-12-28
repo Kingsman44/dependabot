@@ -3,7 +3,7 @@
 class CreateProjects < ActiveRecord::Migration[8.1]
   def change
     create_table :projects, id: false do |t|
-      t.bigint :id, null: false, primary_key: true
+      t.bigint :id, null: false, primary_key: true # rubocop:disable Rails/DangerousColumnNames
       t.string :name, null: false, index: { unique: true }
       t.bigint :forked_from_id
       t.string :forked_from_name

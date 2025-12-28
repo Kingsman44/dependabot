@@ -6,7 +6,8 @@ plugins:
   - rubocop-rspec_rails
 
 AllCops:
-  NewCops: disable
+  NewCops: enable
+  TargetRubyVersion: 3.4
   Exclude:
     - bin/**/*
     - vendor/**/*
@@ -99,6 +100,9 @@ Style/Alias:
 Style/HashSyntax:
   Enabled: false
 
+Style/FetchEnvVar:
+  Enabled: false
+
 Rails/HasManyOrHasOneDependent:
   Enabled: false
 
@@ -135,6 +139,9 @@ RSpec/DescribeClass:
 RSpec/ContextWording:
   Exclude:
     - spec/api/**/*_spec.rb
+
+RSpecRails/InferredSpecType:
+  Enabled: false
 
 Rails/FindEach:
   Enabled: false

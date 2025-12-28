@@ -14,7 +14,7 @@ class LogEntryCleanupJob < ApplicationJob
   def perform
     cutoff_time = Time.zone.now - UpdaterConfig.expire_run_data.seconds
 
-    deleted_count = Update::LogEntry.where("created_at < ?", cutoff_time).delete_all
+    deleted_count = Update::LogEntry.where(created_at: ...cutoff_time).delete_all
 
     log(:info, "Deleted #{deleted_count} expired log entries older than #{cutoff_time}")
   rescue StandardError => e

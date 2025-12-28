@@ -72,7 +72,7 @@ module V2
           optional :webhook_id, type: Integer, desc: "Webhook id"
           optional :web_url, type: String, desc: "Web url"
           optional :configuration, type: Hash do
-            optional :updates, type: Array[JSON], desc: "Updates configuration"
+            optional :updates, type: [JSON], desc: "Updates configuration"
             optional :registries, type: JSON, desc: "Private registries configuration"
           end
         end
