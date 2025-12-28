@@ -38,6 +38,15 @@ include:
   variables:
     GITLAB_ACCESS_TOKEN: $RELEASE_ACCESS_TOKEN
 
+.with-postgres:
+  services:
+    - name: postgres:18.1
+      alias: postgres
+  variables:
+    POSTGRES_PASSWORD: default
+    POSTGRES_DB: dependabot_test
+    DB_HOST: postgres
+
 .activate-shims: &activate-shims eval "$(mise activate --shims)"
 
 .install-all-tools:
@@ -130,14 +139,10 @@ include:
 
 .rspec_runner:
   stage: test
-  extends: .ruby_runner
-  services:
-    - name: postgres:18.1
-      alias: postgres
+  extends:
+    - .ruby_runner
+    - .with-postgres
   variables:
-    POSTGRES_PASSWORD: default
-    POSTGRES_DB: dependabot_test
-    DB_HOST: postgres
     MAX_ROWS: 5
     OUTPUT_STYLE: block
     COVERAGE: "true"
@@ -412,13 +417,11 @@ include:
     when: always
 
 .migration-test:
-  extends: .ruby_runner
-  services:
-    - name: mongo:8.2.2
-      alias: mongodb
+  extends:
+    - .ruby_runner
+    - .with-postgres
   variables:
     BUNDLE_PATH: $CI_PROJECT_DIR/vendor/bundle
-    MONGODB_URL: mongodb:27017
   script:
     - mise ci:test-migrations
 

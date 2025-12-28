@@ -1,72 +1,86 @@
 # frozen_string_literal: true
 
-config = Dependabot::Options::All.new(<<~YAML, "test-project").transform
+Rails.logger.info("Seeding database...")
+
+config_yaml = <<~YAML
   version: 2
   registries:
     dockerhub:
       type: docker-registry
       url: registry.hub.docker.com
       username: octocat
-      password: password
+      password: ${{DOCKERHUB_PASSWORD}}
   updates:
     - package-ecosystem: bundler
       directory: "/"
       schedule:
         interval: weekly
+    - package-ecosystem: npm
+      directory: "/"
+      schedule:
+        interval: daily
 YAML
 
-project = Project.find_or_initialize_by(
-  name: "test-project",
-  id: 1,
-  webhook_id: 1,
-  forked_from_id: nil
-)
-project_no_config = Project.find_or_initialize_by(
-  name: "test-project-no-config",
-  id: 2,
-  webhook_id: 1,
-  forked_from_id: nil
-)
-project.configuration = Configuration.new(**config)
+parsed_config = Dependabot::Options::All.new(config_yaml, "test-project").transform
 
-mr = MergeRequest.find_or_initialize_by(
-  project: project,
-  main_dependency: "rspec-retry",
-  update_from: "rspec-retry-0.6.1",
-  update_to: "rspec-retry-0.6.1",
-  state: "opened",
-  commit_message: "Update dependency",
-  branch: "branch",
-  auto_merge: false,
-  squash: false
-)
+project = Project.find_or_create_by!(name: "test-project") do |p|
+  p.web_url = "https://gitlab.example.com/test-project"
+  p.webhook_id = 1
+  p.forked_from_id = nil
+end
 
-update_job = Update::Job.new(
-  name: "#{project}:bundler:/",
+if project.configuration.nil?
+  Configuration.create!(
+    project: project,
+    forked: parsed_config[:forked] || false,
+    updates: parsed_config[:updates],
+    registries: parsed_config[:registries]
+  )
+  Rails.logger.info("Created configuration for project: #{project.name}")
+end
+
+if project.configuration.present?
+  project.configuration.updates.each do |update_config|
+    Update::Job.find_or_create_by!(
+      project: project,
+      package_ecosystem: update_config[:package_ecosystem],
+      directory: update_config[:directory] || "/"
+    ) do |job|
+      job.cron = update_config[:cron] || "0 2 * * *"
+    end
+  end
+  Rails.logger.info("Project #{project.name} has #{project.update_jobs.count} update jobs")
+end
+
+project_no_config = Project.find_or_create_by!(name: "test-project-no-config") do |p|
+  p.web_url = "https://gitlab.example.com/test-project-no-config"
+  p.webhook_id = 2
+  p.forked_from_id = nil
+end
+
+Rails.logger.info("Project: #{project_no_config.name} (no configuration)")
+
+MergeRequest.find_or_create_by!(
   project: project,
   package_ecosystem: "bundler",
   directory: "/",
-  cron: "35 22 * * * UTC"
-)
-update_run = Update::Run.new(
-  job: update_job,
-  status: Update::Run::RUNNING
-)
+  iid: 1
+) do |mr|
+  mr.main_dependency = "rspec-retry"
+  mr.update_from = "rspec-retry-0.6.1"
+  mr.update_to = "rspec-retry-0.6.2"
+  mr.state = "opened"
+  mr.commit_message = "Update rspec-retry from 0.6.1 to 0.6.2"
+  mr.branch = "dependabot-bundler-rspec-retry-0.6.2"
+  mr.target_branch = "main"
+  mr.dependency_file_dir = "/"
+  mr.web_url = "https://gitlab.example.com/test-project/-/merge_requests/1"
+  mr.auto_merge = false
+  mr.squash = false
+end
 
-project.save!
-project_no_config.save!
-mr.save!
-update_job.save!
-update_run.save!
-
-update_run.save_log_entries!([{
-  timestamp: Time.zone.now,
-  level: 0,
-  message: "test log message"
-}])
-update_run.save_errors!([{
-  message: "error message",
-  backtrace: "error backtrace"
-}])
-
-ApplicationHelper.log(:info, "Seeded test data!")
+Rails.logger.info("Seeding completed successfully!")
+Rails.logger.info("Projects: #{Project.count}")
+Rails.logger.info("Configurations: #{Configuration.count}")
+Rails.logger.info("Update Jobs: #{Update::Job.count}")
+Rails.logger.info("Merge Requests: #{MergeRequest.count}")
