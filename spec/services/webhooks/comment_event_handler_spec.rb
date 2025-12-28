@@ -35,7 +35,7 @@ describe Webhooks::CommentEventHandler, :integration do
   context "with non existing project" do
     let(:command) { "$dependabot recreate" }
     # Override project to return nil by using a non-existent project name
-    let(:project) { OpenStruct.new(name: "non-existent-project") }
+    let(:project) { Struct.new(:name).new("non-existent-project") }
 
     it "raises error" do
       # When project is not found, the service will try to access methods on nil

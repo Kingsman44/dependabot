@@ -58,7 +58,7 @@ class AllureReportUpdater
 
   def allure_report_url
     @allure_report_url ||= "https://#{ENV['CI_PAGES_HOSTNAME']}/-/" \
-      "#{ENV['CI_PROJECT_NAME']}/-/" \
-      "jobs/#{ENV['CI_JOB_ID']}/artifacts/tmp/allure-report/index.html"
+                           "#{ENV['CI_PROJECT_NAME']}/-/" \
+                           "jobs/#{ENV['CI_JOB_ID']}/artifacts/tmp/allure-report/index.html"
   end
 end

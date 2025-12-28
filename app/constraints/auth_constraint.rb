@@ -13,9 +13,9 @@ class AuthConstraint
 
       case request.path
       when "/metrics/"
-        auth_metrics(request)
+        auth_metrics?(request)
       else
-        auth(request)
+        auth?(request)
       end
     end
 
@@ -25,17 +25,17 @@ class AuthConstraint
     #
     # @param [ActionDispatch::Request] request
     # @return [Boolean]
-    def auth_metrics(request)
+    def auth_metrics?(request)
       return false unless AppConfig.metrics?
 
-      auth(request)
+      auth?(request)
     end
 
     # Authenticate request
     #
     # @param [ActionDispatch::Request] request
     # @return [Boolean]
-    def auth(request)
+    def auth?(request)
       current_session(request).present? || basic_auth?(request)
     end
 

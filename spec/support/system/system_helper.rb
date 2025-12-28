@@ -22,7 +22,7 @@ RSpec.shared_context "with system helper" do
 
   def prepare_git_repo
     git_url = gogs.create_git_repo(project_name)
-    gemfiles = Dir.glob(Rails.root.join("spec/fixture/gemfiles/*"))
+    gemfiles = Rails.root.glob("spec/fixture/gemfiles/*")
 
     Dir.mktmpdir do |dir|
       repo_path = File.join(dir, "repo")

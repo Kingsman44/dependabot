@@ -56,8 +56,9 @@ module Dependabot
           .tap do |deps|
             next unless deps.empty?
 
-            log :warn, "Tried to fetch dependency '#{dependency_name}' but it was not found in manifest files "\
-              "of package ecosystem '#{config_entry[:package_ecosystem]}' in directory '#{config_entry[:directory]}'"
+            log :warn, "Tried to fetch dependency '#{dependency_name}' but it was not found in manifest files " \
+                       "of package ecosystem '#{config_entry[:package_ecosystem]}' " \
+                       "in directory '#{config_entry[:directory]}'"
           end
       end
     end

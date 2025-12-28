@@ -76,7 +76,7 @@ module Dependabot
       # @param [Array<String>] directories
       # @return [Array<Array>]
       def dependency_files_for_multi_directories(directories)
-        dep_files = directories.map do |dir|
+        dep_files = directories.filter_map do |dir|
           ff = create_file_fetcher(directory: dir)
 
           begin
@@ -86,7 +86,7 @@ module Dependabot
           end
 
           files
-        end.compact
+        end
         raise Dependabot::DependencyFileNotFound, directory if dep_files.flatten.empty?
 
         dep_files

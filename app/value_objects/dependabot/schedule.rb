@@ -20,7 +20,7 @@ module Dependabot
     #
     # @return [String]
     def to_s
-      cron_time = time.split(":").yield_self { |arr| "#{strip_leading_zero(arr[1])} #{strip_leading_zero(arr[0])}" }
+      cron_time = time.split(":").then { |arr| "#{strip_leading_zero(arr[1])} #{strip_leading_zero(arr[0])}" }
       return "#{cron_time} * * #{day} #{timezone}" if interval == "weekly"
       return "#{cron_time} 1 * * #{timezone}" if interval == "monthly"
       return "#{cron_time} * * 1-5 #{timezone}" if interval == "weekday"
@@ -84,7 +84,7 @@ module Dependabot
       hour = if hours.is_a?(Range)
                random.rand(hours)
              else
-               index = random.rand(0..hours.size - 1)
+               index = random.rand(0..(hours.size - 1))
                hours[index]
              end
       minute = random.rand(0..59)
