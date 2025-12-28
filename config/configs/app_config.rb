@@ -82,7 +82,7 @@ class AppConfig < ApplicationConfig
   #
   # @return [Integer]
   def max_threads
-    ENV.fetch("RAILS_MAX_THREADS", 5)
+    ENV.fetch("RAILS_MAX_THREADS", 5).to_i
   end
 
   # Ignored exceptions for sentry
