@@ -41,11 +41,7 @@ module Webhooks
     # @return [nil]
     def project_rename
       old_project = Project.find_by!(name: old_project_name)
-
       old_project.update!(name: project_name)
-
-      Cron::JobRemover.call(old_project_name)
-      Cron::JobSync.call(old_project)
 
       "project updated to #{project_name}"
     rescue ActiveRecord::RecordNotFound

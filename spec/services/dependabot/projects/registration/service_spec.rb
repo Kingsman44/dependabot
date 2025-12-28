@@ -75,7 +75,6 @@ describe Dependabot::Projects::Registration::Service, :integration do
   before do
     allow(Gitlab::ClientWithRetry).to receive(:current) { gitlab }
     allow(Cron::JobSync).to receive(:call)
-    allow(Cron::JobRemover).to receive(:call)
     allow(projects_response).to receive(:auto_paginate).and_yield(gitlab_project)
 
     allow(Dependabot::Projects::Creator).to receive(:call)
@@ -171,7 +170,6 @@ describe Dependabot::Projects::Registration::Service, :integration do
 
     context "with renamed project", :aggregate_failures do
       let!(:new_name) { Faker::Alphanumeric.unique.alpha(number: 15) }
-      let!(:old_name) { project.name }
 
       let(:gitlab_project) do
         Gitlab::ObjectifiedHash.new(
@@ -183,16 +181,10 @@ describe Dependabot::Projects::Registration::Service, :integration do
         )
       end
 
-      before do
-        allow(Cron::JobRemover).to receive(:call)
-      end
-
       it "renames existing project" do
         sync.call
 
         expect(project.reload.name).to eq(new_name)
-        expect(Cron::JobRemover).to have_received(:call).with(old_name)
-        expect(Cron::JobSync).to have_received(:call).with(project)
       end
     end
 

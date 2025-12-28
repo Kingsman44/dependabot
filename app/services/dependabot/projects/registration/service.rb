@@ -154,8 +154,6 @@ module Dependabot
 
           log(:info, "Renaming project '#{old_project_name}' to '#{project.gitlab_name}'")
           project.existing.update!(name: project.gitlab_name)
-          Cron::JobRemover.call(old_project_name)
-          Cron::JobSync.call(project.existing)
           true
         end
 
