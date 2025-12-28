@@ -34,15 +34,13 @@ class ProjectsController < ApplicationController
 
     project_name = params.require(:project_name)
     access_token = params[:access_token].presence
-
     existing_project = find_project(name: project_name)
-    return notify(:warning, "Project already exists!") if existing_project
 
     project = Dependabot::Projects::Creator.call(params.require(:project_name), access_token: access_token)
     return notify(:warning, "Project without configuration added!") unless project.configuration
 
     Cron::JobSync.call(project)
-    notify(:success, "Project added successfully!")
+    notify(:success, existing_project ? "Project updated successfully!" : "Project added successfully!")
   rescue StandardError => e
     notify(:error, e.message)
   end
