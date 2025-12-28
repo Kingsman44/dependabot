@@ -10,8 +10,9 @@ Not applicable for standalone mode
 
 It is possible to configure concurrent thread amount for worker and web containers.
 
-- `RAILS_MAX_THREADS` - sets amount of [sidekiq](https://github.com/mperham/sidekiq/wiki/Advanced-Options#concurrency) threads for worker container or [puma](https://github.com/puma/puma#thread-pool) threads for web container
-- `RAILS_MIN_THREADS` - set minimum amount of [puma](https://github.com/puma/puma#thread-pool) threads for web container. Not applicable for worker container
+- `GOOD_JOB_MAX_THREADS` - sets maximum amount of [GoodJob](https://github.com/bensheldon/good_job) worker threads for background job processing in worker container. Default: `10`. Job queue allocation dynamically scales with this setting, distributing threads across `high`, `default`, and `low` priority queues
+- `RAILS_MAX_THREADS` - sets maximum amount of [puma](https://github.com/puma/puma#thread-pool) threads for web container. Default: `5`
+- `RAILS_MIN_THREADS` - sets minimum amount of [puma](https://github.com/puma/puma#thread-pool) threads for web container. Default: same as `RAILS_MAX_THREADS`
 
 ## Databases
 
@@ -19,25 +20,15 @@ It is possible to configure concurrent thread amount for worker and web containe
 Not applicable for standalone mode
 :::
 
-### MongoDb
+### PostgreSQL
 
 Following environment variables are used for database connection configuration:
 
-- `MONGODB_URI` - all configuration options in a single uri parameter
-
-or
-
-- `MONGODB_URL` - mongodb instance url
-- `MONGODB_USER` - mongodb username
-- `MONGODB_PASSWORD` - user password
-- `MONGODB_DATABASE` - database name
-- `MONGODB_RETRY_WRITES` - retry writes parameter, `true` by default
-
-### Redis
-
-- `REDIS_URL` - redis instance url
-- `REDIS_PASSWORD` - redis password
-- `REDIS_TIMEOUT` - redis timeout value, default: 1s
+- `DB_HOST` - PostgreSQL instance hostname
+- `DB_PORT` - PostgreSQL port, default: `5432`
+- `DB_USERNAME` - PostgreSQL username
+- `DB_PASSWORD` - PostgreSQL password
+- `DB_NAME` - database name
 
 ## Application
 
@@ -68,10 +59,10 @@ Not applicable for standalone mode
 :::
 
 - `SETTINGS__DEPENDABOT_URL` - url application can be reached on, example: `https://dependabot-gitlab.com`. This url will be used to automatically
-add necessary webhooks to project
+  add necessary webhooks to project
 - `SETTINGS__CREATE_PROJECT_HOOK` - enable or disable automated hook creation, default `true`. This can be useful if the user associated with used access token, does not have maintainer role
 - `SETTINGS__GITLAB_AUTH_TOKEN` - optional gitlab webhook token which can be configured under webhook settings in gitlab, if not present,
-token set in gitlab webhook configuration will be ignored
+  token set in gitlab webhook configuration will be ignored
 
 ### Configuration file
 
@@ -97,7 +88,6 @@ Not applicable for standalone mode
 - `SETTINGS__DEPLOY_MODE` - application deployment mode, `compose` or `k8s`. This setting is used internally to determine how updater containers should be created.
 - `SETTINGS__UPDATER_IMAGE_PATTERN` - Ecosystem specific image pattern, where package_ecosystem is one of the supported ecosystems: `[bundler, npm, gomod, pip, docker, composer, pub, cargo, buget, maven, gradle, mix, terraform, elm, gitsubmodule]`, example: `andrcuns/dependabot-gitlab-%<package_ecosystem>s:latest`. Default: `none`
 - `SETTINGS__COMPOSE_UPDATER_ALWAYS_PULL` - always pull updater image before running it. Only applicable when deploy mode is `compose`. Default: `false`
-- `SETTINGS__SIDEKIQ_ALIVE_KEY_TTL` - allows to configure redis key ttl value for worker healthcheck implementation. More about this option in [sidekiq_alive `Time to live` value configuration section](https://github.com/arturictus/sidekiq_alive#options). Increasing this value can be useful if worker container is processing a lot of jobs and too small of a value can lead to sidekiq not being able to schedule healtcheck jobs in time. Default: `60`
 
 ### Project registration
 
