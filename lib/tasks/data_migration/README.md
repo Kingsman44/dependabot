@@ -85,10 +85,10 @@ After successful migration:
 
    ```bash
    # Use the provided rake task to reset passwords
-   bundle exec rake dependabot:reset_user_password[username,password]
+   bundle exec rake dependabot:create_user[username,password]
 
    # Example:
-   bundle exec rake dependabot:reset_user_password[admin,NewSecurePassword123!]
+   bundle exec rake dependabot:create_user[admin,NewSecurePassword123!]
    ```
 
    **Note**: There is currently no UI workflow to change passwords, so all password management must be done via the rake task.
@@ -153,6 +153,7 @@ List of environment variables to set if running rake tasks locally and not withi
 
 ### Export (mongo_to_json)
 
+- `SETTINGS__GITLAB_ACCESS_TOKEN` - GitLab access token checked at rails app boot time (not used by migration task, but required for app to boot in production mode)
 - `SECRET_KEY_BASE` - encryption key used for production environment (should match production deployment)
 - `RAILS_ENV` - should be set to `production`, otherwise development configuration is used
 - `MONGODB_DATABASE` - MongoDB database name (default: dependabot_gitlab_production)
