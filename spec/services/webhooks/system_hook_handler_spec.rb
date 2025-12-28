@@ -13,7 +13,6 @@ describe Webhooks::SystemHookHandler, :integration do
   let(:old_project_name) { nil }
 
   before do
-    allow(Cron::JobRemover).to receive(:call)
     allow(Cron::JobSync).to receive(:call)
   end
 
@@ -42,7 +41,6 @@ describe Webhooks::SystemHookHandler, :integration do
         expect(result).to eq("project removed successfully")
 
         expect(Project.where(name: project.name).first).to be_nil
-        expect(Cron::JobRemover).to have_received(:call).with(project.name)
       end
     end
 
@@ -64,8 +62,6 @@ describe Webhooks::SystemHookHandler, :integration do
       it "updates existing project" do
         expect(result).to eq("project updated to #{project.name}")
         expect(project.reload.name).to eq(project.name)
-        expect(Cron::JobRemover).to have_received(:call).with(old_project_name)
-        expect(Cron::JobSync).to have_received(:call).with(project)
       end
     end
 

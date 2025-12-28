@@ -18,7 +18,8 @@ module Dependabot
 
         remove_webhook
         remove_project
-        delete_all_jobs
+
+        nil
       end
 
       private
@@ -54,13 +55,6 @@ module Dependabot
         project.destroy
       rescue ActiveRecord::RecordNotFound
         log(:error, "Project #{project.name} doesn't exist!")
-      end
-
-      # Delete dependency update jobs
-      #
-      # @return [void]
-      def delete_all_jobs
-        Cron::JobRemover.call(project.name)
       end
     end
   end
