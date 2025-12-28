@@ -2,8 +2,6 @@
 
 module Dependabot
   module Update
-    # :reek:InstanceVariableAssumption
-
     # Base class for dependency updater implementations
     #
     class Base < ApplicationService

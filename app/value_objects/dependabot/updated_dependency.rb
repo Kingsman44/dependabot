@@ -101,7 +101,7 @@ module Dependabot
     #
     # @return [Boolean]
     def auto_mergeable?
-      @auto_mergeable ||= !auto_merge_rules.nil? && allow_automerge && !ignore_automerge
+      @auto_mergeable ||= !auto_merge_rules.nil? && allow_automerge? && !ignore_automerge?
     end
 
     # Fixed vulnerabilities in format for pr creator
@@ -235,7 +235,7 @@ module Dependabot
     # Allow automerge
     #
     # @return [Boolean]
-    def allow_automerge
+    def allow_automerge?
       return true unless auto_merge_rules[:allow]
 
       satisfies_rule?(auto_merge_rules[:allow])
@@ -244,7 +244,7 @@ module Dependabot
     # Ignore automerge
     #
     # @return [Boolean]
-    def ignore_automerge
+    def ignore_automerge?
       return false unless auto_merge_rules[:ignore]
 
       satisfies_rule?(auto_merge_rules[:ignore])

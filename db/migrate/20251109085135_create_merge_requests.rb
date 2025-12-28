@@ -5,15 +5,15 @@ class CreateMergeRequests < ActiveRecord::Migration[8.1]
     create_table :merge_requests, id: false do |t|
       t.references :project, null: false, foreign_key: true
 
-      t.bigint :id, null: false, primary_key: true
+      t.bigint :id, null: false, primary_key: true # rubocop:disable Rails/DangerousColumnNames
       t.bigint :iid, null: false
       t.string :package_ecosystem, null: false
       t.string :directory, null: false
       t.string :dependency_file_dir, null: false
       t.string :state, null: false
       t.string :config_name
-      t.boolean :auto_merge
-      t.boolean :squash
+      t.boolean :auto_merge, null: false, default: false
+      t.boolean :squash, null: false, default: false
       t.string :update_from
       t.string :update_to
       t.string :main_dependency

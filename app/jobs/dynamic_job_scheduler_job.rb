@@ -37,7 +37,7 @@ class DynamicJobSchedulerJob < ApplicationJob
   def schedulable_jobs
     (project_id ? Update::Job.where(project_id: project_id) : Update::Job)
       .where(enabled: true)
-      .where("next_run_at <= ?", Time.zone.now)
+      .where(next_run_at: ..Time.zone.now)
       .order(:next_run_at)
       .limit(BATCH_SIZE)
       .lock("FOR UPDATE SKIP LOCKED")

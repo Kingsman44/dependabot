@@ -124,7 +124,7 @@ module Github
           response = client.query(schema, variables: variables)
           raise(QueryError, response.errors[:data].join(", ")) if response.errors.any?
 
-          response.data.security_vulnerabilities.tap { |it| log(:debug, "Fetched #{it.nodes.size} nodes") }
+          response.data.security_vulnerabilities.tap { |vuln| log(:debug, "Fetched #{vuln.nodes.size} nodes") }
         end
       end
 

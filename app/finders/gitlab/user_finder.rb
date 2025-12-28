@@ -13,7 +13,7 @@ module Gitlab
     def find
       return unless usernames
 
-      ids = usernames.map { |user| find_user(user) }.compact
+      ids = usernames.filter_map { |user| find_user(user) }
       ids.empty? ? nil : ids
     end
 
