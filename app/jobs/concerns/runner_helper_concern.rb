@@ -28,6 +28,8 @@ module RunnerHelperConcern
       Container::Kubernetes::Runner
     when UpdaterConfig::COMPOSE_DEPLOYMENT
       Container::Compose::Runner
+    when UpdaterConfig::TEST_DEPLOYMENT
+      Container::Rake::Runner
     else
       raise("Unsupported deploy mode: #{UpdaterConfig.deploy_mode}")
     end

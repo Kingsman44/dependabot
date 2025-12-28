@@ -36,19 +36,14 @@ module Dependabot
 
       def initialize(
         project_name:,
-        package_ecosystem:,
-        directory:,
-        dependency_name: nil,
+        config_entry:,
         ignore_rules: false,
         force_recreate: false,
-        run_id: nil,
-        config_name: nil
+        dependency_name: nil
       )
-        super(project_name: project_name, ignore_rules: ignore_rules, dependency_name: dependency_name, run_id: run_id,
-              config_name: config_name)
+        super(project_name: project_name, ignore_rules: ignore_rules, dependency_name: dependency_name)
 
-        @package_ecosystem = package_ecosystem
-        @directory = directory
+        @config_entry = config_entry
         @force_recreate = force_recreate
       end
 
@@ -70,7 +65,21 @@ module Dependabot
 
       private
 
-      attr_reader :package_ecosystem, :directory, :force_recreate
+      attr_reader :config_entry, :force_recreate
+
+      # Package ecosystem
+      #
+      # @return [String]
+      def package_ecosystem
+        config_entry[:package_ecosystem]
+      end
+
+      # Update directory
+      #
+      # @return [String]
+      def directory
+        config_entry[:directory]
+      end
 
       # Project
       #
@@ -101,20 +110,20 @@ module Dependabot
         }
       end
 
+      # Fetch vulnerabilities from advisory database and cache for later use
+      #
+      # @return [Array<Vulnerability>]
+      def fetch_vulnerabilities
+        return unless security_updates?(config_entry)
+
+        Github::Vulnerabilities::LocalStore.call(package_ecosystem)
+      end
+
       # Project configuration fetched from gitlab
       #
       # @return [Configuration]
       def fetch_config
         Config::Fetcher.call(project_name)
-      end
-
-      # Fetch package ecosystem vulnerability info
-      #
-      # @return [void]
-      def fetch_vulnerabilities
-        return unless security_updates?(config_entry)
-
-        Github::Vulnerabilities::LocalStore.call(package_ecosystem)
       end
 
       # Update project dependencies

@@ -17,7 +17,7 @@ module Mr
 
     queue_as :high
 
-    sidekiq_options retry: false
+    discard_on StandardError
 
     # Perform merge request rebase
     #
@@ -58,7 +58,7 @@ module Mr
     #
     # @return [Hash]
     def config_entry
-      @config_entry ||= configuration_entry(project_configuration, package_ecosystem, directory)
+      @config_entry ||= configuration_entry(project_configuration, package_ecosystem, directory, config_name)
     end
 
     # Auto-rebase assignee option

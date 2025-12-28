@@ -6,14 +6,17 @@ describe Dependabot::Update::Runner, :integration do
   subject(:update_dependencies) do
     described_class.call(
       project_name: project.name,
-      package_ecosystem: package_manager,
-      directory: directory,
+      config_entry: config_entry,
       dependency_name: dependency_name,
       ignore_rules: ignore_rules
     )
   end
 
   include_context "with dependabot helper"
+
+  around do |example|
+    with_env("DOCKERHUB_PASSWORD" => "test_password") { example.run }
+  end
 
   let(:config_yaml) do
     <<~YAML
@@ -24,7 +27,7 @@ describe Dependabot::Update::Runner, :integration do
           type: docker-registry
           url: registry.hub.docker.com
           username: octocat
-          password: password
+          password: ${{DOCKERHUB_PASSWORD}}
       updates:
         - package-ecosystem: bundler
           directory: "#{directory}"
@@ -272,8 +275,6 @@ describe Dependabot::Update::Runner, :integration do
         create(
           :merge_request,
           project: project,
-          id: 1,
-          iid: 1,
           main_dependency: rspec_dep.name,
           state: "opened",
           branch: "mr-branch",
@@ -464,18 +465,6 @@ describe Dependabot::Update::Runner, :integration do
           MSG
         end
       end
-
-      context "with missing config entry" do
-        let(:error) { StandardError }
-        let(:package_manager) { "docker" }
-
-        it "raises missing config entry error" do
-          expect { update_dependencies }.to raise_error(
-            error,
-            "Configuration is missing entry with package-ecosystem: #{package_manager}, directory: /"
-          )
-        end
-      end
     end
 
     context "with vulnerability issues" do
@@ -524,7 +513,8 @@ describe Dependabot::Update::Runner, :integration do
             dependency_file: dependency_file,
             assignees: nil,
             confidential: true,
-            custom_labels: nil
+            custom_labels: nil,
+            package_ecosystem: config_entry[:package_ecosystem]
           )
         end
 
@@ -546,7 +536,7 @@ describe Dependabot::Update::Runner, :integration do
         let(:vulnerability_issue) do
           create(
             :vulnerability_issue,
-            package_ecosystem: vulnerability.package_ecosystem,
+            package_ecosystem: config_entry[:package_ecosystem],
             package: dependency_name,
             project: project,
             vulnerability: vulnerability
@@ -573,6 +563,7 @@ describe Dependabot::Update::Runner, :integration do
       let(:dependency_name) { "rspec" }
 
       before do
+        allow(Github::Vulnerabilities::LocalStore).to receive(:call).and_return([])
         allow(Dependabot::Config::Fetcher).to receive(:call).with(project.name) { config }
         allow(Dependabot::MergeRequest::CreateService).to receive(:call) do |args|
           create_calls << args

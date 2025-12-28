@@ -2,7 +2,6 @@
 
 !.mise-tasks/
 !app/
-!db
 !public/
 !bin/rails
 !lib/tasks/dependabot.rake
@@ -18,10 +17,13 @@
 !VERSION
 !LICENSE
 
+!db/
+db/seeds.rb
+
 !config/
 config/environments/
 !config/environments/production.rb
-config/spring.rb
+!config/environments/standalone.rb
 
 !kube/
 !tmp/
