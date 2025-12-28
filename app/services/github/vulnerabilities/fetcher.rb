@@ -86,7 +86,7 @@ module Github
       #
       # @return [Array<Vulnerability>]
       def call
-        log(:info, "  fetching #{advisory_ecosystem.bright} vulnerabilities")
+        log(:info, "Fetching vulnerabilities", tags: [advisory_ecosystem])
 
         vulnerabilities = []
         page = 1
