@@ -73,9 +73,9 @@ module Job
       #
       # @return [void]
       def validate_errors!
-        failures = UpdateFailures.update_failures
+        return if UpdateFailures.update_failures.flatten.empty?
 
-        raise(Failure, "Update run contained errors, marking as failed!") if failures.flatten.any?
+        with_ignored_sentry_error { raise(Failure, "Update run contained errors, marking as failed!") }
       end
     end
   end
