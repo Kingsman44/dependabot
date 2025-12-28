@@ -275,6 +275,8 @@
     - <<: *mr
       changes:
         - '**/*.rb'
+        - Gemfile
+        - Gemfile.lock
 
 .rules:static-js:
   rules:
