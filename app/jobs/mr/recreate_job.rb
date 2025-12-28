@@ -5,6 +5,7 @@ module Mr
   #
   class RecreateJob < ApplicationJob
     include MrJobConcern
+
     using Rainbow
 
     queue_as :high

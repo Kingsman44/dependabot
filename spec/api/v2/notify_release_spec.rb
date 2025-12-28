@@ -2,8 +2,6 @@
 
 require_relative "../authenticated_endpoint"
 
-api_path = "/api/v2/notify_release"
-
 describe V2::NotifyRelease, type: :request do
   subject(:trigger_update) do
     api_post(api_path, {
@@ -18,6 +16,7 @@ describe V2::NotifyRelease, type: :request do
   let(:dependency_name) { "rspec" }
   let(:package_ecosystem) { "bundler" }
   let(:project_name) { "project" }
+  let(:api_path) { "/api/v2/notify_release" }
 
   before do
     allow(NotifyReleaseJob).to receive(:perform_later)
@@ -25,7 +24,7 @@ describe V2::NotifyRelease, type: :request do
     trigger_update
   end
 
-  describe api_path, :integration do
+  describe "/api/v2/notify_release", :integration do
     context "basic auth integraton" do
       it_behaves_like "basic auth endpoint"
     end

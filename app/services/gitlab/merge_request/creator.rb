@@ -220,7 +220,7 @@ module Gitlab
       def squash?
         return false unless updated_dependency.auto_mergeable?
 
-        config_entry.dig(:auto_merge, :squash).nil? ? false : true
+        !config_entry.dig(:auto_merge, :squash).nil?
       end
 
       # Superseded merge requests

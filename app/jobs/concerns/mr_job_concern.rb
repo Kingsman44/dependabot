@@ -28,13 +28,17 @@ module MrJobConcern
   #
   # @return [Project]
   def project
-    @project ||= Project.find_by(name: project_name)
+    return @project if defined?(@project)
+
+    @project = Project.find_by(name: project_name)
   end
 
   # Find merge request
   #
   # @return [MergeRequest]
   def mr
-    @mr ||= project.merge_requests.find_by(iid: mr_iid)
+    return @mr if defined?(@mr)
+
+    @mr = project.merge_requests.find_by(iid: mr_iid)
   end
 end

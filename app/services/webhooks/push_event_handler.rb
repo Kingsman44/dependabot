@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 module Webhooks
-  # :reek:InstanceVariableAssumption
   class PushEventHandler < HookHandler
     # @param [String] project
     # @param [Array] commits
