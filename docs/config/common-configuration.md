@@ -4,10 +4,6 @@ App supports base configuration template which can define common configuration o
 
 Path for base configuration file is configured via `SETTINGS__CONFIG_BASE_FILENAME` environment variable described in [configuration file](./environment.md#configuration-file) section.
 
-Base configuration supports same values as the project specific `dependabot.yml` with the difference that [`update-options`](./configuration.md#common-update-options) key should be used to define common options that will be applied to all project specific configurations.
+Base configuration supports same values as the project specific `dependabot.yml` with the difference that [`update-options`](./configuration.md#common-update-options) key has to be used instead of [`updates`](./configuration.md#updates) key to define common update options which will be merged into each project's update options.
 
-::: warning
-`updates` key is used as an alias for `update-options` key and will be removed in future versions. `updates` is ignored if `update-options` key is present.
-:::
-
-Project specific options will override base configuration options if option exists in both configuration files.
+Project specific options will take precedence over base configuration options. If option exists in both configuration files, project specific option will be used.
