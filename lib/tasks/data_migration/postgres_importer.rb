@@ -339,7 +339,7 @@ module MongoToPostgresMigration
       end
 
       @stats[name] = { imported: imported, skipped: skipped, total: data.count }
-      puts "✓ Imported #{imported}/#{data.count} #{name} records#{skipped.positive? ? " (#{skipped} skipped)" : ''}"
+      puts "✓ Imported #{imported}/#{data.count} #{name} records#{" (#{skipped} skipped)" if skipped.positive?}"
     rescue StandardError => e
       puts "✗ Failed to import #{name}: #{e.message}"
       puts e.backtrace.first(5).join("\n")

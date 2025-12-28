@@ -11,7 +11,7 @@ module AuthHelper
     # @raise [AuthError]
     def authenticate_basic_auth(authorization)
       username, password = authorization
-                           .split(" ").last
+                           .split.last
                            .then { |encoded| Base64.decode64(encoded).split(":") }
 
       user = User.find_by!(username: username)

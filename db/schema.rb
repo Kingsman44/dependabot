@@ -116,7 +116,7 @@ ActiveRecord::Schema[8.1].define(version: 2025_12_16_200432) do
   end
 
   create_table "merge_requests", force: :cascade do |t|
-    t.boolean "auto_merge"
+    t.boolean "auto_merge", default: false, null: false
     t.string "branch"
     t.text "commit_message"
     t.string "config_name"
@@ -127,7 +127,7 @@ ActiveRecord::Schema[8.1].define(version: 2025_12_16_200432) do
     t.string "main_dependency"
     t.string "package_ecosystem", null: false
     t.bigint "project_id", null: false
-    t.boolean "squash"
+    t.boolean "squash", default: false, null: false
     t.string "state", null: false
     t.string "target_branch"
     t.string "target_project_id"

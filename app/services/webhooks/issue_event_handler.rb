@@ -28,12 +28,13 @@ module Webhooks
     #
     # @return [VulnerabilityIssue]
     def vulnerability_issue
-      @vulnerability_issue ||= project
+      if defined?(@vulnerability_issue)
+        @vulnerability_issue
+      else
+        @vulnerability_issue = project
                                .vulnerability_issues
-                               .find_by(
-                                 iid: issue_iid,
-                                 status: "opened"
-                               )
+                               .find_by(iid: issue_iid, status: "opened")
+      end
     rescue ActiveRecord::RecordNotFound
       false
     end

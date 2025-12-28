@@ -80,7 +80,7 @@ module Webhooks
     def update_ecosystem_mrs
       log(:info, "Setting merge request !#{mr.iid} state to merged for project #{project_name}!")
       mr.update!(state: "merged")
-      update_mrs unless rebase_strategy_none?
+      update_mrs? unless rebase_strategy_none?
 
       {
         update_triggered: !rebase_strategy_none?,
@@ -91,7 +91,7 @@ module Webhooks
     # Run dependency updates for same package_ecosystem mrs
     #
     # @return [void]
-    def update_mrs
+    def update_mrs?
       return false if updateable_mrs.empty?
 
       log(:info, "Triggering open mr update for #{project_name}=>#{mr.package_ecosystem}=>#{mr.directory}")

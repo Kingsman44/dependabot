@@ -6,7 +6,7 @@ require_relative "../paginated_endpoint"
 describe "Users", :integration, type: :request do
   include_context "with api helper"
 
-  api_prefix = "/api/v2/users"
+  api_prefix = "/api/v2/users" # rubocop:disable RSpec/LeakyLocalVariable
 
   describe api_prefix do
     let(:path) { api_prefix }

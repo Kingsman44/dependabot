@@ -53,7 +53,7 @@ module ApplicationHelper
     log(:error, msg, tags: tags)
     return unless backtrace
 
-    app_trace = backtrace.reject { |line| line.match?(%r{/vendor/|/gems/|/ruby/}) }
+    app_trace = backtrace.grep_v(%r{/vendor/|/gems/|/ruby/})
     log(:error, "App stacktrace:\n#{app_trace.join("\n")}", tags: tags) if app_trace.any? && with_stacktrace
     log(:debug, "Full stacktrace:\n#{backtrace.join("\n")}", tags: tags)
   end
@@ -125,7 +125,7 @@ module ApplicationHelper
   # @param [String] directory
   # @return [Hash]
   def job_details(job:, project:, ecosystem:, directory:)
-    directory = directory == "/" ? nil : directory if directory
+    directory = nil if directory && (directory == "/")
 
     { job: job, project: project, ecosystem: ecosystem, directory: directory }.compact
   end

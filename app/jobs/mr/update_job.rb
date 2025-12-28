@@ -1,12 +1,11 @@
 # frozen_string_literal: true
 
 module Mr
-  # :reek:InstanceVariableAssumption
-
   # Update single merge request based on received webhook event
   #
   class UpdateJob < ApplicationJob
     include MrJobConcern
+
     using Rainbow
 
     SKIP_DETAILS = {

@@ -113,7 +113,7 @@ unless AppConfig.standalone?
     task(:register, [:projects] => :environment) do |_task, args|
       include ApplicationHelper
 
-      args[:projects].split(" ").each do |project_name|
+      args[:projects].split.each do |project_name|
         log(:info, "Registering project '#{project_name}'")
         Dependabot::Projects::Creator.call(project_name).tap { |project| Cron::JobSync.call(project) }
       end

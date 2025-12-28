@@ -3,7 +3,7 @@
 require_relative "../authenticated_endpoint"
 require_relative "../paginated_endpoint"
 
-api_prefix = "/api/v2/projects"
+api_prefix = "/api/v2/projects" # rubocop:disable RSpec/LeakyLocalVariable
 
 describe V2::Projects, :aggregate_failures, :integration, type: :request do
   include_context "with api helper"
