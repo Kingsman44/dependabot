@@ -132,7 +132,7 @@ include:
   stage: test
   extends: .ruby_runner
   services:
-    - name: postgres:18.0
+    - name: postgres:18.1
       alias: postgres
   variables:
     POSTGRES_PASSWORD: default
@@ -363,7 +363,7 @@ include:
       alias: wiremock
     - name: ${GOGS_IMAGE}
       alias: gogs
-    - name: postgres:18.0
+    - name: postgres:18.1
       alias: postgres
   variables:
     FF_NETWORK_PER_BUILD: "true"
