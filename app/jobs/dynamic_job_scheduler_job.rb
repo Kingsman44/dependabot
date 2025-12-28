@@ -50,6 +50,6 @@ class DynamicJobSchedulerJob < ApplicationJob
   def schedule_job(job)
     UpdateRunnerJob.perform_later(job.id)
     job.update!(last_scheduled_at: Time.zone.now, next_run_at: Cron::NextRunCalculator.call(job.cron))
-    log(:info, "Scheduled update job: #{job.id}")
+    log(:debug, "Scheduled update job with id: #{job.id}")
   end
 end
