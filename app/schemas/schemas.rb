@@ -52,9 +52,8 @@ module Schemas
     # @return [Hash]
     def base_config_schema
       @base_config_schema ||= configuration_schema.deep_dup.tap do |schema|
-        schema["additionalProperties"] = true
         schema["required"] = ["version"]
-        schema["properties"]["updates"] = schema.dig("properties", "update-options")
+        schema.deep_merge!({ "properties" => schema["properties"].except("updates") })
       end
     end
 
