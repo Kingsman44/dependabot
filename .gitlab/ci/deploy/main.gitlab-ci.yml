@@ -15,7 +15,7 @@ variables:
   TF_ADDRESS: ${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/terraform/state/${TF_STATE_NAME}
   TF_VAR_image_registry: $APP_IMAGE_NAME
   TF_VAR_image_tag: $CURRENT_TAG
-  TF_VAR_gitlab_access_token: $GITLAB_ACCESS_TOKEN
+  TF_VAR_gitlab_access_token: $DEPENDABOT_ACCESS_TOKEN
   TF_VAR_github_access_token: $GITHUB_ACCESS_TOKEN
   TF_VAR_dependabot_host: dependabot-gitlab.online
   TF_VAR_log_level: info

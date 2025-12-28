@@ -153,7 +153,7 @@ resource "helm_release" "dependabot" {
     yamlencode({
       env = {
         dependabotUrl            = "https://${var.dependabot_host}"
-        commandsPrefix           = "@dependabot-bot"
+        commandsPrefix           = "@dependabot"
         updateRetry              = false
         logColor                 = false
         logLevel                 = var.log_level
