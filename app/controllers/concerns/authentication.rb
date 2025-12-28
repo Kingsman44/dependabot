@@ -81,7 +81,7 @@ module Authentication
     Session.create!(user: user, user_agent: request.user_agent, ip_address: request.remote_ip).tap do |session|
       Current.session = session
       cookies.signed[:session_id] = {
-        value: session.id.to_s,
+        value: session.id,
         expires: 1.week.from_now,
         httponly: true,
         same_site: :lax

@@ -30,6 +30,7 @@ module Github
         nodes {
           advisory {
             databaseId
+            ghsaId
             summary
             description
             origin
@@ -72,10 +73,9 @@ module Github
 
       # Security vulnerability fetcher
       #
-      # @param [String] package_ecosystem
-      def initialize(package_ecosystem)
-        @package_ecosystem = package_ecosystem
-        @advisory_ecosystem = PACKAGE_ECOSYSTEMS.fetch(package_ecosystem)
+      # @param [String] advisory_ecosystem
+      def initialize(advisory_ecosystem)
+        @advisory_ecosystem = advisory_ecosystem
         @max_retries = 2
       end
 
@@ -86,7 +86,7 @@ module Github
       #
       # @return [Array<Vulnerability>]
       def call
-        log(:info, "  fetching #{advisory_ecosystem.bright} vulnerabilities")
+        log(:info, "Fetching vulnerabilities", tags: [advisory_ecosystem])
 
         vulnerabilities = []
         page = 1
@@ -108,17 +108,7 @@ module Github
 
       private
 
-      attr_reader :advisory_ecosystem, :package_ecosystem, :max_retries
-
-      # Package manager mapping
-      #
-      # @return [String]
-      def package_manager
-        @package_manager ||= DependabotEcosystem::PACKAGE_ECOSYSTEM_MAPPING.fetch(
-          package_ecosystem,
-          package_ecosystem
-        )
-      end
+      attr_reader :advisory_ecosystem, :max_retries
 
       # Query security vulnerabilities
       #
@@ -168,11 +158,11 @@ module Github
           advisory = node.advisory
 
           Vulnerability.new(
-            id: advisory.database_id,
+            db_id: advisory.database_id,
+            ghsa_id: advisory.ghsa_id,
             identifiers: advisory.identifiers.map(&:value),
             package: node.package.name,
-            package_ecosystem: package_ecosystem,
-            package_manager: package_manager,
+            advisory_ecosystem: advisory_ecosystem,
             vulnerable_version_range: [node.vulnerable_version_range],
             severity: node.severity,
             summary: advisory.summary,
@@ -193,7 +183,7 @@ module Github
       # @return [Array<Vulnerability>]
       def merged_vulnerabilities(vulnerabilities)
         vulnerabilities.each_with_object({}) do |vulnerability, hash|
-          id = "#{vulnerability.id}-#{vulnerability.package}"
+          id = "#{vulnerability.db_id}-#{vulnerability.package}"
           existing = hash[id]
 
           next hash[id] = vulnerability unless existing
