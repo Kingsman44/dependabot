@@ -431,6 +431,7 @@
         - .gitlab/ci/deploy/*
         - .mise-tasks/deploy/*
         - .mise-tasks/utils.sh
+        - deploy/agent/values.yaml
     - <<: *main
       changes: *deploy_changes
     - <<: *mr-build-all-images
