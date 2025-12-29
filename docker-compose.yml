@@ -111,7 +111,7 @@ x-updater:
 
 services:
   postgres:
-    image: ${POSTGRES_IMAGE:-postgres:18.0}
+    image: ${POSTGRES_IMAGE:-postgres:18.1}
     environment:
       POSTGRES_PASSWORD: ${DB_PASSWORD:-password}
       POSTGRES_DB: ${DB_NAME:-dependabot_gitlab}
