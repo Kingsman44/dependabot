@@ -84,7 +84,7 @@ GEM
       ruby-next-core (~> 1.0)
     ast (2.4.3)
     aws-eventstream (1.4.0)
-    aws-partitions (1.1197.0)
+    aws-partitions (1.1199.0)
     aws-sdk-codecommit (1.93.0)
       aws-sdk-core (~> 3, >= 3.239.1)
       aws-sigv4 (~> 1.5)
@@ -124,16 +124,16 @@ GEM
       irb (~> 1.10)
       reline (>= 0.3.8)
     declarative (0.0.20)
-    dependabot-bazel (0.353.0)
-      dependabot-common (= 0.353.0)
-    dependabot-bun (0.353.0)
-      dependabot-common (= 0.353.0)
-    dependabot-bundler (0.353.0)
-      dependabot-common (= 0.353.0)
+    dependabot-bazel (0.354.0)
+      dependabot-common (= 0.354.0)
+    dependabot-bun (0.354.0)
+      dependabot-common (= 0.354.0)
+    dependabot-bundler (0.354.0)
+      dependabot-common (= 0.354.0)
       parallel (~> 1.24)
-    dependabot-cargo (0.353.0)
-      dependabot-common (= 0.353.0)
-    dependabot-common (0.353.0)
+    dependabot-cargo (0.354.0)
+      dependabot-common (= 0.354.0)
+    dependabot-common (0.354.0)
       aws-sdk-codecommit (~> 1.28)
       aws-sdk-ecr (~> 1.5)
       bundler (>= 1.16, < 3.0.0)
@@ -155,94 +155,94 @@ GEM
       sorbet-runtime (~> 0.6)
       stackprof (~> 0.2)
       toml-rb (~> 4.0)
-    dependabot-composer (0.353.0)
-      dependabot-common (= 0.353.0)
-    dependabot-conda (0.353.0)
-      dependabot-common (= 0.353.0)
-      dependabot-python (= 0.353.0)
-    dependabot-devcontainers (0.353.0)
-      dependabot-common (= 0.353.0)
-    dependabot-docker (0.353.0)
-      dependabot-common (= 0.353.0)
-    dependabot-docker_compose (0.353.0)
-      dependabot-common (= 0.353.0)
-      dependabot-docker (= 0.353.0)
-    dependabot-dotnet_sdk (0.353.0)
-      dependabot-common (= 0.353.0)
-    dependabot-elm (0.353.0)
-      dependabot-common (= 0.353.0)
-    dependabot-git_submodules (0.353.0)
-      dependabot-common (= 0.353.0)
+    dependabot-composer (0.354.0)
+      dependabot-common (= 0.354.0)
+    dependabot-conda (0.354.0)
+      dependabot-common (= 0.354.0)
+      dependabot-python (= 0.354.0)
+    dependabot-devcontainers (0.354.0)
+      dependabot-common (= 0.354.0)
+    dependabot-docker (0.354.0)
+      dependabot-common (= 0.354.0)
+    dependabot-docker_compose (0.354.0)
+      dependabot-common (= 0.354.0)
+      dependabot-docker (= 0.354.0)
+    dependabot-dotnet_sdk (0.354.0)
+      dependabot-common (= 0.354.0)
+    dependabot-elm (0.354.0)
+      dependabot-common (= 0.354.0)
+    dependabot-git_submodules (0.354.0)
+      dependabot-common (= 0.354.0)
       parseconfig (~> 1.0, < 1.1.0)
-    dependabot-github_actions (0.353.0)
-      dependabot-common (= 0.353.0)
-    dependabot-go_modules (0.353.0)
-      dependabot-common (= 0.353.0)
-    dependabot-gradle (0.353.0)
-      dependabot-common (= 0.353.0)
-      dependabot-maven (= 0.353.0)
-    dependabot-helm (0.353.0)
-      dependabot-common (= 0.353.0)
-      dependabot-docker (= 0.353.0)
-    dependabot-hex (0.353.0)
-      dependabot-common (= 0.353.0)
-    dependabot-julia (0.353.0)
-      dependabot-common (= 0.353.0)
-    dependabot-maven (0.353.0)
-      dependabot-common (= 0.353.0)
+    dependabot-github_actions (0.354.0)
+      dependabot-common (= 0.354.0)
+    dependabot-go_modules (0.354.0)
+      dependabot-common (= 0.354.0)
+    dependabot-gradle (0.354.0)
+      dependabot-common (= 0.354.0)
+      dependabot-maven (= 0.354.0)
+    dependabot-helm (0.354.0)
+      dependabot-common (= 0.354.0)
+      dependabot-docker (= 0.354.0)
+    dependabot-hex (0.354.0)
+      dependabot-common (= 0.354.0)
+    dependabot-julia (0.354.0)
+      dependabot-common (= 0.354.0)
+    dependabot-maven (0.354.0)
+      dependabot-common (= 0.354.0)
       rexml (~> 3.4.1)
-    dependabot-npm_and_yarn (0.353.0)
-      dependabot-common (= 0.353.0)
-    dependabot-nuget (0.353.0)
-      dependabot-common (= 0.353.0)
-    dependabot-omnibus (0.353.0)
-      dependabot-bazel (= 0.353.0)
-      dependabot-bun (= 0.353.0)
-      dependabot-bundler (= 0.353.0)
-      dependabot-cargo (= 0.353.0)
-      dependabot-common (= 0.353.0)
-      dependabot-composer (= 0.353.0)
-      dependabot-conda (= 0.353.0)
-      dependabot-devcontainers (= 0.353.0)
-      dependabot-docker (= 0.353.0)
-      dependabot-docker_compose (= 0.353.0)
-      dependabot-dotnet_sdk (= 0.353.0)
-      dependabot-elm (= 0.353.0)
-      dependabot-git_submodules (= 0.353.0)
-      dependabot-github_actions (= 0.353.0)
-      dependabot-go_modules (= 0.353.0)
-      dependabot-gradle (= 0.353.0)
-      dependabot-helm (= 0.353.0)
-      dependabot-hex (= 0.353.0)
-      dependabot-julia (= 0.353.0)
-      dependabot-maven (= 0.353.0)
-      dependabot-npm_and_yarn (= 0.353.0)
-      dependabot-nuget (= 0.353.0)
-      dependabot-opentofu (= 0.353.0)
-      dependabot-pub (= 0.353.0)
-      dependabot-python (= 0.353.0)
-      dependabot-rust_toolchain (= 0.353.0)
-      dependabot-swift (= 0.353.0)
-      dependabot-terraform (= 0.353.0)
-      dependabot-uv (= 0.353.0)
-      dependabot-vcpkg (= 0.353.0)
-    dependabot-opentofu (0.353.0)
-      dependabot-common (= 0.353.0)
-    dependabot-pub (0.353.0)
-      dependabot-common (= 0.353.0)
-    dependabot-python (0.353.0)
-      dependabot-common (= 0.353.0)
-    dependabot-rust_toolchain (0.353.0)
-      dependabot-common (= 0.353.0)
-    dependabot-swift (0.353.0)
-      dependabot-common (= 0.353.0)
-    dependabot-terraform (0.353.0)
-      dependabot-common (= 0.353.0)
-    dependabot-uv (0.353.0)
-      dependabot-common (= 0.353.0)
-      dependabot-python (= 0.353.0)
-    dependabot-vcpkg (0.353.0)
-      dependabot-common (= 0.353.0)
+    dependabot-npm_and_yarn (0.354.0)
+      dependabot-common (= 0.354.0)
+    dependabot-nuget (0.354.0)
+      dependabot-common (= 0.354.0)
+    dependabot-omnibus (0.354.0)
+      dependabot-bazel (= 0.354.0)
+      dependabot-bun (= 0.354.0)
+      dependabot-bundler (= 0.354.0)
+      dependabot-cargo (= 0.354.0)
+      dependabot-common (= 0.354.0)
+      dependabot-composer (= 0.354.0)
+      dependabot-conda (= 0.354.0)
+      dependabot-devcontainers (= 0.354.0)
+      dependabot-docker (= 0.354.0)
+      dependabot-docker_compose (= 0.354.0)
+      dependabot-dotnet_sdk (= 0.354.0)
+      dependabot-elm (= 0.354.0)
+      dependabot-git_submodules (= 0.354.0)
+      dependabot-github_actions (= 0.354.0)
+      dependabot-go_modules (= 0.354.0)
+      dependabot-gradle (= 0.354.0)
+      dependabot-helm (= 0.354.0)
+      dependabot-hex (= 0.354.0)
+      dependabot-julia (= 0.354.0)
+      dependabot-maven (= 0.354.0)
+      dependabot-npm_and_yarn (= 0.354.0)
+      dependabot-nuget (= 0.354.0)
+      dependabot-opentofu (= 0.354.0)
+      dependabot-pub (= 0.354.0)
+      dependabot-python (= 0.354.0)
+      dependabot-rust_toolchain (= 0.354.0)
+      dependabot-swift (= 0.354.0)
+      dependabot-terraform (= 0.354.0)
+      dependabot-uv (= 0.354.0)
+      dependabot-vcpkg (= 0.354.0)
+    dependabot-opentofu (0.354.0)
+      dependabot-common (= 0.354.0)
+    dependabot-pub (0.354.0)
+      dependabot-common (= 0.354.0)
+    dependabot-python (0.354.0)
+      dependabot-common (= 0.354.0)
+    dependabot-rust_toolchain (0.354.0)
+      dependabot-common (= 0.354.0)
+    dependabot-swift (0.354.0)
+      dependabot-common (= 0.354.0)
+    dependabot-terraform (0.354.0)
+      dependabot-common (= 0.354.0)
+    dependabot-uv (0.354.0)
+      dependabot-common (= 0.354.0)
+      dependabot-python (= 0.354.0)
+    dependabot-vcpkg (0.354.0)
+      dependabot-common (= 0.354.0)
     diff-lcs (1.6.2)
     docile (1.4.1)
     docker-api (2.4.0)
@@ -301,7 +301,7 @@ GEM
       logger
     faraday-net_http (3.4.2)
       net-http (~> 0.5)
-    faraday-retry (2.3.2)
+    faraday-retry (2.4.0)
       faraday (~> 2.0)
     ffi (1.17.2-aarch64-linux-gnu)
     ffi (1.17.2-arm64-darwin)
@@ -462,11 +462,11 @@ GEM
       net-protocol
     netrc (0.11.0)
     nio4r (2.7.4)
-    nokogiri (1.18.10-aarch64-linux-gnu)
+    nokogiri (1.19.0-aarch64-linux-gnu)
       racc (~> 1.4)
-    nokogiri (1.18.10-arm64-darwin)
+    nokogiri (1.19.0-arm64-darwin)
       racc (~> 1.4)
-    nokogiri (1.18.10-x86_64-linux-gnu)
+    nokogiri (1.19.0-x86_64-linux-gnu)
       racc (~> 1.4)
     observer (0.1.2)
     octokit (7.2.0)
@@ -696,7 +696,7 @@ GEM
       activejob (>= 7.2)
       activerecord (>= 7.2)
       railties (>= 7.2)
-    sorbet-runtime (0.6.12865)
+    sorbet-runtime (0.6.12872)
     stackprof (0.2.27)
     stimulus-rails (1.3.4)
       railties (>= 6.0.0)
@@ -766,7 +766,7 @@ DEPENDENCIES
   bcrypt (~> 3.1)
   bootsnap (~> 1.20)
   debug (~> 1.11)
-  dependabot-omnibus (= 0.353.0)
+  dependabot-omnibus (= 0.354.0)
   factory_bot_rails (~> 6.5)
   faker (~> 3.5)
   git (~> 4.0)
@@ -842,7 +842,7 @@ CHECKSUMS
   anyway_config (2.7.2) sha256=30f6b087c0b41afdd43fe46c81d65a16f052a8489dab453abaeb4ea67aa74bad
   ast (2.4.3) sha256=954615157c1d6a382bc27d690d973195e79db7f55e9765ac7c481c60bdb4d383
   aws-eventstream (1.4.0) sha256=116bf85c436200d1060811e6f5d2d40c88f65448f2125bc77ffce5121e6e183b
-  aws-partitions (1.1197.0) sha256=6a366745eb10f63e6a32a4fd2383af909d8def1ec400f7e0ed9ae5e934ba4891
+  aws-partitions (1.1199.0) sha256=b39032bbd83a21c503d113306216994d1494c2591d5ed3ba346ee08b85640d1c
   aws-sdk-codecommit (1.93.0) sha256=8f2446cb14f0f053e416517b6a07a5791987cc10b6c8e8806bdbdc55792b9094
   aws-sdk-core (3.240.0) sha256=86b63890525caaf56702972e2669b30ec89230c2b45f12c88290ee678d8d189e
   aws-sdk-ecr (1.116.0) sha256=71fad85b14fc0ad9e716189ce9daf827f1bee4fae55af31834cbb4bd16b8f6e8
@@ -867,37 +867,37 @@ CHECKSUMS
   date (3.5.1) sha256=750d06384d7b9c15d562c76291407d89e368dda4d4fff957eb94962d325a0dc0
   debug (1.11.1) sha256=2e0b0ac6119f2207a6f8ac7d4a73ca8eb4e440f64da0a3136c30343146e952b6
   declarative (0.0.20) sha256=8021dd6cb17ab2b61233c56903d3f5a259c5cf43c80ff332d447d395b17d9ff9
-  dependabot-bazel (0.353.0) sha256=e500870c05f6b1e12940e6057228a4bcc551c5c15244dd32388c31e424317fc4
-  dependabot-bun (0.353.0) sha256=a179b14e55db3dd3b28e0bd3234cf3bd2e1ddeac0492e7a8b2a8638c8cf7a8de
-  dependabot-bundler (0.353.0) sha256=8f47c742fa476fc547bbe6c7b8bfd12aceffa661bc3dd6b037d954e0a1837722
-  dependabot-cargo (0.353.0) sha256=08a09c0f94ee1a9626875fd91965c2403fb3a0cc8143fa79335b08aa89d5b242
-  dependabot-common (0.353.0) sha256=98d95b160b3cd51a5454a249e981657130d9d46b8f5dbe8b79c19ebe3958970e
-  dependabot-composer (0.353.0) sha256=b8d8aa962e2ce32c341b3c68814dc623c381c190088c71366f90ef4004c1215b
-  dependabot-conda (0.353.0) sha256=fbdc311ca083ac0133dd1be244c8cd591637b740b3730568fb349ea3d53750b7
-  dependabot-devcontainers (0.353.0) sha256=ca5962e7a7536284747c03ac345658229f9a2c916e26b6d52b4d4098a7709dc2
-  dependabot-docker (0.353.0) sha256=a24828cf3f6f866bdd333be5e89398520461953a5982fb19619782c5b3c04e70
-  dependabot-docker_compose (0.353.0) sha256=a6913b8123a31aaaed2a70d9103c7e6bbbbefc5e48f9494d02fa0128dc6e296f
-  dependabot-dotnet_sdk (0.353.0) sha256=adb0410c4fd77d62a6325f341865256aa8ba90f84f384053daf4c6a9541ba5c1
-  dependabot-elm (0.353.0) sha256=546596bd77ef5c21c3b7f405a3998dd1b905f477eec5e199541761411520a795
-  dependabot-git_submodules (0.353.0) sha256=59f52c267fec5139c915eab57de6e1e988b777f3ae87f8ee97488201d36b018a
-  dependabot-github_actions (0.353.0) sha256=9d65a44fbcce152a89839642c29c79d27858e9b3a7ed093f709f7aa9d160dcdb
-  dependabot-go_modules (0.353.0) sha256=d0f83e60553f3d9b29fe89a1ab83f719838bd866cce1f6110fd01c71dbaad22e
-  dependabot-gradle (0.353.0) sha256=0af507eb079a5d662bf271f80e135d74a4099a539366ca2d63b95e3da3af2ecd
-  dependabot-helm (0.353.0) sha256=7410da9785d60b973ce3c01131e4493331bc32efb28b8d29acd1fad8956094f1
-  dependabot-hex (0.353.0) sha256=f740fb8ffd7f6b8bcf5e7a5e16b7639293d273fe3b617e419e863c4dc027ddcb
-  dependabot-julia (0.353.0) sha256=bc2fafd95456a1399d85cb57cf84ce1032b8c5c99d8a7e099b17d1c93204f616
-  dependabot-maven (0.353.0) sha256=5ee337977f019a951d491efb594fb0ccfec207d61d34e520549007a3d3a6f201
-  dependabot-npm_and_yarn (0.353.0) sha256=af0d805eaa900ee822bb784349a7d63d5a892ade4434e33ff48a2c2520fb3e1c
-  dependabot-nuget (0.353.0) sha256=7f6dd3f14c482c444f648a7f94258f0c0cd472d799baac8af91d9e644acc2f34
-  dependabot-omnibus (0.353.0) sha256=8e18e89994dc7d7599489cb775e6c312376fd90713bbaeea8c46590d3c3af99e
-  dependabot-opentofu (0.353.0) sha256=4cd7776a289beecdc4be417aab3ac3b2b8906f01d8fdf87e023bdf3fbccd01c0
-  dependabot-pub (0.353.0) sha256=28af323dcd33ed58bc72b5420415b1661128b341bfc59aed01582eca43ccf8a2
-  dependabot-python (0.353.0) sha256=4e01258cb833c59fea4de6d1775a7a612dc5213d2d5ddbca12c4abf70ed6f726
-  dependabot-rust_toolchain (0.353.0) sha256=2d9d4809c3bc45c21d9ac20f005bf12b5bb43360bc7618f8c0390a5b28879ea9
-  dependabot-swift (0.353.0) sha256=024288e82d2ccbddc8f0e658f7ceee160a4b37fdfa44cb8e9777531ee59027ee
-  dependabot-terraform (0.353.0) sha256=2616bcced711fcbe4519596bb8b39fcfdd9c2f116d4c183f98aaa8d273aec326
-  dependabot-uv (0.353.0) sha256=101c6a055d42f95ecbb678fc8a66e56ddaca5dec28c8003912c83e77edad59e2
-  dependabot-vcpkg (0.353.0) sha256=1a0e8a012c7340ecff8cc2ebe0cc10816238390c7e943fa837c4a3e65bd27970
+  dependabot-bazel (0.354.0) sha256=90820a802a5736d5dd2f64331cfd7fc23d65471e30519e5d09b804555d5c27fb
+  dependabot-bun (0.354.0) sha256=8523e4dd9b7be96bb7d56ca1e33b592ddba87662107b5b3d6e65532e2c2950da
+  dependabot-bundler (0.354.0) sha256=168540b1ec9d248043491f0b78da7a776cbb02ec1d934e36050e7fd0a80965c4
+  dependabot-cargo (0.354.0) sha256=4ca9c79e9b7eea2bdc11d3965daac6b08c5992e98051d6c2a70ced8957b3fb0a
+  dependabot-common (0.354.0) sha256=c95c32adb7723c670290c51a26a948c015cdd774ca1557c8565aad69c113881c
+  dependabot-composer (0.354.0) sha256=a45d0c77c88f08293f6f402219d0371f3a84ddab0e6741c28981e8d70468120e
+  dependabot-conda (0.354.0) sha256=dada1962d06ceff692e431705dccae71d289c101fa9d38b198c3d6ebf59156e2
+  dependabot-devcontainers (0.354.0) sha256=a005e053d3a373d7577ec42e558d9f9435dd379e41949bccfe1e1e081d4850bb
+  dependabot-docker (0.354.0) sha256=3a2ad011ae0eb68b163bf39eaf6aabb4c3d44bdd7a186d8e2b944ccf5128d10e
+  dependabot-docker_compose (0.354.0) sha256=f07a41d99a7a8a455f0cf92cdce116c806e329634077824de25e547db4e24cfc
+  dependabot-dotnet_sdk (0.354.0) sha256=ea9c5b2867c05ae324d865d3ae6a043b0bd5197cbcd7e7003d6fc4ec90526027
+  dependabot-elm (0.354.0) sha256=2b20ab21691ff3b806d41c22c6e1424d8684f1e6784f0a4fe4e788f9a66eef0c
+  dependabot-git_submodules (0.354.0) sha256=8c48af2efaa2424d43650f728d22013b7a9a8b651546384c3dfb80bd89ec9796
+  dependabot-github_actions (0.354.0) sha256=284203835e11fe740d86cae8532e1df69e81e0c106cbc707ab34a10f971fcddd
+  dependabot-go_modules (0.354.0) sha256=c0f42851214e39ab43ae443f7ea11e94312cac674b8e9d1034573ab21232a9a2
+  dependabot-gradle (0.354.0) sha256=5e698f1b6dcbef36c297a81596446886387c1d7618d1edbd9add155f209116c2
+  dependabot-helm (0.354.0) sha256=b1cf41d2fda54b977f2f65f4621752ad5326e63bdae83f7871a0f561e689b2a3
+  dependabot-hex (0.354.0) sha256=2e563453525e2d5becad33113a649abf8b5ce1f968935489bb372f2d548e08c2
+  dependabot-julia (0.354.0) sha256=f733bdfbeb0dbea71f60e9e10f467b0fe85a7b2d7690a67c1c098c2ddec2d977
+  dependabot-maven (0.354.0) sha256=20469def845ea13ded93f39186b1d15c7cef112ccc569bd6a53390d118303e6f
+  dependabot-npm_and_yarn (0.354.0) sha256=dafb6c794e158c75149acf1d55d5d9e36994891b7fc871570c4d24813a47b57b
+  dependabot-nuget (0.354.0) sha256=287a87c3b3c3e7c348c05bbff011825cdec29c008c46bf240433ff2348a7260d
+  dependabot-omnibus (0.354.0) sha256=74306d19750823bbd76cfb416d62d833e7b2c5e4e03e94c311f2620d63c00f89
+  dependabot-opentofu (0.354.0) sha256=4d525f17a951b2001fb7144c111139133d51a487edeaebcdcfeab8996832e2b2
+  dependabot-pub (0.354.0) sha256=65c94f35c99bbce56ea48bc614e806583cfa83d371541914d305e70aa2822ea2
+  dependabot-python (0.354.0) sha256=3b1fae2999c78ef417ba52812d1b183ce712494629fd88afb2e8a441d72b2528
+  dependabot-rust_toolchain (0.354.0) sha256=8cca744fc96294103332f8f50ffdbb0fe5fdd30faf1debaf2fa0497f0382f3f4
+  dependabot-swift (0.354.0) sha256=c05938b4a641859389e852ccecbed494c5ca295395de24098162e0fcdfd66166
+  dependabot-terraform (0.354.0) sha256=2c41dd743d13922ff6c3c6e01d2f2d11440efb911544245ae7c7adb2b4d9019b
+  dependabot-uv (0.354.0) sha256=1d7c5f83eb7b3119e754e91379a60d952f9ff1085923ad9d7658cccbe57d2168
+  dependabot-vcpkg (0.354.0) sha256=effed94a149c55303e0696f062cbca2c75dce017ba0f0de1308d5eaa6bc59147
   diff-lcs (1.6.2) sha256=9ae0d2cba7d4df3075fe8cd8602a8604993efc0dfa934cff568969efb1909962
   docile (1.4.1) sha256=96159be799bfa73cdb721b840e9802126e4e03dfc26863db73647204c727f21e
   docker-api (2.4.0) sha256=824be734f4cc8718189be9c8e795b6414acbbf7e8b082a06f959a27dd8dd63e6
@@ -921,7 +921,7 @@ CHECKSUMS
   faker (3.5.3) sha256=b961482dc0bb15ccb9a98ea7878b925669e9ae8f5e59b607da540b768137d765
   faraday (2.14.0) sha256=8699cfe5d97e55268f2596f9a9d5a43736808a943714e3d9a53e6110593941cd
   faraday-net_http (3.4.2) sha256=f147758260d3526939bf57ecf911682f94926a3666502e24c69992765875906c
-  faraday-retry (2.3.2) sha256=2402d2029032ebd238a2046221e67f6ef0da78c5a8ce8cd4f8b9c62e4d6451d1
+  faraday-retry (2.4.0) sha256=7b79c48fb7e56526faf247b12d94a680071ff40c9fda7cf1ec1549439ad11ebe
   ffi (1.17.2-aarch64-linux-gnu) sha256=c910bd3cae70b76690418cce4572b7f6c208d271f323d692a067d59116211a1a
   ffi (1.17.2-arm64-darwin) sha256=54dd9789be1d30157782b8de42d8f887a3c3c345293b57ffb6b45b4d1165f813
   ffi (1.17.2-x86_64-linux-gnu) sha256=05d2026fc9dbb7cfd21a5934559f16293815b7ce0314846fee2ac8efbdb823ea
@@ -989,9 +989,9 @@ CHECKSUMS
   net-smtp (0.5.1) sha256=ed96a0af63c524fceb4b29b0d352195c30d82dd916a42f03c62a3a70e5b70736
   netrc (0.11.0) sha256=de1ce33da8c99ab1d97871726cba75151113f117146becbe45aa85cb3dabee3f
   nio4r (2.7.4) sha256=d95dee68e0bb251b8ff90ac3423a511e3b784124e5db7ff5f4813a220ae73ca9
-  nokogiri (1.18.10-aarch64-linux-gnu) sha256=7fb87235d729c74a2be635376d82b1d459230cc17c50300f8e4fcaabc6195344
-  nokogiri (1.18.10-arm64-darwin) sha256=c2b0de30770f50b92c9323fa34a4e1cf5a0af322afcacd239cd66ee1c1b22c85
-  nokogiri (1.18.10-x86_64-linux-gnu) sha256=ff5ba26ba2dbce5c04b9ea200777fd225061d7a3930548806f31db907e500f72
+  nokogiri (1.19.0-aarch64-linux-gnu) sha256=11a97ecc3c0e7e5edcf395720b10860ef493b768f6aa80c539573530bc933767
+  nokogiri (1.19.0-arm64-darwin) sha256=0811dfd936d5f6dd3f6d32ef790568bf29b2b7bead9ba68866847b33c9cf5810
+  nokogiri (1.19.0-x86_64-linux-gnu) sha256=f482b95c713d60031d48c44ce14562f8d2ce31e3a9e8dd0ccb131e9e5a68b58c
   observer (0.1.2) sha256=d8a3107131ba661138d748e7be3dbafc0d82e732fffba9fccb3d7829880950ac
   octokit (7.2.0) sha256=7032d968d03177ee7a29e3bd4782fc078215cca4743db0dfc66a49feb9411907
   opentelemetry-api (1.7.0) sha256=ccfd264ea6f2db5bf4185e3c07a1297977b44a944e2ce65457c4fe63a697214f
@@ -1071,7 +1071,7 @@ CHECKSUMS
   solargraph (0.57.0) sha256=87a3a0ec974aba63430ea7a23dcf1fda32d705841a2176ffd32394bdc4a1a24c
   solargraph-rspec (0.5.5) sha256=6d982a8247c09a865e70d89e2657b6ce5b7245d33518bd9e86aceba048a753a6
   solid_cache (1.0.10) sha256=bc05a2fb3ac78a6f43cbb5946679cf9db67dd30d22939ededc385cb93e120d41
-  sorbet-runtime (0.6.12865) sha256=36bd0d9e7cd2044604c1fa240b5c176861dd0a0d6816e03a448b4095a1c43017
+  sorbet-runtime (0.6.12872) sha256=e91b6457fd7a75a40c3e821c832d81004a873b22f7f46e4fcc40287a655e4b51
   stackprof (0.2.27) sha256=aff6d28656c852e74cf632cc2046f849033dc1dedffe7cb8c030d61b5745e80c
   stimulus-rails (1.3.4) sha256=765676ffa1f33af64ce026d26b48e8ffb2e0b94e0f50e9119e11d6107d67cb06
   stringio (3.2.0) sha256=c37cb2e58b4ffbd33fe5cd948c05934af997b36e0b6ca6fdf43afa234cf222e1
