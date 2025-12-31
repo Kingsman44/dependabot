@@ -25,7 +25,7 @@
             </tr>
           <% else %>
             <div>
-              <% project.update_jobs.each do |job| %>
+              <% project.update_jobs.order(:package_ecosystem, :directory).each do |job| %>
                 <% project_name = project.name %>
                 <% ecosystem = job.package_ecosystem %>
                 <% directory = job.directory %>
