@@ -24,7 +24,7 @@
         "@types/tmp": "^0.2.6",
         "allure-js-commons": "^3.4.3",
         "allure-playwright": "3.4.2",
-        "allure-report-publisher": "^5.0.0-alpha.1",
+        "allure-report-publisher": "^5.0.0-alpha.2",
         "axios": "^1.13.2",
         "concurrently": "^9.2.1",
         "copilot": "^0.0.2",
@@ -798,7 +798,7 @@
 
     "allure-playwright": ["allure-playwright@3.4.2", "", { "dependencies": { "allure-js-commons": "3.4.2" }, "peerDependencies": { "@playwright/test": ">=1.53.0" } }, "sha512-M2addk0XCD5mJW9GyuJ37lddxhQw9oqff+Z3hN8D4u73pJqKYOEkL4JwYbc9CPRq0l1OrakmMoJ+CtVF4ifaTg=="],
 
-    "allure-report-publisher": ["allure-report-publisher@5.0.0-alpha.1", "", { "dependencies": { "@aws-sdk/client-s3": "^3.0.0", "@gitbeaker/rest": "^43.8.0", "@oclif/core": "^4", "allure": "^3.0.0", "chalk": "^5.0.0", "cli-table3": "^0.6.0", "glob": "^13.0.0", "mime-types": "^3.0.0", "nano-spawn": "^2.0.0", "ora": "^9.0.0", "p-all": "^5.0.1", "yaml": "^2.0.0" }, "bin": { "allure-report-publisher": "bin/run.js" } }, "sha512-3KwPkNK9urpSgzMIB1f2kXxmSsRt9R/K1sA70g3NgPUESRNp1hs62eziSK99cHlG1fwIZJSpsLod04b3x7ck2g=="],
+    "allure-report-publisher": ["allure-report-publisher@5.0.0-alpha.2", "", { "dependencies": { "@aws-sdk/client-s3": "^3.0.0", "@gitbeaker/rest": "^43.8.0", "@oclif/core": "^4", "allure": "^3.0.0", "chalk": "^5.0.0", "cli-table3": "^0.6.0", "glob": "^13.0.0", "mime-types": "^3.0.0", "nano-spawn": "^2.0.0", "ora": "^9.0.0", "p-all": "^5.0.1", "yaml": "^2.0.0" }, "bin": { "allure-report-publisher": "bin/run.js" } }, "sha512-dW1yEmFDCfAIdIph2mr5TS2vSl0rgWt44Bk9WqcQrRTU7R3OAGXDgAQB7/icdq89iHzUBtiHFfF8SHOdGpoe6g=="],
 
     "ansi-escapes": ["ansi-escapes@4.3.2", "", { "dependencies": { "type-fest": "^0.21.3" } }, "sha512-gKXj5ALrKWQLsYG9jlTRmR/xKluxHV+Z9QEwNIgCfM1/uwPMCuzVVnh5mwTd+OuBZcwSIMbqssNWRm1lE51QaQ=="],
 
