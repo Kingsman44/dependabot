@@ -10,7 +10,7 @@
     "docs:serve": "vitepress serve docs",
     "e2e:test": "playwright test",
     "e2e:install-chrome": "playwright install chromium",
-    "e2e:allure": "allure generate tmp/allure-results -o tmp/allure-report"
+    "e2e:allure": "allure-report-publisher upload gitlab-artifacts -c allurerc.json --debug --color"
   },
   "repository": {
     "type": "git",
@@ -39,9 +39,9 @@
     "@types/js-yaml": "^4.0.9",
     "@types/node": "^25.0.3",
     "@types/tmp": "^0.2.6",
-    "allure": "^3.0.0",
     "allure-js-commons": "^3.4.3",
     "allure-playwright": "3.4.2",
+    "allure-report-publisher": "^5.0.0-alpha.2",
     "axios": "^1.13.2",
     "concurrently": "^9.2.1",
     "copilot": "^0.0.2",
