@@ -409,6 +409,7 @@ include:
   artifacts:
     paths:
       - tmp/allure-report/index.html
+      - tmp/history.jsonl
     reports:
       junit: tmp/playwright.xml
     expire_in: 1 day
