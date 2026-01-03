@@ -23,7 +23,7 @@
         "@types/node": "^25.0.3",
         "@types/tmp": "^0.2.6",
         "allure-js-commons": "^3.4.3",
-        "allure-playwright": "3.4.2",
+        "allure-playwright": "3.4.3",
         "allure-report-publisher": "^5.0.0-alpha.2",
         "axios": "^1.13.2",
         "concurrently": "^9.2.1",
@@ -796,7 +796,7 @@
 
     "allure-js-commons": ["allure-js-commons@3.4.3", "", { "dependencies": { "md5": "^2.3.0" }, "peerDependencies": { "allure-playwright": "3.4.3" }, "optionalPeers": ["allure-playwright"] }, "sha512-2n2uUFVmI7OaKXfkUPq2AcD1ksPR/WXZ9IhmQlMylb8bNpPChn1QPA/W97+RDYawFgvfhnadzIrH9ZWTWKjiNg=="],
 
-    "allure-playwright": ["allure-playwright@3.4.2", "", { "dependencies": { "allure-js-commons": "3.4.2" }, "peerDependencies": { "@playwright/test": ">=1.53.0" } }, "sha512-M2addk0XCD5mJW9GyuJ37lddxhQw9oqff+Z3hN8D4u73pJqKYOEkL4JwYbc9CPRq0l1OrakmMoJ+CtVF4ifaTg=="],
+    "allure-playwright": ["allure-playwright@3.4.3", "", { "dependencies": { "allure-js-commons": "3.4.3" }, "peerDependencies": { "@playwright/test": ">=1.53.0" } }, "sha512-yrRwxloT5eSDXm6PDo1UCWpdPF7WRifhXwdBsZX1r8eXpQLhwHOZSzAvXP3Q3LcLdQpgn0cUjDIteBvuY2+75Q=="],
 
     "allure-report-publisher": ["allure-report-publisher@5.0.0-alpha.2", "", { "dependencies": { "@aws-sdk/client-s3": "^3.0.0", "@gitbeaker/rest": "^43.8.0", "@oclif/core": "^4", "allure": "^3.0.0", "chalk": "^5.0.0", "cli-table3": "^0.6.0", "glob": "^13.0.0", "mime-types": "^3.0.0", "nano-spawn": "^2.0.0", "ora": "^9.0.0", "p-all": "^5.0.1", "yaml": "^2.0.0" }, "bin": { "allure-report-publisher": "bin/run.js" } }, "sha512-dW1yEmFDCfAIdIph2mr5TS2vSl0rgWt44Bk9WqcQrRTU7R3OAGXDgAQB7/icdq89iHzUBtiHFfF8SHOdGpoe6g=="],
 
@@ -1991,8 +1991,6 @@
     "@vueuse/shared/vue": ["vue@3.5.13", "", { "dependencies": { "@vue/compiler-dom": "3.5.13", "@vue/compiler-sfc": "3.5.13", "@vue/runtime-dom": "3.5.13", "@vue/server-renderer": "3.5.13", "@vue/shared": "3.5.13" }, "peerDependencies": { "typescript": "*" }, "optionalPeers": ["typescript"] }, "sha512-wmeiSMxkZCSc+PM2w2VRsOYAZC8GdipNFRTsLSfodVqI9mbejKeXEGr8SckuLnrQPGe3oJN5c3K0vpoU9q/wCQ=="],
 
     "allure/glob": ["glob@11.1.0", "", { "dependencies": { "foreground-child": "^3.3.1", "jackspeak": "^4.1.1", "minimatch": "^10.1.1", "minipass": "^7.1.2", "package-json-from-dist": "^1.0.0", "path-scurry": "^2.0.0" }, "bin": { "glob": "dist/esm/bin.mjs" } }, "sha512-vuNwKSaKiqm7g0THUBu2x7ckSs3XJLXE+2ssL7/MfTGPLLcrJQ/4Uq1CjPTtO5cCIiRxqvN6Twy1qOwhL0Xjcw=="],
-
-    "allure-playwright/allure-js-commons": ["allure-js-commons@3.4.2", "", { "dependencies": { "md5": "^2.3.0" }, "peerDependencies": { "allure-playwright": "3.4.2" }, "optionalPeers": ["allure-playwright"] }, "sha512-bWzqduvU/LzSTI4wJKzWbHWe64xluF30pDxFfSP+jlloQx9F1Vytdqrit5oAgNj+czzdA+Nocv3Dh6d4COCTvA=="],
 
     "ansi-to-html/entities": ["entities@2.2.0", "", {}, "sha512-p92if5Nz619I0w+akJrLZH0MX0Pb5DX39XOwQTtXSdQQOaYH03S1uIQp4mhOZtAXrxq4ViO67YTiLBo2638o9A=="],
 
