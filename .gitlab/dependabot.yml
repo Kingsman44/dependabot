@@ -52,6 +52,8 @@ updates:
     directory: /
     schedule:
       interval: daily
+    ignore:
+      - dependency-name: allure-playwright
   - package-ecosystem: terraform
     directory: /deploy
     schedule:
@@ -59,8 +61,6 @@ updates:
     commit-message:
       trailers:
         - changelog: deploy
-    ignore:
-      - dependency-name: "allure-playwright"
   - package-ecosystem: docker
     directory: /deploy/agent
     schedule:
