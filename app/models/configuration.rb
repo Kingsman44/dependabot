@@ -62,8 +62,9 @@ class Configuration < ApplicationRecord
   # @param [String, Array<String>] allowed_pattern
   # @return [Array<Hash>]
   def allowed_registries(allowed_pattern)
-    filter = allowed_pattern == "*" ? ".*" : allowed_pattern.join("|")
+    return [] if allowed_pattern.blank?
 
+    filter = allowed_pattern == "*" ? ".*" : allowed_pattern.join("|")
     registries.select(filter)
   end
 
