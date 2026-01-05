@@ -54,7 +54,7 @@ module Container
           metadata: {
             labels: {
               package_ecosystem: package_ecosystem,
-              project_name: project_name
+              project_name: project_name.tr("/", "_")
             }
           }
         }.deep_merge(YAML.safe_load(pod_yml, symbolize_names: true))
