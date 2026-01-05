@@ -401,7 +401,12 @@ include:
     - export NODE_EXTRA_CA_CERTS=$GITLAB_SSL_CERT_FILE
     - bun run e2e:test
   after_script:
-    - mise exec -- bun run e2e:allure
+    - |
+      mise exec -- bun allure-report-publisher upload gitlab-artifacts \
+        --config allurerc.json \
+        --update-pr comment \
+        --add-summary \
+        --color
   cache:
     - *tools_cache
     - *gem_cache
