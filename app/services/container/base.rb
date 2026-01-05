@@ -16,10 +16,11 @@ module Container
     # @param [String] package_ecosystem
     # @param [String] task_name
     # @param [Array] task_args
-    def initialize(package_ecosystem:, task_name:, task_args: [])
+    def initialize(package_ecosystem:, task_name:, project_name:, task_args: [])
       @package_ecosystem = package_ecosystem
       @task_name = task_name
       @task_args = task_args
+      @project_name = project_name
     end
 
     def call
@@ -28,7 +29,7 @@ module Container
 
     private
 
-    attr_reader :package_ecosystem, :task_name, :task_args
+    attr_reader :package_ecosystem, :task_name, :task_args, :project_name
 
     # Unique name postfix for updater
     #

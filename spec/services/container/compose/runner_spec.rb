@@ -5,7 +5,8 @@ describe Container::Compose::Runner do
     described_class.call(
       package_ecosystem: ecosystem,
       task_name: task_name,
-      task_args: task_args
+      task_args: task_args,
+      project_name: project
     )
   end
 

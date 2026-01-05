@@ -5,7 +5,8 @@ describe Container::Kubernetes::Runner do
     described_class.new(
       package_ecosystem: package_ecosystem,
       task_name: task_name,
-      task_args: task_args
+      task_args: task_args,
+      project_name: project_name
     )
   end
 
@@ -57,7 +58,11 @@ describe Container::Kubernetes::Runner do
 
   let(:pod_hash) do
     {
-      metadata: { name: pod_name, namespace: namespace },
+      metadata: {
+        name: pod_name,
+        namespace: namespace,
+        labels: { package_ecosystem: package_ecosystem, project_name: project_name }
+      },
       spec: {
         containers: [
           {
