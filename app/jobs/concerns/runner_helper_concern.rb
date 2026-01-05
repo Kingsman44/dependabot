@@ -11,8 +11,9 @@ module RunnerHelperConcern
   # @param [String] task_name
   # @param [Array] task_args
   # @return [void]
-  def run_task_in_container(package_ecosystem, task_name, task_args)
+  def run_task_in_container(project_name, package_ecosystem, task_name, task_args)
     container_runner_class.call(
+      project_name: project_name,
       package_ecosystem: package_ecosystem,
       task_name: task_name,
       task_args: task_args

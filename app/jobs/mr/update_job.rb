@@ -132,7 +132,7 @@ module Mr
     #
     # @return [void]
     def recreate_mr
-      run_task_in_container(package_ecosystem, "recreate_mr", [project_name, mr_iid])
+      run_task_in_container(project_name, package_ecosystem, "recreate_mr", [project_name, mr_iid])
     end
   end
 end

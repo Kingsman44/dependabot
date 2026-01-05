@@ -40,7 +40,8 @@ describe Mr::RecreateJob, type: :job do
       expect(container_runner).to have_received(:call).with(
         package_ecosystem: mr.package_ecosystem,
         task_name: "recreate_mr",
-        task_args: [project.name, mr.iid, discussion_id]
+        task_args: [project.name, mr.iid, discussion_id],
+        project_name: project.name
       )
     end
   end

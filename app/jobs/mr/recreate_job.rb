@@ -43,7 +43,7 @@ module Mr
         :warning: `dependabot-gitlab` is recreating merge request. All changes will be overwritten! :warning:
       MSG
 
-      run_task_in_container(package_ecosystem, "recreate_mr", [project_name, mr_iid, discussion_id])
+      run_task_in_container(project_name, package_ecosystem, "recreate_mr", [project_name, mr_iid, discussion_id])
     rescue StandardError => e
       reply_status(":x: `dependabot-gitlab` failed to recreate merge request. :x:\n\n```\n#{e}\n```")
       raise(e)

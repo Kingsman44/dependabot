@@ -50,7 +50,14 @@ module Container
       #
       # @return [Hash]
       def resource_hash
-        @resource_hash ||= YAML.safe_load(pod_yml, symbolize_names: true)
+        @resource_hash ||= {
+          metadata: {
+            labels: {
+              package_ecosystem: package_ecosystem,
+              project_name: project_name
+            }
+          }
+        }.deep_merge(YAML.safe_load(pod_yml, symbolize_names: true))
       end
 
       # Pod template yml
