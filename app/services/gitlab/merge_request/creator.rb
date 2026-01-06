@@ -257,9 +257,14 @@ module Gitlab
       def title_matches?(existing_mr)
         return false if mr.iid == existing_mr.iid
 
-        dep_pattern = "[Bb]ump #{updated_dependency.name} "
+        # Match dependency name followed by space, comma, or end of string.
+        # This handles grouped dependencies (e.g., "bump next, next-auth and next-intl")
+        # while preventing false matches on similar names (e.g., "next" shouldn't match "next-auth")
+        dep_pattern = "[Bb]ump #{Regexp.escape(updated_dependency.name)}(?=[, ]|$)"
         title = existing_mr.title
-        return title.match?(/(#{dep_pattern}).*(in #{dependency_file_dir})$/) if dependency_file_dir != "/"
+        if dependency_file_dir != "/"
+          return title.match?(/(#{dep_pattern}).*(in #{Regexp.escape(dependency_file_dir)})$/)
+        end
 
         title.match?(/#{dep_pattern}/)
       end
