@@ -9,8 +9,7 @@
     "docs:build": "vitepress build docs",
     "docs:serve": "vitepress serve docs",
     "e2e:test": "playwright test",
-    "e2e:install-chrome": "playwright install chromium",
-    "e2e:allure": "allure-report-publisher upload gitlab-artifacts -c allurerc.json --color"
+    "e2e:install-chrome": "playwright install chromium"
   },
   "repository": {
     "type": "git",
