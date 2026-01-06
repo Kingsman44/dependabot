@@ -223,6 +223,59 @@ describe Gitlab::MergeRequest::Creator, :integration do
           "This merge request has been superseded by !#{mr.iid}+"
         ).once
       end
+
+      context "with grouped dependencies (comma-separated names in title)" do
+        let(:superseded_mr) do
+          Gitlab::ObjectifiedHash.new(
+            source_branch: "superseded-branch",
+            title: "Bump #{updated_dependency.name}, other-dep and another-dep in #{config_entry[:directory]}",
+            iid: Faker::Number.number(digits: 10),
+            web_url: "superseded-mr-url"
+          )
+        end
+
+        it "closes old merge request with comma after dependency name" do
+          expect(creator_call).to eq(mr)
+          expect(Gitlab::BranchRemover).to have_received(:call).with(project.name, superseded_mr.source_branch)
+        end
+      end
+
+      context "with security prefix in title" do
+        let(:superseded_mr) do
+          Gitlab::ObjectifiedHash.new(
+            source_branch: "superseded-branch",
+            title: "chore/security(deps): [security] bump #{updated_dependency.name}, " \
+                   "other-dep in #{config_entry[:directory]}",
+            iid: Faker::Number.number(digits: 10),
+            web_url: "superseded-mr-url"
+          )
+        end
+
+        it "closes old merge request with security prefix" do
+          expect(creator_call).to eq(mr)
+          expect(Gitlab::BranchRemover).to have_received(:call).with(project.name, superseded_mr.source_branch)
+        end
+      end
+
+      context "when existing mr has similar but different dependency name" do
+        let(:other_mr) do
+          Gitlab::ObjectifiedHash.new(
+            source_branch: "other-branch",
+            title: "Bump #{updated_dependency.name}-extra from 1.0.0 to 2.0.0",
+            iid: Faker::Number.number(digits: 10),
+            web_url: "other-mr-url"
+          )
+        end
+
+        before do
+          allow(gitlab).to receive(:merge_requests).and_return([other_mr])
+        end
+
+        it "does not close unrelated merge request with similar name" do
+          expect(creator_call).to eq(mr)
+          expect(Gitlab::BranchRemover).not_to have_received(:call)
+        end
+      end
     end
   end
 end

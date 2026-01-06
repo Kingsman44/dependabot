@@ -196,5 +196,44 @@ describe Dependabot::UpdatedDependency do
     it "returns previous versions for all updated dependencies" do
       expect(updated_dependency.previous_versions).to eq("config-2.1.0")
     end
+
+    context "with multiple dependencies in unsorted order" do
+      let(:updated_dependencies) do
+        [
+          Dependabot::Dependency.new(
+            name: "zlib",
+            package_manager: dependency.package_manager,
+            previous_requirements: [],
+            previous_version: "1.0.0",
+            version: "2.0.0",
+            requirements: []
+          ),
+          Dependabot::Dependency.new(
+            name: "alib",
+            package_manager: dependency.package_manager,
+            previous_requirements: [],
+            previous_version: "3.0.0",
+            version: "4.0.0",
+            requirements: []
+          ),
+          Dependabot::Dependency.new(
+            name: "mlib",
+            package_manager: dependency.package_manager,
+            previous_requirements: [],
+            previous_version: "5.0.0",
+            version: "6.0.0",
+            requirements: []
+          )
+        ]
+      end
+
+      it "returns current versions sorted by dependency name" do
+        expect(updated_dependency.current_versions).to eq("alib-4.0.0/mlib-6.0.0/zlib-2.0.0")
+      end
+
+      it "returns previous versions sorted by dependency name" do
+        expect(updated_dependency.previous_versions).to eq("alib-3.0.0/mlib-5.0.0/zlib-1.0.0")
+      end
+    end
   end
 end

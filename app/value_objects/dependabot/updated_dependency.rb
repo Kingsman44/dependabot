@@ -87,14 +87,20 @@ module Dependabot
     #
     # @return [String]
     def current_versions
-      @current_versions ||= updated_dependencies.map { |dep| "#{dep.name}-#{dep.version}" }.join("/")
+      @current_versions ||= updated_dependencies
+                            .sort_by(&:name)
+                            .map { |dep| "#{dep.name}-#{dep.version}" }
+                            .join("/")
     end
 
     # All dependencies being updated with previous versions
     #
     # @return [String]
     def previous_versions
-      @previous_versions ||= updated_dependencies.map { |dep| "#{dep.name}-#{dep.previous_version}" }.join("/")
+      @previous_versions ||= updated_dependencies
+                             .sort_by(&:name)
+                             .map { |dep| "#{dep.name}-#{dep.previous_version}" }
+                             .join("/")
     end
 
     # Allow automerging dependency update
