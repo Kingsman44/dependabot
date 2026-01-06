@@ -9,6 +9,7 @@ include:
 .image_types: &image_types
   - npm
   - bun
+  - conda
   - gomod
   - pip
   - docker

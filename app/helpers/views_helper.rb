@@ -7,6 +7,7 @@ module ViewsHelper
     "nuget" => ".NET",
     "cargo" => "rust",
     "composer" => "php",
+    "conda" => "python",
     "pub" => "dart",
     "mix" => "elixir",
     "gomod" => "go",
