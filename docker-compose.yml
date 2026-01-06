@@ -12,6 +12,7 @@ x-environment: &environment_variables
   # Ecosystem specific image pattern, where package_ecosystem is one of the supported ecosystems:
   #  bundler
   #  npm
+  #  conda
   #  gomod
   #  pip
   #  docker
