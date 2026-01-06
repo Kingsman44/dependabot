@@ -83,6 +83,7 @@
             "bun",
             "gomod",
             "pip",
+            "conda",
             "docker",
             "composer",
             "pub",

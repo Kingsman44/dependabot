@@ -29,6 +29,7 @@ ecosystems = %w[
   core
   bundler
   npm
+  conda
   gomod
   pip
   docker
@@ -123,5 +124,5 @@ results = Parallel.map(images, isolation: true) do |image|
   { success: success, output: output }
 end
 
-puts results.map { |result| result[:output] }.join("\n")
+puts results.map { |result| result[:output] }.join("\n") # rubocop:disable Rails/Pluck
 exit 1 unless results.all? { |result| result[:success] }

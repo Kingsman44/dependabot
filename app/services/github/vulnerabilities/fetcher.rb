@@ -17,6 +17,7 @@ module Github
         DependabotEcosystem::NPM => "NPM",
         DependabotEcosystem::BUN => "NPM",
         DependabotEcosystem::PIP => "PIP",
+        DependabotEcosystem::CONDA => "PIP",
         DependabotEcosystem::UV => "PIP",
         DependabotEcosystem::NUGET => "NUGET",
         DependabotEcosystem::CARGO => "RUST"
