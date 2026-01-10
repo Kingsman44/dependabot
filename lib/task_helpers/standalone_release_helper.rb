@@ -3,8 +3,7 @@
 require_relative "util"
 
 class StandaloneReleaseHelper
-  CI_FILE = ".gitlab-ci.yml"
-  TEMPLATE_FILE = "templates/template.yml"
+  TEMPLATE = "templates/template.yml"
   README = "README.md"
 
   PROJECT = "dependabot-gitlab/dependabot-standalone"
@@ -53,7 +52,7 @@ class StandaloneReleaseHelper
   #
   # @return [String]
   def current_app_version
-    @current_app_version ||= ci_files[CI_FILE].match(/DEPENDABOT_GITLAB_VERSION: (?<tag>\S+)/)[:tag]
+    @current_app_version ||= template.match(/dependabot_gitlab_version:.*?default:\s+(?<tag>\S+)/m)[:tag]
   end
 
   # Current version of standalone repo
@@ -66,11 +65,8 @@ class StandaloneReleaseHelper
   # Files to update app version numbers
   #
   # @return [Hash]
-  def ci_files
-    @ci_files ||= {
-      CI_FILE => gitlab.file_contents(PROJECT, CI_FILE, branch),
-      TEMPLATE_FILE => gitlab.file_contents(PROJECT, TEMPLATE_FILE, branch)
-    }
+  def template
+    @template ||= gitlab.file_contents(PROJECT, TEMPLATE, branch)
   end
 
   # Standalone repo readme
@@ -84,16 +80,15 @@ class StandaloneReleaseHelper
   #
   # @return [Array<Hash>]
   def update_actions
-    ci_files.map do |path, file|
-      {
-        action: "update",
-        file_path: path,
-        content: file.gsub(current_app_version, release_app_version)
-      }
-    end.push({
+    [{
       action: "update",
-      file_path: README,
-      content: readme.gsub(current_standalone_version, standalone_release_version)
-    })
+      file_path: TEMPLATE,
+      content: template.gsub(current_app_version, release_app_version)
+    },
+     {
+       action: "update",
+       file_path: README,
+       content: readme.gsub(current_standalone_version, standalone_release_version)
+     }]
   end
 end
