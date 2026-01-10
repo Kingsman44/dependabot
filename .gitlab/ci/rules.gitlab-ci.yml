@@ -418,11 +418,11 @@
   rules:
     - <<: *fork
       when: never
+    - <<: *version_update
+      when: never
     - <<: *web
       variables:
         MANUAL_DEPLOY: "true"
-    - <<: *version_update
-      when: never
     - <<: *auto_deploy_disabled
     - <<: *mr
       changes: *tf_changes
