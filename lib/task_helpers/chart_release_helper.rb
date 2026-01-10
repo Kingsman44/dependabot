@@ -23,7 +23,6 @@ class ChartReleaseHelper
     logger.info("Updating app version to #{new_numeric_version}")
     update_version
     create_merge_request
-    merge
   end
 
   private
@@ -59,22 +58,6 @@ class ChartReleaseHelper
       target_branch: "main",
       remove_source_branch: true
     )
-  end
-
-  # Merge MR when pipeline succeeds
-  #
-  # @return [void]
-  def merge
-    return logger.error("Missing merge request info") unless mr
-
-    logger.info(merge_attempts.zero? ? " setting merge request to merge when pipeline succeeds" : "  retrying")
-    sleep(5) # wait for mr and the pipeline to be created
-    gitlab.accept_merge_request(chart_repo, mr.iid, merge_when_pipeline_succeeds: true)
-  rescue Gitlab::Error::MethodNotAllowed => e
-    logger.warn("  auto-merge failed: #{e.message}.")
-    @merge_attempts += 1
-
-    merge_attempts < 3 ? retry : raise(e)
   end
 
   # Branch name
