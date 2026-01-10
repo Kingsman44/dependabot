@@ -25,7 +25,13 @@ The migration is split into two phases:
 
 ## Upgrade Process
 
-### Step 1: Export Data (Before Upgrading)
+### Step 1: App version
+
+Ensure you are running last pre-v4 release `v3.76.0-alpha.1` before starting migration.
+
+For kubernetes deployments, update chart version to `3.16.0` and set app version to `v3.76.0-alpha.1`.
+
+### Step 2: Export Data (Before Upgrading)
 
 Run this export task while still on a pre-v4 version with MongoDB:
 
@@ -54,13 +60,13 @@ This will create JSON files in `tmp/migration_data/`:
 cp -r tmp/migration_data /path/to/backup/migration_data_$(date +%Y%m%d)
 ```
 
-### Step 2: Upgrade to v4
+### Step 3: Upgrade to v4
 
 Deploy the v4 version of the application with PostgreSQL configured:
 
 1. Update your deployment to use the v4 version
 
-### Step 3: Import Data (After Upgrading)
+### Step 4: Import Data (After Upgrading)
 
 Once v4 is deployed and running using Postgresql database, import the data:
 
@@ -77,7 +83,7 @@ bundle exec rake migration:json_to_postgres[path_to_migration_files,true]
 
 Migration will check if SETTINGS__GITHUB_ACCESS_TOKEN is set. If it is present, a copy of GitHub Advisory Database will be created first and migration will attempt to import vulnerability issue data.
 
-### Step 4: Post-Migration Configuration
+### Step 5: Post-Migration Configuration
 
 After successful migration:
 
