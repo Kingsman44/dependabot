@@ -27,6 +27,7 @@ class TestContainers
     def start!
       return if skip_container_setup?
 
+      # rubocop:disable RSpec/Output
       puts "Starting test containers..."
 
       postgres_container.start.tap do |postgres|
@@ -37,6 +38,7 @@ class TestContainers
       end
 
       puts "Test containers started."
+      # rubocop:enable RSpec/Output
     end
 
     def stop!
