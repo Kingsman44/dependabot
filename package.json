@@ -40,7 +40,7 @@
     "@types/tmp": "^0.2.6",
     "allure-js-commons": "^3.4.3",
     "allure-playwright": "3.4.2",
-    "allure-report-publisher": "^5.0.0-alpha.5",
+    "allure-report-publisher": "^5.0.0",
     "axios": "^1.13.2",
     "concurrently": "^9.2.1",
     "copilot": "^0.0.2",
