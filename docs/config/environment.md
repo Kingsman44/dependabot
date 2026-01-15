@@ -29,6 +29,7 @@ Following environment variables are used for database connection configuration:
 - `DB_USERNAME` - PostgreSQL username
 - `DB_PASSWORD` - PostgreSQL password
 - `DB_NAME` - database name
+- `DB_CACHE_NAME` - cache database name
 
 ## Application
 
