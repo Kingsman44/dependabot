@@ -1,3 +1,37 @@
+## 4.0.1-alpha.1 (2026-01-15)
+
+### ⚠️ Security updates (1 change)
+
+- [Bump vite from 7.3.0 to 7.3.1](dependabot-gitlab/dependabot@40a57689bd25966c3a6f985da245ad2cb6c08d9e) by @dependabot. See merge request dependabot-gitlab/dependabot!4332
+
+### 🐞 Bug Fixes (1 change)
+
+- [Add config option for cache database](dependabot-gitlab/dependabot@0fa6fad468ee6b58ee1182160dda5ab5a68c3f08) by @DerKnerd. See merge request dependabot-gitlab/dependabot!4331
+
+### 📦 Dependency updates (4 changes)
+
+- [Bump sentry-rails from 6.2.0 to 6.3.0](dependabot-gitlab/dependabot@97ecec33dfbe66a600ea0d3a05ca335a0f0ec35c) by @dependabot. See merge request dependabot-gitlab/dependabot!4335
+- [Bump bootsnap from 1.20.1 to 1.21.0](dependabot-gitlab/dependabot@ee6156531a0adbf23183230d76d3eaefa73b61e7) by @dependabot. See merge request dependabot-gitlab/dependabot!4330
+- [Bump sass from 1.97.1 to 1.97.2](dependabot-gitlab/dependabot@aed5124a71dd829572011391497b8af4be4f1132) by @dependabot. See merge request dependabot-gitlab/dependabot!4329
+- [Update docker Docker tag to v29.1.4](dependabot-gitlab/dependabot@aa2d82402f2a43b71118fbcc0eb46872a76c2c44) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4323
+
+### 📦🔧 Development dependency updates (6 changes)
+
+- [Bump git from 4.2.0 to 4.3.0](dependabot-gitlab/dependabot@61b68f6729c02b38c3a3b25fa844c15d742b6037) by @dependabot. See merge request dependabot-gitlab/dependabot!4336
+- [Bump prettier from 3.7.4 to 3.8.0](dependabot-gitlab/dependabot@7113249fc33241b935bd4c5cd90fbeb0c0af5da6) by @dependabot. See merge request dependabot-gitlab/dependabot!4334
+- [Bump allure-js-commons from 3.4.3 to 3.4.4](dependabot-gitlab/dependabot@d3e19fd67d6751f2806b71bd323a7916f48f6944) by @dependabot. See merge request dependabot-gitlab/dependabot!4333
+- [Bump typescript-eslint from 8.52.0 to 8.53.0](dependabot-gitlab/dependabot@34582cab1aa92b7c5914960c2106412b11c3e6f3) by @dependabot. See merge request dependabot-gitlab/dependabot!4326
+- [Bump git from 4.1.0 to 4.2.0](dependabot-gitlab/dependabot@6f677e45cf9688ddd8ec2fba61c4b193dc3aab65) by @dependabot. See merge request dependabot-gitlab/dependabot!4325
+- [Bump allure-report-publisher from 5.0.0-alpha.5 to 5.0.0](dependabot-gitlab/dependabot@4e42595741335e824eb28610272e597f52d2f92e) by @dependabot. See merge request dependabot-gitlab/dependabot!4324
+
+### 📄 Documentation updates (1 change)
+
+- [Document cache database name configuration variable](dependabot-gitlab/dependabot@3140efbeca2bfa7d8fe10f6b8287b859b23f7eaf) by @andrcuns.
+
+### 🚀 Deployment changes (1 change)
+
+- [Update dependency helm to v4.0.5](dependabot-gitlab/dependabot@361e4268789805b5897a639c8dd05818535cbd3e) by @dependabot-bot. See merge request dependabot-gitlab/dependabot!4337
+
 ## 4.0.0-alpha.1 (2026-01-10)
 
 ### 💥 Breaking changes (1 change)
