@@ -1,3 +1,10 @@
+## 4.1.0-alpha.1 (2026-01-16)
+
+### 📦 Dependency updates (2 changes)
+
+- [Bump dependabot-omnibus from 0.356.0 to 0.357.0](dependabot-gitlab/dependabot@0c8a0139552d6deb4c5fe05965dae4ec08853a3e) by @dependabot. See merge request dependabot-gitlab/dependabot!4339
+- [Bump rails from 8.1.1 to 8.1.2](dependabot-gitlab/dependabot@bcb1e5100fade4ffa7ac1a1878e336580c3d2382) by @dependabot. See merge request dependabot-gitlab/dependabot!4338
+
 ## 4.0.1-alpha.1 (2026-01-15)
 
 ### ⚠️ Security updates (1 change)
