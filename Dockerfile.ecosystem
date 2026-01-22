@@ -1,4 +1,4 @@
-#syntax=docker/dockerfile:1.20-labs
+#syntax=docker/dockerfile:1.21-labs
 
 ARG BASE_IMAGE=registry.gitlab.com/dependabot-gitlab/core-images/bundler:latest
 ARG ECOSYSTEM=bundler
