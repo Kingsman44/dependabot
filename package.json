@@ -38,7 +38,7 @@
     "@types/js-yaml": "^4.0.9",
     "@types/node": "^25.0.8",
     "@types/tmp": "^0.2.6",
-    "allure-js-commons": "^3.4.4",
+    "allure-js-commons": "^3.4.5",
     "allure-playwright": "3.4.2",
     "allure-report-publisher": "^5.0.1",
     "axios": "^1.13.2",
