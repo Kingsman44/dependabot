@@ -1,3 +1,28 @@
+## 4.2.0-alpha.1 (2026-01-23)
+
+### 📦 Dependency updates (4 changes)
+
+- [Bump dependabot-omnibus from 0.357.0 to 0.358.0](dependabot-gitlab/dependabot@de122b0192bb00c95f3a1f9ee0d0ffd840cdb33a) by @dependabot. See merge request dependabot-gitlab/dependabot!4355
+- [Bump bootsnap from 1.21.0 to 1.21.1](dependabot-gitlab/dependabot@b651bdfc0b4b8c525f4cb8851ce19a710469704b) by @dependabot. See merge request dependabot-gitlab/dependabot!4349
+- [Bump puma from 7.1.0 to 7.2.0](dependabot-gitlab/dependabot@edc4868ea620921020195968d79ae8b926611903) by @dependabot. See merge request dependabot-gitlab/dependabot!4347
+- [Update docker Docker tag to v29.1.5](dependabot-gitlab/dependabot@304c43b207a8cbcd736ac89619f2cdbb1c3badb2) by @dependabot. See merge request dependabot-gitlab/dependabot!4344
+
+### 📦🔧 Development dependency updates (8 changes)
+
+- [Bump @types/node from 25.0.8 to 25.0.9](dependabot-gitlab/dependabot@bd9de80eec4602a0661df6e5aa568ba8fb7f767b) by @dependabot. See merge request dependabot-gitlab/dependabot!4354
+- [Bump httparty from 0.24.0 to 0.24.2](dependabot-gitlab/dependabot@29fb485b4eba884ae35e1010168f48cc26cbf976) by @dependabot. See merge request dependabot-gitlab/dependabot!4351
+- [Bump faker from 3.5.3 to 3.6.0](dependabot-gitlab/dependabot@288eb479066f33c585d70cca56afc6a7793a99b5) by @dependabot. See merge request dependabot-gitlab/dependabot!4350
+- [Bump allure-js-commons from 3.4.4 to 3.4.5](dependabot-gitlab/dependabot@1dcfa7668641951b7f3c2124823476c695749fed) by @dependabot. See merge request dependabot-gitlab/dependabot!4348
+- [Bump @types/node from 25.0.6 to 25.0.8](dependabot-gitlab/dependabot@b1374ce1468702aae23c19a2c5411a48fb4c20ea) by @dependabot. See merge request dependabot-gitlab/dependabot!4346
+- [Bump allure-report-publisher from 5.0.0 to 5.0.1](dependabot-gitlab/dependabot@f2ce1278335f2757135bfaffdeb2d99b7a8ea73e) by @dependabot. See merge request dependabot-gitlab/dependabot!4343
+- [Bump @types/node from 25.0.3 to 25.0.6](dependabot-gitlab/dependabot@33df03d7a1ff3d665e003039ab52399ff1573f0a) by @dependabot. See merge request dependabot-gitlab/dependabot!4342
+- [Bump pry-byebug from 3.11.0 to 3.12.0](dependabot-gitlab/dependabot@6ff8f17a7ad5b1c3e6d5646a4d5b631476f9d7e9) by @dependabot. See merge request dependabot-gitlab/dependabot!4341
+
+### 🚀 Deployment changes (2 changes)
+
+- [Update dependency helm to v4.1.0](dependabot-gitlab/dependabot@476fdbc53b0d4299a2af9256c9a678137be93f32) by @dependabot. See merge request dependabot-gitlab/dependabot!4352
+- [Bump gitlab-org/cluster-integration/gitlab-agent/agentk in /deploy/agent](dependabot-gitlab/dependabot@1791a7ef6f354f07c8e81f44a29a6d4a0f09bf83) by @dependabot. See merge request dependabot-gitlab/dependabot!4340
+
 ## 4.1.0-alpha.1 (2026-01-16)
 
 ### 📦 Dependency updates (2 changes)
