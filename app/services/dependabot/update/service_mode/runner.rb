@@ -29,7 +29,13 @@ module Dependabot
         def sync_config
           return if AppConfig.integrated?
 
-          project.configuration = fetch_config
+          new_config = fetch_config
+          configuration = Configuration.find_by!(project_id: project.id)
+          configuration.update!(
+            forked: new_config.forked,
+            updates: new_config.updates,
+            registries: new_config.registries
+          )
         end
 
         # Persisted project
