@@ -4,6 +4,8 @@
 #USAGE arg "<version_component>" help="Version component to bump" {
 #USAGE choices "patch" "minor" "major"
 #USAGE }
+#USAGE flag "--user-name <user_name>" help="Git user name for committing version bump" default="ci"
+#USAGE flag "--user-email <user_email>" help="Git user email for committing version bump"
 
 set -e
 
@@ -14,7 +16,7 @@ version_component=${usage_version_component}
 title "Validating auto-bump conditions"
 bundle exec rake "release:check_auto_version_bump[$version_component]" || exit 3
 
-setup_git
+setup_git "${usage_user_name}" "${usage_user_email:-$GIT_USER_EMAIL}"
 
 title "Bumping version component: $version_component"
 bundle exec rake "release:app[$version_component]"

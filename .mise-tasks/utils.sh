@@ -46,18 +46,6 @@ function docker_login() {
   echo "$CI_REGISTRY_PASSWORD" | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
 }
 
-function setup_git_user() {
-  if [ -z "${GITLAB_USER_EMAIL}" ]; then
-    warn "GITLAB_USER_EMAIL is not present!"
-    warn "Using default email 'ci@example.com'"
-    warn "You may need to remove valid user validation under 'Repository > Push rules' settings"
-    GITLAB_USER_EMAIL="ci@example.com"
-  fi
-  git config --global user.name "CI"
-  git config --global user.email "$GITLAB_USER_EMAIL"
-  success "Successfully set git user to 'CI <$GITLAB_USER_EMAIL>'"
-}
-
 function setup_git() {
   local ref=${CI_MERGE_REQUEST_SOURCE_BRANCH_NAME:-$CI_COMMIT_BRANCH}
 
@@ -73,7 +61,18 @@ function setup_git() {
   fi
 
   info "Setting up git user"
-  setup_git_user
+  local user_name="${1}"
+  local user_email="${2}"
+
+  if [ -z "${user_email}" ]; then
+    warn "Git user email is not set!"
+    warn "Using default email 'ci@example.com'"
+    warn "You may need to remove valid user validation under 'Repository > Push rules' settings"
+    user_email="ci@example.com"
+  fi
+  git config --global user.name "$user_name"
+  git config --global user.email "$user_email"
+  success "Successfully set git user to '$user_name <$user_email>'"
 
   info "Setting origin to 'gitlab.com/${CI_MERGE_REQUEST_SOURCE_PROJECT_PATH:-$CI_PROJECT_PATH}'"
   git remote set-url origin "https://git-push-token:${GIT_PUSH_TOKEN}@gitlab.com/${CI_MERGE_REQUEST_SOURCE_PROJECT_PATH:-$CI_PROJECT_PATH}.git"

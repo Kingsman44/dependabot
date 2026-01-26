@@ -547,7 +547,7 @@ include:
   variables:
     GIT_PUSH_TOKEN: $RELEASE_ACCESS_TOKEN
   script:
-    - mise ci:bump-version $VERSION_COMPONENT || exit $?
+    - mise ci:bump-version $VERSION_COMPONENT --user-name "$RELEASE_USER_NAME" --user-email "$RELEASE_USER_EMAIL" || exit $?
   interruptible: false
   allow_failure:
     exit_codes:
