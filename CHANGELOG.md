@@ -1,3 +1,22 @@
+## 4.2.1-alpha.1 (2026-01-26)
+
+### ⚠️ Security updates (1 change)
+
+- [[Security] Bump @hotwired/turbo from 8.0.20 to 8.0.21](dependabot-gitlab/dependabot@99529cec20439612cb84f61dc159cb6a03e57554) by @dependabot. See merge request dependabot-gitlab/dependabot!4358
+
+### 🐞 Bug Fixes (1 change)
+
+- [Fix: Update configuration directly instead of relying on autosave](dependabot-gitlab/dependabot@f68ab5e63e2c9d7f341eb255f03e60734c3a30bb) by @andrcuns. See merge request dependabot-gitlab/dependabot!4361
+
+### 📦🔧 Development dependency updates (2 changes)
+
+- [Bump globals from 17.0.0 to 17.1.0](dependabot-gitlab/dependabot@7792996dd14dad9b0d0d0685794c60cd3aee447f) by @dependabot. See merge request dependabot-gitlab/dependabot!4360
+- [Bump @playwright/test from 1.57.0 to 1.58.0](dependabot-gitlab/dependabot@54b7bf817709c469c9e1a629d3251271d2b6fbb0) by @dependabot. See merge request dependabot-gitlab/dependabot!4359
+
+### 🚀 Deployment changes (1 change)
+
+- [Bump gitlab-org/cluster-integration/gitlab-agent/agentk in /deploy/agent](dependabot-gitlab/dependabot@3f4a3f99e6856a84b033c0e97b867260978d0671) by @dependabot. See merge request dependabot-gitlab/dependabot!4356
+
 ## 4.2.0-alpha.1 (2026-01-23)
 
 ### 📦 Dependency updates (4 changes)
