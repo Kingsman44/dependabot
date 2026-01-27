@@ -73,6 +73,7 @@
 .doc_changes: &doc_changes
   - docs/**/*
   - bun.lock
+  - Gemfile.lock
   - app/api/v2/**/*.rb
 
 .tf_changes: &tf_changes
