@@ -5,7 +5,7 @@ source "https://rubygems.org"
 ruby "~> 3.4"
 
 gem "activerecord-nulldb-adapter", "~> 1.2", require: false # nulldb adapter for standalone mode
-gem "anyway_config", "~> 2.7"
+gem "anyway_config", "~> 2.8"
 gem "bcrypt", "~> 3.1"
 gem "bootsnap", "~> 1.21", require: false
 gem "dependabot-omnibus", "0.358.0"
