@@ -1,3 +1,25 @@
+## 4.3.0-alpha.1 (2026-01-30)
+
+### 📦 Dependency updates (4 changes)
+
+- [Bump dependabot-omnibus from 0.358.0 to 0.359.0](dependabot-gitlab/dependabot@91fd824d39fdcb79d657854037abefc7c135201e) by @dependabot. See merge request dependabot-gitlab/dependabot!4382
+- [Bump anyway_config from 2.7.2 to 2.8.0](dependabot-gitlab/dependabot@3502def1b58e2a0719d6379002d3255d0042083f) by @dependabot. See merge request dependabot-gitlab/dependabot!4379
+- [Bump sass from 1.97.2 to 1.97.3](dependabot-gitlab/dependabot@f81f55d8fa5aacca7f2121282604b2afaf92fa78) by @dependabot. See merge request dependabot-gitlab/dependabot!4376
+- [Bump grape from 3.0.1 to 3.1.0](dependabot-gitlab/dependabot@87c57b2fe5b3509c3f000ab60dea4d0df360fcb3) by @dependabot. See merge request dependabot-gitlab/dependabot!4363
+
+### 📦🔧 Development dependency updates (6 changes)
+
+- [Bump prettier from 3.8.0 to 3.8.1](dependabot-gitlab/dependabot@8ab16fb30501131efb3ce871e5c07adb326c15bd) by @dependabot. See merge request dependabot-gitlab/dependabot!4378
+- [Bump @types/node from 25.0.9 to 25.1.0](dependabot-gitlab/dependabot@81f8338812fa25af5c09feed24a5657949079111) by @dependabot. See merge request dependabot-gitlab/dependabot!4377
+- [Bump globals from 17.1.0 to 17.2.0](dependabot-gitlab/dependabot@f7a381cacb460af9d046713fdc0e465e229e578d) by @dependabot. See merge request dependabot-gitlab/dependabot!4372
+- [Bump solargraph from 0.58.1 to 0.58.2](dependabot-gitlab/dependabot@d1fb249b90a57879f435a08983e908e1fecb8645) by @dependabot. See merge request dependabot-gitlab/dependabot!4369
+- [Bump vue from 3.5.26 to 3.5.27](dependabot-gitlab/dependabot@71ff89e92325ff05c0c05deff9da738d08491f4f) by @dependabot. See merge request dependabot-gitlab/dependabot!4365
+- [Bump typescript-eslint from 8.53.0 to 8.54.0](dependabot-gitlab/dependabot@c8d7f7e70cf1aecc89b4cacba27ac0f875f104eb) by @dependabot. See merge request dependabot-gitlab/dependabot!4364
+
+### 🔧 CI changes (1 change)
+
+- [Build docs on gem dependency changes](dependabot-gitlab/dependabot@a5df4d1cd220fa7e7d59e7d3e05dc054ebeb8d05) by @andrcuns. See merge request dependabot-gitlab/dependabot!4367
+
 ## 4.2.1-alpha.1 (2026-01-26)
 
 ### ⚠️ Security updates (1 change)
