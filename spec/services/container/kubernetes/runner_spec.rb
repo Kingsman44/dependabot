@@ -123,4 +123,37 @@ describe Container::Kubernetes::Runner do
       expect(client).not_to have_received(:delete_pod)
     end
   end
+
+  context "with too long project name (64+ characters)" do
+    let(:project_name) { "infra/aws-1234567890123456789012345/aws-1234567890123456789012345-terraform" }
+
+    # label must be no more than 63 characters
+    let(:truncated_project_name) { "infra_aws-1234567890123456789012345_aws-12345678901234567890123" }
+
+    let(:pod_hash) do
+      {
+        metadata: {
+          name: pod_name,
+          namespace: namespace,
+          labels: { package_ecosystem: package_ecosystem, project_name: truncated_project_name }
+        },
+        spec: {
+          containers: [
+            {
+              image: "image/#{package_ecosystem}",
+              args: ["rake", "dependabot:#{task_name}[#{project_name},#{package_ecosystem},#{directory}]"]
+            }
+          ]
+        }
+      }
+    end
+
+    it "finishes update and removes container", :aggregate_failures do
+      runner.call
+
+      expect(client).to have_received(:create_pod) { |arg| expect(arg.to_h).to eq(pod_hash) }
+      expect(client).to have_received(:get_pod_log).with(pod_name, namespace)
+      expect(client).to have_received(:delete_pod)
+    end
+  end
 end
