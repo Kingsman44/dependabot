@@ -69,7 +69,12 @@ describe Dependabot::Files::Fetcher do
       .and_return(Dependabot::Bundler::FileFetcher)
 
     allow(Dependabot::Bundler::FileFetcher).to receive(:new)
-      .with(source: source, repo_contents_path: repo_contents_path, credentials: credentials)
+      .with(
+        source: source,
+        repo_contents_path: repo_contents_path,
+        credentials: credentials,
+        update_config: an_instance_of(Dependabot::Config::UpdateConfig)
+      )
       .and_return(fetcher)
   end
 
@@ -120,7 +125,12 @@ describe Dependabot::Files::Fetcher do
         .with(repo: project.name, directories: directories, directory: nil, branch: nil)
         .and_return(source)
       allow(Dependabot::Bundler::FileFetcher).to receive(:new)
-        .with(source: default_source, repo_contents_path: repo_contents_path, credentials: credentials)
+        .with(
+          source: default_source,
+          repo_contents_path: repo_contents_path,
+          credentials: credentials,
+          update_config: an_instance_of(Dependabot::Config::UpdateConfig)
+        )
         .and_return(default_fetcher)
 
       # Create mock repo structure and mock source and fetcher objects for each entry
@@ -138,7 +148,12 @@ describe Dependabot::Files::Fetcher do
           .with(repo: project.name, directory: dir, directories: nil, branch: nil)
           .and_return(src)
         allow(Dependabot::Bundler::FileFetcher).to receive(:new)
-          .with(source: src, repo_contents_path: repo_contents_path, credentials: credentials)
+          .with(
+            source: src,
+            repo_contents_path: repo_contents_path,
+            credentials: credentials,
+            update_config: an_instance_of(Dependabot::Config::UpdateConfig)
+          )
           .and_return(ff)
       end
     end
