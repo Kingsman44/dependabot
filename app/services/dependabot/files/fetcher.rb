@@ -106,7 +106,8 @@ module Dependabot
             branch: config_entry[:branch],
             directory: directory,
             directories: directories
-          )
+          ),
+          update_config: Dependabot::Config::UpdateConfig.new(exclude_paths: config_entry[:exclude_paths])
         )
       end
     end

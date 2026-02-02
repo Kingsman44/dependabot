@@ -40,6 +40,7 @@ module Dependabot
           assignees: opts[:assignees],
           reviewers: opts[:reviewers],
           approvers: opts[:approvers],
+          exclude_paths: opts[:"exclude-paths"],
           custom_labels: opts[:labels],
           registries: opts[:registries] || "*",
           versioning_strategy: versioning_strategy(opts[:"versioning-strategy"]),
