@@ -60,6 +60,7 @@ Following configuration options are currently supported based on deploy mode:
 | `vulnerability-alerts`              | :white_check_mark: | :white_check_mark:    |
 | `directories`                       | :white_check_mark: | :white_check_mark:    |
 | `cooldown`                          | :white_check_mark: | :white_check_mark:    |
+| `exclude-paths`                     | :white_check_mark: | :white_check_mark:    |
 | `schedule.*`                        | :white_check_mark: | :x:                   |
 | `groups`                            | :x:                | :x:                   |
 | `multi-ecosystem-groups`            | :x:                | :x:                   |

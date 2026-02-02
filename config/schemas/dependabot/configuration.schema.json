@@ -113,6 +113,16 @@
             "description": "Directories containing the package manager files."
           }
         },
+        "exclude-paths": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "Paths excluded from dependency scanning.",
+            "examples": [
+              "example-directory/**"
+            ]
+          }
+        },
         "name": {
           "type": "string",
           "description": "Name of the config entry. Used in standalone mode to identify the config entry.",
