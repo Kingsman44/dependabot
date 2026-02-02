@@ -21,7 +21,8 @@ describe Dependabot::JobJsonCreator do
         "allowed-updates": allow_conf,
         "package-manager": package_manager,
         experiments: {
-          enable_shared_helpers_command_timeout: true
+          enable_shared_helpers_command_timeout: true,
+          enable_exclude_paths_subdirectory_manifest_files: true
         },
         source: {
           provider: "gitlab",
