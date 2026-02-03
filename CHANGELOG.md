@@ -1,3 +1,38 @@
+## 4.4.0-alpha.1 (2026-02-03)
+
+### 🚀 New features (1 change)
+
+- [Support exclude-path config option](dependabot-gitlab/dependabot@0784587e2c61680033f525fcb4bde0035fcb0a15) by @vitezslav.novy-ipf. See merge request dependabot-gitlab/dependabot!4381
+
+### 🐞 Bug Fixes (1 change)
+
+- [Fixed invalid value: "TOO_LONG_PROJECT_PATH": must be no more than 63 characters](dependabot-gitlab/dependabot@0125fdecb1f47e76240cb7cabc49e539f5c9e2f3) by @sue445. See merge request dependabot-gitlab/dependabot!4386
+
+### 📦 Dependency updates (2 changes)
+
+- [Bump bootsnap from 1.21.1 to 1.22.0](dependabot-gitlab/dependabot@63e8edce7c1aa24ba23df365b459ccf5bd4a750a) by @dependabot. See merge request dependabot-gitlab/dependabot!4391
+- [Update docker Docker tag to v29.2.0](dependabot-gitlab/dependabot@21c00ecf66c342b4d547050a40fa28e1e4ba1dcc) by @dependabot. See merge request dependabot-gitlab/dependabot!4380
+
+### 📦🔧 Development dependency updates (7 changes)
+
+- [Bump allure-report-publisher from 5.0.1 to 5.0.2](dependabot-gitlab/dependabot@ece1bc91cb212d43796a60a5b091db82fd6bbb48) by @dependabot. See merge request dependabot-gitlab/dependabot!4394
+- [Bump dependabot-gitlab/ci-images/gogs in /.devcontainer](dependabot-gitlab/dependabot@48505a080b3fd0371f12ee9b74322777eb47bc32) by @dependabot. See merge request dependabot-gitlab/dependabot!4393
+- [Bump rubocop from 1.82.1 to 1.84.0](dependabot-gitlab/dependabot@dcd106fac947e4749f4a462a9b5cc6fa8978cde0) by @dependabot. See merge request dependabot-gitlab/dependabot!4373
+- [Bump globals from 17.2.0 to 17.3.0](dependabot-gitlab/dependabot@056e5d4334b04f04d053d95a02e83beef9c2499a) by @dependabot. See merge request dependabot-gitlab/dependabot!4389
+- [Bump axios from 1.13.2 to 1.13.3](dependabot-gitlab/dependabot@8a8ad694420a8963a4de5df45e72f9eee7900c58) by @dependabot. See merge request dependabot-gitlab/dependabot!4388
+- [Bump @types/node from 25.1.0 to 25.2.0](dependabot-gitlab/dependabot@b5029067feb6c589cc45a475a38a54770b881270) by @dependabot. See merge request dependabot-gitlab/dependabot!4387
+- [Bump docker-compose from 1.3.0 to 1.3.1](dependabot-gitlab/dependabot@3247679214eac6380a47c25df4cd870f94a5a65b) by @dependabot. See merge request dependabot-gitlab/dependabot!4384
+
+### 🔧 CI changes (3 changes)
+
+- [Add explicit MR rule to workflow for fork pipelines](dependabot-gitlab/dependabot@4642bfb8325533a5b9807ffae6374c6b15d89b46) by @andrcuns. See merge request dependabot-gitlab/dependabot!4392
+- [Update registry.gitlab.com/dependabot-gitlab/ci-images/gogs Docker tag to v0.14](dependabot-gitlab/dependabot@831bc5ea2faa05b6d3704a4ff6e229f054dd19d3) by @dependabot. See merge request dependabot-gitlab/dependabot!4390
+- [Update docker Docker tag to v29.2](dependabot-gitlab/dependabot@f475b01f7bc2e4a6c2b55a1e3fff512fc2393a81) by @dependabot. See merge request dependabot-gitlab/dependabot!4375
+
+### 🚀 Deployment changes (1 change)
+
+- [Update dependency terraform to v1.14.4](dependabot-gitlab/dependabot@40a27bcd54401b186f8df32306182a14b347a960) by @dependabot. See merge request dependabot-gitlab/dependabot!4374
+
 ## 4.3.0-alpha.1 (2026-01-30)
 
 ### 📦 Dependency updates (4 changes)
