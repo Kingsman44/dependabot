@@ -10,7 +10,7 @@ gem "bcrypt", "~> 3.1"
 gem "bootsnap", "~> 1.22", require: false
 gem "dependabot-omnibus", "0.359.0"
 gem "good_job", "~> 4.13.1"
-gem "grape", "~> 3.0"
+gem "grape", "~> 3.1"
 gem "grape-entity", "~> 1.0"
 gem "grape-kaminari", "~> 0.4.5"
 gem "grape-swagger", "~> 2.1"
