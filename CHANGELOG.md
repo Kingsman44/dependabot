@@ -1,3 +1,17 @@
+## 4.5.0-alpha.1 (2026-02-05)
+
+### 📦 Dependency updates (4 changes)
+
+- [Bump dependabot-omnibus from 0.359.0 to 0.360.0](dependabot-gitlab/dependabot@bf202545c676ce604ebd80594371b024171c32d1) by @dependabot. See merge request dependabot-gitlab/dependabot!4400
+- [Bump @hotwired/turbo from 8.0.21 to 8.0.22](dependabot-gitlab/dependabot@e2a0c75b31ff28cde5c75feed9daf3b0be26f167) by @dependabot. See merge request dependabot-gitlab/dependabot!4398
+- [Bump grape from 3.0.1 to 3.1.1](dependabot-gitlab/dependabot@bc7b30260df5eb7afff911d304568ea43e5c3ed2) by @dependabot. See merge request dependabot-gitlab/dependabot!4385
+- [Update docker Docker tag to v29.2.1](dependabot-gitlab/dependabot@7851f8b6adb651620b65c9fd6a2156b0adead4b2) by @dependabot. See merge request dependabot-gitlab/dependabot!4395
+
+### 📦🔧 Development dependency updates (2 changes)
+
+- [Bump axios from 1.13.3 to 1.13.4](dependabot-gitlab/dependabot@4d2f8bd56aa9b4df1fc4271b1e7e81f01374758f) by @dependabot. See merge request dependabot-gitlab/dependabot!4397
+- [Bump allure-report-publisher from 5.0.1 to 5.0.2](dependabot-gitlab/dependabot@ece1bc91cb212d43796a60a5b091db82fd6bbb48) by @dependabot. See merge request dependabot-gitlab/dependabot!4394
+
 ## 4.4.0-alpha.1 (2026-02-03)
 
 ### 🚀 New features (1 change)
