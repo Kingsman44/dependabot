@@ -6,7 +6,7 @@
       "name": "dependabot-gitlab",
       "dependencies": {
         "@hotwired/stimulus": "^3.2.2",
-        "@hotwired/turbo": "^8.0.21",
+        "@hotwired/turbo": "^8.0.22",
         "@js-from-routes/client": "^1.0.4",
         "@popperjs/core": "^2.11.8",
         "bootstrap": "^5.3.8",
@@ -346,7 +346,7 @@
 
     "@hotwired/stimulus": ["@hotwired/stimulus@3.2.2", "", {}, "sha512-eGeIqNOQpXoPAIP7tC1+1Yc1yl1xnwYqg+3mzqxyrbE5pg5YFBZcA6YoTiByJB6DKAEsiWtl6tjTJS4IYtbB7A=="],
 
-    "@hotwired/turbo": ["@hotwired/turbo@8.0.21", "", {}, "sha512-fJTv3JnzFHeDxBb23esZSOhT4r142xf5o3lKMFMvzPC6AllkqbBKk5Yb31UZhtIsKQCwmO/pUQrtTUlYl5CHAQ=="],
+    "@hotwired/turbo": ["@hotwired/turbo@8.0.22", "", {}, "sha512-A7M8vBgsmZ8W55IOEhTN7o0++zaJTavyGa1DW1rt+/b4VTr8QUWC/zu8wxMmwqvczaOe1nI/MkMq4lm2NmiHPg=="],
 
     "@humanfs/core": ["@humanfs/core@0.19.1", "", {}, "sha512-5DyQ4+1JEUzejeK1JGICcideyfUbGixgS9jNgex5nqkW+cY7WZhxBigmieN5Qnw9ZosSNVC9KQKyb+GUaGyKUA=="],
 
