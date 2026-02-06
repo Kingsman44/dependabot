@@ -21,6 +21,18 @@ module Container
         delete_pod
       end
 
+      # Normalize string for kubernetes label value
+      #
+      # @param [String] str
+      #
+      # @return [String]
+      def self.normalize_label(str)
+        ret = str.tr("/", "_").slice(0, 63)
+
+        # label must end with an alphanumeric character
+        ret.gsub(/[-_]+$/, "")
+      end
+
       private
 
       attr_reader :container_startup_timeout
@@ -54,7 +66,7 @@ module Container
           metadata: {
             labels: {
               package_ecosystem: package_ecosystem,
-              project_name: project_name.tr("/", "_").slice(0, 63)
+              project_name: self.class.normalize_label(project_name)
             }
           }
         }.deep_merge(YAML.safe_load(pod_yml, symbolize_names: true))
