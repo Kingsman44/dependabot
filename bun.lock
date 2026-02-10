@@ -24,7 +24,7 @@
         "@types/tmp": "^0.2.6",
         "allure-js-commons": "^3.4.5",
         "allure-playwright": "3.4.2",
-        "allure-report-publisher": "^5.0.2",
+        "allure-report-publisher": "^5.0.3",
         "axios": "^1.13.4",
         "concurrently": "^9.2.1",
         "copilot": "^0.0.2",
@@ -882,7 +882,7 @@
 
     "allure-playwright": ["allure-playwright@3.4.2", "", { "dependencies": { "allure-js-commons": "3.4.2" }, "peerDependencies": { "@playwright/test": ">=1.53.0" } }, "sha512-M2addk0XCD5mJW9GyuJ37lddxhQw9oqff+Z3hN8D4u73pJqKYOEkL4JwYbc9CPRq0l1OrakmMoJ+CtVF4ifaTg=="],
 
-    "allure-report-publisher": ["allure-report-publisher@5.0.2", "", { "dependencies": { "@aws-sdk/client-s3": "^3.0.0", "@gitbeaker/rest": "^43.8.0", "@google-cloud/storage": "^7.18.0", "@oclif/core": "^4", "@types/chai-as-promised": "^8.0.2", "@types/sinon": "^21.0.0", "allure": "^3.0.0", "allure-js-commons": "^3.4.3", "chai-as-promised": "^8.0.2", "chalk": "^5.0.0", "ci-info": "^4.3.1", "dedent": "^1.7.1", "glob": "^13.0.0", "mime-types": "^3.0.0", "nano-spawn": "^2.0.0", "octokit": "^5.0.5", "p-all": "^5.0.1", "sinon": "^21.0.1", "supports-color": "^10.2.2", "tty-table": "^5.0.0", "yaml": "^2.0.0", "yocto-spinner": "^1.0.0" }, "bin": { "allure-report-publisher": "bin/run.js" } }, "sha512-o9KSwGUt1KsehE1gcwF/wRDI0Ma3X24ATF7K8lY/2TdEau8pkTo+Kc85vElpw0aTnK+HfmTf3CZJTKM7/y6qdA=="],
+    "allure-report-publisher": ["allure-report-publisher@5.0.3", "", { "dependencies": { "@aws-sdk/client-s3": "^3.0.0", "@gitbeaker/rest": "^43.8.0", "@google-cloud/storage": "^7.18.0", "@oclif/core": "^4", "@types/chai-as-promised": "^8.0.2", "@types/sinon": "^21.0.0", "allure": "^3.0.0", "allure-js-commons": "^3.4.3", "chai-as-promised": "^8.0.2", "chalk": "^5.0.0", "ci-info": "^4.3.1", "dedent": "^1.7.1", "glob": "^13.0.0", "mime-types": "^3.0.0", "nano-spawn": "^2.0.0", "octokit": "^5.0.5", "p-all": "^5.0.1", "sinon": "^21.0.1", "supports-color": "^10.2.2", "tty-table": "^5.0.0", "yaml": "^2.0.0", "yocto-spinner": "^1.0.0" }, "bin": { "allure-report-publisher": "bin/run.js" } }, "sha512-+INVU2QaQq7T35jVkQVPjAZJqPbxurPH0poi3h+l4G1RZ5IVI8fuDE+E1oTlh0yhiCTO05tYiljdS6ybM8JcwQ=="],
 
     "ansi-escapes": ["ansi-escapes@4.3.2", "", { "dependencies": { "type-fest": "^0.21.3" } }, "sha512-gKXj5ALrKWQLsYG9jlTRmR/xKluxHV+Z9QEwNIgCfM1/uwPMCuzVVnh5mwTd+OuBZcwSIMbqssNWRm1lE51QaQ=="],
 
