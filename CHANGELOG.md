@@ -1,3 +1,20 @@
+## 4.6.0-alpha.1 (2026-02-12)
+
+### 📦 Dependency updates (1 change)
+
+- [Bump dependabot-omnibus from 0.360.0 to 0.361.0](dependabot-gitlab/dependabot@1e556fb61fe85a494aa1e9c411a930b060487865) by @dependabot. See merge request dependabot-gitlab/dependabot!4414
+
+### 📦🔧 Development dependency updates (4 changes)
+
+- [Bump simplecov-console from 0.9.4 to 0.9.5](dependabot-gitlab/dependabot@1bffda8d7a4715c6188a72483190fd860eab971c) by @dependabot. See merge request dependabot-gitlab/dependabot!4411
+- [Bump rubocop from 1.84.0 to 1.84.1](dependabot-gitlab/dependabot@d8cce77f3b57a86e449ce95a03eb3e91edd3fcd5) by @dependabot. See merge request dependabot-gitlab/dependabot!4410
+- [Bump typescript-eslint from 8.54.0 to 8.55.0](dependabot-gitlab/dependabot@50e3719171b34faf25f94f32a5c4653a381a74c5) by @dependabot. See merge request dependabot-gitlab/dependabot!4409
+- [Bump allure-report-publisher from 5.0.2 to 5.0.3](dependabot-gitlab/dependabot@855d42a2a194e68b4bd88cc1035077a973e91e63) by @dependabot. See merge request dependabot-gitlab/dependabot!4408
+
+### 🚀 Deployment changes (1 change)
+
+- [Update k8s-tools](dependabot-gitlab/dependabot@1ee205823112a77c9a05277e5a52aa37ce8ce559) by @dependabot. See merge request dependabot-gitlab/dependabot!4412
+
 ## 4.5.1-alpha.1 (2026-02-07)
 
 ### 🐞 Bug Fixes (13 changes)
