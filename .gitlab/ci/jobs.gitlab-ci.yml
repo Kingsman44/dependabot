@@ -52,7 +52,7 @@ include:
 
 .install-all-tools:
   before_script:
-    - mise install -j $(nproc) node regctl ubi:codacy/codacy-coverage-reporter
+    - mise install -j $(nproc) node regctl github:codacy/codacy-coverage-reporter
     - *activate-shims
 
 .install-node-tools:
@@ -452,7 +452,7 @@ include:
   coverage: /LOC \(\d+.\d+\%\) covered/
   when: always
   before_script:
-    - mise install ubi:codacy/codacy-coverage-reporter
+    - mise install github:codacy/codacy-coverage-reporter
     - *activate-shims
     - !reference [.ruby_runner, before_script]
   script:
