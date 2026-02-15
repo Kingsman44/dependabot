@@ -48,7 +48,7 @@ mise install ruby node bun pre-commit
 Then install all dependencies:
 
 ```bash
-mise run bun ::: gem
+mise run npm ::: gem
 ```
 
 ### Docker container
@@ -93,7 +93,7 @@ bundle exec rspec --tag system
 To run E2E tests, run following command:
 
 ```bash
-bun e2e:test
+npm run e2e:test
 ```
 
 For tests to run, instance of application and mock server needs to be running. There are several ways to set up environment for E2E tests
