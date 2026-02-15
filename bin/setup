@@ -5,8 +5,8 @@ require "fileutils"
 
 APP_ROOT = File.expand_path("..", __dir__)
 
-def system!(*args)
-  system(*args, exception: true)
+def system!(*)
+  system(*, exception: true)
 end
 
 def log(message)
@@ -20,7 +20,7 @@ FileUtils.chdir APP_ROOT do
 
   log "Installing dependencies"
   system("bundle check") || system!("bundle install")
-  system!("bun install")
+  system!("npm install")
 
   puts
   log "Removing old logs and tempfiles"

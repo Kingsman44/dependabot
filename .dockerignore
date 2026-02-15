@@ -12,7 +12,7 @@
 !Gemfile
 !Gemfile.lock
 !package.json
-!bun.lock
+!package-lock.json
 !mise.toml
 !Rakefile
 !docker-compose.yml

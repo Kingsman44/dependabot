@@ -24,7 +24,7 @@ repos:
       - id: eslint
         name: Check JavaScript style with eslint
         description: Enforce JavaScript style guide with eslint
-        entry: bun run lint
+        entry: npm run lint
         language: system
         types: ['javascript']
       - id: rspec
