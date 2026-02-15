@@ -11,7 +11,7 @@ bundle check || bundle install
 
 echo ""
 info "==> Installing JavaScript dependencies..."
-bun install
+npm install
 
 echo ""
 info "==> Running db migrations..."

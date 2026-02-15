@@ -47,14 +47,14 @@ RUN set -eux; \
 
 # Install mise tools
 COPY --chown=dependabot:dependabot mise.toml ./
-RUN mise trust && mise install node bun
+RUN mise trust && mise install node
 
-# Install playwright browser and dependencies with cache independent from the state of bun.lock
+# Install playwright browser and dependencies with cache independent from the state of package-lock.json
 COPY --from=playwright --chown=dependabot:dependabot /playwright_version /home/dependabot/playwright_version
-RUN bun install --no-save -g playwright@$(cat /home/dependabot/playwright_version)
+RUN npm install --no-save -g playwright@$(cat /home/dependabot/playwright_version)
 
 USER root
-RUN bunx playwright install-deps chromium
+RUN npx playwright install-deps chromium
 
 USER dependabot
 
@@ -123,7 +123,7 @@ RUN set -eux; \
 COPY --chown=dependabot:dependabot \
     --exclude=vendor/bundle \
     --exclude=package.json \
-    --exclude=bun.lock \
+    --exclude=package-lock.json \
     --exclude=mise.toml \
     --exclude=.mise-tasks \
     ./ ./

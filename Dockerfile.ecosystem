@@ -52,7 +52,7 @@ RUN set -eux; \
 COPY --chown=dependabot:dependabot \
     --exclude=vendor/bundle \
     --exclude=package.json \
-    --exclude=bun.lock \
+    --exclude=package-lock.json \
     --exclude=mise.toml \
     --exclude=.mise-tasks \
     ./ ./

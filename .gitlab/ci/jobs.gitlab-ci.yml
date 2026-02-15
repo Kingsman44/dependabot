@@ -52,12 +52,12 @@ include:
 
 .install-all-tools:
   before_script:
-    - mise install -j $(nproc) node bun regctl ubi:codacy/codacy-coverage-reporter
+    - mise install -j $(nproc) node regctl github:codacy/codacy-coverage-reporter
     - *activate-shims
 
 .install-node-tools:
   before_script:
-    - mise install -j $(nproc) node bun
+    - mise install -j $(nproc) node
     - *activate-shims
 
 .gem_cache: &gem_cache
@@ -70,7 +70,7 @@ include:
 .node_cache: &node_cache
   key:
     prefix: node
-    files: [bun.lock]
+    files: [package-lock.json]
   paths: [node_modules]
   policy: pull
 
@@ -241,7 +241,7 @@ include:
     auto_stop_in: 1 day
   script:
     - bundle exec rake "oapi:fetch"
-    - bun "docs:build"
+    - npm run docs:build
   artifacts:
     expire_in: 1 day
     paths:
@@ -312,7 +312,7 @@ include:
   stage: static analysis
   extends: .node_runner
   script:
-    - bun run lint --color .
+    - npm run lint --color .
 
 .gitlab_sast:
   stage: static analysis
@@ -400,10 +400,10 @@ include:
   script:
     - "mise run -o keep-order ci:add-mock-certs $GITLAB_SSL_CERT_FILE ::: ci:install-chrome"
     - export NODE_EXTRA_CA_CERTS=$GITLAB_SSL_CERT_FILE
-    - bun run e2e:test
+    - npm run e2e:test
   after_script:
     - |
-      mise exec -- bun allure-report-publisher upload gitlab-artifacts \
+      mise exec -- npm exec allure-report-publisher upload gitlab-artifacts \
         --config allurerc.json \
         --update-pr comment \
         --add-summary \
@@ -452,7 +452,7 @@ include:
   coverage: /LOC \(\d+.\d+\%\) covered/
   when: always
   before_script:
-    - mise install ubi:codacy/codacy-coverage-reporter
+    - mise install github:codacy/codacy-coverage-reporter
     - *activate-shims
     - !reference [.ruby_runner, before_script]
   script:
