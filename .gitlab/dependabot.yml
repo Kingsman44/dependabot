@@ -48,7 +48,7 @@ updates:
     commit-message:
       trailers:
         - changelog: dev-dependency
-  - package-ecosystem: bun
+  - package-ecosystem: npm
     directory: /
     schedule:
       interval: daily
