@@ -52,8 +52,6 @@ updates:
     directory: /
     schedule:
       interval: daily
-    ignore:
-      - dependency-name: allure-playwright
   - package-ecosystem: terraform
     directory: /deploy
     schedule:
