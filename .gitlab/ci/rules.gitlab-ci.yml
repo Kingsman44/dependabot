@@ -56,7 +56,7 @@
 
 .dependency_changes: &dependency_changes
   - Gemfile.lock
-  - bun.lock
+  - package-lock.json
   - Dockerfile.*
 
 .gem_changes: &gem_changes
@@ -65,14 +65,14 @@
 
 .mise_node_changes: &mise_node_changes
   - mise.toml
-  - bun.lock
+  - package-lock.json
 
 .db_changes: &db_changes
   - db/**/*.rb
 
 .doc_changes: &doc_changes
   - docs/**/*
-  - bun.lock
+  - package-lock.json
   - Gemfile.lock
   - app/api/v2/**/*.rb
 
@@ -93,7 +93,7 @@
   - playright.config.ts
   - docker-compose.yml
   - Gemfile.lock
-  - bun.lock
+  - package-lock.json
   - Dockerfile.*
 
 .config_changes: &config_changes
@@ -132,7 +132,7 @@
         - '**/*.js'
         - '**/*.ts'
         - mise.toml
-        - bun.lock
+        - package-lock.json
     - *mr-regenerate-cache
 
 .rules:main:
@@ -289,7 +289,7 @@
         - '**/*.ts'
         - '**/*.mjs'
         - package.json
-        - bun.lock
+        - package-lock.json
 
 .rules:sast:
   rules:

@@ -11,8 +11,8 @@
 - **Run single test**: `bundle exec rspec spec/path/to/file_spec.rb:LINE_NUMBER`
 - **Run system tests**: `bundle exec rspec --tag system` or `rake system_test`
 - **Ruby lint**: `bundle exec rubocop` (auto-fix: `bundle exec rubocop -a`)
-- **JS/TS lint**: `bun run lint`
-- **E2E tests**: `bun e2e:test` (requires app running via `mise run e2e:app`)
+- **JS/TS lint**: `npm run lint`
+- **E2E tests**: `npm run e2e:test` (requires app running via `mise run e2e:app`)
 
 ## Code Style Guidelines
 
