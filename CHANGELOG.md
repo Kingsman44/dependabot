@@ -1,3 +1,30 @@
+## 4.6.1-alpha.1 (2026-02-17)
+
+### 🐞 Bug Fixes (1 change)
+
+- [Add missing migration files in built images](dependabot-gitlab/dependabot@c88034f51af7c4754802c5f7f1ec0ec6c66254e1) by @andrcuns. See merge request dependabot-gitlab/dependabot!4426
+
+### 📦 Dependency updates (1 change)
+
+- [Bump bootsnap from 1.22.0 to 1.23.0](dependabot-gitlab/dependabot@9200185e90ff83c3d46318ecb3e861530bbb5c4f) by @dependabot. See merge request dependabot-gitlab/dependabot!4416
+
+### 📦🔧 Development dependency updates (5 changes)
+
+- [Bump typescript-eslint from 8.55.0 to 8.56.0](dependabot-gitlab/dependabot@212263f5092dc61e6f7dcee01df237ab3d579549) by @dependabot. See merge request dependabot-gitlab/dependabot!4425
+- [Bump simple-git from 3.30.0 to 3.31.1](dependabot-gitlab/dependabot@171ff8d61b1d36939c7a4c0aecfdd246f3b069ad) by @dependabot. See merge request dependabot-gitlab/dependabot!4421
+- [Bump @types/node from 25.2.1 to 25.2.2](dependabot-gitlab/dependabot@2771f9e33ed614978a40b83918f6589b5800066c) by @dependabot. See merge request dependabot-gitlab/dependabot!4420
+- [Bump @playwright/test from 1.58.1 to 1.58.2](dependabot-gitlab/dependabot@6ebe4046301aad09ccb6b549117949367e023034) by @dependabot. See merge request dependabot-gitlab/dependabot!4419
+- [Bump @types/node from 25.2.0 to 25.2.1](dependabot-gitlab/dependabot@bad07cbafe47206ff03055359e107d62ab434118) by @dependabot. See merge request dependabot-gitlab/dependabot!4415
+
+### 🧰 Maintenance (2 changes)
+
+- [Update codacy reporter in mise.toml](dependabot-gitlab/dependabot@a27215b1eada04d6f8a9d02f9c85217ad4604bf4) by @andrcuns. See merge request dependabot-gitlab/dependabot!4422
+- [Migrate to npm package manager](dependabot-gitlab/dependabot@62391a8c23cdf9b2741acfcfef77d57905c0bc22) by @andrcuns. See merge request dependabot-gitlab/dependabot!4422
+
+### 🚀 Deployment changes (1 change)
+
+- [Bump gitlab-org/cluster-integration/gitlab-agent/agentk in /deploy/agent](dependabot-gitlab/dependabot@1d41240254e890a1e6d5bb186ccd98c0d85155d0) by @dependabot. See merge request dependabot-gitlab/dependabot!4417
+
 ## 4.6.0-alpha.1 (2026-02-12)
 
 ### 📦 Dependency updates (1 change)
