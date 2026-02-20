@@ -1,3 +1,18 @@
+## 4.7.0-alpha.1 (2026-02-20)
+
+### ⚠️ Security updates (1 change)
+
+- [[Security] Bump fast-xml-parser, @aws-sdk/xml-builder and allure](dependabot-gitlab/dependabot@d633172c9eb6697b580d970a9a01526660fac236) by @dependabot. See merge request dependabot-gitlab/dependabot!4430
+
+### 📦 Dependency updates (2 changes)
+
+- [Bump dependabot-omnibus from 0.361.0 to 0.362.0](dependabot-gitlab/dependabot@6368fa7a3f1a646c0165d77daa6136c56bf7231a) by @dependabot. See merge request dependabot-gitlab/dependabot!4431
+- [Bump sentry-rails from 6.3.0 to 6.3.1](dependabot-gitlab/dependabot@6a7d1602f3214e50668e6b7dd599d5c37b3be75a) by @dependabot. See merge request dependabot-gitlab/dependabot!4427
+
+### 📦🔧 Development dependency updates (1 change)
+
+- [Bump @types/node from 25.2.3 to 25.3.0](dependabot-gitlab/dependabot@c245815339d982eed472eee864e3f950e7573f5d) by @dependabot. See merge request dependabot-gitlab/dependabot!4429
+
 ## 4.6.1-alpha.1 (2026-02-17)
 
 ### 🐞 Bug Fixes (1 change)
