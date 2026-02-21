@@ -29,7 +29,7 @@ gem "request_store", "~> 1.7"
 gem "rexml", "~> 3.4", require: false # required at runtime by some transitive dependencies
 gem "sentry-rails", "~> 6.3.1", require: false
 gem "solid_cache", "~> 1.0"
-gem "stackprof", "~> 0.2.27", require: false
+gem "stackprof", "~> 0.2.28", require: false
 gem "stimulus-rails", "~> 1.3"
 gem "terminal-table", "~> 4.0"
 gem "tzinfo-data", "~> 1.2025"
