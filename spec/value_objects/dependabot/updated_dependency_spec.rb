@@ -176,10 +176,10 @@ describe Dependabot::UpdatedDependency do
           Dependabot::Dependency.new(
             name: "rspec",
             package_manager: dependency.package_manager,
-            previous_requirements: [requirement: "~> 3.10.0", groups: [:default], source: nil, file: "Gemfile"],
+            previous_requirements: [{ requirement: "~> 3.10.0", groups: [:default], source: nil, file: "Gemfile" }],
             previous_version: "3.10.0",
             version: "3.11.0",
-            requirements: [requirement: "~> 3.11.0", groups: [:default], source: nil, file: "Gemfile"]
+            requirements: [{ requirement: "~> 3.11.0", groups: [:default], source: nil, file: "Gemfile" }]
           )
         ]
       end
