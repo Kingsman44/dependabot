@@ -37,7 +37,7 @@ RSpec.shared_context("with dependabot helper") do
       name: "config",
       package_manager: package_manager,
       version: "2.1.0",
-      requirements: [requirement: "~> 2.1.0", groups: [:default], source: nil, file: "Gemfile"]
+      requirements: [{ requirement: "~> 2.1.0", groups: [:default], source: nil, file: "Gemfile" }]
     )
   end
 
