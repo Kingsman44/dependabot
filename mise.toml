@@ -2,7 +2,7 @@
 # Main pipeline tools
 node = "25.6.1"
 regctl = "0.11.1"
-"github:codacy/codacy-coverage-reporter" = "14.1.0"
+"github:codacy/codacy-coverage-reporter" = "14.1.1"
 # Deployment pipeline related tools
 helm = "4.1.1"
 kubectl = "1.35.1"
