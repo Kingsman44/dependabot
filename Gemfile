@@ -27,7 +27,7 @@ gem "rails", "~> 8.1.2"
 gem "rainbow", "~> 3.1"
 gem "request_store", "~> 1.7"
 gem "rexml", "~> 3.4", require: false # required at runtime by some transitive dependencies
-gem "sentry-rails", "~> 6.3.1", require: false
+gem "sentry-rails", "~> 6.4.0", require: false
 gem "solid_cache", "~> 1.0"
 gem "stackprof", "~> 0.2.28", require: false
 gem "stimulus-rails", "~> 1.3"
