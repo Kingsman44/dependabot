@@ -1,3 +1,33 @@
+## 4.8.0-alpha.1 (2026-02-27)
+
+### ⚠️ Security updates (3 changes)
+
+- [[Security] Bump rollup from 4.57.1 to 4.59.0](dependabot-gitlab/dependabot@e5e79b18bafc0bbf7a1e14af938b558143d8f7f2) by @dependabot. See merge request dependabot-gitlab/dependabot!4451
+- [[Security] Bump minimatch from 3.1.2 to 3.1.5](dependabot-gitlab/dependabot@5e1fc0a353432bdf090c1d34b5ee9f8cea127864) by @dependabot. See merge request dependabot-gitlab/dependabot!4446
+- [[Security] Bump ajv from 6.12.6 to 6.14.0](dependabot-gitlab/dependabot@7e347324477e49fdeb3130d87add7320b8f5d3a9) by @dependabot. See merge request dependabot-gitlab/dependabot!4437
+
+### 📦 Dependency updates (5 changes)
+
+- [Bump dependabot-omnibus from 0.362.0 to 0.363.0](dependabot-gitlab/dependabot@5e568efd65165e87d420a30e279ddfacb9cbb148) by @dependabot. See merge request dependabot-gitlab/dependabot!4454
+- [Bump sentry-rails from 6.3.1 to 6.4.0](dependabot-gitlab/dependabot@855f0bfe0bc3f7153d349f85b953891fe3e91b06) by @dependabot. See merge request dependabot-gitlab/dependabot!4449
+- [Bump good_job from 4.13.2 to 4.13.3](dependabot-gitlab/dependabot@868966dcf2eb32e19485baba650fe5a9e0188290) by @dependabot. See merge request dependabot-gitlab/dependabot!4448
+- [Bump vite-plugin-ruby from 5.1.2 to 5.1.3](dependabot-gitlab/dependabot@1050f354fbd2583e1941c5da80626a9bc6688588) by @dependabot. See merge request dependabot-gitlab/dependabot!4439
+- [Bump stackprof from 0.2.27 to 0.2.28](dependabot-gitlab/dependabot@53b6ac575f28051a3269d9a87b06d27f6694d2d5) by @dependabot. See merge request dependabot-gitlab/dependabot!4435
+
+### 📦🔧 Development dependency updates (6 changes)
+
+- [Bump git from 4.3.0 to 4.3.1](dependabot-gitlab/dependabot@fcc44cd0fe5a2d2c9ac2438d0d9ca08ad9c9ff07) by @dependabot. See merge request dependabot-gitlab/dependabot!4453
+- [Bump allure-js-commons from 3.4.5 to 3.5.0](dependabot-gitlab/dependabot@1f63c157616e6e0124959dba025dc7b1e766e5b7) by @dependabot. See merge request dependabot-gitlab/dependabot!4444
+- [Bump rspec-rails from 8.0.2 to 8.0.3](dependabot-gitlab/dependabot@d235b95773033de0d660a67b7415db82afa730bb) by @dependabot. See merge request dependabot-gitlab/dependabot!4443
+- [Bump simple-git from 3.31.1 to 3.32.0](dependabot-gitlab/dependabot@1f987e6337a2cd6ed7cd895243634132b2554373) by @dependabot. See merge request dependabot-gitlab/dependabot!4436
+- [Bump rubocop from 1.84.1 to 1.84.2](dependabot-gitlab/dependabot@cd6e2b25cee5dacd055665572e9f92ac3fbc8127) by @dependabot. See merge request dependabot-gitlab/dependabot!4428
+- [Bump allure-report-publisher from 5.0.4 to 5.1.0](dependabot-gitlab/dependabot@fc5101c0b414b95d0ece5a015fdfce13832430ee) by @dependabot. See merge request dependabot-gitlab/dependabot!4433
+
+### 🚀 Deployment changes (2 changes)
+
+- [Update dependency terraform to v1.14.6](dependabot-gitlab/dependabot@e6588f6cebbbf0c498ac4a64b9a4a812ede75c6b) by @dependabot. See merge request dependabot-gitlab/dependabot!4447
+- [Bump gitlab-org/cluster-integration/gitlab-agent/agentk in /deploy/agent](dependabot-gitlab/dependabot@7ab42be3202209ee95db229c347414423287dc57) by @dependabot. See merge request dependabot-gitlab/dependabot!4432
+
 ## 4.7.0-alpha.1 (2026-02-20)
 
 ### ⚠️ Security updates (1 change)
