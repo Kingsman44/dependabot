@@ -5,7 +5,7 @@ regctl = "0.11.1"
 "github:codacy/codacy-coverage-reporter" = "14.1.1"
 # Deployment pipeline related tools
 helm = "4.1.1"
-kubectl = "1.35.1"
+kubectl = "1.35.2"
 terraform = "1.14.6"
 # Pre-commit hooks
 pre-commit = { version = "4.5.1", postinstall = "mise exec pre-commit -- pre-commit install --install-hooks || true" }
