@@ -56,6 +56,6 @@
     "vite-plugin-full-reload": "^1.2.0",
     "vite-plugin-stimulus-hmr": "^3.0.0",
     "vitepress": "^1.6.4",
-    "vue": "^3.5.27"
+    "vue": "^3.5.29"
   }
 }
