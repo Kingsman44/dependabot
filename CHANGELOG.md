@@ -1,3 +1,37 @@
+## 4.9.0-alpha.1 (2026-03-06)
+
+### ⚠️ Security updates (1 change)
+
+- [[Security] Bump fast-xml-parser and @aws-sdk/xml-builder](dependabot-gitlab/dependabot@2b98202b24bdf7ab30df304bd2598ad0b035e73c) by @dependabot. See merge request dependabot-gitlab/dependabot!4468
+
+### 🐞 Bug Fixes (1 change)
+
+- [Ensure migration compose service creates all necessary tables](dependabot-gitlab/dependabot@ec4010c3fb7f911b96ec7ab87a70b276d08b38c7) by @andrcuns. See merge request dependabot-gitlab/dependabot!4476
+
+### 📦 Dependency updates (3 changes)
+
+- [Bump dependabot-omnibus from 0.363.0 to 0.364.0](dependabot-gitlab/dependabot@1587b62a1b04e7640c2c1209f29d2d75af53c7a3) by @dependabot. See merge request dependabot-gitlab/dependabot!4474
+- [Bump yabeda from 0.14.0 to 0.15.0](dependabot-gitlab/dependabot@b89e571a14822fa7b22289ef2d08d15c9f3ff3e4) by @dependabot. See merge request dependabot-gitlab/dependabot!4470
+- [Bump tzinfo-data from 1.2025.3 to 1.2026.1](dependabot-gitlab/dependabot@3b27015101d393079963a7e5d51d313b32a92419) by @dependabot. See merge request dependabot-gitlab/dependabot!4463
+
+### 📦🔧 Development dependency updates (10 changes)
+
+- [Bump rubocop from 1.84.2 to 1.85.1](dependabot-gitlab/dependabot@8eb6539829a8ce54352cda2a2a3541139f29cefc) by @dependabot. See merge request dependabot-gitlab/dependabot!4473
+- [Bump simple-git from 3.32.2 to 3.32.3](dependabot-gitlab/dependabot@ac431d3ca3ac7f9c4aec39081811384809e3c560) by @dependabot. See merge request dependabot-gitlab/dependabot!4472
+- [Bump @types/node from 25.3.0 to 25.3.1](dependabot-gitlab/dependabot@69e13d53b2800102599601d25d77a4fd2cb52412) by @dependabot. See merge request dependabot-gitlab/dependabot!4471
+- [Bump mustache from 1.1.1 to 1.1.2](dependabot-gitlab/dependabot@a81f4e3450b82de814c072d7036902a4730c5eec) by @dependabot. See merge request dependabot-gitlab/dependabot!4467
+- [Bump vue from 3.5.28 to 3.5.29](dependabot-gitlab/dependabot@7ecab01596a7eb500d77f988d8c20168e68b1410) by @dependabot. See merge request dependabot-gitlab/dependabot!4464
+- [Bump typescript-eslint from 8.56.0 to 8.56.1](dependabot-gitlab/dependabot@3cc88bb8140b76ce73ab1955244ee394028470fa) by @dependabot. See merge request dependabot-gitlab/dependabot!4462
+- [Bump simple-git from 3.32.1 to 3.32.2](dependabot-gitlab/dependabot@983d2b6d19a68047a6eac2876e27088a464ffb49) by @dependabot. See merge request dependabot-gitlab/dependabot!4461
+- [Bump @readme/openapi-parser from 5.5.0 to 6.0.0](dependabot-gitlab/dependabot@a5691efc5bc0759fd9731e5f3ca650bc24bbcd0f) by @dependabot. See merge request dependabot-gitlab/dependabot!4460
+- [Bump simple-git from 3.32.0 to 3.32.1](dependabot-gitlab/dependabot@f7e683d1070e2516cbad7f7331f6ee35663a198f) by @dependabot. See merge request dependabot-gitlab/dependabot!4459
+- [Bump globals from 17.3.0 to 17.4.0](dependabot-gitlab/dependabot@4e08a0854f6a80b983ab4dd926bdb2f2f5a0056e) by @dependabot. See merge request dependabot-gitlab/dependabot!4458
+
+### 🚀 Deployment changes (2 changes)
+
+- [Update dependency kubectl to v1.35.2](dependabot-gitlab/dependabot@b3bd9e6822d0650a6ebc87c3eea3dd173a2f26ab) by @dependabot. See merge request dependabot-gitlab/dependabot!4456
+- [Bump gitlab-org/cluster-integration/gitlab-agent/agentk in /deploy/agent](dependabot-gitlab/dependabot@c6173b1b9731300ed2c5961c9d3c0766008fa399) by @dependabot. See merge request dependabot-gitlab/dependabot!4455
+
 ## 4.8.0-alpha.1 (2026-02-27)
 
 ### ⚠️ Security updates (3 changes)
