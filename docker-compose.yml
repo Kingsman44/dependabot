@@ -152,7 +152,7 @@ services:
     environment:
       <<: *environment_variables
     entrypoint: kube/compose-entrypoint.sh
-    command: rails db:migrate
+    command: rake db:prepare
 
   web:
     image: *base_image
