@@ -35,7 +35,7 @@ gem "terminal-table", "~> 4.0"
 gem "tzinfo-data", "~> 1.2026"
 gem "vite_rails", "~> 3.0"
 gem "warning", "~> 1.5", require: false
-gem "yabeda", "~> 0.15.0"
+gem "yabeda", "~> 0.16.0"
 gem "yabeda-prometheus", "~> 0.9.1"
 
 group :test do
