@@ -1,3 +1,29 @@
+## 4.10.0-alpha.1 (2026-03-12)
+
+### ⚠️ Security updates (1 change)
+
+- [[Security] Bump immutable from 5.1.4 to 5.1.5](dependabot-gitlab/dependabot@2bfc45e98aae73837583a9aba159a014f609544e) by @dependabot. See merge request dependabot-gitlab/dependabot!4492
+
+### 📦 Dependency updates (4 changes)
+
+- [Bump dependabot-omnibus from 0.364.0 to 0.365.0](dependabot-gitlab/dependabot@015e28603db854ca1f1bd2a5cbee0f19f756eac8) by @dependabot. See merge request dependabot-gitlab/dependabot!4497
+- [Bump yabeda from 0.15.0 to 0.16.0](dependabot-gitlab/dependabot@1b2e460d0f529295b699e9f5684f4292d01d6247) by @dependabot. See merge request dependabot-gitlab/dependabot!4495
+- [Bump sass from 1.97.3 to 1.98.0](dependabot-gitlab/dependabot@d29d8e61645c0dfdec2af6115f00db3c70693c9a) by @dependabot. See merge request dependabot-gitlab/dependabot!4491
+- [Bump sentry-rails from 6.4.0 to 6.4.1](dependabot-gitlab/dependabot@6848eb9212a396eee113517898759a8271363308) by @dependabot. See merge request dependabot-gitlab/dependabot!4488
+
+### 📦🔧 Development dependency updates (10 changes)
+
+- [Bump faker from 3.6.0 to 3.6.1](dependabot-gitlab/dependabot@f374f68fd4f3af47303c195a4e64284c66df319d) by @dependabot. See merge request dependabot-gitlab/dependabot!4496
+- [Bump simple-git from 3.32.3 to 3.33.0](dependabot-gitlab/dependabot@edde1e8d8fc6b853b243c372fbc609434e2038e9) by @dependabot. See merge request dependabot-gitlab/dependabot!4490
+- [Bump @types/node from 25.3.3 to 25.4.0](dependabot-gitlab/dependabot@43cd05650ffb154a2626f62819a51718ac0d71ab) by @dependabot. See merge request dependabot-gitlab/dependabot!4489
+- [Bump typescript-eslint from 8.56.1 to 8.57.0](dependabot-gitlab/dependabot@ac47e6456a1ac8df5c1152277f969aead17d144f) by @dependabot. See merge request dependabot-gitlab/dependabot!4487
+- [Bump @types/node from 25.3.2 to 25.3.3](dependabot-gitlab/dependabot@128fded7c42adf25b70d05959f9ff5d13de2c699) by @dependabot. See merge request dependabot-gitlab/dependabot!4486
+- [Bump axios from 1.13.5 to 1.13.6](dependabot-gitlab/dependabot@f7cc6b4aac760169a5e691a8c4f0fed50f463bbc) by @dependabot. See merge request dependabot-gitlab/dependabot!4481
+- [Bump allure-report-publisher from 5.1.0 to 5.2.0](dependabot-gitlab/dependabot@89c711c3e981687e76f733ba8aca3fcf7a46b1ee) by @dependabot. See merge request dependabot-gitlab/dependabot!4480
+- [Bump allure-js-commons from 3.5.0 to 3.6.0](dependabot-gitlab/dependabot@bd1ab541543ccaf968ba0185df19ae1752b881b9) by @dependabot. See merge request dependabot-gitlab/dependabot!4478
+- [Bump @types/node from 25.3.1 to 25.3.2](dependabot-gitlab/dependabot@33ecbebeedcb2f4b2341f17e92058ede54d9fc6d) by @dependabot. See merge request dependabot-gitlab/dependabot!4477
+- [Bump rubocop from 1.84.2 to 1.85.1](dependabot-gitlab/dependabot@8eb6539829a8ce54352cda2a2a3541139f29cefc) by @dependabot. See merge request dependabot-gitlab/dependabot!4473
+
 ## 4.9.0-alpha.1 (2026-03-06)
 
 ### ⚠️ Security updates (1 change)
