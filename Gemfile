@@ -33,7 +33,7 @@ gem "stackprof", "~> 0.2.28", require: false
 gem "stimulus-rails", "~> 1.3"
 gem "terminal-table", "~> 4.0"
 gem "tzinfo-data", "~> 1.2026"
-gem "vite_rails", "~> 3.0"
+gem "vite_rails", "~> 3.10"
 gem "warning", "~> 1.5", require: false
 gem "yabeda", "~> 0.16.0"
 gem "yabeda-prometheus", "~> 0.9.1"
