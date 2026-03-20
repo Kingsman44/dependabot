@@ -1,3 +1,42 @@
+## 4.11.0-alpha.1 (2026-03-20)
+
+### ⚠️ Security updates (4 changes)
+
+- [[Security] Bump fast-xml-parser and @aws-sdk/xml-builder](dependabot-gitlab/dependabot@545eac6d48e81e1f00347dc8897d02caf08608ad) by @dependabot. See merge request dependabot-gitlab/dependabot!4512
+- [[Security] Bump action_text-trix from 2.1.16 to 2.1.17](dependabot-gitlab/dependabot@6dab88f476788d24fa3ff77302a1ca123f744b7a) by @dependabot. See merge request dependabot-gitlab/dependabot!4511
+- [[Security] Bump flatted from 3.3.3 to 3.4.1](dependabot-gitlab/dependabot@09a6d44ab17e3ff72b3702175da17327ceda97a8) by @dependabot. See merge request dependabot-gitlab/dependabot!4502
+- [[Security] Bump dompurify from 3.3.1 to 3.3.3](dependabot-gitlab/dependabot@9af217917c211976d3d0920cd246f17582326ca3) by @dependabot. See merge request dependabot-gitlab/dependabot!4500
+
+### 📦 Dependency updates (5 changes)
+
+- [Bump dependabot-omnibus from 0.365.0 to 0.366.0](dependabot-gitlab/dependabot@a85370f8dc9955f60c174dc62c26b514422fe696) by @dependabot. See merge request dependabot-gitlab/dependabot!4514
+- [Bump vite_rails from 3.0.20 to 3.10.0](dependabot-gitlab/dependabot@22fa854feb280a568faf8093ebc1913a575bd876) by @dependabot. See merge request dependabot-gitlab/dependabot!4509
+- [Bump sentry-rails from 6.4.1 to 6.5.0](dependabot-gitlab/dependabot@fd86805234030a51bbb3f898366e8443cf4688bd) by @dependabot. See merge request dependabot-gitlab/dependabot!4505
+- [Bump vite from 7.3.1 to 8.0.0](dependabot-gitlab/dependabot@e31473377e07a20352aeadefd498b87fc00fa5a8) by @dependabot. See merge request dependabot-gitlab/dependabot!4498
+- [Update docker Docker tag to v29.3.0](dependabot-gitlab/dependabot@f3fc77c6145c18c12268a9ce7768b127a6c19993) by @dependabot. See merge request dependabot-gitlab/dependabot!4483
+
+### 📦🔧 Development dependency updates (5 changes)
+
+- [Bump docker-compose from 1.3.1 to 1.3.2](dependabot-gitlab/dependabot@d8eee89e429510da6d9edddc68cfeaef7f66a5dc) by @dependabot. See merge request dependabot-gitlab/dependabot!4510
+- [Bump rspec-rails from 8.0.3 to 8.0.4](dependabot-gitlab/dependabot@79acb49a90ea1871bd53969ff2de303d8095b088) by @dependabot. See merge request dependabot-gitlab/dependabot!4508
+- [Bump vue from 3.5.29 to 3.5.30](dependabot-gitlab/dependabot@35433df8bdd2b3babef58b31fa823d628407520f) by @dependabot. See merge request dependabot-gitlab/dependabot!4504
+- [Bump solargraph from 0.58.2 to 0.58.3](dependabot-gitlab/dependabot@aed99f8a7fadbc1f9f926dd448112fc9a441b6b0) by @dependabot. See merge request dependabot-gitlab/dependabot!4503
+- [Bump @types/node from 25.4.0 to 25.5.0](dependabot-gitlab/dependabot@e4d85fc563eee11ec4c2e42a538b365299e03f72) by @dependabot. See merge request dependabot-gitlab/dependabot!4499
+
+### 🔧 CI changes (1 change)
+
+- [Update docker Docker tag to v29.3](dependabot-gitlab/dependabot@237b298e07e9b7f69877e68ff6a2d1c4a34da0db) by @dependabot. See merge request dependabot-gitlab/dependabot!4482
+
+### 🧰 Maintenance (1 change)
+
+- [Add issue triage skill for LLMs](dependabot-gitlab/dependabot@4fcea4d74c508fb1f62dba44ccd09cd4c4c28f83) by @andrcuns. See merge request dependabot-gitlab/dependabot!4506
+
+### 🚀 Deployment changes (3 changes)
+
+- [Update dependency kubectl to v1.35.3](dependabot-gitlab/dependabot@6face4ff138124de028c586de9eba875fc425fad) by @dependabot. See merge request dependabot-gitlab/dependabot!4513
+- [Bump gitlab-org/cluster-integration/gitlab-agent/agentk in /deploy/agent](dependabot-gitlab/dependabot@fd370a7960be9ff371e6ae3861b3a1686265dfb1) by @dependabot. See merge request dependabot-gitlab/dependabot!4501
+- [Update k8s-tools](dependabot-gitlab/dependabot@e5f98997ec8a81b7b5e5a63bcd9e06a9611f7006) by @dependabot. See merge request dependabot-gitlab/dependabot!4494
+
 ## 4.10.0-alpha.1 (2026-03-12)
 
 ### ⚠️ Security updates (1 change)
