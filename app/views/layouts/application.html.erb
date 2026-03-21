@@ -8,10 +8,10 @@
     <%= vite_client_tag %>
     <%= vite_javascript_tag 'application' %>
     <%= vite_stylesheet_tag 'application.css' %>
-    <%= yield :page_scripts %>
   </head>
 
   <body <%= yield :body_attributes %>>
     <%= yield %>
+    <%= yield :page_scripts %>
   </body>
 </html>
