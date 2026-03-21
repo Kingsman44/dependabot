@@ -1,9 +1,5 @@
 # Agent Development Guide
 
-## IMPORTANT: Approval Required
-
-**ALL file changes require explicit approval.** Before modifying any file, explain what will change, why, and any risks. Wait for approval before proceeding.
-
 ## Build/Lint/Test Commands
 
 - **Run all tests**: `bundle exec rspec` or `rake test`
