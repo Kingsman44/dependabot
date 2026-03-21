@@ -1,5 +1,6 @@
 import { createApp } from "vue";
 
+import "~/api/clientConfig";
 import ProjectsPage from "~/pages/ProjectsPage.vue";
 
 const el = document.getElementById("projects-app");
