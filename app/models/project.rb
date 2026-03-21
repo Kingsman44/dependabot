@@ -35,8 +35,6 @@
 # @!attribute configuration
 #   @return [Configuration]
 class Project < ApplicationRecord
-  paginates_per 10
-
   encrypts :gitlab_access_token, deterministic: false
 
   has_many :merge_requests, dependent: :destroy
@@ -99,6 +97,13 @@ class Project < ApplicationRecord
         package_ecosystem: package_ecosystem,
         status: "opened"
       )
+  end
+
+  # Total open merge requests across all jobs for the overview card
+  #
+  # @return [Integer]
+  def total_open_mrs
+    merge_requests.where(state: "opened").count
   end
 
   # Return projects hash representation
