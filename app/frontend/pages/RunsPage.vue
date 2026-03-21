@@ -19,7 +19,16 @@ onMounted(fetchRun);
 
 <template>
   <div class="min-h-screen bg-[var(--color-gl-gray-50)]">
-    <AppHeader :breadcrumbs="[{ label: run ? run.projectName : '…' }, { label: 'Runs' }, { label: `#${runId}` }]" />
+    <AppHeader
+      :breadcrumbs="[
+        { label: 'Projects', href: '/projects' },
+        {
+          label: run ? run.projectName : '…',
+          href: run ? `/projects/${run.projectId}` : undefined
+        },
+        { label: `#${runId}` }
+      ]"
+    />
 
     <main class="mx-auto max-w-7xl px-6 py-6">
       <!-- Loading -->

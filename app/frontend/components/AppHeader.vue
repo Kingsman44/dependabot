@@ -46,7 +46,9 @@ onUnmounted(() => document.removeEventListener("click", onClickOutside));
               :class="index === breadcrumbs.length - 1 ? 'font-medium text-white' : 'text-[var(--color-gl-gray-200)]'"
               :aria-current="index === breadcrumbs.length - 1 ? 'page' : undefined"
             >
-              <a v-if="crumb.href" :href="crumb.href" class="hover:text-white">{{ crumb.label }}</a>
+              <a v-if="crumb.href" :href="crumb.href" class="text-[var(--color-gl-gray-200)] hover:text-white">{{
+                crumb.label
+              }}</a>
               <span v-else>{{ crumb.label }}</span>
             </li>
           </template>

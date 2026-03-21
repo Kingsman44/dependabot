@@ -21,6 +21,7 @@ class RunsController < ApplicationController
   def serialize_run(run, project)
     {
       run_id: run.id,
+      project_id: project.id,
       project_name: project.name,
       log_entries: run.log_entries.where(level: 1..).order(timestamp: :asc).map do |e|
         {
