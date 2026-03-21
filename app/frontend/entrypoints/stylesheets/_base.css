@@ -17,3 +17,65 @@
     text-decoration: underline;
   }
 }
+
+@layer components {
+  /* Pagy pagination nav — themed to the GitLab UI palette */
+  .pagy {
+    --spacing: 0.125rem;
+    --padding: 0.75rem;
+    --rounding: 1.75rem;
+    --border-width: 0rem;
+    --font-size: 0.875rem;
+    --font-weight: 600;
+    --line-height: 1.75;
+
+    --text: var(--color-gl-gray-700);
+    --text-hover: var(--color-gl-gray-900);
+    --text-current: #fff;
+    --background: #fff;
+    --background-hover: var(--color-gl-gray-50);
+    --background-current: var(--color-gl-blue);
+    --background-input: var(--color-gl-gray-100);
+
+    @apply flex justify-center gap-x-[var(--spacing)] font-[var(--font-weight)]
+      text-[length:var(--font-size)] text-[var(--text)]
+      leading-[var(--line-height)];
+
+    a:not([role="separator"]) {
+      /* all but gaps */
+      @apply block rounded-[var(--rounding)] px-[var(--padding)] py-[calc(var(--padding)/3)] bg-[var(--background)]
+        border-solid border-[var(--background-current)] border-[length:var(--border-width)];
+    }
+
+    a[href]:hover {
+      /* all links on hover */
+      @apply bg-[var(--background-hover)] text-[var(--text-hover)];
+    }
+
+    a:not([href]) {
+      /* all but links */
+      @apply cursor-default;
+    }
+
+    a[role="link"]:not([aria-current]) {
+      /* disabled links */
+      @apply opacity-60;
+    }
+
+    a[aria-current] {
+      /* current page */
+      @apply bg-[var(--background-current)] text-[var(--text-current)];
+    }
+
+    label {
+      @apply inline-block whitespace-nowrap rounded-[var(--rounding)] px-[var(--padding)]
+        py-[calc(var(--padding)/3-var(--border-width))]
+        bg-[var(--background)] border-solid border-[length:var(--border-width)] border-[var(--background-current)];
+
+      input {
+        @apply text-[var(--text)] text-[length:var(--font-size)] leading-[var(--line-height)] rounded-[calc(var(--rounding)/2)]
+          font-[var(--font-weight)] bg-[var(--background-input)] border-[length:var(--border-width)] border-[var(--background-current)];
+      }
+    }
+  }
+}

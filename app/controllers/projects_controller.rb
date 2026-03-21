@@ -24,7 +24,8 @@ class ProjectsController < ApplicationController
                end
 
     projects = filter_by_name(projects) if params[:project_name].present?
-    projects = projects.order(name: :asc).page(params[:page])
+    projects = projects.order(name: :asc)
+    @pagy, projects = pagy(:offset, projects)
 
     return render partial: "empty_content" if projects.empty?
 

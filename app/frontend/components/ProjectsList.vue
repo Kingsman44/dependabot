@@ -5,22 +5,22 @@ import LoadingSpinner from "~/components/LoadingSpinner.vue";
 defineProps({
   html: {
     type: String,
-    default: ""
+    default: "",
   },
   loading: {
     type: Boolean,
-    default: false
+    default: false,
   },
   error: {
     type: String,
-    default: null
-  }
+    default: null,
+  },
 });
 
 const emit = defineEmits(["dismiss-error", "paginate"]);
 
 function onContentClick(event) {
-  const anchor = event.target.closest("a[data-page]");
+  const anchor = event.target.closest("a[href*='page=']");
   if (!anchor) return;
 
   event.preventDefault();
@@ -33,7 +33,13 @@ function onContentClick(event) {
 <template>
   <div>
     <!-- Error -->
-    <AlertMessage v-if="error" type="danger" :message="error" class="mb-4" @dismiss="emit('dismiss-error')" />
+    <AlertMessage
+      v-if="error"
+      type="danger"
+      :message="error"
+      class="mb-4"
+      @dismiss="emit('dismiss-error')"
+    />
 
     <!-- Loading -->
     <div v-if="loading" class="flex justify-center py-12">
@@ -42,6 +48,11 @@ function onContentClick(event) {
 
     <!-- Content: server-rendered HTML fragment (trusted server output, safe to use v-html) -->
     <!-- eslint-disable-next-line vue/no-v-html -->
-    <div v-else class="projects-content" @click="onContentClick" v-html="html" />
+    <div
+      v-else
+      class="projects-content"
+      @click="onContentClick"
+      v-html="html"
+    />
   </div>
 </template>

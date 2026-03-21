@@ -35,8 +35,6 @@
 # @!attribute configuration
 #   @return [Configuration]
 class Project < ApplicationRecord
-  paginates_per 10
-
   encrypts :gitlab_access_token, deterministic: false
 
   has_many :merge_requests, dependent: :destroy
