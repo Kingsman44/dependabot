@@ -20,7 +20,7 @@ Rails.application.routes.draw do
   post "sign_in", to: "sessions#create"
   delete "logout", to: "sessions#destroy"
 
-  resources :projects, only: %i[index create update destroy] do
+  resources :projects, only: %i[index show create update destroy] do
     get "all", on: :collection, concerns: :paginatable, export: true
   end
 

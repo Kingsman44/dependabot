@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+@theme {
+  /* GitLab brand colors */
+  --color-gl-orange: #fc6d26;
+  --color-gl-orange-dark: #e24329;
+  --color-gl-orange-light: #fca326;
+  --color-gl-purple: #6b4fbb;
+  --color-gl-purple-dark: #4b3897;
+  --color-gl-purple-light: #9b8fcf;
+  --color-gl-blue: #1f75cb;
+  --color-gl-blue-dark: #1068bf;
+  --color-gl-blue-light: #4d94e0;
+
+  /* UI surface colors */
+  --color-gl-gray-900: #1f1f1f;
+  --color-gl-gray-800: #303030;
+  --color-gl-gray-700: #525252;
+  --color-gl-gray-600: #666666;
+  --color-gl-gray-500: #8b8b8b;
+  --color-gl-gray-400: #999999;
+  --color-gl-gray-200: #dbdbdb;
+  --color-gl-gray-100: #f0f0f0;
+  --color-gl-gray-50: #fafafa;
+
+  /* Semantic aliases */
+  --color-primary: var(--color-gl-orange);
+  --color-primary-dark: var(--color-gl-orange-dark);
+  --color-link: var(--color-gl-blue);
+  --color-accent: var(--color-gl-purple);
+
+  /* Status colors */
+  --color-status-success: #108548;
+  --color-status-warning: #ab6100;
+  --color-status-danger: #dd2b0e;
+  --color-status-info: #0070cc;
+
+  /* Typography */
+  --font-family-sans:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, sans-serif;
+  --font-family-mono:
+    "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.8125rem;
+  --font-size-base: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.25rem;
+  --font-size-2xl: 1.5rem;
+}
+
+/* Base styles */
+body {
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-base);
+  color: var(--color-gl-gray-900);
+  background-color: var(--color-gl-gray-50);
+}
+
+a {
+  color: var(--color-link);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}

@@ -6,6 +6,13 @@ class ProjectsController < ApplicationController
   # @return [void]
   def index; end
 
+  # Render individual project detail page
+  #
+  # @return [void]
+  def show
+    @project = Project.includes(update_jobs: :runs).find(params.require(:id))
+  end
+
   # Render all projects as a table element
   #
   # @return [void]
@@ -23,7 +30,7 @@ class ProjectsController < ApplicationController
 
     render partial: "projects_table", locals: { projects: projects }
   rescue StandardError => e
-    render partial: "shared/alert", locals: { alert_type: "danger", message: "Oops, something went wrong: #{e}" }
+    render json: { error: "Oops, something went wrong: #{e}" }, status: :unprocessable_content
   end
 
   # Add new project
