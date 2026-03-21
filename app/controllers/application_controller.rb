@@ -3,6 +3,7 @@
 class ApplicationController < ActionController::Base
   include ApplicationHelper
   include Authentication
+  include Pagy::Method
 
   protect_from_forgery with: :exception
 
