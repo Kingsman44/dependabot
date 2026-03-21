@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+@source "../../views/**/*.{html,erb,html.erb}";
+@source "../../helpers/**/*.rb";
+@source "../**/*.{js,vue}";
+
 @theme {
   /* GitLab brand colors */
   --color-gl-orange: #fc6d26;
