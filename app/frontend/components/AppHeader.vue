@@ -1,10 +1,34 @@
 <script setup>
+import { shallowRef, useTemplateRef, onMounted, onUnmounted } from "vue";
+
 defineProps({
   isAdmin: {
     type: Boolean,
     default: false
+  },
+  // Each entry: { label: String, href: String (optional) }
+  // Last entry is always treated as current page (no link, aria-current)
+  breadcrumbs: {
+    type: Array,
+    default: () => [{ label: "Projects" }]
   }
 });
+
+const open = shallowRef(false);
+const dropdownRef = useTemplateRef("dropdown");
+
+function toggle() {
+  open.value = !open.value;
+}
+
+function onClickOutside(event) {
+  if (dropdownRef.value && !dropdownRef.value.contains(event.target)) {
+    open.value = false;
+  }
+}
+
+onMounted(() => document.addEventListener("click", onClickOutside));
+onUnmounted(() => document.removeEventListener("click", onClickOutside));
 </script>
 
 <template>
@@ -16,17 +40,27 @@ defineProps({
           <li>
             <a href="/" class="text-[var(--color-gl-gray-200)] hover:text-white">Home</a>
           </li>
-          <li class="text-[var(--color-gl-gray-400)]" aria-hidden="true">&rsaquo;</li>
-          <li class="font-medium text-white" aria-current="page">Projects</li>
+          <template v-for="(crumb, index) in breadcrumbs" :key="index">
+            <li class="text-[var(--color-gl-gray-400)]" aria-hidden="true">&rsaquo;</li>
+            <li
+              :class="index === breadcrumbs.length - 1 ? 'font-medium text-white' : 'text-[var(--color-gl-gray-200)]'"
+              :aria-current="index === breadcrumbs.length - 1 ? 'page' : undefined"
+            >
+              <a v-if="crumb.href" :href="crumb.href" class="hover:text-white">{{ crumb.label }}</a>
+              <span v-else>{{ crumb.label }}</span>
+            </li>
+          </template>
         </ol>
       </nav>
 
-      <!-- About dropdown (server-rendered, progressive enhancement via Stimulus) -->
-      <div class="relative" data-controller="dropdown">
+      <!-- About dropdown -->
+      <div ref="dropdown" class="relative">
         <button
           type="button"
+          :aria-expanded="open"
+          aria-haspopup="true"
           class="flex items-center gap-1 rounded px-3 py-1.5 text-sm text-[var(--color-gl-gray-200)] hover:bg-[var(--color-gl-gray-700)] hover:text-white focus:outline-none"
-          data-action="dropdown#toggle"
+          @click.stop="toggle"
         >
           About
           <svg
@@ -43,8 +77,8 @@ defineProps({
           </svg>
         </button>
         <ul
-          class="absolute right-0 top-full z-10 mt-1 hidden w-48 rounded border border-[var(--color-gl-gray-200)] bg-white py-1 shadow-md"
-          data-dropdown-target="menu"
+          v-show="open"
+          class="absolute right-0 top-full z-10 mt-1 w-48 rounded border border-[var(--color-gl-gray-200)] bg-white py-1 shadow-md"
         >
           <li>
             <a
