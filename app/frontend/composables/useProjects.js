@@ -1,12 +1,13 @@
 import { shallowRef, readonly } from "vue";
 
-import { projects } from "~/api";
+import { projects as projectsApi } from "~/api";
 
 /**
- * Composable for fetching the server-rendered projects HTML fragment.
+ * Composable for fetching the paginated projects list as JSON.
  *
  * @returns {{
- *   html: import('vue').DeepReadonly<import('vue').ShallowRef<string>>,
+ *   projects: import('vue').DeepReadonly<import('vue').ShallowRef<Array>>,
+ *   pagination: import('vue').DeepReadonly<import('vue').ShallowRef<object|null>>,
  *   loading: import('vue').DeepReadonly<import('vue').ShallowRef<boolean>>,
  *   error: import('vue').DeepReadonly<import('vue').ShallowRef<string|null>>,
  *   fetchProjects: Function,
@@ -14,12 +15,13 @@ import { projects } from "~/api";
  * }}
  */
 export function useProjects() {
-  const _html = shallowRef("");
+  const _projects = shallowRef([]);
+  const _pagination = shallowRef(null);
   const _loading = shallowRef(false);
   const _error = shallowRef(null);
 
   /**
-   * Fetch projects HTML fragment from the server.
+   * Fetch projects list from the server.
    *
    * @param {{ active?: boolean, project_name?: string, page?: number }} params
    */
@@ -28,22 +30,9 @@ export function useProjects() {
     _error.value = null;
 
     try {
-      const response = await projects.all({
-        query: params,
-        responseAs: "response",
-        headers: { Accept: "text/html" }
-      });
-
-      if (!response.ok) {
-        const contentType = response.headers.get("content-type") ?? "";
-        if (contentType.includes("application/json")) {
-          const json = await response.json();
-          throw new Error(json.error || `Server error: ${response.status}`);
-        }
-        throw new Error(`Server responded with status: ${response.status} ${response.statusText}`);
-      }
-
-      _html.value = await response.text();
+      const data = await projectsApi.all({ query: params });
+      _projects.value = data.projects;
+      _pagination.value = data.pagination;
     } catch (err) {
       _error.value = err.message || "Oops, something went wrong!";
     } finally {
@@ -56,7 +45,8 @@ export function useProjects() {
   }
 
   return {
-    html: readonly(_html),
+    projects: readonly(_projects),
+    pagination: readonly(_pagination),
     loading: readonly(_loading),
     error: readonly(_error),
     fetchProjects,

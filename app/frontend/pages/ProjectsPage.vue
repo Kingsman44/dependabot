@@ -1,5 +1,5 @@
 <script setup>
-import { shallowRef, watch, onUnmounted } from "vue";
+import { shallowRef, watch } from "vue";
 import { useProjects } from "~/composables/useProjects";
 import AppHeader from "~/components/AppHeader.vue";
 import ProjectsToolbar from "~/components/ProjectsToolbar.vue";
@@ -21,14 +21,10 @@ const props = defineProps({
   isAdmin: {
     type: Boolean,
     default: false
-  },
-  projectsPath: {
-    type: String,
-    required: true
   }
 });
 
-const { html, loading, error, fetchProjects, clearError } = useProjects();
+const { projects, pagination, loading, error, fetchProjects, clearError } = useProjects();
 
 // Primitive state — shallowRef is correct here (no deep reactivity needed)
 const activeTab = shallowRef("active");
@@ -66,15 +62,26 @@ function onPaginate(params) {
   });
 }
 
-// Listen for delete modal trigger events dispatched from inside server-rendered HTML
-function onDeleteRequest(event) {
-  deleteTargetId.value = event.detail.projectId;
-  deleteTargetName.value = event.detail.projectName ?? "this project";
+function onDeleteRequest({ projectId, projectName }) {
+  deleteTargetId.value = projectId;
+  deleteTargetName.value = projectName ?? "this project";
   showDeleteModal.value = true;
 }
 
-document.addEventListener("open-delete-modal", onDeleteRequest);
-onUnmounted(() => document.removeEventListener("open-delete-modal", onDeleteRequest));
+function onSyncDone() {
+  fetchProjects({
+    active: activeTab.value === "active",
+    project_name: searchQuery.value
+  });
+}
+
+function onDeleteDone() {
+  showDeleteModal.value = false;
+  fetchProjects({
+    active: activeTab.value === "active",
+    project_name: searchQuery.value
+  });
+}
 </script>
 
 <template>
@@ -92,16 +99,27 @@ onUnmounted(() => document.removeEventListener("open-delete-modal", onDeleteRequ
         @new-project="showAddModal = true"
       />
 
-      <ProjectsList :html="html" :loading="loading" :error="error" @dismiss-error="clearError" @paginate="onPaginate" />
+      <ProjectsList
+        :projects="projects"
+        :pagination="pagination"
+        :loading="loading"
+        :error="error"
+        :is-admin="isAdmin"
+        @dismiss-error="clearError"
+        @paginate="onPaginate"
+        @delete-request="onDeleteRequest"
+        @sync-done="onSyncDone"
+      />
     </main>
 
     <Teleport to="body">
-      <AddProjectModal v-if="isAdmin && showAddModal" :projects-path="projectsPath" @close="showAddModal = false" />
+      <AddProjectModal v-if="isAdmin && showAddModal" @close="showAddModal = false" @done="onSyncDone" />
       <DeleteProjectModal
         v-if="isAdmin && showDeleteModal && deleteTargetId"
         :project-id="deleteTargetId"
         :project-name="deleteTargetName"
         @close="showDeleteModal = false"
+        @done="onDeleteDone"
       />
     </Teleport>
   </div>

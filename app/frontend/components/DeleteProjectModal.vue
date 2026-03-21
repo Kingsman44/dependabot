@@ -1,5 +1,8 @@
 <script setup>
-import { computed } from "vue";
+import { shallowRef } from "vue";
+
+import { projects as projectsApi } from "~/api";
+import AlertMessage from "~/components/AlertMessage.vue";
 
 const props = defineProps({
   projectId: {
@@ -12,12 +15,28 @@ const props = defineProps({
   }
 });
 
-const emit = defineEmits(["close"]);
+const emit = defineEmits(["close", "done"]);
 
-const deleteUrl = computed(() => `/projects/${props.projectId}`);
+const submitting = shallowRef(false);
+const alert = shallowRef(null);
 
-function getCSRFToken() {
-  return document.querySelector("meta[name='csrf-token']")?.getAttribute("content") ?? "";
+async function onConfirm() {
+  submitting.value = true;
+  alert.value = null;
+
+  try {
+    const data = await projectsApi.destroy({ params: { id: props.projectId } });
+    alert.value = { message: data.message, type: data.type };
+    if (data.type === "success") {
+      emit("done");
+    }
+  } catch (err) {
+    alert.value = {
+      message: err.message || "Something went wrong.",
+      type: "danger"
+    };
+    submitting.value = false;
+  }
 }
 </script>
 
@@ -61,6 +80,7 @@ function getCSRFToken() {
 
       <!-- Body -->
       <div class="px-6 py-5">
+        <AlertMessage v-if="alert" :message="alert.message" :type="alert.type" class="mb-4" @dismiss="alert = null" />
         <p class="text-sm text-[var(--color-gl-gray-700)]">
           Are you sure you want to delete
           <strong class="text-[var(--color-gl-gray-900)]">{{ projectName }}</strong
@@ -77,17 +97,15 @@ function getCSRFToken() {
         >
           Cancel
         </button>
-        <form :action="deleteUrl" method="post">
-          <input type="hidden" name="authenticity_token" :value="getCSRFToken()" />
-          <input type="hidden" name="_method" value="delete" />
-          <button
-            type="submit"
-            title="Remove project"
-            class="rounded bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-1"
-          >
-            Delete
-          </button>
-        </form>
+        <button
+          type="button"
+          :disabled="submitting"
+          title="Remove project"
+          class="rounded bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50"
+          @click="onConfirm"
+        >
+          {{ submitting ? "Deleting…" : "Delete" }}
+        </button>
       </div>
     </div>
   </div>

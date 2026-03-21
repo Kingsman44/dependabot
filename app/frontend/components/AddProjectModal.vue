@@ -1,15 +1,41 @@
 <script setup>
-defineProps({
-  projectsPath: {
-    type: String,
-    required: true
+import { shallowRef } from "vue";
+
+import { projects as projectsApi } from "~/api";
+import AlertMessage from "~/components/AlertMessage.vue";
+
+const emit = defineEmits(["close", "done"]);
+
+const projectName = shallowRef("");
+const accessToken = shallowRef("");
+const submitting = shallowRef(false);
+const alert = shallowRef(null);
+
+async function onSubmit() {
+  if (!projectName.value.trim()) return;
+
+  submitting.value = true;
+  alert.value = null;
+
+  try {
+    const data = await projectsApi.create({
+      data: {
+        project_name: projectName.value.trim(),
+        access_token: accessToken.value.trim() || undefined
+      }
+    });
+    alert.value = { message: data.message, type: data.type };
+    if (data.type === "success" || data.type === "warning") {
+      emit("done");
+    }
+  } catch (err) {
+    alert.value = {
+      message: err.message || "Something went wrong.",
+      type: "danger"
+    };
+  } finally {
+    submitting.value = false;
   }
-});
-
-const emit = defineEmits(["close"]);
-
-function getCSRFToken() {
-  return document.querySelector("meta[name='csrf-token']")?.getAttribute("content") ?? "";
 }
 </script>
 
@@ -50,8 +76,8 @@ function getCSRFToken() {
       </div>
 
       <!-- Body -->
-      <form :action="projectsPath" method="post" class="px-6 py-5">
-        <input type="hidden" name="authenticity_token" :value="getCSRFToken()" />
+      <form class="px-6 py-5" @submit.prevent="onSubmit">
+        <AlertMessage v-if="alert" :message="alert.message" :type="alert.type" class="mb-4" @dismiss="alert = null" />
 
         <div class="mb-4">
           <label for="project-name" class="mb-1.5 block text-sm font-medium text-[var(--color-gl-gray-700)]">
@@ -59,8 +85,8 @@ function getCSRFToken() {
           </label>
           <input
             id="project-name"
+            v-model="projectName"
             type="text"
-            name="project_name"
             placeholder="Full project path (e.g. group/project)"
             required
             class="w-full rounded border border-[var(--color-gl-gray-200)] px-3 py-2 text-sm text-[var(--color-gl-gray-900)] placeholder-[var(--color-gl-gray-400)] focus:border-[var(--color-gl-blue)] focus:outline-none focus:ring-1 focus:ring-[var(--color-gl-blue)]"
@@ -74,8 +100,8 @@ function getCSRFToken() {
           </label>
           <input
             id="access-token"
+            v-model="accessToken"
             type="password"
-            name="access_token"
             placeholder="Personal or project access token"
             class="w-full rounded border border-[var(--color-gl-gray-200)] px-3 py-2 text-sm text-[var(--color-gl-gray-900)] placeholder-[var(--color-gl-gray-400)] focus:border-[var(--color-gl-blue)] focus:outline-none focus:ring-1 focus:ring-[var(--color-gl-blue)]"
           />
@@ -92,9 +118,10 @@ function getCSRFToken() {
           <button
             id="add-project"
             type="submit"
-            class="rounded bg-[var(--color-gl-orange)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--color-gl-orange-dark)] focus:outline-none focus:ring-2 focus:ring-[var(--color-gl-orange)] focus:ring-offset-1"
+            :disabled="submitting"
+            class="rounded bg-[var(--color-gl-orange)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--color-gl-orange-dark)] focus:outline-none focus:ring-2 focus:ring-[var(--color-gl-orange)] focus:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            Add project
+            {{ submitting ? "Adding…" : "Add project" }}
           </button>
         </div>
       </form>

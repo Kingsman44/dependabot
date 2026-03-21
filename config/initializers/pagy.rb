@@ -1,5 +1,9 @@
 # frozen_string_literal: true
 
+# Load series_nav helper so the protected `series` method is available on all Pagy::Offset
+# instances — used by JSON serializers to build gap-aware pagination arrays for Vue.
+require "pagy/toolbox/helpers/series_nav"
+
 # Default page size for the web UI (projects list)
 Pagy::OPTIONS[:limit] = 10
 
