@@ -14,9 +14,13 @@
       <p class="mt-1 text-sm text-[var(--color-gl-gray-500)]">Sign in to your account</p>
     </div>
 
-    <%# Flash alerts %>
-    <% flash.each do |message_type, message| %>
-      <%= render partial: "shared/alert", locals: { alert_type: message_type, message: message } %>
+    <%# Flash alerts — rendered by Vue (FlashAlerts.vue) %>
+    <%
+      flash_data = flash.map { |type, message| { type: type, message: message } }.to_json
+    %>
+    <div id="flash-alerts" data-alerts="<%= ERB::Util.html_escape(flash_data) %>"></div>
+    <%= content_for :page_scripts do %>
+      <%= vite_javascript_tag "flash_alerts" %>
     <% end %>
 
     <%# Sign-in card %>

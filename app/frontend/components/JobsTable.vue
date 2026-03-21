@@ -2,6 +2,7 @@
 import { shallowRef } from "vue";
 
 import { jobs as jobsApi } from "~/api";
+import AlertMessage from "~/components/AlertMessage.vue";
 
 const STATUS_COLORS = {
   success: "text-[var(--color-status-success)]",
@@ -28,48 +29,57 @@ const props = defineProps({
 // Local reactive copy so toggle state is reflected instantly
 const localJobs = shallowRef(props.jobs.map((j) => ({ ...j })));
 
-// Alert from job actions (HTML string returned by server)
-const actionAlertHtml = shallowRef(null);
+// Alert from job actions
+const actionAlert = shallowRef(null);
 
 async function handleToggle(job, enabled) {
-  actionAlertHtml.value = null;
+  actionAlert.value = null;
   try {
     const response = await jobsApi.toggle({
       params: { id: job.id },
       data: { enabled },
       responseAs: "response",
-      headers: { Accept: "text/html" }
+      headers: { Accept: "application/json" }
     });
-    const html = await response.text();
-    actionAlertHtml.value = html;
-    // Reflect change locally
+    actionAlert.value = await response.json();
     localJobs.value = localJobs.value.map((j) => (j.id === job.id ? { ...j, enabled } : j));
   } catch (err) {
-    console.warn("toggle error", err);
+    actionAlert.value = {
+      message: err.message || "Something went wrong.",
+      type: "danger"
+    };
   }
 }
 
 async function handleExecute(job) {
-  actionAlertHtml.value = null;
+  actionAlert.value = null;
   try {
     const response = await jobsApi.execute({
       params: { id: job.id },
       responseAs: "response",
-      headers: { Accept: "text/html" }
+      headers: { Accept: "application/json" }
     });
-    const html = await response.text();
-    actionAlertHtml.value = html;
+    actionAlert.value = await response.json();
     localJobs.value = localJobs.value.map((j) => (j.id === job.id ? { ...j, last_run_status: "running" } : j));
   } catch (err) {
-    console.warn("execute error", err);
+    actionAlert.value = {
+      message: err.message || "Something went wrong.",
+      type: "danger"
+    };
   }
 }
 </script>
 
 <template>
   <div>
-    <!-- Action alert (HTML fragment from server) -->
-    <div v-if="actionAlertHtml" v-html="actionAlertHtml" class="mb-4" />
+    <!-- Action alert -->
+    <AlertMessage
+      v-if="actionAlert"
+      :message="actionAlert.message"
+      :type="actionAlert.type"
+      class="mb-4"
+      @dismiss="actionAlert = null"
+    />
 
     <!-- Empty state -->
     <div

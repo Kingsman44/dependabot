@@ -35,6 +35,11 @@ export function useProjects() {
       });
 
       if (!response.ok) {
+        const contentType = response.headers.get("content-type") ?? "";
+        if (contentType.includes("application/json")) {
+          const json = await response.json();
+          throw new Error(json.error || `Server error: ${response.status}`);
+        }
         throw new Error(`Server responded with status: ${response.status} ${response.statusText}`);
       }
 

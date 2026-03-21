@@ -30,7 +30,7 @@ class ProjectsController < ApplicationController
 
     render partial: "projects_table", locals: { projects: projects }
   rescue StandardError => e
-    render partial: "shared/alert", locals: { alert_type: "danger", message: "Oops, something went wrong: #{e}" }
+    render json: { error: "Oops, something went wrong: #{e}" }, status: :unprocessable_content
   end
 
   # Add new project

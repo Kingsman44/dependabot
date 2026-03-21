@@ -1,5 +1,5 @@
 <script setup>
-import ErrorAlert from "~/components/ErrorAlert.vue";
+import AlertMessage from "~/components/AlertMessage.vue";
 import LoadingSpinner from "~/components/LoadingSpinner.vue";
 
 defineProps({
@@ -33,7 +33,7 @@ function onContentClick(event) {
 <template>
   <div>
     <!-- Error -->
-    <ErrorAlert v-if="error" :message="error" class="mb-4" @dismiss="emit('dismiss-error')" />
+    <AlertMessage v-if="error" type="danger" :message="error" class="mb-4" @dismiss="emit('dismiss-error')" />
 
     <!-- Loading -->
     <div v-if="loading" class="flex justify-center py-12">
