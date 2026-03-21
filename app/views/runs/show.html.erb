@@ -1,16 +1,20 @@
 <% provide(:title, "Update details") %>
 
 <%= render partial: "shared/header", locals: { pages: [@project.name, "Runs", "##{@run.id}"] } %>
-<div class="container" style="width: 1200px; margin: auto;">
-  <h3 class="border-bottom my-3 pb-2">Update run</h3>
-  <div class="card">
-    <div class="card-header text-body-secondary">Update logs</div>
-    <div class="card-body">
-      <div class="text-mono text-small my-1 overflow-auto">
+
+<main class="mx-auto max-w-7xl px-6 py-6">
+  <h2 class="mb-4 text-lg font-semibold text-[var(--color-gl-gray-900)]">Update run #<%= @run.id %></h2>
+
+  <div class="overflow-hidden rounded-lg border border-[var(--color-gl-gray-200)] bg-white shadow-sm">
+    <div class="border-b border-[var(--color-gl-gray-200)] bg-[var(--color-gl-gray-50)] px-5 py-3 text-xs font-medium uppercase tracking-wide text-[var(--color-gl-gray-600)]">
+      Update logs
+    </div>
+    <div class="overflow-x-auto p-5">
+      <div class="space-y-0.5 font-mono text-xs text-[var(--color-gl-gray-800)]">
         <% @run.log_entries.where("level >= ?", 1).order(timestamp: :asc).each do |entry| %>
-          <div class="text-start text-wrap font-monospace"><%= "#{entry.timestamp.strftime('%Y-%m-%d %H:%M:%S %Z')} | #{LogLevel.to_s(entry.level)}: #{entry.message}" %></div>
+          <div class="whitespace-pre-wrap break-all"><%= "#{entry.timestamp.strftime('%Y-%m-%d %H:%M:%S %Z')} | #{LogLevel.to_s(entry.level)}: #{entry.message}" %></div>
         <% end %>
       </div>
-    <div>
+    </div>
   </div>
-</div>
+</main>

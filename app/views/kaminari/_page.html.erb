@@ -1,9 +1,12 @@
 <% if page.current? %>
-  <li class='active page-item'>
-    <%= content_tag :a, page, data: { remote: remote }, rel: page.rel, class: "page-link" %>
-  </li>
+  <span
+    aria-current="page"
+    class="inline-flex h-8 min-w-[2rem] items-center justify-center rounded border border-[var(--color-gl-orange)] bg-[var(--color-gl-orange)] px-2 text-sm font-medium text-white"
+  ><%= page %></span>
 <% else %>
-  <li class="page-item">
-    <%= link_to page, url, rel: page.rel, **pagination_attributes(remote) %>
-  </li>
+  <%= link_to page,
+              url,
+              rel: page.rel,
+              data: { page: page.number, remote: remote, action: "projects#selectPage" },
+              class: "inline-flex h-8 min-w-[2rem] items-center justify-center rounded border border-[var(--color-gl-gray-200)] bg-white px-2 text-sm text-[var(--color-gl-gray-700)] hover:bg-[var(--color-gl-gray-100)] hover:border-[var(--color-gl-gray-400)]" %>
 <% end %>
