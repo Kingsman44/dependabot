@@ -94,6 +94,7 @@ async function handleExecute(job) {
       <table class="w-full text-sm">
         <thead>
           <tr class="border-b border-[var(--color-gl-gray-200)] text-left text-xs text-[var(--color-gl-gray-600)]">
+            <th class="px-5 py-3 font-medium">Status</th>
             <th class="px-5 py-3 font-medium">Ecosystem</th>
             <th class="px-5 py-3 font-medium">Directory</th>
             <th class="px-5 py-3 font-medium">Schedule</th>
@@ -111,12 +112,15 @@ async function handleExecute(job) {
             :data-testid="`${job.packageEcosystem}-${job.directory}`"
             class="border-b border-[var(--color-gl-gray-200)] last:border-0 hover:bg-[var(--color-gl-gray-50)]"
           >
+            <!-- Status -->
+            <td class="px-5 py-3">
+              <StatusIcon v-if="job.lastRunStatus" :status="job.lastRunStatus" :size="18" />
+              <span v-else class="text-[var(--color-gl-gray-400)]">—</span>
+            </td>
+
             <!-- Ecosystem -->
             <td class="px-5 py-3 font-medium text-[var(--color-gl-gray-900)]">
-              <div class="flex items-center gap-2">
-                <StatusIcon v-if="job.lastRunStatus" :status="job.lastRunStatus" />
-                {{ job.packageEcosystem }}
-              </div>
+              {{ job.packageEcosystem }}
             </td>
 
             <!-- Directory -->

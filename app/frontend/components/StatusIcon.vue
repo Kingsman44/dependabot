@@ -29,10 +29,9 @@ const icon = ICONS[props.status] ?? null;
   <component
     :is="icon"
     v-if="icon"
-    :width="size"
-    :height="size"
+    :style="{ width: `${size}px`, height: `${size}px` }"
     :title="status"
     aria-hidden="true"
-    class="status-icon shrink-0"
+    class="status-icon inline-block shrink-0 align-middle"
   />
 </template>
