@@ -6,6 +6,13 @@ class ProjectsController < ApplicationController
   # @return [void]
   def index; end
 
+  # Placeholder for individual project detail page (not yet implemented)
+  #
+  # @return [void]
+  def show
+    redirect_to projects_path
+  end
+
   # Render all projects as a table element
   #
   # @return [void]

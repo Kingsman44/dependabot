@@ -11,6 +11,6 @@ export default defineConfig({
     Vue(),
     RubyPlugin(),
     StimulusHMR(),
-    FullReload(["app/views/**/*", "config/routes.rb", "app/controllers/**/*"]),
-  ],
+    FullReload(["app/views/**/*", "config/routes.rb", "app/controllers/**/*"])
+  ]
 });

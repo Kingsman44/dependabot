@@ -101,6 +101,13 @@ class Project < ApplicationRecord
       )
   end
 
+  # Total open merge requests across all jobs for the overview card
+  #
+  # @return [Integer]
+  def total_open_mrs
+    merge_requests.where(state: "opened").count
+  end
+
   # Return projects hash representation
   #
   # @return [Hash]
