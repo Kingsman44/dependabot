@@ -1,0 +1,33 @@
+<% provide(:title, @project.name) %>
+<% content_for :page_scripts do %>
+  <%= vite_javascript_tag 'project_detail' %>
+<% end %>
+
+<div
+  id="project-detail-app"
+  data-admin="<%= admin? %>"
+  data-projects-path="<%= projects_path %>"
+  data-project-id="<%= @project.id %>"
+  data-project-name="<%= @project.name %>"
+  data-project-web-url="<%= @project.web_url %>"
+  data-project-status="<%= @project.last_run_status %>"
+  data-jobs="<%= @project.update_jobs.map { |job|
+    last_run = job.last_run
+    {
+      id: job.id,
+      package_ecosystem: job.package_ecosystem,
+      directory: job.directory,
+      cron: job.cron,
+      enabled: job.enabled,
+      next_run_at: job.next_run_at&.strftime("%Y-%m-%d %H:%M %Z"),
+      last_run_status: job.last_run_status,
+      last_executed: job.last_executed&.strftime("%Y-%m-%d %H:%M %Z"),
+      last_runtime: job.last_runtime,
+      last_failures: job.last_failures,
+      open_mrs: @project.open_merge_requests(package_ecosystem: job.package_ecosystem, directory: job.directory).count,
+      recent_runs: (last_run ? [last_run] : []).map { |run|
+        { id: run.id, status: run.status, created_at: run.created_at.strftime("%Y-%m-%d %H:%M %Z") }
+      }
+    }
+  }.to_json.then { |j| ERB::Util.html_escape(j) } %>"
+></div>

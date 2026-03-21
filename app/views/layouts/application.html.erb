@@ -7,10 +7,11 @@
     <%= csp_meta_tag %>
     <%= vite_client_tag %>
     <%= vite_javascript_tag 'application' %>
-    <%= vite_stylesheet_tag 'application.scss' %>
+    <%= vite_stylesheet_tag 'application.css' %>
   </head>
 
   <body <%= yield :body_attributes %>>
     <%= yield %>
+    <%= yield :page_scripts %>
   </body>
 </html>

@@ -1,0 +1,7 @@
+@import "tailwindcss";
+@import "./stylesheets/_theme.css";
+@import "./stylesheets/_base.css";
+
+@source "../../views/**/*.{html,erb,html.erb}";
+@source "../../helpers/**/*.rb";
+@source "../**/*.{js,vue}";

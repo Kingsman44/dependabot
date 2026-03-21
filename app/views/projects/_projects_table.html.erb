@@ -1,101 +1,93 @@
 <% projects.each do |project| %>
-  <div class="card mb-2" id="project-entry" data-testid="<%= project.name %>">
-    <h5 class="card-header">
-      <%= link_to_if project.web_url, project.name, project.web_url %>
-    </h5>
-    <div class="card-body px-0 pt-0">
-      <table class="table table-striped mx-0">
-        <thead class="table-light">
-          <tr>
-            <th scope="col">Enabled</th>
-            <th scope="col">Status</th>
-            <th scope="col">Ecosystem</th>
-            <th scope="col">Directory</th>
-            <th scope="col">Cron</th>
-            <th scope="col">Last Executed</th>
-            <th scope="col">Execution Runtime</th>
-            <th scope="col">Open merge requests</th>
-            <th scope="col"></th>
-          </tr>
-        </thead>
-        <tbody class="table-group-divider" data-controller="job">
-          <% if project.update_jobs.empty? %>
-            <tr>
-              <td colspan="8">No jobs configured</td>
-            </tr>
-          <% else %>
-            <div>
-              <% project.update_jobs.order(:package_ecosystem, :directory).each do |job| %>
-                <% project_name = project.name %>
-                <% ecosystem = job.package_ecosystem %>
-                <% directory = job.directory %>
-                <% config_entry = project.configuration.entry(package_ecosystem: ecosystem, directory: directory) %>
-                <% next log(:error, "Tried to render job entry but missing configuration entry for project '#{project_name}=>#{ecosystem}=>#{directory}'") unless config_entry %>
-                <tr id="job-entry" data-testid="<%= "#{ecosystem}-#{directory}" %>">
-                  <td>
-                    <div class="form-check form-switch">
-                      <%= check_box_tag "toggle",
-                                        "checked",
-                                        job.enabled,
-                                        autocomplete: :off,
-                                        class: "form-check-input",
-                                        disabled: !admin?,
-                                        data: {
-                                          action: admin? ? "job#toggle" : nil,
-                                          testid: "toggle-switch",
-                                          jobid: job.id
-                                        }
-                      %>
-                    </div>
-                  </td>
-                  <td><%= status_icon(job.last_run_status, width: "18", height: "18") %>
-                  <td><%= ecosystem %></td>
-                  <td><%= directory %></td>
-                  <td><%= job.cron %></td>
-                  <% last_executed, last_finished = [job.last_executed, job.last_finished] %>
-                  <td><%= "#{time_ago_in_words(last_executed)} ago" if last_executed %></td>
-                  <td><%= distance_of_time_in_words(last_executed, last_finished, include_seconds: true) if last_finished && last_executed %></td>
-                  <td>
-                    <%=
-                      mrs = open_merge_requests(project, job.package_ecosystem, job.directory).length
-                      link_to_if(mrs > 0, mrs, open_mrs_url(project, config_entry))
-                    %>
-                  </td>
-                  <td>
-                    <div class="d-flex justify-content-end">
-                      <% if admin? %>
-                      <button class="btn btn-primary btn-sm me-1"
-                              data-action="job#execute"
-                              data-testid="execute-job-button"
-                              data-jobid="<%= job.id %>"
-                      >
-                        Execute
-                      </button>
-                      <% end %>
-                      <%= button_to "View Logs",
-                                    run_path(job.last_run.id),
-                                    method: :get,
-                                    title: "View job logs",
-                                    class: "btn btn-primary btn-sm",
-                                    data: { testid: "view-logs-button" } if job.last_run
-                      %>
-                    </button>
-                  </td>
-                </tr>
-              <% end %>
-            </div>
+  <div
+    class="mb-3 overflow-hidden rounded-lg border border-[var(--color-gl-gray-200)] bg-white shadow-sm"
+    id="project-entry"
+    data-testid="<%= project.name %>"
+  >
+    <div class="flex items-center justify-between px-5 py-4">
+      <%# Left: status icon + project name %>
+      <div class="flex min-w-0 items-center gap-3">
+        <span class="shrink-0"><%= status_icon(project.last_run_status, width: "18", height: "18") %></span>
+
+        <div class="min-w-0">
+          <%# Name links to the future per-project detail page %>
+          <h2 class="truncate text-sm font-semibold">
+            <%= link_to project.name,
+                        project_path(project.id),
+                        class: "text-[var(--color-gl-blue)] hover:underline" %>
+          </h2>
+          <% if project.web_url %>
+            <a
+              href="<%= project.web_url %>"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-xs text-[var(--color-gl-gray-500)] hover:text-[var(--color-gl-blue)] hover:underline"
+            ><%= project.web_url %></a>
           <% end %>
-        </tbody>
-      </table>
-      <% if admin? %>
-      <div class="d-flex ms-2">
-        <%= button_to "Sync", project_path(project.id), method: :put, title: "Sync project configuration", class: "btn btn-primary btn-sm me-1" %>
-        <button type="button" class="btn btn-danger btn-sm" title="Delete project" id="delete-project" data-bs-toggle="modal" data-bs-target="#delete-project-modal-<%= project.id %>">Delete</button>
+        </div>
       </div>
-      <%# TODO: remove hacky modal duplicates when single project page is implemented %>
-      <%= render partial: "delete_project", locals: { id: project.id } %>
-      <% end %>
+
+      <%# Right: meta badges + admin actions %>
+      <div class="flex shrink-0 items-center gap-4">
+        <%# Job count %>
+        <% job_count = project.update_jobs.size %>
+        <span class="flex items-center gap-1 text-xs text-[var(--color-gl-gray-600)]" title="Configured jobs">
+          <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M8.515 1.019A7 7 0 0 0 8 1V0a8 8 0 0 1 .589.022l-.074.997zm2.004.45a7.003 7.003 0 0 0-.985-.299l.219-.975c.383.086.76.2 1.126.342l-.36.932zm1.37.71a7.01 7.01 0 0 0-.439-.27l.493-.87a8.025 8.025 0 0 1 .979.654l-.615.789a6.996 6.996 0 0 0-.418-.203zm1.834 1.79a6.99 6.99 0 0 0-.653-.796l.724-.69c.27.285.52.59.747.91l-.818.576zm.744 1.352a7.08 7.08 0 0 0-.214-.468l.893-.45a7.976 7.976 0 0 1 .45 1.088l-.95.313a7.023 7.023 0 0 0-.179-.483zm.53 2.507a6.991 6.991 0 0 0-.1-1.025l.985-.17c.067.386.106.778.116 1.17l-1 .025zm-.131 1.538c.033-.17.06-.339.081-.51l.993.123a7.957 7.957 0 0 1-.23 1.155l-.964-.267c.046-.165.086-.332.12-.501zm-.952 2.379c.184-.29.346-.594.486-.908l.914.405c-.16.36-.345.706-.555 1.038l-.845-.535zm-.964 1.205c.122-.122.239-.248.35-.378l.758.653a8.073 8.073 0 0 1-.401.432l-.707-.707z"/>
+            <path d="M8 1a7 7 0 1 0 4.95 11.95l.707.707A8.001 8.001 0 1 1 8 0v1z"/>
+            <path d="M7.5 3a.5.5 0 0 1 .5.5v5.21l3.248 1.856a.5.5 0 0 1-.496.868l-3.5-2A.5.5 0 0 1 7 9V3.5a.5.5 0 0 1 .5-.5z"/>
+          </svg>
+          <span class="font-medium text-[var(--color-gl-gray-900)]"><%= job_count %></span>
+          <%= job_count == 1 ? "job" : "jobs" %>
+        </span>
+
+        <%# Open MRs — total across all jobs %>
+        <% mrs = project.total_open_mrs %>
+        <span class="flex items-center gap-1 text-xs text-[var(--color-gl-gray-600)]" title="Open merge requests">
+          <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" d="M1 11.5a.5.5 0 0 0 .5.5h11.793l-3.147 3.146a.5.5 0 0 0 .708.708l4-4a.5.5 0 0 0 0-.708l-4-4a.5.5 0 0 0-.708.708L13.293 11H1.5a.5.5 0 0 0-.5.5zm14-7a.5.5 0 0 1-.5.5H2.707l3.147 3.146a.5.5 0 1 1-.708.708l-4-4a.5.5 0 0 1 0-.708l4-4a.5.5 0 1 1 .708.708L2.707 4H14.5a.5.5 0 0 1 .5.5z"/>
+          </svg>
+          <% if mrs > 0 %>
+            <span class="font-medium text-[var(--color-gl-orange)]"><%= mrs %></span>
+          <% else %>
+            <span class="font-medium text-[var(--color-gl-gray-900)]">0</span>
+          <% end %>
+          <%= mrs == 1 ? "MR" : "MRs" %>
+        </span>
+
+        <%# Last run time %>
+        <% if project.last_update_run_at %>
+          <span
+            class="flex items-center gap-1 text-xs text-[var(--color-gl-gray-600)]"
+            title="<%= project.last_update_run_at.strftime('%Y-%m-%d %H:%M %Z') %>"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path d="M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71V3.5z"/>
+              <path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm7-8A7 7 0 1 1 1 8a7 7 0 0 1 14 0z"/>
+            </svg>
+            <%= time_ago_in_words(project.last_update_run_at) %> ago
+          </span>
+        <% end %>
+
+        <%# Admin actions %>
+        <% if admin? %>
+          <div class="flex items-center gap-1.5 border-l border-[var(--color-gl-gray-200)] pl-4">
+            <%= button_to "Sync",
+                          project_path(project.id),
+                          method: :put,
+                          title: "Sync project configuration",
+                          class: "rounded border border-[var(--color-gl-blue)] px-3 py-1 text-xs font-medium text-[var(--color-gl-blue)] hover:bg-[var(--color-gl-blue)] hover:text-white focus:outline-none" %>
+            <button
+              type="button"
+              title="Delete project"
+              class="rounded border border-red-300 px-3 py-1 text-xs font-medium text-red-600 hover:bg-red-600 hover:text-white focus:outline-none"
+              onclick="document.dispatchEvent(new CustomEvent('open-delete-modal', { detail: { projectId: '<%= project.id %>', projectName: '<%= j(project.name) %>' } }))"
+            >Delete</button>
+          </div>
+        <% end %>
+      </div>
     </div>
   </div>
 <% end %>
+
 <%= paginate projects %>

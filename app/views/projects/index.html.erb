@@ -1,68 +1,11 @@
 <% provide(:title, "Dependabot GitLab") %>
-
-<%= render partial: "shared/header", locals: { pages: ["Projects"] } %>
-<% flash.each do |message_type, message| %>
-  <div class="mx-5">
-    <%= render partial: "shared/alert", locals: { alert_type: message_type, message: message } %>
-  </div>
+<% content_for :page_scripts do %>
+  <%= vite_javascript_tag 'projects' %>
 <% end %>
-<div class="d-flex mx-5">
-  <div class="container-fluid mt-2">
-    <div class="d-flex justify-content-between">
-      <div>
-        <h2>Projects</h2>
-      </div>
-      <% if admin? %>
-      <div>
-        <button type="button" class="btn btn-primary" id="new-project" data-bs-toggle="modal" data-bs-target="#newProjectModal">New project</button>
-      </div>
-      <% end %>
-    </div>
-    <%= render partial: "add_project" if admin? %>
-    <div data-controller="projects">
-      <div class="row bottom-border mt-3 mb-3">
-        <ul class="nav nav-tabs bottom-border-0">
-          <li class="nav-item" role="presentation">
-            <button class="nav-link project-tab active" title="Active projects" id="active-tab" data-bs-toggle="tab" data-bs-target="#active" type="button" data-action="projects#selectTab">Active</button>
-          </li>
-          <li class="nav-item" role="presentation">
-            <button class="nav-link project-tab" title="Projects without configuration" id="inactive-tab" data-bs-toggle="tab" data-bs-target="#inactive" type="button" data-action="projects#selectTab">Inactive</button>
-          </li>
-          <li class="ms-auto">
-            <%= form_with url: all_projects_path,
-                          method: :get,
-                          id: "filter-form",
-                          data: { action: "projects#filter" },
-                          class: "form-control border-0 py-0 pe-0" do |form| %>
-            <div class="input-group input-group-sm">
-            <%= form.search_field :project_name,
-                                  placeholder: "Filter by name",
-                                  id: "search-input",
-                                  class: "rounded-start form-control",
-                                  style: "min-width: 300px" %>
-            <%= form.button type: "submit",
-                            class: "btn btn-outline-secondary btn-sm",
-                            id: "search-button",
-                            title: "Search" do %>
-              <i class="bi bi-search"></i> Search
-            <% end %>
-            </div>
-            <% end %>
-          </li>
-        </ul>
-      </div>
-      <div class="tab-content" id="myTabContent">
-        <div class="tab-pane fade show active" id="active" role="tabpanel" data-projects-target="tabPane">
-          <div class="spinner-border mt-3" role="status">
-            <span class="visually-hidden">Loading...</span>
-          </div>
-        </div>
-        <div class="tab-pane fade" id="inactive" role="tabpanel" data-projects-target="tabPane">
-          <div class="spinner-border mt-3" role="status">
-            <span class="visually-hidden">Loading...</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
+
+<div
+  id="projects-app"
+  data-admin="<%= admin? %>"
+  data-projects-path="<%= projects_path %>"
+  data-all-projects-path="<%= all_projects_path %>"
+></div>
