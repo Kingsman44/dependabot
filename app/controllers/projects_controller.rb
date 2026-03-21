@@ -6,11 +6,11 @@ class ProjectsController < ApplicationController
   # @return [void]
   def index; end
 
-  # Placeholder for individual project detail page (not yet implemented)
+  # Render individual project detail page
   #
   # @return [void]
   def show
-    redirect_to projects_path
+    @project = Project.includes(update_jobs: :runs).find(params.require(:id))
   end
 
   # Render all projects as a table element

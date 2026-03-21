@@ -90,8 +90,14 @@ export class ProjectsPage {
     return this.page.locator(`[id="project-entry"][data-testid="${projectName}"]`);
   }
 
+  // Navigate to the project detail page and return the job row locator.
+  // Job entries live on the per-project detail page (/projects/:id).
   private async jobEntry(projectName: string, ecosystem: string, directory: string) {
-    const locator = this.projectEntry(projectName).locator(`[id="job-entry"][data-testid="${ecosystem}-${directory}"]`);
+    // Navigate to the detail page by clicking the project name link
+    await this.projectEntry(projectName).locator("a").first().click();
+    await this.page.waitForURL(/\/projects\/\d+/);
+
+    const locator = this.page.locator(`[id="job-entry"][data-testid="${ecosystem}-${directory}"]`);
     await expect(locator).toBeVisible();
 
     return locator;

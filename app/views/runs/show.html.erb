@@ -9,5 +9,5 @@
   data-run-id="<%= @run.id %>"
   data-log-entries="<%= @run.log_entries.where("level >= ?", 1).order(timestamp: :asc).map { |e|
     { timestamp: e.timestamp.strftime("%Y-%m-%d %H:%M:%S %Z"), level: LogLevel.to_s(e.level), message: e.message }
-  }.to_json.html_escape %>"
+  }.to_json.then { |j| ERB::Util.html_escape(j) } %>"
 ></div>
