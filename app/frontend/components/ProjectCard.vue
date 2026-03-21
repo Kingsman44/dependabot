@@ -43,10 +43,8 @@ function timeAgoInWords(dateStr) {
     :data-project-name="project.name"
   >
     <div class="flex items-center justify-between px-5 py-4">
-      <!-- Left: status icon + project name -->
+      <!-- Left: project name -->
       <div class="flex min-w-0 items-center gap-3">
-        <StatusIcon :status="project.lastRunStatus" :size="18" />
-
         <div class="min-w-0">
           <h2 class="truncate text-sm font-semibold">
             <a :href="project.path" class="text-[var(--color-gl-blue)] hover:underline">{{ project.name }}</a>
@@ -64,6 +62,16 @@ function timeAgoInWords(dateStr) {
 
       <!-- Right: meta badges + admin actions -->
       <div class="flex shrink-0 items-center gap-4">
+        <!-- Status + last run time -->
+        <span
+          class="flex items-center gap-1.5 text-xs text-[var(--color-gl-gray-600)]"
+          :title="project.lastUpdateRunAt ?? 'Never run'"
+        >
+          <StatusIcon :status="project.lastRunStatus ?? 'never'" :size="16" />
+          <span v-if="project.lastUpdateRunAt">{{ timeAgoInWords(project.lastUpdateRunAt) }} ago</span>
+          <span v-else class="italic text-[var(--color-gl-gray-400)]">never</span>
+        </span>
+
         <!-- Job count -->
         <span class="flex items-center gap-1 text-xs text-[var(--color-gl-gray-600)]" title="Configured jobs">
           <svg
@@ -110,26 +118,6 @@ function timeAgoInWords(dateStr) {
             >{{ project.totalOpenMrs }}</span
           >
           {{ project.totalOpenMrs === 1 ? "MR" : "MRs" }}
-        </span>
-
-        <!-- Last run time -->
-        <span
-          v-if="project.lastUpdateRunAt"
-          class="flex items-center gap-1 text-xs text-[var(--color-gl-gray-600)]"
-          :title="project.lastUpdateRunAt"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="13"
-            height="13"
-            viewBox="0 0 16 16"
-            fill="currentColor"
-            aria-hidden="true"
-          >
-            <path d="M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71V3.5z" />
-            <path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm7-8A7 7 0 1 1 1 8a7 7 0 0 1 14 0z" />
-          </svg>
-          {{ timeAgoInWords(project.lastUpdateRunAt) }} ago
         </span>
 
         <!-- Admin actions -->

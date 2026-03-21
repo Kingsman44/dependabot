@@ -3,12 +3,14 @@ import StatusSuccess from "~/images/status-success.svg?component";
 import StatusFailed from "~/images/status-failed.svg?component";
 import StatusRunning from "~/images/status-running.svg?component";
 import StatusWarning from "~/images/status-warning.svg?component";
+import StatusNever from "~/images/status-never.svg?component";
 
 const ICONS = {
   success: StatusSuccess,
   failed: StatusFailed,
   running: StatusRunning,
-  warning: StatusWarning
+  warning: StatusWarning,
+  never: StatusNever
 };
 
 const props = defineProps({

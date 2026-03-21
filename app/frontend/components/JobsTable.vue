@@ -114,8 +114,7 @@ async function handleExecute(job) {
           >
             <!-- Status -->
             <td class="px-5 py-3">
-              <StatusIcon v-if="job.lastRunStatus" :status="job.lastRunStatus" :size="18" />
-              <span v-else class="text-[var(--color-gl-gray-400)]">—</span>
+              <StatusIcon :status="job.lastRunStatus ?? 'never'" :size="18" />
             </td>
 
             <!-- Ecosystem -->
@@ -141,21 +140,13 @@ async function handleExecute(job) {
 
             <!-- Last run -->
             <td class="px-5 py-3">
-              <template v-if="job.lastExecuted">
-                <a
-                  v-if="job.recentRuns && job.recentRuns[0]"
-                  :href="`/projects/runs/${job.recentRuns[0].id}`"
-                  class="text-[var(--color-gl-blue)] hover:underline"
-                  >{{ job.lastExecuted }}</a
-                >
-                <span v-else class="text-[var(--color-gl-gray-700)]">{{ job.lastExecuted }}</span>
-                <span
-                  v-if="job.lastFailures"
-                  :title="job.lastFailures"
-                  class="ml-1 cursor-help text-[var(--color-status-danger)]"
-                  >⚠</span
-                >
-              </template>
+              <a
+                v-if="job.lastExecuted && job.recentRuns && job.recentRuns[0]"
+                :href="`/projects/runs/${job.recentRuns[0].id}`"
+                class="text-[var(--color-gl-blue)] hover:underline"
+                >{{ job.lastExecuted }}</a
+              >
+              <span v-else-if="job.lastExecuted" class="text-[var(--color-gl-gray-700)]">{{ job.lastExecuted }}</span>
               <span v-else class="text-[var(--color-gl-gray-400)]">Never</span>
             </td>
 
