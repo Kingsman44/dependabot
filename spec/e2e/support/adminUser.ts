@@ -4,5 +4,5 @@ export const adminUser: User = {
   name: "admin",
   password: "test",
   role: "admin",
-  authHeader: { Authorization: `Basic ${btoa("test:test")}` }
+  authHeader: { Authorization: `Basic ${btoa("admin:test")}` }
 };

@@ -20,7 +20,7 @@ Rails.application.routes.draw do
   post "sign_in", to: "sessions#create"
   delete "logout", to: "sessions#destroy"
 
-  resources :projects, only: %i[index create update destroy] do
+  resources :projects, only: %i[index show create update destroy], export: true do
     get "all", on: :collection, concerns: :paginatable, export: true
   end
 
@@ -31,6 +31,6 @@ Rails.application.routes.draw do
       put "toggle", on: :member
     end
 
-    resources :runs, only: [:show]
+    resources :runs, only: [:show], export: true
   end
 end

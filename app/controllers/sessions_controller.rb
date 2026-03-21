@@ -1,10 +1,12 @@
 # frozen_string_literal: true
 
+# rubocop:disable Rails/I18nLocaleTexts
 class SessionsController < ApplicationController
   allow_unauthenticated_access only: %i[new create]
 
   rate_limit to: AppConfig.ui_login_rate_limit, within: 1.minute, only: :create, with: lambda {
-    notify_warning("Try again later.") { redirect_to(sign_in_url) }
+    flash[:warning] = "Try again later."
+    redirect_to(sign_in_url)
   }
 
   def new
@@ -17,7 +19,8 @@ class SessionsController < ApplicationController
       remember(session) if params[:remember_me] == "1"
       redirect_to after_authentication_url
     else
-      notify_error("Invalid username or password!", error_prefix: "") { redirect_to(sign_in_path) }
+      flash[:danger] = "Invalid username or password!"
+      redirect_to(sign_in_path)
     end
   end
 
@@ -35,3 +38,4 @@ class SessionsController < ApplicationController
     nil
   end
 end
+# rubocop:enable Rails/I18nLocaleTexts
