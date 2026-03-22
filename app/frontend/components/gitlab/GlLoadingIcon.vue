@@ -10,9 +10,9 @@ defineProps({
   size: {
     type: String,
     default: "md",
-    validator: (v) => ["sm", "md", "lg", "xl"].includes(v),
+    validator: (v) => ["sm", "md", "lg", "xl"].includes(v)
   },
-  label: { type: String, default: "Loading" },
+  label: { type: String, default: "Loading" }
 });
 </script>
 
@@ -25,7 +25,7 @@ defineProps({
       size === 'sm' && 'h-4 w-4',
       size === 'md' && 'h-6 w-6',
       size === 'lg' && 'h-8 w-8',
-      size === 'xl' && 'h-16 w-16',
+      size === 'xl' && 'h-16 w-16'
     ]"
   >
     <span class="sr-only">{{ label }}</span>

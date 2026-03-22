@@ -23,7 +23,7 @@ export class ProjectsPage {
     this.searchButton = page.getByTestId("search-button");
     this.projectInput = page.locator("id=project-name");
     this.tokenInput = page.locator("id=access-token");
-    this.addButton = page.locator("id=add-project");
+    this.addButton = page.getByRole("button", { name: "Add project" });
     this.projectEntries = page.getByTestId("project-entry");
     this.alertMessage = page.getByTestId("alert-message");
   }

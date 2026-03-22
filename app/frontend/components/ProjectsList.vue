@@ -1,11 +1,11 @@
 <script setup>
-import { computed, shallowRef } from "vue";
+import { shallowRef } from "vue";
 
 import { projects as projectsApi } from "~/api";
 import GlAlert from "~/components/gitlab/GlAlert.vue";
 import GlLoadingIcon from "~/components/gitlab/GlLoadingIcon.vue";
+import GlPagination from "~/components/gitlab/GlPagination.vue";
 import ProjectCard from "~/components/ProjectCard.vue";
-import { iconHref } from "~/utils/icons.js";
 import emptyFolderImg from "~/images/empty-folder.png";
 
 const props = defineProps({
@@ -34,12 +34,6 @@ const props = defineProps({
 const emit = defineEmits(["dismiss-error", "paginate", "delete-request", "sync-done"]);
 
 const syncAlert = shallowRef(null);
-
-// Derive prev/next from the pagination object (page + pages fields from Pagy)
-const prevPage = computed(() => (props.pagination && props.pagination.page > 1 ? props.pagination.page - 1 : null));
-const nextPage = computed(() =>
-  props.pagination && props.pagination.page < props.pagination.pages ? props.pagination.page + 1 : null
-);
 
 async function onSyncRequest({ projectId }) {
   syncAlert.value = null;
@@ -98,93 +92,13 @@ async function onSyncRequest({ projectId }) {
           />
         </ul>
 
-        <!--
-          Pagination — mirrors GlPagination DOM structure:
-            <nav> > <ul> > <li> per item
-          Active page: .gl-pagination-item.active + aria-current="page"
-          Disabled prev/next: <li class="disabled"><span>
-          Enabled  prev/next: <li><button> with chevron icon
-        -->
-        <nav
+        <GlPagination
           v-if="pagination && pagination.pages > 1"
-          aria-label="Pagination"
-          class="gl-pagination mt-6 flex justify-center"
-        >
-          <ul class="flex items-center gap-0.5 list-none p-0 m-0">
-            <!-- Prev -->
-            <li :class="{ disabled: !prevPage }" :aria-hidden="!prevPage ? 'true' : undefined">
-              <span v-if="!prevPage" class="gl-pagination-item" aria-disabled="true">
-                <svg class="h-4 w-4" aria-hidden="true">
-                  <use :href="iconHref('chevron-lg-left')" />
-                </svg>
-              </span>
-              <button
-                v-else
-                type="button"
-                class="gl-pagination-item"
-                aria-label="Go to previous page"
-                @click="emit('paginate', { page: prevPage })"
-              >
-                <svg class="h-4 w-4" aria-hidden="true">
-                  <use :href="iconHref('chevron-lg-left')" />
-                </svg>
-              </button>
-            </li>
-
-            <!-- Page series -->
-            <template v-for="item in pagination.series" :key="item">
-              <!-- Ellipsis gap -->
-              <li v-if="item === 'gap'" class="disabled" aria-hidden="true">
-                <span class="gl-pagination-item" aria-disabled="true">…</span>
-              </li>
-
-              <!-- Current page (Pagy returns it as a String) -->
-              <li v-if="typeof item === 'string' && item !== 'gap'">
-                <button
-                  type="button"
-                  class="gl-pagination-item active"
-                  aria-current="page"
-                  :aria-label="`Page ${item}, current page`"
-                  disabled
-                >
-                  {{ item }}
-                </button>
-              </li>
-
-              <!-- Other pages (Integer) -->
-              <li v-else-if="typeof item === 'number'">
-                <button
-                  type="button"
-                  class="gl-pagination-item"
-                  :aria-label="`Go to page ${item}`"
-                  @click="emit('paginate', { page: item })"
-                >
-                  {{ item }}
-                </button>
-              </li>
-            </template>
-
-            <!-- Next -->
-            <li :class="{ disabled: !nextPage }" :aria-hidden="!nextPage ? 'true' : undefined">
-              <span v-if="!nextPage" class="gl-pagination-item" aria-disabled="true">
-                <svg class="h-4 w-4" aria-hidden="true">
-                  <use :href="iconHref('chevron-lg-right')" />
-                </svg>
-              </span>
-              <button
-                v-else
-                type="button"
-                class="gl-pagination-item"
-                aria-label="Go to next page"
-                @click="emit('paginate', { page: nextPage })"
-              >
-                <svg class="h-4 w-4" aria-hidden="true">
-                  <use :href="iconHref('chevron-lg-right')" />
-                </svg>
-              </button>
-            </li>
-          </ul>
-        </nav>
+          :value="pagination.page"
+          :pages="pagination.pages"
+          :series="pagination.series"
+          @input="(page) => emit('paginate', { page })"
+        />
       </template>
     </template>
   </div>
