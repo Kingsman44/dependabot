@@ -18,8 +18,8 @@
   },
   "author": "andrejs",
   "overrides": {
-    "brace-expansion": "^4.0.1",
-    "esbuild": "^0.25.9"
+    "tailwindcss": "$tailwindcss",
+    "vue": "$vue"
   },
   "dependencies": {
     "@gitlab/svgs": "^3.157.0",
