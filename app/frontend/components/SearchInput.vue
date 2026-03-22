@@ -16,10 +16,7 @@ function onSubmit() {
       > input.gl-form-input.gl-search-box-by-click-input  (rounded left, square right)
       > button.gl-search-box-by-click-search-button       (square left, rounded right)
   -->
-  <form
-    class="gl-search-box-by-click gl-search-box-by-click-with-search-button"
-    @submit.prevent="onSubmit"
-  >
+  <form class="gl-search-box-by-click gl-search-box-by-click-with-search-button" @submit.prevent="onSubmit">
     <input
       v-model="model"
       type="search"
@@ -29,12 +26,7 @@ function onSubmit() {
       class="gl-form-input gl-search-box-by-click-input"
       @keydown.enter.prevent="onSubmit"
     />
-    <button
-      type="submit"
-      data-testid="search-button"
-      aria-label="Search"
-      class="gl-search-box-by-click-search-button"
-    >
+    <button type="submit" data-testid="search-button" aria-label="Search" class="gl-search-box-by-click-search-button">
       <svg class="h-4 w-4" aria-hidden="true" fill="currentColor">
         <use :href="iconHref('search')" />
       </svg>

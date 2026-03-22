@@ -29,9 +29,11 @@ const emit = defineEmits(["tab-change", "search", "new-project"]);
       </button>
     </div>
 
-    <!-- Tab bar + search -->
-    <div class="flex items-end justify-between">
-      <TabBar :tabs="tabs" :model-value="activeTabIndex" @update:model-value="emit('tab-change', $event)" />
+    <!-- Tab bar -->
+    <TabBar :tabs="tabs" :model-value="activeTabIndex" @update:model-value="emit('tab-change', $event)" />
+
+    <!-- Search bar — sits below the tabs, matching GitLab's layout -->
+    <div class="mt-3">
       <SearchInput v-model="searchQuery" @search="emit('search')" />
     </div>
   </div>

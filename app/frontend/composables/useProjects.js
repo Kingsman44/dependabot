@@ -11,6 +11,7 @@ import { projects as projectsApi } from "~/api";
  *   loading: import('vue').DeepReadonly<import('vue').ShallowRef<boolean>>,
  *   error: import('vue').DeepReadonly<import('vue').ShallowRef<string|null>>,
  *   fetchProjects: Function,
+ *   fetchCount: Function,
  *   clearError: Function
  * }}
  */
@@ -44,12 +45,29 @@ export function useProjects() {
     _error.value = null;
   }
 
+  /**
+   * Fetch only the total count for a given filter without updating the
+   * main projects list.  Uses per_page=1 so the payload is minimal.
+   *
+   * @param {{ active?: boolean }} params
+   * @returns {Promise<number|null>}
+   */
+  async function fetchCount(params = {}) {
+    try {
+      const data = await projectsApi.all({ query: { ...params, per_page: 1 } }); // eslint-disable-line camelcase
+      return data.pagination?.count ?? null;
+    } catch {
+      return null;
+    }
+  }
+
   return {
     projects: readonly(_projects),
     pagination: readonly(_pagination),
     loading: readonly(_loading),
     error: readonly(_error),
     fetchProjects,
+    fetchCount,
     clearError
   };
 }

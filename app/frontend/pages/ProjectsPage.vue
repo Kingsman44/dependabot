@@ -1,5 +1,5 @@
 <script setup>
-import { shallowRef, computed, watch } from "vue";
+import { shallowRef, computed, watch, onMounted } from "vue";
 import { useProjects } from "~/composables/useProjects";
 import AppHeader from "~/components/AppHeader.vue";
 import ProjectsToolbar from "~/components/ProjectsToolbar.vue";
@@ -20,19 +20,28 @@ const props = defineProps({
   isAdmin: { type: Boolean, default: false }
 });
 
-const { projects, pagination, loading, error, fetchProjects, clearError } = useProjects();
+const { projects, pagination, loading, error, fetchProjects, fetchCount, clearError } = useProjects();
 
 // Numeric index — matches TabBar v-model (and future GlTabs v-model)
 const activeTabIndex = shallowRef(0);
 // Derived string ID used for fetch params
 const activeTabId = computed(() => TAB_DEFS[activeTabIndex.value]?.id ?? "active");
 
-// Inject the current total count into the active tab for the counter badge.
-// Other tabs show no count (we'd need a separate fetch for those).
+// Per-tab counts: { active: number|null, inactive: number|null }
+const tabCounts = shallowRef({ active: null, inactive: null });
+
+// Keep the active tab's count in sync with the latest pagination result.
+watch(pagination, (p) => {
+  if (p?.count != null) {
+    tabCounts.value = { ...tabCounts.value, [activeTabId.value]: p.count };
+  }
+});
+
+// Inject counts into tab definitions for the badge.
 const tabs = computed(() =>
-  TAB_DEFS.map((tab, i) => ({
+  TAB_DEFS.map((tab) => ({
     ...tab,
-    count: i === activeTabIndex.value && pagination.value ? pagination.value.count : undefined
+    count: tabCounts.value[tab.id] ?? undefined
   }))
 );
 
@@ -42,6 +51,14 @@ const showAddModal = shallowRef(false);
 const showDeleteModal = shallowRef(false);
 const deleteTargetId = shallowRef(null);
 const deleteTargetName = shallowRef("");
+
+// On mount, fetch only the inactive count — the active count comes from the
+// main fetchProjects call (via the pagination watcher above).
+onMounted(() => {
+  fetchCount({ active: false }).then((inactiveCount) => {
+    tabCounts.value = { ...tabCounts.value, inactive: inactiveCount };
+  });
+});
 
 watch(activeTabId, (id) => fetchProjects({ active: id === "active" }), {
   immediate: true
