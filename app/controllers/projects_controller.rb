@@ -27,7 +27,7 @@ class ProjectsController < ApplicationController
     projects = build_projects_scope
     projects = filter_by_name(projects) if params[:project_name].present?
     projects = projects.order(name: :asc)
-    @pagy, projects = pagy(:offset, projects)
+    @pagy, projects = pagy(:countish, projects, ttl: 300)
 
     render json: serialize_projects(projects, @pagy)
   rescue StandardError => e
