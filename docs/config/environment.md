@@ -41,6 +41,7 @@ Following environment variables are used for database connection configuration:
 - `SETTINGS__ANONYMOUS_ACCESS` - unauthenticated access to projects page and API resources. Default: `true`
 - `SETTINGS__FORCE_SSL` - Force all access to the app over SSL. Default: `false`
 - `SETTINGS__UI_LOGIN_RATE_LIMIT` - rate limit for login attempts, default: `10` attempts in `1` minute
+- `SETTINGS__UI_PROJECTS_PER_PAGE` - amount of projects per page in main projects page, default: `10`
 
 ### Access
 

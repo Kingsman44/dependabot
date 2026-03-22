@@ -33,8 +33,9 @@ class AppConfig < ApplicationConfig
               force_ssl: false,
               # application component
               app_component: nil,
-              # ui login rate limit
-              ui_login_rate_limit: 10
+              # ui configs
+              ui_login_rate_limit: 10,
+              ui_projects_per_page: 10
 
   # Gitlab url with removed trailing slash
   #
