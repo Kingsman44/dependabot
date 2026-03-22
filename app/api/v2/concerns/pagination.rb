@@ -19,7 +19,7 @@ module V2
           # @param collection [ActiveRecord::Relation]
           # @return [ActiveRecord::Relation] paginated records
           def paginate(collection)
-            pagy_instance, records = pagy(:offset, collection, limit: params[:per_page])
+            pagy_instance, records = pagy(:countish, collection, ttl: 300, limit: params[:per_page])
 
             header "x-total", pagy_instance.count.to_s
             header "x-total-pages", pagy_instance.pages.to_s
