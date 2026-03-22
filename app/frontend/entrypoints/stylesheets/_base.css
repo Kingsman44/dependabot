@@ -1,0 +1,441 @@
+@reference "tailwindcss";
+
+@layer base {
+  body {
+    font-family: var(--gl-font-family-regular);
+    font-size: var(--gl-font-size-300);
+    color: var(--gl-text-color-default);
+    background-color: var(--gl-background-color-subtle);
+  }
+
+  a {
+    color: var(--gl-text-color-link);
+    text-decoration: none;
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
+}
+
+@layer components {
+  /*
+   * GlPagination-compatible pagination item style.
+   * Mirrors the .gl-pagination-item rules from @gitlab/ui/pagination.scss
+   * using --gl-action-* tokens so it stays in sync with Pajamas.
+   */
+  .gl-pagination-item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2rem; /* gl-min-w-7 ≈ 1.75rem; 2rem gives a bit more room */
+    padding: 0.375rem 0.5rem;
+    border-radius: var(--gl-border-radius-base, 0.25rem);
+    border: 1px solid transparent;
+    font-size: var(--gl-font-size-300);
+    line-height: 1.5;
+    text-decoration: none;
+    cursor: pointer;
+    background: none;
+    /* Neutral foreground — matches gl-action-neutral-foreground-color-default */
+    color: var(
+      --gl-action-neutral-foreground-color-default,
+      var(--gl-text-color-default)
+    );
+    transition: background-color 100ms ease;
+  }
+
+  .gl-pagination-item:hover:not([aria-disabled="true"]):not(:disabled) {
+    background-color: var(
+      --gl-action-neutral-background-color-hover,
+      var(--gl-color-neutral-100)
+    );
+    color: var(
+      --gl-action-neutral-foreground-color-default,
+      var(--gl-text-color-default)
+    );
+    text-decoration: none;
+  }
+
+  /* Active (current) page — matches gl-action-selected-colors */
+  .gl-pagination-item.active {
+    color: var(
+      --gl-action-selected-foreground-color-default,
+      var(--gl-color-neutral-0)
+    );
+    background-color: var(
+      --gl-action-selected-background-color-default,
+      var(--gl-color-blue-500)
+    );
+    border-color: var(
+      --gl-action-selected-border-color-default,
+      var(--gl-color-blue-500)
+    );
+    cursor: default;
+  }
+
+  /* Disabled state (prev/next at boundary, ellipsis) */
+  .gl-pagination .disabled .gl-pagination-item,
+  .gl-pagination-item[aria-disabled="true"] {
+    color: var(
+      --gl-action-disabled-foreground-color,
+      var(--gl-color-neutral-400)
+    );
+    background: none;
+    border-color: transparent;
+    cursor: default;
+    pointer-events: none;
+  }
+
+  /*
+   * GlSearchBoxByClick — search input with attached search button.
+   * Mirrors .gl-search-box-by-click / .gl-search-box-by-click-with-search-button
+   * and .gl-form-input from @gitlab/ui, using --gl-control-* tokens.
+   */
+  .gl-search-box-by-click {
+    display: flex;
+    align-items: stretch;
+    font-size: var(--gl-font-size-300);
+  }
+
+  /* The text input */
+  .gl-form-input.gl-search-box-by-click-input,
+  .gl-search-box-by-click-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    appearance: none;
+    background: var(--gl-control-background-color-default);
+    /* inset box-shadow acts as the border, matching .gl-form-input */
+    box-shadow: inset 0 0 0 1px var(--gl-control-border-color-default);
+    border: none;
+    border-radius: var(--gl-control-border-radius) 0 0
+      var(--gl-control-border-radius);
+    padding: 0.375rem 0.75rem;
+    font-size: var(--gl-font-size-300);
+    line-height: 1.5;
+    color: var(--gl-text-color-default);
+    /* hide the browser-native clear (×) button */
+    &::-webkit-search-cancel-button {
+      display: none;
+    }
+    &:hover {
+      box-shadow: inset 0 0 0 1px var(--gl-control-border-color-hover);
+    }
+    &:focus,
+    &:focus-visible {
+      outline: none;
+      background: var(--gl-control-background-color-default);
+      box-shadow: inset 0 0 0 1px var(--gl-control-border-color-focus);
+    }
+    &::placeholder {
+      color: var(--gl-control-placeholder-color);
+    }
+  }
+
+  /* The search button — attached flush to the right of the input */
+  .gl-search-box-by-click-search-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.375rem 0.625rem;
+    background: var(--gl-control-background-color-default);
+    box-shadow: inset 0 0 0 1px var(--gl-control-border-color-default);
+    /* negative left margin collapses the double-border between input and button */
+    margin-left: -1px;
+    border: none;
+    border-radius: 0 var(--gl-control-border-radius)
+      var(--gl-control-border-radius) 0;
+    color: var(--gl-text-color-subtle);
+    cursor: pointer;
+    line-height: 1;
+    transition:
+      background-color 100ms ease,
+      color 100ms ease;
+
+    &:hover {
+      background: var(--gl-background-color-subtle);
+      color: var(--gl-text-color-default);
+      box-shadow: inset 0 0 0 1px var(--gl-control-border-color-hover);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--gl-focus-ring-outer-color);
+      outline-offset: 2px;
+      z-index: 1;
+    }
+  }
+
+  /*
+   * GlTabs-compatible tab navigation styles.
+   * Mirrors .gl-tabs-wrapper / .gl-tab-nav-item / .gl-tab-nav-item-active from
+   * @gitlab/ui/src/components/base/tabs/tabs/tabs.scss, using --gl-* tokens.
+   */
+  .gl-tabs-wrapper {
+    display: flex;
+    flex-wrap: wrap;
+    position: relative;
+    border-bottom: 1px solid var(--gl-border-color-default);
+  }
+
+  .gl-tabs-nav {
+    flex-grow: 1;
+  }
+
+  .gl-tabs-nav > ul {
+    display: flex;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .gl-tab-nav-item {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.625rem 1rem; /* py-2.5 px-4 */
+    font-size: var(--gl-font-size-300);
+    line-height: 1.5;
+    font-weight: var(--gl-font-weight-normal, 400);
+    border: none;
+    background: none;
+    cursor: pointer;
+    text-decoration: none;
+    color: var(
+      --gl-action-neutral-foreground-color-default,
+      var(--gl-text-color-default)
+    );
+    transition:
+      background-color 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+      box-shadow 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+
+  /* Blue bottom-indicator line via ::before pseudo-element */
+  .gl-tab-nav-item::before {
+    content: "";
+    position: absolute;
+    bottom: -1px; /* sits on top of the wrapper border-bottom */
+    left: 0;
+    right: 0;
+    border-bottom: 2px solid transparent;
+    transition: border-bottom-color 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+
+  .gl-tab-nav-item:hover:not(.gl-tab-nav-item-active)::before {
+    border-bottom-color: var(
+      --gl-border-color-strong,
+      var(--gl-border-color-default)
+    );
+  }
+
+  .gl-tab-nav-item:focus-visible {
+    outline: 2px solid var(--gl-focus-ring-outer-color);
+    outline-offset: 2px;
+    border-radius: var(--gl-border-radius-base, 0.25rem);
+  }
+
+  /* Active tab: bold black text + blue indicator */
+  .gl-tab-nav-item-active {
+    font-weight: var(--gl-font-weight-bold, 700);
+    color: var(--gl-text-color-default);
+    z-index: 1;
+  }
+
+  .gl-tab-nav-item-active::before {
+    border-bottom-color: var(--gl-tab-selected-indicator-color-default);
+  }
+
+  /*
+   * gl-tab-counter-badge — the pill count inside a tab.
+   * Matches the rule in tabs.scss: inherits font-weight from the tab item.
+   */
+  .gl-tab-counter-badge {
+    font-weight: inherit;
+    margin-left: 0.5rem; /* gl-ml-2 */
+  }
+
+  /*
+   * GlBadge-compatible badge styles for the muted variant.
+   * Mirrors .gl-badge.badge-muted from @gitlab/ui/src/components/base/badge/badge.scss.
+   */
+  .gl-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    padding: 0.125rem 0.375rem;
+    font-size: var(--gl-font-size-200, 0.75rem);
+    font-weight: var(--gl-font-weight-normal, 400);
+    line-height: 1.5;
+    border-radius: 0.75rem; /* pill shape */
+    transition:
+      color 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+      background-color 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+
+  .gl-badge.badge-muted {
+    background-color: var(--gl-badge-muted-background-color-default);
+    color: var(--gl-badge-muted-text-color-default);
+  }
+
+  .gl-badge-content {
+    display: flex;
+    justify-content: center;
+    min-width: 0.75rem;
+  }
+
+  /* When the tab is active, the badge font-weight matches (bold) */
+  .gl-tab-nav-item-active .gl-tab-counter-badge {
+    font-weight: var(--gl-font-weight-bold, 700);
+  }
+
+  /*
+   * GlToggle-compatible toggle switch.
+   * Mirrors .gl-toggle / .is-checked / .is-disabled from
+   * @gitlab/ui/src/components/base/toggle/toggle.scss using --gl-* tokens.
+   *
+   * Dimensions: width 36px (4.5 × 8px grid), height 20px (2.5 × 8px grid).
+   * Knob translates 16px (2 × 8px) to the right when checked.
+   */
+  .gl-toggle {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem; /* 36px */
+    height: 1.25rem; /* 20px */
+    border: none;
+    border-radius: 9999px; /* pill */
+    cursor: pointer;
+    user-select: none;
+    flex-shrink: 0;
+    background-color: var(--gl-action-strong-neutral-background-color-default);
+    box-shadow: inset 0 0 0 1px
+      var(--gl-action-strong-neutral-border-color-default);
+    transition:
+      background-color 200ms ease,
+      box-shadow 200ms ease;
+
+    &:hover {
+      background-color: var(--gl-action-strong-neutral-background-color-hover);
+      box-shadow: inset 0 0 0 1px
+        var(--gl-action-strong-neutral-border-color-hover);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--gl-focus-ring-outer-color);
+      outline-offset: 2px;
+    }
+
+    /* Knob */
+    .toggle-icon {
+      position: absolute;
+      left: 0.125rem; /* 2px = spacing-scale-1 */
+      top: 0.125rem;
+      width: 1rem; /* 16px */
+      height: 1rem;
+      border-radius: 9999px;
+      background-color: var(
+        --gl-action-strong-neutral-foreground-color-default
+      );
+      transition:
+        transform 200ms ease,
+        background-color 200ms ease;
+    }
+
+    /* Checked state — blue track, knob slides right */
+    &.is-checked {
+      background-color: var(
+        --gl-action-strong-confirm-background-color-default
+      );
+      box-shadow: inset 0 0 0 1px
+        var(--gl-action-strong-confirm-border-color-default);
+
+      &:hover {
+        background-color: var(
+          --gl-action-strong-confirm-background-color-hover
+        );
+        box-shadow: inset 0 0 0 1px
+          var(--gl-action-strong-confirm-border-color-hover);
+      }
+
+      .toggle-icon {
+        background-color: var(
+          --gl-action-strong-confirm-foreground-color-default
+        );
+        transform: translateX(1rem); /* 16px = translate-width */
+      }
+    }
+
+    /* Disabled state */
+    &.is-disabled,
+    &.is-checked.is-disabled {
+      cursor: not-allowed;
+      background-color: var(--gl-action-disabled-background-color);
+      box-shadow: inset 0 0 0 1px var(--gl-action-disabled-border-color);
+
+      .toggle-icon {
+        background-color: var(--gl-action-disabled-foreground-color);
+      }
+    }
+  }
+
+  /* Pagy pagination nav — themed to the GitLab UI palette */
+  .pagy {
+    --spacing: 0.125rem;
+    --padding: 0.75rem;
+    --rounding: 1.75rem;
+    --border-width: 0rem;
+    --font-size: 0.875rem;
+    --font-weight: 600;
+    --line-height: 1.75;
+
+    --text: var(--gl-text-color-default);
+    --text-hover: var(--gl-text-color-strong);
+    --text-current: var(--gl-color-neutral-0);
+    --background: var(--gl-background-color-default);
+    --background-hover: var(--gl-background-color-subtle);
+    --background-current: var(--gl-color-blue-500);
+    --background-input: var(--gl-color-neutral-50);
+
+    @apply flex justify-center gap-x-[var(--spacing)] font-[var(--font-weight)]
+      text-[length:var(--font-size)] text-[var(--text)]
+      leading-[var(--line-height)];
+
+    a:not([role="separator"]) {
+      /* all but gaps */
+      @apply block rounded-[var(--rounding)] px-[var(--padding)] py-[calc(var(--padding)/3)] bg-[var(--background)]
+        border-solid border-[var(--background-current)] border-[length:var(--border-width)];
+    }
+
+    a[href]:hover {
+      /* all links on hover */
+      @apply bg-[var(--background-hover)] text-[var(--text-hover)];
+    }
+
+    a:not([href]) {
+      /* all but links */
+      @apply cursor-default;
+    }
+
+    a[role="link"]:not([aria-current]) {
+      /* disabled links */
+      @apply opacity-60;
+    }
+
+    a[aria-current] {
+      /* current page */
+      @apply bg-[var(--background-current)] text-[var(--text-current)];
+    }
+
+    label {
+      @apply inline-block whitespace-nowrap rounded-[var(--rounding)] px-[var(--padding)]
+        py-[calc(var(--padding)/3-var(--border-width))]
+        bg-[var(--background)] border-solid border-[length:var(--border-width)] border-[var(--background-current)];
+
+      input {
+        @apply text-[var(--text)] text-[length:var(--font-size)] leading-[var(--line-height)] rounded-[calc(var(--rounding)/2)]
+          font-[var(--font-weight)] bg-[var(--background-input)] border-[length:var(--border-width)] border-[var(--background-current)];
+      }
+    }
+  }
+}
