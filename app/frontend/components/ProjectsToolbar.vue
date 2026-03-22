@@ -3,21 +3,11 @@ import TabBar from "~/components/TabBar.vue";
 import SearchInput from "~/components/SearchInput.vue";
 
 defineProps({
-  tabs: {
-    type: Array,
-    required: true
-  },
-  activeTab: {
-    type: String,
-    required: true
-  },
-  isAdmin: {
-    type: Boolean,
-    default: false
-  }
+  tabs: { type: Array, required: true },
+  activeTabIndex: { type: Number, default: 0 },
+  isAdmin: { type: Boolean, default: false }
 });
 
-// v-model binding for the search query — parent owns state, toolbar is a pass-through
 const searchQuery = defineModel("searchQuery", { type: String, default: "" });
 
 const emit = defineEmits(["tab-change", "search", "new-project"]);
@@ -27,12 +17,12 @@ const emit = defineEmits(["tab-change", "search", "new-project"]);
   <div class="mb-6">
     <!-- Page title row -->
     <div class="mb-4 flex items-center justify-between">
-      <h1 class="text-2xl font-semibold text-[var(--color-gl-gray-900)]">Projects</h1>
+      <h1 class="text-2xl font-semibold text-[var(--gl-text-color-heading)]">Projects</h1>
       <button
         v-if="isAdmin"
         id="new-project"
         type="button"
-        class="rounded bg-[var(--color-gl-orange)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--color-gl-orange-dark)] focus:outline-none focus:ring-2 focus:ring-[var(--color-gl-orange)] focus:ring-offset-1"
+        class="rounded bg-[var(--gl-button-confirm-primary-background-color-default)] px-4 py-2 text-sm font-medium text-[var(--gl-button-confirm-primary-foreground-color-default)] hover:bg-[var(--gl-button-confirm-primary-background-color-hover)] hover:text-[var(--gl-button-confirm-primary-foreground-color-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gl-focus-ring-outer-color)]"
         @click="emit('new-project')"
       >
         New project
@@ -41,7 +31,7 @@ const emit = defineEmits(["tab-change", "search", "new-project"]);
 
     <!-- Tab bar + search -->
     <div class="flex items-end justify-between">
-      <TabBar :tabs="tabs" :active-tab="activeTab" @tab-change="emit('tab-change', $event)" />
+      <TabBar :tabs="tabs" :model-value="activeTabIndex" @update:model-value="emit('tab-change', $event)" />
       <SearchInput v-model="searchQuery" @search="emit('search')" />
     </div>
   </div>

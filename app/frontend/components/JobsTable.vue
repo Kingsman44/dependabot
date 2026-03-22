@@ -1,29 +1,16 @@
 <script setup>
 import { shallowRef } from "vue";
-
 import { jobs as jobsApi } from "~/api";
 import AlertMessage from "~/components/AlertMessage.vue";
 import StatusIcon from "~/components/StatusIcon.vue";
 
 const props = defineProps({
-  jobs: {
-    type: Array,
-    required: true
-  },
-  isAdmin: {
-    type: Boolean,
-    default: false
-  },
-  projectId: {
-    type: String,
-    required: true
-  }
+  jobs: { type: Array, required: true },
+  isAdmin: { type: Boolean, default: false },
+  projectId: { type: String, required: true }
 });
 
-// Local reactive copy so toggle state is reflected instantly
 const localJobs = shallowRef(props.jobs.map((j) => ({ ...j })));
-
-// Alert from job actions
 const actionAlert = shallowRef(null);
 
 async function handleToggle(job, enabled) {
@@ -78,109 +65,109 @@ async function handleExecute(job) {
     <!-- Empty state -->
     <div
       v-if="localJobs.length === 0"
-      class="rounded-lg border border-[var(--color-gl-gray-200)] bg-white px-6 py-10 text-center text-sm text-[var(--color-gl-gray-600)] shadow-sm"
+      class="rounded border border-[var(--gl-border-color-default)] bg-[var(--gl-background-color-default)] px-6 py-10 text-center text-sm text-[var(--gl-text-color-subtle)] shadow-sm"
     >
       No update jobs configured for this project.
     </div>
 
     <!-- Jobs table -->
-    <div v-else class="overflow-hidden rounded-lg border border-[var(--color-gl-gray-200)] bg-white shadow-sm">
+    <div
+      v-else
+      class="overflow-hidden rounded border border-[var(--gl-border-color-default)] bg-[var(--gl-background-color-default)] shadow-sm"
+    >
+      <!-- Section header -->
       <div
-        class="border-b border-[var(--color-gl-gray-200)] bg-[var(--color-gl-gray-50)] px-5 py-3 text-xs font-medium uppercase tracking-wide text-[var(--color-gl-gray-600)]"
+        class="border-b border-[var(--gl-border-color-default)] bg-[var(--gl-background-color-subtle)] px-5 py-3 text-xs font-semibold uppercase tracking-wide text-[var(--gl-text-color-subtle)]"
       >
         Update jobs
       </div>
 
       <table class="w-full text-sm">
         <thead>
-          <tr class="border-b border-[var(--color-gl-gray-200)] text-left text-xs text-[var(--color-gl-gray-600)]">
-            <th class="px-5 py-3 font-medium">Status</th>
-            <th class="px-5 py-3 font-medium">Ecosystem</th>
-            <th class="px-5 py-3 font-medium">Directory</th>
-            <th class="px-5 py-3 font-medium">Schedule</th>
-            <th class="px-5 py-3 font-medium">Next run</th>
-            <th class="px-5 py-3 font-medium">Last run</th>
-            <th class="px-5 py-3 font-medium">Open MRs</th>
-            <th v-if="isAdmin" class="px-5 py-3 font-medium">Actions</th>
+          <tr
+            class="border-b border-[var(--gl-border-color-default)] text-left text-xs text-[var(--gl-text-color-subtle)]"
+          >
+            <th class="px-5 py-3 font-semibold">Status</th>
+            <th class="px-5 py-3 font-semibold">Ecosystem</th>
+            <th class="px-5 py-3 font-semibold">Directory</th>
+            <th class="px-5 py-3 font-semibold">Schedule</th>
+            <th class="px-5 py-3 font-semibold">Next run</th>
+            <th class="px-5 py-3 font-semibold">Last run</th>
+            <th class="px-5 py-3 font-semibold">Open MRs</th>
+            <th v-if="isAdmin" class="px-5 py-3 font-semibold">Actions</th>
           </tr>
         </thead>
         <tbody>
           <tr
             v-for="job in localJobs"
             :key="job.id"
-            id="job-entry"
             :data-testid="`${job.packageEcosystem}-${job.directory}`"
-            class="border-b border-[var(--color-gl-gray-200)] last:border-0 hover:bg-[var(--color-gl-gray-50)]"
+            class="border-b border-[var(--gl-border-color-default)] last:border-0 hover:bg-[var(--gl-background-color-subtle)]"
           >
-            <!-- Status -->
             <td class="px-5 py-3">
               <StatusIcon :status="job.lastRunStatus ?? 'never'" :size="18" />
             </td>
-
-            <!-- Ecosystem -->
-            <td class="px-5 py-3 font-medium text-[var(--color-gl-gray-900)]">
+            <td class="px-5 py-3 font-medium text-[var(--gl-text-color-default)]">
               {{ job.packageEcosystem }}
             </td>
-
-            <!-- Directory -->
-            <td class="px-5 py-3 font-mono text-xs text-[var(--color-gl-gray-800)]">
+            <td class="px-5 py-3 font-mono text-xs text-[var(--gl-text-color-default)]">
               {{ job.directory }}
             </td>
-
-            <!-- Schedule -->
-            <td class="px-5 py-3 text-[var(--color-gl-gray-700)]">
+            <td class="px-5 py-3 text-[var(--gl-text-color-subtle)]">
               {{ job.cron }}
             </td>
-
-            <!-- Next run -->
-            <td class="px-5 py-3 text-[var(--color-gl-gray-700)]">
+            <td class="px-5 py-3 text-[var(--gl-text-color-subtle)]">
               <span v-if="job.nextRunAt">{{ job.nextRunAt }}</span>
-              <span v-else class="text-[var(--color-gl-gray-400)]">—</span>
+              <span v-else class="text-[var(--gl-text-color-disabled)]">—</span>
             </td>
-
-            <!-- Last run -->
             <td class="px-5 py-3">
               <a
-                v-if="job.lastExecuted && job.recentRuns && job.recentRuns[0]"
+                v-if="job.lastExecuted && job.recentRuns?.[0]"
                 :href="`/projects/runs/${job.recentRuns[0].id}`"
-                class="text-[var(--color-gl-blue)] hover:underline"
+                class="text-[var(--gl-text-color-link)] hover:underline"
                 >{{ job.lastExecuted }}</a
               >
-              <span v-else-if="job.lastExecuted" class="text-[var(--color-gl-gray-700)]">{{ job.lastExecuted }}</span>
-              <span v-else class="text-[var(--color-gl-gray-400)]">Never</span>
+              <span v-else-if="job.lastExecuted" class="text-[var(--gl-text-color-subtle)]">{{
+                job.lastExecuted
+              }}</span>
+              <span v-else class="text-[var(--gl-text-color-disabled)]">Never</span>
             </td>
-
-            <!-- Open MRs -->
             <td class="px-5 py-3">
+              <!-- Open MR count highlighted in blue when > 0 (matches GitLab's MR badge color) -->
               <span
                 :class="
-                  job.openMrs > 0 ? 'font-medium text-[var(--color-gl-orange)]' : 'text-[var(--color-gl-gray-700)]'
+                  job.openMrs > 0
+                    ? 'font-medium text-[var(--gl-text-color-link)]'
+                    : 'text-[var(--gl-text-color-subtle)]'
                 "
                 >{{ job.openMrs }}</span
               >
             </td>
-
-            <!-- Admin actions -->
             <td v-if="isAdmin" class="px-5 py-3">
               <div class="flex items-center gap-3">
-                <!-- Enable/disable toggle -->
-                <label class="flex cursor-pointer items-center gap-1.5 text-xs text-[var(--color-gl-gray-600)]">
+                <!--
+                  GlToggle-compatible pattern: the label + checkbox combination
+                  will be swapped for <GlToggle v-model="job.enabled" label="Enabled">
+                  when @gitlab/ui supports Vue 3 natively.
+                -->
+                <label class="flex cursor-pointer items-center gap-1.5 text-xs text-[var(--gl-text-color-subtle)]">
                   <input
                     type="checkbox"
+                    role="switch"
                     :checked="job.enabled"
                     data-testid="toggle-switch"
-                    class="h-4 w-4 cursor-pointer accent-[var(--color-gl-orange)]"
+                    class="h-4 w-4 cursor-pointer accent-[var(--gl-color-blue-500)]"
                     @change="handleToggle(job, $event.target.checked)"
                   />
                   Enabled
                 </label>
 
-                <!-- Execute button -->
+                <!-- Confirm-outlined button — variant:confirm category:secondary in GlButton -->
                 <button
                   type="button"
                   data-testid="execute-job-button"
                   :disabled="job.lastRunStatus === 'running'"
-                  class="rounded border border-[var(--color-gl-blue)] px-3 py-1 text-xs font-medium text-[var(--color-gl-blue)] hover:bg-[var(--color-gl-blue)] hover:text-white focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+                  class="rounded border border-[var(--gl-button-confirm-secondary-border-color-default)] px-3 py-1 text-xs font-medium text-[var(--gl-button-confirm-secondary-foreground-color-default)] hover:border-[var(--gl-button-confirm-secondary-border-color-hover)] hover:bg-[var(--gl-button-confirm-secondary-background-color-hover)] hover:text-[var(--gl-button-confirm-secondary-foreground-color-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gl-focus-ring-outer-color)] disabled:cursor-not-allowed disabled:opacity-50"
                   @click="handleExecute(job)"
                 >
                   Run now

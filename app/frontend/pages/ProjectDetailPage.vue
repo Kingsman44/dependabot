@@ -23,10 +23,10 @@ onMounted(fetchProject);
 </script>
 
 <template>
-  <div class="min-h-screen bg-[var(--color-gl-gray-50)]">
+  <div class="min-h-screen bg-[var(--gl-background-color-subtle)]">
     <AppHeader
       :is-admin="isAdmin"
-      :breadcrumbs="[{ label: 'Projects', href: '/projects' }, { label: project ? project.name : '…' }]"
+      :breadcrumbs="[{ text: 'Projects', href: '/projects' }, { text: project ? project.name : '…' }]"
     />
 
     <main class="mx-auto max-w-7xl px-6 py-6">
@@ -42,7 +42,7 @@ onMounted(fetchProject);
       <template v-else-if="project">
         <div class="mb-6 flex items-start justify-between">
           <div>
-            <h1 class="text-xl font-semibold text-[var(--color-gl-gray-900)]">
+            <h1 class="text-xl font-semibold text-[var(--gl-text-color-heading)]">
               {{ project.name }}
             </h1>
             <a
@@ -50,7 +50,7 @@ onMounted(fetchProject);
               :href="project.webUrl"
               target="_blank"
               rel="noopener noreferrer"
-              class="text-sm text-[var(--color-gl-gray-500)] hover:text-[var(--color-gl-blue)] hover:underline"
+              class="text-sm text-[var(--gl-text-color-subtle)] hover:underline"
               >{{ project.webUrl }}</a
             >
           </div>

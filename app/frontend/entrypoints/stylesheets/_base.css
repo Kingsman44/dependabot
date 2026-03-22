@@ -2,14 +2,14 @@
 
 @layer base {
   body {
-    font-family: var(--font-family-sans);
-    font-size: var(--font-size-base);
-    color: var(--color-gl-gray-900);
-    background-color: var(--color-gl-gray-50);
+    font-family: var(--gl-font-family-regular);
+    font-size: var(--gl-font-size-300);
+    color: var(--gl-text-color-default);
+    background-color: var(--gl-background-color-subtle);
   }
 
   a {
-    color: var(--color-link);
+    color: var(--gl-text-color-link);
     text-decoration: none;
   }
 
@@ -19,6 +19,74 @@
 }
 
 @layer components {
+  /*
+   * GlPagination-compatible pagination item style.
+   * Mirrors the .gl-pagination-item rules from @gitlab/ui/pagination.scss
+   * using --gl-action-* tokens so it stays in sync with Pajamas.
+   */
+  .gl-pagination-item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2rem; /* gl-min-w-7 ≈ 1.75rem; 2rem gives a bit more room */
+    padding: 0.375rem 0.5rem;
+    border-radius: var(--gl-border-radius-base, 0.25rem);
+    border: 1px solid transparent;
+    font-size: var(--gl-font-size-300);
+    line-height: 1.5;
+    text-decoration: none;
+    cursor: pointer;
+    background: none;
+    /* Neutral foreground — matches gl-action-neutral-foreground-color-default */
+    color: var(
+      --gl-action-neutral-foreground-color-default,
+      var(--gl-text-color-default)
+    );
+    transition: background-color 100ms ease;
+  }
+
+  .gl-pagination-item:hover:not([aria-disabled="true"]):not(:disabled) {
+    background-color: var(
+      --gl-action-neutral-background-color-hover,
+      var(--gl-color-neutral-100)
+    );
+    color: var(
+      --gl-action-neutral-foreground-color-default,
+      var(--gl-text-color-default)
+    );
+    text-decoration: none;
+  }
+
+  /* Active (current) page — matches gl-action-selected-colors */
+  .gl-pagination-item.active {
+    color: var(
+      --gl-action-selected-foreground-color-default,
+      var(--gl-color-neutral-0)
+    );
+    background-color: var(
+      --gl-action-selected-background-color-default,
+      var(--gl-color-blue-500)
+    );
+    border-color: var(
+      --gl-action-selected-border-color-default,
+      var(--gl-color-blue-500)
+    );
+    cursor: default;
+  }
+
+  /* Disabled state (prev/next at boundary, ellipsis) */
+  .gl-pagination .disabled .gl-pagination-item,
+  .gl-pagination-item[aria-disabled="true"] {
+    color: var(
+      --gl-action-disabled-foreground-color,
+      var(--gl-color-neutral-400)
+    );
+    background: none;
+    border-color: transparent;
+    cursor: default;
+    pointer-events: none;
+  }
+
   /* Pagy pagination nav — themed to the GitLab UI palette */
   .pagy {
     --spacing: 0.125rem;
@@ -29,13 +97,13 @@
     --font-weight: 600;
     --line-height: 1.75;
 
-    --text: var(--color-gl-gray-700);
-    --text-hover: var(--color-gl-gray-900);
-    --text-current: #fff;
-    --background: #fff;
-    --background-hover: var(--color-gl-gray-50);
-    --background-current: var(--color-gl-blue);
-    --background-input: var(--color-gl-gray-100);
+    --text: var(--gl-text-color-default);
+    --text-hover: var(--gl-text-color-strong);
+    --text-current: var(--gl-color-neutral-0);
+    --background: var(--gl-background-color-default);
+    --background-hover: var(--gl-background-color-subtle);
+    --background-current: var(--gl-color-blue-500);
+    --background-input: var(--gl-color-neutral-50);
 
     @apply flex justify-center gap-x-[var(--spacing)] font-[var(--font-weight)]
       text-[length:var(--font-size)] text-[var(--text)]

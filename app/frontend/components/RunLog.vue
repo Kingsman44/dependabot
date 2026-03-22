@@ -1,35 +1,38 @@
 <script setup>
 defineProps({
-  entries: {
-    type: Array,
-    required: true
-  }
+  entries: { type: Array, required: true }
 });
 
+// Level → GitLab semantic color tokens (mirrors GitLab's own log viewer colors)
 const LEVEL_CLASSES = {
-  INFO: "text-[var(--color-status-info)]",
-  WARN: "text-[var(--color-status-warning)]",
-  ERROR: "text-[var(--color-status-danger)]",
-  FATAL: "text-[var(--color-status-danger)] font-bold",
-  UNKNOWN: "text-[var(--color-gl-gray-500)]"
+  INFO: "text-[var(--gl-color-blue-500)]",
+  WARN: "text-[var(--gl-text-color-warning)]",
+  ERROR: "text-[var(--gl-text-color-danger)]",
+  FATAL: "text-[var(--gl-text-color-danger)] font-bold",
+  UNKNOWN: "text-[var(--gl-text-color-disabled)]"
 };
 
 function levelClass(level) {
-  return LEVEL_CLASSES[level] ?? "text-[var(--color-gl-gray-500)]";
+  return LEVEL_CLASSES[level] ?? "text-[var(--gl-text-color-disabled)]";
 }
 </script>
 
 <template>
-  <div class="overflow-hidden rounded-lg border border-[var(--color-gl-gray-200)] bg-white shadow-sm">
-    <!-- Header -->
+  <div
+    class="overflow-hidden rounded border border-[var(--gl-border-color-default)] bg-[var(--gl-background-color-default)] shadow-sm"
+  >
+    <!-- Section header -->
     <div
-      class="border-b border-[var(--color-gl-gray-200)] bg-[var(--color-gl-gray-50)] px-5 py-3 text-xs font-medium uppercase tracking-wide text-[var(--color-gl-gray-600)]"
+      class="border-b border-[var(--gl-border-color-default)] bg-[var(--gl-background-color-subtle)] px-5 py-3 text-xs font-semibold uppercase tracking-wide text-[var(--gl-text-color-subtle)]"
     >
       Update logs
     </div>
 
     <!-- Empty state -->
-    <div v-if="entries.length === 0" class="px-5 py-8 text-center font-mono text-xs text-[var(--color-gl-gray-500)]">
+    <div
+      v-if="entries.length === 0"
+      class="px-5 py-8 text-center font-mono text-xs text-[var(--gl-text-color-disabled)]"
+    >
       No log entries.
     </div>
 
@@ -40,20 +43,18 @@ function levelClass(level) {
           <tr
             v-for="(entry, index) in entries"
             :key="index"
-            class="border-b border-[var(--color-gl-gray-100)] last:border-0"
+            class="border-b border-[var(--gl-border-color-subtle)] last:border-0"
           >
-            <!-- Timestamp -->
-            <td class="select-none whitespace-nowrap px-4 py-0.5 text-[var(--color-gl-gray-400)]">
+            <!-- Timestamp — non-selectable, muted -->
+            <td class="select-none whitespace-nowrap px-4 py-0.5 text-[var(--gl-text-color-disabled)]">
               {{ entry.timestamp }}
             </td>
-
-            <!-- Level -->
+            <!-- Level — colored by severity -->
             <td class="w-14 whitespace-nowrap px-2 py-0.5 text-right">
               <span :class="['font-semibold uppercase', levelClass(entry.level)]">{{ entry.level }}</span>
             </td>
-
             <!-- Message -->
-            <td class="px-4 py-0.5 text-[var(--color-gl-gray-800)]">
+            <td class="px-4 py-0.5 text-[var(--gl-text-color-default)]">
               {{ entry.message }}
             </td>
           </tr>

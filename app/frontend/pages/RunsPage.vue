@@ -19,15 +19,15 @@ onMounted(fetchRun);
 </script>
 
 <template>
-  <div class="min-h-screen bg-[var(--color-gl-gray-50)]">
+  <div class="min-h-screen bg-[var(--gl-background-color-subtle)]">
     <AppHeader
       :breadcrumbs="[
-        { label: 'Projects', href: '/projects' },
+        { text: 'Projects', href: '/projects' },
         {
-          label: run ? run.projectName : '…',
+          text: run ? run.projectName : '…',
           href: run ? `/projects/${run.projectId}` : undefined
         },
-        { label: `#${runId}` }
+        { text: `#${runId}` }
       ]"
     />
 
@@ -42,7 +42,7 @@ onMounted(fetchRun);
 
       <!-- Content -->
       <template v-else-if="run">
-        <h2 class="mb-4 text-lg font-semibold text-[var(--color-gl-gray-900)]">Update run #{{ runId }}</h2>
+        <h2 class="mb-4 text-lg font-semibold text-[var(--gl-text-color-heading)]">Update run #{{ runId }}</h2>
         <RunLog :entries="run.logEntries" />
       </template>
     </main>

@@ -1,17 +1,16 @@
 <script setup>
 import { shallowRef, useTemplateRef, onMounted, onUnmounted } from "vue";
+import { iconHref } from "~/utils/icons.js";
 
+/**
+ * breadcrumbs: Array<{ text: String, href?: String }>
+ * Uses `text` key to match GlBreadcrumb's items prop shape — a future swap to
+ * <GlBreadcrumb :items="breadcrumbs"> requires no changes in callers.
+ * The last entry is always treated as the current page (no link, aria-current).
+ */
 defineProps({
-  isAdmin: {
-    type: Boolean,
-    default: false
-  },
-  // Each entry: { label: String, href: String (optional) }
-  // Last entry is always treated as current page (no link, aria-current)
-  breadcrumbs: {
-    type: Array,
-    default: () => [{ label: "Projects" }]
-  }
+  isAdmin: { type: Boolean, default: false },
+  breadcrumbs: { type: Array, default: () => [{ text: "Projects" }] }
 });
 
 const open = shallowRef(false);
@@ -32,62 +31,75 @@ onUnmounted(() => document.removeEventListener("click", onClickOutside));
 </script>
 
 <template>
-  <header class="sticky top-0 z-30 border-b border-[var(--color-gl-gray-200)] bg-[var(--color-gl-gray-800)] shadow-sm">
+  <header
+    class="sticky top-0 z-30 border-b border-[var(--gl-border-color-default)] bg-[var(--gl-background-color-default)] shadow-[var(--gl-shadow-sm)]"
+  >
     <div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-3">
-      <!-- Breadcrumb -->
+      <!-- Breadcrumb — items use `text` key matching GlBreadcrumb shape -->
       <nav aria-label="Breadcrumb">
         <ol class="flex items-center gap-1.5 text-sm">
           <li>
-            <a href="/" class="text-[var(--color-gl-gray-200)] hover:text-white">Home</a>
+            <a
+              href="/"
+              class="flex items-center text-[var(--gl-text-color-subtle)] hover:text-[var(--gl-text-color-default)]"
+              title="Home"
+            >
+              <svg class="h-4 w-4" aria-hidden="true">
+                <use :href="iconHref('home')" />
+              </svg>
+            </a>
           </li>
           <template v-for="(crumb, index) in breadcrumbs" :key="index">
-            <li class="text-[var(--color-gl-gray-400)]" aria-hidden="true">&rsaquo;</li>
+            <li class="text-[var(--gl-text-color-subtle)]" aria-hidden="true">
+              <svg class="h-3 w-3" aria-hidden="true">
+                <use :href="iconHref('chevron-right')" />
+              </svg>
+            </li>
             <li
-              :class="index === breadcrumbs.length - 1 ? 'font-medium text-white' : 'text-[var(--color-gl-gray-200)]'"
+              :class="
+                index === breadcrumbs.length - 1
+                  ? 'font-medium text-[var(--gl-text-color-default)]'
+                  : 'text-[var(--gl-text-color-subtle)]'
+              "
               :aria-current="index === breadcrumbs.length - 1 ? 'page' : undefined"
             >
-              <a v-if="crumb.href" :href="crumb.href" class="text-[var(--color-gl-gray-200)] hover:text-white">{{
-                crumb.label
-              }}</a>
-              <span v-else>{{ crumb.label }}</span>
+              <a
+                v-if="crumb.href"
+                :href="crumb.href"
+                class="text-[var(--gl-text-color-subtle)] hover:text-[var(--gl-text-color-default)] hover:underline"
+                >{{ crumb.text }}</a
+              >
+              <span v-else>{{ crumb.text }}</span>
             </li>
           </template>
         </ol>
       </nav>
 
-      <!-- About dropdown -->
+      <!-- About disclosure dropdown -->
       <div ref="dropdown" class="relative">
         <button
           type="button"
           :aria-expanded="open"
           aria-haspopup="true"
-          class="flex items-center gap-1 rounded px-3 py-1.5 text-sm text-[var(--color-gl-gray-200)] hover:bg-[var(--color-gl-gray-700)] hover:text-white focus:outline-none"
+          class="flex items-center gap-1 rounded px-3 py-1.5 text-sm text-[var(--gl-text-color-subtle)] hover:bg-[var(--gl-background-color-subtle)] hover:text-[var(--gl-text-color-default)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gl-focus-ring-outer-color)]"
           @click.stop="toggle"
         >
           About
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="12"
-            height="12"
-            viewBox="0 0 16 16"
-            fill="currentColor"
-            aria-hidden="true"
-          >
-            <path
-              d="M7.247 11.14L2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z"
-            />
+          <svg :class="['h-3.5 w-3.5 transition-transform', open && 'rotate-180']" aria-hidden="true">
+            <use :href="iconHref('chevron-down')" />
           </svg>
         </button>
+
         <ul
           v-show="open"
-          class="absolute right-0 top-full z-10 mt-1 w-48 rounded border border-[var(--color-gl-gray-200)] bg-white py-1 shadow-md"
+          class="absolute right-0 top-full z-10 mt-1 min-w-48 rounded border border-[var(--gl-border-color-default)] bg-[var(--gl-background-color-default)] py-1 shadow-[var(--gl-shadow-md)]"
         >
           <li>
             <a
               href="https://dependabot-gitlab.gitlab.io/dependabot"
               target="_blank"
               rel="noopener noreferrer"
-              class="block px-4 py-2 text-sm text-[var(--color-gl-gray-700)] hover:bg-[var(--color-gl-gray-100)]"
+              class="block px-4 py-2 text-sm text-[var(--gl-text-color-default)] hover:bg-[var(--gl-background-color-subtle)] hover:no-underline"
             >
               Documentation
             </a>
@@ -95,7 +107,7 @@ onUnmounted(() => document.removeEventListener("click", onClickOutside));
           <li v-if="isAdmin">
             <a
               href="/jobs"
-              class="block px-4 py-2 text-sm text-[var(--color-gl-gray-700)] hover:bg-[var(--color-gl-gray-100)]"
+              class="block px-4 py-2 text-sm text-[var(--gl-text-color-default)] hover:bg-[var(--gl-background-color-subtle)] hover:no-underline"
             >
               Jobs UI
             </a>

@@ -3,6 +3,7 @@ import { shallowRef } from "vue";
 
 import { projects as projectsApi } from "~/api";
 import AlertMessage from "~/components/AlertMessage.vue";
+import { iconHref } from "~/utils/icons";
 
 const props = defineProps({
   projectId: {
@@ -20,7 +21,7 @@ const emit = defineEmits(["close", "done"]);
 const submitting = shallowRef(false);
 const alert = shallowRef(null);
 
-async function onConfirm() {
+async function onPrimary() {
   submitting.value = true;
   alert.value = null;
 
@@ -51,29 +52,23 @@ async function onConfirm() {
     aria-labelledby="delete-project-title"
     class="fixed inset-0 z-50 flex items-center justify-center p-4"
   >
-    <div class="w-full max-w-md rounded-lg bg-white shadow-xl" @click.stop>
+    <div
+      class="w-full max-w-md rounded-[var(--gl-modal-border-radius)] bg-[var(--gl-background-color-default)] shadow-[var(--gl-shadow-lg)]"
+      @click.stop
+    >
       <!-- Header -->
-      <div class="flex items-center justify-between border-b border-[var(--color-gl-gray-200)] px-6 py-4">
-        <h2 id="delete-project-title" class="text-base font-semibold text-[var(--color-gl-gray-900)]">
+      <div class="flex items-center justify-between border-b border-[var(--gl-border-color-default)] px-6 py-4">
+        <h2 id="delete-project-title" class="text-base font-semibold text-[var(--gl-text-color-heading)]">
           Delete project
         </h2>
         <button
           type="button"
           aria-label="Close"
-          class="rounded p-1 text-[var(--color-gl-gray-600)] hover:bg-[var(--color-gl-gray-100)] hover:text-[var(--color-gl-gray-900)] focus:outline-none"
+          class="rounded p-1 text-[var(--gl-text-color-subtle)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gl-focus-ring-outer-color)]"
           @click="emit('close')"
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="16"
-            height="16"
-            viewBox="0 0 16 16"
-            fill="currentColor"
-            aria-hidden="true"
-          >
-            <path
-              d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8 2.146 2.854z"
-            />
+          <svg width="16" height="16" aria-hidden="true">
+            <use :href="iconHref('close')" />
           </svg>
         </button>
       </div>
@@ -81,18 +76,18 @@ async function onConfirm() {
       <!-- Body -->
       <div class="px-6 py-5">
         <AlertMessage v-if="alert" :message="alert.message" :type="alert.type" class="mb-4" @dismiss="alert = null" />
-        <p class="text-sm text-[var(--color-gl-gray-700)]">
+        <p class="text-sm text-[var(--gl-text-color-default)]">
           Are you sure you want to delete
-          <strong class="text-[var(--color-gl-gray-900)]">{{ projectName }}</strong
+          <strong class="text-[var(--gl-text-color-strong)]">{{ projectName }}</strong
           >? This action cannot be undone.
         </p>
       </div>
 
       <!-- Footer -->
-      <div class="flex justify-end gap-2 border-t border-[var(--color-gl-gray-200)] px-6 py-4">
+      <div class="flex justify-end gap-2 border-t border-[var(--gl-border-color-default)] px-6 py-4">
         <button
           type="button"
-          class="rounded border border-[var(--color-gl-gray-200)] px-4 py-2 text-sm text-[var(--color-gl-gray-700)] hover:bg-[var(--color-gl-gray-100)] focus:outline-none focus:ring-1 focus:ring-[var(--color-gl-blue)]"
+          class="rounded border border-[var(--gl-border-color-default)] bg-[var(--gl-background-color-default)] px-4 py-2 text-sm text-[var(--gl-text-color-default)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gl-focus-ring-outer-color)]"
           @click="emit('close')"
         >
           Cancel
@@ -100,9 +95,8 @@ async function onConfirm() {
         <button
           type="button"
           :disabled="submitting"
-          title="Remove project"
-          class="rounded bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50"
-          @click="onConfirm"
+          class="rounded bg-[var(--gl-button-danger-primary-background-color)] px-4 py-2 text-sm font-medium text-[var(--gl-button-danger-primary-foreground-color)] hover:bg-[var(--gl-button-danger-primary-background-color-hover)] hover:text-[var(--gl-button-danger-primary-foreground-color-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gl-focus-ring-outer-color)] disabled:cursor-not-allowed disabled:opacity-50"
+          @click="onPrimary"
         >
           {{ submitting ? "Deleting…" : "Delete" }}
         </button>
