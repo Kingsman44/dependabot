@@ -88,7 +88,7 @@ function timeAgoInWords(dateStr) {
         <button
           type="button"
           title="Sync project configuration"
-          class="rounded border border-[var(--gl-button-confirm-secondary-border-color-default)] px-3 py-1 text-xs font-medium text-[var(--gl-button-confirm-secondary-foreground-color-default)] hover:border-[var(--gl-button-confirm-secondary-border-color-hover)] hover:bg-[var(--gl-button-confirm-secondary-background-color-hover)] hover:text-[var(--gl-button-confirm-secondary-foreground-color-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gl-focus-ring-outer-color)]"
+          class="rounded-[var(--gl-action-border-radius)] border border-[var(--gl-button-confirm-secondary-border-color-default)] px-3 py-1 text-xs font-medium text-[var(--gl-button-confirm-secondary-foreground-color-default)] hover:border-[var(--gl-button-confirm-secondary-border-color-hover)] hover:bg-[var(--gl-button-confirm-secondary-background-color-hover)] hover:text-[var(--gl-button-confirm-secondary-foreground-color-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gl-focus-ring-outer-color)]"
           @click="emit('sync-request', { projectId: project.id })"
         >
           Sync
@@ -96,7 +96,7 @@ function timeAgoInWords(dateStr) {
         <button
           type="button"
           title="Delete project"
-          class="rounded border border-[var(--gl-button-danger-secondary-border-color-default)] px-3 py-1 text-xs font-medium text-[var(--gl-button-danger-secondary-foreground-color-default)] hover:border-[var(--gl-button-danger-secondary-border-color-hover)] hover:bg-[var(--gl-button-danger-secondary-background-color-hover)] hover:text-[var(--gl-button-danger-secondary-foreground-color-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gl-focus-ring-outer-color)]"
+          class="rounded-[var(--gl-action-border-radius)] border border-[var(--gl-button-danger-secondary-border-color-default)] px-3 py-1 text-xs font-medium text-[var(--gl-button-danger-secondary-foreground-color-default)] hover:border-[var(--gl-button-danger-secondary-border-color-hover)] hover:bg-[var(--gl-button-danger-secondary-background-color-hover)] hover:text-[var(--gl-button-danger-secondary-foreground-color-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gl-focus-ring-outer-color)]"
           @click="
             emit('delete-request', {
               projectId: project.id,

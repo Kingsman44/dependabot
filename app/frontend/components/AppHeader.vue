@@ -81,7 +81,7 @@ onUnmounted(() => document.removeEventListener("click", onClickOutside));
           type="button"
           :aria-expanded="open"
           aria-haspopup="true"
-          class="flex items-center gap-1 rounded px-3 py-1.5 text-sm text-[var(--gl-text-color-subtle)] hover:bg-[var(--gl-background-color-subtle)] hover:text-[var(--gl-text-color-default)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gl-focus-ring-outer-color)]"
+          class="flex items-center gap-1 rounded-[var(--gl-action-border-radius)] px-3 py-1.5 text-sm text-[var(--gl-text-color-subtle)] hover:bg-[var(--gl-background-color-subtle)] hover:text-[var(--gl-text-color-default)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gl-focus-ring-outer-color)]"
           @click.stop="toggle"
         >
           About

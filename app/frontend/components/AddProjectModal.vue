@@ -63,7 +63,7 @@ async function onPrimary() {
         <button
           type="button"
           aria-label="Close"
-          class="rounded p-1 text-[var(--gl-text-color-subtle)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gl-focus-ring-outer-color)]"
+          class="rounded-[var(--gl-action-border-radius)] p-1 text-[var(--gl-text-color-subtle)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gl-focus-ring-outer-color)]"
           @click="emit('close')"
         >
           <svg width="16" height="16" aria-hidden="true">
@@ -107,7 +107,7 @@ async function onPrimary() {
         <div class="flex justify-end gap-2">
           <button
             type="button"
-            class="rounded border border-[var(--gl-border-color-default)] bg-[var(--gl-background-color-default)] px-4 py-2 text-sm text-[var(--gl-text-color-default)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gl-focus-ring-outer-color)]"
+            class="rounded-[var(--gl-action-border-radius)] border border-[var(--gl-border-color-default)] bg-[var(--gl-background-color-default)] px-4 py-2 text-sm text-[var(--gl-text-color-default)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gl-focus-ring-outer-color)]"
             @click="emit('close')"
           >
             Cancel
@@ -116,7 +116,7 @@ async function onPrimary() {
             id="add-project"
             type="submit"
             :disabled="submitting"
-            class="rounded bg-[var(--gl-button-confirm-primary-background-color)] px-4 py-2 text-sm font-medium text-[var(--gl-button-confirm-primary-foreground-color)] hover:bg-[var(--gl-button-confirm-primary-background-color-hover)] hover:text-[var(--gl-button-confirm-primary-foreground-color-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gl-focus-ring-outer-color)] disabled:cursor-not-allowed disabled:opacity-50"
+            class="rounded-[var(--gl-action-border-radius)] bg-[var(--gl-button-confirm-primary-background-color)] px-4 py-2 text-sm font-medium text-[var(--gl-button-confirm-primary-foreground-color)] hover:bg-[var(--gl-button-confirm-primary-background-color-hover)] hover:text-[var(--gl-button-confirm-primary-foreground-color-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gl-focus-ring-outer-color)] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {{ submitting ? "Adding…" : "Add project" }}
           </button>
