@@ -3,6 +3,7 @@
   "description": "dependabot dependency updates with gitlab integration",
   "type": "module",
   "scripts": {
+    "build": "vite build",
     "lint": "eslint --cache --cache-location tmp/cache --cache-strategy content",
     "server": "conc --kill-others -n 'vite,rails' 'bin/vite dev' 'bin/rails s'",
     "docs:dev": "vitepress dev docs",

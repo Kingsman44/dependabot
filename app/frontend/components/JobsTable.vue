@@ -1,9 +1,9 @@
 <script setup>
 import { shallowRef } from "vue";
 import { jobs as jobsApi } from "~/api";
-import AlertMessage from "~/components/AlertMessage.vue";
-import StatusIcon from "~/components/StatusIcon.vue";
-import ToggleSwitch from "~/components/ToggleSwitch.vue";
+import GlAlert from "~/components/gitlab/GlAlert.vue";
+import GlIcon from "~/components/gitlab/GlIcon.vue";
+import GlToggle from "~/components/gitlab/GlToggle.vue";
 
 const props = defineProps({
   jobs: { type: Array, required: true },
@@ -55,7 +55,7 @@ async function handleExecute(job) {
 <template>
   <div>
     <!-- Action alert -->
-    <AlertMessage
+    <GlAlert
       v-if="actionAlert"
       :message="actionAlert.message"
       :type="actionAlert.type"
@@ -103,14 +103,15 @@ async function handleExecute(job) {
           <tr
             v-for="job in localJobs"
             :key="job.id"
-            :data-testid="`${job.packageEcosystem}-${job.directory}`"
+            data-testid="job-entry"
+            :data-job-key="`${job.packageEcosystem}-${job.directory}`"
             :class="[
               'border-b border-[var(--gl-border-color-default)] last:border-0 hover:bg-[var(--gl-background-color-subtle)]',
               !job.enabled && 'opacity-50'
             ]"
           >
             <td class="px-5 py-3">
-              <ToggleSwitch
+              <GlToggle
                 :model-value="job.enabled"
                 :disabled="!isAdmin"
                 label="Enabled"
@@ -119,7 +120,7 @@ async function handleExecute(job) {
               />
             </td>
             <td class="px-5 py-3">
-              <StatusIcon :status="job.lastRunStatus ?? 'never'" :size="18" />
+              <GlIcon :status="job.lastRunStatus ?? 'never'" :size="18" />
             </td>
             <td class="px-5 py-3 font-medium text-[var(--gl-text-color-default)]">
               {{ job.packageEcosystem }}

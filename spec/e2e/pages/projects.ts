@@ -24,8 +24,8 @@ export class ProjectsPage {
     this.projectInput = page.locator("id=project-name");
     this.tokenInput = page.locator("id=access-token");
     this.addButton = page.locator("id=add-project");
-    this.projectEntries = page.locator("[id='project-entry']");
-    this.alertMessage = page.locator("id=alert-message");
+    this.projectEntries = page.getByTestId("project-entry");
+    this.alertMessage = page.getByTestId("alert-message");
   }
 
   async visit() {
@@ -87,7 +87,7 @@ export class ProjectsPage {
   }
 
   private projectEntry(projectName: string) {
-    return this.page.locator(`[id="project-entry"][data-testid="${projectName}"]`);
+    return this.page.locator(`[data-testid="project-entry"][data-project-name="${projectName}"]`);
   }
 
   // Navigate to the project detail page and return the job row locator.
@@ -97,7 +97,7 @@ export class ProjectsPage {
     await this.projectEntry(projectName).locator("a").first().click();
     await this.page.waitForURL(/\/projects\/\d+/);
 
-    const locator = this.page.locator(`[id="job-entry"][data-testid="${ecosystem}-${directory}"]`);
+    const locator = this.page.locator(`[data-testid="job-entry"][data-job-key="${ecosystem}-${directory}"]`);
     await expect(locator).toBeVisible();
 
     return locator;

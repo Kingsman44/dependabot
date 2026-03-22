@@ -1,5 +1,5 @@
 <script setup>
-import StatusIcon from "~/components/StatusIcon.vue";
+import GlIcon from "~/components/gitlab/GlIcon.vue";
 import { iconHref } from "~/utils/icons.js";
 
 defineProps({
@@ -53,7 +53,7 @@ function timeAgoInWords(dateStr) {
         class="flex items-center gap-1.5 text-xs text-[var(--gl-text-color-subtle)]"
         :title="project.lastUpdateRunAt ?? 'Never run'"
       >
-        <StatusIcon :status="project.lastRunStatus ?? 'never'" :size="16" />
+        <GlIcon :status="project.lastRunStatus ?? 'never'" :size="16" />
         <span v-if="project.lastUpdateRunAt">{{ timeAgoInWords(project.lastUpdateRunAt) }} ago</span>
         <span v-else class="italic text-[var(--gl-text-color-disabled)]">never</span>
       </span>

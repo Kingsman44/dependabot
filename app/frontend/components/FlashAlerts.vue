@@ -1,6 +1,6 @@
 <script setup>
 import { shallowRef } from "vue";
-import AlertMessage from "~/components/AlertMessage.vue";
+import GlAlert from "~/components/gitlab/GlAlert.vue";
 
 const props = defineProps({
   alerts: {
@@ -9,7 +9,7 @@ const props = defineProps({
   }
 });
 
-// Map Rails flash keys to AlertMessage types
+// Map Rails flash keys to GlAlert types
 const TYPE_MAP = {
   notice: "success",
   success: "success",
@@ -33,7 +33,7 @@ function mappedType(flashType) {
 <template>
   <div v-if="alerts.length" class="mb-4 flex flex-col gap-2">
     <template v-for="(alert, i) in alerts" :key="i">
-      <AlertMessage
+      <GlAlert
         v-if="!dismissed.value.has(i)"
         :type="mappedType(alert.type)"
         :message="alert.message"

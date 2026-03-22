@@ -1,6 +1,6 @@
 <script setup>
 /**
- * StatusIcon — renders a CI/pipeline status icon from the @gitlab/svgs sprite.
+ * GlIcon — renders a CI/pipeline status icon from the @gitlab/svgs sprite.
  *
  * The sprite URL is resolved by Vite's ?url import in utils/icons.js.
  * Color is applied by setting CSS `color:` on the <svg> element and
@@ -42,7 +42,7 @@ const iconColor = computed(() => STATUS_ICON_COLORS[props.status] ?? "var(--gl-s
   <svg
     v-if="iconName"
     fill="currentColor"
-    class="inline-block shrink-0 align-middle"
+    class="status-icon inline-block shrink-0 align-middle"
     :style="{ width: `${size}px`, height: `${size}px`, color: iconColor }"
     :aria-label="status"
     role="img"

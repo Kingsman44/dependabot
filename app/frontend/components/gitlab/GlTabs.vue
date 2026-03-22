@@ -1,6 +1,6 @@
 <script setup>
 /**
- * TabBar — horizontally tabbed navigation.
+ * GlTabs — horizontally tabbed navigation.
  *
  * Props are designed to be forward-compatible with GlTabs when @gitlab/ui
  * gains native Vue 3 support:

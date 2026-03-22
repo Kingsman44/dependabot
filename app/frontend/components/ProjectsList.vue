@@ -2,8 +2,8 @@
 import { computed, shallowRef } from "vue";
 
 import { projects as projectsApi } from "~/api";
-import AlertMessage from "~/components/AlertMessage.vue";
-import LoadingSpinner from "~/components/LoadingSpinner.vue";
+import GlAlert from "~/components/gitlab/GlAlert.vue";
+import GlLoadingIcon from "~/components/gitlab/GlLoadingIcon.vue";
 import ProjectCard from "~/components/ProjectCard.vue";
 import { iconHref } from "~/utils/icons.js";
 import emptyFolderImg from "~/images/empty-folder.png";
@@ -59,7 +59,7 @@ async function onSyncRequest({ projectId }) {
 <template>
   <div>
     <!-- Sync action alert -->
-    <AlertMessage
+    <GlAlert
       v-if="syncAlert"
       :message="syncAlert.message"
       :type="syncAlert.type"
@@ -68,11 +68,11 @@ async function onSyncRequest({ projectId }) {
     />
 
     <!-- Error from fetch -->
-    <AlertMessage v-if="error" type="danger" :message="error" class="mb-4" @dismiss="emit('dismiss-error')" />
+    <GlAlert v-if="error" type="danger" :message="error" class="mb-4" @dismiss="emit('dismiss-error')" />
 
     <!-- Loading -->
     <div v-if="loading" class="flex justify-center py-12">
-      <LoadingSpinner size="lg" />
+      <GlLoadingIcon size="lg" />
     </div>
 
     <template v-else>

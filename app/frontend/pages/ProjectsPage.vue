@@ -22,7 +22,7 @@ const props = defineProps({
 
 const { projects, pagination, loading, error, fetchProjects, fetchCount, clearError } = useProjects();
 
-// Numeric index — matches TabBar v-model (and future GlTabs v-model)
+// Numeric index — matches GlTabs v-model
 const activeTabIndex = shallowRef(0);
 // Derived string ID used for fetch params
 const activeTabId = computed(() => TAB_DEFS[activeTabIndex.value]?.id ?? "active");

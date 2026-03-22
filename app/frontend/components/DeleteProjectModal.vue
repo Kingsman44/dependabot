@@ -2,7 +2,7 @@
 import { shallowRef } from "vue";
 
 import { projects as projectsApi } from "~/api";
-import AlertMessage from "~/components/AlertMessage.vue";
+import GlAlert from "~/components/gitlab/GlAlert.vue";
 import { iconHref } from "~/utils/icons";
 
 const props = defineProps({
@@ -75,7 +75,7 @@ async function onPrimary() {
 
       <!-- Body -->
       <div class="px-6 py-5">
-        <AlertMessage v-if="alert" :message="alert.message" :type="alert.type" class="mb-4" @dismiss="alert = null" />
+        <GlAlert v-if="alert" :message="alert.message" :type="alert.type" class="mb-4" @dismiss="alert = null" />
         <p class="text-sm text-[var(--gl-text-color-default)]">
           Are you sure you want to delete
           <strong class="text-[var(--gl-text-color-strong)]">{{ projectName }}</strong

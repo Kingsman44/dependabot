@@ -1,6 +1,6 @@
 <script setup>
 /**
- * AlertMessage — dismissible alert banner.
+ * GlAlert — dismissible alert banner.
  *
  * Variants mirror GlAlert exactly (info/warning/danger/success/tip) so a
  * future swap to <GlAlert :variant="type" @dismiss="…"> is a one-liner.
@@ -64,7 +64,11 @@ const style = computed(() => STYLES[props.type] ?? STYLES.info);
 </script>
 
 <template>
-  <div :class="['flex items-start gap-3 rounded border px-4 py-3 text-sm', style.container]" role="alert">
+  <div
+    :class="['flex items-start gap-3 rounded border px-4 py-3 text-sm', style.container]"
+    role="alert"
+    data-testid="alert-message"
+  >
     <!-- Variant icon -->
     <svg :class="['mt-0.5 h-4 w-4 shrink-0', style.iconClass]" aria-hidden="true">
       <use :href="iconHref(style.icon)" />

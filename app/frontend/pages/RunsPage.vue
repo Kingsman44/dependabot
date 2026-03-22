@@ -2,8 +2,8 @@
 import { onMounted } from "vue";
 import { useRun } from "~/composables/useRun";
 import AppHeader from "~/components/AppHeader.vue";
-import LoadingSpinner from "~/components/LoadingSpinner.vue";
-import AlertMessage from "~/components/AlertMessage.vue";
+import GlLoadingIcon from "~/components/gitlab/GlLoadingIcon.vue";
+import GlAlert from "~/components/gitlab/GlAlert.vue";
 import RunLog from "~/components/RunLog.vue";
 
 const props = defineProps({
@@ -34,11 +34,11 @@ onMounted(fetchRun);
     <main class="mx-auto max-w-7xl px-6 py-6">
       <!-- Loading -->
       <div v-if="loading" class="flex justify-center py-12">
-        <LoadingSpinner size="lg" />
+        <GlLoadingIcon size="lg" />
       </div>
 
       <!-- Error -->
-      <AlertMessage v-else-if="error" type="danger" :message="error" class="mb-4" @dismiss="clearError" />
+      <GlAlert v-else-if="error" type="danger" :message="error" class="mb-4" @dismiss="clearError" />
 
       <!-- Content -->
       <template v-else-if="run">

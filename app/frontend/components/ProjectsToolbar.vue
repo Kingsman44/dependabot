@@ -1,6 +1,6 @@
 <script setup>
-import TabBar from "~/components/TabBar.vue";
-import SearchInput from "~/components/SearchInput.vue";
+import GlTabs from "~/components/gitlab/GlTabs.vue";
+import GlSearchBoxByClick from "~/components/gitlab/GlSearchBoxByClick.vue";
 
 defineProps({
   tabs: { type: Array, required: true },
@@ -30,11 +30,11 @@ const emit = defineEmits(["tab-change", "search", "new-project"]);
     </div>
 
     <!-- Tab bar -->
-    <TabBar :tabs="tabs" :model-value="activeTabIndex" @update:model-value="emit('tab-change', $event)" />
+    <GlTabs :tabs="tabs" :model-value="activeTabIndex" @update:model-value="emit('tab-change', $event)" />
 
     <!-- Search bar — sits below the tabs, matching GitLab's layout -->
     <div class="mt-3">
-      <SearchInput v-model="searchQuery" @search="emit('search')" />
+      <GlSearchBoxByClick v-model="searchQuery" @search="emit('search')" />
     </div>
   </div>
 </template>

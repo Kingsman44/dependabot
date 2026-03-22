@@ -2,7 +2,7 @@
 import { shallowRef } from "vue";
 
 import { projects as projectsApi } from "~/api";
-import AlertMessage from "~/components/AlertMessage.vue";
+import GlAlert from "~/components/gitlab/GlAlert.vue";
 import { iconHref } from "~/utils/icons";
 
 const emit = defineEmits(["close", "done"]);
@@ -74,7 +74,7 @@ async function onPrimary() {
 
       <!-- Body -->
       <form class="px-6 py-5" @submit.prevent="onPrimary">
-        <AlertMessage v-if="alert" :message="alert.message" :type="alert.type" class="mb-4" @dismiss="alert = null" />
+        <GlAlert v-if="alert" :message="alert.message" :type="alert.type" class="mb-4" @dismiss="alert = null" />
 
         <div class="mb-4">
           <label for="project-name" class="mb-1.5 block text-sm font-medium text-[var(--gl-text-color-default)]">
