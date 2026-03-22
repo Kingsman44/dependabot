@@ -6,9 +6,9 @@ module V2
       extend ActiveSupport::Concern
 
       included do
-        include Pagy::Method
-
         helpers do
+          include Pagy::Method
+
           params :pagination_params do
             optional :page, type: Integer, default: 1, desc: "Page number"
             optional :per_page, type: Integer, default: 25, values: 1..100, desc: "Items per page"
