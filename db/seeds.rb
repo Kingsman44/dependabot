@@ -79,8 +79,14 @@ MergeRequest.find_or_create_by!(
   mr.squash = false
 end
 
+User.find_or_create_by!(username: "admin") do |user|
+  user.password = "test"
+  user.role = "admin"
+end
+
 Rails.logger.info("Seeding completed successfully!")
 Rails.logger.info("Projects: #{Project.count}")
 Rails.logger.info("Configurations: #{Configuration.count}")
 Rails.logger.info("Update Jobs: #{Update::Job.count}")
 Rails.logger.info("Merge Requests: #{MergeRequest.count}")
+Rails.logger.info("Users: #{User.count}")

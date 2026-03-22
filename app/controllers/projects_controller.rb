@@ -1,29 +1,41 @@
 # frozen_string_literal: true
 
 class ProjectsController < ApplicationController
+  include ProjectsSerializer
+
   # Render index projects page
   #
   # @return [void]
   def index; end
 
-  # Render all projects as a table element
+  # Render individual project detail page
+  #
+  # @return [void]
+  def show
+    @project = Project.includes(update_jobs: :runs).find(params.require(:id))
+
+    respond_to do |format|
+      format.html
+      format.json { render json: serialize_project_detail(@project) }
+    end
+  end
+
+  # Return all projects as JSON list
   #
   # @return [void]
   def all
-    projects = if params[:active] == "true"
-                 active_projects_scope
-               else
-                 inactive_projects_scope
-               end
-
+    projects = build_projects_scope
     projects = filter_by_name(projects) if params[:project_name].present?
-    projects = projects.order(name: :asc).page(params[:page])
+    projects = projects.order(name: :asc)
+    @pagy, projects = pagy(:countish, projects, ttl: 300)
 
-    return render partial: "empty_content" if projects.empty?
-
-    render partial: "projects_table", locals: { projects: projects }
+    respond_to do |format|
+      format.json { render json: serialize_projects(projects, @pagy) }
+    end
   rescue StandardError => e
-    render partial: "shared/alert", locals: { alert_type: "danger", message: "Oops, something went wrong: #{e}" }
+    respond_to do |format|
+      format.json { render json: { error: "Oops, something went wrong: #{e}" }, status: :unprocessable_content }
+    end
   end
 
   # Add new project
@@ -32,17 +44,18 @@ class ProjectsController < ApplicationController
   def create
     check_access!
 
-    project_name = params.require(:project_name)
-    access_token = params[:access_token].presence
-    existing_project = find_project(name: project_name)
+    project = Dependabot::Projects::Creator.call(
+      params.require(:project_name),
+      access_token: params[:access_token].presence
+    )
 
-    project = Dependabot::Projects::Creator.call(params.require(:project_name), access_token: access_token)
-    return notify(:warning, "Project without configuration added!") unless project.configuration
+    return notify_response(:warning, "Project without configuration added!") unless project.configuration
 
     Cron::JobSync.call(project)
-    notify(:success, existing_project ? "Project updated successfully!" : "Project added successfully!")
+    notify_response(:success,
+                    project.previously_new_record? ? "Project added successfully!" : "Project updated successfully!")
   rescue StandardError => e
-    notify(:error, e.message)
+    notify_response(:error, e.message)
   end
 
   # Sync existing project
@@ -52,13 +65,12 @@ class ProjectsController < ApplicationController
     check_access!
 
     project = find_project(id: params.require(:id))
-
     updated_project = Dependabot::Projects::Creator.call(project.name, access_token: project.gitlab_access_token)
     Cron::JobSync.call(updated_project)
 
-    notify(:success, "Project synced successfully!")
+    notify_response(:success, "Project synced successfully!")
   rescue StandardError => e
-    notify(:error, e.message)
+    notify_response(:error, e.message)
   end
 
   # Delete existing project
@@ -70,12 +82,19 @@ class ProjectsController < ApplicationController
     project = find_project(id: params.require(:id))
     Dependabot::Projects::Remover.call(project)
 
-    notify(:success, "Project deleted successfully!")
+    notify_response(:success, "Project deleted successfully!")
   rescue StandardError => e
-    notify(:error, e.message)
+    notify_response(:error, e.message)
   end
 
   private
+
+  # Build the projects scope based on the active param
+  #
+  # @return [ActiveRecord::Relation]
+  def build_projects_scope
+    params[:active] == "true" ? active_projects_scope : inactive_projects_scope
+  end
 
   # Scope for projects with configuration
   #
@@ -99,12 +118,17 @@ class ProjectsController < ApplicationController
     scope.where("name ILIKE ?", "%#{Project.sanitize_sql_like(params[:project_name])}%")
   end
 
-  # Add notification popup
+  # Respond with a notification
   #
-  # @param [Symbol] type
+  # @param [Symbol] type  :success, :warning, or :error
   # @param [String] message
   # @return [void]
-  def notify(type, message)
-    send("notify_#{type}", message) { redirect_to(projects_path) }
+  def notify_response(type, message)
+    json_type = type == :error ? "danger" : type.to_s
+    status = type == :error ? :unprocessable_content : :ok
+
+    respond_to do |format|
+      format.json { render json: { message: message, type: json_type }, status: status }
+    end
   end
 end
