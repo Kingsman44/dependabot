@@ -288,6 +288,97 @@
     font-weight: var(--gl-font-weight-bold, 700);
   }
 
+  /*
+   * GlToggle-compatible toggle switch.
+   * Mirrors .gl-toggle / .is-checked / .is-disabled from
+   * @gitlab/ui/src/components/base/toggle/toggle.scss using --gl-* tokens.
+   *
+   * Dimensions: width 36px (4.5 × 8px grid), height 20px (2.5 × 8px grid).
+   * Knob translates 16px (2 × 8px) to the right when checked.
+   */
+  .gl-toggle {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem; /* 36px */
+    height: 1.25rem; /* 20px */
+    border: none;
+    border-radius: 9999px; /* pill */
+    cursor: pointer;
+    user-select: none;
+    flex-shrink: 0;
+    background-color: var(--gl-action-strong-neutral-background-color-default);
+    box-shadow: inset 0 0 0 1px
+      var(--gl-action-strong-neutral-border-color-default);
+    transition:
+      background-color 200ms ease,
+      box-shadow 200ms ease;
+
+    &:hover {
+      background-color: var(--gl-action-strong-neutral-background-color-hover);
+      box-shadow: inset 0 0 0 1px
+        var(--gl-action-strong-neutral-border-color-hover);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--gl-focus-ring-outer-color);
+      outline-offset: 2px;
+    }
+
+    /* Knob */
+    .toggle-icon {
+      position: absolute;
+      left: 0.125rem; /* 2px = spacing-scale-1 */
+      top: 0.125rem;
+      width: 1rem; /* 16px */
+      height: 1rem;
+      border-radius: 9999px;
+      background-color: var(
+        --gl-action-strong-neutral-foreground-color-default
+      );
+      transition:
+        transform 200ms ease,
+        background-color 200ms ease;
+    }
+
+    /* Checked state — blue track, knob slides right */
+    &.is-checked {
+      background-color: var(
+        --gl-action-strong-confirm-background-color-default
+      );
+      box-shadow: inset 0 0 0 1px
+        var(--gl-action-strong-confirm-border-color-default);
+
+      &:hover {
+        background-color: var(
+          --gl-action-strong-confirm-background-color-hover
+        );
+        box-shadow: inset 0 0 0 1px
+          var(--gl-action-strong-confirm-border-color-hover);
+      }
+
+      .toggle-icon {
+        background-color: var(
+          --gl-action-strong-confirm-foreground-color-default
+        );
+        transform: translateX(1rem); /* 16px = translate-width */
+      }
+    }
+
+    /* Disabled state */
+    &.is-disabled,
+    &.is-checked.is-disabled {
+      cursor: not-allowed;
+      background-color: var(--gl-action-disabled-background-color);
+      box-shadow: inset 0 0 0 1px var(--gl-action-disabled-border-color);
+
+      .toggle-icon {
+        background-color: var(--gl-action-disabled-foreground-color);
+      }
+    }
+  }
+
   /* Pagy pagination nav — themed to the GitLab UI palette */
   .pagy {
     --spacing: 0.125rem;

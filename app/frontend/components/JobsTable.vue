@@ -3,6 +3,7 @@ import { shallowRef } from "vue";
 import { jobs as jobsApi } from "~/api";
 import AlertMessage from "~/components/AlertMessage.vue";
 import StatusIcon from "~/components/StatusIcon.vue";
+import ToggleSwitch from "~/components/ToggleSwitch.vue";
 
 const props = defineProps({
   jobs: { type: Array, required: true },
@@ -87,6 +88,7 @@ async function handleExecute(job) {
           <tr
             class="border-b border-[var(--gl-border-color-default)] text-left text-xs text-[var(--gl-text-color-subtle)]"
           >
+            <th class="px-5 py-3" />
             <th class="px-5 py-3 font-semibold">Status</th>
             <th class="px-5 py-3 font-semibold">Ecosystem</th>
             <th class="px-5 py-3 font-semibold">Directory</th>
@@ -102,8 +104,20 @@ async function handleExecute(job) {
             v-for="job in localJobs"
             :key="job.id"
             :data-testid="`${job.packageEcosystem}-${job.directory}`"
-            class="border-b border-[var(--gl-border-color-default)] last:border-0 hover:bg-[var(--gl-background-color-subtle)]"
+            :class="[
+              'border-b border-[var(--gl-border-color-default)] last:border-0 hover:bg-[var(--gl-background-color-subtle)]',
+              !job.enabled && 'opacity-50'
+            ]"
           >
+            <td class="px-5 py-3">
+              <ToggleSwitch
+                :model-value="job.enabled"
+                :disabled="!isAdmin"
+                label="Enabled"
+                label-position="hidden"
+                @update:model-value="handleToggle(job, $event)"
+              />
+            </td>
             <td class="px-5 py-3">
               <StatusIcon :status="job.lastRunStatus ?? 'never'" :size="18" />
             </td>
@@ -144,35 +158,16 @@ async function handleExecute(job) {
               >
             </td>
             <td v-if="isAdmin" class="px-5 py-3">
-              <div class="flex items-center gap-3">
-                <!--
-                  GlToggle-compatible pattern: the label + checkbox combination
-                  will be swapped for <GlToggle v-model="job.enabled" label="Enabled">
-                  when @gitlab/ui supports Vue 3 natively.
-                -->
-                <label class="flex cursor-pointer items-center gap-1.5 text-xs text-[var(--gl-text-color-subtle)]">
-                  <input
-                    type="checkbox"
-                    role="switch"
-                    :checked="job.enabled"
-                    data-testid="toggle-switch"
-                    class="h-4 w-4 cursor-pointer accent-[var(--gl-color-blue-500)]"
-                    @change="handleToggle(job, $event.target.checked)"
-                  />
-                  Enabled
-                </label>
-
-                <!-- Confirm-outlined button — variant:confirm category:secondary in GlButton -->
-                <button
-                  type="button"
-                  data-testid="execute-job-button"
-                  :disabled="job.lastRunStatus === 'running'"
-                  class="rounded-[var(--gl-action-border-radius)] border border-[var(--gl-button-confirm-secondary-border-color-default)] px-3 py-1 text-xs font-medium text-[var(--gl-button-confirm-secondary-foreground-color-default)] hover:border-[var(--gl-button-confirm-secondary-border-color-hover)] hover:bg-[var(--gl-button-confirm-secondary-background-color-hover)] hover:text-[var(--gl-button-confirm-secondary-foreground-color-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gl-focus-ring-outer-color)] disabled:cursor-not-allowed disabled:opacity-50"
-                  @click="handleExecute(job)"
-                >
-                  Run now
-                </button>
-              </div>
+              <!-- Confirm-outlined button — variant:confirm category:secondary in GlButton -->
+              <button
+                type="button"
+                data-testid="execute-job-button"
+                :disabled="job.lastRunStatus === 'running'"
+                class="rounded-[var(--gl-action-border-radius)] border border-[var(--gl-button-confirm-secondary-border-color-default)] px-3 py-1 text-xs font-medium text-[var(--gl-button-confirm-secondary-foreground-color-default)] hover:border-[var(--gl-button-confirm-secondary-border-color-hover)] hover:bg-[var(--gl-button-confirm-secondary-background-color-hover)] hover:text-[var(--gl-button-confirm-secondary-foreground-color-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gl-focus-ring-outer-color)] disabled:cursor-not-allowed disabled:opacity-50"
+                @click="handleExecute(job)"
+              >
+                Run now
+              </button>
             </td>
           </tr>
         </tbody>
