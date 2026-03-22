@@ -15,6 +15,7 @@ defineProps({
 
 const open = shallowRef(false);
 const dropdownRef = useTemplateRef("dropdown");
+const appVersion = document.querySelector('meta[name="app-version"]')?.content;
 
 function toggle() {
   open.value = !open.value;
@@ -94,6 +95,14 @@ onUnmounted(() => document.removeEventListener("click", onClickOutside));
           v-show="open"
           class="absolute right-0 top-full z-10 mt-1 min-w-48 rounded border border-[var(--gl-border-color-default)] bg-[var(--gl-background-color-default)] py-1 shadow-[var(--gl-shadow-md)]"
         >
+          <li v-if="appVersion">
+            <span class="block px-4 py-2 text-xs font-semibold text-[var(--gl-text-color-subtle)]"
+              >v{{ appVersion }}</span
+            >
+          </li>
+          <li v-if="appVersion" aria-hidden="true">
+            <hr class="my-1 border-[var(--gl-border-color-default)]" />
+          </li>
           <li>
             <a
               href="https://dependabot-gitlab.gitlab.io/dependabot"
