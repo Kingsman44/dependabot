@@ -402,12 +402,7 @@ include:
     - export NODE_EXTRA_CA_CERTS=$GITLAB_SSL_CERT_FILE
     - npm run e2e:test
   after_script:
-    - |
-      mise exec -- npm exec allure-report-publisher upload gitlab-artifacts \
-        --config allurerc.json \
-        --update-pr comment \
-        --add-summary \
-        --color
+    - mise exec -c "npm run ci:e2e-report"
   cache:
     - *tools_cache
     - *gem_cache
