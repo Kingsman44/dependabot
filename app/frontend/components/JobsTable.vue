@@ -4,6 +4,7 @@ import { jobs as jobsApi } from "~/api";
 import GlAlert from "~/components/gitlab/GlAlert.vue";
 import GlIcon from "~/components/gitlab/GlIcon.vue";
 import GlToggle from "~/components/gitlab/GlToggle.vue";
+import { distanceOfTimeInWords } from "~/utils/time.js";
 
 const props = defineProps({
   jobs: { type: Array, required: true },
@@ -95,6 +96,7 @@ async function handleExecute(job) {
             <th class="px-5 py-3 font-semibold">Schedule</th>
             <th class="px-5 py-3 font-semibold">Next run</th>
             <th class="px-5 py-3 font-semibold">Last run</th>
+            <th class="px-5 py-3 font-semibold">Runtime</th>
             <th class="px-5 py-3 font-semibold">Open MRs</th>
             <th v-if="isAdmin" class="px-5 py-3 font-semibold">Actions</th>
           </tr>
@@ -146,6 +148,10 @@ async function handleExecute(job) {
                 job.lastExecuted
               }}</span>
               <span v-else class="text-[var(--gl-text-color-disabled)]">Never</span>
+            </td>
+            <td class="px-5 py-3 text-[var(--gl-text-color-subtle)]">
+              <span v-if="job.lastRuntime">{{ distanceOfTimeInWords(job.lastRuntime) }}</span>
+              <span v-else class="text-[var(--gl-text-color-disabled)]">—</span>
             </td>
             <td class="px-5 py-3">
               <!-- Open MR count highlighted in blue when > 0 (matches GitLab's MR badge color) -->
