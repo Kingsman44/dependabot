@@ -58,12 +58,17 @@ module Authentication
                         end
   end
 
-  # Request authentication by redirecting to sign-in page
+  # Request authentication by redirecting to sign-in page, or returning 401 for JSON requests
   #
   # @return [void]
   def request_authentication
-    session[:return_to_after_authenticating] = request.url
-    redirect_to sign_in_path
+    respond_to do |format|
+      format.html do
+        session[:return_to_after_authenticating] = request.url
+        redirect_to sign_in_path
+      end
+      format.json { render json: { error: "Unauthorized" }, status: :unauthorized }
+    end
   end
 
   # Url from which the user was redirected to sign in

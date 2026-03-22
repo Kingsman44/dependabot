@@ -1,0 +1,26 @@
+/*
+ * Design tokens sourced from @gitlab/ui.
+ * The @gitlab/ui token file is imported in application.css before this file,
+ * so all --gl-* variables are already defined on :root.
+ *
+ * Registers Tailwind v4 @theme tokens so utility classes like
+ * text-[var(--gl-text-color-default)] resolve correctly.
+ */
+
+/* ─── Tailwind v4 @theme block ─────────────────────────────────────────────
+ * Registers design tokens as Tailwind theme values so utility classes are
+ * included in the generated CSS bundle.
+ */
+@theme {
+  /* Typography — delegate to GitLab's official font stacks */
+  --font-family-sans: var(--gl-font-family-regular);
+  --font-family-mono: var(--gl-font-family-monospace);
+
+  --font-size-xs: var(--gl-font-size-100);
+  --font-size-sm: var(--gl-font-size-200);
+  --font-size-base: var(--gl-font-size-300);
+  --font-size-md: var(--gl-font-size-400);
+  --font-size-lg: var(--gl-font-size-500-fixed);
+  --font-size-xl: var(--gl-font-size-600-fixed);
+  --font-size-2xl: var(--gl-font-size-700-fixed);
+}

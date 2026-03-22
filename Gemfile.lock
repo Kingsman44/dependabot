@@ -353,9 +353,6 @@ GEM
     grape-entity (1.0.1)
       activesupport (>= 3.0.0)
       multi_json (>= 1.3.2)
-    grape-kaminari (0.4.5)
-      grape (>= 1.6.1)
-      kaminari-grape
     grape-swagger (2.1.4)
       grape (>= 1.7, < 4.0)
     grape-swagger-entity (0.7.1)
@@ -408,16 +405,6 @@ GEM
       simpleidn (~> 0.2)
     jsonpath (1.1.5)
       multi_json
-    kaminari-actionview (1.2.2)
-      actionview
-      kaminari-core (= 1.2.2)
-    kaminari-activerecord (1.2.2)
-      activerecord
-      kaminari-core (= 1.2.2)
-    kaminari-core (1.2.2)
-    kaminari-grape (1.0.1)
-      grape
-      kaminari-core (~> 1.0)
     kramdown (2.5.2)
       rexml (>= 3.4.4)
     kramdown-parser-gfm (1.1.0)
@@ -500,6 +487,10 @@ GEM
     opentelemetry-metrics-api (0.4.0)
       opentelemetry-api (~> 1.0)
     ostruct (0.6.3)
+    pagy (43.4.2)
+      json
+      uri
+      yaml
     parallel (1.27.0)
     parseconfig (1.1.2)
     parser (3.3.10.2)
@@ -726,8 +717,6 @@ GEM
       railties (>= 7.2)
     sorbet-runtime (0.6.13051)
     stackprof (0.2.28)
-    stimulus-rails (1.3.4)
-      railties (>= 6.0.0)
     stringio (3.2.0)
     terminal-table (4.0.0)
       unicode-display_width (>= 1.1.1, < 4)
@@ -776,6 +765,7 @@ GEM
       prometheus-client (>= 3.0, < 5.0)
       rack
       yabeda (~> 0.10)
+    yaml (0.4.0)
     yard (0.9.38)
     yard-activesupport-concern (0.0.1)
       yard (>= 0.8)
@@ -801,7 +791,6 @@ DEPENDENCIES
   good_job (~> 4.13.3)
   grape (~> 3.1)
   grape-entity (~> 1.0)
-  grape-kaminari (~> 0.4.5)
   grape-swagger (~> 2.1)
   grape-swagger-entity (~> 0.7.0)
   grape-swagger-representable (~> 0.2.2)
@@ -809,11 +798,10 @@ DEPENDENCIES
   httparty (~> 0.24.2)
   js_from_routes (~> 4.0)
   json_schemer (~> 2.5)
-  kaminari-actionview (~> 1.2)
-  kaminari-activerecord (~> 1.2)
   kubeclient (~> 4.13)
   lograge (~> 0.14.0)
   mustache (~> 1.1)
+  pagy (~> 43.4)
   parallel (~> 1.27)
   pg (~> 1.6)
   pry-byebug (~> 3.12)
@@ -842,7 +830,6 @@ DEPENDENCIES
   solargraph-rspec (~> 0.5.5)
   solid_cache (~> 1.0)
   stackprof (~> 0.2.28)
-  stimulus-rails (~> 1.3)
   terminal-table (~> 4.0)
   testcontainers-postgres (~> 0.2.0)
   tzinfo-data (~> 1.2026)
@@ -964,7 +951,6 @@ CHECKSUMS
   good_job (4.13.3) sha256=37478710dddd2630ed055f2159111ce6f7f14482d8ccb412142ee04674151e2e
   grape (3.1.1) sha256=774f16782d917a90e69de0499dfaab571e5ad967569ac066a2b0b918af12de69
   grape-entity (1.0.1) sha256=e00f9e94e407aff77aa2945d741f544d07e48501927942988799913151d02634
-  grape-kaminari (0.4.5) sha256=37491801a7c6fd5e1d3c19da535e4fed4ec8d5aa76e1c39d5bb135ac6eebee75
   grape-swagger (2.1.4) sha256=3279351bebafbca24e0331b9f7c6dbfefb262042a1f3d224ed41cf2be4aee35b
   grape-swagger-entity (0.7.1) sha256=082144811cdd14c15b9d9f0a27a4e3ff9c27c7081130d334a3de59953769b37d
   grape-swagger-representable (0.2.2) sha256=c149cc701bab7bb6f308f6c517638ab2656f8a9df1e9f9648cf586387b6a9002
@@ -986,10 +972,6 @@ CHECKSUMS
   json-schema (6.2.0) sha256=e8bff46ed845a22c1ab2bd0d7eccf831c01fe23bb3920caa4c74db4306813666
   json_schemer (2.5.0) sha256=2f01fb4cce721a4e08dd068fc2030cffd0702a7f333f1ea2be6e8991f00ae396
   jsonpath (1.1.5) sha256=29f70467193a2dc93ab864ec3d3326d54267961acc623f487340eb9c34931dbe
-  kaminari-actionview (1.2.2) sha256=1330f6fc8b59a4a4ef6a549ff8a224797289ebf7a3a503e8c1652535287cc909
-  kaminari-activerecord (1.2.2) sha256=0dd3a67bab356a356f36b3b7236bcb81cef313095365befe8e98057dd2472430
-  kaminari-core (1.2.2) sha256=3bd26fec7370645af40ca73b9426a448d09b8a8ba7afa9ba3c3e0d39cdbb83ff
-  kaminari-grape (1.0.1) sha256=260b3bebe79a6e80c798d57203703f03ee9a90d0575bd3334d7cad7cb4c27ed9
   kramdown (2.5.2) sha256=1ba542204c66b6f9111ff00dcc26075b95b220b07f2905d8261740c82f7f02fa
   kramdown-parser-gfm (1.1.0) sha256=fb39745516427d2988543bf01fc4cf0ab1149476382393e0e9c48592f6581729
   kubeclient (4.13.0) sha256=51f666b14461e1933328670c5b21114d52518b420562728792e1579a9dde0693
@@ -1031,6 +1013,7 @@ CHECKSUMS
   opentelemetry-logs-api (0.2.0) sha256=0e9241b9b53a315101a6a5f2efbfa80278a0d39f9220915871f8d6057c39b117
   opentelemetry-metrics-api (0.4.0) sha256=37f8b8440d644ca94dfe6a9d69ad9f8da3745c810d24cd9ca950c739483b5fe0
   ostruct (0.6.3) sha256=95a2ed4a4bd1d190784e666b47b2d3f078e4a9efda2fccf18f84ddc6538ed912
+  pagy (43.4.2) sha256=9eea8345a04bb54a636a95b976e6cd1e77242b91d8ad1dea9bc620d294bc8fc9
   parallel (1.27.0) sha256=4ac151e1806b755fb4e2dc2332cbf0e54f2e24ba821ff2d3dcf86bf6dc4ae130
   parseconfig (1.1.2) sha256=e52247d15070fb47f9e58f44f7888d1e7f65775274cd60f9ab4b7acd7943b291
   parser (3.3.10.2) sha256=6f60c84aa4bdcedb6d1a2434b738fe8a8136807b6adc8f7f53b97da9bc4e9357
@@ -1106,7 +1089,6 @@ CHECKSUMS
   solid_cache (1.0.10) sha256=bc05a2fb3ac78a6f43cbb5946679cf9db67dd30d22939ededc385cb93e120d41
   sorbet-runtime (0.6.13051) sha256=ae5495bf229c5e3e5e3a2e17ac4853798d993437f5b5f12b763d462183852452
   stackprof (0.2.28) sha256=4ec2ace02f386012b40ca20ef80c030ad711831f59511da12e83b34efb0f9a04
-  stimulus-rails (1.3.4) sha256=765676ffa1f33af64ce026d26b48e8ffb2e0b94e0f50e9119e11d6107d67cb06
   stringio (3.2.0) sha256=c37cb2e58b4ffbd33fe5cd948c05934af997b36e0b6ca6fdf43afa234cf222e1
   terminal-table (4.0.0) sha256=f504793203f8251b2ea7c7068333053f0beeea26093ec9962e62ea79f94301d2
   testcontainers-core (0.2.0) sha256=94f316f08f388a8afb75a4fec6ff9ed4289cf60ca7a77522d4ca26688f4c4da4
@@ -1132,6 +1114,7 @@ CHECKSUMS
   websocket-extensions (0.1.5) sha256=1c6ba63092cda343eb53fc657110c71c754c56484aad42578495227d717a8241
   yabeda (0.16.0) sha256=7f6e51acd7d9a51d850ea8c3844f72a24882f1312b3fc3836052bcd63d384cba
   yabeda-prometheus (0.9.1) sha256=b87d80cae8cffbeb527c25d288eafa8eed9c1fb56cf49616db5c8611768cd5fd
+  yaml (0.4.0) sha256=240e69d1e6ce3584d6085978719a0faa6218ae426e034d8f9b02fb54d3471942
   yard (0.9.38) sha256=721fb82afb10532aa49860655f6cc2eaa7130889df291b052e1e6b268283010f
   yard-activesupport-concern (0.0.1) sha256=be790cb0efc23e2e87677063598ac8b743586154657bbd9655a7f03ce78390ef
   yard-solargraph (0.1.0) sha256=a19a4619c942181a618fb9458970a9d2534cf7fda69fc43949629a7948a5930e

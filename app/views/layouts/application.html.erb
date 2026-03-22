@@ -3,14 +3,17 @@
   <head>
     <title><%= yield(:title) %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="app-version" content="<%= version %>">
+    <meta name="anonymous-access" content="<%= AppConfig.anonymous_access %>">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
     <%= vite_client_tag %>
     <%= vite_javascript_tag 'application' %>
-    <%= vite_stylesheet_tag 'application.scss' %>
+    <%= vite_stylesheet_tag 'application.css' %>
   </head>
 
   <body <%= yield :body_attributes %>>
     <%= yield %>
+    <%= yield :page_scripts %>
   </body>
 </html>

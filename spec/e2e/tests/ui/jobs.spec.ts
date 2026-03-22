@@ -2,6 +2,7 @@
 import { expect, test as base, APIRequestContext } from "@playwright/test";
 import { SignInPage } from "@pages/signIn";
 import { ProjectsPage } from "@pages/projects";
+import { ProjectPage } from "@pages/project";
 import { User } from "@support/types/user";
 import { UserFabricator } from "@support/fabricators/userFabricator";
 import { ProjectFabricator } from "@support/fabricators/projectFabricator";
@@ -14,8 +15,10 @@ interface JobSetup {
   user: User;
   projectName: string;
   projectFabricator: ProjectFabricator;
-  projectsPage: ProjectsPage;
+  projectPage: ProjectPage;
 }
+
+let projectId: number;
 
 const updateJob = async (projectName: string, request: APIRequestContext, user: User) => {
   const response = await request.get(`/api/v2/projects/${projectName.replace("/", "%2F")}/update_jobs`, {
@@ -50,34 +53,31 @@ const test = base.extend<JobSetup>({
   projectFabricator: [
     async ({ withGitRepo, projectName, request, user }, use, testInfo) => {
       const fabricator = new ProjectFabricator(request, user, testInfo.title);
-      await fabricator.create(projectName, { withGitRepo });
+      projectId = (await fabricator.create(projectName, { withGitRepo })).id;
       await use(fabricator);
     },
     { auto: true }
   ],
-  projectsPage: [
-    async ({ page, projectName, user }, use) => {
-      const signInPage = new SignInPage(page);
-      await signInPage.visit();
-      await signInPage.signIn(user.name, user.password);
+  projectPage: async ({ page, user }, use) => {
+    const signInPage = new SignInPage(page);
+    await signInPage.visit();
+    await signInPage.signIn(user.name, user.password);
 
-      const projectsPage = new ProjectsPage(page);
-      await projectsPage.searchForProject(projectName);
-      await projectsPage.expectProjectToBeVisible(projectName);
-      await use(projectsPage);
-    },
-    { auto: true }
-  ]
+    const projectPage = new ProjectPage(page);
+    await projectPage.visit(projectId);
+    await projectPage.expectPageToBeVisible();
+    await use(projectPage);
+  }
 });
 
 test.afterEach(async ({ projectFabricator }) => {
   await projectFabricator.dispose();
 });
 
-test("disables dependency update job", async ({ projectName, projectsPage, request, user }) => {
-  await projectsPage.setUpdateJobState(projectName, "bundler", "/", false);
+test("disables dependency update job", async ({ projectPage, request, projectName, user }) => {
+  await projectPage.toggleJobState("bundler", "/");
 
-  await expect(await projectsPage.jobStateToggle(projectName, "bundler", "/")).not.toBeChecked();
+  await expect(projectPage.jobStateToggle("bundler", "/")).not.toBeChecked();
   expect((await updateJob(projectName, request, user)).enabled).toBe(false);
 });
 
@@ -86,7 +86,7 @@ test.describe(() => {
 
   test("executes dependency update job", async ({
     projectName,
-    projectsPage,
+    projectPage,
     projectFabricator,
     request,
     user,
@@ -97,22 +97,21 @@ test.describe(() => {
 
     const wiremock = projectFabricator.wiremock;
     await wiremock.add(mocks.updateDependencies(projectName));
-    await projectsPage.triggerUpdateJob(projectName, "bundler", "/");
+    await projectPage.triggerUpdateJob("bundler", "/");
 
     await expect
       .poll(
         async () => {
           await page.reload();
-          await projectsPage.searchForProject(projectName);
-          return await projectsPage.updateJobStatus(projectName, "bundler", "/");
+          return (await projectPage.updateJobStatusIcon("bundler", "/", "success")).isVisible();
         },
         {
-          message: "Expected update job to be executed",
-          timeout: 90_000,
+          message: "Expected update job to finish successfully",
+          timeout: 40_000,
           intervals: [5_000]
         }
       )
-      .toBe("success");
+      .toBe(true);
 
     expect((await updateJob(projectName, request, user)).last_failures).toBe(null);
     expect(await mergeRequest(projectName, request, user)).toMatchObject({
