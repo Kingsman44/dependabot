@@ -1,0 +1,9 @@
+@import "tailwindcss";
+/* GitLab Pajamas design tokens — defines all --gl-* CSS custom properties */
+@import "@gitlab/ui/src/tokens/build/css/tokens.css";
+@import "./stylesheets/_theme.css";
+@import "./stylesheets/_base.css";
+
+@source "../../views/**/*.{html,erb,html.erb}";
+@source "../../helpers/**/*.rb";
+@source "../**/*.{js,vue}";
