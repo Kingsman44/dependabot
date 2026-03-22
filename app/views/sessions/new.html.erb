@@ -1,24 +1,37 @@
 <% provide(:title, "Sign in") %>
-<% provide(:body_attributes, 'class="bg-body-tertiary"'.html_safe) %>
+<% content_for :page_scripts do %>
+  <%= vite_javascript_tag "sign_in" %>
+<% end %>
 
-<main class="form-signin w-100 mx-auto mt-5" style="max-width: 330px">
-  <% flash.each do |message_type, message| %>
-    <%= render partial: "shared/alert", locals: { alert_type: message_type, message: message } %>
-  <% end %>
-  <h1 class="h3 mb-3 fw-normal">Please sign in</h1>
-  <%= form_with url: sign_in_path do |f| %>
-    <div class="form-floating">
-      <%= f.text_field :username, class: "form-control", placeholder: "Username" %>
-      <%= f.label :Username %>
+<div class="flex min-h-screen items-center justify-center bg-[var(--gl-background-color-subtle)]">
+  <div class="w-full max-w-sm">
+    <%# Logo / brand mark %>
+    <div class="mb-8 text-center">
+      <div class="inline-flex h-12 w-12 items-center justify-center rounded-lg bg-[var(--gl-color-brand-orange-02p)]">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 16 16" class="fill-[var(--gl-color-neutral-0)]" aria-hidden="true">
+          <path d="M8 4.754a3.246 3.246 0 1 0 0 6.492 3.246 3.246 0 0 0 0-6.492zM5.754 8a2.246 2.246 0 1 1 4.492 0 2.246 2.246 0 0 1-4.492 0z"/>
+          <path d="M9.796 1.343c-.527-1.79-3.065-1.79-3.592 0l-.094.319a.873.873 0 0 1-1.255.52l-.292-.16c-1.64-.892-3.433.902-2.54 2.541l.159.292a.873.873 0 0 1-.52 1.255l-.319.094c-1.79.527-1.79 3.065 0 3.592l.319.094a.873.873 0 0 1 .52 1.255l-.16.292c-.892 1.64.901 3.434 2.541 2.54l.292-.159a.873.873 0 0 1 1.255.52l.094.319c.527 1.79 3.065 1.79 3.592 0l.094-.319a.873.873 0 0 1 1.255-.52l.292.16c1.64.893 3.434-.902 2.54-2.541l-.159-.292a.873.873 0 0 1 .52-1.255l.319-.094c1.79-.527 1.79-3.065 0-3.592l-.319-.094a.873.873 0 0 1-.52-1.255l.16-.292c.893-1.64-.902-3.433-2.541-2.54l-.292.159a.873.873 0 0 1-1.255-.52l-.094-.319zm-2.633.283c.246-.835 1.428-.835 1.674 0l.094.319a1.873 1.873 0 0 0 2.693 1.115l.291-.16c.764-.415 1.6.42 1.184 1.185l-.159.292a1.873 1.873 0 0 0 1.116 2.692l.318.094c.835.246.835 1.428 0 1.674l-.319.094a1.873 1.873 0 0 0-1.115 2.693l.16.291c.415.764-.42 1.6-1.185 1.184l-.291-.159a1.873 1.873 0 0 0-2.693 1.116l-.094.318c-.246.835-1.428.835-1.674 0l-.094-.319a1.873 1.873 0 0 0-2.692-1.115l-.292.16c-.764.415-1.6-.42-1.184-1.185l.159-.291A1.873 1.873 0 0 0 1.945 8.93l-.319-.094c-.835-.246-.835-1.428 0-1.674l.319-.094A1.873 1.873 0 0 0 3.06 4.474l-.16-.292c-.415-.764.42-1.6 1.185-1.184l.292.159a1.873 1.873 0 0 0 2.692-1.115l.094-.319z"/>
+        </svg>
+      </div>
+      <h1 class="mt-4 text-xl font-semibold text-[var(--gl-text-color-default)]">Dependabot GitLab</h1>
+      <p class="mt-1 text-sm text-[var(--gl-text-color-subtle)]">Sign in to your account</p>
     </div>
-    <div class="form-floating">
-      <%= f.password_field :password, class: "form-control mt-1", placeholder: "Password" %>
-      <%= f.label :Password %>
+
+    <%# Flash alerts — server-rendered to match GlAlert visual style %>
+    <% flash.each do |type, message| %>
+      <div class="<%= flash_alert_classes(type) %> mb-4" role="alert" data-testid="alert-message">
+        <span class="flex-1"><strong><%= message %></strong></span>
+      </div>
+    <% end %>
+
+    <%# Sign-in card — form rendered by Vue (SignInForm.vue) %>
+    <div class="rounded-lg border border-[var(--gl-border-color-default)] bg-[var(--gl-background-color-default)] p-8 shadow-[var(--gl-shadow-sm)]">
+      <div
+        id="sign-in-form"
+        data-form-action="<%= sign_in_path %>"
+        data-csrf-token="<%= form_authenticity_token %>"
+        data-csrf-param="<%= request_forgery_protection_token %>"
+      ></div>
     </div>
-    <div class="form-check text-start my-3">
-      <%= f.label :remember_me, class: "form-check-label" %>
-      <%= f.check_box :remember_me, class: "form-check-input" %>
-    </div>
-    <%= f.submit "Sign in", id: :sign_in, class: "btn btn-primary w-100 py-2" %>
-  <% end %>
-</main>
+  </div>
+</div>

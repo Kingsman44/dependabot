@@ -14,6 +14,5 @@ info "==> Installing JavaScript dependencies..."
 npm install
 
 echo ""
-info "==> Running db migrations..."
-bundle exec rails db:create
-bundle exec rails db:migrate
+info "==> Running db setup..."
+bundle exec rails db:prepare

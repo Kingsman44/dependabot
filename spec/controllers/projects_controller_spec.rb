@@ -8,7 +8,7 @@ describe ProjectsController, :anonymous_access, :integration, type: :request do
 
   context "with #index route" do
     it "returns projects page", :aggregate_failures do
-      api_get("/projects")
+      get("/projects")
 
       expect_status(200)
     end
@@ -21,9 +21,10 @@ describe ProjectsController, :anonymous_access, :integration, type: :request do
     end
 
     it "triggers project sync" do
-      put("/projects/#{project.id}")
+      api_put("/projects/#{project.id}")
 
-      expect_status(302)
+      expect_status(200)
+      expect_json(message: "Project synced successfully!", type: "success")
       expect(Dependabot::Projects::Creator).to have_received(:call).with(
         project.name, access_token: project.gitlab_access_token
       )
