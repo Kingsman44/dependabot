@@ -4,6 +4,9 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import vuePlugin from "eslint-plugin-vue";
 import vueParser from "vue-eslint-parser";
 
+// eslint-disable-next-line import-x/extensions
+import prettierConfig from "./prettier.config.js";
+
 const commonRules = {
   "no-warning-comments": "off",
   "import-x/no-unresolved": "off",
@@ -56,11 +59,7 @@ export default defineConfig([
     },
     rules: {
       ...vuePlugin.configs["flat/recommended"].rules,
-      "vue/multi-word-component-names": "off",
-      "no-console": ["error", { allow: ["warn", "error"] }],
-      "import-x/no-unresolved": "off",
-      "import-x/no-extraneous-dependencies": "off",
-      "no-warning-comments": "off"
+      "no-console": ["error", { allow: ["warn", "error"] }]
     }
   },
   {
@@ -77,14 +76,7 @@ export default defineConfig([
   {
     extends: [shopifyEslintPlugin.configs.prettier],
     rules: {
-      "prettier/prettier": [
-        "error",
-        {
-          semi: true,
-          trailingComma: "none",
-          printWidth: 120
-        }
-      ]
+      "prettier/prettier": ["error", prettierConfig]
     }
   }
 ]);
