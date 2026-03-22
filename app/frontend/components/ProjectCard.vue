@@ -61,14 +61,7 @@ const emit = defineEmits(["delete-request", "sync-request"]);
         <svg class="h-3.5 w-3.5" aria-hidden="true">
           <use :href="iconHref('merge-request')" />
         </svg>
-        <span
-          :class="
-            project.totalOpenMrs > 0
-              ? 'font-medium text-[var(--gl-text-color-link)]'
-              : 'font-medium text-[var(--gl-text-color-default)]'
-          "
-          >{{ project.totalOpenMrs }}</span
-        >
+        <span class="font-medium text-[var(--gl-text-color-default)]">{{ project.totalOpenMrs }}</span>
         {{ project.totalOpenMrs === 1 ? "MR" : "MRs" }}
       </span>
 
