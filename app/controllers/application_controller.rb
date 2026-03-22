@@ -14,8 +14,12 @@ class ApplicationController < ActionController::Base
   # @return [void]
   def check_access!
     return if AppConfig.anonymous_access
-    return if Current.session&.user&.admin?
+    return if admin?
 
     head :forbidden
+  end
+
+  def admin?
+    Current.session&.user&.admin?
   end
 end

@@ -149,15 +149,7 @@ async function handleExecute(job) {
               <span v-else class="text-[var(--gl-text-color-disabled)]">—</span>
             </td>
             <td class="px-5 py-3">
-              <!-- Open MR count highlighted in blue when > 0 (matches GitLab's MR badge color) -->
-              <span
-                :class="
-                  job.openMrs > 0
-                    ? 'font-medium text-[var(--gl-text-color-link)]'
-                    : 'text-[var(--gl-text-color-subtle)]'
-                "
-                >{{ job.openMrs }}</span
-              >
+              <span class="text-[var(--gl-text-color-subtle)]">{{ job.openMrs }}</span>
             </td>
             <td v-if="isAdmin" class="px-5 py-3">
               <!-- Confirm-outlined button — variant:confirm category:secondary in GlButton -->

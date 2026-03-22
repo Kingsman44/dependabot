@@ -31,6 +31,8 @@ Rails.application.routes.draw do
       put "toggle", on: :member
     end
 
-    resources :runs, only: [:show], export: true
+    resources :runs, only: [:show], export: true do
+      get "logs", on: :collection, export: true
+    end
   end
 end
