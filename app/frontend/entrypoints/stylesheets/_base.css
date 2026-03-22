@@ -87,6 +87,130 @@
     pointer-events: none;
   }
 
+  /*
+   * GlTabs-compatible tab navigation styles.
+   * Mirrors .gl-tabs-wrapper / .gl-tab-nav-item / .gl-tab-nav-item-active from
+   * @gitlab/ui/src/components/base/tabs/tabs/tabs.scss, using --gl-* tokens.
+   */
+  .gl-tabs-wrapper {
+    display: flex;
+    flex-wrap: wrap;
+    position: relative;
+    border-bottom: 1px solid var(--gl-border-color-default);
+  }
+
+  .gl-tabs-nav {
+    flex-grow: 1;
+  }
+
+  .gl-tabs-nav > ul {
+    display: flex;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .gl-tab-nav-item {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.625rem 1rem; /* py-2.5 px-4 */
+    font-size: var(--gl-font-size-300);
+    line-height: 1.5;
+    font-weight: var(--gl-font-weight-normal, 400);
+    border: none;
+    background: none;
+    cursor: pointer;
+    text-decoration: none;
+    color: var(
+      --gl-action-neutral-foreground-color-default,
+      var(--gl-text-color-default)
+    );
+    transition:
+      background-color 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+      box-shadow 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+
+  /* Blue bottom-indicator line via ::before pseudo-element */
+  .gl-tab-nav-item::before {
+    content: "";
+    position: absolute;
+    bottom: -1px; /* sits on top of the wrapper border-bottom */
+    left: 0;
+    right: 0;
+    border-bottom: 2px solid transparent;
+    transition: border-bottom-color 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+
+  .gl-tab-nav-item:hover:not(.gl-tab-nav-item-active)::before {
+    border-bottom-color: var(
+      --gl-border-color-strong,
+      var(--gl-border-color-default)
+    );
+  }
+
+  .gl-tab-nav-item:focus-visible {
+    outline: 2px solid var(--gl-focus-ring-outer-color);
+    outline-offset: 2px;
+    border-radius: var(--gl-border-radius-base, 0.25rem);
+  }
+
+  /* Active tab: bold black text + blue indicator */
+  .gl-tab-nav-item-active {
+    font-weight: var(--gl-font-weight-bold, 700);
+    color: var(--gl-text-color-default);
+    z-index: 1;
+  }
+
+  .gl-tab-nav-item-active::before {
+    border-bottom-color: var(--gl-tab-selected-indicator-color-default);
+  }
+
+  /*
+   * gl-tab-counter-badge — the pill count inside a tab.
+   * Matches the rule in tabs.scss: inherits font-weight from the tab item.
+   */
+  .gl-tab-counter-badge {
+    font-weight: inherit;
+    margin-left: 0.5rem; /* gl-ml-2 */
+  }
+
+  /*
+   * GlBadge-compatible badge styles for the muted variant.
+   * Mirrors .gl-badge.badge-muted from @gitlab/ui/src/components/base/badge/badge.scss.
+   */
+  .gl-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    padding: 0.125rem 0.375rem;
+    font-size: var(--gl-font-size-200, 0.75rem);
+    font-weight: var(--gl-font-weight-normal, 400);
+    line-height: 1.5;
+    border-radius: 0.75rem; /* pill shape */
+    transition:
+      color 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+      background-color 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+
+  .gl-badge.badge-muted {
+    background-color: var(--gl-badge-muted-background-color-default);
+    color: var(--gl-badge-muted-text-color-default);
+  }
+
+  .gl-badge-content {
+    display: flex;
+    justify-content: center;
+    min-width: 0.75rem;
+  }
+
+  /* When the tab is active, the badge font-weight matches (bold) */
+  .gl-tab-nav-item-active .gl-tab-counter-badge {
+    font-weight: var(--gl-font-weight-bold, 700);
+  }
+
   /* Pagy pagination nav — themed to the GitLab UI palette */
   .pagy {
     --spacing: 0.125rem;

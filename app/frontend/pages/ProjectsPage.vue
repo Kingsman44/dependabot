@@ -7,7 +7,7 @@ import ProjectsList from "~/components/ProjectsList.vue";
 import AddProjectModal from "~/components/AddProjectModal.vue";
 import DeleteProjectModal from "~/components/DeleteProjectModal.vue";
 
-const TABS = [
+const TAB_DEFS = [
   { id: "active", label: "Active", title: "Active projects" },
   {
     id: "inactive",
@@ -25,7 +25,16 @@ const { projects, pagination, loading, error, fetchProjects, clearError } = useP
 // Numeric index — matches TabBar v-model (and future GlTabs v-model)
 const activeTabIndex = shallowRef(0);
 // Derived string ID used for fetch params
-const activeTabId = computed(() => TABS[activeTabIndex.value]?.id ?? "active");
+const activeTabId = computed(() => TAB_DEFS[activeTabIndex.value]?.id ?? "active");
+
+// Inject the current total count into the active tab for the counter badge.
+// Other tabs show no count (we'd need a separate fetch for those).
+const tabs = computed(() =>
+  TAB_DEFS.map((tab, i) => ({
+    ...tab,
+    count: i === activeTabIndex.value && pagination.value ? pagination.value.count : undefined
+  }))
+);
 
 const searchQuery = shallowRef("");
 
@@ -87,7 +96,7 @@ function onDeleteDone() {
     <main class="mx-auto max-w-7xl px-6 py-6">
       <ProjectsToolbar
         v-model:search-query="searchQuery"
-        :tabs="TABS"
+        :tabs="tabs"
         :active-tab-index="activeTabIndex"
         :is-admin="isAdmin"
         @tab-change="onTabChange"

@@ -10,25 +10,34 @@ function onSubmit() {
 </script>
 
 <template>
-  <form class="flex items-center gap-1" @submit.prevent="onSubmit">
+  <!--
+    Mirrors GlSearchBoxByClick with showSearchButton=true.
+    CSS class structure: .gl-search-box-by-click.gl-search-box-by-click-with-search-button
+      > input.gl-form-input.gl-search-box-by-click-input  (rounded left, square right)
+      > button.gl-search-box-by-click-search-button       (square left, rounded right)
+  -->
+  <form
+    class="gl-search-box-by-click gl-search-box-by-click-with-search-button"
+    @submit.prevent="onSubmit"
+  >
     <input
       v-model="model"
       type="search"
       placeholder="Filter by name"
+      aria-label="Filter by name"
       data-testid="search-input"
-      class="w-72 rounded border border-[var(--gl-border-color-default)] bg-[var(--gl-background-color-default)] px-3 py-1.5 text-sm text-[var(--gl-text-color-default)] placeholder-[var(--gl-text-color-disabled)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gl-focus-ring-outer-color)]"
+      class="gl-form-input gl-search-box-by-click-input"
       @keydown.enter.prevent="onSubmit"
     />
     <button
       type="submit"
       data-testid="search-button"
-      title="Search"
-      class="flex items-center gap-1.5 rounded border border-[var(--gl-border-color-default)] bg-[var(--gl-background-color-default)] px-3 py-1.5 text-sm text-[var(--gl-text-color-default)] hover:bg-[var(--gl-background-color-subtle)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gl-focus-ring-outer-color)]"
+      aria-label="Search"
+      class="gl-search-box-by-click-search-button"
     >
-      <svg class="h-3.5 w-3.5" aria-hidden="true">
+      <svg class="h-4 w-4" aria-hidden="true" fill="currentColor">
         <use :href="iconHref('search')" />
       </svg>
-      Search
     </button>
   </form>
 </template>

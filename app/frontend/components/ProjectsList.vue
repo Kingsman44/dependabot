@@ -83,16 +83,20 @@ async function onSyncRequest({ projectId }) {
         <p class="mt-1 text-sm text-[var(--gl-text-color-subtle)]">Try adjusting the filter or add a new project.</p>
       </div>
 
-      <!-- Project cards + pagination -->
+      <!-- Project list + pagination -->
       <template v-else>
-        <ProjectCard
-          v-for="project in projects"
-          :key="project.id"
-          :project="project"
-          :is-admin="isAdmin"
-          @delete-request="emit('delete-request', $event)"
-          @sync-request="onSyncRequest"
-        />
+        <ul
+          class="list-none p-0 m-0 overflow-hidden rounded border border-[var(--gl-border-color-default)] bg-[var(--gl-background-color-default)]"
+        >
+          <ProjectCard
+            v-for="project in projects"
+            :key="project.id"
+            :project="project"
+            :is-admin="isAdmin"
+            @delete-request="emit('delete-request', $event)"
+            @sync-request="onSyncRequest"
+          />
+        </ul>
 
         <!--
           Pagination — mirrors GlPagination DOM structure:
