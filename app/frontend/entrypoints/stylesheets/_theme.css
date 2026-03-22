@@ -1,0 +1,68 @@
+/*
+ * Design tokens sourced from @gitlab/ui.
+ * The @gitlab/ui token file is imported in application.css before this file,
+ * so all --gl-* variables are already defined on :root.
+ *
+ * This file does two things:
+ *
+ * 1. Registers Tailwind v4 @theme tokens so utility classes like
+ *    bg-[var(--color-gl-blue)] resolve correctly.
+ *
+ * 2. Declares --color-gl-* aliases that map to the canonical --gl-* variables.
+ *    Components reference --color-gl-* names; this shim means zero component
+ *    changes are needed during the token migration.
+ *    When components are later upgraded to use --gl-* directly the aliases can
+ *    be removed one by one.
+ */
+
+/* ─── Compatibility aliases ────────────────────────────────────────────────
+ * These live outside @theme so they're plain CSS custom properties on :root,
+ * not Tailwind theme tokens (Tailwind doesn't need them — the @theme block
+ * below registers the Tailwind tokens separately).
+ */
+:root {
+  /* GitLab brand / primary action — blue, matching Pajamas */
+  --color-gl-blue: var(--gl-color-blue-500);
+  --color-gl-blue-dark: var(--gl-color-blue-600);
+  --color-gl-blue-light: var(--gl-color-blue-300);
+
+  /* GitLab brand orange (logo / accent color — NOT the primary action color) */
+  --color-gl-orange: var(--gl-color-brand-orange-02p);
+  --color-gl-orange-dark: var(--gl-color-brand-orange-03p);
+  --color-gl-orange-light: var(--gl-color-brand-orange-01p);
+
+  /* Purple */
+  --color-gl-purple: var(--gl-color-purple-500);
+  --color-gl-purple-dark: var(--gl-color-purple-700);
+  --color-gl-purple-light: var(--gl-color-purple-300);
+
+  /* Neutral scale — mapped to closest --gl-color-neutral-* equivalents */
+  --color-gl-gray-900: var(--gl-color-neutral-950);
+  --color-gl-gray-800: var(--gl-color-neutral-900);
+  --color-gl-gray-700: var(--gl-color-neutral-800);
+  --color-gl-gray-600: var(--gl-color-neutral-600);
+  --color-gl-gray-500: var(--gl-color-neutral-500);
+  --color-gl-gray-400: var(--gl-color-neutral-400);
+  --color-gl-gray-200: var(--gl-border-color-default); /* neutral-100 */
+  --color-gl-gray-100: var(--gl-color-neutral-50);
+  --color-gl-gray-50: var(--gl-background-color-subtle); /* neutral-10 */
+}
+
+/* ─── Tailwind v4 @theme block ─────────────────────────────────────────────
+ * Registers design tokens as Tailwind theme values so utility classes such as
+ * bg-[var(--color-gl-blue)], text-[var(--color-gl-gray-900)] etc. are
+ * included in the generated CSS bundle.
+ */
+@theme {
+  /* Typography — delegate to GitLab's official font stacks */
+  --font-family-sans: var(--gl-font-family-regular);
+  --font-family-mono: var(--gl-font-family-monospace);
+
+  --font-size-xs: var(--gl-font-size-100);
+  --font-size-sm: var(--gl-font-size-200);
+  --font-size-base: var(--gl-font-size-300);
+  --font-size-md: var(--gl-font-size-400);
+  --font-size-lg: var(--gl-font-size-500-fixed);
+  --font-size-xl: var(--gl-font-size-600-fixed);
+  --font-size-2xl: var(--gl-font-size-700-fixed);
+}

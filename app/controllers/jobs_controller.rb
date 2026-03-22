@@ -36,10 +36,6 @@ class JobsController < ApplicationController
   end
 
   def render_alert(message, alert_type = "success")
-    render partial: "shared/alert", locals: {
-      message: message,
-      alert_type: alert_type,
-      extra_classes: ["mx-5"]
-    }
+    render json: { message: message, type: alert_type }
   end
 end
