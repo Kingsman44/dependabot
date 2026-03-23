@@ -11,9 +11,36 @@ class RunsController < ApplicationController
     end
   end
 
+  def logs
+    log_entries = Update::LogEntry.where(update_run_id: params.required(:id), level: min_log_level)
+                                  .order(timestamp: :asc)
+                                  .map do |e|
+                                    {
+                                      timestamp: e.timestamp.strftime("%Y-%m-%d %H:%M:%S %Z"),
+                                      level: LogLevel.to_s(e.level),
+                                      message: e.message
+                                    }
+                                  end
+
+    render json: log_entries
+  end
+
   private
 
-  # Serialize a run with its log entries for the run detail page
+  # Minimum log level for the current request
+  #
+  # Admins may pass `level=0` to include DEBUG entries;
+  # everyone else is clamped to INFO (1) and above.
+  #
+  # @return [Range]
+  def min_log_level
+    level = (params[:level] || 1).to_i
+    level = 1 if level < 1 && !admin?
+
+    level..
+  end
+
+  # Serialize a run
   #
   # @param [Update::Run] run
   # @param [Project] project
@@ -22,14 +49,7 @@ class RunsController < ApplicationController
     {
       run_id: run.id,
       project_id: project.id,
-      project_name: project.name,
-      log_entries: run.log_entries.where(level: 1..).order(timestamp: :asc).map do |e|
-        {
-          timestamp: e.timestamp.strftime("%Y-%m-%d %H:%M:%S %Z"),
-          level: LogLevel.to_s(e.level),
-          message: e.message
-        }
-      end
+      project_name: project.name
     }
   end
 end

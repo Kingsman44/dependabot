@@ -7,6 +7,10 @@ import GlAlert from "~/components/gitlab/GlAlert.vue";
 import RunLog from "~/components/RunLog.vue";
 
 const props = defineProps({
+  isAdmin: {
+    type: Boolean,
+    default: false
+  },
   runId: {
     type: String,
     required: true
@@ -43,7 +47,7 @@ onMounted(fetchRun);
       <!-- Content -->
       <template v-else-if="run">
         <h2 class="mb-4 text-lg font-semibold text-[var(--gl-text-color-heading)]">Update run #{{ runId }}</h2>
-        <RunLog :entries="run.logEntries" />
+        <RunLog :run-id="runId" :is-admin="isAdmin" />
       </template>
     </main>
   </div>
