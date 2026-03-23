@@ -49,6 +49,7 @@ x-environment: &environment_variables
   SETTINGS__ANONYMOUS_ACCESS:
   SETTINGS__FORCE_SSL:
   SETTINGS__UI_LOGIN_RATE_LIMIT:
+  SETTINGS__UI_PROJECTS_PER_PAGE:
   # https://dependabot-gitlab.gitlab.io/dependabot/config/environment.html#access
   SETTINGS__GITLAB_ACCESS_TOKEN:
   SETTINGS__GITHUB_ACCESS_TOKEN:
