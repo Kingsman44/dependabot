@@ -1,3 +1,22 @@
+## 5.0.0-alpha.1 (2026-03-23)
+
+### 💥 Breaking changes (1 change)
+
+- [Update UI to align with GitLab styling](dependabot-gitlab/dependabot@5cbeafb569d6852cef25f8254989ec03897374f5) by @andrcuns. See merge request dependabot-gitlab/dependabot!4516
+
+### 🚀 New features (2 changes)
+
+- [Add toggle for debug logs in UI](dependabot-gitlab/dependabot@37a14a809d81d98ca2212a9043e694a144ed592e) by @andrcuns. See merge request dependabot-gitlab/dependabot!4518
+- [Add option to configure max projects per page](dependabot-gitlab/dependabot@eacf986a73629884f7b0790d1796710426c2bf83) by @andrcuns. See merge request dependabot-gitlab/dependabot!4516
+
+### 📦 Dependency updates (1 change)
+
+- [Bump vite-plugin-static-copy from 3.3.0 to 4.0.0](dependabot-gitlab/dependabot@f4e4d29c5429524dc15d198d5a18ef0872cca599) by @dependabot. See merge request dependabot-gitlab/dependabot!4517
+
+### 🔧 CI changes (1 change)
+
+- [Fix allure report generation in CI](dependabot-gitlab/dependabot@a9f538e94c268dec4f429eb416c6fe537dfd2d93) by @andrcuns. See merge request dependabot-gitlab/dependabot!4516
+
 ## 4.11.0-alpha.1 (2026-03-20)
 
 ### ⚠️ Security updates (4 changes)
