@@ -11,7 +11,7 @@
     "docs:serve": "vitepress serve docs",
     "e2e:test": "playwright test",
     "e2e:install-chrome": "playwright install chromium",
-    "ci:e2e-report": "allure-report-publisher upload gitlab-artifacts --config allurerc.json --update-pr comment --add-summary --color"
+    "ci:e2e-report": "allure-report-publisher upload gitlab-artifacts --config allurerc.json --update-pr description --add-summary --color"
   },
   "repository": {
     "type": "git",
