@@ -12,6 +12,7 @@ update-options:
       - changelog: security
   cooldown:
     semver-patch-days: 7
+    semver-minor-days: 7
     # gitlab container registry fails when trying to fetch image publish date for cooldown
     # disable cooldown option for docker images hosted in gitlab container registry
     exclude:
