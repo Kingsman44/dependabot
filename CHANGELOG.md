@@ -1,3 +1,31 @@
+## 5.1.0-alpha.1 (2026-03-25)
+
+### ⚠️ Security updates (5 changes)
+
+- [[Security] Bump flatted from 3.4.1 to 3.4.2](dependabot-gitlab/dependabot@db49fd64f6b80f877b19a5c1f0af46a1a3ac8545) by @dependabot. See merge request dependabot-gitlab/dependabot!4528
+- [[Security] Bump activesupport from 8.1.2 to 8.1.2.1](dependabot-gitlab/dependabot@7c5d405f3fbcfa30fc2bf610c326dfcce9941c35) by @dependabot. See merge request dependabot-gitlab/dependabot!4527
+- [[Security] Bump activestorage from 8.1.2 to 8.1.2.1](dependabot-gitlab/dependabot@5535df4a49378167e1a8c77aaf05d0736287be48) by @dependabot. See merge request dependabot-gitlab/dependabot!4526
+- [[Security] Bump actionview from 8.1.2 to 8.1.2.1](dependabot-gitlab/dependabot@a168a1d58edef0a3f1b16b05c8a15696b4702418) by @dependabot. See merge request dependabot-gitlab/dependabot!4525
+- [[Security] Bump actionpack from 8.1.2 to 8.1.2.1](dependabot-gitlab/dependabot@0cd061d14bf6fe2683b4fdd246f23f9312286283) by @dependabot. See merge request dependabot-gitlab/dependabot!4524
+
+### 🔬 Improvements (1 change)
+
+- [Force fips compliant ssl settings](dependabot-gitlab/dependabot@915e93ade83ae25fcd0d47a6ab3c55ff8bb2b518) by @andrcuns. See merge request dependabot-gitlab/dependabot!4530
+
+### 🐞 Bug Fixes (1 change)
+
+- [Add missing project page pagination setting variable in docker-compose](dependabot-gitlab/dependabot@56538e6ef650f0d7ed7229bc692700e906e4fbb7) by @andrcuns.
+
+### 📦 Dependency updates (2 changes)
+
+- [Bump rails from 8.1.2 to 8.1.2.1](dependabot-gitlab/dependabot@82f49b289c53af21bf8861e79fb5794940ff19d5) by @dependabot. See merge request dependabot-gitlab/dependabot!4522
+- [Bump @gitlab/ui from 129.5.1 to 130.0.1](dependabot-gitlab/dependabot@b9db7732d1373874f13319f81d71fc58bd221d15) by @dependabot. See merge request dependabot-gitlab/dependabot!4519
+
+### 📦🔧 Development dependency updates (2 changes)
+
+- [Bump rubocop from 1.85.1 to 1.86.0](dependabot-gitlab/dependabot@c6d701aed3af1c8187ec29265b65d9783b503208) by @dependabot. See merge request dependabot-gitlab/dependabot!4523
+- [Bump typescript-eslint from 8.57.0 to 8.57.1](dependabot-gitlab/dependabot@95280642b65e70642d9bc5e69844664f939fa78a) by @dependabot. See merge request dependabot-gitlab/dependabot!4521
+
 ## 5.0.0-alpha.1 (2026-03-23)
 
 ### 💥 Breaking changes (1 change)
