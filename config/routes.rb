@@ -1,10 +1,6 @@
 # frozen_string_literal: true
 
 Rails.application.routes.draw do
-  concern :paginatable do
-    get "(page/:page)", action: :projects_table, on: :collection, as: ""
-  end
-
   constraints AdminConstraint do
     mount GoodJob::Engine => "/jobs"
   end
@@ -30,7 +26,7 @@ Rails.application.routes.draw do
   end
 
   resources :projects, only: %i[show create update destroy], export: true do
-    get "all", on: :collection, concerns: :paginatable, export: true
+    get "all", on: :collection, export: true
   end
 
   # Keep projects scope without requiring specific project id
