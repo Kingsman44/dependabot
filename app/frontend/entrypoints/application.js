@@ -1,2 +1,11 @@
-// Shared application entrypoint — loaded on every page via the layout.
-// Page-specific Vue apps are mounted by their own entrypoints
+import { createApp } from "vue";
+
+import "~/api/clientConfig";
+import { router } from "~/router";
+import App from "~/App.vue";
+
+const el = document.getElementById("app");
+
+if (el) {
+  createApp(App).use(router).mount(el);
+}
