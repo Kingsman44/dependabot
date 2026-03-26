@@ -20,12 +20,15 @@ Rails.application.routes.draw do
   post "sign_in", to: "sessions#create"
   delete "logout", to: "sessions#destroy"
 
-  resources :projects, only: %i[create update destroy], export: true do
-    get "all", on: :collection, concerns: :paginatable, export: true
+  # SPA shell — HTML-only routes served before JSON resource routes
+  constraints(->(req) { req.format.html? }) do
+    get "projects", to: "frontend#index", as: :projects_spa
+    get "projects/*path", to: "frontend#index", as: :projects_spa_catchall
   end
 
-  # JSON-only endpoints for individual project and run detail
-  get "projects/:id", to: "projects#show", as: :project, export: true, defaults: { format: :json }
+  resources :projects, only: %i[show create update destroy], export: true do
+    get "all", on: :collection, concerns: :paginatable, export: true
+  end
 
   # Keep projects scope without requiring specific project id
   scope :projects do
@@ -38,9 +41,6 @@ Rails.application.routes.draw do
       get "logs", on: :collection, export: true
     end
 
-    get "runs/:id", to: "runs#show", as: :run, export: true, defaults: { format: :json }
+    get "runs/:id", to: "runs#show", as: :run, export: true
   end
-
-  # SPA catch-all — must be last
-  get "*path", to: "frontend#index", constraints: ->(req) { req.format.html? }
 end

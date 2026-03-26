@@ -6,9 +6,9 @@ describe ProjectsController, :anonymous_access, :integration, type: :request do
   let(:project) { create(:project_with_mr) }
   let(:updated_project) { build(:project_with_mr) }
 
-  context "with #index route" do
-    it "returns projects page", :aggregate_failures do
-      get("/projects")
+  context "with #show route" do
+    it "returns project detail as JSON", :aggregate_failures do
+      api_get("/projects/#{project.id}")
 
       expect_status(200)
     end
