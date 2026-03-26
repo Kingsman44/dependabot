@@ -75,7 +75,7 @@ async function onSyncRequest({ projectId }) {
       <!-- Project list + pagination -->
       <template v-else>
         <ul
-          class="list-none p-0 m-0 overflow-hidden rounded border border-[var(--gl-border-color-default)] bg-[var(--gl-background-color-default)]"
+          class="list-none p-0 border-t border-[var(--gl-border-color-default)] bg-[var(--gl-background-color-default)]"
         >
           <ProjectCard
             v-for="project in projects"

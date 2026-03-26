@@ -71,16 +71,13 @@ async function handleExecute(job) {
     <!-- Empty state -->
     <div
       v-if="localJobs.length === 0"
-      class="rounded border border-[var(--gl-border-color-default)] bg-[var(--gl-background-color-default)] px-6 py-10 text-center text-sm text-[var(--gl-text-color-subtle)] shadow-sm"
+      class="rounded-lg border border-[var(--gl-border-color-default)] px-6 py-10 text-center text-sm text-[var(--gl-text-color-subtle)]"
     >
       No update jobs configured for this project.
     </div>
 
     <!-- Jobs table -->
-    <div
-      v-else
-      class="overflow-hidden rounded border border-[var(--gl-border-color-default)] bg-[var(--gl-background-color-default)] shadow-sm"
-    >
+    <div v-else class="overflow-hidden rounded-lg border border-[var(--gl-border-color-default)]">
       <!-- Section header -->
       <div
         class="border-b border-[var(--gl-border-color-default)] bg-[var(--gl-background-color-subtle)] px-5 py-3 text-xs font-semibold uppercase tracking-wide text-[var(--gl-text-color-subtle)]"
