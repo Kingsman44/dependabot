@@ -388,7 +388,7 @@ include:
     - .node_ruby_runner
     - .with-playwright-deps
   tags:
-    - saas-linux-medium-amd64
+    - saas-linux-large-amd64
   variables:
     APP_URL: http://docker:3000
     MOCK_URL: https://docker

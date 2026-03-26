@@ -40,8 +40,8 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   /* Retry tests once before failing */
   retries: process.env.CI ? 1 : 0,
-  /* Do not run tests in parallel due to flakiness */
-  workers: 1,
+  /* Run tests in parallel on CI */
+  workers: process.env.CI ? 2 : 1,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
   reporter: [
     ["list"],
