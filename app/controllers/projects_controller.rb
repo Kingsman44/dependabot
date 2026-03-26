@@ -3,21 +3,13 @@
 class ProjectsController < ApplicationController
   include ProjectsSerializer
 
-  # Render index projects page
-  #
-  # @return [void]
-  def index; end
-
-  # Render individual project detail page
+  # Return project detail as JSON
   #
   # @return [void]
   def show
-    @project = Project.includes(update_jobs: :runs).find(params.require(:id))
+    project = Project.includes(update_jobs: :runs).find(params.require(:id))
 
-    respond_to do |format|
-      format.html
-      format.json { render json: serialize_project_detail(@project) }
-    end
+    render json: serialize_project_detail(project)
   end
 
   # Return all projects as JSON list

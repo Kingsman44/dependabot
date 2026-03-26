@@ -20,7 +20,13 @@ Rails.application.routes.draw do
   post "sign_in", to: "sessions#create"
   delete "logout", to: "sessions#destroy"
 
-  resources :projects, only: %i[index show create update destroy], export: true do
+  # SPA shell — HTML-only routes served before JSON resource routes
+  constraints(->(req) { req.format.html? }) do
+    get "projects", to: "frontend#index", as: :projects_spa
+    get "projects/*path", to: "frontend#index", as: :projects_spa_catchall
+  end
+
+  resources :projects, only: %i[show create update destroy], export: true do
     get "all", on: :collection, concerns: :paginatable, export: true
   end
 
@@ -31,8 +37,10 @@ Rails.application.routes.draw do
       put "toggle", on: :member
     end
 
-    resources :runs, only: [:show], export: true do
+    resources :runs, only: [], export: true do
       get "logs", on: :collection, export: true
     end
+
+    get "runs/:id", to: "runs#show", as: :run, export: true
   end
 end

@@ -27,6 +27,7 @@ git.store
 # Ignore IDE
 .idea
 .vscode
+.opencode
 
 # Ignore db dump
 dump/

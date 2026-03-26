@@ -1,5 +1,6 @@
 <script setup>
-import { shallowRef, computed, watch, onMounted } from "vue";
+import { shallowRef, computed, watch, inject, onMounted } from "vue";
+import { useRoute, useRouter } from "vue-router";
 import { useProjects } from "~/composables/useProjects";
 import AppHeader from "~/components/AppHeader.vue";
 import GlAlert from "~/components/gitlab/GlAlert.vue";
@@ -17,14 +18,26 @@ const TAB_DEFS = [
   }
 ];
 
-const props = defineProps({
-  isAdmin: { type: Boolean, default: false }
-});
+const isAdmin = inject("isAdmin", false);
+
+const route = useRoute();
+const router = useRouter();
 
 const { projects, pagination, loading, error, fetchProjects, fetchCount, clearError } = useProjects();
 
+/**
+ * Derive tab index from URL query param.
+ *
+ * @param {string|undefined} tabParam
+ * @returns {number}
+ */
+function tabIndexFromQuery(tabParam) {
+  const idx = TAB_DEFS.findIndex((t) => t.id === tabParam);
+  return idx >= 0 ? idx : 0;
+}
+
 // Numeric index — matches GlTabs v-model
-const activeTabIndex = shallowRef(0);
+const activeTabIndex = shallowRef(tabIndexFromQuery(route.query.tab));
 // Derived string ID used for fetch params
 const activeTabId = computed(() => TAB_DEFS[activeTabIndex.value]?.id ?? "active");
 
@@ -46,7 +59,7 @@ const tabs = computed(() =>
   }))
 );
 
-const searchQuery = shallowRef("");
+const searchQuery = shallowRef(route.query.q ?? "");
 
 const showAddModal = shallowRef(false);
 const showDeleteModal = shallowRef(false);
@@ -54,37 +67,90 @@ const deleteTargetId = shallowRef(null);
 const deleteTargetName = shallowRef("");
 const pageAlert = shallowRef(null);
 
+/**
+ * Build query params object for the URL, omitting defaults.
+ *
+ * @param {{ tab?: string, q?: string, page?: number }} overrides
+ * @returns {Object}
+ */
+function buildQuery(overrides = {}) {
+  const tab = overrides.tab ?? activeTabId.value;
+  const q = overrides.q ?? searchQuery.value;
+  const page = overrides.page ?? 1;
+
+  const query = {};
+  if (tab !== "active") query.tab = tab;
+  if (q) query.q = q;
+  if (page > 1) query.page = String(page);
+  return query;
+}
+
+/**
+ * Fetch projects using current state, then update URL to match.
+ *
+ * @param {{ page?: number }} params
+ * @param {{ push?: boolean }} options
+ */
+function fetchAndUpdateUrl(params = {}, { push = false } = {}) {
+  const page = params.page ?? 1;
+
+  fetchProjects({
+    active: activeTabId.value === "active",
+    project_name: searchQuery.value || undefined,
+    ...(page > 1 ? { page } : {})
+  });
+
+  const query = buildQuery({ page });
+  if (push) {
+    router.push({ query });
+  } else {
+    router.replace({ query });
+  }
+}
+
 // On mount, fetch only the inactive count — the active count comes from the
 // main fetchProjects call (via the pagination watcher above).
 onMounted(() => {
   fetchCount({ active: false }).then((inactiveCount) => {
     tabCounts.value = { ...tabCounts.value, inactive: inactiveCount };
   });
-});
 
-watch(activeTabId, (id) => fetchProjects({ active: id === "active" }), {
-  immediate: true
+  // Initial fetch based on URL state
+  fetchAndUpdateUrl({ page: Number(route.query.page) || 1 });
 });
 
 function onTabChange(index) {
   activeTabIndex.value = index;
   searchQuery.value = "";
+  fetchAndUpdateUrl({}, { push: true });
 }
 
 function onSearch() {
-  fetchProjects({
-    active: activeTabId.value === "active",
-    project_name: searchQuery.value
-  });
+  fetchAndUpdateUrl({}, { push: true });
 }
 
 function onPaginate(params) {
-  fetchProjects({
-    active: activeTabId.value === "active",
-    project_name: searchQuery.value,
-    ...params
-  });
+  fetchAndUpdateUrl({ page: params.page });
 }
+
+// React to browser back/forward navigation
+watch(
+  () => route.query,
+  (query) => {
+    const newTabIndex = tabIndexFromQuery(query.tab);
+    const newSearch = query.q ?? "";
+    const newPage = Number(query.page) || 1;
+
+    activeTabIndex.value = newTabIndex;
+    searchQuery.value = newSearch;
+
+    fetchProjects({
+      active: TAB_DEFS[newTabIndex]?.id === "active",
+      project_name: newSearch || undefined,
+      ...(newPage > 1 ? { page: newPage } : {})
+    });
+  }
+);
 
 function onDeleteRequest({ projectId, projectName }) {
   deleteTargetId.value = projectId;
@@ -93,10 +159,7 @@ function onDeleteRequest({ projectId, projectName }) {
 }
 
 function onSyncDone() {
-  fetchProjects({
-    active: activeTabId.value === "active",
-    project_name: searchQuery.value
-  });
+  fetchAndUpdateUrl({ page: Number(route.query.page) || 1 });
 }
 
 function onProjectAdded(alertData) {
@@ -109,16 +172,13 @@ function onProjectAdded(alertData) {
 
 function onDeleteDone() {
   showDeleteModal.value = false;
-  fetchProjects({
-    active: activeTabId.value === "active",
-    project_name: searchQuery.value
-  });
+  fetchAndUpdateUrl({ page: Number(route.query.page) || 1 });
 }
 </script>
 
 <template>
   <div class="min-h-screen bg-[var(--gl-background-color-subtle)]">
-    <AppHeader :is-admin="isAdmin" />
+    <AppHeader />
 
     <main class="mx-auto max-w-7xl px-6 py-6">
       <GlAlert

@@ -1,5 +1,0 @@
-<% provide(:title, "Update details") %>
-<% content_for :page_scripts do %>
-  <%= vite_javascript_tag 'runs' %>
-<% end %>
-<div id="runs-app" data-run-id="<%= @run.id %>" data-admin="<%= admin? %>"></div>
