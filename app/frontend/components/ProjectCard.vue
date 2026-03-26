@@ -4,6 +4,18 @@ import GlIcon from "~/components/gitlab/GlIcon.vue";
 import { iconHref } from "~/utils/icons.js";
 import { timeAgoInWords } from "~/utils/time.js";
 
+const STATUS_ICONS = {
+  success: { name: "status-success", color: "var(--gl-status-success-icon-color)" },
+  failed: { name: "status-failed", color: "var(--gl-status-danger-icon-color)" },
+  running: { name: "status-running", color: "var(--gl-status-info-icon-color)" },
+  warning: { name: "status-alert", color: "var(--gl-status-warning-icon-color)" },
+  never: { name: "status-neutral", color: "var(--gl-status-neutral-icon-color)" }
+};
+
+function statusIcon(status) {
+  return STATUS_ICONS[status] ?? STATUS_ICONS.never;
+}
+
 defineProps({
   project: { type: Object, required: true },
   isAdmin: { type: Boolean, default: false }
@@ -46,7 +58,11 @@ const emit = defineEmits(["delete-request", "sync-request"]);
         class="flex items-center gap-1.5 text-xs text-[var(--gl-text-color-subtle)]"
         :title="project.lastUpdateRunAt ?? 'Never run'"
       >
-        <GlIcon :status="project.lastRunStatus ?? 'never'" :size="16" />
+        <GlIcon
+          :name="statusIcon(project.lastRunStatus ?? 'never').name"
+          :size="16"
+          :style="{ color: statusIcon(project.lastRunStatus ?? 'never').color }"
+        />
         <span v-if="project.lastUpdateRunAt">{{ timeAgoInWords(project.lastUpdateRunAt) }} ago</span>
         <span v-else class="italic text-[var(--gl-text-color-disabled)]">never</span>
       </span>

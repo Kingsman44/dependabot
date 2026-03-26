@@ -74,7 +74,9 @@ async function onPrimary(event) {
       }
     "
   >
-    <GlAlert v-if="alert" :message="alert.message" :type="alert.type" class="mb-4" @dismiss="alert = null" />
+    <GlAlert v-if="alert" :variant="alert.type" class="mb-4" @dismiss="alert = null">
+      {{ alert.message }}
+    </GlAlert>
 
     <div class="mb-4">
       <label for="project-name" class="mb-1.5 block text-sm font-medium text-[var(--gl-text-color-default)]">

@@ -3,15 +3,16 @@
  * GlModal — accessible modal dialog.
  *
  * Forward-compatible with @gitlab/ui's GlModal:
- *   - v-model maps to `visible` prop + `change` event
+ *   - v-model maps to `modelValue` prop + `update:modelValue` event
+ *   - `visible` prop + `change` event also supported for backwards compatibility
  *   - `title`, `modalId`, `actionPrimary`, `actionCancel`, `size` match GlModal props
- *   - Emits `primary`, `canceled`, `change` like the real GlModal
+ *   - Emits `primary`, `canceled`, `change`, `update:modelValue` like the real GlModal
  *   - Slots: default (body), modal-header, modal-footer
  *
  * A future swap to <GlModal v-model="show" modal-id="..." title="..." ...>
  * requires only changing the `from` path.
  */
-import { computed, watch, onMounted, onBeforeUnmount } from "vue";
+import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from "vue";
 import { iconHref } from "~/utils/icons.js";
 
 const BUTTON_VARIANT_CLASSES = {
@@ -41,6 +42,8 @@ const SIZE_CLASSES = {
   lg: "max-w-lg"
 };
 
+const FOCUSABLE_SELECTOR = 'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
+
 const props = defineProps({
   /** Unique modal identifier. */
   modalId: { type: String, required: true },
@@ -48,6 +51,8 @@ const props = defineProps({
   title: { type: String, default: null },
   /** Controls visibility (v-model via `change` event). */
   visible: { type: Boolean, default: false },
+  /** Controls visibility via v-model. Takes precedence over `visible` when provided. */
+  modelValue: { type: Boolean, default: undefined },
   /** Modal size: sm, md, or lg. */
   size: { type: String, default: "md" },
   /** aria-label for the close button. */
@@ -64,10 +69,16 @@ const props = defineProps({
   actionCancel: { type: Object, default: null }
 });
 
-const emit = defineEmits(["change", "primary", "canceled"]);
+const emit = defineEmits(["change", "update:modelValue", "primary", "canceled"]);
+
+// modelValue takes precedence over visible when explicitly provided
+const isVisible = computed(() => (props.modelValue !== undefined ? props.modelValue : props.visible));
 
 const sizeClass = computed(() => SIZE_CLASSES[props.size] ?? SIZE_CLASSES.md);
 const titleId = computed(() => `${props.modalId}-title`);
+
+const dialogRef = ref(null);
+const previouslyFocusedElement = ref(null);
 
 function resolveButtonClasses(action, fallbackVariant, fallbackCategory) {
   const attrs = action?.attributes ?? {};
@@ -101,13 +112,22 @@ const primaryPassthroughAttrs = computed(() => {
   return result;
 });
 
+function getFocusableElements() {
+  if (!dialogRef.value) return [];
+  return [...dialogRef.value.querySelectorAll(FOCUSABLE_SELECTOR)];
+}
+
+function setVisibility(value) {
+  emit("change", value);
+  emit("update:modelValue", value);
+}
+
 function close() {
-  emit("change", false);
+  setVisibility(false);
 }
 
 function onPrimary(event) {
   emit("primary", event);
-  // Auto-close unless the consumer called event.preventDefault()
   if (!event.defaultPrevented) {
     close();
   }
@@ -123,22 +143,54 @@ function onBackdropClick() {
 }
 
 function onKeydown(event) {
-  if (event.key === "Escape" && props.visible) {
+  if (!isVisible.value) return;
+
+  if (event.key === "Escape") {
     close();
+    return;
+  }
+
+  if (event.key === "Tab") {
+    const focusable = getFocusableElements();
+    if (focusable.length === 0) {
+      event.preventDefault();
+      return;
+    }
+
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
   }
 }
 
-// Lock body scroll while modal is visible
-watch(
-  () => props.visible,
-  (isVisible) => {
-    document.body.style.overflow = isVisible ? "hidden" : "";
+watch(isVisible, async (nowVisible) => {
+  document.body.style.overflow = nowVisible ? "hidden" : "";
+
+  if (nowVisible) {
+    previouslyFocusedElement.value = document.activeElement;
+    await nextTick();
+    const focusable = getFocusableElements();
+    if (focusable.length > 0) {
+      focusable[0].focus();
+    } else if (dialogRef.value) {
+      dialogRef.value.focus();
+    }
+  } else if (previouslyFocusedElement.value) {
+    previouslyFocusedElement.value.focus();
+    previouslyFocusedElement.value = null;
   }
-);
+});
 
 onMounted(() => {
   document.addEventListener("keydown", onKeydown);
-  if (props.visible) {
+  if (isVisible.value) {
     document.body.style.overflow = "hidden";
   }
 });
@@ -148,18 +200,22 @@ onBeforeUnmount(() => {
   document.body.style.overflow = "";
 });
 
-defineExpose({ show: () => emit("change", true), hide: close });
+defineExpose({ show: () => setVisibility(true), hide: close });
 </script>
 
 <template>
   <Teleport to="body">
-    <template v-if="visible">
-      <!-- Backdrop -->
-      <div class="fixed inset-0 z-40 bg-black/50" aria-hidden="true" @click="onBackdropClick" />
+    <!-- Backdrop -->
+    <Transition name="modal-backdrop">
+      <div v-if="isVisible" class="fixed inset-0 z-40 bg-black/50" aria-hidden="true" @click="onBackdropClick" />
+    </Transition>
 
-      <!-- Dialog -->
+    <!-- Dialog -->
+    <Transition name="modal-content">
       <div
+        v-if="isVisible"
         :id="modalId"
+        ref="dialogRef"
         role="dialog"
         aria-modal="true"
         :aria-labelledby="title ? titleId : undefined"
@@ -221,6 +277,7 @@ defineExpose({ show: () => emit("change", true), hide: close });
                   'rounded-[var(--gl-action-border-radius)] px-4 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gl-focus-ring-outer-color)] disabled:cursor-not-allowed disabled:opacity-50',
                   primaryClasses
                 ]"
+                v-bind="primaryPassthroughAttrs"
                 @click="onPrimary"
               >
                 {{ primaryText }}
@@ -229,6 +286,28 @@ defineExpose({ show: () => emit("change", true), hide: close });
           </slot>
         </div>
       </div>
-    </template>
+    </Transition>
   </Teleport>
 </template>
+
+<style scoped>
+.modal-backdrop-enter-active,
+.modal-backdrop-leave-active {
+  transition: opacity 0.2s ease;
+}
+.modal-backdrop-enter-from,
+.modal-backdrop-leave-to {
+  opacity: 0;
+}
+.modal-content-enter-active,
+.modal-content-leave-active {
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+.modal-content-enter-from,
+.modal-content-leave-to {
+  opacity: 0;
+  transform: scale(0.95);
+}
+</style>

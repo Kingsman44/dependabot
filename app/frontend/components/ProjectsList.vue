@@ -52,16 +52,12 @@ async function onSyncRequest({ projectId }) {
 <template>
   <div>
     <!-- Sync action alert -->
-    <GlAlert
-      v-if="syncAlert"
-      :message="syncAlert.message"
-      :type="syncAlert.type"
-      class="mb-4"
-      @dismiss="syncAlert = null"
-    />
+    <GlAlert v-if="syncAlert" :variant="syncAlert.type" class="mb-4" @dismiss="syncAlert = null">
+      {{ syncAlert.message }}
+    </GlAlert>
 
     <!-- Error from fetch -->
-    <GlAlert v-if="error" type="danger" :message="error" class="mb-4" @dismiss="emit('dismiss-error')" />
+    <GlAlert v-if="error" variant="danger" class="mb-4" @dismiss="emit('dismiss-error')">{{ error }}</GlAlert>
 
     <!-- Loading -->
     <div v-if="loading" class="flex justify-center py-12">
@@ -93,10 +89,10 @@ async function onSyncRequest({ projectId }) {
 
         <GlPagination
           v-if="pagination && pagination.pages > 1"
-          :value="pagination.page"
+          :model-value="pagination.page"
           :pages="pagination.pages"
           :series="pagination.series"
-          @input="(page) => emit('paginate', { page })"
+          @update:model-value="(page) => emit('paginate', { page })"
         />
       </template>
     </template>

@@ -14,6 +14,18 @@ const props = defineProps({
   projectId: { type: String, required: true }
 });
 
+const STATUS_ICONS = {
+  success: { name: "status-success", color: "var(--gl-status-success-icon-color)" },
+  failed: { name: "status-failed", color: "var(--gl-status-danger-icon-color)" },
+  running: { name: "status-running", color: "var(--gl-status-info-icon-color)" },
+  warning: { name: "status-alert", color: "var(--gl-status-warning-icon-color)" },
+  never: { name: "status-neutral", color: "var(--gl-status-neutral-icon-color)" }
+};
+
+function statusIcon(status) {
+  return STATUS_ICONS[status] ?? STATUS_ICONS.never;
+}
+
 const localJobs = shallowRef(props.jobs.map((j) => ({ ...j })));
 const actionAlert = shallowRef(null);
 
@@ -52,13 +64,9 @@ async function handleExecute(job) {
 <template>
   <div>
     <!-- Action alert -->
-    <GlAlert
-      v-if="actionAlert"
-      :message="actionAlert.message"
-      :type="actionAlert.type"
-      class="mb-4"
-      @dismiss="actionAlert = null"
-    />
+    <GlAlert v-if="actionAlert" :variant="actionAlert.type" class="mb-4" @dismiss="actionAlert = null">
+      {{ actionAlert.message }}
+    </GlAlert>
 
     <!-- Empty state -->
     <div
@@ -118,7 +126,11 @@ async function handleExecute(job) {
               />
             </td>
             <td class="px-5 py-3">
-              <GlIcon :status="job.lastRunStatus ?? 'never'" :size="18" />
+              <GlIcon
+                :name="statusIcon(job.lastRunStatus ?? 'never').name"
+                :size="18"
+                :style="{ color: statusIcon(job.lastRunStatus ?? 'never').color }"
+              />
             </td>
             <td class="px-5 py-3 font-medium text-[var(--gl-text-color-default)]">
               {{ job.packageEcosystem }}
