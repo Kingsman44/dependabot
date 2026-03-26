@@ -444,7 +444,7 @@ include:
     MAX_ROWS: 5
     OUTPUT_STYLE: block
     NO_COLOR: 1
-  coverage: /LOC \(\d+.\d+\%\) covered/
+  coverage: /Line Coverage.\s+\d+.\d+\%/
   when: always
   before_script:
     - mise install github:codacy/codacy-coverage-reporter
