@@ -81,8 +81,7 @@
   - deploy/.terraform.lock.hcl
 
 .e2e_test_changes: &e2e_test_changes
-  - app/javascript/**/*
-  - app/assets/**/*
+  - app/frontend/**/*
   - app/views/**/*
   - app/api/v2/**/*.rb
   - app/controllers/**/*.rb
