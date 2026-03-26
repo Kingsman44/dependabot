@@ -1,118 +1,209 @@
-# Agent Development Guide
+# Dependabot for GitLab
 
-## Project Overview
+Rails 8 + Vue 3 monolith providing automated Dependabot dependency updates with GitLab integration.
+Backend uses Grape API, GoodJob for background processing, PostgreSQL, and Anyway::Config.
+Frontend is a Vue 3 SPA served by Vite with TailwindCSS v4 and GitLab-aligned UI components.
 
-Rails + Vue 3 application (dependabot-gitlab) providing Dependabot dependency updates with GitLab integration.
-Ruby, Node, PostgreSQL. API layer uses Grape, frontend uses Vite + Vue 3 + TailwindCSS + @gitlab/ui.
+## Standards
 
-## Build/Lint/Test Commands
-
-- **Run all tests**: `bundle exec rspec` (auto-starts PostgreSQL via testcontainers)
-- **Run unit tests only**: `bundle exec rspec --tag ~system` or `rake test`
-- **Run single test file**: `bundle exec rspec spec/path/to/file_spec.rb`
-- **Run single test by line**: `bundle exec rspec spec/path/to/file_spec.rb:LINE_NUMBER`
-- **Run system tests**: `bundle exec rspec --tag system` or `rake system_test`
-- **Run standalone mode tests**: `SETTINGS__STANDALONE=true bundle exec rspec --tag standalone`
-- **Run without testcontainers**: `TESTCONTAINERS_DISABLED=true bundle exec rspec --tag ~standalone`
-- **Ruby lint**: `bundle exec rubocop` (auto-fix: `bundle exec rubocop -a`)
-- **Ruby code smells**: `bundle exec reek --force-exclusion --single-line --sort-by=smelliness`
-- **JS/TS lint**: `npm run lint`
-- **E2E tests**: `npm run e2e:test` (requires running app via `mise run e2e:app`)
-- **Build frontend**: `npm run build` (Vite)
-- **DB setup**: `bundle exec rake db:create db:migrate db:schema:dump`
-- **Install deps**: `bundle install` and `npm install` (or `mise run gem ::: npm`)
-
-## Project Structure
-
-```
-app/
-  api/           # Grape API (v2), mounted at /api
-  controllers/   # Rails controllers (webhooks, frontend pages)
-  finders/       # Query objects for database lookups
-  frontend/      # Vue 3 SPA (components, composables, pages, utils)
-  jobs/          # ActiveJob/GoodJob background jobs
-  models/        # ActiveRecord models (Project, Configuration, MergeRequest, etc.)
-  schemas/       # JSON schema validators
-  services/      # Service objects (inherit ApplicationService, use .call pattern)
-  value_objects/  # Plain Ruby value objects
-config/configs/  # Anyway::Config configuration classes (AppConfig, UpdaterConfig, etc.)
-lib/tasks/       # Rake tasks
-spec/            # RSpec tests (mirrors app/ structure + e2e/, system/, factories/)
-```
-
-## Code Style Guidelines
+MUST FOLLOW THESE RULES, NO EXCEPTIONS
 
 ### Ruby
 
-- **Frozen string literals**: Every Ruby file MUST start with `# frozen_string_literal: true`
-- **String literals**: Double quotes enforced (`Style/StringLiterals: double_quotes`)
-- **Line length**: Max 120 characters
-- **Method length**: Max 15 lines (arrays, hashes, heredocs count as 1 line)
-- **Max parameters**: 8 per method
-- **Alias style**: Use `alias_method` (not `alias`)
-- **Hash syntax**: Both styles allowed (HashSyntax disabled)
-- **Naming**: snake_case for files/methods/variables, CamelCase for classes/modules
-- **Imports**: Alphabetical order, group by type (stdlib, gems, local). No unused imports
-- **Error handling**: Use specific exception classes, explicit rescue blocks, avoid silent failures
-- **Service objects**: Inherit from `ApplicationService`, implement `#call`, invoke via `ServiceName.call(...)`
-- **Configuration**: Use `Anyway::Config` subclasses in `config/configs/`. Access via `AppConfig`, `UpdaterConfig`, etc.
-- **Rails environments**: development, test, production, standalone (4 environments)
-- **No class documentation cop**: `Style/Documentation` is disabled, but use YARD `@param`/`@return` for complex methods
+- Every Ruby file MUST start with `# frozen_string_literal: true`
+- Double quotes enforced for all string literals
+- Max line length: 120 characters, max method length: 15 lines
+- snake_case for files/methods/variables, CamelCase for classes/modules
+- Service objects: inherit from `ApplicationService`, implement `#call`, invoke via `ServiceName.call(...)`
+- Configuration: use `Anyway::Config` subclasses in `config/configs/`. Access via `AppConfig`, `UpdaterConfig`, etc.
+- Use `alias_method` (not `alias`), specific exception classes, explicit rescue blocks
+- Use YARD `@param`/`@return` for complex methods
+- ONLY add meaningful comments that explain why something is done, not what it does
+- ALWAYS prefer named exports and explicit interfaces over implicit conventions
 
-### JavaScript/TypeScript/Vue
+### JavaScript / TypeScript / Vue
 
-- **Formatter**: Prettier with semicolons, no trailing commas, 120 char print width
-- **ESLint**: Shopify ESLint config (`@shopify/eslint-plugin`) for JS/TS
-- **Vue**: Vue 3 Composition API with `<script setup>`, eslint-plugin-vue flat/recommended rules
-- **Imports in JS**: Use `~/` alias for `app/frontend/` paths (e.g., `import { foo } from "~/utils/bar.js"`)
-- **Import extensions**: Never use extensions for JS/TS imports, always use `.vue` extension for Vue imports
-- **Console**: `console.log` is forbidden; use `console.warn` or `console.error` only
-- **Module type**: ES modules (`"type": "module"` in package.json)
-- **Generated files**: `app/frontend/api/` is auto-generated by js_from_routes — do not edit manually
-- **Component library**: Use `@gitlab/ui` components and `@gitlab/svgs` icons where applicable
+- ALWAYS use Composition API with `<script setup>`, NEVER use Options API
+- Formatter: Prettier with semicolons, no trailing commas, 120 char print width
+- ESLint: Shopify ESLint config (`@shopify/eslint-plugin`) with eslint-plugin-vue flat/recommended
+- Use `~/` alias for `app/frontend/` paths (e.g., `import { foo } from "~/utils/bar.js"`)
+- Import extensions: NEVER use extensions for JS/TS imports, ALWAYS use `.vue` extension for Vue imports
+- `console.log` is forbidden; use `console.warn` or `console.error` only
+- ES modules throughout (`"type": "module"` in package.json)
+- `app/frontend/api/` is auto-generated by js_from_routes — NEVER edit manually
+- ALWAYS use named functions when declaring methods, use arrow functions only for callbacks
+- ALWAYS prefer named exports over default exports
+- ONLY add meaningful comments that explain why something is done, not what it does
 
 ### Frontend / Vue 3 UI
 
-- **GitLab UI alignment**: The UI is visually aligned with the GitLab platform. However, the `@gitlab/ui`
-  package is not yet compatible with Vue 3, so components are implemented manually in
-  `app/frontend/components/gitlab/` (e.g., `GlModal`, `GlAlert`, `GlTabs`, `GlPagination`, `GlIcon`,
-  `GlLoadingIcon`, `GlToggle`, `GlSearchBoxByClick`).
-- **API compatibility**: Each manual component mirrors the props, events, slots, and naming of its
-  `@gitlab/ui` counterpart. A future migration to native `@gitlab/ui` components should require only
-  changing the import path. Any new components or UI changes MUST be aligned with `@gitlab/ui` API.
-- **Design tokens**: Use GitLab CSS custom properties (`--gl-*`) for all colors, borders, radii, and
-  shadows (e.g., `var(--gl-border-color-default)`, `var(--gl-text-color-subtle)`). Never hard-code colors.
-- **Icons**: Use `@gitlab/svgs` sprite via the `iconHref()` helper from `~/utils/icons.js`. Reference
-  icons by their `@gitlab/svgs` name (e.g., `iconHref('close')`, `iconHref('status-success')`).
-- **Styling**: TailwindCSS utility classes with `--gl-*` tokens in arbitrary value syntax
-  (e.g., `text-[var(--gl-text-color-default)]`). No custom CSS files.
-- **Structure**: Pages in `app/frontend/pages/`, reusable components in `app/frontend/components/`,
-  composables in `app/frontend/composables/`, utilities in `app/frontend/utils/`.
-- **Data fetching**: Use composables (`useProjects`, `useProject`, `useRun`) for API calls.
-  API client helpers are in `app/frontend/utils/api.js`. Route-based API clients in `app/frontend/api/`
-  are auto-generated — do not edit.
+- The UI is visually aligned with the GitLab platform. `@gitlab/ui` components are implemented manually
+  in `app/frontend/components/gitlab/` (e.g., `GlModal`, `GlAlert`, `GlTabs`, `GlPagination`, `GlIcon`,
+  `GlLoadingIcon`, `GlToggle`, `GlSearchBoxByClick`)
+- Each manual component mirrors the props, events, slots, and naming of its `@gitlab/ui` counterpart.
+  Any new components or UI changes MUST be aligned with `@gitlab/ui` API
+- Use GitLab CSS custom properties (`--gl-*`) for all colors, borders, radii, and shadows.
+  DO NOT hard-code colors
+- Use `@gitlab/svgs` sprite via the `iconHref()` helper from `~/utils/icons.js`
+- ALWAYS use TailwindCSS utility classes with `--gl-*` tokens in arbitrary value syntax
+  (e.g., `text-[var(--gl-text-color-default)]`). No custom CSS files
+- Data fetching: use composables (`useProjects`, `useProject`, `useRun`) for API calls.
+  API client helpers are in `app/frontend/utils/api.js`
 
-### Testing (RSpec)
+### Testing
 
-- **Framework**: RSpec with factory_bot, Faker for test data
-- **Max example length**: 15 lines per test
-- **Max expectations**: 4 per test (`RSpec/MultipleExpectations`)
-- **Max nesting**: 6 levels (`RSpec/NestedGroups`)
-- **Factories**: Located in `spec/factories/`. Use `create()` / `build()` from `FactoryBot::Syntax::Methods`
-- **Shared context**: `with dependabot helper` provides common test objects (project, dependency, source, etc.)
-- **DB tests**: Use testcontainers (auto-starts PostgreSQL) or set `TESTCONTAINERS_DISABLED=true`
-- **Tags**: `system` for system tests, `standalone` for standalone mode, `integration` for DB-dependent
-- **Time helpers**: `ActiveSupport::Testing::TimeHelpers` is included (use `freeze_time`, `travel_to`)
-- **Config helpers**: `Anyway::Testing::Helpers` included for overriding config values in tests
-- **Spec type inference**: Disabled — do not rely on automatic spec type from directory
+- RSpec with factory_bot, Faker for test data
+- Max 15 lines per test, max 4 expectations, max 6 nesting levels
+- Factories in `spec/factories/`. Use `create()` / `build()` from `FactoryBot::Syntax::Methods`
+- Shared context: `with dependabot helper` provides common test objects
+- DB tests: use testcontainers (auto-starts PostgreSQL) or set `TESTCONTAINERS_DISABLED=true`
+- Tags: `system` for system tests, `standalone` for standalone mode, `integration` for DB-dependent
+- Time helpers: `freeze_time`, `travel_to` from `ActiveSupport::Testing::TimeHelpers`
+- Config helpers: `Anyway::Testing::Helpers` for overriding config values in tests
+- Spec type inference is disabled — do not rely on automatic spec type from directory
 
 ### Reek (Code Smell Detection)
 
 - Max methods per class: 20
 - Max statements per method: 15 (excluding `initialize` and `change`)
-- Max nested iterators: 2
-- Max duplicate method calls: 2
-- Max instance variables: 10
+- Max nested iterators: 2, max duplicate method calls: 2, max instance variables: 10
+
+## Project Structure
+
+Keep this section up to date with the project structure. Use it as a reference to find files and directories.
+
+```
+app/
+├── api/                   # Grape API (v2), mounted at /api
+│   ├── api.rb             # Top-level API mount
+│   ├── entities/          # Grape entity serializers (project, configuration, merge_request, etc.)
+│   └── v2/               # API v2 endpoints (projects, merge_requests, update_jobs, users, hooks)
+├── constraints/           # Route constraints (auth)
+├── controllers/           # Rails controllers (webhooks, frontend page shells, sessions)
+├── finders/               # Query objects for complex database lookups
+│   └── gitlab/            # GitLab-specific finders
+├── frontend/              # Vue 3 SPA
+│   ├── api/               # Auto-generated by js_from_routes — DO NOT EDIT
+│   ├── components/        # Reusable Vue components
+│   │   └── gitlab/        # Manual @gitlab/ui-compatible components (GlModal, GlAlert, etc.)
+│   ├── composables/       # Composition functions (useProjects, useProject, useRun)
+│   ├── entrypoints/       # Vite entrypoints and CSS (application.js, application.css, etc.)
+│   ├── images/            # Static images processed by Vite
+│   ├── pages/             # Page-level Vue components (ProjectsPage, ProjectDetailPage, RunsPage)
+│   └── utils/             # Utility functions (api.js, icons.js, time.js)
+├── helpers/               # Rails view helpers and domain helpers
+│   └── dependabot/        # Dependabot-specific helpers
+├── jobs/                  # ActiveJob/GoodJob background jobs
+│   └── mr/                # Merge request-related jobs
+├── middleware/             # Rack middleware (Grape logging)
+├── models/                # ActiveRecord models (Project, Configuration, MergeRequest, User, etc.)
+│   └── update/            # Update-related model concerns
+├── schemas/               # JSON schema validators
+├── services/              # Service objects (inherit ApplicationService, use .call pattern)
+│   ├── container/         # Container orchestration (compose, kubernetes, rake)
+│   ├── cron/              # Cron scheduling services
+│   ├── dependabot/        # Core dependabot logic (config, files, merge_request, update)
+│   ├── github/            # GitHub API integration (vulnerabilities)
+│   ├── gitlab/            # GitLab API integration (branches, hooks, labels, MRs, vulnerabilities)
+│   ├── job/               # Job trigger services
+│   ├── metrics/           # Metrics collection services
+│   └── webhooks/          # Webhook event handlers (push, MR, pipeline, comment, issue)
+├── value_objects/         # Immutable value objects for domain concepts
+└── views/                 # ERB templates (layouts, page shells for Vue mounting)
+config/
+├── configs/               # Anyway::Config configuration classes
+│   ├── app_config.rb
+│   ├── application_config.rb
+│   ├── credentials_config.rb
+│   ├── dependabot_config.rb
+│   └── updater_config.rb
+├── environments/          # Rails environments: development, test, production, standalone
+├── initializers/          # Rails initializers (GoodJob, Sentry, Yabeda, etc.)
+├── schemas/               # JSON schemas for validation (dependabot, github)
+└── vite.json              # Vite-Ruby configuration
+db/                        # Database migrations and schema
+lib/tasks/                 # Rake tasks (release, CI, data migration, API docs)
+spec/                      # RSpec tests (mirrors app/ structure)
+├── api/                   # API endpoint specs
+├── controllers/           # Controller specs
+├── e2e/                   # Playwright end-to-end tests
+├── factories/             # FactoryBot factory definitions
+├── fixture/               # Test fixtures
+├── frontend/              # Frontend component specs
+├── jobs/                  # Background job specs
+├── models/                # Model specs
+├── services/              # Service specs
+├── support/               # Shared test helpers and contexts
+├── system/                # System/integration tests
+├── tasks/                 # Rake task specs
+└── value_objects/         # Value object specs
+```
+
+## Project Commands
+
+Frequently used commands:
+
+### Backend
+
+- `bundle exec rspec`: runs all tests (auto-starts PostgreSQL via testcontainers)
+- `bundle exec rspec --tag ~system`: runs unit tests only (or `rake test`)
+- `bundle exec rspec spec/path/to/file_spec.rb`: runs a single test file
+- `bundle exec rspec spec/path/to/file_spec.rb:LINE_NUMBER`: runs a single test by line
+- `bundle exec rspec --tag system`: runs system tests (or `rake system_test`)
+- `SETTINGS__STANDALONE=true bundle exec rspec --tag standalone`: runs standalone mode tests
+- `TESTCONTAINERS_DISABLED=true bundle exec rspec --tag ~standalone`: runs without testcontainers
+- `bundle exec rubocop`: Ruby lint (auto-fix: `bundle exec rubocop -a`)
+- `bundle exec reek --force-exclusion --single-line --sort-by=smelliness`: Ruby code smell detection
+- `bundle exec rake db:create db:migrate db:schema:dump`: database setup
+
+### Frontend
+
+- `npm run build`: bundles frontend for production (Vite)
+- `npm run lint`: runs ESLint on JS/TS/Vue files
+- `npm run e2e:test`: runs Playwright E2E tests (requires running app via `mise run e2e:app`)
+
+### Install Dependencies
+
+- `bundle install` and `npm install` (or `mise run gem ::: npm`)
+
+## Development Workflow
+
+ALWAYS follow the workflow when implementing a new feature or fixing a bug. This ensures consistency, quality, and maintainability of the codebase.
+
+1. Plan your tasks, review them with user. Include tests when possible
+2. Write code, following the [project structure](#project-structure) and [standards](#standards)
+3. **ALWAYS test implementations work**:
+   - Write RSpec tests for backend logic, services, and API endpoints
+   - Write specs for frontend components when applicable
+   - Run relevant tests to verify (`bundle exec rspec spec/path/to/file_spec.rb`)
+4. Stage your changes with `git add` once a feature works
+5. Review changes and analyze the need of refactoring
+
+## Testing Workflow
+
+### Backend Tests (RSpec)
+
+- Test critical logic first — services, models, and API endpoints
+- Use factories (`spec/factories/`) with `create()` / `build()` for test data
+- Use shared context `with dependabot helper` for common test objects
+- Split code if needed to make it testable
+- Run targeted tests: `bundle exec rspec spec/path/to/file_spec.rb`
+
+### Frontend Tests
+
+- Test components and composables
+- Run with `npm run e2e:test` for end-to-end browser tests (Playwright)
+
+### Browser Testing (E2E)
+
+1. Navigate to the relevant page
+2. Wait for content to load completely
+3. Test primary user interactions
+4. Test secondary functionality (error states, edge cases)
+5. Check the JS console for errors or warnings
+   - If you see errors, investigate and fix them immediately
+   - If you see warnings, document them and consider fixing if they affect user experience
+6. Document any bugs found and fix them immediately
 
 ## Pre-commit Hooks
 
@@ -126,11 +217,12 @@ Pre-commit hooks run automatically (installed via mise/pre-commit):
 
 ## Key Dependencies
 
-- **Backend**: Rails, Grape (API), GoodJob (background jobs), dependabot-omnibus, PostgreSQL, SolidCache
-- **Frontend**: Vue 3, Vite, TailwindCSS, @gitlab/ui, @gitlab/svgs
+- **Backend**: Rails 8.1, Grape (API), GoodJob (background jobs), dependabot-omnibus, PostgreSQL, SolidCache
+- **Frontend**: Vue 3, Vite 8, TailwindCSS v4, @gitlab/ui, @gitlab/svgs
 - **Testing**: RSpec, factory_bot, Faker, testcontainers-postgres, SimpleCov, Playwright (E2E)
 - **Monitoring**: Sentry (optional), Yabeda + Prometheus metrics
 - **Config**: Anyway::Config for typed configuration from ENV/YAML
+- **Build**: vite-plugin-ruby, @tailwindcss/vite, vite-svg-loader, vite-plugin-full-reload
 
 ## Common Patterns
 
@@ -140,3 +232,13 @@ Pre-commit hooks run automatically (installed via mise/pre-commit):
 - **API versioning**: Grape API v2 at `app/api/v2/`, entities at `app/api/entities/`
 - **Webhooks**: Processed via controllers and dispatched to appropriate services
 - **Schemas**: JSON schemas in `app/schemas/` and `config/schemas/` for validation via `json_schemer`
+- **Frontend data fetching**: Composables wrap API calls; auto-generated API clients in `app/frontend/api/`
+- **GitLab UI components**: Manual implementations in `app/frontend/components/gitlab/` mirror `@gitlab/ui` API
+
+## Research & Documentation
+
+- **NEVER hallucinate or guess URLs**
+- ALWAYS try accessing the `llms.txt` file first to find relevant documentation. EXAMPLE: `https://v2.vuejs.org/llms.txt`
+  - If it exists, it will contain other links to the documentation for the LLMs used in this project
+- ALWAYS follow existing links in table of contents or documentation indices
+- Verify examples and patterns from documentation before using
