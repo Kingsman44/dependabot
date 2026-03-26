@@ -20,9 +20,12 @@ Rails.application.routes.draw do
   post "sign_in", to: "sessions#create"
   delete "logout", to: "sessions#destroy"
 
-  resources :projects, only: %i[index show create update destroy], export: true do
+  resources :projects, only: %i[create update destroy], export: true do
     get "all", on: :collection, concerns: :paginatable, export: true
   end
+
+  # JSON-only endpoints for individual project and run detail
+  get "projects/:id", to: "projects#show", as: :project, export: true, defaults: { format: :json }
 
   # Keep projects scope without requiring specific project id
   scope :projects do
@@ -31,8 +34,13 @@ Rails.application.routes.draw do
       put "toggle", on: :member
     end
 
-    resources :runs, only: [:show], export: true do
+    resources :runs, only: [], export: true do
       get "logs", on: :collection, export: true
     end
+
+    get "runs/:id", to: "runs#show", as: :run, export: true, defaults: { format: :json }
   end
+
+  # SPA catch-all — must be last
+  get "*path", to: "frontend#index", constraints: ->(req) { req.format.html? }
 end
