@@ -6,6 +6,28 @@ describe ProjectsController, :anonymous_access, :integration, type: :request do
   let(:project) { create(:project_with_mr) }
   let(:updated_project) { build(:project_with_mr) }
 
+  context "with #all route" do
+    it "sorts by name descending", :aggregate_failures do
+      api_get("/projects/all.json", { active: "false", sort_by: "name", sort_direction: "desc" })
+
+      expect_status(200)
+      names = response.parsed_body["projects"].pluck("name")
+      expect(names).to eq(names.sort.reverse)
+    end
+
+    it "accepts created_at sort", :aggregate_failures do
+      api_get("/projects/all.json", { active: "false", sort_by: "created_at", sort_direction: "asc" })
+
+      expect_status(200)
+    end
+
+    it "ignores invalid sort_by values" do
+      api_get("/projects/all.json", { active: "false", sort_by: "drop_table" })
+
+      expect_status(200)
+    end
+  end
+
   context "with #show route" do
     it "returns project detail as JSON", :aggregate_failures do
       api_get("/projects/#{project.id}")

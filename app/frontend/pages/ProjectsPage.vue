@@ -2,7 +2,7 @@
 import { shallowRef, computed, watch, inject, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useProjects } from "~/composables/useProjects";
-import AppHeader from "~/components/AppHeader.vue";
+import PageShell from "~/components/PageShell.vue";
 import GlAlert from "~/components/gitlab/GlAlert.vue";
 import ProjectsToolbar from "~/components/ProjectsToolbar.vue";
 import ProjectsList from "~/components/ProjectsList.vue";
@@ -16,6 +16,11 @@ const TAB_DEFS = [
     label: "Inactive",
     title: "Projects without configuration"
   }
+];
+
+const SORT_OPTIONS = [
+  { value: "name", text: "Name" },
+  { value: "created_at", text: "Created date" }
 ];
 
 const isAdmin = inject("isAdmin", false);
@@ -60,6 +65,8 @@ const tabs = computed(() =>
 );
 
 const searchQuery = shallowRef(route.query.q ?? "");
+const sortBy = shallowRef(route.query.sort ?? "name");
+const isAscending = shallowRef(route.query.direction !== "desc");
 
 const showAddModal = shallowRef(false);
 const showDeleteModal = shallowRef(false);
@@ -82,7 +89,26 @@ function buildQuery(overrides = {}) {
   if (tab !== "active") query.tab = tab;
   if (q) query.q = q;
   if (page > 1) query.page = String(page);
+  if (sortBy.value !== "name") query.sort = sortBy.value;
+  if (!isAscending.value) query.direction = "desc";
   return query;
+}
+
+/**
+ * Build fetch params including sort fields.
+ *
+ * @param {{ page?: number }} params
+ * @returns {Object}
+ */
+function buildFetchParams(params = {}) {
+  const page = params.page ?? 1;
+  return {
+    active: activeTabId.value === "active",
+    project_name: searchQuery.value || undefined,
+    sort_by: sortBy.value,
+    sort_direction: isAscending.value ? "asc" : "desc",
+    ...(page > 1 ? { page } : {})
+  };
 }
 
 /**
@@ -94,11 +120,7 @@ function buildQuery(overrides = {}) {
 function fetchAndUpdateUrl(params = {}, { push = false } = {}) {
   const page = params.page ?? 1;
 
-  fetchProjects({
-    active: activeTabId.value === "active",
-    project_name: searchQuery.value || undefined,
-    ...(page > 1 ? { page } : {})
-  });
+  fetchProjects(buildFetchParams({ page }));
 
   const query = buildQuery({ page });
   if (push) {
@@ -133,6 +155,16 @@ function onPaginate(params) {
   fetchAndUpdateUrl({ page: params.page });
 }
 
+function onSortByChange(value) {
+  sortBy.value = value;
+  fetchAndUpdateUrl({}, { push: true });
+}
+
+function onSortDirectionChange(ascending) {
+  isAscending.value = ascending;
+  fetchAndUpdateUrl({}, { push: true });
+}
+
 // React to browser back/forward navigation
 watch(
   () => route.query,
@@ -140,15 +172,15 @@ watch(
     const newTabIndex = tabIndexFromQuery(query.tab);
     const newSearch = query.q ?? "";
     const newPage = Number(query.page) || 1;
+    const newSortBy = query.sort ?? "name";
+    const newAscending = query.direction !== "desc";
 
     activeTabIndex.value = newTabIndex;
     searchQuery.value = newSearch;
+    sortBy.value = newSortBy;
+    isAscending.value = newAscending;
 
-    fetchProjects({
-      active: TAB_DEFS[newTabIndex]?.id === "active",
-      project_name: newSearch || undefined,
-      ...(newPage > 1 ? { page: newPage } : {})
-    });
+    fetchProjects(buildFetchParams({ page: newPage }));
   }
 );
 
@@ -177,36 +209,39 @@ function onDeleteDone() {
 </script>
 
 <template>
-  <div class="min-h-screen bg-[var(--gl-background-color-subtle)]">
-    <AppHeader />
-
-    <main class="mx-auto max-w-7xl px-6 py-6">
+  <PageShell>
+    <template #alerts>
       <GlAlert v-if="pageAlert" :variant="pageAlert.type" class="mb-4" @dismiss="pageAlert = null">
         {{ pageAlert.message }}
       </GlAlert>
+    </template>
 
-      <ProjectsToolbar
-        v-model:search-query="searchQuery"
-        :tabs="tabs"
-        :active-tab-index="activeTabIndex"
-        :is-admin="isAdmin"
-        @tab-change="onTabChange"
-        @search="onSearch"
-        @new-project="showAddModal = true"
-      />
+    <ProjectsToolbar
+      v-model:search-query="searchQuery"
+      :tabs="tabs"
+      :active-tab-index="activeTabIndex"
+      :is-admin="isAdmin"
+      :sort-options="SORT_OPTIONS"
+      :sort-by="sortBy"
+      :is-ascending="isAscending"
+      @tab-change="onTabChange"
+      @search="onSearch"
+      @new-project="showAddModal = true"
+      @sort-by-change="onSortByChange"
+      @sort-direction-change="onSortDirectionChange"
+    />
 
-      <ProjectsList
-        :projects="projects"
-        :pagination="pagination"
-        :loading="loading"
-        :error="error"
-        :is-admin="isAdmin"
-        @dismiss-error="clearError"
-        @paginate="onPaginate"
-        @delete-request="onDeleteRequest"
-        @sync-done="onSyncDone"
-      />
-    </main>
+    <ProjectsList
+      :projects="projects"
+      :pagination="pagination"
+      :loading="loading"
+      :error="error"
+      :is-admin="isAdmin"
+      @dismiss-error="clearError"
+      @paginate="onPaginate"
+      @delete-request="onDeleteRequest"
+      @sync-done="onSyncDone"
+    />
 
     <Teleport to="body">
       <AddProjectModal v-if="isAdmin && showAddModal" @close="showAddModal = false" @done="onProjectAdded" />
@@ -218,5 +253,5 @@ function onDeleteDone() {
         @done="onDeleteDone"
       />
     </Teleport>
-  </div>
+  </PageShell>
 </template>

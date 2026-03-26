@@ -1,22 +1,26 @@
 <script setup>
 import GlTabs from "~/components/gitlab/GlTabs.vue";
 import GlSearchBoxByClick from "~/components/gitlab/GlSearchBoxByClick.vue";
+import GlSorting from "~/components/gitlab/GlSorting.vue";
 
 defineProps({
   tabs: { type: Array, required: true },
   activeTabIndex: { type: Number, default: 0 },
-  isAdmin: { type: Boolean, default: false }
+  isAdmin: { type: Boolean, default: false },
+  sortOptions: { type: Array, required: true },
+  sortBy: { type: [String, Number], default: null },
+  isAscending: { type: Boolean, default: false }
 });
 
 const searchQuery = defineModel("searchQuery", { type: String, default: "" });
 
-const emit = defineEmits(["tab-change", "search", "new-project"]);
+const emit = defineEmits(["tab-change", "search", "new-project", "sort-by-change", "sort-direction-change"]);
 </script>
 
 <template>
-  <div class="mb-6">
+  <div class="mb-0">
     <!-- Page title row -->
-    <div class="mb-4 flex items-center justify-between">
+    <div class="mb-4 flex items-center justify-between px-5 pt-5">
       <h1 class="text-2xl font-semibold text-[var(--gl-text-color-heading)]">Projects</h1>
       <button
         v-if="isAdmin"
@@ -30,11 +34,22 @@ const emit = defineEmits(["tab-change", "search", "new-project"]);
     </div>
 
     <!-- Tab bar -->
-    <GlTabs :tabs="tabs" :model-value="activeTabIndex" @update:model-value="emit('tab-change', $event)" />
+    <div class="px-5">
+      <GlTabs :tabs="tabs" :model-value="activeTabIndex" @update:model-value="emit('tab-change', $event)" />
+    </div>
 
-    <!-- Search bar — sits below the tabs, matching GitLab's layout -->
-    <div class="mt-3">
-      <GlSearchBoxByClick v-model="searchQuery" placeholder="Filter by name" @search="emit('search')" />
+    <!-- Search bar + sort controls row -->
+    <div class="mx-5 flex items-center gap-3 bg-[var(--gl-background-color-subtle)] px-3 py-3">
+      <div class="min-w-0 flex-1">
+        <GlSearchBoxByClick v-model="searchQuery" placeholder="Filter by name" @search="emit('search')" />
+      </div>
+      <GlSorting
+        :sort-options="sortOptions"
+        :sort-by="sortBy"
+        :is-ascending="isAscending"
+        @sort-by-change="emit('sort-by-change', $event)"
+        @sort-direction-change="emit('sort-direction-change', $event)"
+      />
     </div>
   </div>
 </template>

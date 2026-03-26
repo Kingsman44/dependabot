@@ -38,9 +38,7 @@ onMounted(() => fetchLogs(showDebug.value ? 0 : 1));
 </script>
 
 <template>
-  <div
-    class="overflow-hidden rounded border border-[var(--gl-border-color-default)] bg-[var(--gl-background-color-default)] shadow-sm"
-  >
+  <div class="mx-5 mb-5 overflow-hidden rounded-lg border border-[var(--gl-border-color-default)]">
     <!-- Section header -->
     <div
       class="flex items-center justify-between border-b border-[var(--gl-border-color-default)] bg-[var(--gl-background-color-subtle)] px-5 py-3"
