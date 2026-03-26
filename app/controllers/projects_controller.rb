@@ -20,7 +20,7 @@ class ProjectsController < ApplicationController
   def all
     projects = build_projects_scope
     projects = filter_by_name(projects) if params[:project_name].present?
-    projects = projects.order(name: :asc)
+    projects = projects.order(sort_column => sort_direction)
     @pagy, projects = pagy(:countish, projects, ttl: 300)
 
     render json: serialize_projects(projects, @pagy)
@@ -71,6 +71,8 @@ class ProjectsController < ApplicationController
     notify_response(:error, e.message)
   end
 
+  SORT_COLUMNS = %w[name created_at].freeze
+
   private
 
   # Build the projects scope based on the active param
@@ -100,6 +102,20 @@ class ProjectsController < ApplicationController
   # @return [ActiveRecord::Relation]
   def filter_by_name(scope)
     scope.where("name ILIKE ?", "%#{Project.sanitize_sql_like(params[:project_name])}%")
+  end
+
+  # Validated sort column from params, defaults to name
+  #
+  # @return [Symbol]
+  def sort_column
+    SORT_COLUMNS.include?(params[:sort_by]) ? params[:sort_by].to_sym : :name
+  end
+
+  # Validated sort direction from params, defaults to asc
+  #
+  # @return [Symbol]
+  def sort_direction
+    params[:sort_direction] == "desc" ? :desc : :asc
   end
 
   # Respond with a notification

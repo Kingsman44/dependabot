@@ -24,7 +24,7 @@ export function useProjects() {
   /**
    * Fetch projects list from the server.
    *
-   * @param {{ active?: boolean, project_name?: string, page?: number }} params
+   * @param {{ active?: boolean, project_name?: string, page?: number, sort_by?: string, sort_direction?: string }} params
    */
   async function fetchProjects(params = {}) {
     _loading.value = true;

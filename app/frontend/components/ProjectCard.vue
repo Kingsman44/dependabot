@@ -26,7 +26,7 @@ const emit = defineEmits(["delete-request", "sync-request"]);
 
 <template>
   <li
-    class="flex items-center gap-4 border-b border-[var(--gl-border-color-default)] bg-[var(--gl-background-color-default)] px-5 py-4 last:border-b-0"
+    class="flex items-center gap-4 border-b border-[var(--gl-border-color-default)] bg-[var(--gl-background-color-default)] py-4 last:border-b-0"
     data-testid="project-entry"
     :data-project-name="project.name"
   >
