@@ -181,13 +181,9 @@ function onDeleteDone() {
     <AppHeader />
 
     <main class="mx-auto max-w-7xl px-6 py-6">
-      <GlAlert
-        v-if="pageAlert"
-        :message="pageAlert.message"
-        :type="pageAlert.type"
-        class="mb-4"
-        @dismiss="pageAlert = null"
-      />
+      <GlAlert v-if="pageAlert" :variant="pageAlert.type" class="mb-4" @dismiss="pageAlert = null">
+        {{ pageAlert.message }}
+      </GlAlert>
 
       <ProjectsToolbar
         v-model:search-query="searchQuery"

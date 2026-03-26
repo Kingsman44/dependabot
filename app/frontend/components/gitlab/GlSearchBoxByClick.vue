@@ -1,6 +1,10 @@
 <script setup>
 import { iconHref } from "~/utils/icons.js";
 
+defineProps({
+  placeholder: { type: String, default: "Search" }
+});
+
 const model = defineModel({ type: String, default: "" });
 const emit = defineEmits(["search"]);
 
@@ -10,18 +14,12 @@ function onSubmit() {
 </script>
 
 <template>
-  <!--
-    Mirrors GlSearchBoxByClick with showSearchButton=true.
-    CSS class structure: .gl-search-box-by-click.gl-search-box-by-click-with-search-button
-      > input.gl-form-input.gl-search-box-by-click-input  (rounded left, square right)
-      > button.gl-search-box-by-click-search-button       (square left, rounded right)
-  -->
   <form class="gl-search-box-by-click gl-search-box-by-click-with-search-button" @submit.prevent="onSubmit">
     <input
       v-model="model"
       type="search"
-      placeholder="Filter by name"
-      aria-label="Filter by name"
+      :placeholder="placeholder"
+      :aria-label="placeholder"
       data-testid="search-input"
       class="gl-form-input gl-search-box-by-click-input"
       @keydown.enter.prevent="onSubmit"

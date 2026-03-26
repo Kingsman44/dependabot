@@ -68,7 +68,9 @@ async function onPrimary(event) {
       }
     "
   >
-    <GlAlert v-if="alert" :message="alert.message" :type="alert.type" class="mb-4" @dismiss="alert = null" />
+    <GlAlert v-if="alert" :variant="alert.type" class="mb-4" @dismiss="alert = null">
+      {{ alert.message }}
+    </GlAlert>
     <p class="text-sm text-[var(--gl-text-color-default)]">
       Are you sure you want to delete
       <strong class="text-[var(--gl-text-color-strong)]">{{ projectName }}</strong

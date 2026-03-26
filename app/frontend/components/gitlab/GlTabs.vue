@@ -9,24 +9,27 @@
  *   - `modelValue`  — currently active tab index (Number), matching GlTabs'
  *                     v-model convention.  Callers that need the active tab ID
  *                     can derive it as `tabs[modelValue].id`.
+ *   - `contentClass` — additional CSS class for the nav container
+ *   - `justified`    — when true, tabs stretch to fill available width
  *
  * Emits `update:modelValue` with the new index on tab click.
- *
- * Uses GitLab Pajamas CSS classes directly:
- *   - .gl-tab-nav-item       — base tab button style (neutral text, hover underline)
- *   - .gl-tab-nav-item-active — active state (bold, black text, blue bottom indicator)
- *   - .gl-tab-counter-badge  — count badge inside a tab (inherits font-weight from tab)
- *   - .gl-badge.badge-muted  — muted pill badge appearance
  */
 const props = defineProps({
   tabs: {
     type: Array,
     required: true
-    // [{ id: String, label: String, title?: String, count?: Number }]
   },
   modelValue: {
     type: Number,
     default: 0
+  },
+  contentClass: {
+    type: String,
+    default: null
+  },
+  justified: {
+    type: Boolean,
+    default: false
   }
 });
 
@@ -35,9 +38,9 @@ const emit = defineEmits(["update:modelValue"]);
 
 <template>
   <div class="gl-tabs-wrapper">
-    <nav class="gl-tabs-nav">
+    <nav :class="['gl-tabs-nav', contentClass]">
       <ul class="flex list-none p-0 m-0">
-        <li v-for="(tab, index) in tabs" :key="tab.id">
+        <li v-for="(tab, index) in tabs" :key="tab.id" :class="{ 'flex-1': justified }">
           <button
             type="button"
             :title="tab.title"

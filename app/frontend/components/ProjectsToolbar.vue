@@ -34,7 +34,7 @@ const emit = defineEmits(["tab-change", "search", "new-project"]);
 
     <!-- Search bar — sits below the tabs, matching GitLab's layout -->
     <div class="mt-3">
-      <GlSearchBoxByClick v-model="searchQuery" @search="emit('search')" />
+      <GlSearchBoxByClick v-model="searchQuery" placeholder="Filter by name" @search="emit('search')" />
     </div>
   </div>
 </template>
