@@ -8,7 +8,6 @@ import { iconHref } from "~/utils/icons.js";
  * dropdown header, and a rounded content box with breadcrumbs.
  *
  * @prop {Array<{ text: String, href?: String }>} breadcrumbs — forwarded to BreadcrumbBar
- * @slot alerts — optional content rendered above the content box (e.g. page-level alerts)
  * @slot default — page-specific content rendered inside the content box, below the breadcrumbs
  */
 defineProps({
@@ -108,13 +107,11 @@ onUnmounted(() => document.removeEventListener("click", onClickOutside));
     </header>
 
     <main class="mx-auto flex min-h-0 w-full max-w-7xl flex-1 flex-col px-6 py-3">
-      <slot name="alerts" />
-
       <div
         class="flex min-h-0 flex-1 flex-col rounded-xl border border-[var(--gl-border-color-default)] bg-[var(--gl-background-color-default)]"
       >
         <BreadcrumbBar :breadcrumbs="breadcrumbs" />
-        <div class="flex-1 overflow-y-auto">
+        <div class="flex-1 overflow-y-auto px-5 py-5">
           <slot />
         </div>
       </div>

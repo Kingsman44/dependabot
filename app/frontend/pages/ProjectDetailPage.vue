@@ -28,12 +28,12 @@ onMounted(fetchProject);
     </div>
 
     <!-- Error -->
-    <GlAlert v-else-if="error" variant="danger" class="m-5" @dismiss="clearError">{{ error }}</GlAlert>
+    <GlAlert v-else-if="error" variant="danger" @dismiss="clearError">{{ error }}</GlAlert>
 
     <!-- Content -->
     <template v-else-if="project">
       <!-- Page title row -->
-      <div class="flex items-start justify-between px-5 pt-5 pb-4">
+      <div class="flex items-start justify-between pb-4">
         <div>
           <h1 class="text-xl font-semibold text-[var(--gl-text-color-heading)]">
             {{ project.name }}

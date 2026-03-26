@@ -34,11 +34,11 @@ onMounted(fetchRun);
     </div>
 
     <!-- Error -->
-    <GlAlert v-else-if="error" variant="danger" class="m-5" @dismiss="clearError">{{ error }}</GlAlert>
+    <GlAlert v-else-if="error" variant="danger" @dismiss="clearError">{{ error }}</GlAlert>
 
     <!-- Content -->
     <template v-else-if="run">
-      <h2 class="px-5 pt-5 pb-4 text-lg font-semibold text-[var(--gl-text-color-heading)]">Update run #{{ runId }}</h2>
+      <h2 class="pb-4 text-lg font-semibold text-[var(--gl-text-color-heading)]">Update run #{{ runId }}</h2>
       <RunLog :run-id="runId" :is-admin="isAdmin" />
     </template>
   </PageShell>

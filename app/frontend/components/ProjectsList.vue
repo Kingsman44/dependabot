@@ -75,7 +75,7 @@ async function onSyncRequest({ projectId }) {
       <!-- Project list + pagination -->
       <template v-else>
         <ul
-          class="list-none p-0 mx-5 border-t border-[var(--gl-border-color-default)] bg-[var(--gl-background-color-default)]"
+          class="list-none p-0 border-t border-[var(--gl-border-color-default)] bg-[var(--gl-background-color-default)]"
         >
           <ProjectCard
             v-for="project in projects"
@@ -92,7 +92,6 @@ async function onSyncRequest({ projectId }) {
           :model-value="pagination.page"
           :pages="pagination.pages"
           :series="pagination.series"
-          class="pb-5"
           @update:model-value="(page) => emit('paginate', { page })"
         />
       </template>

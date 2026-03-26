@@ -210,11 +210,9 @@ function onDeleteDone() {
 
 <template>
   <PageShell>
-    <template #alerts>
-      <GlAlert v-if="pageAlert" :variant="pageAlert.type" class="mb-4" @dismiss="pageAlert = null">
-        {{ pageAlert.message }}
-      </GlAlert>
-    </template>
+    <GlAlert v-if="pageAlert" :variant="pageAlert.type" class="mb-4" @dismiss="pageAlert = null">
+      {{ pageAlert.message }}
+    </GlAlert>
 
     <ProjectsToolbar
       v-model:search-query="searchQuery"

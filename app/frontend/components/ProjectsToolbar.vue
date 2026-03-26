@@ -20,7 +20,7 @@ const emit = defineEmits(["tab-change", "search", "new-project", "sort-by-change
 <template>
   <div class="mb-0">
     <!-- Page title row -->
-    <div class="mb-4 flex items-center justify-between px-5 pt-5">
+    <div class="mb-4 flex items-center justify-between">
       <h1 class="text-2xl font-semibold text-[var(--gl-text-color-heading)]">Projects</h1>
       <button
         v-if="isAdmin"
@@ -34,12 +34,12 @@ const emit = defineEmits(["tab-change", "search", "new-project", "sort-by-change
     </div>
 
     <!-- Tab bar -->
-    <div class="px-5">
+    <div>
       <GlTabs :tabs="tabs" :model-value="activeTabIndex" @update:model-value="emit('tab-change', $event)" />
     </div>
 
     <!-- Search bar + sort controls row -->
-    <div class="mx-5 flex items-center gap-3 bg-[var(--gl-background-color-subtle)] px-3 py-3">
+    <div class="flex items-center gap-3 bg-[var(--gl-background-color-subtle)] px-3 py-3">
       <div class="min-w-0 flex-1">
         <GlSearchBoxByClick v-model="searchQuery" placeholder="Filter by name" @search="emit('search')" />
       </div>
