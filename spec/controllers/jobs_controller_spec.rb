@@ -17,6 +17,18 @@ describe JobsController, :anonymous_access, :integration, type: :request do
       expect_status(200)
       expect(UpdateRunnerJob).to have_received(:perform_later).with(update_job.id)
     end
+
+    context "with non-admin user", :with_auth do
+      let(:viewer) { create(:user, role: "viewer") }
+
+      before { sign_in_as(viewer) }
+
+      it "returns forbidden" do
+        put("/projects/jobs/#{update_job.id}/execute")
+
+        expect_status(403)
+      end
+    end
   end
 
   context "with toggle action" do
@@ -41,6 +53,18 @@ describe JobsController, :anonymous_access, :integration, type: :request do
       it "disables update job", :aggregate_failures do
         expect_status(200)
         expect(update_job.reload.enabled).to be(false)
+      end
+    end
+
+    context "with non-admin user", :with_auth do
+      let(:viewer) { create(:user, role: "viewer") }
+
+      before { sign_in_as(viewer) }
+
+      it "returns forbidden" do
+        put("/projects/jobs/#{update_job.id}/toggle", params: { enabled: true })
+
+        expect_status(403)
       end
     end
   end
