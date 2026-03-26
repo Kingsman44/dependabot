@@ -30,5 +30,45 @@ describe ProjectsController, :anonymous_access, :integration, type: :request do
       )
       expect(Cron::JobSync).to have_received(:call).with(updated_project)
     end
+
+    context "with non-admin user", :with_auth do
+      let(:viewer) { create(:user, role: "viewer") }
+
+      before { sign_in_as(viewer) }
+
+      it "returns forbidden" do
+        api_put("/projects/#{project.id}")
+
+        expect_status(403)
+      end
+    end
+  end
+
+  context "with #create route" do
+    context "with non-admin user", :with_auth do
+      let(:viewer) { create(:user, role: "viewer") }
+
+      before { sign_in_as(viewer) }
+
+      it "returns forbidden" do
+        api_post("/projects", { project_name: "test/project" })
+
+        expect_status(403)
+      end
+    end
+  end
+
+  context "with #destroy route" do
+    context "with non-admin user", :with_auth do
+      let(:viewer) { create(:user, role: "viewer") }
+
+      before { sign_in_as(viewer) }
+
+      it "returns forbidden" do
+        api_delete("/projects/#{project.id}")
+
+        expect_status(403)
+      end
+    end
   end
 end

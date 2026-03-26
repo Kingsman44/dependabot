@@ -3,6 +3,8 @@
 class ProjectsController < ApplicationController
   include ProjectsSerializer
 
+  before_action :check_access!, only: %i[create update destroy]
+
   # Return project detail as JSON
   #
   # @return [void]
@@ -30,8 +32,6 @@ class ProjectsController < ApplicationController
   #
   # @return [void]
   def create
-    check_access!
-
     project = Dependabot::Projects::Creator.call(
       params.require(:project_name),
       access_token: params[:access_token].presence
@@ -50,8 +50,6 @@ class ProjectsController < ApplicationController
   #
   # @return [void]
   def update
-    check_access!
-
     project = find_project(id: params.require(:id))
     updated_project = Dependabot::Projects::Creator.call(project.name, access_token: project.gitlab_access_token)
     Cron::JobSync.call(updated_project)
@@ -65,8 +63,6 @@ class ProjectsController < ApplicationController
   #
   # @return [void]
   def destroy
-    check_access!
-
     project = find_project(id: params.require(:id))
     Dependabot::Projects::Remover.call(project)
 

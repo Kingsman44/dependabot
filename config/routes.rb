@@ -5,8 +5,11 @@ Rails.application.routes.draw do
     get "(page/:page)", action: :projects_table, on: :collection, as: ""
   end
 
-  constraints AuthConstraint do
+  constraints AdminConstraint do
     mount GoodJob::Engine => "/jobs"
+  end
+
+  constraints AuthConstraint do
     mount Yabeda::Prometheus::Exporter, at: "/metrics"
   end
 
