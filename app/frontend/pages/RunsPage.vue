@@ -40,7 +40,7 @@ onMounted(fetchRun);
       </div>
 
       <!-- Error -->
-      <GlAlert v-else-if="error" type="danger" :message="error" class="mb-4" @dismiss="clearError" />
+      <GlAlert v-else-if="error" variant="danger" class="mb-4" @dismiss="clearError">{{ error }}</GlAlert>
 
       <!-- Content -->
       <template v-else-if="run">

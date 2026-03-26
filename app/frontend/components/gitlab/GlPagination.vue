@@ -3,20 +3,16 @@
  * GlPagination — page navigation control.
  *
  * Forward-compatible with @gitlab/ui's GlPagination:
- *   - Supports `value` (v-model), `perPage`, `totalItems` for standard mode
+ *   - Supports `modelValue` (v-model), `perPage`, `totalItems` for standard mode
  *   - Also accepts a `series` prop for Pagy-style pre-computed page lists
- *   - Emits `input` (v-model), `previous`, `next` like the real GlPagination
- *
- * A future swap to <GlPagination v-model="page" :total-items="total" :per-page="perPage">
- * requires only changing the `from` path (callers using `series` would need to switch to
- * totalItems/perPage at that point).
+ *   - Emits `update:modelValue` (v-model), `previous`, `next` like the real GlPagination
  */
 import { computed } from "vue";
 import { iconHref } from "~/utils/icons.js";
 
 const props = defineProps({
   /** Current page number (v-model). */
-  value: { type: Number, default: 1 },
+  modelValue: { type: Number, default: 1 },
   /** Items per page — used with totalItems to compute pages. */
   perPage: { type: Number, default: 20 },
   /** Total number of items — used with perPage to compute pages. */
@@ -37,7 +33,7 @@ const props = defineProps({
   labelNextPage: { type: String, default: "Go to next page" }
 });
 
-const emit = defineEmits(["input", "previous", "next"]);
+const emit = defineEmits(["update:modelValue", "previous", "next"]);
 
 const totalPages = computed(() => {
   if (props.pages != null) return props.pages;
@@ -60,9 +56,8 @@ const normalisedSeries = computed(() => {
     });
   }
 
-  // Compute from totalItems / perPage — simple series without ellipsis
   const pages = totalPages.value;
-  const current = props.value;
+  const current = props.modelValue;
   const items = [];
   for (let p = 1; p <= pages; p++) {
     if (p === current) {
@@ -74,12 +69,12 @@ const normalisedSeries = computed(() => {
   return items;
 });
 
-const prevPage = computed(() => (props.value > 1 ? props.value - 1 : null));
-const nextPage = computed(() => (props.value < totalPages.value ? props.value + 1 : null));
+const prevPage = computed(() => (props.modelValue > 1 ? props.modelValue - 1 : null));
+const nextPage = computed(() => (props.modelValue < totalPages.value ? props.modelValue + 1 : null));
 
 function goTo(page) {
-  if (page !== props.value) {
-    emit("input", page);
+  if (page !== props.modelValue) {
+    emit("update:modelValue", page);
   }
 }
 

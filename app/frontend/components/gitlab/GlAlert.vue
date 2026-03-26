@@ -1,15 +1,7 @@
 <script setup>
-/**
- * GlAlert — dismissible alert banner.
- *
- * Variants mirror GlAlert exactly (info/warning/danger/success/tip) so a
- * future swap to <GlAlert :variant="type" @dismiss="…"> is a one-liner.
- */
 import { computed } from "vue";
 import { iconHref } from "~/utils/icons.js";
 
-// Variant → GitLab design-token class sets
-// Colors reference --gl-feedback-* semantic tokens (same layer GlAlert uses).
 const STYLES = {
   success: {
     container:
@@ -49,18 +41,19 @@ const STYLES = {
 };
 
 const props = defineProps({
-  message: { type: String, required: true },
-  /** Mirrors GlAlert variant values: info | warning | danger | success | tip */
-  type: {
+  variant: {
     type: String,
     default: "info",
     validator: (v) => ["info", "warning", "danger", "success", "tip"].includes(v)
-  }
+  },
+  title: { type: String, default: null },
+  dismissible: { type: Boolean, default: true },
+  dismissLabel: { type: String, default: "Dismiss" }
 });
 
 const emit = defineEmits(["dismiss"]);
 
-const style = computed(() => STYLES[props.type] ?? STYLES.info);
+const style = computed(() => STYLES[props.variant] ?? STYLES.info);
 </script>
 
 <template>
@@ -69,20 +62,19 @@ const style = computed(() => STYLES[props.type] ?? STYLES.info);
     role="alert"
     data-testid="alert-message"
   >
-    <!-- Variant icon -->
     <svg :class="['mt-0.5 h-4 w-4 shrink-0', style.iconClass]" aria-hidden="true">
       <use :href="iconHref(style.icon)" />
     </svg>
 
-    <!-- Message -->
-    <span class="flex-1"
-      ><strong>{{ message }}</strong></span
-    >
+    <div class="flex-1">
+      <strong v-if="title" class="block">{{ title }}</strong>
+      <slot />
+    </div>
 
-    <!-- Dismiss button -->
     <button
+      v-if="dismissible"
       type="button"
-      aria-label="Dismiss"
+      :aria-label="dismissLabel"
       :class="[
         'shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gl-focus-ring-outer-color)]',
         style.button

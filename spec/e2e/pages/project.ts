@@ -29,7 +29,7 @@ export class ProjectPage {
   }
 
   async updateJobStatusIcon(ecosystem: string, directory: string, status: string) {
-    return this.jobEntry(ecosystem, directory).getByRole("img", { name: status });
+    return this.jobEntry(ecosystem, directory).locator(`svg:has(use[href*="status-${status}"])`);
   }
 
   private jobEntry(ecosystem: string, directory: string): Locator {
