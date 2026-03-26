@@ -42,6 +42,8 @@ MUST FOLLOW THESE RULES, NO EXCEPTIONS
   `GlLoadingIcon`, `GlToggle`, `GlSearchBoxByClick`)
 - Each manual component mirrors the props, events, slots, and naming of its `@gitlab/ui` counterpart.
   Any new components or UI changes MUST be aligned with `@gitlab/ui` API
+- New component implementations MUST match the upstream `@gitlab/ui` version (props, events, slots,
+  and behavior) to allow eventual migration to the native `@gitlab/ui` component once it supports Vue 3
 - Use GitLab CSS custom properties (`--gl-*`) for all colors, borders, radii, and shadows.
   DO NOT hard-code colors
 - Use `@gitlab/svgs` sprite via the `iconHref()` helper from `~/utils/icons.js`
