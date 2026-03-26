@@ -36,32 +36,7 @@ class AuthConstraint
     # @param [ActionDispatch::Request] request
     # @return [Boolean]
     def auth?(request)
-      current_session(request).present? || basic_auth?(request)
-    end
-
-    # Current session
-    #
-    # @param [ActionDispatch::Request] request
-    # @return [Session]
-    def current_session(request)
-      cookie_jar = request.cookie_jar
-
-      if cookie_jar.signed[:session_id].present?
-        find_session_by_cookie(cookie_jar.signed[:session_id])
-      elsif cookie_jar.encrypted[:remember_token].present?
-        find_session_by_remember_token(cookie_jar.encrypted[:remember_token])
-      end
-    end
-
-    # Authenticate request using basic authorization
-    #
-    # @param [ActionDispatch::Request] request
-    # @return [Boolean]
-    def basic_auth?(request)
-      authorization = request.get_header("HTTP_AUTHORIZATION")
-      authorization && AuthHelper.authenticate_basic_auth(authorization).present?
-    rescue AuthHelper::AuthError
-      false
+      resolve_user(request).present?
     end
   end
 end

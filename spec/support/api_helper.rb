@@ -5,6 +5,14 @@ RSpec.shared_context("with api helper") do
   let(:with_basic_auth) { false }
   let(:basic_auth) { "#{user.username}:password123" }
 
+  # Sign in as a user via session controller for request specs with auth enabled
+  #
+  # @param [User] signed_in_user
+  # @return [void]
+  def sign_in_as(signed_in_user)
+    post("/sign_in", params: { username: signed_in_user.username, password: "password123" })
+  end
+
   def api_get(uri, body = {})
     get(uri, params: json(body), headers: headers(nil))
   end

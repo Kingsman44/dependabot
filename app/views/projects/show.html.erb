@@ -1,6 +1,0 @@
-<% provide(:title, @project.name) %>
-<% content_for :page_scripts do %>
-  <%= vite_javascript_tag 'project_detail' %>
-<% end %>
-
-<div id="project-detail-app" data-admin="<%= admin? %>" data-project-id="<%= @project.id %>"></div>

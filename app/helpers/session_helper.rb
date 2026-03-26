@@ -19,4 +19,39 @@ module SessionHelper
   rescue ActiveRecord::RecordNotFound
     nil
   end
+
+  # Resolve current session from request cookies
+  #
+  # @param [ActionDispatch::Request] request
+  # @return [Session, nil]
+  def current_session(request)
+    cookie_jar = request.cookie_jar
+
+    if cookie_jar.signed[:session_id].present?
+      find_session_by_cookie(cookie_jar.signed[:session_id])
+    elsif cookie_jar.encrypted[:remember_token].present?
+      find_session_by_remember_token(cookie_jar.encrypted[:remember_token])
+    end
+  end
+
+  # Resolve user from basic authorization header
+  #
+  # @param [ActionDispatch::Request] request
+  # @return [User, nil]
+  def basic_auth_user(request)
+    authorization = request.get_header("HTTP_AUTHORIZATION")
+    return unless authorization
+
+    AuthHelper.authenticate_basic_auth(authorization)
+  rescue AuthHelper::AuthError
+    nil
+  end
+
+  # Resolve user from session or basic auth
+  #
+  # @param [ActionDispatch::Request] request
+  # @return [User, nil]
+  def resolve_user(request)
+    current_session(request)&.user || basic_auth_user(request)
+  end
 end
