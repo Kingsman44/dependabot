@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted } from "vue";
+import { inject, onMounted } from "vue";
 import { useProject } from "~/composables/useProject";
 import AppHeader from "~/components/AppHeader.vue";
 import JobsTable from "~/components/JobsTable.vue";
@@ -7,15 +7,13 @@ import GlLoadingIcon from "~/components/gitlab/GlLoadingIcon.vue";
 import GlAlert from "~/components/gitlab/GlAlert.vue";
 
 const props = defineProps({
-  isAdmin: {
-    type: Boolean,
-    default: false
-  },
   projectId: {
     type: String,
     required: true
   }
 });
+
+const isAdmin = inject("isAdmin", false);
 
 const { project, loading, error, fetchProject, clearError } = useProject(props.projectId);
 
@@ -24,10 +22,7 @@ onMounted(fetchProject);
 
 <template>
   <div class="min-h-screen bg-[var(--gl-background-color-subtle)]">
-    <AppHeader
-      :is-admin="isAdmin"
-      :breadcrumbs="[{ text: 'Projects', href: '/projects' }, { text: project ? project.name : '…' }]"
-    />
+    <AppHeader :breadcrumbs="[{ text: 'Projects', href: '/projects' }, { text: project ? project.name : '…' }]" />
 
     <main class="mx-auto max-w-7xl px-6 py-6">
       <!-- Loading -->

@@ -1,14 +1,14 @@
 # frozen_string_literal: true
 
 class RunsController < ApplicationController
+  # Return run detail as JSON
+  #
+  # @return [void]
   def show
-    @run = Update::Run.find(params.require(:id))
-    @project = @run.job.project
+    run = Update::Run.find(params.require(:id))
+    project = run.job.project
 
-    respond_to do |format|
-      format.html
-      format.json { render json: serialize_run(@run, @project) }
-    end
+    render json: serialize_run(run, project)
   end
 
   def logs
