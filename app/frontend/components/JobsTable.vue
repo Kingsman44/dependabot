@@ -1,5 +1,6 @@
 <script setup>
 import { shallowRef } from "vue";
+import { RouterLink } from "vue-router";
 import { jobs as jobsApi } from "~/api";
 import GlAlert from "~/components/gitlab/GlAlert.vue";
 import GlIcon from "~/components/gitlab/GlIcon.vue";
@@ -133,11 +134,11 @@ async function handleExecute(job) {
               <span v-else class="text-[var(--gl-text-color-disabled)]">—</span>
             </td>
             <td class="px-5 py-3">
-              <a
+              <RouterLink
                 v-if="job.lastExecuted && job.recentRuns?.[0]"
-                :href="`/projects/runs/${job.recentRuns[0].id}`"
+                :to="{ name: 'run', params: { runId: job.recentRuns[0].id } }"
                 class="text-[var(--gl-text-color-link)] hover:underline"
-                >{{ job.lastExecuted }}</a
+                >{{ job.lastExecuted }}</RouterLink
               >
               <span v-else-if="job.lastExecuted" class="text-[var(--gl-text-color-subtle)]">{{
                 job.lastExecuted

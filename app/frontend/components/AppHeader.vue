@@ -1,5 +1,6 @@
 <script setup>
-import { shallowRef, useTemplateRef, onMounted, onUnmounted } from "vue";
+import { shallowRef, inject, useTemplateRef, onMounted, onUnmounted } from "vue";
+import { RouterLink } from "vue-router";
 import { iconHref } from "~/utils/icons.js";
 
 /**
@@ -9,14 +10,15 @@ import { iconHref } from "~/utils/icons.js";
  * The last entry is always treated as the current page (no link, aria-current).
  */
 defineProps({
-  isAdmin: { type: Boolean, default: false },
   breadcrumbs: { type: Array, default: () => [{ text: "Projects" }] }
 });
 
+const isAdmin = inject("isAdmin", false);
+
 const open = shallowRef(false);
 const dropdownRef = useTemplateRef("dropdown");
-const appVersion = document.querySelector('meta[name="app-version"]')?.content;
-const anonymousAccess = document.querySelector('meta[name="anonymous-access"]')?.content === "true";
+const appVersion = inject("appVersion", "");
+const anonymousAccess = inject("anonymousAccess", false);
 const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
 const csrfParam = document.querySelector('meta[name="csrf-param"]')?.content;
 
@@ -43,15 +45,15 @@ onUnmounted(() => document.removeEventListener("click", onClickOutside));
       <nav aria-label="Breadcrumb">
         <ol class="flex items-center gap-1.5 text-sm">
           <li>
-            <a
-              href="/"
+            <RouterLink
+              to="/projects"
               class="flex items-center text-[var(--gl-text-color-subtle)] hover:text-[var(--gl-text-color-default)]"
               title="Home"
             >
               <svg class="h-4 w-4" aria-hidden="true">
                 <use :href="iconHref('home')" />
               </svg>
-            </a>
+            </RouterLink>
           </li>
           <template v-for="(crumb, index) in breadcrumbs" :key="index">
             <li class="text-[var(--gl-text-color-subtle)]" aria-hidden="true">
@@ -67,11 +69,11 @@ onUnmounted(() => document.removeEventListener("click", onClickOutside));
               "
               :aria-current="index === breadcrumbs.length - 1 ? 'page' : undefined"
             >
-              <a
+              <RouterLink
                 v-if="crumb.href"
-                :href="crumb.href"
+                :to="crumb.href"
                 class="text-[var(--gl-text-color-subtle)] hover:text-[var(--gl-text-color-default)] hover:underline"
-                >{{ crumb.text }}</a
+                >{{ crumb.text }}</RouterLink
               >
               <span v-else>{{ crumb.text }}</span>
             </li>

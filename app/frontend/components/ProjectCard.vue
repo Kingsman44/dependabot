@@ -1,4 +1,5 @@
 <script setup>
+import { RouterLink } from "vue-router";
 import GlIcon from "~/components/gitlab/GlIcon.vue";
 import { iconHref } from "~/utils/icons.js";
 import { timeAgoInWords } from "~/utils/time.js";
@@ -20,9 +21,12 @@ const emit = defineEmits(["delete-request", "sync-request"]);
     <!-- Project info -->
     <div class="min-w-0 flex-1">
       <h2 class="text-sm font-semibold leading-snug">
-        <a :href="project.path" data-testid="project-url" class="text-[var(--gl-text-color-link)] hover:underline">{{
-          project.name
-        }}</a>
+        <RouterLink
+          :to="{ name: 'project', params: { projectId: project.id } }"
+          data-testid="project-url"
+          class="text-[var(--gl-text-color-link)] hover:underline"
+          >{{ project.name }}</RouterLink
+        >
       </h2>
       <a
         v-if="project.webUrl"

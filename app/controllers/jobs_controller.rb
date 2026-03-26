@@ -3,9 +3,9 @@
 require "active_record/type"
 
 class JobsController < ApplicationController
-  def execute
-    check_access!
+  before_action :check_access!
 
+  def execute
     UpdateRunnerJob.perform_later(job.id)
 
     render_alert("Dependency update job was successfully triggered!")
@@ -17,8 +17,6 @@ class JobsController < ApplicationController
   # :reek:TooManyStatements
   #
   def toggle
-    check_access!
-
     enabled = ActiveRecord::Type::Boolean.new.cast(params.require(:enabled))
 
     job.update!(enabled: enabled)

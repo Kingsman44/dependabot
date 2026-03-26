@@ -6,9 +6,9 @@ describe ProjectsController, :anonymous_access, :integration, type: :request do
   let(:project) { create(:project_with_mr) }
   let(:updated_project) { build(:project_with_mr) }
 
-  context "with #index route" do
-    it "returns projects page", :aggregate_failures do
-      get("/projects")
+  context "with #show route" do
+    it "returns project detail as JSON", :aggregate_failures do
+      api_get("/projects/#{project.id}")
 
       expect_status(200)
     end
@@ -29,6 +29,46 @@ describe ProjectsController, :anonymous_access, :integration, type: :request do
         project.name, access_token: project.gitlab_access_token
       )
       expect(Cron::JobSync).to have_received(:call).with(updated_project)
+    end
+
+    context "with non-admin user", :with_auth do
+      let(:viewer) { create(:user, role: "viewer") }
+
+      before { sign_in_as(viewer) }
+
+      it "returns forbidden" do
+        api_put("/projects/#{project.id}")
+
+        expect_status(403)
+      end
+    end
+  end
+
+  context "with #create route" do
+    context "with non-admin user", :with_auth do
+      let(:viewer) { create(:user, role: "viewer") }
+
+      before { sign_in_as(viewer) }
+
+      it "returns forbidden" do
+        api_post("/projects", { project_name: "test/project" })
+
+        expect_status(403)
+      end
+    end
+  end
+
+  context "with #destroy route" do
+    context "with non-admin user", :with_auth do
+      let(:viewer) { create(:user, role: "viewer") }
+
+      before { sign_in_as(viewer) }
+
+      it "returns forbidden" do
+        api_delete("/projects/#{project.id}")
+
+        expect_status(403)
+      end
     end
   end
 end
