@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted } from "vue";
+import { inject, onMounted } from "vue";
 import { useRun } from "~/composables/useRun";
 import AppHeader from "~/components/AppHeader.vue";
 import GlLoadingIcon from "~/components/gitlab/GlLoadingIcon.vue";
@@ -7,15 +7,13 @@ import GlAlert from "~/components/gitlab/GlAlert.vue";
 import RunLog from "~/components/RunLog.vue";
 
 const props = defineProps({
-  isAdmin: {
-    type: Boolean,
-    default: false
-  },
   runId: {
     type: String,
     required: true
   }
 });
+
+const isAdmin = inject("isAdmin", false);
 
 const { run, loading, error, fetchRun, clearError } = useRun(props.runId);
 

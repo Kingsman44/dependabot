@@ -3,21 +3,15 @@
 class ProjectsController < ApplicationController
   include ProjectsSerializer
 
-  # Render index projects page
-  #
-  # @return [void]
-  def index; end
+  before_action :check_access!, only: %i[create update destroy]
 
-  # Render individual project detail page
+  # Return project detail as JSON
   #
   # @return [void]
   def show
-    @project = Project.includes(update_jobs: :runs).find(params.require(:id))
+    project = Project.includes(update_jobs: :runs).find(params.require(:id))
 
-    respond_to do |format|
-      format.html
-      format.json { render json: serialize_project_detail(@project) }
-    end
+    render json: serialize_project_detail(project)
   end
 
   # Return all projects as JSON list
@@ -38,8 +32,6 @@ class ProjectsController < ApplicationController
   #
   # @return [void]
   def create
-    check_access!
-
     project = Dependabot::Projects::Creator.call(
       params.require(:project_name),
       access_token: params[:access_token].presence
@@ -58,8 +50,6 @@ class ProjectsController < ApplicationController
   #
   # @return [void]
   def update
-    check_access!
-
     project = find_project(id: params.require(:id))
     updated_project = Dependabot::Projects::Creator.call(project.name, access_token: project.gitlab_access_token)
     Cron::JobSync.call(updated_project)
@@ -73,8 +63,6 @@ class ProjectsController < ApplicationController
   #
   # @return [void]
   def destroy
-    check_access!
-
     project = find_project(id: params.require(:id))
     Dependabot::Projects::Remover.call(project)
 
