@@ -6,6 +6,7 @@ import GlAlert from "~/components/gitlab/GlAlert.vue";
 import GlIcon from "~/components/gitlab/GlIcon.vue";
 import GlToggle from "~/components/gitlab/GlToggle.vue";
 import { fetch } from "~/utils/api.js";
+import { iconHref } from "~/utils/icons.js";
 
 const props = defineProps({
   jobs: { type: Array, required: true },
@@ -128,10 +129,10 @@ async function handleExecute(job) {
                 :style="{ color: statusIcon(job.lastRunStatus ?? 'never').color }"
               />
             </td>
-            <td class="px-5 py-3 font-medium text-[var(--gl-text-color-default)]">
+            <td class="px-5 py-3 font-medium text-[var(--gl-text-color-subtle)]">
               {{ job.packageEcosystem }}
             </td>
-            <td class="px-5 py-3 font-mono text-xs text-[var(--gl-text-color-default)]">
+            <td class="px-5 py-3 font-mono text-xs text-[var(--gl-text-color-subtle)]">
               {{ job.directory }}
             </td>
             <td class="px-5 py-3 text-[var(--gl-text-color-subtle)]">
@@ -158,7 +159,16 @@ async function handleExecute(job) {
               <span v-else class="text-[var(--gl-text-color-disabled)]">—</span>
             </td>
             <td class="px-5 py-3">
-              <span class="text-[var(--gl-text-color-subtle)]">{{ job.openMrs }}</span>
+              <!-- Open MRs -->
+              <span
+                class="flex items-center gap-1 text-s text-[var(--gl-text-color-subtle)]"
+                title="Open merge requests"
+              >
+                <svg class="h-3.5 w-3.5" aria-hidden="true">
+                  <use :href="iconHref('merge-request')" />
+                </svg>
+                {{ job.openMrs }}
+              </span>
             </td>
             <td v-if="isAdmin" class="px-5 py-3">
               <!-- Confirm-outlined button — variant:confirm category:secondary in GlButton -->
