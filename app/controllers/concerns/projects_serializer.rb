@@ -41,7 +41,9 @@ module ProjectsSerializer
       name: project.name,
       web_url: project.web_url,
       last_run_status: project.last_run_status,
-      jobs: project.update_jobs.map { |job| serialize_job(job, project) }
+      jobs: project.update_jobs
+            .order(directory: :asc, package_ecosystem: :asc)
+            .map { |job| serialize_job(job, project) }
     }
   end
 
