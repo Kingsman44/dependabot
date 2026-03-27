@@ -2,7 +2,6 @@
 import { RouterLink } from "vue-router";
 import GlIcon from "~/components/gitlab/GlIcon.vue";
 import { iconHref } from "~/utils/icons.js";
-import { timeAgoInWords } from "~/utils/time.js";
 
 const STATUS_ICONS = {
   success: { name: "status-success", color: "var(--gl-status-success-icon-color)" },
@@ -63,7 +62,7 @@ const emit = defineEmits(["delete-request", "sync-request"]);
           :size="16"
           :style="{ color: statusIcon(project.lastRunStatus ?? 'never').color }"
         />
-        <span v-if="project.lastUpdateRunAt">{{ timeAgoInWords(project.lastUpdateRunAt) }} ago</span>
+        <span v-if="project.lastUpdateRunAt">{{ project.lastUpdateRunAt }}</span>
         <span v-else class="italic text-[var(--gl-text-color-disabled)]">never</span>
       </span>
 

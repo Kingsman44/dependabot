@@ -5,7 +5,6 @@ import { jobs as jobsApi } from "~/api";
 import GlAlert from "~/components/gitlab/GlAlert.vue";
 import GlIcon from "~/components/gitlab/GlIcon.vue";
 import GlToggle from "~/components/gitlab/GlToggle.vue";
-import { distanceOfTimeInWords } from "~/utils/time.js";
 import { fetch } from "~/utils/api.js";
 
 const props = defineProps({
@@ -144,8 +143,8 @@ async function handleExecute(job) {
             </td>
             <td class="px-5 py-3">
               <RouterLink
-                v-if="job.lastExecuted && job.recentRuns?.[0]"
-                :to="{ name: 'run', params: { runId: job.recentRuns[0].id } }"
+                v-if="job.lastExecuted && job.lastRunId !== null"
+                :to="{ name: 'run', params: { runId: job.lastRunId } }"
                 class="text-[var(--gl-text-color-link)] hover:underline"
                 >{{ job.lastExecuted }}</RouterLink
               >
@@ -155,7 +154,7 @@ async function handleExecute(job) {
               <span v-else class="text-[var(--gl-text-color-disabled)]">Never</span>
             </td>
             <td class="px-5 py-3 text-[var(--gl-text-color-subtle)]">
-              <span v-if="job.lastRuntime">{{ distanceOfTimeInWords(job.lastRuntime) }}</span>
+              <span v-if="job.lastRuntime">{{ job.lastRuntime }}</span>
               <span v-else class="text-[var(--gl-text-color-disabled)]">—</span>
             </td>
             <td class="px-5 py-3">
