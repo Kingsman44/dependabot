@@ -71,7 +71,7 @@ class ProjectsController < ApplicationController
     notify_response(:error, e.message)
   end
 
-  SORT_COLUMNS = %w[name created_at].freeze
+  SORT_COLUMNS = %w[name created_at last_run_status].freeze
 
   private
 
