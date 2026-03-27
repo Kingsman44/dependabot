@@ -1,7 +1,11 @@
 # frozen_string_literal: true
 
+require "action_view/helpers/date_helper"
+
 # Serializer methods for ProjectsController JSON responses
 module ProjectsSerializer
+  include ActionView::Helpers::DateHelper
+
   # Serialize a list of projects and pagination metadata for JSON responses
   #
   # @param [Array<Project>] projects
@@ -24,7 +28,7 @@ module ProjectsSerializer
       name: project.name,
       web_url: project.web_url,
       last_run_status: project.last_run_status,
-      last_update_run_at: project.last_update_run_at&.strftime("%Y-%m-%d %H:%M %Z"),
+      last_update_run_at: relative_time(project.last_update_run_at),
       job_count: project.update_jobs.size,
       total_open_mrs: project.total_open_mrs,
       path: project_path(project.id)
@@ -53,22 +57,39 @@ module ProjectsSerializer
   # @param [Project] project
   # @return [Hash]
   def serialize_job(job, project)
-    last_run = job.last_run
     {
       id: job.id,
       package_ecosystem: job.package_ecosystem,
       directory: job.directory,
       cron: job.cron,
       enabled: job.enabled,
-      next_run_at: job.next_run_at&.strftime("%Y-%m-%d %H:%M %Z"),
+      next_run_at: relative_time(job.next_run_at),
       last_run_status: job.last_run_status,
-      last_executed: job.last_executed&.strftime("%Y-%m-%d %H:%M %Z"),
-      last_runtime: job.last_runtime,
-      last_failures: job.last_failures,
+      last_executed: relative_time(job.last_executed),
+      last_runtime: distance_in_time(job.last_executed, job.last_finished),
       open_mrs: project.open_merge_requests(package_ecosystem: job.package_ecosystem, directory: job.directory).count,
-      recent_runs: (last_run ? [last_run] : []).map do |run|
-        { id: run.id, status: run.status, created_at: run.created_at.strftime("%Y-%m-%d %H:%M %Z") }
-      end
+      last_run_id: job.last_run&.id
     }
+  end
+
+  # Relative time
+  #
+  # @param [DateTime] time
+  # @return [String]
+  def relative_time(time)
+    return unless time
+
+    relative_time_in_words(time)
+  end
+
+  # Distance in time
+  #
+  # @param [DateTime] from_time
+  # @param [DateTime] to_time
+  # @return [String]
+  def distance_in_time(from_time, to_time = Time.zone.now)
+    return unless from_time && to_time
+
+    distance_of_time_in_words(from_time, to_time, include_seconds: true)
   end
 end
