@@ -51,6 +51,9 @@ MUST FOLLOW THESE RULES, NO EXCEPTIONS
   (e.g., `text-[var(--gl-text-color-default)]`). No custom CSS files
 - Data fetching: use composables (`useProjects`, `useProject`, `useRun`) for API calls.
   API client helpers are in `app/frontend/utils/api.js`
+- `/api/v2` endpoints are external API-only — NEVER consume them from the frontend.
+  They use token-based authentication and do not support CSRF token verification.
+  Frontend MUST use Rails controller routes with `js_from_routes`-generated clients instead
 
 ### Testing
 
