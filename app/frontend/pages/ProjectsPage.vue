@@ -210,36 +210,38 @@ function onDeleteDone() {
 
 <template>
   <PageShell>
-    <GlAlert v-if="pageAlert" :variant="pageAlert.type" class="mb-4" @dismiss="pageAlert = null">
-      {{ pageAlert.message }}
-    </GlAlert>
+    <div class="mx-auto w-full max-w-7xl">
+      <GlAlert v-if="pageAlert" :variant="pageAlert.type" class="mb-4" @dismiss="pageAlert = null">
+        {{ pageAlert.message }}
+      </GlAlert>
 
-    <ProjectsToolbar
-      v-model:search-query="searchQuery"
-      :tabs="tabs"
-      :active-tab-index="activeTabIndex"
-      :is-admin="isAdmin"
-      :sort-options="SORT_OPTIONS"
-      :sort-by="sortBy"
-      :is-ascending="isAscending"
-      @tab-change="onTabChange"
-      @search="onSearch"
-      @new-project="showAddModal = true"
-      @sort-by-change="onSortByChange"
-      @sort-direction-change="onSortDirectionChange"
-    />
+      <ProjectsToolbar
+        v-model:search-query="searchQuery"
+        :tabs="tabs"
+        :active-tab-index="activeTabIndex"
+        :is-admin="isAdmin"
+        :sort-options="SORT_OPTIONS"
+        :sort-by="sortBy"
+        :is-ascending="isAscending"
+        @tab-change="onTabChange"
+        @search="onSearch"
+        @new-project="showAddModal = true"
+        @sort-by-change="onSortByChange"
+        @sort-direction-change="onSortDirectionChange"
+      />
 
-    <ProjectsList
-      :projects="projects"
-      :pagination="pagination"
-      :loading="loading"
-      :error="error"
-      :is-admin="isAdmin"
-      @dismiss-error="clearError"
-      @paginate="onPaginate"
-      @delete-request="onDeleteRequest"
-      @sync-done="onSyncDone"
-    />
+      <ProjectsList
+        :projects="projects"
+        :pagination="pagination"
+        :loading="loading"
+        :error="error"
+        :is-admin="isAdmin"
+        @dismiss-error="clearError"
+        @paginate="onPaginate"
+        @delete-request="onDeleteRequest"
+        @sync-done="onSyncDone"
+      />
+    </div>
 
     <Teleport to="body">
       <AddProjectModal v-if="isAdmin && showAddModal" @close="showAddModal = false" @done="onProjectAdded" />
