@@ -41,7 +41,7 @@ onUnmounted(() => document.removeEventListener("click", onClickOutside));
   <div class="flex h-screen flex-col bg-[var(--gl-background-color-subtle)]">
     <!-- About dropdown header -->
     <header class="bg-[var(--gl-background-color-subtle)]">
-      <div class="mx-auto flex max-w-7xl items-center justify-end px-6 pt-2">
+      <div class="flex items-center justify-end px-6 pt-2">
         <div ref="aboutDropdown" class="relative">
           <button
             type="button"
@@ -106,7 +106,7 @@ onUnmounted(() => document.removeEventListener("click", onClickOutside));
       </div>
     </header>
 
-    <main class="mx-auto flex min-h-0 w-full max-w-7xl flex-1 flex-col px-6 py-3">
+    <main class="flex min-h-0 w-full flex-1 flex-col px-6 py-3">
       <div
         class="flex min-h-0 flex-1 flex-col rounded-xl border border-[var(--gl-border-color-default)] bg-[var(--gl-background-color-default)]"
       >

@@ -79,7 +79,7 @@ onMounted(() => fetchLogs(showDebug.value ? 0 : 1));
               <span :class="['font-semibold uppercase', levelClass(entry.level)]">{{ entry.level }}</span>
             </td>
             <!-- Message -->
-            <td class="w-full py-0.5 pr-4 text-[var(--gl-text-color-default)]">
+            <td class="w-full whitespace-pre-wrap py-0.5 pr-4 text-[var(--gl-text-color-default)]">
               {{ entry.message }}
             </td>
           </tr>
