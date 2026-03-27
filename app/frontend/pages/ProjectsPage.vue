@@ -20,7 +20,8 @@ const TAB_DEFS = [
 
 const SORT_OPTIONS = [
   { value: "name", text: "Name" },
-  { value: "created_at", text: "Created date" }
+  { value: "created_at", text: "Created date" },
+  { value: "last_run_status", text: "Last status" }
 ];
 
 const isAdmin = inject("isAdmin", false);
