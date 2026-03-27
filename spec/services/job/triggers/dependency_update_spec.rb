@@ -59,6 +59,30 @@ describe Job::Triggers::DependencyUpdate, :aggregate_failures, :integration do
       end
     end
 
+    context "when no config entry matches ecosystem and directory" do
+      let(:package_ecosystem) { "gomod" }
+      let(:directory) { "/nonexistent" }
+
+      it "raises ArgumentError with a descriptive message" do
+        expect { dependency_update }.to raise_error(
+          ArgumentError,
+          "No configuration entries found for package-ecosystem: gomod, directory: /nonexistent"
+        )
+      end
+    end
+
+    context "when no config entry matches ecosystem without directory" do
+      let(:package_ecosystem) { "gomod" }
+      let(:directory) { nil }
+
+      it "raises ArgumentError with a descriptive message" do
+        expect { dependency_update }.to raise_error(
+          ArgumentError,
+          /No configuration entries found for package-ecosystem: gomod/
+        )
+      end
+    end
+
     context "with named config and multiple directories" do
       let(:project) { create(:project, config_yaml: config_yaml) }
       let(:config_name) { "multi-dir-update" }

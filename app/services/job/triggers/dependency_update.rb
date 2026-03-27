@@ -21,9 +21,9 @@ module Job
           log(:warn, "Both directory and config entry name provided, using config entry name for directory lookup")
         end
 
-        if config_name.present?
-          raise(ArgumentError, "No configuration entries found for name: #{config_name}") if config_entries.empty?
+        validate_config_entries!
 
+        if config_name.present?
           log(:info, "Running updates for multiple config entries") if config_entries.size > 1
           config_entries.each { |config| run_update(config) }
         else
@@ -69,6 +69,15 @@ module Job
         )
       end
 
+      # Validate at least one config entry is present
+      #
+      # @return [void]
+      def validate_config_entries!
+        return if config_entries.any?
+
+        raise(ArgumentError, "No configuration entries found for #{search_description}")
+      end
+
       # Check if update run produced any errors
       #
       # @return [void]
@@ -76,6 +85,16 @@ module Job
         return if UpdateFailures.update_failures.flatten.empty?
 
         with_ignored_sentry_error { raise(Failure, "Update run contained errors, marking as failed!") }
+      end
+
+      # Human-readable description of the search criteria
+      #
+      # @return [String]
+      def search_description
+        parts = ["package-ecosystem: #{package_ecosystem}"]
+        parts << "directory: #{directory}" if directory.present?
+        parts << "config name: #{config_name}" if config_name.present?
+        parts.join(", ")
       end
     end
   end
