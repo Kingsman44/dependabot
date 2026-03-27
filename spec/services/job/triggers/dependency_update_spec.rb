@@ -66,7 +66,7 @@ describe Job::Triggers::DependencyUpdate, :aggregate_failures, :integration do
       it "raises ArgumentError with a descriptive message" do
         expect { dependency_update }.to raise_error(
           ArgumentError,
-          "No configuration entry found for package-ecosystem: gomod, directory: /nonexistent"
+          "No configuration entries found for package-ecosystem: gomod, directory: /nonexistent"
         )
       end
     end
@@ -78,7 +78,7 @@ describe Job::Triggers::DependencyUpdate, :aggregate_failures, :integration do
       it "raises ArgumentError with a descriptive message" do
         expect { dependency_update }.to raise_error(
           ArgumentError,
-          /No configuration entry found for package-ecosystem: gomod/
+          /No configuration entries found for package-ecosystem: gomod/
         )
       end
     end
