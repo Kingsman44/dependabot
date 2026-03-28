@@ -31,7 +31,7 @@ onMounted(fetchProject);
     <GlAlert v-else-if="error" variant="danger" @dismiss="clearError">{{ error }}</GlAlert>
 
     <!-- Content -->
-    <template v-else-if="project">
+    <div v-else-if="project">
       <!-- Page title row -->
       <div class="flex items-start justify-between pb-4">
         <div>
@@ -52,6 +52,6 @@ onMounted(fetchProject);
 
       <!-- Jobs / ecosystems table -->
       <JobsList :jobs="project.jobs" :is-admin="isAdmin" />
-    </template>
+    </div>
   </PageShell>
 </template>
