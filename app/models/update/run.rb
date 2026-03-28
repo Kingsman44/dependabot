@@ -21,6 +21,8 @@ module Update
   #   @return [Array<LogEntry>]
   # @!attribute failures
   #   @return [Array<Failure>]
+  # @!attribute merge_requests
+  #   @return [Array<MergeRequest>]
   class Run < ApplicationRecord
     SUCCESS = "success"
     FAILED = "failed"
@@ -30,6 +32,10 @@ module Update
     has_many :log_entries, dependent: :destroy, foreign_key: :update_run_id, inverse_of: :run
     has_many :failures, dependent: :destroy, foreign_key: :update_run_id, inverse_of: :run
     belongs_to :job, foreign_key: :update_job_id, inverse_of: :runs
+
+    has_and_belongs_to_many :merge_requests,
+                            join_table: :update_runs_merge_requests,
+                            foreign_key: :update_run_id
 
     validates! :status, inclusion: { in: [SUCCESS, FAILED, WARNING, RUNNING] }
 

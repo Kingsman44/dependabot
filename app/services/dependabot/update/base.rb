@@ -9,6 +9,7 @@ module Dependabot
 
       class << self
         def call(**kwargs)
+          RequestStore[:update_run_id] = kwargs[:run_id]
           set_environment!(kwargs[:run_id], kwargs[:project_name])
 
           new(**kwargs.except(:run_id)).call
