@@ -7,7 +7,7 @@ default: &default
 
 development:
   <<: *default
-  database: dependabot_development
+  database: <%= ENV.fetch("DB_NAME", "dependabot_development") %>
   host: <%= ENV.fetch("DB_HOST", "localhost") %>
   port: <%= ENV.fetch("DB_PORT", 5432) %>
   username: <%= ENV.fetch("DB_USERNAME", "postgres") %>
@@ -15,7 +15,7 @@ development:
 
 test:
   <<: *default
-  database: dependabot_test
+  database: <%= ENV.fetch("DB_NAME", "dependabot_test") %>
   host: <%= ENV.fetch("DB_HOST", "localhost") %>
   port: <%= ENV.fetch("DB_PORT", 5432) %>
   username: <%= ENV.fetch("DB_USERNAME", "postgres") %>

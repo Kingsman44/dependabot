@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+
+#MISE description="Restore postgresql database from pg_dump file"
+#USAGE flag "-h --host <host>" help="Database host" default="localhost"
+#USAGE flag "-U --user <user>" help="Database user" default="postgres"
+#USAGE flag "-p --port <port>" help="Database port" default="5432"
+#USAGE flag "-i --input <input>" help="Input directory containing dump files" default="tmp/db_dump"
+
+set -e
+
+source "${MISE_PROJECT_ROOT}/.mise-tasks/utils.sh"
+
+export PGPASSWORD="${DB_PASSWORD:-default}"
+
+host="${usage_host}"
+user="${usage_user}"
+port="${usage_port}"
+input_dir="${usage_input}"
+
+dump_file="${input_dir}/db.dump"
+
+if ! pg_isready -h "${host}" -p "${port}" -q; then
+  error "PostgreSQL is not running on ${host}:${port}"
+  if [ "${host}" = "localhost" ]; then
+    info "Run 'mise run db:up' to start local database"
+  fi
+  exit 1
+fi
+
+if [ ! -f "${dump_file}" ]; then
+  error "Dump file not found: ${dump_file}"
+  exit 1
+fi
+
+title "Restoring database from '${dump_file}'"
+info "Host: ${host}:${port}"
+info "User: ${user}"
+
+pg_restore -h "${host}" -p "${port}" -U "${user}" -d postgres --clean --if-exists --create --no-owner -v "${dump_file}"
+
+success "Database restored from '${dump_file}'"
