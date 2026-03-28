@@ -61,12 +61,12 @@ module ProjectsSerializer
       id: job.id,
       package_ecosystem: job.package_ecosystem,
       directory: job.directory,
+      dependency_files: job.dependency_files,
       cron: job.cron,
       enabled: job.enabled,
       next_run_at: relative_time(job.next_run_at),
       last_run_status: job.last_run_status,
       last_executed: relative_time(job.last_executed),
-      last_runtime: distance_in_time(job.last_executed, job.last_finished),
       open_mrs: project.open_merge_requests(package_ecosystem: job.package_ecosystem, directory: job.directory).count,
       last_run_id: job.last_run&.id
     }

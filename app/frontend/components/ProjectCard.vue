@@ -85,19 +85,21 @@ const emit = defineEmits(["delete-request", "sync-request"]);
       </span>
 
       <!-- Admin actions -->
-      <div v-if="isAdmin" class="flex items-center gap-1.5 border-l border-[var(--gl-border-color-default)] pl-4">
+      <div class="flex border-l border-[var(--gl-border-color-default)] pl-4">
         <button
           type="button"
           title="Sync project configuration"
-          class="rounded-[var(--gl-action-border-radius)] border border-[var(--gl-button-confirm-secondary-border-color-default)] px-3 py-1 text-xs font-medium text-[var(--gl-button-confirm-secondary-foreground-color-default)] hover:border-[var(--gl-button-confirm-secondary-border-color-hover)] hover:bg-[var(--gl-button-confirm-secondary-background-color-hover)] hover:text-[var(--gl-button-confirm-secondary-foreground-color-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gl-focus-ring-outer-color)]"
+          :disabled="!isAdmin"
+          class="flex h-7 w-7 items-center justify-center rounded-l-[var(--gl-action-border-radius)] border border-[var(--gl-button-confirm-secondary-border-color-default)] text-[var(--gl-button-confirm-secondary-foreground-color-default)] hover:bg-[var(--gl-button-confirm-secondary-background-color-hover)] hover:text-[var(--gl-button-confirm-secondary-foreground-color-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gl-focus-ring-outer-color)] disabled:cursor-not-allowed disabled:opacity-50"
           @click="emit('sync-request', { projectId: project.id })"
         >
-          Sync
+          <GlIcon name="retry" :size="14" />
         </button>
         <button
           type="button"
           title="Delete project"
-          class="rounded-[var(--gl-action-border-radius)] border border-[var(--gl-button-danger-secondary-border-color-default)] px-3 py-1 text-xs font-medium text-[var(--gl-button-danger-secondary-foreground-color-default)] hover:border-[var(--gl-button-danger-secondary-border-color-hover)] hover:bg-[var(--gl-button-danger-secondary-background-color-hover)] hover:text-[var(--gl-button-danger-secondary-foreground-color-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gl-focus-ring-outer-color)]"
+          :disabled="!isAdmin"
+          class="flex h-7 w-7 items-center justify-center rounded-r-[var(--gl-action-border-radius)] border border-l-0 border-[var(--gl-button-danger-primary-border-color-default)] bg-[var(--gl-button-danger-primary-background-color-default)] text-[var(--gl-button-danger-primary-foreground-color-default)] hover:bg-[var(--gl-button-danger-primary-background-color-hover)] hover:border-[var(--gl-button-danger-primary-border-color-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gl-focus-ring-outer-color)] disabled:cursor-not-allowed disabled:opacity-50"
           @click="
             emit('delete-request', {
               projectId: project.id,
@@ -105,7 +107,7 @@ const emit = defineEmits(["delete-request", "sync-request"]);
             })
           "
         >
-          Delete
+          <GlIcon name="remove" :size="14" />
         </button>
       </div>
     </div>
