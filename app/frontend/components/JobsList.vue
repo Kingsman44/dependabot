@@ -3,6 +3,7 @@ import { shallowRef } from "vue";
 import { jobs as jobsApi } from "~/api";
 import GlAlert from "~/components/gitlab/GlAlert.vue";
 import JobCard from "~/components/JobCard.vue";
+import emptyFolderImg from "~/images/empty-folder.png";
 import { fetch } from "~/utils/api.js";
 
 const props = defineProps({
@@ -52,34 +53,31 @@ async function handleExecute(job) {
       {{ actionAlert.message }}
     </GlAlert>
 
-    <!-- Empty state -->
-    <div
-      v-if="localJobs.length === 0"
-      class="rounded-lg border border-[var(--gl-border-color-default)] px-6 py-10 text-center text-sm text-[var(--gl-text-color-subtle)]"
-    >
-      No update jobs configured for this project.
-    </div>
-
-    <!-- Jobs list -->
-    <template v-else>
-      <div class="rounded-lg border border-[var(--gl-border-color-default)]">
-        <div
-          class="rounded-t-lg border-b border-[var(--gl-border-color-default)] bg-[var(--gl-background-color-subtle)] px-5 py-3 text-xs font-semibold uppercase tracking-wide text-[var(--gl-text-color-subtle)]"
-        >
-          Update jobs
-        </div>
-
-        <ul class="list-none p-0">
-          <JobCard
-            v-for="job in localJobs"
-            :key="job.id"
-            :job="job"
-            :is-admin="isAdmin"
-            @toggle="handleToggle"
-            @execute="handleExecute"
-          />
-        </ul>
+    <div class="rounded-lg border border-[var(--gl-border-color-default)]">
+      <div
+        class="rounded-t-lg border-b border-[var(--gl-border-color-default)] bg-[var(--gl-background-color-subtle)] px-5 py-3 text-xs font-semibold uppercase tracking-wide text-[var(--gl-text-color-subtle)]"
+      >
+        Update jobs
       </div>
-    </template>
+
+      <!-- Empty state -->
+      <div v-if="localJobs.length === 0" class="flex flex-col items-center py-16 text-center">
+        <img :src="emptyFolderImg" class="mb-4 w-32 opacity-60" alt="No update jobs" />
+        <h2 class="text-lg font-semibold text-[var(--gl-text-color-default)]">No update jobs found</h2>
+        <p class="mt-1 text-sm text-[var(--gl-text-color-subtle)]">No update jobs configured for this project.</p>
+      </div>
+
+      <!-- Jobs list -->
+      <ul v-else class="list-none p-0">
+        <JobCard
+          v-for="job in localJobs"
+          :key="job.id"
+          :job="job"
+          :is-admin="isAdmin"
+          @toggle="handleToggle"
+          @execute="handleExecute"
+        />
+      </ul>
+    </div>
   </div>
 </template>
