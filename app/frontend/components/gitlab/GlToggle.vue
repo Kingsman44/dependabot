@@ -31,7 +31,7 @@ function toggle() {
 </script>
 
 <template>
-  <div>
+  <div class="relative">
     <div :class="['inline-flex items-center gap-2', isLoading && 'opacity-50']">
       <span
         v-if="label"
