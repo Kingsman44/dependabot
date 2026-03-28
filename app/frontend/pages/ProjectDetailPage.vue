@@ -2,7 +2,7 @@
 import { inject, onMounted } from "vue";
 import { useProject } from "~/composables/useProject";
 import PageShell from "~/components/PageShell.vue";
-import JobsTable from "~/components/JobsTable.vue";
+import JobsList from "~/components/JobsList.vue";
 import GlLoadingIcon from "~/components/gitlab/GlLoadingIcon.vue";
 import GlAlert from "~/components/gitlab/GlAlert.vue";
 
@@ -51,7 +51,7 @@ onMounted(fetchProject);
       </div>
 
       <!-- Jobs / ecosystems table -->
-      <JobsTable :jobs="project.jobs" :is-admin="isAdmin" :project-id="projectId" />
+      <JobsList :jobs="project.jobs" :is-admin="isAdmin" />
     </template>
   </PageShell>
 </template>
