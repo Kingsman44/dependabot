@@ -1,5 +1,6 @@
 <script setup>
 import { RouterLink } from "vue-router";
+import GlDisclosureDropdown from "~/components/gitlab/GlDisclosureDropdown.vue";
 import GlIcon from "~/components/gitlab/GlIcon.vue";
 import GlToggle from "~/components/gitlab/GlToggle.vue";
 import { iconHref } from "~/utils/icons.js";
@@ -22,19 +23,40 @@ defineProps({
 });
 
 const emit = defineEmits(["toggle", "execute"]);
+
+function dependencyFilesDropdownItems(job) {
+  return [
+    {
+      name: "Monitored dependency files",
+      items: (job.dependencyFiles ?? []).map((file) => ({ text: file }))
+    }
+  ];
+}
 </script>
 
 <template>
   <li
-    class="flex items-center gap-4 border-b border-[var(--gl-border-color-default)] bg-[var(--gl-background-color-default)] px-5 py-4 last:border-b-0"
+    class="flex items-center gap-4 border-b border-[var(--gl-border-color-default)] px-5 py-4 last:border-b-0"
     data-testid="job-entry"
     :data-job-key="`${job.packageEcosystem}-${job.directory}`"
   >
     <!-- Job info -->
     <div :class="['min-w-0 flex-1', !job.enabled && 'opacity-50']">
-      <h2 class="text-sm font-semibold leading-snug text-[var(--gl-text-color-default)]">
-        {{ job.dependencyFiles?.[0] ?? job.packageEcosystem }}
-      </h2>
+      <div class="flex items-center gap-1">
+        <h2 class="text-sm font-semibold leading-snug text-[var(--gl-text-color-default)]">
+          {{ job.dependencyFiles?.[0] ?? job.packageEcosystem }}
+        </h2>
+        <GlDisclosureDropdown
+          v-if="job.dependencyFiles?.length > 0"
+          :items="dependencyFilesDropdownItems(job)"
+          icon="ellipsis_h"
+          no-caret
+          category="tertiary"
+          toggle-text="Show monitored files"
+          text-sr-only
+          fluid-width
+        />
+      </div>
       <p class="text-xs text-[var(--gl-text-color-subtle)]">
         <span>{{ job.cron }}</span>
         <span v-if="job.nextRunAt"> · next run {{ job.nextRunAt }}</span>

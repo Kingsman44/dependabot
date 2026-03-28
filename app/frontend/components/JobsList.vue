@@ -62,25 +62,24 @@ async function handleExecute(job) {
 
     <!-- Jobs list -->
     <template v-else>
-      <!-- Section header -->
-      <div
-        class="border-x border-t border-b border-[var(--gl-border-color-default)] rounded-t-lg bg-[var(--gl-background-color-subtle)] px-5 py-3 text-xs font-semibold uppercase tracking-wide text-[var(--gl-text-color-subtle)]"
-      >
-        Update jobs
-      </div>
+      <div class="rounded-lg border border-[var(--gl-border-color-default)]">
+        <div
+          class="rounded-t-lg border-b border-[var(--gl-border-color-default)] bg-[var(--gl-background-color-subtle)] px-5 py-3 text-xs font-semibold uppercase tracking-wide text-[var(--gl-text-color-subtle)]"
+        >
+          Update jobs
+        </div>
 
-      <ul
-        class="list-none p-0 overflow-hidden border-x border-b border-[var(--gl-border-color-default)] rounded-b-lg bg-[var(--gl-background-color-default)]"
-      >
-        <JobCard
-          v-for="job in localJobs"
-          :key="job.id"
-          :job="job"
-          :is-admin="isAdmin"
-          @toggle="handleToggle"
-          @execute="handleExecute"
-        />
-      </ul>
+        <ul class="list-none p-0">
+          <JobCard
+            v-for="job in localJobs"
+            :key="job.id"
+            :job="job"
+            :is-admin="isAdmin"
+            @toggle="handleToggle"
+            @execute="handleExecute"
+          />
+        </ul>
+      </div>
     </template>
   </div>
 </template>
