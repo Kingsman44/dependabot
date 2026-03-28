@@ -14,7 +14,12 @@
  * @returns {string} absolute URL fragment, e.g. "/assets/icons-abc123.svg#status-success"
  */
 import spriteUrl from "@gitlab/svgs/dist/icons.svg?url";
+import fileIconSpriteUrl from "@gitlab/svgs/dist/file_icons/file_icons.svg?url";
 
 export function iconHref(name) {
   return `${spriteUrl}#${name}`;
+}
+
+export function fileIconHref(name) {
+  return `${fileIconSpriteUrl}#${name}`;
 }

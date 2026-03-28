@@ -3,7 +3,7 @@ import { RouterLink } from "vue-router";
 import GlDisclosureDropdown from "~/components/gitlab/GlDisclosureDropdown.vue";
 import GlIcon from "~/components/gitlab/GlIcon.vue";
 import GlToggle from "~/components/gitlab/GlToggle.vue";
-import { iconHref } from "~/utils/icons.js";
+import { iconHref, fileIconHref } from "~/utils/icons.js";
 
 const STATUS_ICONS = {
   success: { name: "status-success", color: "var(--gl-status-success-icon-color)" },
@@ -11,6 +11,30 @@ const STATUS_ICONS = {
   running: { name: "status-running", color: "var(--gl-status-info-icon-color)" },
   warning: { name: "status-alert", color: "var(--gl-status-warning-icon-color)" },
   never: { name: "status-neutral", color: "var(--gl-status-neutral-icon-color)" }
+};
+
+const ECOSYSTEM_ICONS = {
+  bundler: "ruby",
+  npm: "npm",
+  bun: "javascript",
+  gomod: "go",
+  gradle: "gradle",
+  maven: "java",
+  nuget: "csharp",
+  pip: "python",
+  conda: "python",
+  uv: "python",
+  cargo: "rust",
+  mix: "elixir",
+  swift: "swift",
+  docker: "docker",
+  "docker-compose": "docker",
+  devcontainers: "docker",
+  terraform: "terraform",
+  elm: "elm",
+  gitsubmodule: "git",
+  "dotnet-sdk": "csharp",
+  composer: "json"
 };
 
 function statusIcon(status) {
@@ -32,6 +56,10 @@ function dependencyFilesDropdownItems(job) {
     }
   ];
 }
+
+function ecosystemIcon(ecosystem) {
+  return ECOSYSTEM_ICONS[ecosystem] ?? "file";
+}
 </script>
 
 <template>
@@ -42,7 +70,10 @@ function dependencyFilesDropdownItems(job) {
   >
     <!-- Job info -->
     <div :class="['min-w-0 flex-1', !job.enabled && 'opacity-50']">
-      <div class="flex items-center gap-1">
+      <div class="flex items-center gap-2">
+        <svg class="h-4 w-4 shrink-0" aria-hidden="true">
+          <use :href="fileIconHref(ecosystemIcon(job.packageEcosystem))" />
+        </svg>
         <h2 class="text-sm font-semibold leading-snug text-[var(--gl-text-color-default)]">
           {{ job.dependencyFiles?.[0] ?? job.packageEcosystem }}
         </h2>
