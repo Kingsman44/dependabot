@@ -48,12 +48,18 @@
 #   @return [Project]
 # @!attribute vulnerabilities
 #   @return [Array<Vulnerability>]
+# @!attribute update_runs
+#   @return [Array<Update::Run>]
 class MergeRequest < ApplicationRecord
   array_attribute :vulnerability_severities, :string, default: []
 
   belongs_to :project
 
   has_and_belongs_to_many :vulnerabilities, join_table: :merge_requests_vulnerabilities
+  has_and_belongs_to_many :update_runs,
+                          class_name: "Update::Run",
+                          join_table: :update_runs_merge_requests,
+                          association_foreign_key: :update_run_id
 
   before_save :update_metadata
 

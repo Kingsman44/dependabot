@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2025_12_16_200432) do
+ActiveRecord::Schema[8.1].define(version: 2026_03_28_083421) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -219,6 +219,14 @@ ActiveRecord::Schema[8.1].define(version: 2025_12_16_200432) do
     t.index ["update_job_id"], name: "index_update_runs_on_update_job_id"
   end
 
+  create_table "update_runs_merge_requests", id: false, force: :cascade do |t|
+    t.bigint "merge_request_id", null: false
+    t.bigint "update_run_id", null: false
+    t.index ["merge_request_id"], name: "index_update_runs_merge_requests_on_merge_request_id"
+    t.index ["update_run_id", "merge_request_id"], name: "index_runs_mrs_on_run_id_and_mr_id", unique: true
+    t.index ["update_run_id"], name: "index_update_runs_merge_requests_on_update_run_id"
+  end
+
   create_table "users", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "password_digest", null: false
@@ -276,6 +284,8 @@ ActiveRecord::Schema[8.1].define(version: 2025_12_16_200432) do
   add_foreign_key "update_jobs", "projects"
   add_foreign_key "update_log_entries", "update_runs"
   add_foreign_key "update_runs", "update_jobs"
+  add_foreign_key "update_runs_merge_requests", "merge_requests"
+  add_foreign_key "update_runs_merge_requests", "update_runs"
   add_foreign_key "vulnerability_issues", "projects"
   add_foreign_key "vulnerability_issues", "vulnerabilities"
 end

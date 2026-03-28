@@ -309,6 +309,76 @@ describe Dependabot::MergeRequest::CreateService, :integration do
       end
     end
 
+    context "with update run association" do
+      let(:run) { create(:update_run) }
+      let(:persisted_mr) { create(:merge_request, id: mr.id, iid: mr.iid, project: project) }
+
+      before do
+        persisted_mr
+        RequestStore[:update_run_id] = run.id
+      end
+
+      after do
+        RequestStore[:update_run_id] = nil
+      end
+
+      context "when merge request is created" do
+        let(:existing_mr) { nil }
+
+        it "associates the merge request with the update run" do
+          create_mr
+
+          expect(run.reload.merge_requests).to include(persisted_mr)
+        end
+      end
+
+      context "when merge request is rebased" do
+        let(:create_mr_return) { nil }
+        let(:has_conflicts) { false }
+
+        before do
+          config_entry[:rebase_strategy][:strategy] = "all"
+        end
+
+        it "associates the merge request with the update run" do
+          create_mr
+
+          expect(run.reload.merge_requests).to include(persisted_mr)
+        end
+      end
+
+      context "when merge request is recreated" do
+        let(:create_mr_return) { nil }
+        let(:has_conflicts) { true }
+
+        it "associates the merge request with the update run" do
+          create_mr
+
+          expect(run.reload.merge_requests).to include(persisted_mr)
+        end
+      end
+
+      context "without update run id in RequestStore" do
+        before do
+          RequestStore[:update_run_id] = nil
+        end
+
+        it "does not attempt association" do
+          expect(create_mr).to eq(mr)
+        end
+      end
+
+      context "when merge request record does not exist" do
+        before do
+          persisted_mr.destroy!
+        end
+
+        it "does not raise an error" do
+          expect { create_mr }.not_to raise_error
+        end
+      end
+    end
+
     context "without conflicts and rebase strategy - none" do
       let(:create_mr_return) { nil }
       let(:has_conflicts) { false }
