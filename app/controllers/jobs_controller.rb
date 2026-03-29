@@ -5,8 +5,11 @@ require "active_record/type"
 class JobsController < ApplicationController
   include ProjectsSerializer
 
-  before_action :check_access!
+  before_action :check_access!, except: %i[show runs]
 
+  # Trigger update job
+  #
+  # @return [void]
   def execute
     UpdateRunnerJob.perform_later(job.id)
 
@@ -16,8 +19,9 @@ class JobsController < ApplicationController
     render_alert("Failed to trigger dependency update job: #{e.message}", "danger")
   end
 
-  # :reek:TooManyStatements
+  # Toggle update job enabled/disabled
   #
+  # @return [void]
   def toggle
     enabled = ActiveRecord::Type::Boolean.new.cast(params.require(:enabled))
 
@@ -29,8 +33,22 @@ class JobsController < ApplicationController
     render_alert("Failed to change dependency update state: #{e.message}", "danger")
   end
 
-  def runs
+  # Show update job detail
+  #
+  # @return [void]
+  def show
     project = job.project
+
+    render json: serialize_job(job, project).merge(
+      project_name: project.name,
+      project_id: project.id
+    )
+  end
+
+  # List recent runs for a job
+  #
+  # @return [void]
+  def runs
     runs_scope = job.runs
                     .includes(:merge_requests)
                     .order(created_at: :desc)
@@ -38,8 +56,6 @@ class JobsController < ApplicationController
     pagy, records = pagy(:keyset, runs_scope, limit: 6)
 
     render json: {
-      project: { id: project.id, name: project.name },
-      job: serialize_job(job, project),
       runs: records.map { |run| serialize_recent_run(run) },
       pagination: { has_next_page: pagy.next.present?, end_cursor: pagy.next }
     }

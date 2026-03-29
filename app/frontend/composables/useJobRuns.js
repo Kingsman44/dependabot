@@ -3,41 +3,41 @@ import { computed, shallowRef, readonly } from "vue";
 import { jobs as jobsApi } from "~/api";
 
 /**
- * Composable for fetching a job's detail with paginated runs.
+ * Composable for fetching a job's paginated runs.
  *
  * Uses keyset pagination with a frontend cursor stack to support
  * backward navigation (Previous button).
  *
  * @param {string} jobId
  * @returns {{
- *   data: import('vue').DeepReadonly<import('vue').ShallowRef<object|null>>,
+ *   runs: import('vue').DeepReadonly<import('vue').ShallowRef<Array|null>>,
  *   loading: import('vue').DeepReadonly<import('vue').ShallowRef<boolean>>,
  *   error: import('vue').DeepReadonly<import('vue').ShallowRef<string|null>>,
  *   hasPreviousPage: import('vue').ComputedRef<boolean>,
  *   hasNextPage: import('vue').ComputedRef<boolean>,
  *   endCursor: import('vue').ComputedRef<string|null>,
- *   fetchJobRuns: Function,
+ *   fetchRuns: Function,
  *   goNext: Function,
  *   goPrev: Function,
  *   clearError: Function
  * }}
  */
 export function useJobRuns(jobId) {
-  const _data = shallowRef(null);
+  const _runs = shallowRef(null);
   const _loading = shallowRef(false);
   const _error = shallowRef(null);
   const _cursorStack = shallowRef([]);
   const _currentCursor = shallowRef(null);
   const _pagination = shallowRef({ hasNextPage: false, endCursor: null });
 
-  async function fetchJobRuns(cursor) {
+  async function fetchRuns(cursor) {
     _loading.value = true;
     _error.value = null;
 
     try {
       const params = cursor ? { id: jobId, query: { page: cursor } } : { id: jobId };
       const result = await jobsApi.runs({ params });
-      _data.value = result;
+      _runs.value = result.runs;
       _currentCursor.value = cursor ?? null;
       _pagination.value = {
         hasNextPage: result.pagination?.hasNextPage ?? false,
@@ -55,7 +55,7 @@ export function useJobRuns(jobId) {
     if (!cursor) return;
 
     _cursorStack.value = [..._cursorStack.value, _currentCursor.value];
-    await fetchJobRuns(cursor);
+    await fetchRuns(cursor);
   }
 
   async function goPrev() {
@@ -64,7 +64,7 @@ export function useJobRuns(jobId) {
     const stack = [..._cursorStack.value];
     const previousCursor = stack.pop();
     _cursorStack.value = stack;
-    await fetchJobRuns(previousCursor);
+    await fetchRuns(previousCursor);
   }
 
   function clearError() {
@@ -76,13 +76,13 @@ export function useJobRuns(jobId) {
   const endCursor = computed(() => _pagination.value.endCursor);
 
   return {
-    data: readonly(_data),
+    runs: readonly(_runs),
     loading: readonly(_loading),
     error: readonly(_error),
     hasPreviousPage,
     hasNextPage,
     endCursor,
-    fetchJobRuns,
+    fetchRuns,
     goNext,
     goPrev,
     clearError

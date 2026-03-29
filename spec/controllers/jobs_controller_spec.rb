@@ -68,4 +68,42 @@ describe JobsController, :anonymous_access, :integration, type: :request do
       end
     end
   end
+
+  context "with show action" do
+    it "returns flat job attributes with project_name and project_id", :aggregate_failures do
+      get("/projects/jobs/#{update_job.id}/show", as: :json)
+
+      expect_status(200)
+      body = JSON.parse(response.body, symbolize_names: true)
+
+      expect(body).to include(
+        id: update_job.id,
+        package_ecosystem: update_job.package_ecosystem,
+        directory: update_job.directory,
+        cron: update_job.cron,
+        enabled: update_job.enabled,
+        project_name: project.name,
+        project_id: project.id
+      )
+      expect(body.keys).to include(:dependency_files, :next_run_at, :last_run_status, :last_executed, :open_mrs)
+    end
+  end
+
+  context "with runs action" do
+    let!(:run) { create(:update_run, job: update_job) }
+
+    it "returns only runs and pagination without job or project data", :aggregate_failures do
+      get("/projects/jobs/#{update_job.id}/runs", as: :json)
+
+      expect_status(200)
+      body = JSON.parse(response.body, symbolize_names: true)
+
+      expect(body).to have_key(:runs)
+      expect(body).to have_key(:pagination)
+      expect(body).not_to have_key(:job)
+      expect(body).not_to have_key(:project)
+      expect(body[:runs].first).to include(id: run.id, status: "success")
+      expect(body[:pagination]).to include(:has_next_page, :end_cursor)
+    end
+  end
 end
