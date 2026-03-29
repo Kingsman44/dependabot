@@ -13,7 +13,7 @@ class MergeRequestSyncJob < ApplicationJob
     project = find_project(id: project_id)
 
     run_within_context({ job: "mr_sync", project: project.name, job_id: job_id }) do
-      log(:info, "Triggering merge request synchronization#{" for job #{job_id}" if job_id}...")
+      log(:info, "Triggering merge request synchronization#{" for job ##{job_id}" if job_id}...")
 
       job = project.update_jobs.find_by(id: job_id) if job_id
       mr_search_params = { state: "opened",
@@ -25,7 +25,7 @@ class MergeRequestSyncJob < ApplicationJob
 
       log(:info, "Found #{mrs.size} open merge request(s) for synchronization")
       mrs.each { |mr_instance| process_mr(project_id, mr_instance) }
-      log(:info, "Merge request synchronization completed#{" for job #{job_id}" if job_id}")
+      log(:info, "Merge request synchronization completed#{" for job ##{job_id}" if job_id}")
     end
   end
 
