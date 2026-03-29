@@ -17,16 +17,16 @@ describe JobsController, "#runs", :anonymous_access, :integration, type: :reques
       end
     end
 
-    it "returns job with first page of 6 runs", :aggregate_failures do
+    it "returns first page of 6 runs", :aggregate_failures do
       get("/projects/jobs/#{update_job.id}/runs", as: :json)
 
       expect_status(200)
 
       body = JSON.parse(response.body, symbolize_names: true)
 
-      expect(body[:project]).to include(id: project.id, name: project.name)
-      expect(body[:job][:id]).to eq(update_job.id)
       expect(body[:runs].length).to eq(6)
+      expect(body).not_to have_key(:project)
+      expect(body).not_to have_key(:job)
     end
 
     it "returns runs ordered by most recent first" do
@@ -102,10 +102,10 @@ describe JobsController, "#runs", :anonymous_access, :integration, type: :reques
 
     before { sign_in_as(viewer) }
 
-    it "returns forbidden" do
+    it "allows read-only access" do
       get("/projects/jobs/#{update_job.id}/runs", as: :json)
 
-      expect_status(403)
+      expect_status(200)
     end
   end
 end

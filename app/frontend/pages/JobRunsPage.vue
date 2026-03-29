@@ -7,6 +7,7 @@ import JobCard from "~/components/JobCard.vue";
 import RunCard from "~/components/RunCard.vue";
 import PageShell from "~/components/PageShell.vue";
 import { useJobActions } from "~/composables/useJobActions";
+import { useJobDetail } from "~/composables/useJobDetail";
 import { useJobRuns } from "~/composables/useJobRuns";
 
 const props = defineProps({
@@ -16,8 +17,26 @@ const props = defineProps({
 
 const isAdmin = inject("isAdmin", false);
 
-const { data, loading, error, hasPreviousPage, hasNextPage, endCursor, fetchJobRuns, goNext, goPrev, clearError } =
-  useJobRuns(props.jobId);
+const {
+  job,
+  loading: jobLoading,
+  error: jobError,
+  fetchJobDetail,
+  clearError: clearJobError
+} = useJobDetail(props.jobId);
+
+const {
+  runs,
+  loading: runsLoading,
+  error: runsError,
+  hasPreviousPage,
+  hasNextPage,
+  endCursor,
+  fetchRuns,
+  goNext,
+  goPrev,
+  clearError: clearRunsError
+} = useJobRuns(props.jobId);
 
 const localJob = shallowRef(null);
 
@@ -30,11 +49,19 @@ const { actionAlert, handleToggle, handleExecute } = useJobActions({
   }
 });
 
+const loading = shallowRef(true);
+
 async function loadData() {
-  await fetchJobRuns();
-  if (data.value) {
-    localJob.value = { ...data.value.job };
+  await Promise.all([fetchJobDetail(), fetchRuns()]);
+  if (job.value) {
+    localJob.value = { ...job.value };
   }
+  loading.value = false;
+}
+
+function clearError() {
+  clearJobError();
+  clearRunsError();
 }
 
 onMounted(loadData);
@@ -42,7 +69,7 @@ onMounted(loadData);
 
 <template>
   <PageShell
-    :breadcrumbs="[{ text: data?.project?.name ?? '…', href: `/projects/${projectId}` }, { text: `Job #${jobId}` }]"
+    :breadcrumbs="[{ text: job?.projectName ?? '…', href: `/projects/${projectId}` }, { text: `Job #${jobId}` }]"
   >
     <!-- Loading -->
     <div v-if="loading" class="flex justify-center py-12">
@@ -50,10 +77,12 @@ onMounted(loadData);
     </div>
 
     <!-- Error -->
-    <GlAlert v-else-if="error" variant="danger" @dismiss="clearError">{{ error }}</GlAlert>
+    <GlAlert v-else-if="jobError || runsError" variant="danger" @dismiss="clearError">
+      {{ jobError || runsError }}
+    </GlAlert>
 
     <!-- Content -->
-    <div v-else-if="data">
+    <div v-else-if="localJob && runs">
       <!-- Action alert -->
       <GlAlert v-if="actionAlert" :variant="actionAlert.type" class="mb-4" @dismiss="actionAlert = null">
         {{ actionAlert.message }}
@@ -82,13 +111,13 @@ onMounted(loadData);
         </div>
 
         <!-- Empty state -->
-        <div v-if="data.runs.length === 0" class="px-5 py-8 text-center text-sm text-[var(--gl-text-color-subtle)]">
+        <div v-if="runs.length === 0" class="px-5 py-8 text-center text-sm text-[var(--gl-text-color-subtle)]">
           No recent runs found for this job.
         </div>
 
         <!-- Runs list -->
         <ul v-else class="list-none p-0">
-          <RunCard v-for="run in data.runs" :key="run.id" :run="run" :project-id="projectId" :job-id="jobId" />
+          <RunCard v-for="run in runs" :key="run.id" :run="run" :project-id="projectId" :job-id="jobId" />
         </ul>
       </div>
 
@@ -97,7 +126,7 @@ onMounted(loadData);
         :has-previous-page="hasPreviousPage"
         :has-next-page="hasNextPage"
         :end-cursor="endCursor"
-        :disabled="loading"
+        :disabled="runsLoading"
         class="mt-4"
         @prev="goPrev"
         @next="goNext"

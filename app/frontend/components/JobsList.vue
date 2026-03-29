@@ -8,7 +8,8 @@ import emptyFolderImg from "~/images/empty-folder.png";
 const props = defineProps({
   jobs: { type: Array, required: true },
   isAdmin: { type: Boolean, default: false },
-  projectId: { type: [String, Number], default: null }
+  projectId: { type: [String, Number], default: null },
+  projectName: { type: String, default: null }
 });
 
 const localJobs = shallowRef(props.jobs.map((j) => ({ ...j })));
@@ -52,6 +53,7 @@ const { actionAlert, handleToggle, handleExecute } = useJobActions({
           :job="job"
           :is-admin="isAdmin"
           :project-id="projectId"
+          :project-name="projectName"
           @toggle="handleToggle"
           @execute="handleExecute"
         />

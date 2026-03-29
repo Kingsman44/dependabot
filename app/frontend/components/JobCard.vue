@@ -3,6 +3,7 @@ import { RouterLink } from "vue-router";
 import GlDisclosureDropdown from "~/components/gitlab/GlDisclosureDropdown.vue";
 import GlIcon from "~/components/gitlab/GlIcon.vue";
 import GlToggle from "~/components/gitlab/GlToggle.vue";
+import { prefetchJobDetail } from "~/composables/useJobDetail";
 import { iconHref, fileIconHref } from "~/utils/icons.js";
 
 const STATUS_ICONS = {
@@ -41,11 +42,12 @@ function statusIcon(status) {
   return STATUS_ICONS[status] ?? STATUS_ICONS.never;
 }
 
-defineProps({
+const props = defineProps({
   job: { type: Object, required: true },
   isAdmin: { type: Boolean, default: false },
   compact: { type: Boolean, default: false },
-  projectId: { type: [String, Number], default: null }
+  projectId: { type: [String, Number], default: null },
+  projectName: { type: String, default: null }
 });
 
 const emit = defineEmits(["toggle", "execute"]);
@@ -61,6 +63,14 @@ function dependencyFilesDropdownItems(job) {
 
 function ecosystemIcon(ecosystem) {
   return ECOSYSTEM_ICONS[ecosystem] ?? "file";
+}
+
+function runsRoute(job) {
+  return { name: "jobRuns", params: { projectId: props.projectId, jobId: job.id } };
+}
+
+function cacheJobDetail(job) {
+  prefetchJobDetail({ ...job, projectName: props.projectName, projectId: props.projectId });
 }
 </script>
 
@@ -99,8 +109,9 @@ function ecosystemIcon(ecosystem) {
         <template v-if="!compact && projectId">
           <span class="mx-1.5 text-[var(--gl-text-color-disabled)]">|</span>
           <RouterLink
-            :to="{ name: 'jobRuns', params: { projectId, jobId: job.id } }"
+            :to="runsRoute(job)"
             class="text-[var(--gl-text-color-link)] hover:underline"
+            @click="cacheJobDetail(job)"
             >Recent runs</RouterLink
           >
         </template>
