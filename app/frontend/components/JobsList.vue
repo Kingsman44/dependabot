@@ -1,49 +1,26 @@
 <script setup>
 import { shallowRef } from "vue";
-import { jobs as jobsApi } from "~/api";
 import GlAlert from "~/components/gitlab/GlAlert.vue";
 import JobCard from "~/components/JobCard.vue";
+import { useJobActions } from "~/composables/useJobActions";
 import emptyFolderImg from "~/images/empty-folder.png";
-import { fetch } from "~/utils/api.js";
 
 const props = defineProps({
   jobs: { type: Array, required: true },
-  isAdmin: { type: Boolean, default: false }
+  isAdmin: { type: Boolean, default: false },
+  projectId: { type: [String, Number], default: null }
 });
 
 const localJobs = shallowRef(props.jobs.map((j) => ({ ...j })));
-const actionAlert = shallowRef(null);
 
-async function handleToggle(job, enabled) {
-  actionAlert.value = null;
-  await fetch({
-    apiMethod: jobsApi.toggle,
-    requestArgs: {
-      params: { id: job.id },
-      data: { enabled }
-    },
-    alert: actionAlert,
-    onSuccess: (data) => {
-      localJobs.value = localJobs.value.map((j) => (j.id === job.id ? { ...j, enabled } : j));
-      actionAlert.value = data;
-    }
-  });
+function updateJob(id, patch) {
+  localJobs.value = localJobs.value.map((j) => (j.id === id ? { ...j, ...patch } : j));
 }
 
-async function handleExecute(job) {
-  actionAlert.value = null;
-  await fetch({
-    apiMethod: jobsApi.execute,
-    requestArgs: {
-      params: { id: job.id }
-    },
-    alert: actionAlert,
-    onSuccess: (data) => {
-      localJobs.value = localJobs.value.map((j) => (j.id === job.id ? { ...j, lastRunStatus: "running" } : j));
-      actionAlert.value = data;
-    }
-  });
-}
+const { actionAlert, handleToggle, handleExecute } = useJobActions({
+  onToggle: (id, enabled) => updateJob(id, { enabled }),
+  onExecute: (id) => updateJob(id, { lastRunStatus: "running" })
+});
 </script>
 
 <template>
@@ -74,6 +51,7 @@ async function handleExecute(job) {
           :key="job.id"
           :job="job"
           :is-admin="isAdmin"
+          :project-id="projectId"
           @toggle="handleToggle"
           @execute="handleExecute"
         />

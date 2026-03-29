@@ -51,7 +51,7 @@ onMounted(fetchProject);
       </div>
 
       <!-- Jobs / ecosystems table -->
-      <JobsList :jobs="project.jobs" :is-admin="isAdmin" />
+      <JobsList :jobs="project.jobs" :is-admin="isAdmin" :project-id="project.id" />
     </div>
   </PageShell>
 </template>
