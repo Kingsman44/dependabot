@@ -50,11 +50,11 @@ class ProjectsController < ApplicationController
   #
   # @return [void]
   def update
-    project = find_project(id: params.require(:id))
-    updated_project = Dependabot::Projects::Creator.call(project.name, access_token: project.gitlab_access_token)
-    Cron::JobSync.call(updated_project)
+    id = params.require(:id)
+    ProjectConfigurationSyncJob.perform_later(id)
+    MergeRequestSyncJob.perform_later(id)
 
-    notify_response(:success, "Project synced successfully!")
+    notify_response(:success, "Triggered project configuration and merge request synchronization!")
   rescue StandardError => e
     notify_response(:error, e.message)
   end
