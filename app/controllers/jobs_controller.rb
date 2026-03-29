@@ -5,8 +5,11 @@ require "active_record/type"
 class JobsController < ApplicationController
   include ProjectsSerializer
 
-  before_action :check_access!
+  before_action :check_access!, except: %i[runs]
 
+  # Trigger update job
+  #
+  # @return [void]
   def execute
     UpdateRunnerJob.perform_later(job.id)
 
@@ -16,8 +19,9 @@ class JobsController < ApplicationController
     render_alert("Failed to trigger dependency update job: #{e.message}", "danger")
   end
 
-  # :reek:TooManyStatements
+  # Toggle update job enabled/disabled
   #
+  # @return [void]
   def toggle
     enabled = ActiveRecord::Type::Boolean.new.cast(params.require(:enabled))
 
@@ -29,6 +33,9 @@ class JobsController < ApplicationController
     render_alert("Failed to change dependency update state: #{e.message}", "danger")
   end
 
+  # List recent runs for a job
+  #
+  # @return [void]
   def runs
     project = job.project
     runs_scope = job.runs
