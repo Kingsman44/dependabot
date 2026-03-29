@@ -51,8 +51,8 @@ class ProjectsController < ApplicationController
   # @return [void]
   def update
     id = params.require(:id)
-    ProjectConfigurationSyncJob.perform_later(id)
-    MergeRequestSyncJob.perform_later(id)
+    State::ProjectConfigurationSyncJob.perform_later(id)
+    State::MergeRequestSyncJob.perform_later(id)
 
     notify_response(:success, "Triggered project configuration and merge request synchronization!")
   rescue StandardError => e
