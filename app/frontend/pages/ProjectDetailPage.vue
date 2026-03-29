@@ -21,7 +21,7 @@ onMounted(fetchProject);
 </script>
 
 <template>
-  <PageShell :breadcrumbs="[{ text: 'Projects', href: '/projects' }, { text: project ? project.name : '…' }]">
+  <PageShell :breadcrumbs="[{ text: project ? project.name : '…' }]">
     <!-- Loading -->
     <div v-if="loading" class="flex justify-center py-12">
       <GlLoadingIcon size="lg" />

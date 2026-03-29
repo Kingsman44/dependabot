@@ -42,11 +42,7 @@ onMounted(loadData);
 
 <template>
   <PageShell
-    :breadcrumbs="[
-      { text: 'Projects', href: '/projects' },
-      { text: data?.project?.name ?? '…', href: `/projects/${projectId}` },
-      { text: `Job #${jobId}` }
-    ]"
+    :breadcrumbs="[{ text: data?.project?.name ?? '…', href: `/projects/${projectId}` }, { text: `Job #${jobId}` }]"
   >
     <!-- Loading -->
     <div v-if="loading" class="flex justify-center py-12">
