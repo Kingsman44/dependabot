@@ -34,6 +34,7 @@ Rails.application.routes.draw do
     resources :jobs, only: [], export: true do
       put "execute", on: :member
       put "toggle", on: :member
+      get "runs", on: :member
     end
 
     resources :runs, only: [], export: true do

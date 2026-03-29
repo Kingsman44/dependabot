@@ -11,7 +11,7 @@ import { iconHref } from "~/utils/icons.js";
  *   The last entry is always treated as the current page (no link, aria-current).
  */
 defineProps({
-  breadcrumbs: { type: Array, default: () => [{ text: "Projects" }] }
+  breadcrumbs: { type: Array, default: () => [] }
 });
 </script>
 
