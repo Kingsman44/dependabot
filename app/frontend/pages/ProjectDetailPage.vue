@@ -21,7 +21,7 @@ onMounted(fetchProject);
 </script>
 
 <template>
-  <PageShell :breadcrumbs="[{ text: 'Projects', href: '/projects' }, { text: project ? project.name : '…' }]">
+  <PageShell :breadcrumbs="[{ text: project ? project.name : '…' }]">
     <!-- Loading -->
     <div v-if="loading" class="flex justify-center py-12">
       <GlLoadingIcon size="lg" />
@@ -51,7 +51,7 @@ onMounted(fetchProject);
       </div>
 
       <!-- Jobs / ecosystems table -->
-      <JobsList :jobs="project.jobs" :is-admin="isAdmin" />
+      <JobsList :jobs="project.jobs" :is-admin="isAdmin" :project-id="project.id" />
     </div>
   </PageShell>
 </template>

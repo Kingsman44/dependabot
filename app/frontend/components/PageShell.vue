@@ -11,7 +11,7 @@ import { iconHref } from "~/utils/icons.js";
  * @slot default — page-specific content rendered inside the content box, below the breadcrumbs
  */
 defineProps({
-  breadcrumbs: { type: Array, default: () => [{ text: "Projects" }] }
+  breadcrumbs: { type: Array, default: () => [] }
 });
 
 const isAdmin = inject("isAdmin", false);

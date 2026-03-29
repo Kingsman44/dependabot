@@ -43,7 +43,9 @@ function statusIcon(status) {
 
 defineProps({
   job: { type: Object, required: true },
-  isAdmin: { type: Boolean, default: false }
+  isAdmin: { type: Boolean, default: false },
+  compact: { type: Boolean, default: false },
+  projectId: { type: [String, Number], default: null }
 });
 
 const emit = defineEmits(["toggle", "execute"]);
@@ -90,7 +92,18 @@ function ecosystemIcon(ecosystem) {
       </div>
       <p class="text-xs text-[var(--gl-text-color-subtle)]">
         <span>{{ job.cron }}</span>
-        <span v-if="job.nextRunAt"> · next run {{ job.nextRunAt }}</span>
+        <template v-if="job.nextRunAt">
+          <span class="mx-1.5 text-[var(--gl-text-color-disabled)]">|</span>
+          <span>next run {{ job.nextRunAt }}</span>
+        </template>
+        <template v-if="!compact && projectId">
+          <span class="mx-1.5 text-[var(--gl-text-color-disabled)]">|</span>
+          <RouterLink
+            :to="{ name: 'jobRuns', params: { projectId, jobId: job.id } }"
+            class="text-[var(--gl-text-color-link)] hover:underline"
+            >Recent runs</RouterLink
+          >
+        </template>
       </p>
     </div>
 
@@ -99,6 +112,7 @@ function ecosystemIcon(ecosystem) {
       <div :class="['flex items-center gap-4', !job.enabled && 'opacity-50']">
         <!-- Last run status + time -->
         <span
+          v-if="!compact"
           class="flex items-center gap-1.5 text-xs text-[var(--gl-text-color-subtle)]"
           :title="job.lastExecuted ?? 'Never run'"
         >
@@ -109,7 +123,7 @@ function ecosystemIcon(ecosystem) {
           />
           <RouterLink
             v-if="job.lastExecuted && job.lastRunId !== null"
-            :to="{ name: 'run', params: { runId: job.lastRunId } }"
+            :to="{ name: 'run', params: { projectId, jobId: job.id, runId: job.lastRunId } }"
             class="text-[var(--gl-text-color-link)] hover:underline"
             >{{ job.lastExecuted }}</RouterLink
           >

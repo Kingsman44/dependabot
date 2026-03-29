@@ -142,19 +142,40 @@ defineExpose({ open, close });
               {{ item.name }}
             </div>
             <ul class="m-0 list-none p-0" role="group">
-              <li
-                v-for="(groupItem, gIndex) in item.items"
-                :key="gIndex"
-                role="menuitem"
-                class="cursor-pointer px-4 py-2 text-sm text-[var(--gl-text-color-default)] hover:bg-[var(--gl-background-color-subtle)]"
-                @click="handleAction(groupItem)"
-              >
-                {{ groupItem.text }}
+              <li v-for="(groupItem, gIndex) in item.items" :key="gIndex" role="menuitem">
+                <a
+                  v-if="groupItem.href"
+                  :href="groupItem.href"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="block px-4 py-2 text-sm text-[var(--gl-text-color-default)] hover:bg-[var(--gl-background-color-subtle)]"
+                  @click="close"
+                >
+                  {{ groupItem.text }}
+                </a>
+                <div
+                  v-else
+                  class="cursor-pointer px-4 py-2 text-sm text-[var(--gl-text-color-default)] hover:bg-[var(--gl-background-color-subtle)]"
+                  @click="handleAction(groupItem)"
+                >
+                  {{ groupItem.text }}
+                </div>
               </li>
             </ul>
           </template>
 
           <!-- Plain item -->
+          <a
+            v-else-if="item.href"
+            :href="item.href"
+            target="_blank"
+            rel="noopener noreferrer"
+            role="menuitem"
+            class="block px-4 py-2 text-sm text-[var(--gl-text-color-default)] hover:bg-[var(--gl-background-color-subtle)]"
+            @click="close"
+          >
+            {{ item.text }}
+          </a>
           <div
             v-else
             role="menuitem"
