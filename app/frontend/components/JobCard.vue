@@ -3,7 +3,6 @@ import { RouterLink } from "vue-router";
 import GlDisclosureDropdown from "~/components/gitlab/GlDisclosureDropdown.vue";
 import GlIcon from "~/components/gitlab/GlIcon.vue";
 import GlToggle from "~/components/gitlab/GlToggle.vue";
-import { prefetchJobDetail } from "~/composables/useJobDetail";
 import { iconHref, fileIconHref } from "~/utils/icons.js";
 
 const STATUS_ICONS = {
@@ -68,10 +67,6 @@ function ecosystemIcon(ecosystem) {
 function runsRoute(job) {
   return { name: "jobRuns", params: { projectId: props.projectId, jobId: job.id } };
 }
-
-function cacheJobDetail(job) {
-  prefetchJobDetail({ ...job, projectName: props.projectName, projectId: props.projectId });
-}
 </script>
 
 <template>
@@ -108,10 +103,7 @@ function cacheJobDetail(job) {
         </template>
         <template v-if="!compact && projectId">
           <span class="mx-1.5 text-[var(--gl-text-color-disabled)]">|</span>
-          <RouterLink
-            :to="runsRoute(job)"
-            class="text-[var(--gl-text-color-link)] hover:underline"
-            @click="cacheJobDetail(job)"
+          <RouterLink :to="runsRoute(job)" class="text-[var(--gl-text-color-link)] hover:underline"
             >Recent runs</RouterLink
           >
         </template>
