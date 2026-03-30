@@ -47,7 +47,7 @@ Rails.application.configure do
       description: "Delete expired dependency update execution log entries"
     },
     state_sync: {
-      cron: "every day",
+      cron: AppConfig.integrated? ? "every day" : "every 3 hours",
       class: "State::GlobalSyncJob",
       description: "Sync merge request state and project configuration state"
     }
