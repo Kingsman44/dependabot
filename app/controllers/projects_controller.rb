@@ -50,7 +50,7 @@ class ProjectsController < ApplicationController
   #
   # @return [void]
   def update
-    id = params.require(:id)
+    id = params.require(:id).to_i
     State::ProjectConfigurationSyncJob.perform_later(id)
     State::MergeRequestSyncJob.perform_later(id)
 
