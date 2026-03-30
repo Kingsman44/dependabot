@@ -44,22 +44,43 @@ module Dependabot
       # Save webhook if dependabot url is configured
       #
       # @return [void]
-      def save_webhook
+      def handle_webhook
         return unless AppConfig.dependabot_url && AppConfig.create_project_hook
+        return delete_webhook if config.blank? && hook_id
+        return update_webhook if hook_id
 
-        # Update webhook_id if hook exists on Gitlab but not in local database
-        hook_id = project.webhook_id || Gitlab::WebhookFinder.find(project_name)
-        if hook_id
-          return project.webhook_id = Gitlab::Hooks::Updater.call(
-            project_name,
-            default_branch: default_branch,
-            webhook_id: hook_id
-          )
-        end
-
-        project.webhook_id = Gitlab::Hooks::Creator.call(project_name, default_branch: default_branch)
+        create_webhook
       rescue Gitlab::Error::Forbidden => e
         log_error(e)
+      end
+
+      # Create webhook for projects with configuration
+      #
+      # @return [void]
+      def create_webhook
+        return unless config
+
+        project.webhook_id = Gitlab::Hooks::Creator.call(project_name, default_branch: default_branch)
+      end
+
+      # Update existing webhook
+      #
+      # @return [void]
+      def update_webhook
+        project.webhook_id = Gitlab::Hooks::Updater.call(
+          project_name,
+          default_branch: default_branch,
+          webhook_id: hook_id
+        )
+      end
+
+      # Delete webhook from upstream
+      #
+      # @return [void]
+      def delete_webhook
+        Gitlab::Hooks::Remover.call(project_name, hook_id)
+
+        project.webhook_id = nil
       end
 
       # Save project
@@ -141,6 +162,15 @@ module Dependabot
 
           { forked_from_id: id, forked_from_name: name }
         end
+      end
+
+      # Webhook id
+      #
+      # @return [Integer, nil] Webhook ID if exists, otherwise nil
+      def hook_id
+        return @hook_id if defined?(@hook_id)
+
+        @hook_id = project.webhook_id || Gitlab::WebhookFinder.find(project_name)
       end
 
       alias_method :validate_project_exists, :gitlab_project
