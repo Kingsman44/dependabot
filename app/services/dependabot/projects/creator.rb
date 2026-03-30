@@ -52,7 +52,7 @@ module Dependabot
       #
       # @return [void]
       def delete_webhook
-        return unless gitlab_hook_id || internal_webhook_id
+        return unless internal_webhook_id || gitlab_hook_id
 
         log(:debug, "Deleting webhook for project #{project_name}")
         [gitlab_hook_id, internal_webhook_id].compact.uniq.each do |hook_id|
