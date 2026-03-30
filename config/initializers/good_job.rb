@@ -37,14 +37,19 @@ Rails.application.configure do
       enabled_by_default: -> { CredentialsConfig.github_access_token.present? }
     },
     dynamic_job_scheduler: {
-      cron: "*/30 * * * * *",
+      cron: "every 30 seconds",
       class: "DynamicJobSchedulerJob",
       description: "Schedule dependency update jobs based on their cron expressions"
     },
     log_entry_cleanup: {
-      cron: "0 */2 * * *",
+      cron: "every 2 hours",
       class: "LogEntryCleanupJob",
       description: "Delete expired dependency update execution log entries"
+    },
+    state_sync: {
+      cron: "every 1 day",
+      class: "State::GlobalSyncJob",
+      description: "Sync merge request state and project configuration state"
     }
   }
 end
