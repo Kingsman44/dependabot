@@ -21,7 +21,7 @@ module Gitlab
 
     attr_reader :project_name, :branch
 
-    # Check branch existance
+    # Check branch existence
     #
     # @return [Boolean]
     def branch_exists?
