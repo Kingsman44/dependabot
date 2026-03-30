@@ -33,7 +33,7 @@ export const mocks = {
   registerProject: (projectName: string) => {
     return {
       projectName,
-      definitions: [{ name: "project" }, { name: "hook" }, { name: "set_hook" }, { name: "raw_config" }]
+      definitions: [{ name: "project" }, { name: "set_hook" }, { name: "raw_config" }]
     };
   },
   updateDependencies: (projectName: string) => {
