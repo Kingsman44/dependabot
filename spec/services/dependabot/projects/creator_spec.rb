@@ -25,7 +25,6 @@ describe Dependabot::Projects::Creator, :integration do
   let(:branch) { "master" }
   let(:hook_id) { Faker::Number.number(digits: 10) }
   let(:upstream_hook_id) { hook_id }
-  let(:config_exists?) { true }
   let(:config_entry) { project.configuration.entry(package_ecosystem: "bundler") }
   let(:registries) { project.configuration.registries }
   let(:archived) { false }
@@ -131,6 +130,22 @@ describe Dependabot::Projects::Creator, :integration do
               default_branch: branch,
               webhook_id: hook_id
             )
+          end
+        end
+
+        context "with removed configuration" do
+          before do
+            allow(Gitlab::Hooks::Remover).to receive(:call)
+            allow(gitlab).to receive(:file_contents).and_raise(Dependabot::MissingConfigurationError)
+          end
+
+          it "removes webhook and webhook id" do
+            project.webhook_id = hook_id
+            project.configuration = nil
+            project.save!
+
+            create_project
+            expect(Gitlab::Hooks::Remover).to have_received(:call).with(project.name, webhook_id: hook_id)
           end
         end
       end
