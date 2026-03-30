@@ -4,7 +4,7 @@ module Dependabot
   module Projects
     # Create or update Project
     #
-    class Creator < ApplicationService
+    class Creator < ApplicationService # rubocop:disable Metrics/ClassLength
       def initialize(project_name, access_token: nil, config: nil)
         @access_token = access_token
         @config = config
@@ -41,9 +41,10 @@ module Dependabot
       # @return [void]
       def handle_webhook
         return unless AppConfig.dependabot_url && AppConfig.create_project_hook
+        return project.webhook_id = create_webhook if project.new_record?
         return delete_webhook if config.blank?
 
-        update_or_create_webhook
+        project.webhook_id = update_or_create_webhook
       rescue Gitlab::Error::Forbidden => e
         log_error(e)
       end
@@ -56,7 +57,7 @@ module Dependabot
 
         log(:debug, "Deleting webhook for project #{project_name}")
         [gitlab_hook_id, internal_webhook_id].compact.uniq.each do |hook_id|
-          Gitlab::Hooks::Remover.call(project_name, hook_id)
+          Gitlab::Hooks::Remover.call(project_name, webhook_id: hook_id)
         rescue Gitlab::Error::NotFound
           log(:debug, "Webhook for project #{project_name} not found!")
         rescue Gitlab::Error::Forbidden => e
@@ -70,12 +71,20 @@ module Dependabot
       #
       # @return [void]
       def update_or_create_webhook
-        return if internal_webhook_id == gitlab_hook_id
-        return Gitlab::Hooks::Creator.call(project_name, default_branch: default_branch) unless internal_webhook_id
+        return internal_webhook_id if internal_webhook_id == gitlab_hook_id
+        return create_webhook if internal_webhook_id.blank?
+        return gitlab_hook_id if gitlab_hook_id.present?
 
-        project.webhook_id = Gitlab::Hooks::Updater.call(project_name,
-                                                         default_branch: default_branch,
-                                                         webhook_id: internal_webhook_id)
+        Gitlab::Hooks::Updater.call(project_name,
+                                    default_branch: default_branch,
+                                    webhook_id: internal_webhook_id)
+      rescue Gitlab::Error::NotFound
+        # If webhook was not found, it means it was deleted manually, so we create a new one
+        create_webhook
+      end
+
+      def create_webhook
+        Gitlab::Hooks::Creator.call(project_name, default_branch: default_branch)
       end
 
       # Save project

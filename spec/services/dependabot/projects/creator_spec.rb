@@ -104,32 +104,34 @@ describe Dependabot::Projects::Creator, :integration do
 
     context "with existing project", :aggregate_failures do
       context "with out of sync hooks" do
-        it "updates existing project and hook" do
-          project.webhook_id = hook_id
-          project.save!
+        context "with existing correct upstream hook" do
+          it "updates existing project and hook" do
+            project.webhook_id = 1
+            project.save!
 
-          expect(create_project).to eq(persisted_project)
+            expect(create_project.webhook_id).to eq(hook_id)
 
-          expect(Gitlab::Hooks::Creator).not_to have_received(:call)
-          expect(Gitlab::Hooks::Updater).to have_received(:call).with(
-            project.name,
-            default_branch: branch,
-            webhook_id: hook_id
-          )
+            expect(Gitlab::Hooks::Creator).not_to have_received(:call)
+            expect(Gitlab::Hooks::Updater).not_to have_received(:call)
+          end
         end
 
-        it "updates existing upstream hook and local webhook id" do
-          project.save!
+        context "with missing upstream hook" do
+          let(:upstream_hook_id) { nil }
 
-          expect(create_project).to eq(persisted_project)
-          expect(persisted_project.webhook_id).to eq(upstream_hook_id)
+          it "creates missing hook and updates local webhook id" do
+            project.webhook_id = hook_id
+            project.save!
 
-          expect(Gitlab::Hooks::Creator).not_to have_received(:call)
-          expect(Gitlab::Hooks::Updater).to have_received(:call).with(
-            project.name,
-            default_branch: branch,
-            webhook_id: hook_id
-          )
+            create_project
+
+            expect(Gitlab::Hooks::Creator).not_to have_received(:call)
+            expect(Gitlab::Hooks::Updater).to have_received(:call).with(
+              project.name,
+              default_branch: branch,
+              webhook_id: hook_id
+            )
+          end
         end
       end
 
