@@ -26,7 +26,7 @@ module Dependabot
           return
         end
 
-        save_webhook
+        handle_webhook
         save_project
       end
 
