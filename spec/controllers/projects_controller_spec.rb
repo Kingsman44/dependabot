@@ -8,7 +8,7 @@ describe ProjectsController, :anonymous_access, :integration, type: :request do
 
   context "with #all route" do
     it "sorts by name descending", :aggregate_failures do
-      api_get("/projects/all.json", { active: "false", sort_by: "name", sort_direction: "desc" })
+      get("/projects/all", params: { active: "false", sort_by: "name", sort_direction: "desc" }, as: :json)
 
       expect_status(200)
       names = response.parsed_body["projects"].pluck("name")
@@ -16,13 +16,13 @@ describe ProjectsController, :anonymous_access, :integration, type: :request do
     end
 
     it "accepts created_at sort", :aggregate_failures do
-      api_get("/projects/all.json", { active: "false", sort_by: "created_at", sort_direction: "asc" })
+      get("/projects/all.json", params: { active: "false", sort_by: "created_at", sort_direction: "asc" }, as: :json)
 
       expect_status(200)
     end
 
     it "ignores invalid sort_by values" do
-      api_get("/projects/all.json", { active: "false", sort_by: "drop_table" })
+      get("/projects/all", params: { active: "false", sort_by: "drop_table" }, as: :json)
 
       expect_status(200)
     end
@@ -30,7 +30,7 @@ describe ProjectsController, :anonymous_access, :integration, type: :request do
 
   context "with #show route" do
     it "returns project detail as JSON", :aggregate_failures do
-      api_get("/projects/#{project.id}")
+      get("/projects/#{project.id}", as: :json)
 
       expect_status(200)
     end
@@ -38,19 +38,17 @@ describe ProjectsController, :anonymous_access, :integration, type: :request do
 
   context "with #update route" do
     before do
-      allow(Dependabot::Projects::Creator).to receive(:call).and_return(updated_project)
-      allow(Cron::JobSync).to receive(:call)
+      allow(State::ProjectConfigurationSyncJob).to receive(:perform_later)
+      allow(State::MergeRequestSyncJob).to receive(:perform_later)
     end
 
     it "triggers project sync" do
-      api_put("/projects/#{project.id}")
+      put("/projects/#{project.id}", as: :json)
 
       expect_status(200)
-      expect_json(message: "Project synced successfully!", type: "success")
-      expect(Dependabot::Projects::Creator).to have_received(:call).with(
-        project.name, access_token: project.gitlab_access_token
-      )
-      expect(Cron::JobSync).to have_received(:call).with(updated_project)
+      expect_json(message: "Triggered project configuration and merge request synchronization!", type: "success")
+      expect(State::ProjectConfigurationSyncJob).to have_received(:perform_later).with(project.id)
+      expect(State::MergeRequestSyncJob).to have_received(:perform_later).with(project.id)
     end
 
     context "with non-admin user", :with_auth do
@@ -59,7 +57,7 @@ describe ProjectsController, :anonymous_access, :integration, type: :request do
       before { sign_in_as(viewer) }
 
       it "returns forbidden" do
-        api_put("/projects/#{project.id}")
+        put("/projects/#{project.id}", as: :json)
 
         expect_status(403)
       end
@@ -73,7 +71,7 @@ describe ProjectsController, :anonymous_access, :integration, type: :request do
       before { sign_in_as(viewer) }
 
       it "returns forbidden" do
-        api_post("/projects", { project_name: "test/project" })
+        post("/projects", params: { project_name: "test/project" }, as: :json)
 
         expect_status(403)
       end
@@ -87,7 +85,7 @@ describe ProjectsController, :anonymous_access, :integration, type: :request do
       before { sign_in_as(viewer) }
 
       it "returns forbidden" do
-        api_delete("/projects/#{project.id}")
+        delete("/projects/#{project.id}", as: :json)
 
         expect_status(403)
       end
