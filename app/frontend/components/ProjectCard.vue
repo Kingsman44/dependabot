@@ -1,6 +1,7 @@
 <script setup>
 import { RouterLink } from "vue-router";
 import GlIcon from "~/components/gitlab/GlIcon.vue";
+import GlPopover from "~/components/gitlab/GlPopover.vue";
 import { iconHref } from "~/utils/icons.js";
 
 const STATUS_ICONS = {
@@ -87,17 +88,20 @@ const emit = defineEmits(["delete-request", "sync-request"]);
       <!-- Admin actions -->
       <div class="flex border-l border-[var(--gl-border-color-default)] pl-4">
         <button
+          :id="`sync-btn-${project.id}`"
           type="button"
-          title="Sync project configuration"
-          :disabled="!isAdmin"
           class="flex h-7 w-7 items-center justify-center rounded-l-[var(--gl-action-border-radius)] border border-[var(--gl-button-confirm-secondary-border-color-default)] text-[var(--gl-button-confirm-secondary-foreground-color-default)] hover:bg-[var(--gl-button-confirm-secondary-background-color-hover)] hover:text-[var(--gl-button-confirm-secondary-foreground-color-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gl-focus-ring-outer-color)] disabled:cursor-not-allowed disabled:opacity-50"
+          :disabled="!isAdmin"
           @click="emit('sync-request', { projectId: project.id })"
         >
           <GlIcon name="retry" :size="14" />
         </button>
+        <GlPopover :target="`sync-btn-${project.id}`" placement="top">
+          Trigger project configuration and merge request state sync job
+        </GlPopover>
         <button
+          :id="`delete-btn-${project.id}`"
           type="button"
-          title="Delete project"
           :disabled="!isAdmin"
           class="flex h-7 w-7 items-center justify-center rounded-r-[var(--gl-action-border-radius)] border border-l-0 border-[var(--gl-button-danger-primary-border-color-default)] bg-[var(--gl-button-danger-primary-background-color-default)] text-[var(--gl-button-danger-primary-foreground-color-default)] hover:bg-[var(--gl-button-danger-primary-background-color-hover)] hover:border-[var(--gl-button-danger-primary-border-color-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gl-focus-ring-outer-color)] disabled:cursor-not-allowed disabled:opacity-50"
           @click="
@@ -109,6 +113,7 @@ const emit = defineEmits(["delete-request", "sync-request"]);
         >
           <GlIcon name="remove" :size="14" />
         </button>
+        <GlPopover :target="`delete-btn-${project.id}`" placement="top"> Delete project </GlPopover>
       </div>
     </div>
   </li>
