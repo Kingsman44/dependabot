@@ -6,17 +6,17 @@ module Dependabot
     #
     class Creator < ApplicationService
       def initialize(project_name, access_token: nil, config: nil)
-        @project_name = project_name
         @access_token = access_token
         @config = config
+        @project_name = project_name.tap do |name|
+          raise ArgumentError, "Project name must be full path of the project" if name.match?(/^\d+$/)
+        end
       end
 
       # Create or update existing project
       #
-      # @return [Project] response info
+      # @return [Project, nil] response info
       def call
-        validate_project_name_provided
-
         Gitlab::ClientWithRetry.client_access_token = access_token if access_token
 
         validate_project_exists
@@ -32,55 +32,50 @@ module Dependabot
 
       private
 
-      attr_reader :project_name, :access_token
+      delegate :webhook_id, to: :project, prefix: :internal
 
-      # Validate project name and not project id is provided
-      #
-      # @return [void]
-      def validate_project_name_provided
-        raise ArgumentError, "Project name must be full path of the project" if project_name.match?(/^\d+$/)
-      end
+      attr_reader :project_name, :access_token
 
       # Save webhook if dependabot url is configured
       #
       # @return [void]
       def handle_webhook
         return unless AppConfig.dependabot_url && AppConfig.create_project_hook
-        return delete_webhook if config.blank? && hook_id
-        return update_webhook if hook_id
+        return delete_webhook if config.blank?
 
-        create_webhook
+        update_or_create_webhook
       rescue Gitlab::Error::Forbidden => e
         log_error(e)
-      end
-
-      # Create webhook for projects with configuration
-      #
-      # @return [void]
-      def create_webhook
-        return unless config
-
-        project.webhook_id = Gitlab::Hooks::Creator.call(project_name, default_branch: default_branch)
-      end
-
-      # Update existing webhook
-      #
-      # @return [void]
-      def update_webhook
-        project.webhook_id = Gitlab::Hooks::Updater.call(
-          project_name,
-          default_branch: default_branch,
-          webhook_id: hook_id
-        )
       end
 
       # Delete webhook from upstream
       #
       # @return [void]
       def delete_webhook
-        Gitlab::Hooks::Remover.call(project_name, hook_id)
+        return unless gitlab_hook_id || internal_webhook_id
+
+        log(:debug, "Deleting webhook for project #{project_name}")
+        [gitlab_hook_id, internal_webhook_id].compact.uniq.each do |hook_id|
+          Gitlab::Hooks::Remover.call(project_name, hook_id)
+        rescue Gitlab::Error::NotFound
+          log(:debug, "Webhook for project #{project_name} not found!")
+        rescue Gitlab::Error::Forbidden => e
+          log_error(e)
+        end
 
         project.webhook_id = nil
+      end
+
+      # Update existing webhook
+      #
+      # @return [void]
+      def update_or_create_webhook
+        return if internal_webhook_id == gitlab_hook_id
+        return Gitlab::Hooks::Creator.call(project_name, default_branch: default_branch) unless internal_webhook_id
+
+        project.webhook_id = Gitlab::Hooks::Updater.call(project_name,
+                                                         default_branch: default_branch,
+                                                         webhook_id: internal_webhook_id)
       end
 
       # Save project
@@ -102,15 +97,13 @@ module Dependabot
       #
       # @return [void]
       def update_configuration
-        if project.configuration
-          project.configuration.assign_attributes(
-            updates: config.updates,
-            registries: config.registries,
-            forked: config.forked
-          )
-        else
-          project.configuration = config
-        end
+        return project.configuration = config unless project.configuration
+
+        project.configuration.assign_attributes(
+          updates: config.updates,
+          registries: config.registries,
+          forked: config.forked
+        )
       end
 
       # Existing project
@@ -156,21 +149,20 @@ module Dependabot
       #
       # @return [Hash]
       def forked_from
-        @forked_from ||= begin
-          id = gitlab_project.to_h.dig("forked_from_project", "id")
-          name = gitlab_project.to_h.dig("forked_from_project", "path_with_namespace")
+        return @forked_from if defined?(@forked_from)
 
-          { forked_from_id: id, forked_from_name: name }
-        end
+        id = gitlab_project.to_h.dig("forked_from_project", "id")
+        name = gitlab_project.to_h.dig("forked_from_project", "path_with_namespace")
+        @forked_from = { forked_from_id: id, forked_from_name: name }
       end
 
-      # Webhook id
+      # Webhook id from gitlab if exists
       #
       # @return [Integer, nil] Webhook ID if exists, otherwise nil
-      def hook_id
-        return @hook_id if defined?(@hook_id)
+      def gitlab_hook_id
+        return @gitlab_hook_id if defined?(@gitlab_hook_id)
 
-        @hook_id = project.webhook_id || Gitlab::WebhookFinder.find(project_name)
+        @gitlab_hook_id = Gitlab::WebhookFinder.find(project_name)
       end
 
       alias_method :validate_project_exists, :gitlab_project
