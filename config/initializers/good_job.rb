@@ -42,12 +42,12 @@ Rails.application.configure do
       description: "Schedule dependency update jobs based on their cron expressions"
     },
     log_entry_cleanup: {
-      cron: "every 2 hours",
+      cron: "every day",
       class: "LogEntryCleanupJob",
       description: "Delete expired dependency update execution log entries"
     },
     state_sync: {
-      cron: "every 1 day",
+      cron: "every day",
       class: "State::GlobalSyncJob",
       description: "Sync merge request state and project configuration state"
     }
