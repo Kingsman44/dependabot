@@ -21,7 +21,7 @@ module Dependabot
 
         private
 
-        # Associate persisted merge request record with current update run
+        # Associate persisted merge request record with current update run and job
         #
         # @return [void]
         def associate_with_update_run
@@ -33,6 +33,7 @@ module Dependabot
 
           run = ::Update::Run.find(run_id)
           run.merge_requests << persisted_mr unless run.merge_requests.exists?(persisted_mr.id)
+          persisted_mr.update!(update_job_id: run.update_job_id) if persisted_mr.update_job_id != run.update_job_id
         end
       end
     end

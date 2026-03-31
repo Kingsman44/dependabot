@@ -19,5 +19,6 @@ FactoryBot.define do
     web_url { "mr-url" }
 
     project
+    job { nil }
   end
 end

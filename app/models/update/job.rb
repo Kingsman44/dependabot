@@ -23,11 +23,14 @@ module Update
   #   @return [Project]
   # @!attribute runs
   #   @return [Array<Update::Run>]
+  # @!attribute merge_requests
+  #   @return [Array<MergeRequest>]
   class Job < ApplicationRecord
     array_attribute :dependency_files, :string, default: []
 
     belongs_to :project
     has_many :runs, dependent: :destroy, foreign_key: :update_job_id, inverse_of: :job
+    has_many :merge_requests, dependent: :nullify, foreign_key: :update_job_id, inverse_of: :job
 
     validates! :package_ecosystem, :directory, :cron, presence: true
 

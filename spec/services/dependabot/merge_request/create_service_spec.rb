@@ -330,6 +330,12 @@ describe Dependabot::MergeRequest::CreateService, :integration do
 
           expect(run.reload.merge_requests).to include(persisted_mr)
         end
+
+        it "sets the job on the merge request" do
+          create_mr
+
+          expect(persisted_mr.reload.job).to eq(run.job)
+        end
       end
 
       context "when merge request is rebased" do
