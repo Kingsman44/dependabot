@@ -105,6 +105,11 @@ export default defineConfig({
           { text: "Rake tasks", link: "/administration/rake.html" },
           { text: "Background jobs", link: "/administration/background-jobs.html" }
         ]
+      },
+      {
+        text: "Development",
+        collapsible: true,
+        items: [{ text: "Group updates", link: "/development/group-updates.html" }]
       }
     ]
   },
