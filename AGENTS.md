@@ -127,7 +127,12 @@ config/
 ├── schemas/               # JSON schemas for validation (dependabot, github)
 └── vite.json              # Vite-Ruby configuration
 db/                        # Database migrations and schema
-lib/tasks/                 # Rake tasks (release, CI, data migration, API docs)
+├── migrate/               # Standard ActiveRecord schema migrations
+└── background_migrate/    # Background data migrations (run post-deploy via BackgroundMigrationJob)
+lib/
+├── generators/            # Custom Rails generators
+│   └── background_migration/  # `bin/rails generate background_migration NAME`
+└── tasks/                 # Rake tasks (release, CI, data migration, API docs)
 spec/                      # RSpec tests (mirrors app/ structure)
 ├── api/                   # API endpoint specs
 ├── controllers/           # Controller specs
@@ -135,6 +140,7 @@ spec/                      # RSpec tests (mirrors app/ structure)
 ├── factories/             # FactoryBot factory definitions
 ├── fixture/               # Test fixtures
 ├── frontend/              # Frontend component specs
+├── generators/            # Rails generator specs
 ├── jobs/                  # Background job specs
 ├── models/                # Model specs
 ├── services/              # Service specs
@@ -160,6 +166,7 @@ Frequently used commands:
 - `bundle exec rubocop`: Ruby lint (auto-fix: `bundle exec rubocop -a`)
 - `bundle exec reek --force-exclusion --single-line --sort-by=smelliness`: Ruby code smell detection
 - `bundle exec rake db:create db:migrate db:schema:dump`: database setup
+- `bin/rails generate background_migration NAME`: generates a background migration in `db/background_migrate/`
 
 ### Frontend
 
