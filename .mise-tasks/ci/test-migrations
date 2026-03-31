@@ -19,6 +19,9 @@ cp release/tmp/local_secret.txt tmp/local_secret.txt
 info "** Running migrations **"
 bundle exec rake "db:migrate"
 
+info "** Running background migrations **"
+bundle exec rake "background_tasks:run_background_migrations"
+
 info "** Validate no migrations are pending **"
 bundle exec rake "db:abort_if_pending_migrations"
 
