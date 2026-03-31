@@ -1,18 +1,22 @@
 <script setup>
 import { shallowRef } from "vue";
 import GlAlert from "~/components/gitlab/GlAlert.vue";
+import GlToggle from "~/components/gitlab/GlToggle.vue";
 import JobCard from "~/components/JobCard.vue";
 import { useJobActions } from "~/composables/useJobActions";
+import { useProjectActions } from "~/composables/useProjectActions";
 import emptyFolderImg from "~/images/empty-folder.png";
 
 const props = defineProps({
   jobs: { type: Array, required: true },
   isAdmin: { type: Boolean, default: false },
   projectId: { type: [String, Number], default: null },
-  projectName: { type: String, default: null }
+  projectName: { type: String, default: null },
+  projectEnabled: { type: Boolean, default: true }
 });
 
 const localJobs = shallowRef(props.jobs.map((j) => ({ ...j })));
+const localProjectEnabled = shallowRef(props.projectEnabled);
 
 function updateJob(id, patch) {
   localJobs.value = localJobs.value.map((j) => (j.id === id ? { ...j, ...patch } : j));
@@ -22,6 +26,16 @@ const { actionAlert, handleToggle, handleExecute } = useJobActions({
   onToggle: (id, enabled) => updateJob(id, { enabled }),
   onExecute: (id) => updateJob(id, { lastRunStatus: "running" })
 });
+
+const { actionAlert: projectToggleAlert, handleToggle: handleProjectToggle } = useProjectActions({
+  onToggle: (_, enabled) => {
+    localProjectEnabled.value = enabled;
+  }
+});
+
+function onProjectToggle(enabled) {
+  handleProjectToggle({ id: props.projectId }, enabled);
+}
 </script>
 
 <template>
@@ -31,11 +45,31 @@ const { actionAlert, handleToggle, handleExecute } = useJobActions({
       {{ actionAlert.message }}
     </GlAlert>
 
+    <!-- Project toggle alert -->
+    <GlAlert
+      v-if="projectToggleAlert"
+      :variant="projectToggleAlert.type"
+      class="mb-4"
+      @dismiss="projectToggleAlert = null"
+    >
+      {{ projectToggleAlert.message }}
+    </GlAlert>
+
     <div class="rounded-lg border border-[var(--gl-border-color-default)]">
       <div
-        class="rounded-t-lg border-b border-[var(--gl-border-color-default)] bg-[var(--gl-background-color-subtle)] px-5 py-3 text-xs font-semibold uppercase tracking-wide text-[var(--gl-text-color-subtle)]"
+        class="flex items-center justify-between rounded-t-lg border-b border-[var(--gl-border-color-default)] bg-[var(--gl-background-color-subtle)] px-5 py-3"
       >
-        Update jobs
+        <span class="text-xs font-semibold uppercase tracking-wide text-[var(--gl-text-color-subtle)]">
+          Update jobs
+        </span>
+
+        <GlToggle
+          :model-value="localProjectEnabled"
+          :disabled="!isAdmin"
+          label="Enabled"
+          label-position="left"
+          @update:model-value="onProjectToggle($event)"
+        />
       </div>
 
       <!-- Empty state -->
@@ -54,6 +88,7 @@ const { actionAlert, handleToggle, handleExecute } = useJobActions({
           :is-admin="isAdmin"
           :project-id="projectId"
           :project-name="projectName"
+          :project-enabled="localProjectEnabled"
           @toggle="handleToggle"
           @execute="handleExecute"
         />

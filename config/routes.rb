@@ -27,6 +27,7 @@ Rails.application.routes.draw do
 
   resources :projects, only: %i[show create update destroy], export: true do
     get "all", on: :collection, export: true
+    put "toggle", on: :member, export: true
   end
 
   # Keep projects scope without requiring specific project id
