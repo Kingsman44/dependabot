@@ -1,4 +1,4 @@
-#syntax=docker/dockerfile:1.22-labs
+#syntax=docker/dockerfile:1.23-labs
 
 ARG BASE_IMAGE=registry.gitlab.com/dependabot-gitlab/core-images/core:latest
 ARG DOCKER_VERSION=29.3.1
