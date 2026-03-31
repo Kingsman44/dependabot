@@ -101,6 +101,45 @@ RSpec.describe DynamicJobSchedulerJob, type: :job do
     end
   end
 
+  context "when project is disabled" do
+    let(:disabled_project) { create(:project, jobs_enabled: false) }
+
+    before do
+      disabled_project.update!(enabled: false)
+      create(:update_job, project: disabled_project, enabled: true, next_run_at: 1.hour.ago)
+    end
+
+    it "does not schedule jobs for disabled projects" do
+      job.perform_now(disabled_project.id)
+
+      expect(UpdateRunnerJob).not_to have_received(:perform_later)
+    end
+  end
+
+  context "when project is disabled in global run" do
+    let(:disabled_project) { create(:project, jobs_enabled: false) }
+    let(:enabled_project) { create(:project, jobs_enabled: false) }
+
+    let!(:disabled_project_job) do
+      create(:update_job, project: disabled_project, enabled: true, next_run_at: 1.hour.ago)
+    end
+
+    let!(:enabled_project_job) do
+      create(:update_job, project: enabled_project, enabled: true, next_run_at: 1.hour.ago)
+    end
+
+    before do
+      disabled_project.update!(enabled: false)
+    end
+
+    it "only schedules jobs for enabled projects" do
+      job.perform_now
+
+      expect(UpdateRunnerJob).to have_received(:perform_later).with(enabled_project_job.id)
+      expect(UpdateRunnerJob).not_to have_received(:perform_later).with(disabled_project_job.id)
+    end
+  end
+
   context "with multiple jobs at different times", :aggregate_failures, :integration do
     before do
       create(:update_job, project: project, enabled: true, next_run_at: 2.hours.ago)

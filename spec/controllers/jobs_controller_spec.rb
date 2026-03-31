@@ -83,9 +83,21 @@ describe JobsController, :anonymous_access, :integration, type: :request do
         cron: update_job.cron,
         enabled: update_job.enabled,
         project_name: project.name,
-        project_id: project.id
+        project_id: project.id,
+        project_enabled: project.enabled
       )
       expect(body.keys).to include(:dependency_files, :next_run_at, :last_run_status, :last_executed, :open_mrs)
+    end
+
+    context "when project is disabled" do
+      before { project.update!(enabled: false) }
+
+      it "returns project_enabled as false" do
+        get("/projects/jobs/#{update_job.id}/show", as: :json)
+
+        body = JSON.parse(response.body, symbolize_names: true)
+        expect(body[:project_enabled]).to be(false)
+      end
     end
   end
 

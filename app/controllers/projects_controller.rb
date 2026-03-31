@@ -3,7 +3,7 @@
 class ProjectsController < ApplicationController
   include ProjectsSerializer
 
-  before_action :check_access!, only: %i[create update destroy]
+  before_action :check_access!, only: %i[create update destroy toggle]
 
   # Return project detail as JSON
   #
@@ -67,6 +67,20 @@ class ProjectsController < ApplicationController
     Dependabot::Projects::Remover.call(project)
 
     notify_response(:success, "Project deleted successfully!")
+  rescue StandardError => e
+    notify_response(:error, e.message)
+  end
+
+  # Toggle project enabled/disabled
+  #
+  # @return [void]
+  def toggle
+    enabled = ActiveRecord::Type::Boolean.new.cast(params.require(:enabled))
+    project = Project.find(params.require(:id))
+
+    project.update!(enabled: enabled)
+    log(:info, "Set project '#{project.id}' state: enabled=#{enabled}")
+    notify_response(:success, "Successfully #{enabled ? 'enabled' : 'disabled'} dependency updates for project!")
   rescue StandardError => e
     notify_response(:error, e.message)
   end

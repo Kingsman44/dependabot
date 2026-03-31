@@ -46,7 +46,8 @@ const props = defineProps({
   isAdmin: { type: Boolean, default: false },
   compact: { type: Boolean, default: false },
   projectId: { type: [String, Number], default: null },
-  projectName: { type: String, default: null }
+  projectName: { type: String, default: null },
+  projectEnabled: { type: Boolean, default: true }
 });
 
 const emit = defineEmits(["toggle", "execute"]);
@@ -76,12 +77,17 @@ function runsRoute(job) {
     :data-job-key="`${job.packageEcosystem}-${job.directory}`"
   >
     <!-- Job info -->
-    <div :class="['min-w-0 flex-1', !job.enabled && 'opacity-50']">
+    <div class="min-w-0 flex-1">
       <div class="flex items-center gap-2">
-        <svg class="h-4 w-4 shrink-0" aria-hidden="true">
+        <svg :class="['h-4 w-4 shrink-0', (!job.enabled || !projectEnabled) && 'opacity-50']" aria-hidden="true">
           <use :href="fileIconHref(ecosystemIcon(job.packageEcosystem))" />
         </svg>
-        <h2 class="text-sm font-semibold leading-snug text-[var(--gl-text-color-default)]">
+        <h2
+          :class="[
+            'text-sm font-semibold leading-snug text-[var(--gl-text-color-default)]',
+            (!job.enabled || !projectEnabled) && 'opacity-50'
+          ]"
+        >
           {{ job.dependencyFiles?.[0] ?? job.packageEcosystem }}
         </h2>
         <GlDisclosureDropdown
@@ -93,9 +99,10 @@ function runsRoute(job) {
           toggle-text="Show monitored files"
           text-sr-only
           fluid-width
+          :toggle-class="(!job.enabled || !projectEnabled) && 'opacity-50'"
         />
       </div>
-      <p class="text-xs text-[var(--gl-text-color-subtle)]">
+      <p :class="['text-xs text-[var(--gl-text-color-subtle)]', (!job.enabled || !projectEnabled) && 'opacity-50']">
         <span>{{ job.cron }}</span>
         <template v-if="job.nextRunAt">
           <span class="mx-1.5 text-[var(--gl-text-color-disabled)]">|</span>
@@ -112,7 +119,7 @@ function runsRoute(job) {
 
     <!-- Right side: status + meta + actions -->
     <div class="flex shrink-0 items-center gap-4">
-      <div :class="['flex items-center gap-4', !job.enabled && 'opacity-50']">
+      <div :class="['flex items-center gap-4', (!job.enabled || !projectEnabled) && 'opacity-50']">
         <!-- Last run status + time -->
         <span
           v-if="!compact"
@@ -150,7 +157,7 @@ function runsRoute(job) {
           type="button"
           data-testid="execute-job-button"
           title="Execute job"
-          :disabled="!job.enabled || job.lastRunStatus === 'running' || !isAdmin"
+          :disabled="!job.enabled || !projectEnabled || job.lastRunStatus === 'running' || !isAdmin"
           class="flex h-7 w-7 items-center justify-center rounded-[var(--gl-action-border-radius)] border border-[var(--gl-text-color-default)] text-[var(--gl-text-color-default)] hover:bg-[var(--gl-background-color-subtle)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gl-focus-ring-outer-color)] disabled:cursor-not-allowed disabled:opacity-50"
           @click="emit('execute', job)"
         >
@@ -160,7 +167,7 @@ function runsRoute(job) {
         <div class="leading-[0]" title="Enable/disable dependency updates">
           <GlToggle
             :model-value="job.enabled"
-            :disabled="!isAdmin"
+            :disabled="!isAdmin || !projectEnabled"
             label="Enabled"
             label-position="hidden"
             @update:model-value="emit('toggle', job, $event)"

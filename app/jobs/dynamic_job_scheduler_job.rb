@@ -37,6 +37,7 @@ class DynamicJobSchedulerJob < ApplicationJob
   # @return [ActiveRecord::Relation<Update::Job>]
   def schedulable_jobs
     (project_id ? Update::Job.where(project_id: project_id) : Update::Job)
+      .joins(:project).where(project: { enabled: true })
       .where(enabled: true)
       .where(next_run_at: ..Time.zone.now)
       .order(:next_run_at)

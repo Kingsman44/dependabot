@@ -33,6 +33,8 @@ describe ProjectsController, :anonymous_access, :integration, type: :request do
       get("/projects/#{project.id}", as: :json)
 
       expect_status(200)
+      body = JSON.parse(response.body, symbolize_names: true)
+      expect(body).to include(enabled: true)
     end
   end
 
@@ -86,6 +88,44 @@ describe ProjectsController, :anonymous_access, :integration, type: :request do
 
       it "returns forbidden" do
         delete("/projects/#{project.id}", as: :json)
+
+        expect_status(403)
+      end
+    end
+  end
+
+  context "with #toggle route" do
+    context "with enabled param set to true" do
+      before do
+        project.update!(enabled: false)
+        put("/projects/#{project.id}/toggle", params: { enabled: true })
+      end
+
+      it "enables project", :aggregate_failures do
+        expect_status(200)
+        expect(project.reload.enabled).to be(true)
+      end
+    end
+
+    context "with enabled param set to false" do
+      before do
+        project.update!(enabled: true)
+        put("/projects/#{project.id}/toggle", params: { enabled: false })
+      end
+
+      it "disables project", :aggregate_failures do
+        expect_status(200)
+        expect(project.reload.enabled).to be(false)
+      end
+    end
+
+    context "with non-admin user", :with_auth do
+      let(:viewer) { create(:user, role: "viewer") }
+
+      before { sign_in_as(viewer) }
+
+      it "returns forbidden" do
+        put("/projects/#{project.id}/toggle", params: { enabled: true })
 
         expect_status(403)
       end
