@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_03_31_104941) do
+ActiveRecord::Schema[8.1].define(version: 2026_03_31_231000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -132,6 +132,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_31_104941) do
     t.string "target_branch"
     t.string "target_project_id"
     t.string "update_from"
+    t.bigint "update_job_id"
     t.string "update_to"
     t.datetime "updated_at", null: false
     t.text "vulnerability_severities", default: [], array: true
@@ -139,6 +140,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_31_104941) do
     t.index ["project_id", "state", "vulnerability_severities"], name: "index_mrs_on_project_state_severities"
     t.index ["project_id"], name: "index_merge_requests_on_project_id"
     t.index ["state", "package_ecosystem", "directory", "iid"], name: "idx_on_state_package_ecosystem_directory_iid_5eeb018a82"
+    t.index ["update_job_id"], name: "index_merge_requests_on_update_job_id"
   end
 
   create_table "merge_requests_vulnerabilities", id: false, force: :cascade do |t|
@@ -279,6 +281,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_31_104941) do
 
   add_foreign_key "configurations", "projects"
   add_foreign_key "merge_requests", "projects"
+  add_foreign_key "merge_requests", "update_jobs"
   add_foreign_key "merge_requests_vulnerabilities", "merge_requests"
   add_foreign_key "merge_requests_vulnerabilities", "vulnerabilities"
   add_foreign_key "sessions", "users"
