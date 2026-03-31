@@ -50,10 +50,13 @@
 #   @return [Array<Vulnerability>]
 # @!attribute update_runs
 #   @return [Array<Update::Run>]
+# @!attribute job
+#   @return [Update::Job]
 class MergeRequest < ApplicationRecord
   array_attribute :vulnerability_severities, :string, default: []
 
   belongs_to :project
+  belongs_to :job, class_name: "Update::Job", foreign_key: :update_job_id, optional: true, inverse_of: :merge_requests
 
   has_and_belongs_to_many :vulnerabilities, join_table: :merge_requests_vulnerabilities
   has_and_belongs_to_many :update_runs,
