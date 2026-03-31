@@ -24,6 +24,8 @@
 #   @return [String]
 # @!attribute web_url
 #   @return [String]
+# @!attribute enabled
+#   @return [Boolean]
 # @!attribute webhook_id
 #   @return [Integer]
 # @!attribute merge_requests

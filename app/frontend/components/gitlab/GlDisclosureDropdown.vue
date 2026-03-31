@@ -28,7 +28,8 @@ defineProps({
   fluidWidth: { type: Boolean, default: false },
   category: { type: String, default: "primary" },
   variant: { type: String, default: "default" },
-  textSrOnly: { type: Boolean, default: false }
+  textSrOnly: { type: Boolean, default: false },
+  toggleClass: { type: [String, Array, Object], default: "" }
 });
 
 const emit = defineEmits(["shown", "hidden", "action"]);
@@ -103,7 +104,8 @@ defineExpose({ open, close });
         category === 'tertiary'
           ? 'border-transparent bg-transparent px-2 py-1 text-[var(--gl-text-color-default)] hover:bg-[var(--gl-background-color-strong)]'
           : 'border border-[var(--gl-button-default-secondary-border-color-default)] bg-[var(--gl-background-color-default)] px-3 py-1.5 text-[var(--gl-text-color-default)] hover:bg-[var(--gl-background-color-subtle)]',
-        'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gl-focus-ring-outer-color)]'
+        'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gl-focus-ring-outer-color)]',
+        toggleClass
       ]"
       @click.stop="toggle"
     >

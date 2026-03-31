@@ -27,6 +27,7 @@ module ProjectsSerializer
       id: project.id,
       name: project.name,
       web_url: project.web_url,
+      enabled: project.enabled,
       last_run_status: project.last_run_status,
       last_update_run_at: relative_time(project.last_update_run_at),
       job_count: project.update_jobs.size,
@@ -44,6 +45,7 @@ module ProjectsSerializer
       id: project.id,
       name: project.name,
       web_url: project.web_url,
+      enabled: project.enabled,
       last_run_status: project.last_run_status,
       jobs: project.update_jobs
             .order(directory: :asc, package_ecosystem: :asc)

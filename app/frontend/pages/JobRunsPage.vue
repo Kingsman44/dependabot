@@ -49,12 +49,15 @@ const { actionAlert, handleToggle, handleExecute } = useJobActions({
   }
 });
 
+const projectEnabled = shallowRef(true);
+
 const loading = shallowRef(true);
 
 async function loadData() {
   await Promise.all([fetchJobDetail(), fetchRuns()]);
   if (job.value) {
     localJob.value = { ...job.value };
+    projectEnabled.value = job.value.projectEnabled ?? true;
   }
   loading.value = false;
 }
@@ -95,6 +98,7 @@ onMounted(loadData);
             v-if="localJob"
             :job="localJob"
             :is-admin="isAdmin"
+            :project-enabled="projectEnabled"
             compact
             @toggle="handleToggle"
             @execute="handleExecute"

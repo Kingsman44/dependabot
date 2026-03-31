@@ -41,7 +41,8 @@ class JobsController < ApplicationController
 
     render json: serialize_job(job, project).merge(
       project_name: project.name,
-      project_id: project.id
+      project_id: project.id,
+      project_enabled: project.enabled
     )
   end
 

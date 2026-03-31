@@ -1,11 +1,12 @@
 <script setup>
-import { shallowRef } from "vue";
+import { shallowRef, watch } from "vue";
 
 import { projects as projectsApi } from "~/api";
 import GlAlert from "~/components/gitlab/GlAlert.vue";
 import GlLoadingIcon from "~/components/gitlab/GlLoadingIcon.vue";
 import GlPagination from "~/components/gitlab/GlPagination.vue";
 import ProjectCard from "~/components/ProjectCard.vue";
+import { useProjectActions } from "~/composables/useProjectActions";
 import emptyFolderImg from "~/images/empty-folder.png";
 import { fetch } from "~/utils/api.js";
 
@@ -34,6 +35,22 @@ const props = defineProps({
 
 const emit = defineEmits(["dismiss-error", "paginate", "delete-request", "sync-done"]);
 const syncAlert = shallowRef(null);
+const localProjects = shallowRef(props.projects.map((p) => ({ ...p })));
+
+watch(
+  () => props.projects,
+  (newProjects) => {
+    localProjects.value = newProjects.map((p) => ({ ...p }));
+  }
+);
+
+function updateProject(id, patch) {
+  localProjects.value = localProjects.value.map((p) => (p.id === id ? { ...p, ...patch } : p));
+}
+
+const { actionAlert: toggleAlert, handleToggle } = useProjectActions({
+  onToggle: (id, enabled) => updateProject(id, { enabled })
+});
 
 async function onSyncRequest({ projectId }) {
   syncAlert.value = null;
@@ -54,6 +71,11 @@ async function onSyncRequest({ projectId }) {
     <!-- Sync action alert -->
     <GlAlert v-if="syncAlert" :variant="syncAlert.type" class="mb-4" @dismiss="syncAlert = null">
       {{ syncAlert.message }}
+    </GlAlert>
+
+    <!-- Toggle action alert -->
+    <GlAlert v-if="toggleAlert" :variant="toggleAlert.type" class="mb-4" @dismiss="toggleAlert = null">
+      {{ toggleAlert.message }}
     </GlAlert>
 
     <!-- Error from fetch -->
@@ -78,12 +100,13 @@ async function onSyncRequest({ projectId }) {
           class="list-none p-0 border-t border-[var(--gl-border-color-default)] bg-[var(--gl-background-color-default)]"
         >
           <ProjectCard
-            v-for="project in projects"
+            v-for="project in localProjects"
             :key="project.id"
             :project="project"
             :is-admin="isAdmin"
             @delete-request="emit('delete-request', $event)"
             @sync-request="onSyncRequest"
+            @toggle="handleToggle"
           />
         </ul>
 
