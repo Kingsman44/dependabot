@@ -155,7 +155,7 @@ RSpec.describe DynamicJobSchedulerJob, type: :job do
   end
 
   context "without project scoped run" do
-    let(:enabled_jobs) { Update::Job.where(id: [job_to_run.id, job_not_to_run.id]) }
+    let(:enabled_jobs) { Update::Job.joins(:project).where(id: [job_to_run.id, job_not_to_run.id]) }
 
     let!(:job_to_run) do
       create(:update_job, project: project, enabled: true, next_run_at: 1.hour.ago)
@@ -166,8 +166,9 @@ RSpec.describe DynamicJobSchedulerJob, type: :job do
     end
 
     before do
+      allow(Update::Job).to receive(:joins).and_call_original
+      allow(Update::Job).to receive(:joins).with(:project).and_return(enabled_jobs)
       allow(Update::Job).to receive(:where).and_call_original
-      allow(Update::Job).to receive(:where).with(enabled: true).and_return(enabled_jobs)
     end
 
     it "queries all jobs without project scope" do
