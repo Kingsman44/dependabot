@@ -161,11 +161,6 @@ module Dependabot
 
         Operations::VulnerabilityIssueCreation.call(project, updated_dependency, config_entry)
         Operations::ObsoleteVulnerabilityIssueCleanup.call(project, updated_dependency, config_entry)
-        # skip obsolete mr cleanup if
-        # * limit was reached, because it's possible that open mr exists if overall limit got reduced
-        # * unknown error occurred, which could lead to closing open mr
-        return if result
-
         Operations::ObsoleteMrCleanup.call(project, updated_dependency, updated_dependency.directory)
       end
 
