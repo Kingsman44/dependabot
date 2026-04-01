@@ -591,6 +591,13 @@
                     true
                   ]
                 },
+                "on-failed-pipeline": {
+                  "type": "boolean",
+                  "description": "Rebase merge request when last pipeline has failed status.",
+                  "examples": [
+                    true
+                  ]
+                },
                 "with-assignee": {
                   "type": "string",
                   "description": "Define specific assignee that allows to automatically rebase merge request.",

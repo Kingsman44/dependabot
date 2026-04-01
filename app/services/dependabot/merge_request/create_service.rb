@@ -85,7 +85,7 @@ module Dependabot
       # @return [void]
       def update_mr
         return log(:info, "  #{skip_mr_update_message}") unless update_mr?
-        return rebase_mr unless recreate || mr.to_h["has_conflicts"]
+        return rebase_mr unless recreate || conflicts?
 
         Dependabot::PullRequestUpdater.new(
           credentials: credentials,
@@ -237,7 +237,7 @@ module Dependabot
         base = "skipping merge request #{mr.web_url.bright} update"
         reason = if rebase_none?
                    "rebase strategy is set to #{'none'.bold}"
-                 elsif !(rebase_auto? && mr["has_conflicts"])
+                 elsif !(rebase_auto? && conflicts?)
                    "mr has no conflicts and rebase strategy is set to #{'auto'.bold}"
                  else
                    "mr is up to date"
@@ -271,7 +271,35 @@ module Dependabot
       #
       # @return [Boolean]
       def update_mr?
-        recreate || rebase_all? || (mr["has_conflicts"] && !rebase_none?)
+        recreate || rebase_all? || (conflicts? && !rebase_none?) || rebase_on_failed_pipeline?
+      end
+
+      # Rebase when last pipeline has failed and mr has no conflicts
+      #
+      # @return [Boolean]
+      def rebase_on_failed_pipeline?
+        on_failed_pipeline? && pipeline_failed? && !conflicts?
+      end
+
+      # Check if mr has conflicts
+      #
+      # @return [Boolean]
+      def conflicts?
+        mr["has_conflicts"]
+      end
+
+      # Check if on-failed-pipeline option is enabled
+      #
+      # @return [Boolean]
+      def on_failed_pipeline?
+        config_entry.dig(:rebase_strategy, :on_failed_pipeline)
+      end
+
+      # Check if last pipeline of mr has failed status
+      #
+      # @return [Boolean]
+      def pipeline_failed?
+        mr.to_h.dig("head_pipeline", "status") == "failed"
       end
 
       # Skip auto approve
