@@ -2,6 +2,7 @@
 import { onMounted, shallowRef } from "vue";
 import { runs as runsApi } from "~/api";
 import EmptyState from "~/components/EmptyState.vue";
+import GlLoadingIcon from "~/components/gitlab/GlLoadingIcon.vue";
 import GlToggle from "~/components/gitlab/GlToggle.vue";
 
 const props = defineProps({
@@ -20,11 +21,13 @@ const LEVEL_CLASSES = {
 };
 
 const showDebug = shallowRef(false);
+const loading = shallowRef(true);
 const logs = shallowRef([]);
 
 async function fetchLogs(level = 1) {
   const data = await runsApi.logs({ query: { id: props.runId, level } });
   logs.value = data;
+  loading.value = false;
 }
 async function handleToggle(enabled) {
   await fetchLogs(enabled ? 0 : 1);
@@ -57,9 +60,14 @@ onMounted(() => fetchLogs(showDebug.value ? 0 : 1));
       />
     </div>
 
+    <!-- Loading -->
+    <div v-if="loading" class="flex justify-center py-12">
+      <GlLoadingIcon size="lg" />
+    </div>
+
     <!-- Empty state -->
     <EmptyState
-      v-if="logs.length === 0"
+      v-else-if="logs.length === 0"
       title="No log entries found"
       description="Log entries may not be available if the retention period has expired."
     />
