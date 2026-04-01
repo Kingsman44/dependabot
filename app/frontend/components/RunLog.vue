@@ -1,6 +1,7 @@
 <script setup>
 import { onMounted, shallowRef } from "vue";
 import { runs as runsApi } from "~/api";
+import EmptyState from "~/components/EmptyState.vue";
 import GlToggle from "~/components/gitlab/GlToggle.vue";
 
 const props = defineProps({
@@ -57,9 +58,11 @@ onMounted(() => fetchLogs(showDebug.value ? 0 : 1));
     </div>
 
     <!-- Empty state -->
-    <div v-if="logs.length === 0" class="px-5 py-8 text-center font-mono text-xs text-[var(--gl-text-color-disabled)]">
-      No log entries.
-    </div>
+    <EmptyState
+      v-if="logs.length === 0"
+      title="No log entries found"
+      description="Log entries may not be available if the retention period has expired."
+    />
 
     <!-- Log lines -->
     <div v-else class="overflow-x-auto">
