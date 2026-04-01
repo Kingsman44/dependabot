@@ -1,6 +1,6 @@
 [tools]
 # Main pipeline tools
-node = "25.8.2"
+node = "25.9.0"
 regctl = "0.11.1"
 "github:codacy/codacy-coverage-reporter" = "14.1.2"
 # Deployment pipeline related tools
