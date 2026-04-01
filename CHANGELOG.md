@@ -1,3 +1,93 @@
+## 5.2.0-alpha.1 (2026-04-01)
+
+### ⚠️ Security updates (4 changes)
+
+- [[Security] Bump yaml from 2.8.2 to 2.8.3](dependabot-gitlab/dependabot@45b2bc7b4d0d580de09c2f2755f6887e70624f7f) by @dependabot. See merge request dependabot-gitlab/dependabot!4553
+- [[Security] Bump fast-xml-parser and @aws-sdk/xml-builder](dependabot-gitlab/dependabot@43e5e936d2d29edcea4f7d34bf4546a8a8cc5444) by @dependabot. See merge request dependabot-gitlab/dependabot!4540
+- [[Security] Bump picomatch](dependabot-gitlab/dependabot@801b6c3a2ba548c7ec79f2f9e60eb57b594d0286) by @dependabot. See merge request dependabot-gitlab/dependabot!4539
+- [[Security] Bump bcrypt from 3.1.21 to 3.1.22](dependabot-gitlab/dependabot@7e7fae1342f7364b64f8056dc7395535a4f3f24e) by @dependabot. See merge request dependabot-gitlab/dependabot!4533
+
+### 🚀 New features (4 changes)
+
+- [Add ability to automatically rebase update mr with a failed pipeline](dependabot-gitlab/dependabot@5c271c37bc8091ba9e2e49f534e2b2d377aa5a46) by @andrcuns. See merge request dependabot-gitlab/dependabot!4570
+- [UI: Implement project global enable/disable toggle](dependabot-gitlab/dependabot@86074f9df79031116f393aa930fcd55211770137) by @andrcuns. See merge request dependabot-gitlab/dependabot!4565
+- [Implement outdated project configuration and merge request state sync](dependabot-gitlab/dependabot@0d21c2159c470d0b067da0886bae93dbe20b7a27) by @andrcuns. See merge request dependabot-gitlab/dependabot!4560
+- [UI: Add ability to view status of all recent update runs](dependabot-gitlab/dependabot@71fb831bf50150734362c307d755d54718c0f078) by @andrcuns. See merge request dependabot-gitlab/dependabot!4556
+
+### 🔬 Improvements (7 changes)
+
+- [UI: Add empty state icon for empty run log page](dependabot-gitlab/dependabot@5869fe056552d2b095be120e0b18326e3bb7c7a5) by @andrcuns. See merge request dependabot-gitlab/dependabot!4573
+- [UI: Update project sync and delete buttons](dependabot-gitlab/dependabot@515cff72e32d6d90d7c3ee24944648ea265c1393) by @andrcuns. See merge request dependabot-gitlab/dependabot!4551
+- [UI: Add ecosystem icon mappings in jobs page](dependabot-gitlab/dependabot@1ba3b3de3872fcc6b31cfcd0af11b011dfe38f26) by @andrcuns. See merge request dependabot-gitlab/dependabot!4551
+- [UI: Add list of monitored dependency files in jobs page](dependabot-gitlab/dependabot@2e550a134771b2c5573f0d4d9cc0bd68edca0e0b) by @andrcuns. See merge request dependabot-gitlab/dependabot!4551
+- [UI: Redesign update jobs page](dependabot-gitlab/dependabot@add258a89b9257aa11e1017da7a80c3763490115) by @andrcuns. See merge request dependabot-gitlab/dependabot!4551
+- [UI: Add project sorting by last job status](dependabot-gitlab/dependabot@f5b7cb910e8b61e138168ed53c787f4e094a6a3d) by @andrcuns. See merge request dependabot-gitlab/dependabot!4546
+- [Align main project page design with GitLab](dependabot-gitlab/dependabot@7794c6e015eaff0298c974de593dec53c67ff0cc) by @andrcuns. See merge request dependabot-gitlab/dependabot!4542
+
+### 🐞 Bug Fixes (10 changes)
+
+- [Correctly fetch last pipeline status for rebase functionality](dependabot-gitlab/dependabot@f03245f53b905b6f4dc41082d2247b59b9df6e83) by @andrcuns. See merge request dependabot-gitlab/dependabot!4575
+- [UI: Correctly render loading icon on logs page while fetching logs](dependabot-gitlab/dependabot@8fbebdc410ba34d7d1c32b46018ce7463caba748) by @andrcuns.
+- [Fix affected mrs dropdown placement](dependabot-gitlab/dependabot@cd7bb353e172d4d2d466ef2bc41ce951e1f19194) by @andrcuns.
+- [Correctly run obsolete mr cleanup even when open mr limit has been reached](dependabot-gitlab/dependabot@15a502be44c2fa413e9e7116b804cc6ace7de812) by @andrcuns. See merge request dependabot-gitlab/dependabot!4568
+- [Correctly handle webhooks creation/update for projects without configuration](dependabot-gitlab/dependabot@ccfde2937c1e03cbf26c58e77ea41c4644661b72) by @andrcuns. See merge request dependabot-gitlab/dependabot!4561
+- [UI: Remove admin check for recent runs page](dependabot-gitlab/dependabot@cd4fa0872e10267cd4c9df04c2d592fe4c4661b1) by @andrcuns. See merge request dependabot-gitlab/dependabot!4557
+- [UI: Fix toggle component causing issues with outer scrollbar](dependabot-gitlab/dependabot@d1e7efdfd8bae2d9efa5784479e9c7b449b600a0) by @andrcuns. See merge request dependabot-gitlab/dependabot!4554
+- [UI: Fix JobsPage producing 2 scrollbars](dependabot-gitlab/dependabot@48415a76e0cb5c63260f07d4eb8850f5e97eda8f) by @andrcuns. See merge request dependabot-gitlab/dependabot!4552
+- [Use consistent ordering in projects detail page](dependabot-gitlab/dependabot@e9835f1fa4686d1d8dc38d325ba82f25db7d92a4) by @andrcuns. See merge request dependabot-gitlab/dependabot!4547
+- [Raise meaningful error when no configuration entry matches ](dependabot-gitlab/dependabot@06124f4953fb23d4f0184fba0e28a057495cb9b4) by @andrcuns. See merge request dependabot-gitlab/dependabot!4544
+
+### 📦 Dependency updates (7 changes)
+
+- [Bump vite-plugin-ruby from 5.2.0 to 5.2.1](dependabot-gitlab/dependabot@cc3771ae740d1efb101334f106de6b19f4789e94) by @dependabot. See merge request dependabot-gitlab/dependabot!4571
+- [Bump rails from 8.1.2.1 to 8.1.3](dependabot-gitlab/dependabot@6e38da390ba90ffc2e8414fb65b6067277a32af3) by @dependabot. See merge request dependabot-gitlab/dependabot!4574
+- [Bump vue from 3.5.30 to 3.5.31](dependabot-gitlab/dependabot@8059ee9c3ef6a3a3fdae5a2660ef830999708a96) by @dependabot. See merge request dependabot-gitlab/dependabot!4572
+- [Bump vite from 8.0.1 to 8.0.2](dependabot-gitlab/dependabot@95848a392ff8afdcf4ae8ff904c3a2acbc01697f) by @dependabot. See merge request dependabot-gitlab/dependabot!4562
+- [Update docker Docker tag to v29.3.1](dependabot-gitlab/dependabot@0c653831855c02951683868a78cbbc7e5c6f8874) by @dependabot. See merge request dependabot-gitlab/dependabot!4541
+- [Bump vue-router from 4.6.4 to 5.0.4](dependabot-gitlab/dependabot@742a3fe89b3cd786c9ff04d2b4db1bdf8945b399) by @dependabot. See merge request dependabot-gitlab/dependabot!4538
+- [Bump vite from 8.0.0 to 8.0.1](dependabot-gitlab/dependabot@8ec5074ae48ac06d359a7ae3a2d7ca5d6bf07e2e) by @dependabot. See merge request dependabot-gitlab/dependabot!4537
+
+### 📦🔧 Development dependency updates (3 changes)
+
+- [Bump typescript from 5.9.3 to 6.0.2](dependabot-gitlab/dependabot@cb477d25ffe23f8189250995dee3b16324b77998) by @andrcuns. See merge request dependabot-gitlab/dependabot!4520
+- [Bump allure-report-publisher from 5.2.0 to 5.2.1](dependabot-gitlab/dependabot@3ceda0933a5059c000e5f8a69f38eddfb153f16c) by @dependabot. See merge request dependabot-gitlab/dependabot!4566
+- [Bump typescript-eslint from 8.57.1 to 8.57.2](dependabot-gitlab/dependabot@b94b8fd0b0b4af64650f75b4eccbd1a942c2957b) by @dependabot. See merge request dependabot-gitlab/dependabot!4563
+
+### 🔧 CI changes (1 change)
+
+- [Run e2e tests with parallel workers](dependabot-gitlab/dependabot@1b4bdbf6b83e3427380403aaec2b08c28571e070) by @andrcuns. See merge request dependabot-gitlab/dependabot!4543
+
+### 🧰 Maintenance (19 changes)
+
+- [Add tooling to run ecosystem updates end to end](dependabot-gitlab/dependabot@434d04589ff440ef446f990726cbf00c60bc65e1) by @andrcuns. See merge request dependabot-gitlab/dependabot!4575
+- [Add additional log message for skipping rebase based on pipeline status](dependabot-gitlab/dependabot@d7cd0d285bdfec94e443fd4726129fdd831c4e3f) by @andrcuns.
+- [Implement background migrations and add association between a job and merge request](dependabot-gitlab/dependabot@4771e514527c2c851c2413f4c989dcd0a9c117c0) by @andrcuns. See merge request dependabot-gitlab/dependabot!4569
+- [Do not store leading slash in tracked dependency files](dependabot-gitlab/dependabot@9ce1bca8cfb09215a631b7951c702d4b879ba7b0) by @andrcuns. See merge request dependabot-gitlab/dependabot!4559
+- [UI: Remove redundant custom job data caching at browser level](dependabot-gitlab/dependabot@d1e3265d5830f3e1caf2116350f2d02fc82e6f38) by @andrcuns. See merge request dependabot-gitlab/dependabot!4558
+- [UI: Add job details caching and remove redundant request on recent runs](dependabot-gitlab/dependabot@0279e4741db20d937bfc881f35c2ccbde1799a37) by @andrcuns. See merge request dependabot-gitlab/dependabot!4557
+- [UI: Remove redundant Projects section from breadcrumbs](dependabot-gitlab/dependabot@1bf5c7c2f4346eaeaab05e8e14932cd4749e706b) by @andrcuns. See merge request dependabot-gitlab/dependabot!4556
+- [UI: Add empty folder icon for no jobs configured](dependabot-gitlab/dependabot@2b62aea45565eba5b0de8fae2e1d512bb77eba33) by @andrcuns. See merge request dependabot-gitlab/dependabot!4555
+- [Add setup for local restore of prod db](dependabot-gitlab/dependabot@b67698fbe2237e043a955556f8071f5bf1d0fd21) by @andrcuns. See merge request dependabot-gitlab/dependabot!4554
+- [Add association between update runs and mrs it affects](dependabot-gitlab/dependabot@61f0d804625652fb9bb1518583684b8f6ae970b2) by @andrcuns. See merge request dependabot-gitlab/dependabot!4550
+- [Add merge request icon in jobs page](dependabot-gitlab/dependabot@cb2cb5ae034868b2e9d17bec7abda7a426c4a546) by @andrcuns. See merge request dependabot-gitlab/dependabot!4549
+- [Use action_view helpers for time to words conversion](dependabot-gitlab/dependabot@f1337d133660162958c43a121af9b581584eb909) by @andrcuns. See merge request dependabot-gitlab/dependabot!4548
+- [UI: Preserve newlines in log messages on Run page](dependabot-gitlab/dependabot@9cdce4eb880ba6803009e9eb0f099581c5da44f9) by @andrcuns. See merge request dependabot-gitlab/dependabot!4546
+- [UI: Add botton border for last project item on main page](dependabot-gitlab/dependabot@3f87104491067cf1901ad61a8af040ec47695371) by @andrcuns. See merge request dependabot-gitlab/dependabot!4546
+- [UI: Remove max width for outer box in pages](dependabot-gitlab/dependabot@554138f6ee41c6f88c00d763c018320ee8451f22) by @andrcuns. See merge request dependabot-gitlab/dependabot!4546
+- [Rename Run Now button to Execute](dependabot-gitlab/dependabot@450ea764a5be4a113f609de7243bd7861ee6b5fd) by @andrcuns.
+- [Sync UI component implementation with upstream gitlab](dependabot-gitlab/dependabot@1b16dae6e005c9be254a661a60d762789d1ccf2a) by @andrcuns. See merge request dependabot-gitlab/dependabot!4536
+- [Revert "Force fips compliant ssl settings"](dependabot-gitlab/dependabot@0de1645b863be20859d8090cf00fa37700ebcb6a) by @andrcuns. See merge request dependabot-gitlab/dependabot!4535
+- [Migrate to single page application using vue-router](dependabot-gitlab/dependabot@f890a5550a5c819428dd54b0bc63de023a7c4d65) by @andrcuns. See merge request dependabot-gitlab/dependabot!4534
+
+### 📄 Documentation updates (1 change)
+
+- [Add design doc for grouped updates feature](dependabot-gitlab/dependabot@9292cf783378e3bb686377995d9941d8516e0987) by @andrcuns. See merge request dependabot-gitlab/dependabot!4564
+
+### 🚀 Deployment changes (2 changes)
+
+- [Bump gitlab-org/cluster-integration/gitlab-agent/agentk in /deploy/agent](dependabot-gitlab/dependabot@3796c5dec2c41d2304abaae974f2cae7aa0b8919) by @dependabot. See merge request dependabot-gitlab/dependabot!4545
+- [Update dependency terraform to v1.14.8](dependabot-gitlab/dependabot@7dfda3c689cc5cd9be43f78ecc7e6475f3c7695b) by @dependabot. See merge request dependabot-gitlab/dependabot!4532
+
 ## 5.1.0-alpha.1 (2026-03-25)
 
 ### ⚠️ Security updates (5 changes)
