@@ -67,7 +67,7 @@ function mergeRequestDropdownItems(mergeRequests) {
               toggle-text="Show affected merge requests"
               text-sr-only
               fluid-width
-              class="inline-flex align-middle"
+              class="align-middle"
             />
           </template>
         </template>
