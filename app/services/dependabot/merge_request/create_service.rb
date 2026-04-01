@@ -301,7 +301,9 @@ module Dependabot
       #
       # @return [Boolean]
       def pipeline_failed?
-        mr.to_h.dig("head_pipeline", "status") == "failed"
+        return @pipeline_failed if defined?(@pipeline_failed)
+
+        @pipeline_failed = gitlab.merge_request(project.name, mr.iid).to_h.dig("head_pipeline", "status") == "failed"
       end
 
       # Skip auto approve

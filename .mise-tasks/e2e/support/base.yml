@@ -1,3 +1,10 @@
+x-volumes: &volumes
+  - ${ROOT_DIR}:/home/dependabot/app
+  - tmp:/home/dependabot/app/tmp
+  - npm:/home/dependabot/app/node_modules
+  - bundle:/home/dependabot/app/vendor/bundle
+  - bundle_config:/home/dependabot/app/.bundle
+
 services:
   base:
     build:
@@ -14,9 +21,18 @@ services:
       SETTINGS__GITLAB_ACCESS_TOKEN: ${SETTINGS__GITLAB_ACCESS_TOKEN:-dev}
       SETTINGS__GITHUB_ACCESS_TOKEN: ${SETTINGS__GITHUB_ACCESS_TOKEN}
       SETTINGS__METRICS: "true"
-    volumes:
-      - ${ROOT_DIR}:/home/dependabot/app
-      - tmp:/home/dependabot/app/tmp
-      - npm:/home/dependabot/app/node_modules
-      - bundle:/home/dependabot/app/vendor/bundle
-      - bundle_config:/home/dependabot/app/.bundle
+    volumes: *volumes
+  ecosystem_base:
+    build:
+      context: ${ROOT_DIR}
+      target: development
+      dockerfile: ${ROOT_DIR}/Dockerfile.ecosystem
+      args:
+        BASE_IMAGE: registry.gitlab.com/dependabot-gitlab/core-images/${ECOSYSTEM}:${DEPENDABOT_VERSION}
+    environment:
+      RAILS_ENV: test
+      DB_HOST: postgres
+      SECRET_KEY_BASE: dummy
+      SETTINGS__GITLAB_ACCESS_TOKEN: ${SETTINGS__GITLAB_ACCESS_TOKEN:-dev}
+      SETTINGS__GITHUB_ACCESS_TOKEN: ${SETTINGS__GITHUB_ACCESS_TOKEN}
+    volumes: *volumes
