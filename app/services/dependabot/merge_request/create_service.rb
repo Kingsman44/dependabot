@@ -237,6 +237,8 @@ module Dependabot
         base = "skipping merge request #{mr.web_url.bright} update"
         reason = if rebase_none?
                    "rebase strategy is set to #{'none'.bold}"
+                 elsif on_failed_pipeline? && !pipeline_failed?
+                   "on-failed-pipeline option is enabled but last pipeline status is not failed"
                  elsif !(rebase_auto? && conflicts?)
                    "mr has no conflicts and rebase strategy is set to #{'auto'.bold}"
                  else
