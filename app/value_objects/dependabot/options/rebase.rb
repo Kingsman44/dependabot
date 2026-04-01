@@ -22,6 +22,7 @@ module Dependabot
           rebase_strategy: {
             strategy: strategy[:strategy] || AUTO,
             on_approval: strategy[:"on-approval"],
+            on_failed_pipeline: strategy[:"on-failed-pipeline"],
             with_assignee: strategy[:"with-assignee"]
           }
         }

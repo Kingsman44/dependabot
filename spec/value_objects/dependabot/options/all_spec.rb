@@ -160,6 +160,31 @@ describe Dependabot::Options::All do
         expect(parsed_config[:updates].first[:rebase_strategy]).to eq({
           strategy: "auto",
           on_approval: true,
+          on_failed_pipeline: nil,
+          with_assignee: nil
+        })
+      end
+    end
+
+    context "with valid config and rebase on failed pipeline" do
+      let(:config_yml) do
+        <<~YAML
+          version: 2
+          updates:
+            - package-ecosystem: bundler
+              directory: "/"
+              schedule:
+                interval: weekly
+              rebase-strategy:
+                on-failed-pipeline: true
+        YAML
+      end
+
+      it "sets on_failed_pipeline option" do
+        expect(parsed_config[:updates].first[:rebase_strategy]).to eq({
+          strategy: "auto",
+          on_approval: nil,
+          on_failed_pipeline: true,
           with_assignee: nil
         })
       end
@@ -417,7 +442,7 @@ describe Dependabot::Options::All do
         expect(parsed_config[:updates].first).to include({
           milestone: "4",
           directory: "/",
-          rebase_strategy: { strategy: "auto", on_approval: true, with_assignee: nil }
+          rebase_strategy: { strategy: "auto", on_approval: true, on_failed_pipeline: nil, with_assignee: nil }
         })
       end
     end
