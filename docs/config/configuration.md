@@ -358,11 +358,21 @@ rebase-strategy:
 
 - `with-assignee` - assignee username
 
+#### Rebase on failed pipeline
+
+It is possible to trigger automatic rebase of a merge request when its last pipeline has a failed status. This is useful for flaky pipelines or pipelines that depend on external services that may have been temporarily unavailable.
+
+When enabled and a dependency update run finds an existing merge request with a failed pipeline and no merge conflicts, it will trigger a rebase via the GitLab API. If the merge request has conflicts, the configured `strategy` takes precedence.
+
+```yaml
+rebase-strategy:
+  on-failed-pipeline: true
+```
+
 ### Automatic merge
 
 Automatically accept merge request and set it to merge when pipeline succeeds. In order for this function to work, following criteria must be met:
 
-- `Pipeline events` or `Merge request events` webhook is configured
 - pipelines for merge requests must be enabled in case of merge based on successful pipeline status
 - user must be able to merge
 - merge request must be approved if approvals are required

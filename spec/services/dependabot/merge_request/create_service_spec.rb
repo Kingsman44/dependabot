@@ -61,6 +61,7 @@ describe Dependabot::MergeRequest::CreateService, :integration do
   let(:target_branch) { "master" }
   let(:config_entry) { project.configuration.entry(package_ecosystem: "bundler") }
   let(:has_conflicts) { true }
+  let(:head_pipeline) { nil }
   let(:target_project_id) { nil }
   let(:commit_message) { "update-commit" }
   let(:conflicts) { false }
@@ -80,6 +81,7 @@ describe Dependabot::MergeRequest::CreateService, :integration do
       "iid" => Faker::Number.unique.number(digits: 10),
       "sha" => "5f92cc4d9939",
       "has_conflicts" => has_conflicts,
+      "head_pipeline" => head_pipeline,
       "references" => { "short" => "!1" },
       "project_id" => 1
     )
@@ -488,6 +490,65 @@ describe Dependabot::MergeRequest::CreateService, :integration do
       it "recreates on conflict" do
         expect(create_mr).to eq(mr)
         expect(pr_updater).to have_received(:update)
+      end
+    end
+
+    context "without conflicts, rebase strategy auto, on-failed-pipeline enabled and pipeline failed" do
+      let(:create_mr_return) { nil }
+      let(:has_conflicts) { false }
+      let(:head_pipeline) { { "status" => "failed" } }
+
+      before do
+        config_entry[:rebase_strategy][:on_failed_pipeline] = true
+      end
+
+      it "triggers merge request rebase" do
+        expect(create_mr).to eq(mr)
+        expect(pr_updater).not_to have_received(:update)
+        expect(gitlab).to have_received(:rebase_merge_request)
+      end
+    end
+
+    context "without conflicts, rebase strategy auto, on-failed-pipeline enabled and pipeline succeeded" do
+      let(:create_mr_return) { nil }
+      let(:has_conflicts) { false }
+      let(:head_pipeline) { { "status" => "success" } }
+
+      before do
+        config_entry[:rebase_strategy][:on_failed_pipeline] = true
+      end
+
+      it "skips updating" do
+        expect(create_mr).to eq(mr)
+        expect(pr_updater).not_to have_received(:update)
+        expect(gitlab).not_to have_received(:rebase_merge_request)
+      end
+    end
+
+    context "with conflicts, on-failed-pipeline enabled and pipeline failed" do
+      let(:create_mr_return) { nil }
+      let(:has_conflicts) { true }
+      let(:head_pipeline) { { "status" => "failed" } }
+
+      before do
+        config_entry[:rebase_strategy][:on_failed_pipeline] = true
+      end
+
+      it "recreates on conflict" do
+        expect(create_mr).to eq(mr)
+        expect(pr_updater).to have_received(:update)
+      end
+    end
+
+    context "without conflicts, on-failed-pipeline disabled and pipeline failed" do
+      let(:create_mr_return) { nil }
+      let(:has_conflicts) { false }
+      let(:head_pipeline) { { "status" => "failed" } }
+
+      it "skips updating" do
+        expect(create_mr).to eq(mr)
+        expect(pr_updater).not_to have_received(:update)
+        expect(gitlab).not_to have_received(:rebase_merge_request)
       end
     end
 
