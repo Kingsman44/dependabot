@@ -21,7 +21,7 @@ gem "pagy", "~> 43.4"
 gem "parallel", "~> 1.27"
 gem "pg", "~> 1.6"
 gem "puma", "~> 7.2"
-gem "rails", "~> 8.1.2"
+gem "rails", "~> 8.1.3"
 gem "rainbow", "~> 3.1"
 gem "request_store", "~> 1.7"
 gem "rexml", "~> 3.4", require: false # required at runtime by some transitive dependencies
