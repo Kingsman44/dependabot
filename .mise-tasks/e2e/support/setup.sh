@@ -9,9 +9,11 @@ info() {
 info "==> Installing Ruby dependencies..."
 bundle check || bundle install
 
-echo ""
-info "==> Installing JavaScript dependencies..."
-npm install
+if [[ "${ENV_TYPE}" != "ecosystem-shell" ]]; then
+  echo ""
+  info "==> Installing JavaScript dependencies..."
+  npm install
+fi
 
 echo ""
 info "==> Running db setup..."
