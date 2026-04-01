@@ -2,10 +2,10 @@
 import { shallowRef } from "vue";
 import GlAlert from "~/components/gitlab/GlAlert.vue";
 import GlToggle from "~/components/gitlab/GlToggle.vue";
+import EmptyState from "~/components/EmptyState.vue";
 import JobCard from "~/components/JobCard.vue";
 import { useJobActions } from "~/composables/useJobActions";
 import { useProjectActions } from "~/composables/useProjectActions";
-import emptyFolderImg from "~/images/empty-folder.png";
 
 const props = defineProps({
   jobs: { type: Array, required: true },
@@ -73,11 +73,11 @@ function onProjectToggle(enabled) {
       </div>
 
       <!-- Empty state -->
-      <div v-if="localJobs.length === 0" class="flex flex-col items-center py-16 text-center">
-        <img :src="emptyFolderImg" class="mb-4 w-32 opacity-60" alt="No update jobs" />
-        <h2 class="text-lg font-semibold text-[var(--gl-text-color-default)]">No update jobs found</h2>
-        <p class="mt-1 text-sm text-[var(--gl-text-color-subtle)]">No update jobs configured for this project.</p>
-      </div>
+      <EmptyState
+        v-if="localJobs.length === 0"
+        title="No update jobs found"
+        description="No update jobs configured for this project."
+      />
 
       <!-- Jobs list -->
       <ul v-else class="list-none p-0">

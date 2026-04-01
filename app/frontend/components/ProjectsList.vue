@@ -5,9 +5,9 @@ import { projects as projectsApi } from "~/api";
 import GlAlert from "~/components/gitlab/GlAlert.vue";
 import GlLoadingIcon from "~/components/gitlab/GlLoadingIcon.vue";
 import GlPagination from "~/components/gitlab/GlPagination.vue";
+import EmptyState from "~/components/EmptyState.vue";
 import ProjectCard from "~/components/ProjectCard.vue";
 import { useProjectActions } from "~/composables/useProjectActions";
-import emptyFolderImg from "~/images/empty-folder.png";
 import { fetch } from "~/utils/api.js";
 
 const props = defineProps({
@@ -88,11 +88,11 @@ async function onSyncRequest({ projectId }) {
 
     <template v-else>
       <!-- Empty state -->
-      <div v-if="projects.length === 0" class="flex flex-col items-center py-16 text-center">
-        <img :src="emptyFolderImg" class="mb-4 w-32 opacity-60" alt="No projects" />
-        <h2 class="text-lg font-semibold text-[var(--gl-text-color-default)]">No projects found</h2>
-        <p class="mt-1 text-sm text-[var(--gl-text-color-subtle)]">Try adjusting the filter or add a new project.</p>
-      </div>
+      <EmptyState
+        v-if="projects.length === 0"
+        title="No projects found"
+        description="Try adjusting the filter or add a new project."
+      />
 
       <!-- Project list + pagination -->
       <template v-else>
