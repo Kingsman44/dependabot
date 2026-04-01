@@ -1,6 +1,8 @@
 version: 2
 update-options:
   auto-approve: true
+  rebase-strategy:
+    on-failed-pipeline: true
   auto-merge:
     merge-train: true
   commit-message:
