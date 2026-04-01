@@ -1,0 +1,28 @@
+services:
+  setup:
+    extends:
+      file: base.yml
+      service: ecosystem_base
+    environment:
+      ENV_TYPE: ecosystem-shell
+    command: bash /home/dependabot/app/.mise-tasks/e2e/support/setup.sh
+
+  ecosystem-shell:
+    extends:
+      file: base.yml
+      service: ecosystem_base
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    environment:
+      RAILS_ENV: standalone
+      SECRET_KEY_BASE: dummy
+      SETTINGS__GITLAB_ACCESS_TOKEN: ${SETTINGS__GITLAB_ACCESS_TOKEN:-dev}
+      SETTINGS__GITHUB_ACCESS_TOKEN: ${SETTINGS__GITHUB_ACCESS_TOKEN}
+
+
+volumes:
+  tmp:
+  npm:
+  bundle:
+  bundle_config:

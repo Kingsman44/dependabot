@@ -7,7 +7,7 @@ services:
     build:
       dockerfile: Dockerfile.ecosystem
       args:
-        - ECOSYSTEM=${ECOSYSTEM:-bundler}
+        BASE_IMAGE: registry.gitlab.com/dependabot-gitlab/core-images/${ECOSYSTEM:-bundler}:latest
     environment:
       SETTINGS__APP_COMPONENT: "updater"
       ECOSYSTEM: ${ECOSYSTEM:-bundler}

@@ -1,10 +1,8 @@
 #syntax=docker/dockerfile:1.22-labs
 
 ARG BASE_IMAGE=registry.gitlab.com/dependabot-gitlab/core-images/bundler:latest
-ARG ECOSYSTEM=bundler
-ARG ECOSYSTEM_IMAGE=registry.gitlab.com/dependabot-gitlab/core-images/${ECOSYSTEM}:latest
 
-FROM ${ECOSYSTEM_IMAGE} AS development
+FROM ${BASE_IMAGE} AS development
 
 ARG HOME=/home/dependabot
 ARG CODE_DIR=${HOME}/app
