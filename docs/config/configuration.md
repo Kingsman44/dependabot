@@ -425,53 +425,43 @@ auto-merge:
       update-types: ["version-update:semver-major"]
 ```
 
-### Reviewers
+### Reviewers and approvers
 
-Set merge request [reviewers](https://docs.gitlab.com/ee/user/project/merge_requests/getting_started.html#reviewer) using a list of GitLab usernames:
+Set merge request [reviewers](https://docs.gitlab.com/ee/user/project/merge_requests/getting_started.html#reviewer) and [approvers](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/) using a list of GitLab usernames. Reviewers are assigned to the merge request directly, while approvers create an optional approval rule.
 
 ```yaml
 reviewers:
   - john_smith
-```
-
-Alternatively, set `reviewers` to `codeowners` to automatically resolve reviewers from the repository's [CODEOWNERS](https://docs.gitlab.com/user/project/codeowners/) file based on the files changed in the update:
-
-```yaml
-reviewers: codeowners
-```
-
-When set to `codeowners`, the system reads the `CODEOWNERS` file from the repository (checking `CODEOWNERS`, `docs/CODEOWNERS`, and `.gitlab/CODEOWNERS` in order), matches updated files against ownership rules, and resolves matched owners to GitLab user and group IDs. Group owners are assigned as group approvers on the merge request. Role-based owners (`@@maintainer`, `@@developer`) are not supported and will be skipped.
-
-GitLab's native [Code Owners](https://docs.gitlab.com/user/project/codeowners/) approval enforcement requires a Premium or Ultimate subscription. However, `dependabot-gitlab` parses the `CODEOWNERS` file independently, so reviewer and approver assignment based on code ownership works on any GitLab tier.
-
-Reviewers must be defined using GitLab `username`. Any other identifiers like email handle or full name are not supported.
-
-### Approvers
-
-In addition to setting merge request [reviewer](https://docs.gitlab.com/ee/user/project/merge_requests/getting_started.html#reviewer) via `reviewers` keyword, `approvers` keyword also exists.
-
-This creates an optional [approval rule](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/) with users from the list:
-
-```yaml
 approvers:
-  - dependabot-gitlab
+  - jane_smith
 ```
 
-Like `reviewers`, the `approvers` key also accepts the `codeowners` value:
+Users must be defined using GitLab `username`. Any other identifiers like email handle or full name are not supported.
+
+#### Codeowners
+
+Instead of an explicit list, either key can be set to `codeowners` to automatically resolve users from the repository's [CODEOWNERS](https://docs.gitlab.com/user/project/codeowners/) file based on the files changed in the update. The two keys are independent — you can use CODEOWNERS for one while keeping an explicit list for the other.
 
 ```yaml
-approvers: codeowners
-```
-
-The two keys are independent — you can use CODEOWNERS for reviewers while keeping an explicit list for approvers, or vice versa:
-
-```yaml
+# resolve reviewers from CODEOWNERS, explicit approvers
 reviewers: codeowners
 approvers:
   - jane_smith
 ```
 
-Approvers must be defined using GitLab `username`. Any other identifiers like email handle or full name are not supported.
+```yaml
+# both from CODEOWNERS
+reviewers: codeowners
+approvers: codeowners
+```
+
+The `CODEOWNERS` file is looked up in `CODEOWNERS`, `docs/CODEOWNERS`, and `.gitlab/CODEOWNERS` (first found is used). Updated files are matched against ownership rules and matched owners are resolved as follows:
+
+- **Individual users** (`@username`) — resolved to GitLab user IDs and assigned as reviewers or approvers depending on which key is set to `codeowners`
+- **Groups** (`@group/subgroup`) — resolved to GitLab group IDs and added as group approvers on the merge request approval rule. Groups are only applied when `approvers: codeowners` is set; when only `reviewers: codeowners` is used, groups from the `CODEOWNERS` file are ignored since the GitLab API does not support assigning groups as reviewers
+- **Roles** (`@@maintainer`, `@@developer`) — not supported, skipped with a warning
+
+GitLab's native [Code Owners](https://docs.gitlab.com/user/project/codeowners/) approval enforcement requires a Premium or Ultimate subscription. However, `dependabot-gitlab` parses the `CODEOWNERS` file independently, so reviewer and approver assignment based on code ownership works on any GitLab tier.
 
 ### Automatic approval
 
