@@ -160,14 +160,14 @@ module Gitlab
       #
       # @return [Array<Number>]
       def reviewers
-        UserFinder.find(config_entry[:reviewers])
+        resolve_users_or_codeowners(config_entry[:reviewers])
       end
 
       # Get approver ids
       #
       # @return [Array<Number>]
       def approvers
-        UserFinder.find(config_entry[:approvers])
+        resolve_users_or_codeowners(config_entry[:approvers])
       end
 
       # Milestone id
@@ -184,10 +184,14 @@ module Gitlab
         {
           label_language: true,
           assignees: assignees,
-          reviewers: { approvers: approvers, reviewers: reviewers }.compact,
           milestone: milestone_id,
           commit_message_options: commit_message_options,
           author_details: author_details,
+          reviewers: {
+            approvers: approvers,
+            reviewers: reviewers,
+            group_approvers: config_entry[:approvers] == "codeowners" ? owners.groups : nil
+          }.compact,
           **config_entry.slice(*MR_OPTIONS)
         }
       end
@@ -212,6 +216,34 @@ module Gitlab
       # @return [Hash]
       def author_details
         config_entry[:author_details] || {}
+      end
+
+      # Resolve users from explicit list or CODEOWNERS file
+      #
+      # @param value [Array<String>, String, nil]
+      # @return [Array<Number>, nil]
+      def resolve_users_or_codeowners(value)
+        return UserFinder.find(value) unless value == "codeowners"
+
+        owners.users
+      end
+
+      # Parsed owners
+      #
+      # @return [Codeowners::Resolver::Data]
+      def owners
+        @owners ||= Codeowners::Resolver.call(updated_files: updated_dependency.updated_files)
+      end
+
+      # Merge group reviewers from CODEOWNERS resolution
+      #
+      # @param groups [Array<Integer>, nil]
+      # @return [void]
+      def merge_group_reviewers(groups)
+        return unless groups
+
+        @codeowners_group_reviewers ||= []
+        @codeowners_group_reviewers |= groups
       end
 
       # Squash merge request on auto-merge
