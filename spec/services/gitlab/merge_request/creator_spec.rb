@@ -278,4 +278,169 @@ describe Gitlab::MergeRequest::Creator, :integration do
       end
     end
   end
+
+  context "with codeowners reviewers", :aggregate_failures do
+    let(:resolved_user_ids) { [42, 43] }
+    let(:resolved_group_ids) { [100] }
+    let(:resolver_result) do
+      Gitlab::Codeowners::Resolver::Result.new(users: resolved_user_ids, groups: resolved_group_ids)
+    end
+
+    before do
+      allow(Gitlab::Codeowners::Resolver).to receive(:call)
+        .with(updated_files: updated_dependency.updated_files)
+        .and_return(resolver_result)
+    end
+
+    context "when reviewers is set to codeowners" do
+      let(:config_yaml) do
+        <<~YAML
+          version: 2
+          updates:
+            - package-ecosystem: bundler
+              directory: "/"
+              schedule:
+                interval: weekly
+              assignees:
+                - john_doe
+              reviewers: codeowners
+              approvers:
+                - jane_smith
+              milestone: "0.0.1"
+        YAML
+      end
+
+      let(:mr_params) do
+        {
+          assignees: assignees,
+          reviewers: { reviewers: resolved_user_ids, approvers: approvers },
+          milestone: milestone_id,
+          label_language: true,
+          commit_message_options: {},
+          author_details: {},
+          **config_entry.slice(*mr_opt_keys)
+        }
+      end
+
+      it "resolves reviewers from codeowners and keeps explicit approvers" do
+        expect(creator_call).to eq(mr)
+        expect(Dependabot::PullRequestCreator).to have_received(:new).with(hash_including(**mr_params))
+      end
+    end
+
+    context "when approvers is set to codeowners" do
+      let(:config_yaml) do
+        <<~YAML
+          version: 2
+          updates:
+            - package-ecosystem: bundler
+              directory: "/"
+              schedule:
+                interval: weekly
+              assignees:
+                - john_doe
+              reviewers:
+                - john_smith
+              approvers: codeowners
+              milestone: "0.0.1"
+        YAML
+      end
+
+      let(:mr_params) do
+        {
+          assignees: assignees,
+          reviewers: { reviewers: reviewers, approvers: resolved_user_ids, group_approvers: resolved_group_ids },
+          milestone: milestone_id,
+          label_language: true,
+          commit_message_options: {},
+          author_details: {},
+          **config_entry.slice(*mr_opt_keys)
+        }
+      end
+
+      it "resolves approvers from codeowners and keeps explicit reviewers" do
+        expect(creator_call).to eq(mr)
+        expect(Dependabot::PullRequestCreator).to have_received(:new).with(hash_including(**mr_params))
+      end
+    end
+
+    context "when both reviewers and approvers are set to codeowners" do
+      let(:config_yaml) do
+        <<~YAML
+          version: 2
+          updates:
+            - package-ecosystem: bundler
+              directory: "/"
+              schedule:
+                interval: weekly
+              assignees:
+                - john_doe
+              reviewers: codeowners
+              approvers: codeowners
+              milestone: "0.0.1"
+        YAML
+      end
+
+      let(:mr_params) do
+        {
+          assignees: assignees,
+          reviewers: {
+            reviewers: resolved_user_ids,
+            approvers: resolved_user_ids,
+            group_approvers: resolved_group_ids
+          },
+          milestone: milestone_id,
+          label_language: true,
+          commit_message_options: {},
+          author_details: {},
+          **config_entry.slice(*mr_opt_keys)
+        }
+      end
+
+      it "resolves both from codeowners and merges group reviewers" do
+        expect(creator_call).to eq(mr)
+        expect(Dependabot::PullRequestCreator).to have_received(:new).with(hash_including(**mr_params))
+      end
+    end
+
+    context "when codeowners resolution returns no groups" do
+      let(:resolver_result) do
+        Gitlab::Codeowners::Resolver::Result.new(users: resolved_user_ids, groups: nil)
+      end
+
+      let(:config_yaml) do
+        <<~YAML
+          version: 2
+          updates:
+            - package-ecosystem: bundler
+              directory: "/"
+              schedule:
+                interval: weekly
+              assignees:
+                - john_doe
+              reviewers: codeowners
+              approvers:
+                - jane_smith
+              milestone: "0.0.1"
+        YAML
+      end
+
+      let(:mr_params) do
+        {
+          assignees: assignees,
+          reviewers: { reviewers: resolved_user_ids, approvers: approvers },
+          milestone: milestone_id,
+          label_language: true,
+          commit_message_options: {},
+          author_details: {},
+          **config_entry.slice(*mr_opt_keys)
+        }
+      end
+
+      it "omits group_approvers from reviewers hash" do
+        expect(creator_call).to eq(mr)
+        expect(Dependabot::PullRequestCreator).to have_received(:new).with(hash_including(**mr_params))
+      end
+    end
+  end
 end

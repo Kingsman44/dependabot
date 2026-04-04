@@ -1,0 +1,10 @@
+# This is a comment
+# Another comment
+
+# Catch-all rule
+* @default-owner
+
+# Specific file patterns
+*.rb @ruby-team
+/docs/ @docs-team
+README.md @docs-team @admin
