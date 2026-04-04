@@ -235,17 +235,6 @@ module Gitlab
         @owners ||= Codeowners::Resolver.call(updated_files: updated_dependency.updated_files)
       end
 
-      # Merge group reviewers from CODEOWNERS resolution
-      #
-      # @param groups [Array<Integer>, nil]
-      # @return [void]
-      def merge_group_reviewers(groups)
-        return unless groups
-
-        @codeowners_group_reviewers ||= []
-        @codeowners_group_reviewers |= groups
-      end
-
       # Squash merge request on auto-merge
       #
       # @return [Boolean]
