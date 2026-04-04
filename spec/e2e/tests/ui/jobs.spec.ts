@@ -12,6 +12,7 @@ import * as allure from "allure-js-commons";
 
 interface JobSetup {
   withGitRepo: boolean;
+  withCodeowners: boolean;
   user: User;
   projectName: string;
   projectFabricator: ProjectFabricator;
@@ -39,6 +40,7 @@ const mergeRequest = async (projectName: string, request: APIRequestContext, use
 
 const test = base.extend<JobSetup>({
   withGitRepo: false,
+  withCodeowners: false,
   user: async ({ request }, use) => {
     const fabricator = new UserFabricator(request);
     const user = await fabricator.create();
@@ -51,9 +53,9 @@ const test = base.extend<JobSetup>({
     await use(projectName);
   },
   projectFabricator: [
-    async ({ withGitRepo, projectName, request, user }, use, testInfo) => {
+    async ({ withGitRepo, withCodeowners, projectName, request, user }, use, testInfo) => {
       const fabricator = new ProjectFabricator(request, user, testInfo.title);
-      projectId = (await fabricator.create(projectName, { withGitRepo })).id;
+      projectId = (await fabricator.create(projectName, { withGitRepo, withCodeowners })).id;
       await use(fabricator);
     },
     { auto: true }
@@ -82,7 +84,7 @@ test("disables dependency update job", async ({ projectPage, request, projectNam
 });
 
 test.describe(() => {
-  test.use({ withGitRepo: true });
+  test.use({ withGitRepo: true, withCodeowners: true });
 
   test("executes dependency update job", async ({
     projectName,

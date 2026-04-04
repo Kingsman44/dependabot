@@ -8,7 +8,7 @@ import tmp from "tmp";
 
 import { expectResponseOk } from "../util";
 
-import { gemFile, lockFile } from "./mocks";
+import { gemFile, lockFile, codeownersFile } from "./mocks";
 
 export const defaultNamespace = "root";
 
@@ -75,6 +75,7 @@ export class Gogs {
 
     writeFileSync(path.join(repoPath, "Gemfile"), gemFile);
     writeFileSync(path.join(repoPath, "Gemfile.lock"), lockFile);
+    writeFileSync(path.join(repoPath, "CODEOWNERS"), codeownersFile);
 
     await git.cwd(repoPath).add(".");
     await git.cwd(repoPath).commit("Add dependency files");

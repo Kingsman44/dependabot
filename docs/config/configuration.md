@@ -30,40 +30,40 @@ Additionally some of the existing options have enhanced or changed behavior. Som
 
 Following configuration options are currently supported based on deploy mode:
 
-| option                              | service            | standalone            |
-| ----------------------------------- | ------------------ | --------------------- |
-| `package-ecosystem`                 | :white_check_mark: | :white_check_mark:    |
-| `directory`                         | :white_check_mark: | :white_check_mark:    |
-| `allow`                             | :white_check_mark: | :white_check_mark:    |
-| `ignore`                            | :white_check_mark: | :white_check_mark:    |
-| `assignees`                         | :white_check_mark: | :white_check_mark:    |
-| `reviewers`                         | :white_check_mark: | :white_check_mark:    |
-| `approvers`                         | :white_check_mark: | :white_check_mark:    |
-| `commit-message`                    | :white_check_mark: | :white_check_mark:    |
-| `insecure-external-code-execution`  | :white_check_mark: | :white_check_mark:    |
-| `labels`                            | :white_check_mark: | :white_check_mark:    |
-| `milestone`                         | :white_check_mark: | :white_check_mark:    |
-| `open-pull-requests-limit`          | :white_check_mark: | :white_check_mark:    |
-| `open-security-pull-requests-limit` | :white_check_mark: | :white_check_mark:    |
-| `pull-request-branch-name`          | :white_check_mark: | :white_check_mark:    |
-| `rebase-strategy`                   | :white_check_mark: | :white_check_mark:    |
-| `target-branch`                     | :white_check_mark: | :white_check_mark:    |
-| `vendor`                            | :white_check_mark: | :white_check_mark:    |
-| `versioning-strategy`               | :white_check_mark: | :white_check_mark:    |
-| `registries`                        | :white_check_mark: | :white_check_mark:    |
-| `fork`                              | :white_check_mark: | :white_check_mark:    |
-| `updater-options`                   | :white_check_mark: | :white_check_mark:    |
-| `auto-merge`                        | :white_check_mark: | :white_check_mark:    |
-| `auto-approve`                      | :white_check_mark: | :white_check_mark:    |
-| `unsubscribe-from-mr`               | :white_check_mark: | :white_check_mark:    |
-| `security-updates`                  | :white_check_mark: | :white_check_mark:    |
-| `vulnerability-alerts`              | :white_check_mark: | :white_check_mark:    |
-| `directories`                       | :white_check_mark: | :white_check_mark:    |
-| `cooldown`                          | :white_check_mark: | :white_check_mark:    |
-| `exclude-paths`                     | :white_check_mark: | :white_check_mark:    |
-| `schedule.*`                        | :white_check_mark: | :x:                   |
-| `groups`                            | :x:                | :x:                   |
-| `multi-ecosystem-groups`            | :x:                | :x:                   |
+| option                              | service            | standalone         |
+| ----------------------------------- | ------------------ | ------------------ |
+| `package-ecosystem`                 | :white_check_mark: | :white_check_mark: |
+| `directory`                         | :white_check_mark: | :white_check_mark: |
+| `allow`                             | :white_check_mark: | :white_check_mark: |
+| `ignore`                            | :white_check_mark: | :white_check_mark: |
+| `assignees`                         | :white_check_mark: | :white_check_mark: |
+| `reviewers`                         | :white_check_mark: | :white_check_mark: |
+| `approvers`                         | :white_check_mark: | :white_check_mark: |
+| `commit-message`                    | :white_check_mark: | :white_check_mark: |
+| `insecure-external-code-execution`  | :white_check_mark: | :white_check_mark: |
+| `labels`                            | :white_check_mark: | :white_check_mark: |
+| `milestone`                         | :white_check_mark: | :white_check_mark: |
+| `open-pull-requests-limit`          | :white_check_mark: | :white_check_mark: |
+| `open-security-pull-requests-limit` | :white_check_mark: | :white_check_mark: |
+| `pull-request-branch-name`          | :white_check_mark: | :white_check_mark: |
+| `rebase-strategy`                   | :white_check_mark: | :white_check_mark: |
+| `target-branch`                     | :white_check_mark: | :white_check_mark: |
+| `vendor`                            | :white_check_mark: | :white_check_mark: |
+| `versioning-strategy`               | :white_check_mark: | :white_check_mark: |
+| `registries`                        | :white_check_mark: | :white_check_mark: |
+| `fork`                              | :white_check_mark: | :white_check_mark: |
+| `updater-options`                   | :white_check_mark: | :white_check_mark: |
+| `auto-merge`                        | :white_check_mark: | :white_check_mark: |
+| `auto-approve`                      | :white_check_mark: | :white_check_mark: |
+| `unsubscribe-from-mr`               | :white_check_mark: | :white_check_mark: |
+| `security-updates`                  | :white_check_mark: | :white_check_mark: |
+| `vulnerability-alerts`              | :white_check_mark: | :white_check_mark: |
+| `directories`                       | :white_check_mark: | :white_check_mark: |
+| `cooldown`                          | :white_check_mark: | :white_check_mark: |
+| `exclude-paths`                     | :white_check_mark: | :white_check_mark: |
+| `schedule.*`                        | :white_check_mark: | :x:                |
+| `groups`                            | :x:                | :x:                |
+| `multi-ecosystem-groups`            | :x:                | :x:                |
 
 ## Ecosystems
 
@@ -77,14 +77,14 @@ Some of the options have default values. Other options without a default value s
 
 ```yaml
 version: 2
-registries: 'default: none'
-fork: 'default: false'
-update-options: 'default: none'
+registries: "default: none"
+fork: "default: false"
+update-options: "default: none"
 updates:
-  - package-ecosystem: 'required'
-    directory: 'required'
+  - package-ecosystem: "required"
+    directory: "required"
     schedule:
-      interval: 'required'
+      interval: "required"
       day: 'default: "random day"' # for weekly updates
       time: 'default: "random time"'
       timezone: 'default: "server timezone"'
@@ -95,29 +95,29 @@ updates:
       max-length: 40
     allow:
       - dependency-type: 'default: "direct"'
-    open-pull-requests-limit: 'default: 5'
-    open-security-pull-requests-limit: 'default: 10'
+    open-pull-requests-limit: "default: 5"
+    open-security-pull-requests-limit: "default: 10"
     versioning-strategy: 'default: "auto"'
     rebase-strategy: 'default: "auto"'
-    auto-merge: 'default: false'
-    auto-approve: 'default: false'
-    fork: 'default: false'
-    vendor: 'default: false'
-    insecure-external-code-execution: 'default: false'
+    auto-merge: "default: false"
+    auto-approve: "default: false"
+    fork: "default: false"
+    vendor: "default: false"
+    insecure-external-code-execution: "default: false"
     registries: 'default: "*"'
-    labels: 'default: none'
-    commit-message: 'default: none'
-    author-details: 'default: none'
-    milestone: 'default: none'
-    ignore: 'default: none'
-    assignees: 'default: none'
-    reviewers: 'default: none'
-    approvers: 'default: none'
-    updater-options: 'default: none'
-    security-updates: 'default: true'
-    vulnerability-alerts: 'default: enabled: true, confidential: true'
-    unsubscribe-from-mr: 'default: false'
-    cooldown: 'default: none'
+    labels: "default: none"
+    commit-message: "default: none"
+    author-details: "default: none"
+    milestone: "default: none"
+    ignore: "default: none"
+    assignees: "default: none"
+    reviewers: "default: none"
+    approvers: "default: none"
+    updater-options: "default: none"
+    security-updates: "default: true"
+    vulnerability-alerts: "default: enabled: true, confidential: true"
+    unsubscribe-from-mr: "default: false"
+    cooldown: "default: none"
 ```
 
 ## Top level options
@@ -425,18 +425,43 @@ auto-merge:
       update-types: ["version-update:semver-major"]
 ```
 
-### Approvers
+### Reviewers and approvers
 
-In addition to setting merge request [reviewer](https://docs.gitlab.com/ee/user/project/merge_requests/getting_started.html#reviewer) via `reviewers` keyword, `approvers` keyword also exists.
-
-This creates optional [approval rule](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/) with users from the list.
+Set merge request [reviewers](https://docs.gitlab.com/ee/user/project/merge_requests/getting_started.html#reviewer) and [approvers](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/) using a list of GitLab usernames. Reviewers are assigned to the merge request directly, while approvers create an optional approval rule.
 
 ```yaml
+reviewers:
+  - john_smith
 approvers:
-  - dependabot-gitlab
+  - jane_smith
 ```
 
-Approvers must be defined using gitlab `username`. Any other identifiers like email handle or full name are not supported.
+Users must be defined using GitLab `username`. Any other identifiers like email handle or full name are not supported.
+
+#### Codeowners
+
+Instead of an explicit list, either key can be set to `codeowners` to automatically resolve users from the repository's [CODEOWNERS](https://docs.gitlab.com/user/project/codeowners/) file based on the files changed in the update. The two keys are independent — you can use CODEOWNERS for one while keeping an explicit list for the other.
+
+```yaml
+# resolve reviewers from CODEOWNERS, explicit approvers
+reviewers: codeowners
+approvers:
+  - jane_smith
+```
+
+```yaml
+# both from CODEOWNERS
+reviewers: codeowners
+approvers: codeowners
+```
+
+The `CODEOWNERS` file is looked up in `CODEOWNERS`, `docs/CODEOWNERS`, and `.gitlab/CODEOWNERS` (first found is used). Updated files are matched against ownership rules and matched owners are resolved as follows:
+
+- **Individual users** (`@username`) — resolved to GitLab user IDs and assigned as reviewers or approvers depending on which key is set to `codeowners`
+- **Groups** (`@group/subgroup`) — resolved to GitLab group IDs and added as group approvers on the merge request approval rule. Groups are only applied when `approvers: codeowners` is set; when only `reviewers: codeowners` is used, groups from the `CODEOWNERS` file are ignored since the GitLab API does not support assigning groups as reviewers
+- **Roles** (`@@maintainer`, `@@developer`) — not supported, skipped with a warning
+
+GitLab's native [Code Owners](https://docs.gitlab.com/user/project/codeowners/) approval enforcement requires a Premium or Ultimate subscription. However, `dependabot-gitlab` parses the `CODEOWNERS` file independently, so reviewer and approver assignment based on code ownership works on any GitLab tier.
 
 ### Automatic approval
 
