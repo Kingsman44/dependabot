@@ -1,3 +1,41 @@
+## 5.3.0-alpha.1 (2026-04-04)
+
+### ⚠️ Security updates (2 changes)
+
+- [[Security] Bump handlebars from 4.7.8 to 4.7.9](dependabot-gitlab/dependabot@5feaaf176725f0b13775f04fa084b76a61978c19) by @dependabot. See merge request dependabot-gitlab/dependabot!4588
+- [[Security] Bump brace-expansion from 1.1.12 to 1.1.13](dependabot-gitlab/dependabot@8f714c56bd483c62c45a854a091fd76c030a82df) by @dependabot. See merge request dependabot-gitlab/dependabot!4581
+
+### 🚀 New features (1 change)
+
+- [Implement support for codeowners file](dependabot-gitlab/dependabot@dc6d0613de64b2e131ce8cbc20dbb69b139512ba) by @andrcuns. See merge request dependabot-gitlab/dependabot!4589
+
+### 📦 Dependency updates (6 changes)
+
+- [Bump @gitlab/ui from 130.1.0 to 131.0.0](dependabot-gitlab/dependabot@467405376deabdd50432d9f1bcb110878b712014) by @dependabot. See merge request dependabot-gitlab/dependabot!4590
+- [Bump parallel from 1.27.0 to 1.28.0](dependabot-gitlab/dependabot@64889003b749a460ac100fd06db1f1861486f9ea) by @dependabot. See merge request dependabot-gitlab/dependabot!4586
+- [Bump pagy from 43.4.3 to 43.4.4](dependabot-gitlab/dependabot@3767c8341e41a68e49366cd77773e3ba50ed87fe) by @dependabot. See merge request dependabot-gitlab/dependabot!4585
+- [Bump vite from 8.0.2 to 8.0.3](dependabot-gitlab/dependabot@ba38e81c7b1ef026efdf27812a82b03956bb8d87) by @dependabot. See merge request dependabot-gitlab/dependabot!4579
+- [Bump @gitlab/ui from 130.0.1 to 130.1.0](dependabot-gitlab/dependabot@5288ad2d54435442c4aa8fea446424179ddb8749) by @dependabot. See merge request dependabot-gitlab/dependabot!4578
+- [Bump pagy from 43.4.2 to 43.4.3](dependabot-gitlab/dependabot@19e43abd713d04687eca52e21c7fae9a72517828) by @dependabot. See merge request dependabot-gitlab/dependabot!4577
+
+### 📦🔧 Development dependency updates (1 change)
+
+- [Bump docker-compose from 1.3.2 to 1.3.3](dependabot-gitlab/dependabot@7a803dd81fe66990d6dcf8471fcd9191b8a6c1ee) by @dependabot. See merge request dependabot-gitlab/dependabot!4580
+
+### 🧰 Maintenance (1 change)
+
+- [Remove axios dependency](dependabot-gitlab/dependabot@18d8d056fea04c9aa302d466b3aa98cb5e09c323) by @andrcuns. See merge request dependabot-gitlab/dependabot!4593
+
+### 📄 Documentation updates (3 changes)
+
+- [Add design doc for introducing a proxy component](dependabot-gitlab/dependabot@ced42bfcf9810a0ce641fe648df5ecba24a33cc8) by @andrcuns. See merge request dependabot-gitlab/dependabot!4584
+- [Add design doc for migrating to dependabot-cli](dependabot-gitlab/dependabot@142c0fd79286c37587f51b72401da9ac0cdbdb8d) by @andrcuns. See merge request dependabot-gitlab/dependabot!4583
+- [Add design doc for implementing code owners support](dependabot-gitlab/dependabot@7100221d3def7da4d48760073b403f5db3bcf14f) by @andrcuns. See merge request dependabot-gitlab/dependabot!4582
+
+### 🚀 Deployment changes (1 change)
+
+- [Bump gitlab-org/cluster-integration/gitlab-agent/agentk in /deploy/agent](dependabot-gitlab/dependabot@bd05a9476e7c4397683ec170d29ccd1f69fe1b1c) by @dependabot. See merge request dependabot-gitlab/dependabot!4587
+
 ## 5.2.0-alpha.1 (2026-04-01)
 
 ### ⚠️ Security updates (4 changes)
