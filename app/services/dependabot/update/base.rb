@@ -37,6 +37,7 @@ module Dependabot
           # for dependabot-core to work, a random uniq id needs to be generated
           ENV["DEPENDABOT_JOB_ID"] = (run_id.presence || SecureRandom.uuid).to_s
           ENV["DEPENDABOT_REPO_CONTENTS_PATH"] = repo_path(project_name)
+          RequestStore[:repo_contents_path] = repo_path(project_name)
 
           Experiments.register(:enable_beta_ecosystems, true)
         end
@@ -48,6 +49,7 @@ module Dependabot
           ENV["DEPENDABOT_JOB_ID"] = nil
           ENV["DEPENDABOT_REPO_CONTENTS_PATH"] = nil
           ENV["DEPENDABOT_JOB_PATH"] = nil
+          RequestStore[:repo_contents_path] = nil
 
           Experiments.reset!
         end

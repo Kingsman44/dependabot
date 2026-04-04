@@ -1,0 +1,20 @@
+# Global rules before any section
+* @default-owner
+
+[Backend]
+/app/ @backend-team
+/lib/ @backend-team
+
+^[Frontend]
+/app/frontend/ @frontend-team
+*.vue @frontend-team
+
+[Security][2]
+/config/credentials/ @security-team @cto
+
+[DevOps] @infra-team
+/docker/ @devops-team
+*.yml @devops-team
+
+^[Docs][1] @docs-team
+/docs/ @docs-lead

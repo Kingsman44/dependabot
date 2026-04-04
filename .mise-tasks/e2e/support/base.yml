@@ -28,7 +28,7 @@ services:
       target: development
       dockerfile: ${ROOT_DIR}/Dockerfile.ecosystem
       args:
-        BASE_IMAGE: registry.gitlab.com/dependabot-gitlab/core-images/${ECOSYSTEM}:${DEPENDABOT_VERSION}
+        BASE_IMAGE: registry.gitlab.com/dependabot-gitlab/core-images/${ECOSYSTEM:-bundler}:${DEPENDABOT_VERSION}
     environment:
       RAILS_ENV: test
       DB_HOST: postgres
