@@ -34,6 +34,8 @@
   allow_failure: true
 .version_update: &version_update
   if: '$CI_PIPELINE_SOURCE == "web" && $VERSION_COMPONENT != "none"'
+  variables:
+    MANUAL_VERSION_BUMP: "true"
 .core-update-version-bump: &core-update-version-bump
   if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_MESSAGE =~ /Bump dependabot-omnibus from \d+\.\d+\.\d+ to \d+\.\d+\.\d+/'
   variables:

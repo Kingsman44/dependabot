@@ -43,13 +43,18 @@ namespace :release do
     version_component = args[:version_component]
     checker = Release::Checker.new
 
-    unless checker.auto_version_bump_enabled?
-      puts "Auto version bump is disabled! Skipping!"
-      exit 1
+    if ENV["MANUAL_VERSION_BUMP"] == "true"
+      puts "Not an automated release! Skipping auto version bump check!"
+      exit 0
     end
 
     if checker.breaking_changes? && version_component != "major"
       puts "Breaking changes detected for non-major version bump! Skipping!"
+      exit 1
+    end
+
+    unless checker.auto_version_bump_enabled?
+      puts "Auto version bump is disabled! Skipping!"
       exit 1
     end
 
