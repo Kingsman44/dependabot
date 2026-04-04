@@ -1,6 +1,7 @@
 version: 2
 update-options:
   auto-approve: true
+  approvers: codeowners
   rebase-strategy:
     on-failed-pipeline: true
   auto-merge:
