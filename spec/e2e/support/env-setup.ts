@@ -5,7 +5,6 @@ import { resolve, join } from "path";
 import * as allure from "allure-js-commons";
 import * as compose from "docker-compose";
 import yaml from "js-yaml";
-import axios from "axios";
 
 import { adminUser } from "./adminUser";
 
@@ -70,9 +69,9 @@ const composeOpts = async () => {
 const certFilePath = async () => {
   if (process.env.GITLAB_SSL_CERT_FILE) return process.env.GITLAB_SSL_CERT_FILE;
 
-  const resp = await axios.get("https://gitlab.com/dependabot-gitlab/ci-images/-/raw/main/lib/wiremock/certs/cert.pem");
+  const resp = await fetch("https://gitlab.com/dependabot-gitlab/ci-images/-/raw/main/lib/wiremock/certs/cert.pem");
   const certPath = join(resolve(), "tmp", "wiremock-cert.pem");
-  writeFileSync(certPath, resp.data);
+  writeFileSync(certPath, await resp.text());
 
   return certPath;
 };
