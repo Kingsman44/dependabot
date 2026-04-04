@@ -1,0 +1,19 @@
+- name: raw_config_codeowners
+  priority: 10
+  request:
+    method: GET
+    url: "/api/v4/projects/{{project_name}}/repository/files/.gitlab%2Fdependabot.yml/raw?ref=main"
+
+  response:
+    status: 200
+    headers:
+      Content-Type: text/plain
+    body: |
+      version: 2
+      updates:
+        - package-ecosystem: bundler
+          directory: "/"
+          schedule:
+            interval: daily
+            time: "7:55"
+          reviewers: codeowners

@@ -376,24 +376,46 @@
           }
         },
         "reviewers": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "description": "Reviewers to add to the merge request.",
-            "examples": [
-              "dependabot"
-            ]
-          }
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "description": "Reviewers to add to the merge request.",
+                "examples": [
+                  "dependabot"
+                ]
+              }
+            },
+            {
+              "type": "string",
+              "enum": [
+                "codeowners"
+              ],
+              "description": "Resolve reviewers from the repository's CODEOWNERS file based on files changed in the update."
+            }
+          ]
         },
         "approvers": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "description": "Approvers to add to the merge request.",
-            "examples": [
-              "dependabot"
-            ]
-          }
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "description": "Approvers to add to the merge request.",
+                "examples": [
+                  "dependabot"
+                ]
+              }
+            },
+            {
+              "type": "string",
+              "enum": [
+                "codeowners"
+              ],
+              "description": "Resolve approvers from the repository's CODEOWNERS file based on files changed in the update."
+            }
+          ]
         },
         "labels": {
           "type": "array",
