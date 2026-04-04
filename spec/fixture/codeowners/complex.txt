@@ -1,0 +1,23 @@
+# Complex CODEOWNERS example with advanced patterns
+
+[API]
+/app/api/**/*.rb @api-team @backend/core
+/app/api/v2/ @api-team @@maintainer
+
+# Exclusion patterns
+/app/api/ @api-team
+!/app/api/internal/
+
+[Frontend]
+/app/frontend/**/*.vue @frontend/ui-team
+/app/frontend/**/*.js @frontend/core-team
+!/app/frontend/vendor/
+
+^[Infrastructure][3]
+*.tf @infra/terraform @@admin
+docker-compose*.yml @infra/containers
+/k8s/**/* @infra/k8s-team
+
+[Sensitive] @security-lead
+/config/credentials*.yml @security-team @@owner
+!/config/credentials.example.yml
