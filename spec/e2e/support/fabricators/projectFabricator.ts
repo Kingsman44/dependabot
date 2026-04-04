@@ -33,10 +33,13 @@ export class ProjectFabricator {
     await this._gogs.dispose();
   }
 
-  async create(projectName: string, options: { token?: string; withGitRepo?: boolean } = { withGitRepo: false }) {
+  async create(
+    projectName: string,
+    options: { token?: string; withGitRepo?: boolean; withCodeowners?: boolean } = { withGitRepo: false }
+  ) {
     await this.init();
 
-    await this._wiremock.add(mocks.registerProject(projectName));
+    await this._wiremock.add(mocks.registerProject(projectName, options.withCodeowners));
 
     if (options.withGitRepo) {
       await this._gogs.createGitRepo(projectName);
