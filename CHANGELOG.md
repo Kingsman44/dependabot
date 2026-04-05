@@ -1,3 +1,13 @@
+## 5.4.0-alpha.1 (2026-04-05)
+
+### 🚀 New features (1 change)
+
+- [Implement obsolete merge request cleanup for standalone mode](dependabot-gitlab/dependabot@236db044051dbbb2c7f1cb1c21f2e7cd7497fd6f) by @andrcuns. See merge request dependabot-gitlab/dependabot!4596
+
+### 📄 Documentation updates (1 change)
+
+- [Add design doc for implementing obsolete mr cleanup in standalone mode](dependabot-gitlab/dependabot@8edac0de1d0bf17ac61668bb2046a9c78dfc9cd7) by @andrcuns. See merge request dependabot-gitlab/dependabot!4595
+
 ## 5.3.0-alpha.1 (2026-04-04)
 
 ### ⚠️ Security updates (2 changes)
