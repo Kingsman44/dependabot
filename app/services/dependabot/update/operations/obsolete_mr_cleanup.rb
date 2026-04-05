@@ -3,20 +3,23 @@
 module Dependabot
   module Update
     module Operations
-      # Obsolete vulnerability issue and merge request cleanup
+      # Obsolete merge request cleanup
       #
       class ObsoleteMrCleanup < ApplicationService
+        include ServiceModeConcern
+        include Dependabot::MergeRequestHelper
+
         using Rainbow
 
         def initialize(project, updated_dependency, directory)
           @project = project
-          @updated_dependency = updated_dependency
+          @dependency = updated_dependency
           @directory = directory
         end
 
         def call
-          return if DependabotConfig.dry_run? || AppConfig.standalone?
-          return unless updated_dependency.up_to_date?
+          return if DependabotConfig.dry_run?
+          return unless dependency.up_to_date?
 
           close_obsolete_mrs
         end
@@ -24,11 +27,12 @@ module Dependabot
         private
 
         delegate :name, to: :project, prefix: true
+        delegate :name, to: :dependency, prefix: true
 
         # @return [Project]
         attr_reader :project
         # @return [Dependabot::UpdatedDependency]
-        attr_reader :updated_dependency
+        attr_reader :dependency
         # @return [String]
         attr_reader :directory
 
@@ -36,26 +40,34 @@ module Dependabot
         #
         # @return [void]
         def close_obsolete_mrs
-          dep_name = updated_dependency.name
-          log(:debug, "Checking for obsolete merge requests for #{dep_name}")
-          obsolete_mrs = project.open_dependency_merge_requests(dep_name, directory)
+          log(:debug, "Checking for obsolete merge requests for #{dependency_name}")
           return log(:debug, "No obsolete merge requests found") if obsolete_mrs.empty?
 
-          log(:info, "Closing obsolete merge requests for #{dep_name.bright}")
+          log(:info, "Closing obsolete merge requests for #{dependency_name.bright}")
           obsolete_mrs.each { |mr| close_mr(mr) }
+        end
+
+        # Find obsolete MRs via GitLab API title search
+        #
+        # @return [Array<Gitlab::ObjectifiedHash>]
+        def obsolete_mrs
+          @obsolete_mrs ||= gitlab.merge_requests(
+            project_name,
+            state: "opened",
+            scope: "created_by_me",
+            in: "title",
+            search: dependency_name
+          ).select { |mr| dependency_title_match?(mr.title, dependency_name, directory) }
         end
 
         # Close merge request
         #
-        # @param [MergeRequest] merge_request
+        # @param [Gitlab::ObjectifiedHash] merge_request
         # @return [void]
         def close_mr(merge_request)
           iid = merge_request.iid
-          return unless mr_state_in_sync?(merge_request)
 
-          Gitlab::BranchRemover.call(project_name, merge_request.branch)
-          merge_request.close
-
+          Gitlab::BranchRemover.call(project_name, merge_request.source_branch)
           Gitlab::MergeRequest::Commenter.call(
             project_name,
             iid,
@@ -64,24 +76,6 @@ module Dependabot
           log(:info, "  closed obsolete merge request !#{iid}")
         rescue Gitlab::Error::Error => e
           log_error(e, message_prefix: "  failed to close obsolete merge request: !#{iid}")
-        end
-
-        # Check if merge request state is in sync with GitLab
-        #
-        # @param [MergeRequest] merge_request
-        # @return [Boolean]
-        def mr_state_in_sync?(merge_request)
-          iid = merge_request.iid
-          mr = gitlab.merge_request(project_name, iid)
-
-          if mr.state != "opened"
-            # This should not happen if webhooks are set up
-            log(AppConfig.integrated? ? :warn : :debug, "  merge request !#{iid} state is not in sync with GitLab")
-            merge_request.close
-            return false
-          end
-
-          true
         end
       end
     end
