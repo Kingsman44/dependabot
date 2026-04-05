@@ -7,6 +7,7 @@ module Gitlab
     class Creator < ApplicationService
       include ServiceModeConcern
       include Vulnerabilities::Helpers
+      include Dependabot::MergeRequestHelper
 
       using Rainbow
 
@@ -278,16 +279,7 @@ module Gitlab
       def title_matches?(existing_mr)
         return false if mr.iid == existing_mr.iid
 
-        # Match dependency name followed by space, comma, or end of string.
-        # This handles grouped dependencies (e.g., "bump next, next-auth and next-intl")
-        # while preventing false matches on similar names (e.g., "next" shouldn't match "next-auth")
-        dep_pattern = "[Bb]ump #{Regexp.escape(updated_dependency.name)}(?=[, ]|$)"
-        title = existing_mr.title
-        if dependency_file_dir != "/"
-          return title.match?(/(#{dep_pattern}).*(in #{Regexp.escape(dependency_file_dir)})$/)
-        end
-
-        title.match?(/#{dep_pattern}/)
+        dependency_title_match?(existing_mr.title, updated_dependency.name, dependency_file_dir)
       end
     end
   end
