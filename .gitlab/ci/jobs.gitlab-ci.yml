@@ -490,7 +490,7 @@ include:
     - *tools_cache
 
 .gitlab_release:
-  image: registry.gitlab.com/dependabot-gitlab/ci-images/glab:1.90
+  image: registry.gitlab.com/dependabot-gitlab/ci-images/glab:1.91
   extends:
     - .ruby_runner
     - .with-release-access-token
