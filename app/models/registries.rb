@@ -19,15 +19,20 @@ class Registries
 
   delegate :empty?, to: :registries
 
+  # :reek:ControlParameter
+
   # Return registries matching filter
   #
   # @param [String] filter
+  # @param [Boolean] with_secrets include secret fields in returned credentials
   # @return [Array<Dependabot::Credential>]
-  def select(filter)
+  def select(filter, with_secrets: false)
     registries
       .select { |name, _registry| name.match?(filter) }
       .map do |name, registry|
-        cred = registry.to_h { |key, value| [key, env_value(name, key, value)] }
+        cred = registry
+               .reject { |key, _| !with_secrets && AUTH_FIELDS.include?(key) }
+               .to_h { |key, value| [key, env_value(name, key, value)] }
 
         Dependabot::Credential.new(cred)
       end

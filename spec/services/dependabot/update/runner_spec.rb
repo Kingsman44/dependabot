@@ -51,7 +51,7 @@ describe Dependabot::Update::Runner, :integration do
   let(:directory) { "/" }
   let(:config) { project.configuration }
   let(:config_entry) { config.entry(package_ecosystem: "bundler") }
-  let(:credentials) { [*Credentials.call(nil), *registries.values.map { |cred| Dependabot::Credential.new(cred) }] }
+  let(:credentials) { [*Credentials.call(nil, with_secrets: true), *registries.values.map { |cred| Dependabot::Credential.new(cred) }] }
 
   let(:branch) { "master" }
   let(:dependency_name) { nil }
