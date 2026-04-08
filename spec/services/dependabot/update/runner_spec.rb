@@ -169,8 +169,8 @@ describe Dependabot::Update::Runner, :integration do
 
   context "with custom ssl certs" do
     let(:mr_limit) { 0 }
-    let(:cert_file) { Tempfile.create.path.tap { |path| File.write(path, "cert content") } }
-    let(:local_cert_file) { "/usr/local/share/ca-certificates/custom-ca-bundle.crt" }
+    let(:cert_file) { CertWrapper::CA_CERT_BUNDLE }
+    let(:custom_cert) { Base64.strict_encode64("cert content") }
 
     before do
       allow(Dependabot::Update::Checker).to receive(:call)
@@ -195,22 +195,20 @@ describe Dependabot::Update::Runner, :integration do
         )
         .and_return(updated_config)
 
-      allow(FileUtils).to receive(:cp).with(cert_file, local_cert_file)
+      allow(File).to receive(:write).with(cert_file, "cert content")
       allow(Open3).to receive(:capture2e)
         .with("update-ca-certificates")
         .and_return(["", instance_double(Process::Status, success?: true)])
     end
 
     around do |example|
-      with_env("SSL_CERT_FILE" => cert_file, "SETTINGS__DEPLOY_MODE" => "compose") { example.run }
+      with_env("CUSTOM_CA_CERT" => custom_cert, "SETTINGS__DEPLOY_MODE" => "compose") { example.run }
     end
-
-    after { File.unlink(cert_file) }
 
     it "sets up self-signed certs" do
       update_dependencies
 
-      expect(FileUtils).to have_received(:cp).with(cert_file, local_cert_file)
+      expect(File).to have_received(:write).with(cert_file, "cert content")
       expect(Open3).to have_received(:capture2e).with("update-ca-certificates")
     end
   end

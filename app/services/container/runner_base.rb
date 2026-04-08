@@ -10,7 +10,7 @@ module Container
   # that run arbitrary rake tasks which require specific
   # ecosystem containers
   #
-  class Base < ApplicationService
+  class RunnerBase < ApplicationService
     include ShellCommand
 
     # Initialize container runner

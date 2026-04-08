@@ -5,13 +5,13 @@ require "open3"
 
 module Container
   module Compose
-    class Runner < Base
+    class Runner < RunnerBase
       # @param deny_vars [Array<String>, nil] env var names to strip from compose environment
       # @param extra_vars [Hash, nil] env vars to inject into compose environment
-      def initialize(deny_vars: nil, extra_vars: nil, **rest)
+      def initialize(deny_vars: [], extra_vars: nil, **rest)
         super(**rest)
 
-        @deny_vars = deny_vars
+        @deny_vars = [*deny_vars, "SSL_CERT_FILE"]
         @extra_vars = extra_vars
       end
 
@@ -38,7 +38,21 @@ module Container
       #
       # @return [Hash]
       def updater_conf
-        @updater_conf ||= build_updater_conf.tap { |conf| apply_env_overrides(conf) }
+        @updater_conf ||= {
+          "services" => {
+            "updater" => {
+              "image" => updater_image,
+              **compose_yml["x-updater"].then do |conf|
+                extra_env = { "SETTINGS__METRICS" => "false" }
+                filtered_env = conf["environment"].except(*deny_vars)
+                extra_env["CUSTOM_CA_CERT"] = custom_cert_file if custom_cert_file
+                extra_env.merge!(extra_vars) if extra_vars
+
+                conf.merge("environment" => { **filtered_env, **extra_env })
+              end
+            }
+          }
+        }
       end
 
       # Updater docker image
@@ -79,53 +93,23 @@ module Container
         run_shell_cmd(compose_run_cmd, stdin_data: updater_conf.to_yaml)
       end
 
-      # Build base updater configuration from compose template
-      #
-      # @return [Hash]
-      def build_updater_conf
-        {
-          "services" => {
-            "updater" => {
-              "image" => updater_image,
-              **compose_yml["x-updater"].then do |conf|
-                conf_dup = conf.deep_merge("environment" => { "SETTINGS__METRICS" => "false" })
-                unless valid_custom_cert?
-                  next conf_dup.merge("environment" => conf_dup["environment"].except("SSL_CERT_FILE"))
-                end
-
-                volumes = conf_dup["volumes"] || []
-                volumes << "#{cert_file}:#{cert_file}:ro"
-                conf_dup.merge("volumes" => volumes)
-              end
-            }
-          }
-        }
-      end
-
-      # Apply deny_vars and extra_vars overrides to the updater environment
-      #
-      # @param conf [Hash] updater configuration to modify in place
-      # @return [void]
-      def apply_env_overrides(conf)
-        env = conf.dig("services", "updater", "environment")
-        return unless env && (deny_vars || extra_vars)
-
-        deny_vars&.each { |var| env.delete(var) }
-        env.merge!(extra_vars) if extra_vars
-      end
-
       # Custom ssl cert file
       #
       # @return [String]
-      def cert_file
-        @cert_file ||= ENV["SSL_CERT_FILE"]
+      def custom_cert_file
+        return @custom_cert_encoded if defined?(@custom_cert_encoded)
+        return @custom_cert_encoded = nil unless valid_custom_cert?
+
+        @custom_cert_file = Base64.strict_encode64(File.read(ENV["SSL_CERT_FILE"]))
       end
 
       # Valid custom ssl cert file present
       #
       # @return [Boolean]
       def valid_custom_cert?
-        cert_file && File.file?(cert_file) && !File.empty?(cert_file)
+        cert_file = ENV["SSL_CERT_FILE"]
+
+        cert_file.present? && File.file?(cert_file) && !File.empty?(cert_file)
       end
     end
   end

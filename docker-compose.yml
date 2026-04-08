@@ -136,7 +136,6 @@ services:
       - docker-images:/var/lib/docker
       - docker-certs-ca:/certs/ca
       - docker-certs-client:/certs/client
-      - ${GITLAB_SSL_CERT_FILE:-custom-certs}:/etc/ssl/custom/tls-ca-bundle.pem:ro
     healthcheck:
       test: ["CMD-SHELL", "docker info || exit 1"]
       interval: 2s

@@ -139,9 +139,11 @@ describe Container::Compose::Runner do
           "updater" => {
             "image" => "image-bundler:latest",
             **compose_hash["x-updater"].then do |conf|
-              volumes = conf["volumes"] || []
-              volumes << "#{cert_file}:#{cert_file}:ro"
-              conf.merge("volumes" => volumes)
+              conf.merge({
+                "environment" => conf["environment"]
+                                 .except("SSL_CERT_FILE")
+                                 .merge("CUSTOM_CA_CERT" => Base64.strict_encode64(File.read(cert_file)))
+              })
             end
           }
         }
