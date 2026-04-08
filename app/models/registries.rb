@@ -19,6 +19,21 @@ class Registries
 
   delegate :empty?, to: :registries
 
+  # :reek:NestedIterators
+
+  # Collect all environment variable names referenced in ${{VAR}} patterns across all registries
+  #
+  # @return [Set<String>]
+  def secret_env_var_names
+    @secret_env_var_names ||= registries.each_value.with_object(Set.new) do |registry, names|
+      registry.each_value do |value|
+        next unless value.is_a?(String)
+
+        value.scan(SECRET_PATTERN) { |match| names.add(match[0]) }
+      end
+    end
+  end
+
   # :reek:ControlParameter
 
   # Return registries matching filter

@@ -6,6 +6,15 @@ require "open3"
 module Container
   module Compose
     class Runner < Base
+      # @param deny_vars [Array<String>, nil] env var names to strip from compose environment
+      # @param extra_vars [Hash, nil] env vars to inject into compose environment
+      def initialize(deny_vars: nil, extra_vars: nil, **rest)
+        super(**rest)
+
+        @deny_vars = deny_vars
+        @extra_vars = extra_vars
+      end
+
       def call
         super
 
@@ -16,7 +25,7 @@ module Container
 
       private
 
-      attr_reader :compose_project_name
+      attr_reader :deny_vars, :extra_vars
 
       # Raw compose yml
       #
@@ -29,24 +38,7 @@ module Container
       #
       # @return [Hash]
       def updater_conf
-        @updater_conf ||= {
-          "services" => {
-            "updater" => {
-              "image" => updater_image,
-              # Disable metrics for updater containers
-              **compose_yml["x-updater"].then do |conf|
-                conf_with_env = conf.deep_merge("environment" => { "SETTINGS__METRICS" => "false" })
-                unless valid_custom_cert?
-                  next conf_with_env.merge("environment" => conf_with_env["environment"].except("SSL_CERT_FILE"))
-                end
-
-                volumes = conf_with_env["volumes"] || []
-                volumes << "#{cert_file}:#{cert_file}:ro"
-                conf_with_env.merge("volumes" => volumes)
-              end
-            }
-          }
-        }
+        @updater_conf ||= build_updater_conf.tap { |conf| apply_env_overrides(conf) }
       end
 
       # Updater docker image
@@ -85,6 +77,41 @@ module Container
       def run_update
         log(:debug, "Using following configuration for updater container:\n#{updater_conf.to_yaml}")
         run_shell_cmd(compose_run_cmd, stdin_data: updater_conf.to_yaml)
+      end
+
+      # Build base updater configuration from compose template
+      #
+      # @return [Hash]
+      def build_updater_conf
+        {
+          "services" => {
+            "updater" => {
+              "image" => updater_image,
+              **compose_yml["x-updater"].then do |conf|
+                conf_dup = conf.deep_merge("environment" => { "SETTINGS__METRICS" => "false" })
+                unless valid_custom_cert?
+                  next conf_dup.merge("environment" => conf_dup["environment"].except("SSL_CERT_FILE"))
+                end
+
+                volumes = conf_dup["volumes"] || []
+                volumes << "#{cert_file}:#{cert_file}:ro"
+                conf_dup.merge("volumes" => volumes)
+              end
+            }
+          }
+        }
+      end
+
+      # Apply deny_vars and extra_vars overrides to the updater environment
+      #
+      # @param conf [Hash] updater configuration to modify in place
+      # @return [void]
+      def apply_env_overrides(conf)
+        env = conf.dig("services", "updater", "environment")
+        return unless env && (deny_vars || extra_vars)
+
+        deny_vars&.each { |var| env.delete(var) }
+        env.merge!(extra_vars) if extra_vars
       end
 
       # Custom ssl cert file

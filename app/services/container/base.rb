@@ -11,6 +11,8 @@ module Container
   # ecosystem containers
   #
   class Base < ApplicationService
+    include ShellCommand
+
     # Initialize container runner
     #
     # @param [String] package_ecosystem
@@ -43,30 +45,6 @@ module Container
     # @return [String]
     def rake_task
       @rake_task ||= "dependabot:#{task_name}[#{task_args.join(',')}]"
-    end
-
-    # :reek:ControlParameter
-
-    # Run shell command
-    #
-    # @param [Array] cmd
-    # @param [String] stdin_data
-    # @param [Boolean] print_output
-    # @return [void]
-    def run_shell_cmd(cmd, stdin_data: nil, print_output: true)
-      Open3.popen3(*cmd) do |stdin, out, err, wait_thr|
-        if stdin_data
-          stdin.write(stdin_data)
-          stdin.close
-        end
-
-        out.each { |line| puts line.strip } if print_output # rubocop:disable Rails/Output
-        next if wait_thr.value.success?
-
-        msg = "Command '#{cmd.join(' ')}' failed with code: #{wait_thr.value.exitstatus}!"
-        stderr = err.read.present? ? " Stderr output:\n#{err.read.strip}" : ""
-        raise(Failure, "#{msg}#{stderr}")
-      end
     end
   end
 end

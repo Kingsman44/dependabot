@@ -6,14 +6,39 @@ require "open3"
 #
 module CertWrapper
   LOCAL_CA_CERT = "/usr/local/share/ca-certificates/custom-ca-bundle.crt"
+  PROXY_CA_CERT_PATH = "/usr/local/share/ca-certificates/proxy-ca.crt"
 
   def call
-    setup_self_signed_certs
+    if proxy_ca_cert_encoded
+      setup_proxy_ca_cert
+    else
+      setup_self_signed_certs
+    end
 
     super
   end
 
   private
+
+  # Install proxy CA certificate from Base64-encoded env var
+  #
+  # @return [void]
+  def setup_proxy_ca_cert
+    log(:info, "PROXY_CA_CERT set, installing proxy CA certificate")
+    pem = Base64.strict_decode64(proxy_ca_cert_encoded)
+
+    log(:info, "  writing proxy CA cert to '#{PROXY_CA_CERT_PATH}'")
+    File.write(PROXY_CA_CERT_PATH, pem)
+    ENV["NODE_EXTRA_CA_CERTS"] ||= PROXY_CA_CERT_PATH
+    log(:info, "  running update-ca-certificates")
+    out, status = Open3.capture2e("update-ca-certificates")
+
+    if status.success?
+      log(:info, "  successfully installed proxy CA certificate")
+    else
+      log(:warn, "  failed to install proxy CA certificate:\n#{out}")
+    end
+  end
 
   # Create a local cert bundle file with the system CA certs and the custom cert
   #
@@ -70,6 +95,13 @@ module CertWrapper
   # @return [Boolean]
   def empty_cert_volume_on_compose_deploy?
     !AppConfig.standalone? && UpdaterConfig.compose_deployment? && File.directory?(cert_file)
+  end
+
+  # Base64-encoded proxy CA certificate from env
+  #
+  # @return [String, nil]
+  def proxy_ca_cert_encoded
+    @proxy_ca_cert_encoded ||= ENV["PROXY_CA_CERT"].presence
   end
 
   # Custom ssl cert file

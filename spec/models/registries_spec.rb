@@ -31,6 +31,30 @@ describe Registries do
     with_env(env) { example.run }
   end
 
+  describe "#secret_env_var_names" do
+    it "returns all env var names referenced in ${{}} patterns" do
+      expect(registries_model.secret_env_var_names).to eq(Set.new(%w[DOCKER_USER DOCKER_PASS NPM_TOKEN]))
+    end
+
+    context "with no registries" do
+      let(:registries) { {} }
+
+      it "returns empty set" do
+        expect(registries_model.secret_env_var_names).to eq(Set.new)
+      end
+    end
+
+    context "with no secret patterns" do
+      let(:registries) do
+        { "public" => { "type" => "docker_registry", "registry" => "ghcr.io" } }
+      end
+
+      it "returns empty set" do
+        expect(registries_model.secret_env_var_names).to eq(Set.new)
+      end
+    end
+  end
+
   describe "#select" do
     context "when with_secrets is true" do
       it "returns full credentials with secrets" do

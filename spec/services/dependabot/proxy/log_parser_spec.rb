@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Container::ProxyLogParser do
+describe Dependabot::Proxy::LogParser do
   subject(:result) { described_class.call(log_output) }
 
   describe "with valid log lines" do
