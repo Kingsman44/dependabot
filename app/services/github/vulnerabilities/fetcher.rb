@@ -2,7 +2,7 @@
 
 module Github
   module Vulnerabilities
-    class Fetcher < ApplicationService # rubocop:disable Metrics/ClassLength
+    class Fetcher < ApplicationService
       class QueryError < StandardError; end
 
       using Rainbow
