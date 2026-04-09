@@ -19,10 +19,7 @@ module Dependabot
       end
     end
 
-    # rubocop:disable Metrics/ClassLength
-
     # Main entrypoint class for updating dependencies and creating merge requests
-    #
     class Runner < Base
       include ServiceModeConcern
       include ConfigHelper
@@ -217,4 +214,3 @@ module Dependabot
     end
   end
 end
-# rubocop:enable Metrics/ClassLength

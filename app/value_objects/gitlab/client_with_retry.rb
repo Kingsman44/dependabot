@@ -27,10 +27,10 @@ module Gitlab
       # @param [String] access_token
       # @return [Gitlab::Client]
       def client(access_token)
-        Dependabot::Clients::GitlabWithRetries.new(
+        Dependabot::Clients::GitlabWithRetries.new(**{
           endpoint: "#{AppConfig.gitlab_url}/api/v4",
           private_token: access_token
-        )
+        }.compact)
       end
     end
   end
