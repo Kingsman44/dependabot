@@ -21,7 +21,7 @@ class UpdaterConfig < ApplicationConfig
               updater_container_startup_timeout: 180,
               # credential proxy configuration
               credential_proxy_enabled: false,
-              proxy_image: "ghcr.io/dependabot/dependabot-updater-proxy:latest"
+              proxy_image: "ghcr.io/dependabot/proxy:latest"
 
   # Deployed via docker compose
   #
