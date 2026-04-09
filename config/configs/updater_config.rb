@@ -18,7 +18,10 @@ class UpdaterConfig < ApplicationConfig
               # job configuration
               update_retry: 2,
               expire_run_data: 1.month.to_i,
-              updater_container_startup_timeout: 180
+              updater_container_startup_timeout: 180,
+              # credential proxy configuration
+              credential_proxy_enabled: false,
+              proxy_image: "ghcr.io/dependabot/proxy:latest"
 
   # Deployed via docker compose
   #
@@ -32,6 +35,13 @@ class UpdaterConfig < ApplicationConfig
   # @return [Boolean]
   def k8s_deployment?
     deploy_mode == K8S_DEPLOYMENT
+  end
+
+  # Credential proxy enabled
+  #
+  # @return [Boolean]
+  def credential_proxy_enabled?
+    credential_proxy_enabled
   end
 
   # Amount of tries for update job

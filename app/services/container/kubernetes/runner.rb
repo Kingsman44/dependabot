@@ -4,7 +4,7 @@ require "securerandom"
 
 module Container
   module Kubernetes
-    class Runner < Base
+    class Runner < RunnerBase
       def initialize(...)
         @container_startup_timeout = UpdaterConfig.updater_container_startup_timeout
 
