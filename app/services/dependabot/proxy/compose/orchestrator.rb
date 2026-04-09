@@ -77,24 +77,46 @@ module Dependabot
         # @return [void]
         def start_container
           log(:info, "Starting credential proxy container '#{container_name}'")
-          run_shell_cmd(build_create_cmd, print_output: false)
+          pull_proxy_image
+          create_proxy_container
           copy_files
-          run_shell_cmd(["docker", "start", container_name], print_output: false)
+          start_proxy_container
         end
 
-        # @return [Array<String>]
-        def build_create_cmd
-          cmd = [
-            "docker", "create",
-            "--name", container_name,
-            "--network", network_name,
-            "--entrypoint", "sh",
-            "--cap-drop", "ALL"
-          ]
+        # Pull proxy image
+        #
+        # @return [void]
+        def pull_proxy_image
+          log(:debug, "Pulling proxy image '#{proxy_config.proxy_image}'")
+          run_shell_cmd(["docker", "pull", "--quiet", proxy_config.proxy_image], print_output: false)
+        end
 
-          cmd.push(*env_args)
-          cmd.push(*cert_volume_args)
-          cmd.push(proxy_config.proxy_image, "-c", "update-ca-certificates 2>/dev/null; exec /update-job-proxy")
+        # Create proxy container
+        #
+        # @return [void]
+        def create_proxy_container
+          log(:debug, "Creating proxy container")
+          run_shell_cmd(
+            [
+              "docker", "create",
+              "--name", container_name,
+              "--network", network_name,
+              "--entrypoint", "sh",
+              "--cap-drop", "ALL",
+              *env_args,
+              *cert_volume_args,
+              proxy_config.proxy_image, "-c", "update-ca-certificates 2>/dev/null; exec /update-job-proxy"
+            ],
+            print_output: false
+          )
+        end
+
+        # Start proxy container
+        #
+        # @return [void]
+        def start_proxy_container
+          log(:debug, "Starting proxy container '#{container_name}'")
+          run_shell_cmd(["docker", "start", container_name], print_output: false)
         end
 
         # Forward user proxy env vars to the proxy container
@@ -123,6 +145,7 @@ module Dependabot
         #
         # @return [void]
         def copy_files
+          log(:debug, "Copying proxy config and certs into container '#{container_name}'")
           docker_cp_content(proxy_config.config_json, CONFIG_PATH)
           docker_cp_content(proxy_config.ca_cert, CA_CERT_PATH)
           docker_cp_content(proxy_config.ca_key, CA_KEY_PATH)

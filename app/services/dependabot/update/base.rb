@@ -4,7 +4,7 @@ module Dependabot
   module Update
     # Base class for dependency updater implementations
     #
-    class Base < ApplicationService # rubocop:disable Metrics/ClassLength
+    class Base < ApplicationService
       using Rainbow
 
       class << self
