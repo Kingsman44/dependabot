@@ -5,7 +5,16 @@ require "open3"
 
 module Container
   module Compose
-    class Runner < Base
+    class Runner < RunnerBase
+      # @param deny_vars [Array<String>, nil] env var names to strip from compose environment
+      # @param extra_vars [Hash, nil] env vars to inject into compose environment
+      def initialize(deny_vars: [], extra_vars: nil, **rest)
+        super(**rest)
+
+        @deny_vars = [*deny_vars, "SSL_CERT_FILE"]
+        @extra_vars = extra_vars
+      end
+
       def call
         super
 
@@ -16,7 +25,7 @@ module Container
 
       private
 
-      attr_reader :compose_project_name
+      attr_reader :deny_vars, :extra_vars
 
       # Raw compose yml
       #
@@ -33,16 +42,13 @@ module Container
           "services" => {
             "updater" => {
               "image" => updater_image,
-              # Disable metrics for updater containers
               **compose_yml["x-updater"].then do |conf|
-                conf_with_env = conf.deep_merge("environment" => { "SETTINGS__METRICS" => "false" })
-                unless valid_custom_cert?
-                  next conf_with_env.merge("environment" => conf_with_env["environment"].except("SSL_CERT_FILE"))
-                end
+                extra_env = { "SETTINGS__METRICS" => "false" }
+                filtered_env = conf["environment"].except(*deny_vars)
+                extra_env["CUSTOM_CA_CERT"] = custom_cert_file if custom_cert_file
+                extra_env.merge!(extra_vars) if extra_vars
 
-                volumes = conf_with_env["volumes"] || []
-                volumes << "#{cert_file}:#{cert_file}:ro"
-                conf_with_env.merge("volumes" => volumes)
+                conf.merge("environment" => { **filtered_env, **extra_env })
               end
             }
           }
@@ -90,15 +96,20 @@ module Container
       # Custom ssl cert file
       #
       # @return [String]
-      def cert_file
-        @cert_file ||= ENV["SSL_CERT_FILE"]
+      def custom_cert_file
+        return @custom_cert_encoded if defined?(@custom_cert_encoded)
+        return @custom_cert_encoded = nil unless valid_custom_cert?
+
+        @custom_cert_file = Base64.strict_encode64(File.read(ENV["SSL_CERT_FILE"]))
       end
 
       # Valid custom ssl cert file present
       #
       # @return [Boolean]
       def valid_custom_cert?
-        cert_file && File.file?(cert_file) && !File.empty?(cert_file)
+        cert_file = ENV["SSL_CERT_FILE"]
+
+        cert_file.present? && File.file?(cert_file) && !File.empty?(cert_file)
       end
     end
   end

@@ -50,7 +50,8 @@ const composeEnv = {
   SETTINGS__ANONYMOUS_ACCESS: "false",
   SETTINGS__METRICS: "true",
   SETTINGS__UI_LOGIN_RATE_LIMIT: "100",
-  SETTINGS__UPDATE_RETRY: "0"
+  SETTINGS__UPDATE_RETRY: "0",
+  SETTINGS__CREDENTIAL_PROXY_ENABLED: "true"
 };
 
 const composeOpts = async () => {
