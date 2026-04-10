@@ -4,7 +4,7 @@ module Dependabot
   module Projects
     # Create or update Project
     #
-    class Creator < ApplicationService # rubocop:disable Metrics/ClassLength
+    class Creator < ApplicationService
       def initialize(project_name, access_token: nil, config: nil)
         @access_token = access_token
         @config = config
