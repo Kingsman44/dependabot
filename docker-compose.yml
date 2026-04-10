@@ -72,6 +72,7 @@ x-environment: &environment_variables
   SETTINGS__DELETE_UPDATER_CONTAINER:
   SETTINGS__UPDATER_CONTAINER_STARTUP_TIMEOUT:
   SETTINGS__CREDENTIAL_PROXY_ENABLED:
+  SETTINGS__PRINT_PROXY_LOGS:
   # https://dependabot-gitlab.gitlab.io/dependabot/config/environment.html#project-registration
   SETTINGS__PROJECT_REGISTRATION:
   SETTINGS__PROJECT_REGISTRATION_CRON:
