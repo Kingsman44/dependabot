@@ -7,7 +7,6 @@ module Container
   module Compose
     # :reek:RepeatedConditional
     class Runner < RunnerBase
-      PROXY_PORT = 1080
       USER_PROXY_VARS = %w[http_proxy https_proxy no_proxy HTTP_PROXY HTTPS_PROXY NO_PROXY].freeze
 
       # @param proxy_config [Dependabot::Proxy::Config, nil] proxy configuration when credential proxy is enabled
@@ -78,6 +77,7 @@ module Container
           "image" => proxy_config.proxy_image,
           "network_mode" => "host",
           "cap_drop" => ["ALL"],
+          "command" => ["-addr", ":#{proxy_port}"],
           "environment" => env
         }
       end
@@ -87,8 +87,8 @@ module Container
       # @return [Hash]
       def proxy_env_vars
         {
-          "http_proxy" => "http://localhost:#{PROXY_PORT}",
-          "https_proxy" => "http://localhost:#{PROXY_PORT}",
+          "http_proxy" => "http://localhost:#{proxy_port}",
+          "https_proxy" => "http://localhost:#{proxy_port}",
           "PROXY_CA_CERT" => base_encode64(proxy_config.ca_cert)
         }
       end
@@ -98,6 +98,19 @@ module Container
       # @return [Hash]
       def user_proxy_env
         USER_PROXY_VARS.each_with_object({}) { |var, hash| hash[var] = ENV[var] if ENV[var].present? }
+      end
+
+      # Allocate a free ephemeral port for the proxy to listen on.
+      # Binds to port 0 so the OS assigns a guaranteed-free port.
+      #
+      # @return [Integer]
+      def proxy_port
+        @proxy_port ||= begin
+          server = TCPServer.new("127.0.0.1", 0)
+          server.addr[1]
+        ensure
+          server&.close
+        end
       end
 
       # Updater docker image

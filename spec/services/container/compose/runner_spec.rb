@@ -155,6 +155,7 @@ describe Container::Compose::Runner do
 
   context "with proxy_config" do
     let(:proxy_image) { "ghcr.io/dependabot/dependabot-updater-proxy:latest" }
+    let(:allocated_port) { 54_321 }
     let(:proxy_config) do
       Dependabot::Proxy::Config.new(
         proxy_image: proxy_image,
@@ -171,6 +172,9 @@ describe Container::Compose::Runner do
     before do
       allow($stdout).to receive(:puts)
       allow(Open3).to receive(:capture2e).and_return(["", instance_double(Process::Status, success?: true)])
+
+      tcp_server = instance_double(TCPServer, addr: ["AF_INET", allocated_port, "127.0.0.1", "127.0.0.1"], close: nil)
+      allow(TCPServer).to receive(:new).with("127.0.0.1", 0).and_return(tcp_server)
     end
 
     it "adds proxy service to compose configuration", :aggregate_failures do
@@ -182,6 +186,7 @@ describe Container::Compose::Runner do
         expect(proxy["image"]).to eq(proxy_image)
         expect(proxy["network_mode"]).to eq("host")
         expect(proxy["cap_drop"]).to eq(["ALL"])
+        expect(proxy["command"]).to eq(["-addr", ":#{allocated_port}"])
         expect(proxy.dig("environment", "PROXY_CONFIG")).to eq(Base64.strict_encode64(proxy_config.config_json))
       end
     end
@@ -202,8 +207,8 @@ describe Container::Compose::Runner do
       expect(stdin).to have_received(:write).with(kind_of(String)).at_least(:once) do |yaml|
         conf = YAML.safe_load(yaml)
         updater_env = conf.dig("services", "updater", "environment")
-        expect(updater_env["http_proxy"]).to eq("http://localhost:1080")
-        expect(updater_env["https_proxy"]).to eq("http://localhost:1080")
+        expect(updater_env["http_proxy"]).to eq("http://localhost:#{allocated_port}")
+        expect(updater_env["https_proxy"]).to eq("http://localhost:#{allocated_port}")
         expect(updater_env["PROXY_CA_CERT"]).to eq(Base64.strict_encode64(proxy_config.ca_cert))
       end
     end
