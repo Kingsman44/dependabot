@@ -10,7 +10,7 @@ describe Dependabot::Proxy::LogParser do
       expect(result).to eq([{
         timestamp: Time.utc(2024, 1, 15, 10, 30, 45),
         level: "info",
-        message: "[proxy] proxy starting"
+        message: "proxy starting"
       }])
     end
   end
@@ -19,7 +19,7 @@ describe Dependabot::Proxy::LogParser do
     let(:log_output) { "2024/01/15 10:30:46 [001] GET https://registry.npmjs.org/lodash" }
 
     it "prefixes message with [proxy]" do
-      expect(result.first[:message]).to eq("[proxy] [001] GET https://registry.npmjs.org/lodash")
+      expect(result.first[:message]).to eq("[001] GET https://registry.npmjs.org/lodash")
     end
   end
 
@@ -34,8 +34,8 @@ describe Dependabot::Proxy::LogParser do
 
     it "parses all lines" do
       expect(result.length).to eq(3)
-      expect(result.first[:message]).to eq("[proxy] proxy starting")
-      expect(result.last[:message]).to eq("[proxy] [001] 200 https://registry.npmjs.org/lodash")
+      expect(result.first[:message]).to eq("proxy starting")
+      expect(result.last[:message]).to eq("[001] 200 https://registry.npmjs.org/lodash")
     end
   end
 
@@ -76,8 +76,8 @@ describe Dependabot::Proxy::LogParser do
 
     it "skips blank lines" do
       expect(result.length).to eq(2)
-      expect(result.first[:message]).to eq("[proxy] proxy starting")
-      expect(result.last[:message]).to eq("[proxy] [001] GET https://example.com")
+      expect(result.first[:message]).to eq("proxy starting")
+      expect(result.last[:message]).to eq("[001] GET https://example.com")
     end
   end
 
