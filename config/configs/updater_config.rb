@@ -21,6 +21,7 @@ class UpdaterConfig < ApplicationConfig
               updater_container_startup_timeout: 180,
               # credential proxy configuration
               credential_proxy_enabled: false,
+              print_proxy_logs: false,
               proxy_image: "andrcuns/dependabot-proxy:latest"
 
   # Deployed via docker compose

@@ -168,7 +168,7 @@ module Container
                             print_output: false)
 
         Dependabot::Proxy::LogParser.call(out).each do |entry|
-          log(:debug, entry[:message], tags: ["proxy"], persist: false)
+          log(UpdaterConfig.print_proxy_logs ? :info : :debug, entry[:message], tags: ["proxy"], persist: false)
           UpdateLogs.add(**entry)
         end
       rescue StandardError => e
