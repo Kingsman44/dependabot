@@ -51,7 +51,7 @@ describe Dependabot::MergeRequest::RecreateService, :integration do
   let(:mr) { project.merge_requests.first }
   let(:config_entry) { project.configuration.entry(package_ecosystem: "bundler") }
   let(:registries) { project.configuration.registries }
-  let(:credentials) { [*Credentials.call(nil), *registries.select(".*")] }
+  let(:credentials) { [*Credentials.call(nil, with_secrets: true), *registries.select(".*", with_secrets: true)] }
   let(:update_to_versions) { updated_dependency.current_versions.gsub("config-", "") }
   let(:dependency_state) { Dependabot::UpdatedDependency::HAS_UPDATES }
   let(:branch) { "update-branch" }

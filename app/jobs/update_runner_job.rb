@@ -3,7 +3,6 @@
 class UpdateRunnerJob < ApplicationJob
   self.good_job_labels = ["dependency_update"]
 
-  include RunnerHelperConcern
   include UpdateRunHelper
 
   queue_as :default
@@ -40,7 +39,12 @@ class UpdateRunnerJob < ApplicationJob
   #
   # @return [void]
   def run_via_container_runner
-    run_task_in_container(update_job.project.name, update_job.package_ecosystem, "update", [update_run.id])
+    Container::Orchestrator.call(
+      project: update_job.project,
+      package_ecosystem: update_job.package_ecosystem,
+      task_name: "update",
+      task_args: [update_run.id]
+    )
   end
 
   # Job context used for logging and error tagging
