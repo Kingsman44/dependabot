@@ -5,14 +5,18 @@ require "open3"
 
 module Container
   module Compose
+    # :reek:RepeatedConditional
     class Runner < RunnerBase
-      # @param deny_vars [Array<String>, nil] env var names to strip from compose environment
-      # @param extra_vars [Hash, nil] env vars to inject into compose environment
-      def initialize(deny_vars: [], extra_vars: nil, **rest)
+      PROXY_PORT = 1080
+      USER_PROXY_VARS = %w[http_proxy https_proxy no_proxy HTTP_PROXY HTTPS_PROXY NO_PROXY].freeze
+
+      # @param proxy_config [Dependabot::Proxy::Config, nil] proxy configuration when credential proxy is enabled
+      # @param deny_vars [Array<String>] env var names to strip from updater compose environment
+      def initialize(proxy_config: nil, deny_vars: [], **rest)
         super(**rest)
 
+        @proxy_config = proxy_config
         @deny_vars = [*deny_vars, "SSL_CERT_FILE"]
-        @extra_vars = extra_vars
       end
 
       def call
@@ -21,11 +25,13 @@ module Container
         log(:info, "Creating updater container using image '#{updater_image}'")
         pull_updater_image
         run_update
+      ensure
+        proxy_teardown if proxy_config
       end
 
       private
 
-      attr_reader :deny_vars, :extra_vars
+      attr_reader :proxy_config, :deny_vars
 
       # Raw compose yml
       #
@@ -34,25 +40,64 @@ module Container
         @compose_yml ||= YAML.load_file(UpdaterConfig.updater_template_path, aliases: true)
       end
 
-      # Updater container configuration
+      # Full compose configuration with updater and optional proxy services
       #
       # @return [Hash]
-      def updater_conf
-        @updater_conf ||= {
+      def compose_conf
+        @compose_conf ||= {
           "services" => {
-            "updater" => {
-              "image" => updater_image,
-              **compose_yml["x-updater"].then do |conf|
-                extra_env = { "SETTINGS__METRICS" => "false" }
-                filtered_env = conf["environment"].except(*deny_vars)
-                extra_env["CUSTOM_CA_CERT"] = custom_cert_file if custom_cert_file
-                extra_env.merge!(extra_vars) if extra_vars
-
-                conf.merge("environment" => { **filtered_env, **extra_env })
-              end
-            }
-          }
+            "updater" => updater_service,
+            "proxy" => proxy_service_definition
+          }.compact
         }
+      end
+
+      # Updater service configuration
+      #
+      # @return [Hash]
+      def updater_service
+        compose_yml["x-updater"].then do |conf|
+          env = conf["environment"].except(*deny_vars).merge("SETTINGS__METRICS" => "false")
+          env["CUSTOM_CA_CERT"] = custom_cert_base64 if custom_cert_base64
+          env.merge!(proxy_env_vars) if proxy_config
+
+          service = { "image" => updater_image, **conf.merge("environment" => env) }
+          service["depends_on"] = { "proxy" => { "condition" => "service_started" } } if proxy_config
+          service
+        end
+      end
+
+      # @return [Hash]
+      def proxy_service_definition
+        return unless proxy_config
+
+        env = { "PROXY_CONFIG" => base_encode64(proxy_config.config_json), **user_proxy_env }
+        env["PROXY_CUSTOM_CA_CERT"] = base_encode64(proxy_config.custom_cert) if proxy_config.custom_cert
+
+        {
+          "image" => proxy_config.proxy_image,
+          "network_mode" => "host",
+          "cap_drop" => ["ALL"],
+          "environment" => env
+        }
+      end
+
+      # Proxy env vars to inject into updater service
+      #
+      # @return [Hash]
+      def proxy_env_vars
+        {
+          "http_proxy" => "http://localhost:#{PROXY_PORT}",
+          "https_proxy" => "http://localhost:#{PROXY_PORT}",
+          "PROXY_CA_CERT" => base_encode64(proxy_config.ca_cert)
+        }
+      end
+
+      # Collect user-defined proxy env vars to forward to proxy container
+      #
+      # @return [Hash]
+      def user_proxy_env
+        USER_PROXY_VARS.each_with_object({}) { |var, hash| hash[var] = ENV[var] if ENV[var].present? }
       end
 
       # Updater docker image
@@ -89,27 +134,62 @@ module Container
       #
       # @return [void]
       def run_update
-        log(:debug, "Using following configuration for updater container:\n#{updater_conf.to_yaml}")
-        run_shell_cmd(compose_run_cmd, stdin_data: updater_conf.to_yaml)
+        log(:debug, "Using following configuration for updater container:\n#{compose_conf.to_yaml}")
+        run_shell_cmd(compose_run_cmd, stdin_data: compose_conf.to_yaml)
       end
 
-      # Custom ssl cert file
+      # Collect proxy logs and stop proxy service after run completes
       #
-      # @return [String]
-      def custom_cert_file
-        return @custom_cert_encoded if defined?(@custom_cert_encoded)
-        return @custom_cert_encoded = nil unless valid_custom_cert?
-
-        @custom_cert_file = Base64.strict_encode64(File.read(ENV["SSL_CERT_FILE"]))
+      # @return [void]
+      def proxy_teardown
+        collect_proxy_logs
+        compose_down
       end
 
-      # Valid custom ssl cert file present
+      # @return [void]
+      def collect_proxy_logs
+        out, _status = Open3.capture2e("docker", "logs", "proxy-#{package_ecosystem}-#{unique_name_postfix}")
+        Dependabot::Proxy::LogParser.call(out).each { |entry| UpdateLogs.fetch.push(entry) }
+      rescue StandardError => e
+        log(:warn, "Failed to collect proxy logs: #{e.message}")
+      end
+
+      # @return [void]
+      def compose_down
+        log(:debug, "Stopping proxy service")
+        run_shell_cmd(["docker", "compose", "-f", "-", "down"], stdin_data: compose_conf.to_yaml)
+      rescue StandardError => e
+        log(:warn, "Failed to stop proxy service: #{e.message}")
+      end
+
+      # Base64-encoded custom SSL cert for updater container
       #
-      # @return [Boolean]
-      def valid_custom_cert?
+      # @return [String, nil]
+      # :reek:UncommunicativeMethodName
+      def custom_cert_base64
+        return @custom_cert_base64 if defined?(@custom_cert_base64)
+        return @custom_cert_base64 = base_encode64(proxy_config.custom_cert) if proxy_config&.custom_cert
+
+        @custom_cert_base64 = read_custom_cert_base64
+      end
+
+      # Read and base64-encode custom SSL cert from SSL_CERT_FILE env var
+      #
+      # @return [String, nil]
+      # :reek:UncommunicativeMethodName
+      def read_custom_cert_base64
         cert_file = ENV["SSL_CERT_FILE"]
+        return unless cert_file.present? && File.file?(cert_file) && !File.empty?(cert_file)
 
-        cert_file.present? && File.file?(cert_file) && !File.empty?(cert_file)
+        base_encode64(File.read(cert_file))
+      end
+
+      # :reek:UncommunicativeMethodName
+
+      # @param value [String]
+      # @return [String]
+      def base_encode64(value)
+        Base64.strict_encode64(value)
       end
     end
   end

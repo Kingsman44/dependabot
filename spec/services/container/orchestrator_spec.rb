@@ -17,7 +17,9 @@ describe Container::Orchestrator do
   let(:gitlab_access_token) { "glpat-test-token" }
   let(:configuration) { instance_double(Configuration, allowed_registries: registries, registries: raw_registries) }
   let(:project) do
-    instance_double(Project, name: project_name, gitlab_access_token: gitlab_access_token, configuration: configuration)
+    instance_double(
+      Project, name: project_name, gitlab_access_token: gitlab_access_token, configuration: configuration
+    )
   end
   let(:registries) { [] }
   let(:raw_registries) { Registries.new({}) }
@@ -53,24 +55,26 @@ describe Container::Orchestrator do
     end
 
     context "with credential proxy enabled" do
-      let(:proxy_config) { instance_double(Dependabot::Proxy::Config, ca_cert_base64: "Y2VydA==") }
+      let(:proxy_config) { instance_double(Dependabot::Proxy::Config) }
       let(:credentials) { [instance_double(Dependabot::Credential)] }
 
       before do
         allow(UpdaterConfig).to receive(:credential_proxy_enabled?).and_return(true)
-        allow(SecureRandom).to receive(:alphanumeric).with(12).and_return("abc123def456")
         allow(Credentials).to receive(:call).and_return(credentials)
         allow(Dependabot::Proxy::Context).to receive(:call).and_return(proxy_config)
-        allow(Dependabot::Proxy::Compose::Orchestrator).to receive(:call).and_yield("http://proxy-bundler-abc123def456:1080")
       end
 
-      it "wraps runner with proxy orchestrator" do
+      it "passes proxy_config and deny_vars to Compose::Runner" do
         orchestrate
 
-        expect(Dependabot::Proxy::Compose::Orchestrator).to have_received(:call).with(
+        expect(Container::Compose::Runner).to have_received(:call).with(
+          **base_args,
           proxy_config: proxy_config,
-          container_name: "proxy-bundler-abc123def456",
-          network_name: "dependabot-proxy-abc123def456"
+          deny_vars: %w[
+            SETTINGS__GITLAB_ACCESS_TOKEN
+            SETTINGS__GITHUB_ACCESS_TOKEN
+            SETTINGS__GITLAB_AUTH_TOKEN
+          ]
         )
       end
 
@@ -81,26 +85,7 @@ describe Container::Orchestrator do
         expect(Dependabot::Proxy::Context).to have_received(:call).with(
           credentials: credentials,
           registries: registries,
-          cert_file: nil
-        )
-      end
-
-      it "passes deny_vars and extra_vars to runner" do
-        orchestrate
-
-        expect(Container::Compose::Runner).to have_received(:call).with(
-          **base_args,
-          deny_vars: %w[
-            SETTINGS__GITLAB_ACCESS_TOKEN
-            SETTINGS__GITHUB_ACCESS_TOKEN
-            SETTINGS__GITLAB_AUTH_TOKEN
-            SSL_CERT_FILE
-          ],
-          extra_vars: {
-            "http_proxy" => "http://proxy-bundler-abc123def456:1080",
-            "https_proxy" => "http://proxy-bundler-abc123def456:1080",
-            "PROXY_CA_CERT" => "Y2VydA=="
-          }
+          custom_cert: nil
         )
       end
 
@@ -118,8 +103,7 @@ describe Container::Orchestrator do
                 "SETTINGS__GITLAB_ACCESS_TOKEN",
                 "SETTINGS__GITHUB_ACCESS_TOKEN",
                 "SETTINGS__GITLAB_AUTH_TOKEN",
-                "NPM_TOKEN",
-                "SSL_CERT_FILE"
+                "NPM_TOKEN"
               )
             )
           )
@@ -127,20 +111,23 @@ describe Container::Orchestrator do
       end
 
       context "with SSL_CERT_FILE set" do
+        let(:cert_file) { Tempfile.create("test-cert") }
+
         around do |example|
-          with_env(
-            "SETTINGS__DEPLOY_MODE" => "compose",
-            "SSL_CERT_FILE" => "/custom/cert.pem"
-          ) { example.run }
+          with_env("SETTINGS__DEPLOY_MODE" => "compose", "SSL_CERT_FILE" => cert_file.path) { example.run }
         end
 
-        it "passes cert_file to proxy context" do
+        before { File.write(cert_file.path, "cert-content") }
+
+        after { File.unlink(cert_file.path) }
+
+        it "passes custom cert content to proxy context" do
           orchestrate
 
           expect(Dependabot::Proxy::Context).to have_received(:call).with(
             credentials: credentials,
             registries: registries,
-            cert_file: "/custom/cert.pem"
+            custom_cert: "cert-content"
           )
         end
       end

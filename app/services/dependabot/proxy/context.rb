@@ -14,11 +14,11 @@ module Dependabot
 
       # @param credentials [Array<Dependabot::Credential>] full credentials with secrets
       # @param registries [Array<Dependabot::Credential>] full registry credentials with secrets
-      # @param cert_file [String, nil] host path to custom SSL cert file
-      def initialize(credentials:, registries:, cert_file: nil)
+      # @param custom_cert [String, nil] PEM-encoded custom SSL certificate content
+      def initialize(credentials:, registries:, custom_cert: nil)
         @credentials = credentials
         @registries = registries
-        @cert_file = cert_file
+        @custom_cert = custom_cert
       end
 
       # @return [Dependabot::Proxy::Config]
@@ -31,13 +31,13 @@ module Dependabot
           ca_cert: cert.to_pem,
           ca_key: key.to_pem,
           config_json: build_config_json(cert, key),
-          cert_file: cert_file
+          custom_cert: custom_cert
         )
       end
 
       private
 
-      attr_reader :credentials, :registries, :cert_file
+      attr_reader :credentials, :registries, :custom_cert
 
       # @param key [OpenSSL::PKey::RSA]
       # @return [OpenSSL::X509::Certificate]

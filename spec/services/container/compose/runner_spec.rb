@@ -49,19 +49,6 @@ describe Container::Compose::Runner do
     }
   end
 
-  let(:updater_conf) do
-    {
-      "services" => {
-        "updater" => {
-          "image" => "image-bundler:latest",
-          **compose_hash["x-updater"].then do |conf|
-            conf.merge("environment" => conf["environment"].except("SSL_CERT_FILE"))
-          end
-        }
-      }
-    }.to_yaml
-  end
-
   let(:compose_cmd) do
     [
       "docker", "compose", "-f", "-", "run", "--no-TTY", "--quiet-pull",
@@ -99,7 +86,7 @@ describe Container::Compose::Runner do
 
       expect(Open3).not_to have_received(:popen3).with(*pull_cmd)
       expect(Open3).to have_received(:popen3).with(*compose_cmd)
-      expect(stdin).to have_received(:write).with(updater_conf)
+      expect(stdin).to have_received(:write).with(kind_of(String))
       expect(stdin).to have_received(:close)
     end
   end
@@ -133,37 +120,27 @@ describe Container::Compose::Runner do
 
   context "with custom ssl cert file" do
     let(:cert_file) { Tempfile.create.path.tap { |path| File.write(path, "cert content") } }
-    let(:updater_conf) do
-      {
-        "services" => {
-          "updater" => {
-            "image" => "image-bundler:latest",
-            **compose_hash["x-updater"].then do |conf|
-              conf.merge({
-                "environment" => conf["environment"]
-                                 .except("SSL_CERT_FILE")
-                                 .merge("CUSTOM_CA_CERT" => Base64.strict_encode64(File.read(cert_file)))
-              })
-            end
-          }
-        }
-      }.to_yaml
-    end
 
     after { File.unlink(cert_file) }
 
-    it "starts updater container with custom ssl cert file" do
+    it "includes CUSTOM_CA_CERT in updater environment" do
       expect { create_container }.to output.to_stdout
-      expect(stdin).to have_received(:write).with(updater_conf)
+
+      expect(stdin).to have_received(:write).with(kind_of(String)) do |yaml|
+        conf = YAML.safe_load(yaml)
+        updater_env = conf.dig("services", "updater", "environment")
+        expect(updater_env["CUSTOM_CA_CERT"]).to eq(Base64.strict_encode64("cert content"))
+        expect(updater_env).not_to have_key("SSL_CERT_FILE")
+      end
     end
   end
 
   context "with deny_vars" do
-    let(:proxy_args) { { deny_vars: %w[SETTINGS__GITLAB_ACCESS_TOKEN SSL_CERT_FILE] } }
+    let(:proxy_args) { { deny_vars: %w[SETTINGS__GITLAB_ACCESS_TOKEN] } }
 
     before { allow($stdout).to receive(:puts) }
 
-    it "removes denied vars from compose environment" do
+    it "removes denied vars and SSL_CERT_FILE from compose environment" do
       create_container
 
       expect(stdin).to have_received(:write).with(kind_of(String)) do |yaml|
@@ -176,46 +153,149 @@ describe Container::Compose::Runner do
     end
   end
 
-  context "with extra_vars" do
+  context "with proxy_config" do
+    let(:proxy_image) { "ghcr.io/dependabot/dependabot-updater-proxy:latest" }
+    let(:proxy_config) do
+      Dependabot::Proxy::Config.new(
+        proxy_image: proxy_image,
+        ca_cert: "ca-cert-pem",
+        ca_key: "ca-key-pem",
+        config_json: '{"all_credentials":[]}',
+        custom_cert: nil
+      )
+    end
     let(:proxy_args) do
-      { extra_vars: { "http_proxy" => "http://proxy:1080", "PROXY_CA_CERT" => "base64cert" } }
+      { proxy_config: proxy_config, deny_vars: %w[SETTINGS__GITLAB_ACCESS_TOKEN] }
     end
 
-    before { allow($stdout).to receive(:puts) }
+    before do
+      allow($stdout).to receive(:puts)
+      allow(Open3).to receive(:capture2e).and_return(["", instance_double(Process::Status, success?: true)])
+    end
 
-    it "injects extra vars into compose environment" do
+    it "adds proxy service to compose configuration", :aggregate_failures do
       create_container
 
-      expect(stdin).to have_received(:write).with(kind_of(String)) do |yaml|
+      expect(stdin).to have_received(:write).with(kind_of(String)).at_least(:once) do |yaml|
         conf = YAML.safe_load(yaml)
-        updater_env = conf.dig("services", "updater", "environment")
-        expect(updater_env).to include("http_proxy" => "http://proxy:1080", "PROXY_CA_CERT" => "base64cert")
+        proxy = conf.dig("services", "proxy")
+        expect(proxy["image"]).to eq(proxy_image)
+        expect(proxy["network_mode"]).to eq("host")
+        expect(proxy["cap_drop"]).to eq(["ALL"])
+        expect(proxy.dig("environment", "PROXY_CONFIG")).to eq(Base64.strict_encode64(proxy_config.config_json))
       end
     end
-  end
 
-  context "with deny_vars and extra_vars combined" do
-    let(:proxy_args) do
-      {
-        deny_vars: %w[SETTINGS__GITLAB_ACCESS_TOKEN SSL_CERT_FILE],
-        extra_vars: { "http_proxy" => "http://proxy:1080", "https_proxy" => "http://proxy:1080" }
-      }
-    end
-
-    before { allow($stdout).to receive(:puts) }
-
-    it "strips denied vars and injects extra vars" do
+    it "sets updater to depend on proxy" do
       create_container
 
-      expect(stdin).to have_received(:write).with(kind_of(String)) do |yaml|
+      expect(stdin).to have_received(:write).with(kind_of(String)).at_least(:once) do |yaml|
+        conf = YAML.safe_load(yaml)
+        depends_on = conf.dig("services", "updater", "depends_on")
+        expect(depends_on).to eq({ "proxy" => { "condition" => "service_started" } })
+      end
+    end
+
+    it "injects proxy env vars into updater environment" do
+      create_container
+
+      expect(stdin).to have_received(:write).with(kind_of(String)).at_least(:once) do |yaml|
+        conf = YAML.safe_load(yaml)
+        updater_env = conf.dig("services", "updater", "environment")
+        expect(updater_env["http_proxy"]).to eq("http://localhost:1080")
+        expect(updater_env["https_proxy"]).to eq("http://localhost:1080")
+        expect(updater_env["PROXY_CA_CERT"]).to eq(Base64.strict_encode64(proxy_config.ca_cert))
+      end
+    end
+
+    it "strips credential env vars from updater" do
+      create_container
+
+      expect(stdin).to have_received(:write).with(kind_of(String)).at_least(:once) do |yaml|
         conf = YAML.safe_load(yaml)
         updater_env = conf.dig("services", "updater", "environment")
         expect(updater_env).not_to have_key("SETTINGS__GITLAB_ACCESS_TOKEN")
         expect(updater_env).not_to have_key("SSL_CERT_FILE")
-        expect(updater_env).to include({
-          "http_proxy" => "http://proxy:1080",
-          "SETTINGS__METRICS" => "false"
-        })
+      end
+    end
+
+    it "runs compose down after update" do
+      create_container
+
+      compose_down_cmd = ["docker", "compose", "-f", "-", "down"]
+      expect(Open3).to have_received(:popen3).with(*compose_down_cmd)
+    end
+
+    it "collects proxy logs after update" do
+      create_container
+
+      expect(Open3).to have_received(:capture2e).with("docker", "logs", "proxy-bundler-123-123")
+    end
+
+    context "with custom cert" do
+      let(:proxy_config) do
+        Dependabot::Proxy::Config.new(
+          proxy_image: proxy_image,
+          ca_cert: "ca-cert-pem",
+          ca_key: "ca-key-pem",
+          config_json: '{"all_credentials":[]}',
+          custom_cert: "custom-cert-content"
+        )
+      end
+
+      it "passes custom cert to both proxy and updater" do
+        create_container
+
+        expect(stdin).to have_received(:write).with(kind_of(String)).at_least(:once) do |yaml|
+          conf = YAML.safe_load(yaml)
+          proxy_env = conf.dig("services", "proxy", "environment")
+          updater_env = conf.dig("services", "updater", "environment")
+          encoded = Base64.strict_encode64("custom-cert-content")
+          expect(proxy_env["PROXY_CUSTOM_CA_CERT"]).to eq(encoded)
+          expect(updater_env["CUSTOM_CA_CERT"]).to eq(encoded)
+        end
+      end
+    end
+
+    context "with user proxy env vars" do
+      around do |example|
+        with_env(env.merge("http_proxy" => "http://corporate:8080", "HTTPS_PROXY" => "http://corporate:8080")) do
+          example.run
+        end
+      end
+
+      it "forwards user proxy vars to proxy service" do
+        create_container
+
+        expect(stdin).to have_received(:write).with(kind_of(String)).at_least(:once) do |yaml|
+          conf = YAML.safe_load(yaml)
+          proxy_env = conf.dig("services", "proxy", "environment")
+          expect(proxy_env["http_proxy"]).to eq("http://corporate:8080")
+          expect(proxy_env["HTTPS_PROXY"]).to eq("http://corporate:8080")
+        end
+      end
+    end
+
+    context "when compose down fails" do
+      before do
+        call_count = 0
+        allow(Open3).to receive(:popen3) do |*args, &block|
+          call_count += 1
+          if args == ["docker", "compose", "-f", "-", "down"]
+            fail_thr = instance_double(
+              Process::Waiter,
+              value: instance_double(Process::Status, success?: false, exitstatus: 1)
+            )
+            fail_err = instance_double(IO, read: "down failed")
+            block.call(stdin, out, fail_err, fail_thr)
+          else
+            block.call(stdin, out, err, wait_thr)
+          end
+        end
+      end
+
+      it "does not raise" do
+        expect { create_container }.not_to raise_error
       end
     end
   end

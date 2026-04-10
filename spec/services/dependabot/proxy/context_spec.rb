@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 describe Dependabot::Proxy::Context do
-  subject(:result) { described_class.call(credentials: credentials, registries: registries, cert_file: cert_file) }
+  subject(:result) { described_class.call(credentials: credentials, registries: registries, custom_cert: custom_cert) }
 
   let(:git_credential) do
     Dependabot::Credential.new("type" => "git_source", "host" => "github.com",
@@ -18,7 +18,7 @@ describe Dependabot::Proxy::Context do
 
   let(:credentials) { [git_credential, gitlab_credential] }
   let(:registries) { [registry_credential] }
-  let(:cert_file) { "/path/to/cert.pem" }
+  let(:custom_cert) { "-----BEGIN CERTIFICATE-----\nMIIBfake...\n-----END CERTIFICATE-----\n" }
   let(:proxy_image) { "ghcr.io/dependabot/dependabot-updater-proxy:latest" }
 
   before do
@@ -33,12 +33,12 @@ describe Dependabot::Proxy::Context do
     expect(result.proxy_image).to eq(proxy_image)
   end
 
-  it "passes cert_file through to config" do
-    expect(result.cert_file).to eq(cert_file)
+  it "passes custom_cert through to config" do
+    expect(result.custom_cert).to eq(custom_cert)
   end
 
-  it "provides base64-encoded CA cert" do
-    expect(result.ca_cert_base64).to eq(Base64.strict_encode64(result.ca_cert))
+  it "provides PEM-encoded CA cert" do
+    expect(result.ca_cert).to start_with("-----BEGIN CERTIFICATE-----")
   end
 
   describe "CA certificate generation" do
@@ -70,7 +70,7 @@ describe Dependabot::Proxy::Context do
     end
 
     it "generates a fresh keypair per invocation" do
-      other = described_class.call(credentials: credentials, registries: registries, cert_file: cert_file)
+      other = described_class.call(credentials: credentials, registries: registries, custom_cert: custom_cert)
 
       expect(result.ca_cert).not_to eq(other.ca_cert)
       expect(result.ca_key).not_to eq(other.ca_key)
@@ -90,13 +90,13 @@ describe Dependabot::Proxy::Context do
     end
 
     it "handles empty credentials" do
-      ctx = described_class.call(credentials: [], registries: registries, cert_file: cert_file)
+      ctx = described_class.call(credentials: [], registries: registries, custom_cert: custom_cert)
 
       expect(JSON.parse(ctx.config_json)["all_credentials"].length).to eq(1)
     end
 
     it "handles empty registries" do
-      ctx = described_class.call(credentials: credentials, registries: [], cert_file: cert_file)
+      ctx = described_class.call(credentials: credentials, registries: [], custom_cert: custom_cert)
 
       expect(JSON.parse(ctx.config_json)["all_credentials"].length).to eq(2)
     end

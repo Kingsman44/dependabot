@@ -47,8 +47,18 @@ module Container
       @proxy_config ||= Dependabot::Proxy::Context.call(
         credentials: Credentials.call(project.gitlab_access_token, with_secrets: true),
         registries: project.configuration.allowed_registries("*", with_secrets: true),
-        cert_file: ENV["SSL_CERT_FILE"]
+        custom_cert: custom_cert_content
       )
+    end
+
+    # Env var names to strip from updater container when proxy is enabled
+    #
+    # @return [Array<String>]
+    def proxy_deny_vars
+      [
+        *CredentialsConfig.config_attributes.map { |attr| "#{CredentialsConfig.env_prefix}_#{attr}".upcase },
+        *project.configuration.registries.secret_env_var_names
+      ]
     end
 
     # Run task container in compose deployment
@@ -57,30 +67,21 @@ module Container
     def run_compose_task
       return Compose::Runner.call(**base_args) unless UpdaterConfig.credential_proxy_enabled?
 
-      postfix = SecureRandom.alphanumeric(12).downcase
-
-      Dependabot::Proxy::Compose::Orchestrator.call(
-        proxy_config: proxy_config,
-        container_name: "proxy-#{package_ecosystem}-#{postfix}",
-        network_name: "dependabot-proxy-#{postfix}"
-      ) do |proxy_url|
-        deny_vars = [
-          *CredentialsConfig.config_attributes.map { |attr| "#{CredentialsConfig.env_prefix}_#{attr}".upcase },
-          *project.configuration.registries.secret_env_var_names,
-          "SSL_CERT_FILE"
-        ]
-        proxy_vars = {
-          "http_proxy" => proxy_url,
-          "https_proxy" => proxy_url,
-          "PROXY_CA_CERT" => proxy_config.ca_cert_base64
-        }
-
-        Compose::Runner.call(**base_args, deny_vars: deny_vars, extra_vars: proxy_vars)
-      end
+      Compose::Runner.call(**base_args, proxy_config: proxy_config, deny_vars: proxy_deny_vars)
     end
 
     def run_rake_task
       Rake::Runner.call(**base_args)
+    end
+
+    # Read custom SSL certificate file content if present
+    #
+    # @return [String, nil]
+    def custom_cert_content
+      cert_file = ENV["SSL_CERT_FILE"]
+      return unless cert_file.present? && File.file?(cert_file) && !File.empty?(cert_file)
+
+      File.read(cert_file)
     end
   end
 end

@@ -41,7 +41,7 @@ describe UpdaterConfig do
 
   describe "#proxy_image" do
     it "defaults to dependabot updater proxy image" do
-      expect(config.proxy_image).to eq("ghcr.io/dependabot/dependabot-updater-proxy:latest")
+      expect(config.proxy_image).to eq("andrcuns/dependabot-proxy:latest")
     end
 
     context "when set via environment variable" do
