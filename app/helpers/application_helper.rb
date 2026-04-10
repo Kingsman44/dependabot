@@ -67,13 +67,15 @@ module ApplicationHelper
     UpdateFailures.add(error) if dependency_update_context?
   end
 
+  # :reek:ControlParameter
+
   # Log tagged message with execution context
   #
   # @param [Symbol] level
   # @param [String] message
   # @param [Array] tags
   # @return [void]
-  def log(level, message, tags: [])
+  def log(level, message, tags: [], persist: true)
     context_tag = execution_context.then do |context|
       next if context.blank?
 
@@ -85,7 +87,7 @@ module ApplicationHelper
     end
 
     Rails.logger.tagged([context_tag, *tags].compact).send(level, message)
-    UpdateLogs.add(level: level.to_s, message: message) if dependency_update_context?
+    UpdateLogs.add(level: level.to_s, message: message) if persist && dependency_update_context?
   end
 
   # Currently stored execution context
