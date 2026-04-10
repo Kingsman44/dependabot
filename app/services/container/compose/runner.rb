@@ -25,7 +25,7 @@ module Container
         pull_updater_image
         run_update
       ensure
-        proxy_teardown if proxy_config
+        run_teardown! if proxy_config
       end
 
       private
@@ -128,7 +128,6 @@ module Container
           "docker", "compose", "-f", "-", "run", "--no-TTY", "--quiet-pull",
           "--name", "updater-#{package_ecosystem}-#{unique_name_postfix}"
         ]
-        cmd_base << "--rm" if UpdaterConfig.delete_updater_container?
 
         [*cmd_base, "updater", "bundle", "exec", "rake", rake_task]
       end
@@ -154,9 +153,9 @@ module Container
       # Collect proxy logs and stop proxy service after run completes
       #
       # @return [void]
-      def proxy_teardown
+      def run_teardown!
         collect_proxy_logs
-        compose_down
+        compose_rm
       end
 
       # @return [void]
@@ -175,11 +174,13 @@ module Container
       end
 
       # @return [void]
-      def compose_down
-        log(:info, "Stopping proxy service")
-        run_shell_cmd(["docker", "compose", "-f", "-", "down"], stdin_data: compose_conf)
+      def compose_rm
+        return unless UpdaterConfig.delete_updater_container?
+
+        log(:info, "Removing updater container")
+        run_shell_cmd(["docker", "compose", "-f", "-", "rm"], stdin_data: compose_conf)
       rescue StandardError => e
-        log(:warn, "Failed to stop proxy service: #{e.message}")
+        log(:warn, "Failed to remove updater container: #{e.message}")
       end
 
       # Base64-encoded custom SSL cert for updater container

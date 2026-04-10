@@ -52,7 +52,7 @@ describe Container::Compose::Runner do
   let(:compose_cmd) do
     [
       "docker", "compose", "-f", "-", "run", "--no-TTY", "--quiet-pull",
-      "--name", "updater-#{ecosystem}-#{sha}-#{sha}", "--rm", "updater",
+      "--name", "updater-#{ecosystem}-#{sha}-#{sha}", "updater",
       "bundle", "exec", "rake", "dependabot:#{task_name}[#{project_name},#{ecosystem},#{directory}]"
     ]
   end
@@ -223,11 +223,11 @@ describe Container::Compose::Runner do
       end
     end
 
-    it "runs compose down after update" do
+    it "runs compose rm after update" do
       create_container
 
-      compose_down_cmd = ["docker", "compose", "-f", "-", "down"]
-      expect(Open3).to have_received(:popen3).with(*compose_down_cmd)
+      compose_rm_cmd = ["docker", "compose", "-f", "-", "rm"]
+      expect(Open3).to have_received(:popen3).with(*compose_rm_cmd)
     end
 
     it "collects proxy logs after update" do
