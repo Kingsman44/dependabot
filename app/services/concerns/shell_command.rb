@@ -25,7 +25,7 @@ module ShellCommand
       end
 
       out.each { |line| puts line.strip } if print_output # rubocop:disable Rails/Output
-      next out if wait_thr.value.success?
+      next out.read if wait_thr.value.success?
 
       msg = "Command '#{cmd.join(' ')}' failed with code: #{wait_thr.value.exitstatus}!"
       stderr = err.read.present? ? " Stderr output:\n#{err.read.strip}" : ""

@@ -11,6 +11,19 @@ class CredentialsConfig < ApplicationConfig
               :github_access_token,
               :gitlab_auth_token
 
+  # Custom token check for updater component with dependency proxy enabled
+  #
+  # @param [String] token
+  # @param [String] warn_msg
+  # @return [Boolean]
+  def self.token_missing?(token, warn_msg)
+    return token.blank? unless UpdaterConfig.credential_proxy_enabled? && AppConfig.app_component == "updater"
+    return false unless token.nil?
+
+    log(:warn, warn_msg)
+    true
+  end
+
   # Global gitlab access token
   #
   # @return [String]
