@@ -16,7 +16,7 @@ module ShellCommand
   # @param cmd [Array] command and arguments
   # @param stdin_data [String] data to pipe to stdin
   # @param print_output [Boolean] whether to print stdout
-  # @return [void]
+  # @return [String] stdout output
   def run_shell_cmd(cmd, stdin_data: nil, print_output: true)
     Open3.popen3(*cmd) do |stdin, out, err, wait_thr|
       if stdin_data
@@ -25,7 +25,7 @@ module ShellCommand
       end
 
       out.each { |line| puts line.strip } if print_output # rubocop:disable Rails/Output
-      next if wait_thr.value.success?
+      next out if wait_thr.value.success?
 
       msg = "Command '#{cmd.join(' ')}' failed with code: #{wait_thr.value.exitstatus}!"
       stderr = err.read.present? ? " Stderr output:\n#{err.read.strip}" : ""

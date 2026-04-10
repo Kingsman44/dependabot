@@ -48,7 +48,7 @@ module Container
             "updater" => updater_service,
             "proxy" => proxy_service_definition
           }.compact
-        }
+        }.to_yaml
       end
 
       # Updater service configuration
@@ -147,8 +147,8 @@ module Container
       #
       # @return [void]
       def run_update
-        log(:debug, "Using following configuration for updater container:\n#{compose_conf.to_yaml}")
-        run_shell_cmd(compose_run_cmd, stdin_data: compose_conf.to_yaml)
+        log(:debug, "Using following configuration for updater container:\n#{compose_conf}")
+        run_shell_cmd(compose_run_cmd, stdin_data: compose_conf)
       end
 
       # Collect proxy logs and stop proxy service after run completes
@@ -161,9 +161,11 @@ module Container
 
       # @return [void]
       def collect_proxy_logs
-        out, _status = Open3.capture2e("docker", "logs", "proxy-#{package_ecosystem}-#{unique_name_postfix}")
-
         log(:info, "Collecting proxy logs")
+        out = run_shell_cmd(["docker", "compose", "-f", "-", "logs", "proxy"],
+                            stdin_data: compose_conf,
+                            print_output: false)
+
         Dependabot::Proxy::LogParser.call(out).each do |entry|
           log(:debug, entry[:message], tags: ["proxy"], persist: false)
           UpdateLogs.add(**entry)
@@ -175,7 +177,7 @@ module Container
       # @return [void]
       def compose_down
         log(:info, "Stopping proxy service")
-        run_shell_cmd(["docker", "compose", "-f", "-", "down"], stdin_data: compose_conf.to_yaml)
+        run_shell_cmd(["docker", "compose", "-f", "-", "down"], stdin_data: compose_conf)
       rescue StandardError => e
         log(:warn, "Failed to stop proxy service: #{e.message}")
       end

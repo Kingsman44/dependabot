@@ -171,7 +171,6 @@ describe Container::Compose::Runner do
 
     before do
       allow($stdout).to receive(:puts)
-      allow(Open3).to receive(:capture2e).and_return(["", instance_double(Process::Status, success?: true)])
 
       tcp_server = instance_double(TCPServer, addr: ["AF_INET", allocated_port, "127.0.0.1", "127.0.0.1"], close: nil)
       allow(TCPServer).to receive(:new).with("127.0.0.1", 0).and_return(tcp_server)
@@ -234,7 +233,8 @@ describe Container::Compose::Runner do
     it "collects proxy logs after update" do
       create_container
 
-      expect(Open3).to have_received(:capture2e).with("docker", "logs", "proxy-bundler-123-123")
+      expect(Open3).to have_received(:popen3).with(*compose_cmd)
+      expect(Open3).to have_received(:popen3).with("docker", "compose", "-f", "-", "logs", "proxy")
     end
 
     context "with custom cert" do
