@@ -57,7 +57,7 @@ module Container
       def updater_service
         compose_yml["x-updater"].then do |conf|
           env = conf["environment"].except(*deny_vars).merge("SETTINGS__METRICS" => "false")
-          env["CUSTOM_CA_CERT"] = custom_cert_base64 if custom_cert_base64
+          env["CUSTOM_CA_CERT"] = encoded_custom_cert if encoded_custom_cert
           env.merge!(proxy_env_vars) if proxy_config
 
           service = { "image" => updater_image, **conf.merge("environment" => env) }
@@ -70,8 +70,8 @@ module Container
       def proxy_service_definition
         return unless proxy_config
 
-        env = { "PROXY_CONFIG" => base_encode64(proxy_config.config_json), **user_proxy_env }
-        env["PROXY_CUSTOM_CA_CERT"] = base_encode64(proxy_config.custom_cert) if proxy_config.custom_cert
+        env = { "PROXY_CONFIG" => base_encode(proxy_config.config_json), **user_proxy_env }
+        env["PROXY_CUSTOM_CA_CERT"] = base_encode(proxy_config.custom_cert) if proxy_config.custom_cert
 
         {
           "image" => proxy_config.proxy_image,
@@ -89,7 +89,7 @@ module Container
         {
           "http_proxy" => "http://localhost:#{proxy_port}",
           "https_proxy" => "http://localhost:#{proxy_port}",
-          "PROXY_CA_CERT" => base_encode64(proxy_config.ca_cert)
+          "PROXY_CA_CERT" => base_encode(proxy_config.ca_cert)
         }
       end
 
@@ -186,30 +186,19 @@ module Container
       # Base64-encoded custom SSL cert for updater container
       #
       # @return [String, nil]
-      # :reek:UncommunicativeMethodName
-      def custom_cert_base64
-        return @custom_cert_base64 if defined?(@custom_cert_base64)
-        return @custom_cert_base64 = base_encode64(proxy_config.custom_cert) if proxy_config&.custom_cert
+      def encoded_custom_cert
+        return @encoded_custom_cert if defined?(@encoded_custom_cert)
+        return @encoded_custom_cert = base_encode(proxy_config.custom_cert) if proxy_config&.custom_cert
 
-        @custom_cert_base64 = read_custom_cert_base64
-      end
-
-      # Read and base64-encode custom SSL cert from SSL_CERT_FILE env var
-      #
-      # @return [String, nil]
-      # :reek:UncommunicativeMethodName
-      def read_custom_cert_base64
         cert_file = ENV["SSL_CERT_FILE"]
-        return unless cert_file.present? && File.file?(cert_file) && !File.empty?(cert_file)
+        return @encoded_custom_cert = nil unless cert_file.present? && File.file?(cert_file) && !File.empty?(cert_file)
 
-        base_encode64(File.read(cert_file))
+        @encoded_custom_cert = base_encode(File.read(cert_file))
       end
-
-      # :reek:UncommunicativeMethodName
 
       # @param value [String]
       # @return [String]
-      def base_encode64(value)
+      def base_encode(value)
         Base64.strict_encode64(value)
       end
     end
