@@ -32,7 +32,7 @@ describe Container::Compose::Runner do
 
   let(:stdin) { instance_double(IO, close: nil) }
   let(:err) { instance_double(IO, read: "command error output") }
-  let(:out) { ["command output"] }
+  let(:out) { instance_double(IO, read: "command output\n") }
 
   let(:base_image) { "image:tag" }
 
@@ -74,6 +74,7 @@ describe Container::Compose::Runner do
     allow(YAML).to receive(:load_file).with("docker-compose.yml", aliases: true).and_return(compose_hash)
     allow(SecureRandom).to receive(:alphanumeric).and_return(sha)
     allow(stdin).to receive(:write).with(kind_of(String))
+    allow(out).to receive(:each).and_yield("command output\n")
   end
 
   around do |example|
@@ -82,7 +83,7 @@ describe Container::Compose::Runner do
 
   context "with success", :aggregate_failures do
     it "executes updater compose command and prints output" do
-      expect { create_container }.to output("#{out.first}\n").to_stdout
+      expect { create_container }.to output(out.read).to_stdout
 
       expect(Open3).not_to have_received(:popen3).with(*pull_cmd)
       expect(Open3).to have_received(:popen3).with(*compose_cmd)
@@ -111,7 +112,7 @@ describe Container::Compose::Runner do
     let(:always_pull) { true }
 
     it "pulls updater image before running update", :aggregate_failures do
-      expect { create_container }.to output("#{out.first}\n").to_stdout
+      expect { create_container }.to output(out.read).to_stdout
 
       expect(Open3).to have_received(:popen3).with(*pull_cmd)
       expect(Open3).to have_received(:popen3).with(*compose_cmd)
@@ -124,7 +125,7 @@ describe Container::Compose::Runner do
     after { File.unlink(cert_file) }
 
     it "includes CUSTOM_CA_CERT in updater environment" do
-      expect { create_container }.to output.to_stdout
+      expect { create_container }.to output(out.read).to_stdout
 
       expect(stdin).to have_received(:write).with(kind_of(String)) do |yaml|
         conf = YAML.safe_load(yaml)
