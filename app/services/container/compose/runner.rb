@@ -58,6 +58,8 @@ module Container
         compose_yml["x-updater"].then do |conf|
           env = conf["environment"].except(*deny_vars).merge("SETTINGS__METRICS" => "false")
           env["CUSTOM_CA_CERT"] = encoded_custom_cert if encoded_custom_cert
+          # Set token to blank value to avoid warning about missing token when credential proxy is enabled
+          env["SETTINGS__GITHUB_ACCESS_TOKEN"] = "" if proxy_config && CredentialsConfig.github_access_token.present?
           env.merge!(proxy_env_vars) if proxy_config
 
           service = { "image" => updater_image, **conf.merge("environment" => env) }

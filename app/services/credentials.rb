@@ -39,10 +39,9 @@ class Credentials < ApplicationService
   # @return [Dependabot::Credential]
   def github_credentials
     token = sanitize_token(CredentialsConfig.github_access_token, "GitHub")
-    if token.blank?
-      log(:warn, "Missing GitHub access token. Dependency updates may fail if api rate limit is exceeded.")
-      return
-    end
+    return if CredentialsConfig.token_missing?(token, <<~WARN)
+      Missing GitHub access token. Dependency updates may fail if api rate limit is exceeded.
+    WARN
 
     Dependabot::Credential.new({
       "type" => "git_source",
