@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module V2
-  class UpdateJobs < Grape::API # rubocop:disable Metrics/ClassLength
+  class UpdateJobs < Grape::API
     include Concerns::Auth
     include Concerns::Pagination
     include Concerns::ProjectAccessors

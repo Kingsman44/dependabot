@@ -5,7 +5,7 @@ module Dependabot
 
   # Updated dependency container
   #
-  class UpdatedDependency # rubocop:disable Metrics/ClassLength
+  class UpdatedDependency
     HAS_UPDATES = 1
     UP_TO_DATE = 2
     UPDATE_IMPOSSIBLE = 3
