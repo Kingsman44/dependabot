@@ -161,7 +161,7 @@ module Container
       # @return [void]
       def collect_proxy_logs
         log(:info, "Collecting proxy logs")
-        out = run_shell_cmd(["docker", "compose", "-f", "-", "logs", "proxy"],
+        out = run_shell_cmd(["docker", "compose", "-f", "-", "logs", "proxy", "--no-color", "--no-log-prefix"],
                             stdin_data: compose_conf,
                             print_output: true)
 

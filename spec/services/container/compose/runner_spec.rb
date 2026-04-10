@@ -233,8 +233,9 @@ describe Container::Compose::Runner do
     it "collects proxy logs after update" do
       create_container
 
-      expect(Open3).to have_received(:popen3).with(*compose_cmd)
-      expect(Open3).to have_received(:popen3).with("docker", "compose", "-f", "-", "logs", "proxy")
+      expect(Open3).to have_received(:popen3).with(
+        "docker", "compose", "-f", "-", "logs", "proxy", "--no-color", "--no-log-prefix"
+      )
     end
 
     context "with custom cert" do
