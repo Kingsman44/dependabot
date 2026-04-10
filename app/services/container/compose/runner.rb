@@ -149,14 +149,19 @@ module Container
       # @return [void]
       def collect_proxy_logs
         out, _status = Open3.capture2e("docker", "logs", "proxy-#{package_ecosystem}-#{unique_name_postfix}")
-        Dependabot::Proxy::LogParser.call(out).each { |entry| UpdateLogs.fetch.push(entry) }
+
+        log(:info, "Collecting proxy logs")
+        Dependabot::Proxy::LogParser.call(out).each do |entry|
+          log(:debug, entry[:message], tags: ["proxy"], persist: false)
+          UpdateLogs.add(**entry)
+        end
       rescue StandardError => e
         log(:warn, "Failed to collect proxy logs: #{e.message}")
       end
 
       # @return [void]
       def compose_down
-        log(:debug, "Stopping proxy service")
+        log(:info, "Stopping proxy service")
         run_shell_cmd(["docker", "compose", "-f", "-", "down"], stdin_data: compose_conf.to_yaml)
       rescue StandardError => e
         log(:warn, "Failed to stop proxy service: #{e.message}")

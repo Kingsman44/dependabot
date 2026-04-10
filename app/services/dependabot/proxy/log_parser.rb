@@ -31,10 +31,10 @@ module Dependabot
           {
             timestamp: Time.zone.strptime(match[1], "%Y/%m/%d %H:%M:%S").utc,
             level: "info",
-            message: "[proxy] #{match[2]}"
+            message: match[2]
           }
         else
-          { timestamp: Time.zone.now, level: "info", message: "[proxy] #{line}" }
+          { timestamp: Time.zone.now, level: "info", message: line }
         end
       end
     end
