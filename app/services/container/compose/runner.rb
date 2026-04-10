@@ -164,7 +164,7 @@ module Container
         log(:info, "Collecting proxy logs")
         out = run_shell_cmd(["docker", "compose", "-f", "-", "logs", "proxy"],
                             stdin_data: compose_conf,
-                            print_output: false)
+                            print_output: true)
 
         Dependabot::Proxy::LogParser.call(out).each do |entry|
           log(:debug, entry[:message], tags: ["proxy"], persist: false)
