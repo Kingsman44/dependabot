@@ -5,8 +5,6 @@ class NotifyReleaseJob < ApplicationJob
 
   using Rainbow
 
-  include RunnerHelperConcern
-
   queue_as :low
 
   discard_on StandardError
@@ -21,10 +19,14 @@ class NotifyReleaseJob < ApplicationJob
   def perform(dependency_name:, package_ecosystem:, project_name:, directory: nil, ignore_rules: false)
     run_within_context({ job: "notify-release", ecosystem: package_ecosystem, dependency: dependency_name }) do
       log(:info, "Triggering updates for #{package_ecosystem.bright}, package #{dependency_name.bright}")
-      run_task_in_container(project_name,
-                            package_ecosystem,
-                            "update_single_dependency",
-                            [dependency_name, project_name, package_ecosystem, directory, nil, ignore_rules])
+      project = Project.find_by!(name: project_name)
+
+      Container::Orchestrator.call(
+        project: project,
+        package_ecosystem: package_ecosystem,
+        task_name: "update_single_dependency",
+        task_args: [dependency_name, project_name, package_ecosystem, directory, nil, ignore_rules]
+      )
     end
   end
 end
