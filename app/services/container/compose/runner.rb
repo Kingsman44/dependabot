@@ -101,7 +101,7 @@ module Container
       #
       # @return [void]
       def run_update
-        log(:debug, "Using following configuration for updater container:\n#{compose_conf}")
+        log(:debug, "Using following configuration for updater container:\n#{sanitized_compose_conf}")
         run_shell_cmd(compose_run_cmd, stdin_data: compose_conf)
       end
 
@@ -120,6 +120,13 @@ module Container
         run_shell_cmd(["docker", "compose", "-f", "-", "rm"], stdin_data: compose_conf)
       rescue StandardError => e
         log(:warn, "Failed to remove updater container: #{e.message}")
+      end
+
+      # Remove sensitive fields when logging complete compose config
+      #
+      # @return [String]
+      def sanitized_compose_conf
+        compose_conf.gsub(/(CUSTOM_CA_CERT|PROXY_CA_CERT)(: ?)\S+/i, '\1\2[FILTERED]')
       end
     end
   end
