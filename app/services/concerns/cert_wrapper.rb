@@ -5,77 +5,69 @@ require "open3"
 # Self signed certs setup to be added before dependency update actions
 #
 module CertWrapper
-  LOCAL_CA_CERT = "/usr/local/share/ca-certificates/custom-ca-bundle.crt"
+  CA_CERT_BUNDLE = "/usr/local/share/ca-certificates/custom-ca-bundle.crt"
 
   def call
-    setup_self_signed_certs
+    if UpdaterConfig.credential_proxy_enabled?
+      setup_proxy_ca_cert
+    else
+      setup_self_signed_certs
+    end
 
     super
   end
 
   private
 
+  # Install proxy CA certificate from Base64-encoded env var
+  #
+  # @return [void]
+  def setup_proxy_ca_cert
+    log(:info, "PROXY_CA_CERT set, installing proxy CA certificate")
+    setup_cert(proxy_ca_cert)
+  end
+
   # Create a local cert bundle file with the system CA certs and the custom cert
   #
   # @return [void]
   def setup_self_signed_certs
-    return unless cert_file
-    return if empty_cert_volume_on_compose_deploy?
+    return unless custom_ca_cert
 
-    log(:info, "SSL_CERT_FILE variable set, setting up additional certs")
-    return unless set_up_certs?
-
-    out, status = setup_certs
-
-    if status.success?
-      log(:info, "  successfully set up additional certs")
-    else
-      log(:warn, "  failed to set up additional certs:\n#{out}")
-    end
+    log(:info, "Custom certificates set, installing custom CA certificate")
+    setup_cert(custom_ca_cert)
   end
 
   # Setup the custom cert file
   #
+  # @param encoded_cert [String] Base64-encoded certificate
   # @return [Array]
-  def setup_certs
-    log(:info, "  creating local CA bundle '#{LOCAL_CA_CERT}'")
-    FileUtils.cp(cert_file, LOCAL_CA_CERT)
-    log(:info, "  adding cert path to NODE_EXTRA_CA_CERTS environment variable")
-    ENV["NODE_EXTRA_CA_CERTS"] ||= cert_file
+  def setup_cert(encoded_cert)
+    pem = Base64.strict_decode64(encoded_cert)
+
+    log(:info, "  creating local CA bundle '#{CA_CERT_BUNDLE}'")
+    File.write(CA_CERT_BUNDLE, pem)
+    ENV["NODE_EXTRA_CA_CERTS"] = CA_CERT_BUNDLE
     log(:info, "  running update-ca-certificates")
-    Open3.capture2e("update-ca-certificates")
-  end
+    out, status = Open3.capture2e("update-ca-certificates")
 
-  # Set up certs if the cert file exists
-  #
-  # @return [Boolean]
-  def set_up_certs?
-    if !File.file?(cert_file)
-      log(:warn, "  SSL_CERT_FILE is set to an invalid path: '#{cert_file}'")
-      return false
-    elsif File.empty?(cert_file)
-      log(:warn, "  SSL_CERT_FILE is empty: '#{cert_file}'")
-      return false
-    elsif File.file?(LOCAL_CA_CERT)
-      log(:warn, "  local CA certs bundle '#{LOCAL_CA_CERT}' already exists, skipping!")
-      return false
+    if status.success?
+      log(:info, "  successfully installed CA certificate")
+    else
+      log(:warn, "  failed to install CA certificate:\n#{out}")
     end
-
-    true
   end
 
-  # Check if cert file is the default empty folder in compose deployment
-  # Compose setup will create an empty volume mount for the cert file when variable for custom ssl cert is not set
+  # Base64-encoded proxy CA certificate from env
   #
-  # @return [Boolean]
-  def empty_cert_volume_on_compose_deploy?
-    !AppConfig.standalone? && UpdaterConfig.compose_deployment? && File.directory?(cert_file)
+  # @return [String, nil]
+  def proxy_ca_cert
+    @proxy_ca_cert ||= ENV["PROXY_CA_CERT"].presence
   end
 
   # Custom ssl cert file
   #
   # @return [String]
-  def cert_file
-    @cert_file ||= ENV["SSL_CERT_FILE"]
+  def custom_ca_cert
+    @custom_ca_cert ||= ENV["CUSTOM_CA_CERT"]
   end
 end
