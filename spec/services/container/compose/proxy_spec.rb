@@ -174,10 +174,26 @@ describe Container::Compose::Proxy, type: :service do
       create_container
 
       expect(stdin).to have_received(:write).with(kind_of(String)).at_least(:once) do |yaml|
-        conf = YAML.safe_load(yaml)
-        proxy_env = conf.dig("services", "proxy", "environment")
-        expect(proxy_env["http_proxy"]).to eq("http://corporate:8080")
-        expect(proxy_env["HTTPS_PROXY"]).to eq("http://corporate:8080")
+        expect(YAML.safe_load(yaml).dig("services", "proxy", "environment")).to include(
+          "http_proxy" => "http://corporate:8080",
+          "HTTPS_PROXY" => "http://corporate:8080"
+        )
+      end
+    end
+  end
+
+  context "with github access token configured" do
+    before do
+      allow(CredentialsConfig).to receive(:github_access_token).and_return("ghp-secret")
+    end
+
+    it "injects blank github token env var to updater" do
+      create_container
+
+      expect(stdin).to have_received(:write).with(kind_of(String)).at_least(:once) do |yaml|
+        expect(YAML.safe_load(yaml).dig("services", "updater", "environment")).to include(
+          "SETTINGS__GITHUB_ACCESS_TOKEN" => ""
+        )
       end
     end
   end

@@ -44,7 +44,7 @@ module Container
         super.then do |service|
           env = service["environment"]
                 .except(*deny_vars, *USER_PROXY_VARS)
-                .merge(proxy_env_vars)
+                .merge({ **proxy_env_vars, **github_token_env_var })
 
           service.merge({
             "depends_on" => { "proxy" => { "condition" => "service_started" } },
@@ -78,6 +78,15 @@ module Container
           "http_proxy" => "http://localhost:#{proxy_port}",
           "https_proxy" => "http://localhost:#{proxy_port}"
         }
+      end
+
+      # Add blank github access token if configure to prevent skipping github related tasks like vulnerability fetching
+      #
+      # @return [Hash]
+      def github_token_env_var
+        return {} if CredentialsConfig.github_access_token.nil?
+
+        { "SETTINGS__GITHUB_ACCESS_TOKEN" => "" }
       end
 
       # Cert related variables
