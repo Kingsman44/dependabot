@@ -52,7 +52,7 @@ module Dependabot
 
       # Sync all applicable projects
       #
-      class Service < ApplicationService # rubocop:disable Metrics/ClassLength
+      class Service < ApplicationService
         using Rainbow
 
         # :reek:TooManyStatements

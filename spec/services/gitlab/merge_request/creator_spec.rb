@@ -46,7 +46,7 @@ describe Gitlab::MergeRequest::Creator, :integration do
 
   let(:project) { create(:project, config_yaml: config_yaml, name: project_name, forked_from_id: 1) }
 
-  let(:credentials) { Credentials.call(nil) }
+  let(:credentials) { Credentials.call(nil, with_secrets: true) }
   let(:config_entry) { project.configuration.entry(package_ecosystem: "bundler") }
   let(:commit_message) { "commit-message" }
   let(:source_branch) { "dependabot-bundler-.-master-config-2.2.1" }
