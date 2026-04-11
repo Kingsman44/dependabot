@@ -69,11 +69,16 @@ const composeOpts = async () => {
 };
 
 const certFilePath = async () => {
-  if (process.env.GITLAB_SSL_CERT_FILE) return process.env.GITLAB_SSL_CERT_FILE;
+  if (process.env.GITLAB_SSL_CERT_FILE) {
+    console.log(`GITLAB_SSL_CERT_FILE is set, using provided path for ssl certs: ${process.env.GITLAB_SSL_CERT_FILE}`);
+    return process.env.GITLAB_SSL_CERT_FILE;
+  }
 
+  console.log("Fetching ssl certs for wiremock service");
   const resp = await fetch("https://gitlab.com/dependabot-gitlab/ci-images/-/raw/main/lib/wiremock/certs/cert.pem");
   const certPath = join(resolve(), "tmp", "wiremock-cert.pem");
   writeFileSync(certPath, await resp.text());
+  console.log(`  successfully saved cert to '${certPath}'`);
 
   return certPath;
 };
