@@ -4,7 +4,7 @@ module Dependabot
   module Options
     # Dependabot configuration registries options
     #
-    class Registries # rubocop:disable Metrics/ClassLength
+    class Registries
       include ApplicationHelper
 
       # Registries options
