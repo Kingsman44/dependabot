@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 import { expect, test as base, APIRequestContext } from "@playwright/test";
 import { SignInPage } from "@pages/signIn";
-import { ProjectsPage } from "@pages/projects";
 import { ProjectPage } from "@pages/project";
 import { User } from "@support/types/user";
 import { UserFabricator } from "@support/fabricators/userFabricator";
