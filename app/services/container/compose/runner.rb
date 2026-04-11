@@ -93,7 +93,7 @@ module Container
       def pull_images
         return unless UpdaterConfig.compose_updater_always_pull?
 
-        log(:debug, "Pulling updater image")
+        log(:info, "Pulling updater image")
         run_shell_cmd(["docker", "pull", "--quiet", updater_image], print_output: false)
       end
 

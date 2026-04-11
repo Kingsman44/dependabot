@@ -119,8 +119,10 @@ module Container
       def pull_images
         return unless UpdaterConfig.compose_updater_always_pull?
 
-        log(:debug, "Pulling proxy image")
+        log(:info, "Pulling proxy image")
         run_shell_cmd(["docker", "pull", "--quiet", UpdaterConfig.proxy_image], print_output: false)
+
+        super
       end
 
       # Collect proxy logs and remove proxy service after run completes
