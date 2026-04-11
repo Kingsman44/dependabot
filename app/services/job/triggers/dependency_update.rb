@@ -8,6 +8,7 @@ module Job
       class Failure < StandardError; end
 
       include ServiceModeConcern
+      prepend CertWrapper
 
       def initialize(project_name, package_ecosystem, directory, config_name)
         @project_name = project_name

@@ -23,7 +23,6 @@ module Dependabot
     class Runner < Base
       include ServiceModeConcern
       include ConfigHelper
-      prepend CertWrapper
 
       UPDATE_PERFORMED = "updated-or-created"
       LIMIT_REACHED = "limit-reached"
