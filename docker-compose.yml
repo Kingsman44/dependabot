@@ -86,7 +86,7 @@ x-environment: &environment_variables
   SETTINGS__SENTRY_TRACES_SAMPLE_RATE:
   SETTINGS__SENTRY_PROFILES_SAMPLE_RATE:
   SETTINGS__SENTRY_IGNORED_ERRORS:
-  # Custom ssl certificate file for GitLab instance
+  # Custom ssl certificate file location
   SSL_CERT_FILE: /etc/ssl/custom/tls-ca-bundle.pem
   # Proxy related variables -- variables should be set in pairs as some tools can use capitalized names
   http_proxy:
