@@ -13,7 +13,7 @@ module Container
         super
 
         log(:info, "Creating updater container using image '#{updater_image}'")
-        pull_updater_image
+        pull_images
         run_update
       ensure
         run_teardown!
@@ -42,7 +42,7 @@ module Container
         compose_yml["x-updater"].then do |conf|
           env = conf["environment"]
                 .except(SSL_CERT_FILE_VAR_NAME)
-                .merge({ "SETTINGS__METRICS" => "false", **cert_env_vars })
+                .merge({ "SETTINGS__METRICS" => "false", "RAILS_ENV" => Rails.env.to_s, **cert_env_vars })
 
           { "image" => updater_image, **conf.merge("environment" => env) }
         end
@@ -90,7 +90,7 @@ module Container
       # Force pull updater image
       #
       # @return [void]
-      def pull_updater_image
+      def pull_images
         return unless UpdaterConfig.compose_updater_always_pull?
 
         log(:debug, "Pulling updater image")

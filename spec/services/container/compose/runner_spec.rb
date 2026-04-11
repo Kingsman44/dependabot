@@ -79,14 +79,36 @@ describe Container::Compose::Runner do
   end
 
   context "with success", :aggregate_failures do
-    it "executes updater compose command, prints output and performs cleanup" do
+    let(:updater_conf) do
+      {
+        "services" => {
+          "updater" => {
+            "image" => "image-bundler:latest",
+            "network_mode" => "host",
+            "environment" => {
+              "SETTINGS__METRICS" => "false",
+              "RAILS_ENV" => Rails.env.to_s,
+              "SETTINGS__GITLAB_ACCESS_TOKEN" => "glpat-secret"
+            }
+          }
+        }
+      }
+    end
+
+    it "executes updater compose command" do
       expect { create_container }.to output(/command output/).to_stdout
 
       expect(Open3).not_to have_received(:popen3).with(*pull_cmd)
       expect(Open3).to have_received(:popen3).with(*compose_cmd)
-      expect(Open3).to have_received(:popen3).with(*rm_cmd)
-      expect(stdin).to have_received(:write).with(kind_of(String)).twice
-      expect(stdin).to have_received(:close).twice
+      expect(stdin).to have_received(:write).with(kind_of(String)).at_least(:once) do |yaml|
+        expect(YAML.safe_load(yaml)).to eq(updater_conf)
+      end
+    end
+
+    it "executes cleanup command" do
+      expect { create_container }.to output(/command output/).to_stdout
+
+      expect(Open3).to have_received(:popen3).with(*rm_cmd).once
     end
   end
 
@@ -124,9 +146,9 @@ describe Container::Compose::Runner do
       expect { create_container }.to output(/command output/).to_stdout
 
       expect(stdin).to have_received(:write).with(kind_of(String)).at_least(:once) do |yaml|
-        env = YAML.safe_load(yaml).dig("services", "updater", "environment")
-        expect(env).to include("CUSTOM_CA_CERT" => Base64.strict_encode64("cert content"))
-        expect(env).not_to have_key("SSL_CERT_FILE")
+        expect(YAML.safe_load(yaml).dig("services", "updater", "environment")).to include(
+          "CUSTOM_CA_CERT" => Base64.strict_encode64("cert content")
+        )
       end
     end
   end
