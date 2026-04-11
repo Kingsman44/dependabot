@@ -200,7 +200,6 @@ if AppConfig.standalone?
           Job::Triggers::DependencyUpdate.call(project_name, package_ecosystem, directory, config_name)
         rescue StandardError => e
           log_error(e, with_stacktrace: false)
-
           exit(1)
         end
       else
@@ -211,7 +210,8 @@ if AppConfig.standalone?
             task_name: "update",
             task_args: [project_name, package_ecosystem, directory, config_name]
           )
-        rescue StandardError
+        rescue StandardError => e
+          log_error(e, with_stacktrace: false)
           exit(1)
         end
       end
