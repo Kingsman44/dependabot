@@ -126,7 +126,7 @@ module Container
       #
       # @return [String]
       def sanitized_compose_conf
-        compose_conf.gsub(/(CUSTOM_CA_CERT|PROXY_CA_CERT)(: ?)\S+/i, '\1\2[FILTERED]')
+        compose_conf.gsub(/(CUSTOM_CA_CERT|PROXY_CA_CERT|PROXY_CONFIG)(: ?)\S+/i, '\1\2[FILTERED]')
       end
     end
   end
