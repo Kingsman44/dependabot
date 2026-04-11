@@ -10,8 +10,8 @@ class UpdaterConfig < ApplicationConfig
 
   env_prefix :settings_
 
-  attr_config :updater_image_pattern,
-              :deploy_mode,
+  attr_config :deploy_mode,
+              updater_image_pattern: "andrcuns/dependabot-gitlab-%<package_ecosystem>s:#{Version.fetch}",
               updater_template_path: nil,
               delete_updater_container: true,
               compose_updater_always_pull: false,
