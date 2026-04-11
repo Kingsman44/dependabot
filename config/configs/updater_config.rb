@@ -70,7 +70,7 @@ class UpdaterConfig < ApplicationConfig
   # @return [String]
   def updater_template_path
     return super if super
-    return "docker-compose.yml" if compose_deployment?
+    return "docker-compose.yml" if AppConfig.standalone? || compose_deployment?
     raise("Updater template must be set via 'SETTINGS__UPDATER_TEMPLATE_PATH'") if k8s_deployment?
   end
 
