@@ -9,13 +9,13 @@ class UpdateLogs
     # @param [String] level
     # @param [String] message
     # @return [void]
-    def add(level:, message:)
+    def add(level:, message:, timestamp: Time.zone.now, app_component: AppConfig.app_component)
       msg = message.strip.capitalize.gsub(/\e\[(\d+)(?:;\d+)*m/, "")
 
       fetch.push({
-        timestamp: Time.zone.now,
+        timestamp: timestamp,
         level: LogLevel.to_numeric(level),
-        message: msg
+        message: app_component.present? ? "[#{app_component}] #{msg}" : msg
       })
     end
 
