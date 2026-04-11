@@ -1,7 +1,7 @@
 # This child pipeline executes a set of jobs against testing repo to validate full flow of dependency updates in standalone mode
 
 include:
-  component: gitlab.com/dependabot-gitlab/dependabot-standalone/template@main
+  component: gitlab.com/dependabot-gitlab/dependabot-standalone/template@feature-proxy-server
   inputs:
     gitlab_access_token: ${GITLAB_ACCESS_TOKEN_TEST}
     github_access_token: ${GITHUB_ACCESS_TOKEN_TEST}
@@ -16,6 +16,7 @@ default:
 .dependabot-gitlab:
   variables:
     PROJECT_PATH: $CI_PROJECT_NAMESPACE/testing/standalone-test
+    SETTINGS__COMPOSE_UPDATER_ALWAYS_PULL: "true"
 
 bundler:
   variables:
