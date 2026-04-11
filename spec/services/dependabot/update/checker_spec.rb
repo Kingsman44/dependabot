@@ -25,7 +25,7 @@ describe Dependabot::Update::Checker, :integration do
   let(:can_update_none_unlock) { true }
   let(:versioning_strategy) { :bump_versions }
   let(:can_update) { true }
-  let(:credentials) { [*Credentials.call(nil), *registries.values] }
+  let(:credentials) { [*Credentials.call(nil, with_secrets: true), *registries.values] }
   let(:advisories) { [] }
   let(:ignore_rules) { false }
   let(:cooldown_options_arg) { cooldown_options ? kind_of(Dependabot::Package::ReleaseCooldownOptions) : nil }
