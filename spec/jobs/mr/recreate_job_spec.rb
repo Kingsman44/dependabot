@@ -5,7 +5,7 @@ describe Mr::RecreateJob, type: :job do
 
   include_context "with dependabot helper"
 
-  let(:container_runner) { Container::Compose::Runner }
+  let(:container_orchestrator) { Container::Orchestrator }
   let(:discussion_replier) { Gitlab::MergeRequest::DiscussionReplier }
 
   let(:project) { create(:project_with_mr) }
@@ -14,11 +14,7 @@ describe Mr::RecreateJob, type: :job do
 
   before do
     allow(Gitlab::MergeRequest::DiscussionReplier).to receive(:call)
-    allow(container_runner).to receive(:call)
-  end
-
-  around do |example|
-    with_env("SETTINGS__DEPLOY_MODE" => "compose") { example.run }
+    allow(container_orchestrator).to receive(:call)
   end
 
   def expect_comment_reply(message)
@@ -37,18 +33,18 @@ describe Mr::RecreateJob, type: :job do
       expect_comment_reply(<<~MSG.strip)
         :warning: `dependabot-gitlab` is recreating merge request. All changes will be overwritten! :warning:
       MSG
-      expect(container_runner).to have_received(:call).with(
+      expect(container_orchestrator).to have_received(:call).with(
+        project: project,
         package_ecosystem: mr.package_ecosystem,
         task_name: "recreate_mr",
-        task_args: [project.name, mr.iid, discussion_id],
-        project_name: project.name
+        task_args: [project.name, mr.iid, discussion_id]
       )
     end
   end
 
   context "with errors", :integration do
     before do
-      allow(container_runner).to receive(:call).and_raise("error")
+      allow(container_orchestrator).to receive(:call).and_raise("error")
     end
 
     it "replies recreate failure" do

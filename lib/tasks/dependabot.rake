@@ -195,11 +195,26 @@ if AppConfig.standalone?
         raise(ArgumentError, "directory or config entry name must be provided")
       end
 
-      Job::Triggers::DependencyUpdate.call(project, package_ecosystem, directory, config_name)
-    rescue StandardError => e
-      log_error(e, with_stacktrace: false)
+      if AppConfig.app_component == "updater"
+        begin
+          Job::Triggers::DependencyUpdate.call(project, package_ecosystem, directory, config_name)
+        rescue StandardError => e
+          log_error(e, with_stacktrace: false)
 
-      exit(1)
+          exit(1)
+        end
+      else
+        begin
+          Container::Orchestrator.call(
+            project_name: project,
+            package_ecosystem: package_ecosystem,
+            task_name: "update",
+            task_args: { directory: directory, config_name: config_name }
+          )
+        rescue StandardError
+          exit(1)
+        end
+      end
     end
   end
 end
