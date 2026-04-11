@@ -397,6 +397,7 @@ include:
     SETUP_E2E_ENVIRONMENT: "true"
     UPDATER_IMAGE_PATTERN: ${APP_IMAGE_NAME}/%<package_ecosystem>s:${CURRENT_TAG}
     GITLAB_AUTH_TOKEN: $GITLAB_ACCESS_TOKEN_ALLURE_REPORT
+    SETTINGS__LOG_LEVEL: debug
   script:
     - "mise run -o keep-order ci:add-mock-certs $GITLAB_SSL_CERT_FILE ::: ci:install-chrome"
     - export NODE_EXTRA_CA_CERTS=$GITLAB_SSL_CERT_FILE
