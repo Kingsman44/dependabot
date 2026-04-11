@@ -28,7 +28,7 @@ module ShellCommand
       next out.read if wait_thr.value.success?
 
       msg = "Command '#{cmd.join(' ')}' failed with code: #{wait_thr.value.exitstatus}!"
-      stderr = err.read.present? ? " Stderr output:\n#{err.read.strip}" : ""
+      stderr = err.read.blank? ? "" : " Stderr output:\n#{err.read.strip}"
       raise(Container::Failure, "#{msg}#{stderr}")
     end
   end
