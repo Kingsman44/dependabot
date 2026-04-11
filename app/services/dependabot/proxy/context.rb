@@ -30,14 +30,13 @@ module Dependabot
           proxy_image: UpdaterConfig.proxy_image,
           ca_cert: cert.to_pem,
           ca_key: key.to_pem,
-          config_json: build_config_json(cert, key),
-          custom_cert: custom_cert
+          config_json: build_config_json(cert, key)
         )
       end
 
       private
 
-      attr_reader :credentials, :registries, :custom_cert
+      attr_reader :credentials, :registries
 
       # @param key [OpenSSL::PKey::RSA]
       # @return [OpenSSL::X509::Certificate]

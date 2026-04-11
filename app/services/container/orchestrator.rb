@@ -46,8 +46,7 @@ module Container
     def proxy_config
       @proxy_config ||= Dependabot::Proxy::Context.call(
         credentials: Credentials.call(project.gitlab_access_token, with_secrets: true),
-        registries: project.configuration.allowed_registries("*", with_secrets: true),
-        custom_cert: custom_cert_content
+        registries: project.configuration.allowed_registries("*", with_secrets: true)
       )
     end
 
@@ -72,16 +71,6 @@ module Container
 
     def run_rake_task
       Rake::Runner.call(**base_args)
-    end
-
-    # Read custom SSL certificate file content if present
-    #
-    # @return [String, nil]
-    def custom_cert_content
-      cert_file = ENV["SSL_CERT_FILE"]
-      return unless cert_file.present? && File.file?(cert_file) && !File.empty?(cert_file)
-
-      File.read(cert_file)
     end
   end
 end

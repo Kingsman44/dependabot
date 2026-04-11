@@ -84,8 +84,7 @@ describe Container::Orchestrator do
         expect(Credentials).to have_received(:call).with(gitlab_access_token, with_secrets: true)
         expect(Dependabot::Proxy::Context).to have_received(:call).with(
           credentials: credentials,
-          registries: registries,
-          custom_cert: nil
+          registries: registries
         )
       end
 
@@ -106,28 +105,6 @@ describe Container::Orchestrator do
                 "NPM_TOKEN"
               )
             )
-          )
-        end
-      end
-
-      context "with SSL_CERT_FILE set" do
-        let(:cert_file) { Tempfile.create("test-cert") }
-
-        around do |example|
-          with_env("SETTINGS__DEPLOY_MODE" => "compose", "SSL_CERT_FILE" => cert_file.path) { example.run }
-        end
-
-        before { File.write(cert_file.path, "cert-content") }
-
-        after { File.unlink(cert_file.path) }
-
-        it "passes custom cert content to proxy context" do
-          orchestrate
-
-          expect(Dependabot::Proxy::Context).to have_received(:call).with(
-            credentials: credentials,
-            registries: registries,
-            custom_cert: "cert-content"
           )
         end
       end
