@@ -70,6 +70,22 @@ describe Container::Compose::Proxy, type: :service do
     }
   end
 
+  let(:proxy_service) do
+    {
+      "image" => proxy_image,
+      "network_mode" => "host",
+      "cap_drop" => ["ALL"],
+      "command" => ["-addr", ":#{allocated_port}"],
+      "healthcheck" => {
+        "test" => ["CMD-SHELL", "nc -z localhost #{allocated_port}"],
+        "interval" => "1s",
+        "timeout" => "2s",
+        "retries" => 10
+      },
+      "environment" => { "PROXY_CONFIG" => Base64.strict_encode64(proxy_config.config_json) }
+    }
+  end
+
   before do
     allow(Open3).to receive(:popen3).and_yield(stdin, out, err, wait_thr)
     allow(YAML).to receive(:load_file).with("docker-compose.yml", aliases: true).and_return(compose_hash)
@@ -91,22 +107,16 @@ describe Container::Compose::Proxy, type: :service do
     create_container
 
     expect(stdin).to have_received(:write).with(kind_of(String)).at_least(:once) do |yaml|
-      expect(YAML.safe_load(yaml).dig("services", "proxy")).to eq({
-        "image" => proxy_image,
-        "network_mode" => "host",
-        "cap_drop" => ["ALL"],
-        "command" => ["-addr", ":#{allocated_port}"],
-        "environment" => { "PROXY_CONFIG" => Base64.strict_encode64(proxy_config.config_json) }
-      })
+      expect(YAML.safe_load(yaml).dig("services", "proxy")).to eq(proxy_service)
     end
   end
 
-  it "sets updater to depend on proxy" do
+  it "sets updater to depend on healthy proxy" do
     create_container
 
     expect(stdin).to have_received(:write).with(kind_of(String)).at_least(:once) do |yaml|
       expect(YAML.safe_load(yaml).dig("services", "updater", "depends_on")).to eq({
-        "proxy" => { "condition" => "service_started" }
+        "proxy" => { "condition" => "service_healthy" }
       })
     end
   end

@@ -47,7 +47,7 @@ module Container
                 .merge({ **proxy_env_vars, **github_token_env_var })
 
           service.merge({
-            "depends_on" => { "proxy" => { "condition" => "service_started" } },
+            "depends_on" => { "proxy" => { "condition" => "service_healthy" } },
             "environment" => env
           })
         end
@@ -62,6 +62,12 @@ module Container
           "network_mode" => "host",
           "cap_drop" => ["ALL"],
           "command" => ["-addr", ":#{proxy_port}"],
+          "healthcheck" => {
+            "test" => ["CMD-SHELL", "nc -z localhost #{proxy_port}"],
+            "interval" => "1s",
+            "timeout" => "2s",
+            "retries" => 10
+          },
           "environment" => {
             "PROXY_CONFIG" => base_encode(proxy_config.config_json),
             "PROXY_CUSTOM_CA_CERT" => encoded_custom_cert,
