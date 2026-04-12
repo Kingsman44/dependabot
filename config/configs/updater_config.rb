@@ -22,7 +22,7 @@ class UpdaterConfig < ApplicationConfig
               # credential proxy configuration
               credential_proxy_enabled: false,
               print_proxy_logs: false,
-              proxy_image: "andrcuns/dependabot-proxy:latest"
+              proxy_image: "andrcuns/dependabot-proxy:v2.0.20260412223510"
 
   # Deployed via docker compose
   #

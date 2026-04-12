@@ -138,8 +138,7 @@ ARG PROJECT_URL
 ARG VERSION
 ARG BASE_IMAGE
 
-ENV APP_VERSION=$VERSION \
-    SETTINGS__PROXY_IMAGE=andrcuns/dependabot-proxy:v2.0.20260412223510
+ENV APP_VERSION=$VERSION
 
 LABEL org.opencontainers.image.authors="andrejs" \
     org.opencontainers.image.source=$PROJECT_URL \
