@@ -14,11 +14,7 @@ describe UpdateRunnerJob, :integration, type: :job do
   end
 
   before do
-    allow(Container::Compose::Runner).to receive(:call)
-  end
-
-  around do |example|
-    with_env("SETTINGS__DEPLOY_MODE" => "compose") { example.run }
+    allow(Container::Orchestrator).to receive(:call)
   end
 
   it "queues job on default queue" do
@@ -30,17 +26,17 @@ describe UpdateRunnerJob, :integration, type: :job do
   it "performs enqueued job", :aggregate_failures do
     job.perform_now(update_job.id)
 
-    expect(Container::Compose::Runner).to have_received(:call).with(
+    expect(Container::Orchestrator).to have_received(:call).with(
+      project: project,
       package_ecosystem: package_ecosystem,
       task_name: "update",
-      task_args: [update_run.id],
-      project_name: project.name
+      task_args: [update_run.id]
     )
   end
 
   context "when job fails before finishing" do
     before do
-      allow(Container::Compose::Runner).to receive(:call).and_raise("premature error")
+      allow(Container::Orchestrator).to receive(:call).and_raise("premature error")
     end
 
     it "captures error and saves execution details" do
