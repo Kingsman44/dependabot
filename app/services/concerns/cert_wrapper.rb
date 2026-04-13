@@ -47,6 +47,9 @@ module CertWrapper
     log(:info, "  creating local CA bundle '#{CA_CERT_BUNDLE}'")
     File.write(CA_CERT_BUNDLE, pem)
     ENV["NODE_EXTRA_CA_CERTS"] = CA_CERT_BUNDLE
+    # Yarn Berry (v4+) uses its own HTTP client that may not honor NODE_EXTRA_CA_CERTS.
+    # httpsCaFilePath (env: YARN_HTTPS_CA_FILE_PATH) ensures Yarn trusts MITM proxy certs.
+    ENV["YARN_HTTPS_CA_FILE_PATH"] = CA_CERT_BUNDLE
     log(:info, "  running update-ca-certificates")
     out, status = Open3.capture2e("update-ca-certificates")
 

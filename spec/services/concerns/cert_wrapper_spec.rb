@@ -46,10 +46,11 @@ describe CertWrapper do
       expect(Open3).to have_received(:capture2e).with("update-ca-certificates")
     end
 
-    it "sets NODE_EXTRA_CA_CERTS" do
-      with_env("NODE_EXTRA_CA_CERTS" => nil) do
+    it "sets NODE_EXTRA_CA_CERTS and YARN_HTTPS_CA_FILE_PATH" do
+      with_env("NODE_EXTRA_CA_CERTS" => nil, "YARN_HTTPS_CA_FILE_PATH" => nil) do
         run_service
         expect(ENV["NODE_EXTRA_CA_CERTS"]).to eq(CertWrapper::CA_CERT_BUNDLE)
+        expect(ENV["YARN_HTTPS_CA_FILE_PATH"]).to eq(CertWrapper::CA_CERT_BUNDLE)
       end
     end
   end
