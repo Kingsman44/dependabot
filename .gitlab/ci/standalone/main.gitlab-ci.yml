@@ -5,7 +5,7 @@ include:
   inputs:
     gitlab_access_token: ${GITLAB_ACCESS_TOKEN_TEST}
     github_access_token: ${GITHUB_ACCESS_TOKEN_TEST}
-    log_level: debug
+    log_level: info
     dependabot_gitlab_image: ${CI_REGISTRY_IMAGE}
     dependabot_gitlab_version: ${CI_COMMIT_REF_SLUG}-${CI_COMMIT_SHORT_SHA}
     image_registry_separator: "/"
@@ -17,6 +17,7 @@ default:
 .dependabot-gitlab:
   variables:
     PROJECT_PATH: $CI_PROJECT_NAMESPACE/testing/standalone-test
+    SETTINGS__PRINT_PROXY_LOGS: "true"
 
 bundler:
   variables:
