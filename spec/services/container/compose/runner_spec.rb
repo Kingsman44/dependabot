@@ -45,16 +45,21 @@ describe Container::Compose::Runner do
     }
   end
 
-  let(:compose_cmd) do
+  let(:cmd_base) do
     [
-      "docker", "compose", "-f", "-", "run", "--no-TTY", "--quiet-pull",
-      "--name", "updater-#{ecosystem}-#{sha}-#{sha}", "updater",
-      "bundle", "exec", "rake", "dependabot:#{task_name}[#{project_name},#{ecosystem},#{directory}]"
+      "docker", "compose", "-f", "-",
+      "--progress", "json",
+      "--project-name", "updater-#{ecosystem}-#{sha}-#{sha}"
     ]
   end
 
-  let(:pull_cmd) { ["docker", "pull", "--quiet", "image-bundler:latest"] }
-  let(:rm_cmd) { ["docker", "compose", "-f", "-", "rm"] }
+  let(:compose_cmd) do
+    [*cmd_base, "run", "--no-TTY", "--rm",
+     "updater", "bundle", "exec", "rake",
+     "dependabot:#{task_name}[#{project_name},#{ecosystem},#{directory}]"]
+  end
+
+  let(:down_cmd) { [*cmd_base, "down"] }
 
   let(:env) do
     {
@@ -98,7 +103,6 @@ describe Container::Compose::Runner do
     it "executes updater compose command" do
       expect { create_container }.to output(/command output/).to_stdout
 
-      expect(Open3).not_to have_received(:popen3).with(*pull_cmd)
       expect(Open3).to have_received(:popen3).with(*compose_cmd)
       expect(stdin).to have_received(:write).with(kind_of(String)).at_least(:once) do |yaml|
         expect(YAML.safe_load(yaml)).to eq(updater_conf)
@@ -108,7 +112,7 @@ describe Container::Compose::Runner do
     it "executes cleanup command" do
       expect { create_container }.to output(/command output/).to_stdout
 
-      expect(Open3).to have_received(:popen3).with(*rm_cmd).once
+      expect(Open3).to have_received(:popen3).with(*down_cmd).once
     end
   end
 
@@ -129,11 +133,16 @@ describe Container::Compose::Runner do
   context "with pull updater image set to true" do
     let(:always_pull) { true }
 
+    let(:compose_cmd_with_pull) do
+      [*cmd_base, "run", "--no-TTY", "--rm", "--pull", "always",
+       "updater", "bundle", "exec", "rake",
+       "dependabot:#{task_name}[#{project_name},#{ecosystem},#{directory}]"]
+    end
+
     it "pulls updater image before running update", :aggregate_failures do
       expect { create_container }.to output(/command output/).to_stdout
 
-      expect(Open3).to have_received(:popen3).with(*pull_cmd)
-      expect(Open3).to have_received(:popen3).with(*compose_cmd)
+      expect(Open3).to have_received(:popen3).with(*compose_cmd_with_pull)
     end
   end
 

@@ -144,19 +144,28 @@ describe Container::Compose::Proxy, type: :service do
     end
   end
 
-  it "runs compose rm after update" do
+  it "runs compose down after update" do
     create_container
 
-    compose_rm_cmd = ["docker", "compose", "-f", "-", "rm"]
-    expect(Open3).to have_received(:popen3).with(*compose_rm_cmd)
+    compose_down_cmd = [
+      "docker", "compose", "-f", "-",
+      "--progress", "json",
+      "--project-name", "updater-#{ecosystem}-#{sha}-#{sha}",
+      "down"
+    ]
+    expect(Open3).to have_received(:popen3).with(*compose_down_cmd)
   end
 
   it "collects proxy logs after update" do
     create_container
 
-    expect(Open3).to have_received(:popen3).with(
-      "docker", "compose", "-f", "-", "logs", "proxy", "--no-color", "--no-log-prefix"
-    )
+    compose_logs_cmd = [
+      "docker", "compose", "-f", "-",
+      "--progress", "json",
+      "--project-name", "updater-#{ecosystem}-#{sha}-#{sha}",
+      "logs", "proxy", "--no-color", "--no-log-prefix"
+    ]
+    expect(Open3).to have_received(:popen3).with(*compose_logs_cmd)
   end
 
   context "with custom cert" do
@@ -208,15 +217,24 @@ describe Container::Compose::Proxy, type: :service do
     end
   end
 
-  context "when compose rm fails" do
+  context "when compose down fails" do
+    let(:down_cmd) do
+      [
+        "docker", "compose", "-f", "-",
+        "--progress", "json",
+        "--project-name", "updater-#{ecosystem}-#{sha}-#{sha}",
+        "down"
+      ]
+    end
+
     before do
       allow(Open3).to receive(:popen3) do |*args, &block|
-        if args == ["docker", "compose", "-f", "-", "rm"]
+        if args == down_cmd
           fail_thr = instance_double(
             Process::Waiter,
             value: instance_double(Process::Status, success?: false, exitstatus: 1)
           )
-          fail_err = instance_double(IO, read: "rm failed")
+          fail_err = instance_double(IO, read: "down failed")
           block.call(stdin, out, fail_err, fail_thr)
         else
           block.call(stdin, out, err, wait_thr)
