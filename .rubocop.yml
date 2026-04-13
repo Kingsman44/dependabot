@@ -39,6 +39,10 @@ Metrics/MethodLength:
   Exclude:
     - db/migrate/**/*
 
+Metrics/ClassLength:
+  Enabled: true
+  Max: 180
+
 Metrics/ParameterLists:
   Enabled: true
   Max: 8

@@ -14,7 +14,7 @@ describe Dependabot::Files::Updater do
   include_context "with dependabot helper"
 
   let(:updater) { instance_double(Dependabot::Bundler::FileUpdater) }
-  let(:credentials) { Credentials.call(nil) }
+  let(:credentials) { Credentials.call(nil, with_secrets: true) }
   let(:files) { fetcher.files }
   let(:config_entry) { updates_config.first }
 

@@ -90,6 +90,7 @@ Not applicable for standalone mode
 - `SETTINGS__DEPLOY_MODE` - application deployment mode, `compose` or `k8s`. This setting is used internally to determine how updater containers should be created.
 - `SETTINGS__UPDATER_IMAGE_PATTERN` - Ecosystem specific image pattern, where package_ecosystem is one of the supported ecosystems: `[bundler, npm, conda, gomod, pip, docker, composer, pub, cargo, nuget, maven, gradle, mix, terraform, elm, gitsubmodule]`, example: `andrcuns/dependabot-gitlab-%<package_ecosystem>s:latest`. Default: `none`
 - `SETTINGS__COMPOSE_UPDATER_ALWAYS_PULL` - always pull updater image before running it. Only applicable when deploy mode is `compose`. Default: `false`
+- `SETTINGS__CREDENTIAL_PROXY_ENABLED` - enable or disable proxy for credentials. This proxy component ensures secrets like registries credentials and GitLab/GitHub tokens are not present in the updater container. Default: `false`
 
 ### Project registration
 
