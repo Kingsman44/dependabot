@@ -149,10 +149,11 @@ module Container
           print_output: false
         )
 
-        Dependabot::Proxy::LogParser.call(out).each do |entry|
-          log(UpdaterConfig.print_proxy_logs ? :info : :debug, entry[:message], tags: ["proxy"], persist: false)
-          UpdateLogs.add(**entry, app_component: "proxy")
-        end
+        Rails.root.join("log/proxy.log").write(out)
+        # Dependabot::Proxy::LogParser.call(out).each do |entry|
+        #   log(UpdaterConfig.print_proxy_logs ? :info : :debug, entry[:message], tags: ["proxy"], persist: false)
+        #   UpdateLogs.add(**entry, app_component: "proxy")
+        # end
       rescue StandardError => e
         log(:warn, "Failed to collect proxy logs: #{e.message}")
       end
