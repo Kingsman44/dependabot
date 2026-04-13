@@ -179,27 +179,42 @@ end
 if AppConfig.standalone?
   namespace :dependabot do
     desc "Update project dependencies"
-    task(:update, %i[project package_ecosystem directory config_name] => :environment) do |_task, args|
+    task(:update, %i[project_name package_ecosystem directory config_name] => :environment) do |_task, args|
       include ApplicationHelper
 
-      project, package_ecosystem, directory, config_name = args.values_at(
-        :project,
+      project_name, package_ecosystem, directory, config_name = args.values_at(
+        :project_name,
         :package_ecosystem,
         :directory,
         :config_name
       )
 
-      if [project, package_ecosystem].any?(&:blank?)
+      if [project_name, package_ecosystem].any?(&:blank?)
         raise(ArgumentError, "project name and package ecosystem must be provided")
       elsif directory.blank? && config_name.blank?
         raise(ArgumentError, "directory or config entry name must be provided")
       end
 
-      Job::Triggers::DependencyUpdate.call(project, package_ecosystem, directory, config_name)
-    rescue StandardError => e
-      log_error(e, with_stacktrace: false)
-
-      exit(1)
+      if AppConfig.app_component == "updater"
+        begin
+          Job::Triggers::DependencyUpdate.call(project_name, package_ecosystem, directory, config_name)
+        rescue StandardError => e
+          log_error(e, with_stacktrace: false)
+          exit(1)
+        end
+      else
+        begin
+          Container::Orchestrator.call(
+            project_name: project_name,
+            package_ecosystem: package_ecosystem,
+            task_name: "update",
+            task_args: [project_name, package_ecosystem, directory, config_name]
+          )
+        rescue StandardError => e
+          log_error(e, with_stacktrace: false)
+          exit(1)
+        end
+      end
     end
   end
 end
