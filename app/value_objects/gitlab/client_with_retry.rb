@@ -22,6 +22,8 @@ module Gitlab
 
       private
 
+      # :reek:ControlParameter
+
       # Gitlab client with retries
       #
       # @param [String] access_token
@@ -29,7 +31,7 @@ module Gitlab
       def client(access_token)
         Dependabot::Clients::GitlabWithRetries.new(
           endpoint: "#{AppConfig.gitlab_url}/api/v4",
-          private_token: access_token
+          private_token: access_token || ""
         )
       end
     end
