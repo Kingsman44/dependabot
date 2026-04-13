@@ -5,16 +5,16 @@ module Dependabot
     class LogParser < ApplicationService
       TIMESTAMP_PATTERN = %r{\A(\d{4}/\d{2}/\d{2}\s\d{2}:\d{2}:\d{2})\s(.*)\z}
 
-      # @param [String, nil] log_output raw proxy log string
+      # @param [Array, nil] log_output raw proxy log lines
       def initialize(log_output)
         @log_output = log_output
       end
 
-      # @return [Array<Hash>] parsed log entries
+      # @return [Array<Hash>] structured log entries
       def call
         return [] if log_output.blank?
 
-        log_output.each_line.filter_map { |line| parse_line(line.strip) }
+        log_output.filter_map { |line| parse_line(line) }
       end
 
       private

@@ -126,7 +126,9 @@ module Container
       #
       # @return [void]
       def run_update
+        log(:info, "Starting proxy container using image '#{proxy_config.proxy_image}'")
         cmd = [*cmd_base, "up", "-d", "--scale", "updater=0"]
+        cmd.push("--pull", "always") if compose_updater_always_pull?
         run_shell_cmd(cmd, stdin_data: compose_conf)
 
         super
@@ -147,11 +149,11 @@ module Container
         out = run_shell_cmd(
           [*cmd_base, "logs", "proxy", "--no-color", "--no-log-prefix"],
           stdin_data: compose_conf,
-          print_output: false
+          stream_output: false
         )
 
         Dependabot::Proxy::LogParser.call(out).each do |entry|
-          log(UpdaterConfig.print_proxy_logs ? :info : :debug, entry[:message], tags: ["proxy"], persist: false)
+          log(print_proxy_logs ? :info : :debug, entry[:message], tags: ["proxy"], persist: false)
           UpdateLogs.add(**entry, app_component: "proxy")
         end
       rescue StandardError => e

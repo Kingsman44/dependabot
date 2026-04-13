@@ -12,15 +12,20 @@ module Container
       def call
         super
 
-        log(:info, "Creating updater container using image '#{updater_image}'")
         log(:debug, "Using following configuration for updater container:\n#{sanitized_compose_conf}")
-        pull_images
         run_update
       ensure
         run_teardown!
       end
 
       private
+
+      delegate :updater_image_pattern,
+               :delete_updater_container?,
+               :compose_updater_always_pull?,
+               :credential_proxy_enabled?,
+               :print_proxy_logs,
+               to: UpdaterConfig
 
       # Raw compose yml
       #
@@ -70,7 +75,7 @@ module Container
       #
       # @return [String]
       def updater_image
-        @updater_image ||= format(UpdaterConfig.updater_image_pattern, package_ecosystem: package_ecosystem)
+        @updater_image ||= format(updater_image_pattern, package_ecosystem: package_ecosystem)
       end
 
       # Base64-encoded custom SSL cert for updater container
@@ -85,20 +90,14 @@ module Container
         @encoded_custom_cert = Base64.strict_encode64(File.read(cert_file))
       end
 
-      def pull_images
-        log(:info, "Pulling docker images")
-        run_shell_cmd(
-          [*cmd_base, "pull", "--policy", UpdaterConfig.compose_updater_always_pull? ? "always" : "missing"],
-          print_output: false
-        )
-      end
-
       # Run dependency update
       #
       # @return [void]
       def run_update
+        log(:info, "Starting updater container using image '#{updater_image}'")
         cmd = [*cmd_base, "run", "--no-TTY"]
-        cmd << "--rm" if UpdaterConfig.delete_updater_container?
+        cmd.push("--rm") if delete_updater_container?
+        cmd.push("--pull", "always") if compose_updater_always_pull? && !credential_proxy_enabled?
         run_shell_cmd([*cmd, "updater", "bundle", "exec", "rake", rake_task], stdin_data: compose_conf)
       end
 
@@ -111,7 +110,7 @@ module Container
 
       # @return [void]
       def compose_down
-        return unless UpdaterConfig.delete_updater_container?
+        return unless delete_updater_container?
 
         log(:info, "Cleaning up updater environment")
         run_shell_cmd([*cmd_base, "down"], stdin_data: compose_conf)

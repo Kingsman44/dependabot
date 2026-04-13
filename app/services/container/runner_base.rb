@@ -26,7 +26,7 @@ module Container
     end
 
     def call
-      log(:info, "Starting dependency updater container using task '#{rake_task}'")
+      log(:info, "Starting dependency updates using task '#{rake_task}'")
     end
 
     private
