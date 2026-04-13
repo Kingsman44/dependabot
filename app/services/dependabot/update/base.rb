@@ -150,7 +150,7 @@ module Dependabot
       # @return [Array<Dependabot::Credential>]
       def credentials
         @credentials ||= [
-          *Credentials.call(project.gitlab_access_token),
+          *Credentials.call(project.gitlab_access_token, with_secrets: include_secrets?),
           *registries
         ]
       end
@@ -159,7 +159,18 @@ module Dependabot
       #
       # @return [Array<Hash>]
       def registries
-        @registries ||= project_configuration.allowed_registries(config_entry[:registries])
+        @registries ||= project_configuration.allowed_registries(
+          config_entry[:registries],
+          with_secrets: include_secrets?
+        )
+      end
+
+      # Whether to include secrets in credentials.
+      # When credential proxy is enabled, secrets are injected by the proxy.
+      #
+      # @return [Boolean]
+      def include_secrets?
+        !UpdaterConfig.credential_proxy_enabled?
       end
 
       # Dependency groups

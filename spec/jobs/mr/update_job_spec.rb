@@ -6,7 +6,7 @@ describe Mr::UpdateJob, :integration, type: :job do
   include_context "with dependabot helper"
 
   let(:gitlab) { instance_double(Gitlab::Client, merge_request: gitlab_mr, rebase_merge_request: nil) }
-  let(:container_runner) { Container::Compose::Runner }
+  let(:container_orchestrator) { Container::Orchestrator }
 
   let(:config_yaml) do
     <<~YAML
@@ -57,31 +57,27 @@ describe Mr::UpdateJob, :integration, type: :job do
 
   def expect_mr_recreated
     expect(gitlab).not_to have_received(:rebase_merge_request)
-    expect(container_runner).to have_received(:call).with(
+    expect(container_orchestrator).to have_received(:call).with(
+      project: project,
       package_ecosystem: mr.package_ecosystem,
       task_name: "recreate_mr",
-      task_args: [project.name, mr.iid],
-      project_name: project.name
+      task_args: [project.name, mr.iid]
     )
   end
 
   def expect_mr_skipped
     expect(gitlab).not_to have_received(:rebase_merge_request)
-    expect(container_runner).not_to have_received(:call)
+    expect(container_orchestrator).not_to have_received(:call)
   end
 
   def expect_mr_rebased
     expect(gitlab).to have_received(:rebase_merge_request).with(project.name, mr.iid)
-    expect(container_runner).not_to have_received(:call)
+    expect(container_orchestrator).not_to have_received(:call)
   end
 
   before do
     allow(Gitlab::ClientWithRetry).to receive(:current) { gitlab }
-    allow(container_runner).to receive(:call)
-  end
-
-  around do |example|
-    with_env("SETTINGS__DEPLOY_MODE" => "compose") { example.run }
+    allow(container_orchestrator).to receive(:call)
   end
 
   context "with successfull update", :aggregate_failures do
