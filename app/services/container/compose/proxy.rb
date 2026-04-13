@@ -122,11 +122,12 @@ module Container
         end
       end
 
-      def pull_images
-        return unless UpdaterConfig.compose_updater_always_pull?
-
-        log(:info, "Pulling proxy image")
-        run_shell_cmd(["docker", "pull", "--quiet", UpdaterConfig.proxy_image], print_output: false)
+      # Run dependency update
+      #
+      # @return [void]
+      def run_update
+        cmd = [*cmd_base, "up", "-d", "--scale", "updater=0"]
+        run_shell_cmd(cmd, stdin_data: compose_conf)
 
         super
       end
@@ -144,7 +145,7 @@ module Container
       def collect_proxy_logs
         log(:info, "Collecting proxy logs")
         out = run_shell_cmd(
-          ["docker", "compose", "-f", "-", "logs", "proxy", "--no-color", "--no-log-prefix"],
+          [*cmd_base, "logs", "proxy", "--no-color", "--no-log-prefix"],
           stdin_data: compose_conf,
           print_output: false
         )

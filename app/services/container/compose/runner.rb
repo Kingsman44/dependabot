@@ -13,6 +13,7 @@ module Container
         super
 
         log(:info, "Creating updater container using image '#{updater_image}'")
+        log(:debug, "Using following configuration for updater container:\n#{sanitized_compose_conf}")
         pull_images
         run_update
       ensure
@@ -33,6 +34,14 @@ module Container
       # @return [String]
       def compose_conf
         @compose_conf ||= { "services" => { "updater" => updater_service } }.to_yaml
+      end
+
+      def cmd_base
+        @cmd_base ||= [
+          "docker", "compose", "-f", "-",
+          "--progress", "json",
+          "--project-name", "updater-#{package_ecosystem}-#{unique_name_postfix}"
+        ]
       end
 
       # Updater service configuration
@@ -76,53 +85,41 @@ module Container
         @encoded_custom_cert = Base64.strict_encode64(File.read(cert_file))
       end
 
-      # Compose run command
-      #
-      # @return [Array]
-      def compose_run_cmd
-        [
-          "docker", "compose", "-f", "-", "run", "--no-TTY", "--quiet-pull",
-          "--name", "updater-#{package_ecosystem}-#{unique_name_postfix}",
-          "updater", "bundle", "exec", "rake", rake_task
-        ]
-      end
-
-      # Force pull updater image
-      #
-      # @return [void]
       def pull_images
-        return unless UpdaterConfig.compose_updater_always_pull?
-
-        log(:info, "Pulling updater image")
-        run_shell_cmd(["docker", "pull", "--quiet", updater_image], print_output: false)
+        log(:info, "Pulling docker images")
+        run_shell_cmd(
+          [*cmd_base, "pull", "--policy", UpdaterConfig.compose_updater_always_pull? ? "always" : "missing"],
+          print_output: false
+        )
       end
 
       # Run dependency update
       #
       # @return [void]
       def run_update
-        log(:debug, "Using following configuration for updater container:\n#{sanitized_compose_conf}")
-        run_shell_cmd(compose_run_cmd, stdin_data: compose_conf)
+        cmd = [*cmd_base, "run", "--no-TTY"]
+        cmd << "--rm" if UpdaterConfig.delete_updater_container?
+        run_shell_cmd([*cmd, "updater", "bundle", "exec", "rake", rake_task], stdin_data: compose_conf)
       end
 
       # Remove updater container after run completes
       #
       # @return [void]
       def run_teardown!
-        compose_rm
+        compose_down
       end
 
       # @return [void]
-      def compose_rm
+      def compose_down
         return unless UpdaterConfig.delete_updater_container?
 
-        log(:info, "Removing updater container")
-        run_shell_cmd(["docker", "compose", "-f", "-", "rm"], stdin_data: compose_conf)
+        log(:info, "Cleaning up updater environment")
+        run_shell_cmd([*cmd_base, "down"], stdin_data: compose_conf)
       rescue StandardError => e
-        log(:warn, "Failed to remove updater container: #{e.message}")
+        log(:warn, "Failed to clean up updater environment: #{e.message}")
       end
 
-      # Remove sensitive fields when logging complete compose config
+      # Updater config yml with sensitive values removed for safe logging
       #
       # @return [String]
       def sanitized_compose_conf
