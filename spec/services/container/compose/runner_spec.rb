@@ -76,7 +76,7 @@ describe Container::Compose::Runner do
     allow(YAML).to receive(:load_file).with("docker-compose.yml", aliases: true).and_return(compose_hash)
     allow(SecureRandom).to receive(:alphanumeric).and_return(sha)
     allow(stdin).to receive(:write).with(kind_of(String))
-    allow(out).to receive(:each).and_yield("command output\n")
+    allow(out).to receive(:map).and_yield("command output\n").and_return(["command output\n"])
   end
 
   around do |example|
