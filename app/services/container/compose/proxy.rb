@@ -80,9 +80,12 @@ module Container
       #
       # @return [Hash]
       def proxy_env_vars
+        proxy_url = "http://localhost:#{proxy_port}"
         {
-          "http_proxy" => "http://localhost:#{proxy_port}",
-          "https_proxy" => "http://localhost:#{proxy_port}"
+          "http_proxy" => proxy_url,
+          "HTTP_PROXY" => proxy_url,
+          "https_proxy" => proxy_url,
+          "HTTPS_PROXY" => proxy_url
         }
       end
 

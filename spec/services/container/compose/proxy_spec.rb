@@ -130,7 +130,9 @@ describe Container::Compose::Proxy, type: :service do
     expect(stdin).to have_received(:write).with(kind_of(String)).at_least(:once) do |yaml|
       expect(YAML.safe_load(yaml).dig("services", "updater", "environment")).to include(
         "http_proxy" => "http://localhost:#{allocated_port}",
+        "HTTP_PROXY" => "http://localhost:#{allocated_port}",
         "https_proxy" => "http://localhost:#{allocated_port}",
+        "HTTPS_PROXY" => "http://localhost:#{allocated_port}",
         "PROXY_CA_CERT" => Base64.strict_encode64(proxy_config.ca_cert)
       )
     end
@@ -152,7 +154,7 @@ describe Container::Compose::Proxy, type: :service do
 
     compose_logs_cmd = [
       "docker", "compose", "-f", "-",
-      "--progress", "json",
+      "--progress", "plain",
       "--project-name", "updater-#{ecosystem}-#{sha}-#{sha}",
       "logs", "proxy", "--no-color", "--no-log-prefix"
     ]

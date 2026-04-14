@@ -44,7 +44,7 @@ module Container
       def cmd_base
         @cmd_base ||= [
           "docker", "compose", "-f", "-",
-          "--progress", "json",
+          "--progress", "plain",
           "--project-name", "updater-#{package_ecosystem}-#{unique_name_postfix}"
         ]
       end
@@ -98,7 +98,7 @@ module Container
         msg = "#{msg} with credential proxy sidecar '#{proxy_config.proxy_image}'" if credential_proxy_enabled?
         log(:info, msg)
 
-        cmd = [*cmd_base, "run", "--no-TTY"]
+        cmd = [*cmd_base, "run", "--no-TTY", "--quiet-pull"]
         cmd.push("--rm") if delete_updater_container?
         cmd.push("--pull", "always") if compose_updater_always_pull? && !credential_proxy_enabled?
         run_shell_cmd([*cmd, "updater", "bundle", "exec", "rake", rake_task], stdin_data: compose_conf)

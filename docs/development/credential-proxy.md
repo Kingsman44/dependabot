@@ -79,6 +79,8 @@ ephemeral port via `TCPServer.new("127.0.0.1", 0)`.
 
 - `http_proxy` → `http://localhost:<dynamic-port>`
 - `https_proxy` → `http://localhost:<dynamic-port>`
+- `HTTP_PROXY` → `http://localhost:<dynamic-port>` (uppercase variant for dependabot-core helpers)
+- `HTTPS_PROXY` → `http://localhost:<dynamic-port>` (uppercase variant for dependabot-core helpers)
 - `PROXY_CA_CERT` → base64-encoded proxy CA certificate (decoded by `CertWrapper` on startup)
 - `SETTINGS__GITHUB_ACCESS_TOKEN` → `""` (blank, not nil — prevents `MissingCredentials` errors when
   the original token was configured)
@@ -186,7 +188,9 @@ services:
       SETTINGS__METRICS: "false"
       RAILS_ENV: standalone
       http_proxy: "http://localhost:54321"
+      HTTP_PROXY: "http://localhost:54321"
       https_proxy: "http://localhost:54321"
+      HTTPS_PROXY: "http://localhost:54321"
       PROXY_CA_CERT: "<base64-encoded CA cert>"
       CUSTOM_CA_CERT: "<base64-encoded custom cert>" # if applicable
       SETTINGS__GITHUB_ACCESS_TOKEN: "" # blank if originally configured
@@ -214,12 +218,13 @@ updater environment. Everything else passes through unchanged.
 - `SETTINGS__GITLAB_ACCESS_TOKEN`, `SETTINGS__GITHUB_ACCESS_TOKEN`, `SETTINGS__GITLAB_AUTH_TOKEN`
   (from `CredentialsConfig.config_attributes` with `env_prefix`)
 - Registry secret env var names (any `${{VAR}}` patterns from registry configurations)
-- `SSL_CERT_FILE` (always stripped — proxy handles outbound TLS)
+- `SSL_CERT_FILE` (original host value stripped)
 - User proxy env vars (`http_proxy`, `https_proxy`, `no_proxy` and uppercase variants — forwarded to proxy only)
 
 **Added variables:**
 
-- `http_proxy` / `https_proxy` → `http://localhost:<dynamic-port>`
+- `http_proxy` / `HTTP_PROXY` / `https_proxy` / `HTTPS_PROXY` → `http://localhost:<dynamic-port>`
+  (both cases required: lowercase for Unix tools, uppercase for dependabot-core's npm/yarn helpers)
 - `PROXY_CA_CERT` → base64-encoded proxy CA certificate
 - `CUSTOM_CA_CERT` → base64-encoded custom cert (from proxy config, if present)
 - `SETTINGS__GITHUB_ACCESS_TOKEN` → `""` (blank string, only if originally configured)

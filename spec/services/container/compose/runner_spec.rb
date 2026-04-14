@@ -48,13 +48,13 @@ describe Container::Compose::Runner do
   let(:cmd_base) do
     [
       "docker", "compose", "-f", "-",
-      "--progress", "json",
+      "--progress", "plain",
       "--project-name", "updater-#{ecosystem}-#{sha}-#{sha}"
     ]
   end
 
   let(:compose_cmd) do
-    [*cmd_base, "run", "--no-TTY", "--rm",
+    [*cmd_base, "run", "--no-TTY", "--quiet-pull", "--rm",
      "updater", "bundle", "exec", "rake",
      "dependabot:#{task_name}[#{project_name},#{ecosystem},#{directory}]"]
   end
@@ -104,7 +104,7 @@ describe Container::Compose::Runner do
     it "executes updater compose command" do
       expect { create_container }.to output(/command output/).to_stdout
 
-      expect(Open3).to have_received(:popen3).with(*compose_cmd)
+      expect(Open3).to have_received(:popen3).with(*compose_cmd).at_least(:once)
       expect(stdin).to have_received(:write).with(kind_of(String)).at_least(:once) do |yaml|
         expect(YAML.safe_load(yaml)).to eq(updater_conf)
       end
@@ -135,7 +135,7 @@ describe Container::Compose::Runner do
     let(:always_pull) { true }
 
     let(:compose_cmd_with_pull) do
-      [*cmd_base, "run", "--no-TTY", "--rm", "--pull", "always",
+      [*cmd_base, "run", "--no-TTY", "--quiet-pull", "--rm", "--pull", "always",
        "updater", "bundle", "exec", "rake",
        "dependabot:#{task_name}[#{project_name},#{ecosystem},#{directory}]"]
     end
