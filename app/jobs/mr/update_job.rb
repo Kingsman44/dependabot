@@ -132,7 +132,12 @@ module Mr
     #
     # @return [void]
     def recreate_mr
-      run_task_in_container(project_name, package_ecosystem, "recreate_mr", [project_name, mr_iid])
+      Container::Orchestrator.call(
+        project: project,
+        package_ecosystem: package_ecosystem,
+        task_name: "recreate_mr",
+        task_args: [project_name, mr_iid]
+      )
     end
   end
 end
