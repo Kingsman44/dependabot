@@ -122,18 +122,6 @@ module Container
         end
       end
 
-      # Run dependency update
-      #
-      # @return [void]
-      def run_update
-        log(:info, "Starting proxy container using image '#{proxy_config.proxy_image}'")
-        cmd = [*cmd_base, "up", "-d", "--scale", "updater=0"]
-        cmd.push("--pull", "always") if compose_updater_always_pull?
-        run_shell_cmd(cmd, stdin_data: compose_conf)
-
-        super
-      end
-
       # Collect proxy logs and remove proxy service after run completes
       #
       # @return [void]

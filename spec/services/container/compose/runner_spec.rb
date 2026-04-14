@@ -161,4 +161,25 @@ describe Container::Compose::Runner do
       end
     end
   end
+
+  context "when compose down fails" do
+    before do
+      allow(Open3).to receive(:popen3) do |*args, &block|
+        if args == down_cmd
+          fail_thr = instance_double(
+            Process::Waiter,
+            value: instance_double(Process::Status, success?: false, exitstatus: 1)
+          )
+          fail_err = instance_double(IO, read: "down failed")
+          block.call(stdin, out, fail_err, fail_thr)
+        else
+          block.call(stdin, out, err, wait_thr)
+        end
+      end
+    end
+
+    it "does not raise" do
+      expect { create_container }.not_to raise_error
+    end
+  end
 end
