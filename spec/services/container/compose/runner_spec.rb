@@ -75,6 +75,7 @@ describe Container::Compose::Runner do
     allow(Open3).to receive(:popen3).and_yield(stdin, out, err, wait_thr)
     allow(YAML).to receive(:load_file).with("docker-compose.yml", aliases: true).and_return(compose_hash)
     allow(SecureRandom).to receive(:alphanumeric).and_return(sha)
+    allow(Thread).to receive(:new).and_yield.and_return(instance_double(Thread, value: err.read))
     allow(stdin).to receive(:write).with(kind_of(String))
     allow(out).to receive(:map).and_yield("command output\n").and_return(["command output\n"])
   end
