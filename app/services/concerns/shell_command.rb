@@ -25,14 +25,13 @@ module ShellCommand
         stdin.close
       end
 
-      output = out.map do |line|
-        puts line if stream_output # rubocop:disable Rails/Output
-        line
-      end
+      # Read stderr concurrently to prevent pipe buffer deadlocks
+      err_thread = Thread.new { err.read }
+      output = out.map { |line| line.tap { puts line if stream_output } } # rubocop:disable Rails/Output
       next output if wait_thr.value.success?
 
       msg = "Command '#{cmd.join(' ')}' failed with code: #{wait_thr.value.exitstatus}!"
-      err_msg = err.read.strip.then { |err| err.blank? ? "" : " Stderr output:\n#{err}" }
+      err_msg = err_thread.value.strip.then { |e| e.blank? ? "" : " Stderr output:\n#{e}" }
       raise(Container::Failure, "#{msg}#{err_msg}")
     end
   end
