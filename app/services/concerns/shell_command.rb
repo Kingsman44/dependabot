@@ -10,7 +10,6 @@ module ShellCommand
   private
 
   # :reek:ControlParameter
-  # rubocop:disable Metrics/MethodLength
 
   # Run shell command
   #
@@ -25,13 +24,9 @@ module ShellCommand
         stdin.close
       end
 
-      output = []
-      out.each do |line|
-        stripped_line = line.strip.presence
-        next unless stripped_line
-
-        output << stripped_line
-        puts stripped_line if stream_output # rubocop:disable Rails/Output
+      output = out.map do |line|
+        puts line if stream_output # rubocop:disable Rails/Output
+        line
       end
       next output if wait_thr.value.success?
 
@@ -39,6 +34,5 @@ module ShellCommand
       err_msg = err.read.strip.then { |err| err.blank? ? "" : " Stderr output:\n#{err}" }
       raise(Container::Failure, "#{msg}#{err_msg}")
     end
-    # rubocop:enable Metrics/MethodLength
   end
 end
