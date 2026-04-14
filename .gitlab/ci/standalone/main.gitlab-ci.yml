@@ -1,7 +1,7 @@
 # This child pipeline executes a set of jobs against testing repo to validate full flow of dependency updates in standalone mode
 
 include:
-  component: gitlab.com/dependabot-gitlab/dependabot-standalone/template@main
+  component: gitlab.com/dependabot-gitlab/dependabot-standalone/template@feature-proxy-server
   inputs:
     gitlab_access_token: ${GITLAB_ACCESS_TOKEN_TEST}
     github_access_token: ${GITHUB_ACCESS_TOKEN_TEST}
@@ -9,6 +9,7 @@ include:
     dependabot_gitlab_image: ${CI_REGISTRY_IMAGE}
     dependabot_gitlab_version: ${CI_COMMIT_REF_SLUG}-${CI_COMMIT_SHORT_SHA}
     image_registry_separator: "/"
+    proxy_image: "registry.gitlab.com/dependabot-gitlab/proxy:latest"
 
 default:
   interruptible: true
@@ -16,6 +17,7 @@ default:
 .dependabot-gitlab:
   variables:
     PROJECT_PATH: $CI_PROJECT_NAMESPACE/testing/standalone-test
+    SETTINGS__PRINT_PROXY_LOGS: "true"
 
 bundler:
   variables:

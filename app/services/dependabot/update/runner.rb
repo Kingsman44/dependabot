@@ -19,14 +19,10 @@ module Dependabot
       end
     end
 
-    # rubocop:disable Metrics/ClassLength
-
     # Main entrypoint class for updating dependencies and creating merge requests
-    #
     class Runner < Base
       include ServiceModeConcern
       include ConfigHelper
-      prepend CertWrapper
 
       UPDATE_PERFORMED = "updated-or-created"
       LIMIT_REACHED = "limit-reached"
@@ -217,4 +213,3 @@ module Dependabot
     end
   end
 end
-# rubocop:enable Metrics/ClassLength
