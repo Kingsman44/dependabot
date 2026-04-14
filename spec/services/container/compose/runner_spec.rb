@@ -6,16 +6,16 @@ describe Container::Compose::Runner do
       package_ecosystem: ecosystem,
       task_name: task_name,
       task_args: task_args,
-      project_name: project
+      project_name: project_name
     )
   end
 
-  let(:project) { "test-project" }
+  let(:project_name) { "test-project" }
   let(:ecosystem) { "bundler" }
   let(:directory) { "/" }
   let(:sha) { "123" }
   let(:task_name) { "update" }
-  let(:task_args) { [project, ecosystem, directory] }
+  let(:task_args) { [project_name, ecosystem, directory] }
   let(:always_pull) { false }
   let(:success) { true }
   let(:exitstatus) { 0 }
@@ -30,9 +30,7 @@ describe Container::Compose::Runner do
 
   let(:stdin) { instance_double(IO, close: nil) }
   let(:err) { instance_double(IO, read: "command error output") }
-  let(:out) { ["command output"] }
-
-  let(:base_image) { "image:tag" }
+  let(:out) { instance_double(IO, read: "command output\n") }
 
   let(:compose_hash) do
     {
@@ -40,38 +38,32 @@ describe Container::Compose::Runner do
         "network_mode" => "host",
         "environment" => {
           "SETTINGS__METRICS" => "false",
+          "SETTINGS__GITLAB_ACCESS_TOKEN" => "glpat-secret",
           "SSL_CERT_FILE" => "/etc/ssl/custom/tls-ca-bundle.pem"
         }
       }
     }
   end
 
-  let(:updater_conf) do
-    {
-      "services" => {
-        "updater" => {
-          "image" => "image-bundler:latest",
-          **compose_hash["x-updater"].then do |conf|
-            conf.merge("environment" => conf["environment"].except("SSL_CERT_FILE"))
-          end
-        }
-      }
-    }.to_yaml
-  end
-
-  let(:compose_cmd) do
+  let(:cmd_base) do
     [
-      "docker", "compose", "-f", "-", "run", "--no-TTY", "--quiet-pull",
-      "--name", "updater-#{ecosystem}-#{sha}-#{sha}", "--rm", "updater",
-      "bundle", "exec", "rake", "dependabot:#{task_name}[#{project},#{ecosystem},#{directory}]"
+      "docker", "compose", "-f", "-",
+      "--progress", "plain",
+      "--project-name", "updater-#{ecosystem}-#{sha}-#{sha}"
     ]
   end
 
-  let(:pull_cmd) { ["docker", "pull", "--quiet", "image-bundler:latest"] }
+  let(:compose_cmd) do
+    [*cmd_base, "run", "--no-TTY", "--quiet-pull", "--rm",
+     "updater", "bundle", "exec", "rake",
+     "dependabot:#{task_name}[#{project_name},#{ecosystem},#{directory}]"]
+  end
+
+  let(:down_cmd) { [*cmd_base, "down"] }
 
   let(:env) do
     {
-      "BASE_IMAGE" => base_image,
+      "BASE_IMAGE" => "image:tag",
       "SETTINGS__DEPLOY_MODE" => "compose",
       "SETTINGS__UPDATER_IMAGE_PATTERN" => "image-%<package_ecosystem>s:latest",
       "SETTINGS__COMPOSE_UPDATER_ALWAYS_PULL" => always_pull.to_s,
@@ -83,7 +75,9 @@ describe Container::Compose::Runner do
     allow(Open3).to receive(:popen3).and_yield(stdin, out, err, wait_thr)
     allow(YAML).to receive(:load_file).with("docker-compose.yml", aliases: true).and_return(compose_hash)
     allow(SecureRandom).to receive(:alphanumeric).and_return(sha)
+    allow(Thread).to receive(:new).and_yield.and_return(instance_double(Thread, value: err.read))
     allow(stdin).to receive(:write).with(kind_of(String))
+    allow(out).to receive(:map).and_yield("command output\n").and_return(["command output\n"])
   end
 
   around do |example|
@@ -91,13 +85,35 @@ describe Container::Compose::Runner do
   end
 
   context "with success", :aggregate_failures do
-    it "executes updater compose command and prints output" do
-      expect { create_container }.to output("#{out.first}\n").to_stdout
+    let(:updater_conf) do
+      {
+        "services" => {
+          "updater" => {
+            "image" => "image-bundler:latest",
+            "network_mode" => "host",
+            "environment" => {
+              "SETTINGS__METRICS" => "false",
+              "RAILS_ENV" => Rails.env.to_s,
+              "SETTINGS__GITLAB_ACCESS_TOKEN" => "glpat-secret"
+            }
+          }
+        }
+      }
+    end
 
-      expect(Open3).not_to have_received(:popen3).with(*pull_cmd)
-      expect(Open3).to have_received(:popen3).with(*compose_cmd)
-      expect(stdin).to have_received(:write).with(updater_conf)
-      expect(stdin).to have_received(:close)
+    it "executes updater compose command" do
+      expect { create_container }.to output(/command output/).to_stdout
+
+      expect(Open3).to have_received(:popen3).with(*compose_cmd).at_least(:once)
+      expect(stdin).to have_received(:write).with(kind_of(String)).at_least(:once) do |yaml|
+        expect(YAML.safe_load(yaml)).to eq(updater_conf)
+      end
+    end
+
+    it "executes cleanup command" do
+      expect { create_container }.to output(/command output/).to_stdout
+
+      expect(Open3).to have_received(:popen3).with(*down_cmd).once
     end
   end
 
@@ -105,9 +121,7 @@ describe Container::Compose::Runner do
     let(:success) { false }
     let(:exitstatus) { 1 }
 
-    before do
-      allow($stdout).to receive(:puts)
-    end
+    before { allow($stdout).to receive(:puts) }
 
     it "raises Container::Failure error with stderr output" do
       expect { create_container }.to raise_error(
@@ -120,36 +134,53 @@ describe Container::Compose::Runner do
   context "with pull updater image set to true" do
     let(:always_pull) { true }
 
-    it "pulls updater image before running update", :aggregate_failures do
-      expect { create_container }.to output("#{out.first}\n").to_stdout
+    let(:compose_cmd_with_pull) do
+      [*cmd_base, "run", "--no-TTY", "--quiet-pull", "--rm", "--pull", "always",
+       "updater", "bundle", "exec", "rake",
+       "dependabot:#{task_name}[#{project_name},#{ecosystem},#{directory}]"]
+    end
 
-      expect(Open3).to have_received(:popen3).with(*pull_cmd)
-      expect(Open3).to have_received(:popen3).with(*compose_cmd)
+    it "pulls updater image before running update", :aggregate_failures do
+      expect { create_container }.to output(/command output/).to_stdout
+
+      expect(Open3).to have_received(:popen3).with(*compose_cmd_with_pull)
     end
   end
 
   context "with custom ssl cert file" do
     let(:cert_file) { Tempfile.create.path.tap { |path| File.write(path, "cert content") } }
-    let(:updater_conf) do
-      {
-        "services" => {
-          "updater" => {
-            "image" => "image-bundler:latest",
-            **compose_hash["x-updater"].then do |conf|
-              volumes = conf["volumes"] || []
-              volumes << "#{cert_file}:#{cert_file}:ro"
-              conf.merge("volumes" => volumes)
-            end
-          }
-        }
-      }.to_yaml
-    end
 
     after { File.unlink(cert_file) }
 
-    it "starts updater container with custom ssl cert file" do
-      expect { create_container }.to output.to_stdout
-      expect(stdin).to have_received(:write).with(updater_conf)
+    it "includes CUSTOM_CA_CERT in updater environment" do
+      expect { create_container }.to output(/command output/).to_stdout
+
+      expect(stdin).to have_received(:write).with(kind_of(String)).at_least(:once) do |yaml|
+        expect(YAML.safe_load(yaml).dig("services", "updater", "environment")).to include(
+          "CUSTOM_CA_CERT" => Base64.strict_encode64("cert content")
+        )
+      end
+    end
+  end
+
+  context "when compose down fails" do
+    before do
+      allow(Open3).to receive(:popen3) do |*args, &block|
+        if args == down_cmd
+          fail_thr = instance_double(
+            Process::Waiter,
+            value: instance_double(Process::Status, success?: false, exitstatus: 1)
+          )
+          fail_err = instance_double(IO, read: "down failed")
+          block.call(stdin, out, fail_err, fail_thr)
+        else
+          block.call(stdin, out, err, wait_thr)
+        end
+      end
+    end
+
+    it "does not raise" do
+      expect { create_container }.not_to raise_error
     end
   end
 end
