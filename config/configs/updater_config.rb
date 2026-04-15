@@ -79,8 +79,10 @@ class UpdaterConfig < ApplicationConfig
   # @return [String] proxy image
   def proxy_image
     return super if super.present?
+    return @proxy_image if defined?(@proxy_image)
 
-    defaults.dig("proxy", "image")
+    image = YAML.load_file(Rails.root.join("config/configs/proxy/values.yaml"))["image"]
+    @proxy_image = "#{image['repository']}:#{image['tag']}"
   end
 
   private

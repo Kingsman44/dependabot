@@ -18,11 +18,4 @@ class ApplicationConfig < Anyway::Config
       @instance ||= new
     end
   end
-
-  # Default configuration related values
-  #
-  # @return [Hash]
-  def defaults
-    @defaults ||= YAML.load_file(Rails.root.join("config/defaults.yml"))
-  end
 end
