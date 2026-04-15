@@ -6,16 +6,10 @@ There are several ways to deploy `dependabot-gitlab` app.
 
 The preferred deployment type is deploying on kubernetes cluster using official [helm chart](https://gitlab.com/dependabot-gitlab/chart).
 
-Add helm repo:
-
-```sh
-helm repo add dependabot https://dependabot-gitlab.gitlab.io/chart
-```
-
 Install application:
 
 ```sh
-helm install dependabot dependabot/dependabot-gitlab --values values.yaml
+helm install dependabot-gitlab oci://registry.gitlab.com/dependabot-gitlab/chart/dependabot-gitlab
 ```
 
 For the full list of configurable options, see [values](https://gitlab.com/dependabot-gitlab/chart#values).

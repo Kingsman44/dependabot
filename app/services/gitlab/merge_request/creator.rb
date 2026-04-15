@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-# rubocop:disable Metrics/ClassLength
 module Gitlab
   module MergeRequest
     # :reek:TooManyMethods
@@ -284,4 +283,3 @@ module Gitlab
     end
   end
 end
-# rubocop:enable Metrics/ClassLength
