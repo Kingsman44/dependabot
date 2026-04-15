@@ -23,6 +23,6 @@ class ApplicationConfig < Anyway::Config
   #
   # @return [Hash]
   def defaults
-    @defaults ||= YAML.load_file(Rails.root.join("config/defaults.yaml"))
+    @defaults ||= YAML.load_file(Rails.root.join("config/values.yaml"))
   end
 end
