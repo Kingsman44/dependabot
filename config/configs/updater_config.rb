@@ -12,8 +12,8 @@ class UpdaterConfig < ApplicationConfig
 
   attr_config :deploy_mode,
               :proxy_image,
+              :updater_template_path,
               updater_image_pattern: "andrcuns/dependabot-gitlab-%<package_ecosystem>s:#{Version.fetch}",
-              updater_template_path: nil,
               delete_updater_container: true,
               compose_updater_always_pull: false,
               # job configuration
