@@ -1,0 +1,2 @@
+proxy:
+  image: andrcuns/dependabot-proxy:v2.0.20260415015931

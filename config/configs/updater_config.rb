@@ -10,15 +10,19 @@ class UpdaterConfig < ApplicationConfig
 
   env_prefix :settings_
 
-  attr_config :updater_image_pattern,
-              :deploy_mode,
+  attr_config :deploy_mode,
+              :proxy_image,
+              updater_image_pattern: "andrcuns/dependabot-gitlab-%<package_ecosystem>s:#{Version.fetch}",
               updater_template_path: nil,
               delete_updater_container: true,
               compose_updater_always_pull: false,
               # job configuration
               update_retry: 2,
               expire_run_data: 1.month.to_i,
-              updater_container_startup_timeout: 180
+              updater_container_startup_timeout: 180,
+              # credential proxy configuration
+              credential_proxy_enabled: false,
+              print_proxy_logs: false
 
   # Deployed via docker compose
   #
@@ -32,6 +36,13 @@ class UpdaterConfig < ApplicationConfig
   # @return [Boolean]
   def k8s_deployment?
     deploy_mode == K8S_DEPLOYMENT
+  end
+
+  # Credential proxy enabled
+  #
+  # @return [Boolean]
+  def credential_proxy_enabled?
+    credential_proxy_enabled
   end
 
   # Amount of tries for update job
@@ -59,8 +70,17 @@ class UpdaterConfig < ApplicationConfig
   # @return [String]
   def updater_template_path
     return super if super
-    return "docker-compose.yml" if compose_deployment?
+    return "docker-compose.yml" if AppConfig.standalone? || compose_deployment?
     raise("Updater template must be set via 'SETTINGS__UPDATER_TEMPLATE_PATH'") if k8s_deployment?
+  end
+
+  # Proxy image
+  #
+  # @return [String] proxy image
+  def proxy_image
+    return super if super.present?
+
+    defaults.dig("proxy", "image")
   end
 
   private
