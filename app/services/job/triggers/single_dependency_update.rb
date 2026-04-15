@@ -8,6 +8,7 @@ module Job
       using Rainbow
 
       include ServiceModeConcern
+      prepend CertWrapper
 
       def initialize(
         dependency_name:,
