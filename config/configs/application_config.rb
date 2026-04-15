@@ -8,7 +8,7 @@ class ApplicationConfig < Anyway::Config
 
   class << self
     # Make it possible to access a singleton config instance
-    # via class methods (i.e., without explictly calling `instance`)
+    # via class methods (i.e., without explicitly calling `instance`)
     delegate_missing_to :instance
 
     private
@@ -17,5 +17,12 @@ class ApplicationConfig < Anyway::Config
     def instance
       @instance ||= new
     end
+  end
+
+  # Default configuration related values
+  #
+  # @return [Hash]
+  def defaults
+    @defaults ||= YAML.load_file(Rails.root.join("config/values.yml"))
   end
 end
