@@ -71,6 +71,8 @@ x-environment: &environment_variables
   SETTINGS__EXPIRE_RUN_DATA:
   SETTINGS__DELETE_UPDATER_CONTAINER:
   SETTINGS__UPDATER_CONTAINER_STARTUP_TIMEOUT:
+  SETTINGS__CREDENTIAL_PROXY_ENABLED:
+  SETTINGS__PRINT_PROXY_LOGS:
   # https://dependabot-gitlab.gitlab.io/dependabot/config/environment.html#project-registration
   SETTINGS__PROJECT_REGISTRATION:
   SETTINGS__PROJECT_REGISTRATION_CRON:
@@ -84,7 +86,7 @@ x-environment: &environment_variables
   SETTINGS__SENTRY_TRACES_SAMPLE_RATE:
   SETTINGS__SENTRY_PROFILES_SAMPLE_RATE:
   SETTINGS__SENTRY_IGNORED_ERRORS:
-  # Custom ssl certificate file for GitLab instance
+  # Custom ssl certificate file location
   SSL_CERT_FILE: /etc/ssl/custom/tls-ca-bundle.pem
   # Proxy related variables -- variables should be set in pairs as some tools can use capitalized names
   http_proxy:
@@ -136,7 +138,6 @@ services:
       - docker-images:/var/lib/docker
       - docker-certs-ca:/certs/ca
       - docker-certs-client:/certs/client
-      - ${GITLAB_SSL_CERT_FILE:-custom-certs}:/etc/ssl/custom/tls-ca-bundle.pem:ro
     healthcheck:
       test: ["CMD-SHELL", "docker info || exit 1"]
       interval: 2s

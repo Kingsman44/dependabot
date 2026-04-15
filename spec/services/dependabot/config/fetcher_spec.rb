@@ -19,6 +19,13 @@ describe Dependabot::Config::Fetcher do
     allow(Gitlab::ClientWithRetry).to receive(:current) { gitlab }
   end
 
+  context "with standalone mode", :standalone do
+    it "fetches config from default branch" do
+      expect(fetched_config).to eq(config)
+      expect(gitlab).to have_received(:file_contents).with(project_name, config_file, default_branch)
+    end
+  end
+
   context "without custom branch configuration" do
     it "fetches config from default branch" do
       expect(fetched_config).to eq(config)
