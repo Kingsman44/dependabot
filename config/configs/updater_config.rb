@@ -38,13 +38,6 @@ class UpdaterConfig < ApplicationConfig
     deploy_mode == K8S_DEPLOYMENT
   end
 
-  # Credential proxy enabled
-  #
-  # @return [Boolean]
-  def credential_proxy_enabled?
-    credential_proxy_enabled
-  end
-
   # Amount of tries for update job
   #
   # @return [Numeric, Boolean]
