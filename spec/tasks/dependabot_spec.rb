@@ -4,59 +4,104 @@ describe "rake" do # rubocop:disable RSpec/DescribeClass
   include_context "with rake helper"
 
   describe "dependabot:update", :standalone do
-    let(:errors) { [] }
-    let(:args) do
-      {
-        project: "test-repo",
-        package_ecosystem: "bundler",
-        directory: "/"
-      }
-    end
+    let(:project_name) { "test-repo" }
+    let(:package_ecosystem) { "bundler" }
+    let(:directory) { "/" }
+    let(:args) { [project_name, package_ecosystem, directory] }
 
-    before do
-      allow(Job::Triggers::DependencyUpdate).to receive(:call).and_return(errors)
-    end
-
-    it "runs updates for project" do
-      task.invoke(*args.values)
-
-      expect(Job::Triggers::DependencyUpdate).to have_received(:call).with(
-        args[:project],
-        args[:package_ecosystem],
-        args[:directory],
-        nil
-      )
-    end
-
-    it "raises error on blank argument" do
-      expect { task.invoke(*args.values[0..1]) }.to raise_error(SystemExit)
-    end
-
-    context "with errors in dependency updates" do
+    context "when running as orchestrator" do
       let(:task_name) { "dependabot:update" }
 
       before do
-        allow(Job::Triggers::DependencyUpdate).to receive(:call).and_raise(StandardError, "Some error!")
+        allow(Container::Orchestrator).to receive(:call)
       end
 
-      it "exits with non 0 result code" do
-        expect { task.invoke(*args.values) }.to raise_error(SystemExit)
+      it "delegates to Container::Orchestrator" do
+        task.invoke(*args)
+
+        expect(Container::Orchestrator).to have_received(:call).with(
+          project_name: project_name,
+          package_ecosystem: package_ecosystem,
+          task_name: "update",
+          task_args: [project_name, package_ecosystem, directory, nil]
+        )
+      end
+
+      it "raises error on blank argument" do
+        expect { task.invoke(*args[0..1]) }.to raise_error(ArgumentError, /directory or config entry name/)
+      end
+
+      context "with config entry name" do
+        let(:config_name) { "config-name" }
+
+        it "passes config name in task args" do
+          task.invoke(*args[0..1], "", config_name)
+
+          expect(Container::Orchestrator).to have_received(:call).with(
+            project_name: project_name,
+            package_ecosystem: package_ecosystem,
+            task_name: "update",
+            task_args: [project_name, package_ecosystem, nil, config_name]
+          )
+        end
+      end
+
+      context "with errors" do
+        before do
+          allow(Container::Orchestrator).to receive(:call).and_raise(StandardError, "Some error!")
+        end
+
+        it "exits with non 0 result code" do
+          expect { task.invoke(*args) }.to raise_error(SystemExit)
+        end
       end
     end
 
-    context "with config entry name" do
+    context "when running as updater" do
       let(:task_name) { "dependabot:update" }
-      let(:config_name) { "config-name" }
 
-      it "runs updates for each config entry" do
-        task.invoke(*args.values[0..1], "", config_name)
+      around do |example|
+        with_env("SETTINGS__APP_COMPONENT" => "updater") { example.run }
+      end
+
+      before do
+        allow(Job::Triggers::DependencyUpdate).to receive(:call)
+      end
+
+      it "delegates to DependencyUpdate" do
+        task.invoke(*args)
 
         expect(Job::Triggers::DependencyUpdate).to have_received(:call).with(
-          args[:project],
-          args[:package_ecosystem],
-          nil,
-          config_name
+          project_name,
+          package_ecosystem,
+          directory,
+          nil
         )
+      end
+
+      context "with config entry name" do
+        let(:config_name) { "config-name" }
+
+        it "passes config name to DependencyUpdate" do
+          task.invoke(*args[0..1], "", config_name)
+
+          expect(Job::Triggers::DependencyUpdate).to have_received(:call).with(
+            project_name,
+            package_ecosystem,
+            nil,
+            config_name
+          )
+        end
+      end
+
+      context "with errors in dependency updates" do
+        before do
+          allow(Job::Triggers::DependencyUpdate).to receive(:call).and_raise(StandardError, "Some error!")
+        end
+
+        it "exits with non 0 result code" do
+          expect { task.invoke(*args) }.to raise_error(SystemExit)
+        end
       end
     end
   end
@@ -115,11 +160,88 @@ describe "rake" do # rubocop:disable RSpec/DescribeClass
     end
   end
 
-  describe "dependabot:update_single_dependency" do
+  describe "dependabot:update_single_dependency", :standalone do
+    let(:dependency_name) { "rspec" }
+    let(:project_name) { "test-project" }
+    let(:package_ecosystem) { "bundler" }
+    let(:directory) { "/" }
+    let(:args) { [dependency_name, project_name, package_ecosystem, directory] }
+
+    context "when running as orchestrator" do
+      let(:task_name) { "dependabot:update_single_dependency" }
+
+      before do
+        allow(Container::Orchestrator).to receive(:call)
+      end
+
+      it "delegates to Container::Orchestrator" do
+        task.invoke(*args)
+
+        expect(Container::Orchestrator).to have_received(:call).with(
+          project_name: project_name,
+          package_ecosystem: package_ecosystem,
+          task_name: "update_single_dependency",
+          task_args: [dependency_name, project_name, package_ecosystem, directory, nil, nil]
+        )
+      end
+
+      it "raises error on blank argument" do
+        expect { task.invoke }.to raise_error(
+          ArgumentError, /dependency name, project name and package ecosystem must be provided/
+        )
+      end
+
+      context "with errors" do
+        before do
+          allow(Container::Orchestrator).to receive(:call).and_raise(StandardError, "Some error!")
+        end
+
+        it "exits with non 0 result code" do
+          expect { task.invoke(*args) }.to raise_error(SystemExit)
+        end
+      end
+    end
+
+    context "when running as updater" do
+      let(:task_name) { "dependabot:update_single_dependency" }
+
+      around do |example|
+        with_env("SETTINGS__APP_COMPONENT" => "updater") { example.run }
+      end
+
+      before do
+        allow(Job::Triggers::SingleDependencyUpdate).to receive(:call)
+      end
+
+      it "delegates to SingleDependencyUpdate" do
+        task.invoke(*args)
+
+        expect(Job::Triggers::SingleDependencyUpdate).to have_received(:call).with(
+          dependency_name: dependency_name,
+          package_ecosystem: package_ecosystem,
+          project_name: project_name,
+          directory: directory,
+          force_recreate: nil,
+          ignore_rules: nil
+        )
+      end
+
+      context "with errors" do
+        before do
+          allow(Job::Triggers::SingleDependencyUpdate).to receive(:call).and_raise(StandardError, "Some error!")
+        end
+
+        it "exits with non 0 result code" do
+          expect { task.invoke(*args) }.to raise_error(SystemExit)
+        end
+      end
+    end
+  end
+
+  describe "dependabot:update_single_dependency", :integration do
     let(:args) do
       {
         dependency_name: "rspec",
-        project_name: "test-project",
         package_ecosystem: "bundler",
         directory: "/",
         force_recreate: false
@@ -130,13 +252,13 @@ describe "rake" do # rubocop:disable RSpec/DescribeClass
       allow(Job::Triggers::SingleDependencyUpdate).to receive(:call)
     end
 
-    it "Triggers update for specific dependency" do
+    it "triggers update for specific dependency" do
       task.invoke(*args.values)
 
       expect(Job::Triggers::SingleDependencyUpdate).to have_received(:call).with(
         dependency_name: args[:dependency_name],
         package_ecosystem: args[:package_ecosystem],
-        project_name: args[:project_name],
+        project_name: nil,
         directory: args[:directory],
         ignore_rules: nil,
         force_recreate: args[:force_recreate]

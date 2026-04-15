@@ -65,7 +65,7 @@ describe Dependabot::MergeRequest::CreateService, :integration do
   let(:target_project_id) { nil }
   let(:commit_message) { "update-commit" }
   let(:conflicts) { false }
-  let(:credentials) { Credentials.call(nil) }
+  let(:credentials) { Credentials.call(nil, with_secrets: true) }
   let(:auto_merge) { true }
   let(:unsubscribe) { false }
   let(:auto_approve) { false }

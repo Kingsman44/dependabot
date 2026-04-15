@@ -39,10 +39,8 @@ module Github
       #
       # @return [Boolean]
       def supported?
-        if CredentialsConfig.github_access_token.blank?
-          log(:warn, "  missing GitHub access token, skipping")
-          return false
-        end
+        return false if CredentialsConfig.token_missing?(CredentialsConfig.github_access_token,
+                                                         "  missing GitHub access token, skipping")
 
         unless Fetcher::PACKAGE_ECOSYSTEMS.value?(advisory_ecosystem)
           log(:info, "  ecosystem '#{package_ecosystem.bright}' not supported by GitHub Advisory Database, skipping")
