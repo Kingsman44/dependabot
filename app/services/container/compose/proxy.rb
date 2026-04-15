@@ -58,7 +58,7 @@ module Container
       # @return [Hash]
       def proxy_service
         {
-          "image" => proxy_config.proxy_image,
+          "image" => UpdaterConfig.proxy_image,
           "network_mode" => "host",
           "cap_drop" => ["ALL"],
           "command" => ["-addr", ":#{proxy_port}"],

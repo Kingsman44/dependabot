@@ -106,7 +106,7 @@ module Container
       # @return [void]
       def run_update
         msg = "Starting updater container using image '#{updater_image}'"
-        msg = "#{msg} with credential proxy sidecar '#{proxy_config.proxy_image}'" if credential_proxy_enabled?
+        msg = "#{msg} with credential proxy sidecar '#{UpdaterConfig.proxy_image}'" if credential_proxy_enabled?
         log(:info, msg)
 
         cmd = [*cmd_base, "run", "--no-TTY", "--quiet-pull"]

@@ -11,6 +11,7 @@ class UpdaterConfig < ApplicationConfig
   env_prefix :settings_
 
   attr_config :deploy_mode,
+              :proxy_image,
               updater_image_pattern: "andrcuns/dependabot-gitlab-%<package_ecosystem>s:#{Version.fetch}",
               updater_template_path: nil,
               delete_updater_container: true,
@@ -21,8 +22,7 @@ class UpdaterConfig < ApplicationConfig
               updater_container_startup_timeout: 180,
               # credential proxy configuration
               credential_proxy_enabled: false,
-              print_proxy_logs: false,
-              proxy_image: "andrcuns/dependabot-proxy:v2.0.20260415015931"
+              print_proxy_logs: false
 
   # Deployed via docker compose
   #
@@ -72,6 +72,15 @@ class UpdaterConfig < ApplicationConfig
     return super if super
     return "docker-compose.yml" if AppConfig.standalone? || compose_deployment?
     raise("Updater template must be set via 'SETTINGS__UPDATER_TEMPLATE_PATH'") if k8s_deployment?
+  end
+
+  # Proxy image
+  #
+  # @return [String] proxy image
+  def proxy_image
+    return super if super.present?
+
+    defaults.dig("proxy", "image")
   end
 
   private

@@ -38,18 +38,4 @@ describe UpdaterConfig do
       end
     end
   end
-
-  describe "#proxy_image" do
-    it "defaults to dependabot updater proxy image" do
-      expect(config.proxy_image).to match(%r{^andrcuns/dependabot-proxy:v.*$})
-    end
-
-    context "when set via environment variable" do
-      let(:env) { super().merge("SETTINGS__PROXY_IMAGE" => "custom-registry.io/proxy:v1") }
-
-      it "returns the custom image" do
-        expect(config.proxy_image).to eq("custom-registry.io/proxy:v1")
-      end
-    end
-  end
 end

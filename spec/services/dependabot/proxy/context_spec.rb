@@ -28,10 +28,6 @@ describe Dependabot::Proxy::Context do
     expect(result).to be_a(Dependabot::Proxy::Config)
   end
 
-  it "populates proxy_image from UpdaterConfig" do
-    expect(result.proxy_image).to eq(proxy_image)
-  end
-
   it "provides PEM-encoded CA cert" do
     expect(result.ca_cert).to start_with("-----BEGIN CERTIFICATE-----")
   end

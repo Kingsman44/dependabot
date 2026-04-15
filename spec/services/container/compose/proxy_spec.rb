@@ -27,10 +27,8 @@ describe Container::Compose::Proxy, type: :service do
   let(:allocated_port) { 54_321 }
   let(:cert_file) { nil }
 
-  let(:proxy_image) { "ghcr.io/dependabot/dependabot-updater-proxy:latest" }
   let(:proxy_config) do
     Dependabot::Proxy::Config.new(
-      proxy_image: proxy_image,
       ca_cert: "ca-cert-pem",
       ca_key: "ca-key-pem",
       config_json: '{"all_credentials":[]}'
@@ -72,7 +70,7 @@ describe Container::Compose::Proxy, type: :service do
 
   let(:proxy_service) do
     {
-      "image" => proxy_image,
+      "image" => UpdaterConfig.proxy_image,
       "network_mode" => "host",
       "cap_drop" => ["ALL"],
       "command" => ["-addr", ":#{allocated_port}"],
@@ -88,9 +86,11 @@ describe Container::Compose::Proxy, type: :service do
 
   before do
     allow(Open3).to receive(:popen3).and_yield(stdin, out, err, wait_thr)
-    allow(YAML).to receive(:load_file).with("docker-compose.yml", aliases: true).and_return(compose_hash)
     allow(SecureRandom).to receive(:alphanumeric).and_return(sha)
     allow(Thread).to receive(:new).and_yield.and_return(instance_double(Thread, value: err.read))
+
+    allow(YAML).to receive(:load_file).and_call_original
+    allow(YAML).to receive(:load_file).with("docker-compose.yml", aliases: true).and_return(compose_hash)
 
     allow($stdout).to receive(:puts)
 

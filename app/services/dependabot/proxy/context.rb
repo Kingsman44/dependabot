@@ -27,7 +27,6 @@ module Dependabot
         cert = build_ca_certificate(key)
 
         Config.new(
-          proxy_image: UpdaterConfig.proxy_image,
           ca_cert: cert.to_pem,
           ca_key: key.to_pem,
           config_json: build_config_json(cert, key)
