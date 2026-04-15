@@ -163,6 +163,24 @@ describe Container::Compose::Runner do
     end
   end
 
+  context "with standalone mode" do
+    let(:cache_path) { "/builds/project/.dependabot-cache" }
+
+    before do
+      allow(AppConfig).to receive_messages(standalone?: true, standalone_cache_path: cache_path)
+    end
+
+    it "includes cache volume mount in updater service", :aggregate_failures do
+      expect { create_container }.to output(/command output/).to_stdout
+
+      expect(stdin).to have_received(:write).with(kind_of(String)).at_least(:once) do |yaml|
+        expect(YAML.safe_load(yaml).dig("services", "updater", "volumes")).to eq(
+          ["#{cache_path}:#{Rails.root.join('tmp/cache')}"]
+        )
+      end
+    end
+  end
+
   context "when compose down fails" do
     before do
       allow(Open3).to receive(:popen3) do |*args, &block|

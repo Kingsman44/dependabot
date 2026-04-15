@@ -58,7 +58,11 @@ module Container
                 .except(SSL_CERT_FILE_VAR_NAME)
                 .merge({ "SETTINGS__METRICS" => "false", "RAILS_ENV" => Rails.env.to_s, **cert_env_vars })
 
-          { "image" => updater_image, **conf.merge("environment" => env) }
+          service = { "image" => updater_image, **conf.merge("environment" => env) }
+          return service unless AppConfig.standalone?
+
+          service["volumes"] ? service["volumes"].push(cache_volume) : service["volumes"] = [cache_volume]
+          service
         end
       end
 
@@ -69,6 +73,13 @@ module Container
         return {} unless encoded_custom_cert
 
         { "CUSTOM_CA_CERT" => encoded_custom_cert }
+      end
+
+      # Cache volume mount for sharing file cache with updater container
+      #
+      # @return [String]
+      def cache_volume
+        AppConfig.standalone_cache_path.then { |path| "#{path}:#{Rails.root.join('tmp/cache')}" }
       end
 
       # Updater docker image
