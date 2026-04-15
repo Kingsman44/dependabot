@@ -80,7 +80,7 @@ class UpdaterConfig < ApplicationConfig
   def proxy_image
     return super if super.present?
 
-    defaults.dig("proxy", "image")
+    "#{defaults.dig('image', 'repository')}:#{defaults.dig('image', 'tag')}"
   end
 
   private
