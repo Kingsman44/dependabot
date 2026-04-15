@@ -15,7 +15,7 @@ describe Dependabot::Files::Parser do
 
   let(:parser) { instance_double(Dependabot::Bundler::FileParser, parse: [dependency]) }
   let(:config_entry) { updates_config.first }
-  let(:credentials) { [*Credentials.call(nil), *registries.values] }
+  let(:credentials) { [*Credentials.call(nil, with_secrets: true), *registries.values] }
   let(:dependency_name) { nil }
 
   before do
