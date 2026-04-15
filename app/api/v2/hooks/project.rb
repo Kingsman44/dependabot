@@ -2,7 +2,7 @@
 
 module V2
   module Hooks
-    class Project < Grape::API # rubocop:disable Metrics/ClassLength
+    class Project < Grape::API
       include Concerns::Hooks
 
       helpers do
