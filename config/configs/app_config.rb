@@ -35,7 +35,9 @@ class AppConfig < ApplicationConfig
               app_component: nil,
               # ui configs
               ui_login_rate_limit: 10,
-              ui_projects_per_page: 10
+              ui_projects_per_page: 10,
+              # standalone
+              standalone_cache_path: Rails.root.join("tmp/cache")
 
   # Gitlab url with removed trailing slash
   #

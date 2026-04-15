@@ -1,22 +1,31 @@
 # frozen_string_literal: true
 
 require "yaml"
-require "open3"
 
 module Container
   module Compose
-    class Runner < Base
+    class Runner < RunnerBase
+      prepend Proxy if UpdaterConfig.credential_proxy_enabled?
+
+      SSL_CERT_FILE_VAR_NAME = "SSL_CERT_FILE"
+
       def call
         super
 
-        log(:info, "Creating updater container using image '#{updater_image}'")
-        pull_updater_image
+        log(:debug, "Using following configuration for updater container:\n#{sanitized_compose_conf}")
         run_update
+      ensure
+        run_teardown!
       end
 
       private
 
-      attr_reader :compose_project_name
+      delegate :updater_image_pattern,
+               :delete_updater_container?,
+               :compose_updater_always_pull?,
+               :credential_proxy_enabled?,
+               :print_proxy_logs,
+               to: UpdaterConfig
 
       # Raw compose yml
       #
@@ -25,80 +34,109 @@ module Container
         @compose_yml ||= YAML.load_file(UpdaterConfig.updater_template_path, aliases: true)
       end
 
-      # Updater container configuration
+      # Full compose configuration with updater service
+      #
+      # @return [String]
+      def compose_conf
+        @compose_conf ||= { "services" => { "updater" => updater_service } }.to_yaml
+      end
+
+      def cmd_base
+        @cmd_base ||= [
+          "docker", "compose", "-f", "-",
+          "--progress", "plain",
+          "--project-name", "updater-#{package_ecosystem}-#{unique_name_postfix}"
+        ]
+      end
+
+      # Updater service configuration
       #
       # @return [Hash]
-      def updater_conf
-        @updater_conf ||= {
-          "services" => {
-            "updater" => {
-              "image" => updater_image,
-              # Disable metrics for updater containers
-              **compose_yml["x-updater"].then do |conf|
-                conf_with_env = conf.deep_merge("environment" => { "SETTINGS__METRICS" => "false" })
-                unless valid_custom_cert?
-                  next conf_with_env.merge("environment" => conf_with_env["environment"].except("SSL_CERT_FILE"))
-                end
+      def updater_service
+        compose_yml["x-updater"].then do |conf|
+          env = conf["environment"]
+                .except(SSL_CERT_FILE_VAR_NAME)
+                .merge({ "SETTINGS__METRICS" => "false", "RAILS_ENV" => Rails.env.to_s, **cert_env_vars })
 
-                volumes = conf_with_env["volumes"] || []
-                volumes << "#{cert_file}:#{cert_file}:ro"
-                conf_with_env.merge("volumes" => volumes)
-              end
-            }
-          }
-        }
+          service = { "image" => updater_image, **conf.merge("environment" => env) }
+          return service unless AppConfig.standalone?
+
+          service["volumes"] ? service["volumes"].push(cache_volume) : service["volumes"] = [cache_volume]
+          service
+        end
+      end
+
+      # Cert related variables
+      #
+      # @return [Hash]
+      def cert_env_vars
+        return {} unless encoded_custom_cert
+
+        { "CUSTOM_CA_CERT" => encoded_custom_cert }
+      end
+
+      # Cache volume mount for sharing file cache with updater container
+      #
+      # @return [String]
+      def cache_volume
+        AppConfig.standalone_cache_path.then { |path| "#{path}:#{path}" }
       end
 
       # Updater docker image
       #
       # @return [String]
       def updater_image
-        @updater_image ||= format(UpdaterConfig.updater_image_pattern, package_ecosystem: package_ecosystem)
+        @updater_image ||= format(updater_image_pattern, package_ecosystem: package_ecosystem)
       end
 
-      # Compose run command
+      # Base64-encoded custom SSL cert for updater container
       #
-      # @return [Array]
-      def compose_run_cmd
-        cmd_base = [
-          "docker", "compose", "-f", "-", "run", "--no-TTY", "--quiet-pull",
-          "--name", "updater-#{package_ecosystem}-#{unique_name_postfix}"
-        ]
-        cmd_base << "--rm" if UpdaterConfig.delete_updater_container?
+      # @return [String, nil]
+      def encoded_custom_cert
+        return @encoded_custom_cert if defined?(@encoded_custom_cert)
 
-        [*cmd_base, "updater", "bundle", "exec", "rake", rake_task]
-      end
+        cert_file = ENV[SSL_CERT_FILE_VAR_NAME]
+        return @encoded_custom_cert = nil unless cert_file.present? && File.file?(cert_file) && !File.empty?(cert_file)
 
-      # Force pull updater image
-      #
-      # @return [void]
-      def pull_updater_image
-        return unless UpdaterConfig.compose_updater_always_pull?
-
-        log(:debug, "Pulling updater image")
-        run_shell_cmd(["docker", "pull", "--quiet", updater_image], print_output: false)
+        @encoded_custom_cert = Base64.strict_encode64(File.read(cert_file))
       end
 
       # Run dependency update
       #
       # @return [void]
       def run_update
-        log(:debug, "Using following configuration for updater container:\n#{updater_conf.to_yaml}")
-        run_shell_cmd(compose_run_cmd, stdin_data: updater_conf.to_yaml)
+        msg = "Starting updater container using image '#{updater_image}'"
+        msg = "#{msg} with credential proxy sidecar '#{proxy_config.proxy_image}'" if credential_proxy_enabled?
+        log(:info, msg)
+
+        cmd = [*cmd_base, "run", "--no-TTY", "--quiet-pull"]
+        cmd.push("--rm") if delete_updater_container?
+        cmd.push("--pull", "always") if compose_updater_always_pull? && !credential_proxy_enabled?
+        run_shell_cmd([*cmd, "updater", "bundle", "exec", "rake", rake_task], stdin_data: compose_conf)
       end
 
-      # Custom ssl cert file
+      # Remove updater container after run completes
+      #
+      # @return [void]
+      def run_teardown!
+        compose_down
+      end
+
+      # @return [void]
+      def compose_down
+        return unless delete_updater_container?
+
+        log(:info, "Cleaning up updater environment")
+        run_shell_cmd([*cmd_base, "down"], stdin_data: compose_conf)
+      rescue StandardError => e
+        log(:warn, "Failed to clean up updater environment: #{e.message}")
+      end
+
+      # Updater config yml with sensitive values removed for safe logging
       #
       # @return [String]
-      def cert_file
-        @cert_file ||= ENV["SSL_CERT_FILE"]
-      end
-
-      # Valid custom ssl cert file present
-      #
-      # @return [Boolean]
-      def valid_custom_cert?
-        cert_file && File.file?(cert_file) && !File.empty?(cert_file)
+      def sanitized_compose_conf
+        compose_conf.gsub(/(CUSTOM_CA_CERT|PROXY_CA_CERT|PROXY_CONFIG)(: ?)\S+/i, '\1\2[FILTERED]')
       end
     end
   end

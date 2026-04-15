@@ -6,8 +6,8 @@ describe NotifyReleaseJob, type: :job do
   let(:dependency_name) { "rspec" }
   let(:package_ecosystem) { "bundler" }
   let(:project_name) { "project" }
+  let(:project) { instance_double(Project, name: project_name) }
   let(:ignore_rules) { false }
-  let(:container_runner_class) { Container::Compose::Runner }
   let(:args) do
     {
       dependency_name:,
@@ -18,11 +18,8 @@ describe NotifyReleaseJob, type: :job do
   end
 
   before do
-    allow(container_runner_class).to receive(:call)
-  end
-
-  around do |example|
-    with_env("SETTINGS__DEPLOY_MODE" => "compose") { example.run }
+    allow(Project).to receive(:find_by!).with(name: project_name).and_return(project)
+    allow(Container::Orchestrator).to receive(:call)
   end
 
   it "queues job in low queue" do
@@ -32,11 +29,11 @@ describe NotifyReleaseJob, type: :job do
   it "triggers updates" do
     job.perform_now(**args)
 
-    expect(container_runner_class).to have_received(:call).with(
+    expect(Container::Orchestrator).to have_received(:call).with(
+      project: project,
       package_ecosystem: package_ecosystem,
       task_name: "update_single_dependency",
-      task_args: [dependency_name, project_name, package_ecosystem, nil, nil, ignore_rules],
-      project_name: project_name
+      task_args: [dependency_name, project_name, package_ecosystem, nil, nil, ignore_rules]
     )
   end
 end
