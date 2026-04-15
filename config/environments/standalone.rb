@@ -15,6 +15,5 @@ Rails.application.configure do
   # No background job processing
   config.active_job.queue_adapter = :inline
 
-  # Simple caching
-  config.cache_store = :memory_store
+  config.cache_store = :file_store, AppConfig.standalone_cache_path
 end

@@ -19,15 +19,35 @@ class Registries
 
   delegate :empty?, to: :registries
 
+  # :reek:NestedIterators
+
+  # Collect all environment variable names referenced in ${{VAR}} patterns across all registries
+  #
+  # @return [Set<String>]
+  def secret_env_var_names
+    @secret_env_var_names ||= registries.each_value.with_object(Set.new) do |registry, names|
+      registry.each_value do |value|
+        next unless value.is_a?(String)
+
+        value.scan(SECRET_PATTERN) { |match| names.add(match[0]) }
+      end
+    end
+  end
+
+  # :reek:ControlParameter
+
   # Return registries matching filter
   #
   # @param [String] filter
+  # @param [Boolean] with_secrets include secret fields in returned credentials
   # @return [Array<Dependabot::Credential>]
-  def select(filter)
+  def select(filter, with_secrets: false)
     registries
       .select { |name, _registry| name.match?(filter) }
       .map do |name, registry|
-        cred = registry.to_h { |key, value| [key, env_value(name, key, value)] }
+        cred = registry
+               .reject { |key, _| !with_secrets && AUTH_FIELDS.include?(key) }
+               .to_h { |key, value| [key, env_value(name, key, value)] }
 
         Dependabot::Credential.new(cred)
       end
