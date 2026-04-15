@@ -16,12 +16,10 @@ module Dependabot
 
       # Dependabot config
       #
-      # Cache raw config in standalone mode in case of multi directory updates
-      #
       # @return [Configuration]
       def call
         opts = if AppConfig.standalone?
-                 RequestStore.fetch("#{project_name}/#{branch}/opts") do
+                 Rails.cache.fetch("config_opts:#{project_name}", expires_in: 5.minutes) do
                    Options::All.new(raw_config, project_name).transform
                  end
                else
