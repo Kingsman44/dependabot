@@ -6,7 +6,7 @@ module Dependabot
 
     # Checker class for new version availability
     #
-    class Checker < ApplicationService # rubocop:disable Metrics/ClassLength
+    class Checker < ApplicationService
       class UpdateImpossible < StandardError; end
 
       using Rainbow

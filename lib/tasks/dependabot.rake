@@ -173,75 +173,142 @@ unless AppConfig.standalone?
 
       exit(1)
     end
-  end
-end
 
-if AppConfig.standalone?
-  namespace :dependabot do
-    desc "Update project dependencies"
-    task(:update, %i[project package_ecosystem directory config_name] => :environment) do |_task, args|
+    desc "Trigger updates for specific dependency"
+    task(
+      :update_single_dependency, %i[
+        dependency_name
+        package_ecosystem
+        directory
+        force_recreate
+        ignore_rules
+      ] => :environment
+    ) do |_task, args|
       include ApplicationHelper
 
-      project, package_ecosystem, directory, config_name = args.values_at(
-        :project,
-        :package_ecosystem,
-        :directory,
-        :config_name
-      )
+      dependency_name, package_ecosystem = args.values_at(:dependency_name, :package_ecosystem)
 
-      if [project, package_ecosystem].any?(&:blank?)
-        raise(ArgumentError, "project name and package ecosystem must be provided")
-      elsif directory.blank? && config_name.blank?
-        raise(ArgumentError, "directory or config entry name must be provided")
+      if dependency_name.blank? && package_ecosystem.blank?
+        raise(ArgumentError, "dependency name and package ecosystem must be provided")
       end
 
-      Job::Triggers::DependencyUpdate.call(project, package_ecosystem, directory, config_name)
+      Job::Triggers::SingleDependencyUpdate.call(
+        dependency_name: dependency_name,
+        package_ecosystem: package_ecosystem,
+        project_name: nil,
+        directory: args[:directory],
+        force_recreate: args[:force_recreate],
+        ignore_rules: args[:ignore_rules]
+      )
     rescue StandardError => e
-      log_error(e, with_stacktrace: false)
+      log_error(e)
 
       exit(1)
     end
   end
 end
 
-namespace :dependabot do
-  desc "Trigger updates for specific dependency"
-  task(
-    :update_single_dependency, %i[
-      dependency_name
-      project_name
-      package_ecosystem
-      directory
-      force_recreate
-      ignore_rules
-    ] => :environment
-  ) do |_task, args|
-    include ApplicationHelper
+if AppConfig.standalone?
+  namespace :dependabot do
+    desc "Update project dependencies"
+    task(:update, %i[project_name package_ecosystem directory config_name] => :environment) do |_task, args|
+      include ApplicationHelper
 
-    dependency_name, project_name, package_ecosystem = args.values_at(
-      :dependency_name, :project_name, :package_ecosystem
-    )
+      project_name, package_ecosystem, directory, config_name = args.values_at(
+        :project_name,
+        :package_ecosystem,
+        :directory,
+        :config_name
+      )
 
-    if AppConfig.standalone? && (dependency_name.blank? || project_name.blank? || package_ecosystem.blank?)
-      raise(ArgumentError, "dependency name, project name and package ecosystem must be provided")
-    elsif !AppConfig.standalone? && dependency_name.blank? && package_ecosystem.blank?
-      raise(ArgumentError, "dependency name and package ecosystem must be provided")
+      if [project_name, package_ecosystem].any?(&:blank?)
+        raise(ArgumentError, "project name and package ecosystem must be provided")
+      elsif directory.blank? && config_name.blank?
+        raise(ArgumentError, "directory or config entry name must be provided")
+      end
+
+      if AppConfig.app_component == "updater"
+        begin
+          Job::Triggers::DependencyUpdate.call(project_name, package_ecosystem, directory, config_name)
+        rescue StandardError => e
+          log_error(e, with_stacktrace: false)
+          exit(1)
+        end
+      else
+        begin
+          Container::Orchestrator.call(
+            project_name: project_name,
+            package_ecosystem: package_ecosystem,
+            task_name: "update",
+            task_args: [project_name, package_ecosystem, directory, config_name]
+          )
+        rescue StandardError => e
+          log_error(e, with_stacktrace: false)
+          exit(1)
+        end
+      end
     end
 
-    Job::Triggers::SingleDependencyUpdate.call(
-      dependency_name: dependency_name,
-      package_ecosystem: package_ecosystem,
-      project_name: project_name,
-      directory: args[:directory],
-      force_recreate: args[:force_recreate],
-      ignore_rules: args[:ignore_rules]
-    )
-  rescue StandardError => e
-    log_error(e)
+    desc "Trigger updates for specific dependency"
+    task(
+      :update_single_dependency, %i[
+        dependency_name
+        project_name
+        package_ecosystem
+        directory
+        force_recreate
+        ignore_rules
+      ] => :environment
+    ) do |_task, args|
+      include ApplicationHelper
 
-    exit(1)
+      dependency_name, project_name, package_ecosystem = args.values_at(
+        :dependency_name, :project_name, :package_ecosystem
+      )
+
+      if [dependency_name, project_name, package_ecosystem].any?(&:blank?)
+        raise(ArgumentError, "dependency name, project name and package ecosystem must be provided")
+      end
+
+      if AppConfig.app_component == "updater"
+        begin
+          Job::Triggers::SingleDependencyUpdate.call(
+            dependency_name: dependency_name,
+            package_ecosystem: package_ecosystem,
+            project_name: project_name,
+            directory: args[:directory],
+            force_recreate: args[:force_recreate],
+            ignore_rules: args[:ignore_rules]
+          )
+        rescue StandardError => e
+          log_error(e)
+          exit(1)
+        end
+      else
+        begin
+          Container::Orchestrator.call(
+            project_name: project_name,
+            package_ecosystem: package_ecosystem,
+            task_name: "update_single_dependency",
+            task_args: [
+              dependency_name,
+              project_name,
+              package_ecosystem,
+              args[:directory],
+              args[:force_recreate],
+              args[:ignore_rules]
+            ]
+          )
+        rescue StandardError => e
+          log_error(e)
+          exit(1)
+        end
+      end
+    end
   end
+end
 
+namespace :dependabot do
   desc "Validate config file"
   task(:validate, %i[project branch] => :environment) do |_task, args|
     include ApplicationHelper

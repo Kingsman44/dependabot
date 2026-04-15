@@ -15,7 +15,8 @@ export default defineConfig({
   base: process.env.DOCS_URL_BASE || "/dependabot/",
   ignoreDeadLinks: "localhostLinks",
   themeConfig: {
-    lastUpdated: true,
+    lastUpdated: {},
+    // @ts-expect-error custom theme property used in markdown templates
     appRef: ref,
     outline: [2, 4],
     search: {
@@ -53,7 +54,7 @@ export default defineConfig({
     sidebar: [
       {
         text: "Introduction",
-        collapsible: true,
+        collapsed: false,
         items: [
           { text: "What is dependabot-gitlab?", link: "/guide/index.html" },
           { text: "Getting started", link: "/guide/getting-started.html" },
@@ -65,7 +66,7 @@ export default defineConfig({
       },
       {
         text: "Configuration",
-        collapsible: true,
+        collapsed: false,
         items: [
           { text: "Configuration file", link: "/config/configuration.html" },
           { text: "Common configuration", link: "/config/common-configuration.html" },
@@ -78,7 +79,7 @@ export default defineConfig({
       },
       {
         text: "Features",
-        collapsible: true,
+        collapsed: false,
         items: [
           { text: "Security updates", link: "/features/security-updates.html" },
           { text: "Closing merge requests", link: "/features/superseded.html" },
@@ -86,12 +87,14 @@ export default defineConfig({
           { text: "Automatic merging", link: "/features/auto-merge.html" },
           { text: "Automatic rebasing", link: "/features/auto-rebase.html" },
           { text: "Release notification", link: "/features/release-notification.html" },
-          { text: "Metrics", link: "/features/metrics.html" }
+          { text: "Metrics", link: "/features/metrics.html" },
+          { text: "Credential proxy", link: "/features/credential-proxy.html" },
+          { text: "Obsolete MR cleanup", link: "/features/obsolete-mr-cleanup.html" }
         ]
       },
       {
         text: "API",
-        collapsible: true,
+        collapsed: false,
         items: [
           { text: "Authentication", link: "/api/authentication.html" },
           { text: "Pagination", link: "/api/pagination.html" },
@@ -100,7 +103,7 @@ export default defineConfig({
       },
       {
         text: "Administration",
-        collapsible: true,
+        collapsed: false,
         items: [
           { text: "Rake tasks", link: "/administration/rake.html" },
           { text: "Background jobs", link: "/administration/background-jobs.html" }
@@ -108,7 +111,7 @@ export default defineConfig({
       },
       {
         text: "Development",
-        collapsible: true,
+        collapsed: false,
         items: [{ text: "Group updates", link: "/development/group-updates.html" }]
       }
     ]
