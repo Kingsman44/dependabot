@@ -1,8 +1,8 @@
 # Credential Proxy — Design Spec
 
-**Date**: 2026-04-03
+**Date**: 2026-04-03 (updated 2026-04-12)
 **Scope**: Isolate credentials from updater containers using a MITM proxy for Docker Compose, Kubernetes, and Standalone (GitLab CI)
-**Approach**: Reuse `ghcr.io/dependabot/proxy` image with worker-managed lifecycle (compose), sidecar injection (k8s), and DinD orchestration (standalone)
+**Approach**: Reuse `dependabot/proxy` image as a compose sidecar service with `network_mode: "host"` and dynamic port allocation
 
 ## Background
 
@@ -12,8 +12,8 @@ environment variable inheritance. In Docker Compose mode, the `x-updater` block 
 from `x-environment` via `<<: *environment_variables`. In Kubernetes mode, the updater pod template includes
 `secretRef` entries for the credentials Secret and registries Secret in its `envFrom`.
 
-In Standalone mode (GitLab CI), the updater runs in-process inside a per-ecosystem container image
-(`andrcuns/dependabot-gitlab-bundler`, etc.) with credentials passed as CI job environment variables.
+In Standalone mode (GitLab CI), the updater runs inside a per-ecosystem container image
+(`andrcuns/dependabot-gitlab-bundler`, etc.) orchestrated by the core image via Docker Compose through DinD.
 
 Since updaters execute arbitrary package manager code (install scripts, build hooks, etc.), a compromised or
 malicious package could exfiltrate these credentials.
@@ -41,16 +41,23 @@ Key CLI files:
 
 ### Overview
 
-When proxy mode is enabled, the worker process orchestrates three components per update run (compose) or
-configures them in the pod template (k8s). In standalone mode (GitLab CI), the proxy is always enabled and
-the CI job orchestrates the same components via Docker-in-Docker:
+When proxy mode is enabled (`SETTINGS__CREDENTIAL_PROXY_ENABLED=true`), the proxy runs as a **second service
+in the same Docker Compose configuration** as the updater. Both services use `network_mode: "host"` (sharing
+the DinD host's network namespace), and the proxy listens on a dynamically allocated ephemeral port to avoid
+collisions with parallel update runs.
 
-1. **Proxy container** (`ghcr.io/dependabot/proxy`) — holds all credentials in `/config.json`, performs MITM TLS
-   interception using a generated CA keypair, connected to both internal and external networks
-2. **Updater container** — runs the dependency update, has NO credential env vars, NO direct internet access, all
-   HTTP/HTTPS traffic forced through the proxy via `HTTP_PROXY`/`HTTPS_PROXY` env vars
-3. **Network isolation** — the updater is placed on an internal-only network (compose/standalone) or restricted by
-   a NetworkPolicy (k8s), ensuring it cannot bypass the proxy
+The proxy is integrated directly into the compose YAML that `Container::Compose::Runner` generates (via the
+`Container::Compose::Proxy` concern), rather than being orchestrated via separate Docker CLI commands. Docker
+Compose handles networking, lifecycle, dependencies, and cleanup.
+
+**Why no network isolation**: The DinD architecture requires `network_mode: "host"` because the updater needs
+to reach the database service running on the host. Dropping host network mode would break database
+connectivity. The dependabot-cli's dual-network approach doesn't apply here because the updater has legitimate
+network dependencies beyond the proxy.
+
+**Why dynamic ports**: Since multiple updaters can run in parallel (each in its own compose project), a fixed
+port (like the proxy default `:1080`) would cause binding conflicts. Each proxy instance gets a unique
+ephemeral port via `TCPServer.new("127.0.0.1", 0)`.
 
 ### What the Updater Loses
 
@@ -58,185 +65,210 @@ the CI job orchestrates the same components via Docker-in-Docker:
 - `SETTINGS__GITHUB_ACCESS_TOKEN`
 - `SETTINGS__GITLAB_AUTH_TOKEN`
 - Registry credential env vars (any `${{ENV_VAR}}` references from registries config)
+- `SSL_CERT_FILE` (the proxy handles outgoing TLS instead)
+- User proxy env vars (`http_proxy`, `https_proxy`, `no_proxy` and uppercase variants) — forwarded to proxy only
 
 ### What the Updater Keeps
 
-- `SECRET_KEY_BASE` — required for Rails boot and encrypted attribute decryption
-- Database connection variables (`DB_HOST`, `DB_PORT`, `DB_PASSWORD`, etc.) — compose/k8s only, not
-  forwarded in standalone (NullDB adapter)
-- Non-credential `SETTINGS__*` vars (`SETTINGS__GITLAB_URL`, `SETTINGS__LOG_LEVEL`, etc.)
-- `SETTINGS__APP_COMPONENT`, `SETTINGS__METRICS`
+- All non-credential `SETTINGS__*` vars (`SETTINGS__GITLAB_URL`, `SETTINGS__LOG_LEVEL`, etc.)
+- `SETTINGS__METRICS` (forced `false`)
+- `RAILS_ENV`
+- Database connection variables (inherited via compose environment)
 
 ### What the Updater Gains
 
-- `http_proxy` / `HTTP_PROXY` → `http://<proxy-ip>:1080`
-- `https_proxy` / `HTTPS_PROXY` → `http://<proxy-ip>:1080`
-- `no_proxy` / `NO_PROXY` → database host and other internal services
-- `SSL_CERT_FILE` → `/etc/ssl/certs/ca-certificates.crt` (system trust store with proxy CA)
-- `NODE_EXTRA_CA_CERTS` → same path (for Node.js ecosystem compatibility)
-- Proxy CA certificate installed via `update-ca-certificates`
+- `http_proxy` → `http://localhost:<dynamic-port>`
+- `https_proxy` → `http://localhost:<dynamic-port>`
+- `HTTP_PROXY` → `http://localhost:<dynamic-port>` (uppercase variant for dependabot-core helpers)
+- `HTTPS_PROXY` → `http://localhost:<dynamic-port>` (uppercase variant for dependabot-core helpers)
+- `PROXY_CA_CERT` → base64-encoded proxy CA certificate (decoded by `CertWrapper` on startup)
+- `SETTINGS__GITHUB_ACCESS_TOKEN` → `""` (blank, not nil — prevents `MissingCredentials` errors when
+  the original token was configured)
+- `CUSTOM_CA_CERT` → base64-encoded custom SSL cert (if proxy has a custom cert)
 
 ### Credential Flow
 
 ```
-Worker (GoodJob)
-  |
-  |-- CaCertificate.call
-  |     → {cert: PEM, key: PEM}
-  |
-  |-- Credentials.proxy_credentials(project)
-  |     → [{type: "git_source", host: "gitlab.com", username: "x-access-token", password: "actual-token"}, ...]
-  |
-  |-- Proxy config JSON assembled
-  |     → {all_credentials: [...], ca: {cert: PEM, key: PEM}}
-  |
-  |-- CredentialFilter.call(environment, proxy_url:)
-  |     → Filtered env vars (secrets removed, proxy vars added)
-  |
-  |-- Proxy container started with /config.json
-  |-- Updater container started with filtered env + proxy CA cert
-  |
-  |-- Updater makes HTTP request to registry.example.com
-  |     → Request goes to proxy at http://<proxy-ip>:1080
-  |     → Proxy matches host against credentials
-  |     → Proxy injects auth header
-  |     → Proxy forwards to real server
-  |     → Response returned to updater
+Orchestrator (standalone or service mode)
+  │
+  ├── Dependabot::Proxy::Context.call
+  │     ├── Generate RSA 2048 CA keypair (1-day validity)
+  │     ├── Build config JSON: {all_credentials: [...], ca: {cert:, key:}}
+  │     └── Return Proxy::Config value object (raw PEM strings)
+  │
+  ├── Compute deny_vars from CredentialsConfig + registry secret env var names
+  │
+  └── Compose::Runner.call(proxy_config:, deny_vars:)
+        │
+        ├── Proxy concern prepended (when credential_proxy_enabled?)
+        │
+        ├── Build compose YAML with two services:
+        │     ├── updater: image, filtered env (deny_vars stripped, proxy vars added), depends_on proxy
+        │     └── proxy: image, host network, PROXY_CONFIG (base64 JSON), dynamic port
+        │
+        ├── docker compose -f - run updater ...
+        │     ├── Compose starts proxy service first (depends_on: service_started)
+        │     └── Updater starts, all HTTP/HTTPS goes through proxy at localhost:PORT
+        │
+        └── Teardown (ensure):
+              ├── Collect proxy logs → parse → persist to UpdateLogs
+              └── docker compose rm (if delete_updater_container? enabled)
 ```
 
 ## SSL Certificate Handling
 
-### Current State
+### Current State (Without Proxy)
 
-Custom SSL certificates (for self-hosted GitLab instances) are mounted directly into the updater container.
-The `CertWrapper` concern (`app/services/concerns/cert_wrapper.rb`) copies the cert to
-`/usr/local/share/ca-certificates/` and runs `update-ca-certificates` inside the updater before the update
-process starts. In Compose mode, the cert file is bind-mounted into the updater container by
-`Container::Compose::Runner`. In k8s mode, it is mounted via a Secret volume in the pod template.
+Custom SSL certificates (for self-hosted GitLab instances) are passed to the updater container as a
+base64-encoded `CUSTOM_CA_CERT` environment variable. The `CertWrapper` concern decodes it, writes to
+`/usr/local/share/ca-certificates/`, and runs `update-ca-certificates` inside the updater before the
+update process starts. The base64 encoding is done by `Compose::Runner#encoded_custom_cert` which reads
+the file at `SSL_CERT_FILE`.
 
 ### With Proxy
 
-Custom SSL certificates move to the **proxy container**, since the proxy is now the component making outgoing
-TLS connections to GitLab and registries.
+Custom SSL certificates are forwarded to the **proxy container** (via `PROXY_CUSTOM_CA_CERT`), since the
+proxy is now the component making outgoing TLS connections to GitLab and registries. The custom cert is
+also passed to the updater (via `CUSTOM_CA_CERT`) for any direct connections.
 
-- The custom cert is bind-mounted into the proxy at `/usr/local/share/ca-certificates/custom-ca-cert.crt`
-- The proxy runs `update-ca-certificates` on startup (part of its entrypoint:
-  `update-ca-certificates && /dependabot-proxy`)
-- The updater receives only the **proxy's generated CA cert** (public part) for trusting the proxy's MITM
-  certificates
-- `CertWrapper` is skipped when proxy mode is enabled
+The updater additionally receives the **proxy's generated CA cert** (`PROXY_CA_CERT`) so it trusts the
+proxy's MITM certificates. `CertWrapper` detects `credential_proxy_enabled?` and installs the proxy CA
+cert instead of the custom cert.
+
+All cert values are base64-encoded by the `Compose::Proxy` concern (via `base_encode`) at compose time.
+The `Proxy::Config` value object holds only raw PEM strings — base64 encoding is deploy-mode-specific.
 
 ```
-Custom cert (self-hosted GitLab)     Generated CA (per-run or per-deploy)
-        |                                    |
-        v                                    |
-  Proxy container                            |
-  - custom cert mounted                      |
-  - update-ca-certificates                   |
-  - trusts real servers                      |
-        |                                    v
-        |                             Updater container
-        |                             - proxy CA cert only
-        |                             - update-ca-certificates
-        |                             - trusts proxy
-        |                                    |
-        +<------- all traffic ---------------+
-        |
+Custom cert (SSL_CERT_FILE)          Generated CA (per-run)
+        │                                    │
+        v                                    │
+  Proxy container                            │
+  - PROXY_CUSTOM_CA_CERT (base64)            │
+  - PROXY_CONFIG contains CA cert+key        │
+  - trusts real servers via custom cert       │
+        │                                    v
+        │                             Updater container
+        │                             - PROXY_CA_CERT (base64, installed by CertWrapper)
+        │                             - CUSTOM_CA_CERT (base64, for direct connections)
+        │                             - trusts proxy via generated CA
+        │                                    │
+        +<------- all HTTP(S) traffic -------+
+        │         via http_proxy/https_proxy
         v
   Real servers (GitLab, registries)
 ```
 
-## Compose Mode
+## Compose Mode (Implemented)
 
-### Orchestration Sequence
+### Compose Service Integration
 
-The `Container::Compose::Runner#call` method, when proxy is enabled, replaces `docker compose -f - run` with
-direct Docker CLI commands for finer control over networks and multiple containers:
+The proxy is added as a second service in the compose YAML, not managed via separate Docker CLI commands.
+The `Container::Compose::Proxy` module is prepended onto `Container::Compose::Runner` when
+`UpdaterConfig.credential_proxy_enabled?` is true.
 
-1. Pull images (proxy + updater) if configured
-2. Create internal Docker network `dependabot-internal-<sha>` (with `--internal` flag, no external routing)
-3. Create external Docker network `dependabot-external-<sha>` (standard bridge)
-4. Generate CA keypair via `CaCertificate.call`
-5. Assemble proxy credentials via `Credentials.proxy_credentials(project)`
-6. Start proxy container:
-   - Connected to both networks
-   - `/config.json` with credentials + CA written via `docker cp`
-   - Custom SSL cert bind-mounted if present (`SSL_CERT_FILE` path)
-   - Entrypoint: `update-ca-certificates && /dependabot-proxy`
-7. Get proxy container IP on internal network → proxy URL (`http://<ip>:1080`)
-8. Start updater container:
-   - Connected to internal network only (replaces current `network_mode: "host"`)
-   - Filtered environment (no credential vars, proxy vars added)
-   - CA cert copied in via `docker cp` to `/usr/local/share/ca-certificates/dbot-ca.crt`
-   - `update-ca-certificates` run before the rake task
-9. Wait for updater to complete
-10. Cleanup (always, via `ensure`):
-    - Stop and remove updater container
-    - Stop and remove proxy container
-    - Remove both networks
-    - Each step independent; failures logged but don't mask original error
+The `Proxy` concern overrides key methods:
 
-### Docker CLI Approach
+- **`initialize`** — accepts `proxy_config:` and `deny_vars:` keyword args
+- **`compose_conf`** — returns YAML with both `updater` and `proxy` services
+- **`updater_service`** — calls `super` then strips `deny_vars` + user proxy vars, adds proxy env vars,
+  adds `depends_on: { proxy: { condition: service_started } }`
+- **`cert_env_vars`** — returns `PROXY_CA_CERT` instead of `CUSTOM_CA_CERT`
+- **`pull_images`** — pulls proxy image before calling `super` for updater image
+- **`run_teardown!`** — collects proxy logs before calling `super` for compose rm
 
-The implementation uses Docker CLI commands (`docker network create`, `docker run`, `docker cp`, etc.) rather
-than a Ruby Docker API gem, staying consistent with the current pattern of shelling out to Docker. The worker
-already has the `docker` CLI available via `DOCKER_HOST=tcp://docker:2376` (DinD service).
+### Proxy Service Configuration
+
+```yaml
+services:
+  updater:
+    image: "andrcuns/dependabot-gitlab-bundler:version"
+    network_mode: "host"
+    environment:
+      # ... non-credential SETTINGS__* vars ...
+      SETTINGS__METRICS: "false"
+      RAILS_ENV: standalone
+      http_proxy: "http://localhost:54321"
+      HTTP_PROXY: "http://localhost:54321"
+      https_proxy: "http://localhost:54321"
+      HTTPS_PROXY: "http://localhost:54321"
+      PROXY_CA_CERT: "<base64-encoded CA cert>"
+      CUSTOM_CA_CERT: "<base64-encoded custom cert>" # if applicable
+      SETTINGS__GITHUB_ACCESS_TOKEN: "" # blank if originally configured
+    depends_on:
+      proxy:
+        condition: service_started
+  proxy:
+    image: "andrcuns/dependabot-proxy:latest"
+    network_mode: "host"
+    cap_drop: ["ALL"]
+    command: ["-addr", ":54321"]
+    environment:
+      PROXY_CONFIG: "<base64-encoded JSON with credentials + CA>"
+      PROXY_CUSTOM_CA_CERT: "<base64-encoded custom cert>" # if applicable
+      http_proxy: "http://corporate:8080" # forwarded if set by user
+```
+
+### Environment Variable Filtering (Denylist Approach)
+
+The implementation uses a **denylist** approach — only known credential variables are stripped from the
+updater environment. Everything else passes through unchanged.
+
+**Denied variables (computed per run):**
+
+- `SETTINGS__GITLAB_ACCESS_TOKEN`, `SETTINGS__GITHUB_ACCESS_TOKEN`, `SETTINGS__GITLAB_AUTH_TOKEN`
+  (from `CredentialsConfig.config_attributes` with `env_prefix`)
+- Registry secret env var names (any `${{VAR}}` patterns from registry configurations)
+- `SSL_CERT_FILE` (original host value stripped)
+- User proxy env vars (`http_proxy`, `https_proxy`, `no_proxy` and uppercase variants — forwarded to proxy only)
+
+**Added variables:**
+
+- `http_proxy` / `HTTP_PROXY` / `https_proxy` / `HTTPS_PROXY` → `http://localhost:<dynamic-port>`
+  (both cases required: lowercase for Unix tools, uppercase for dependabot-core's npm/yarn helpers)
+- `PROXY_CA_CERT` → base64-encoded proxy CA certificate
+- `CUSTOM_CA_CERT` → base64-encoded custom cert (from proxy config, if present)
+- `SETTINGS__GITHUB_ACCESS_TOKEN` → `""` (blank string, only if originally configured)
 
 ### DinD Considerations
 
-All Docker operations happen inside the Docker-in-Docker daemon:
+All Docker operations happen inside the Docker-in-Docker daemon. The worker container talks to the Docker
+daemon in DinD via `DOCKER_HOST=tcp://docker:2376`. Containers run inside DinD, not on the worker's
+filesystem. This means:
 
-- Networks are internal to DinD
-- The custom SSL cert at `/etc/ssl/custom/tls-ca-bundle.pem` is available inside DinD (volume-mounted in the
-  `docker` service definition in `docker-compose.yml`)
-- The proxy container can bind-mount the same cert path since it exists inside DinD's filesystem
+- Bind-mounts and `docker cp` from the worker's filesystem don't reach DinD containers
+- All configuration must be passed via **environment variables** (base64-encoded where needed)
+- The compose YAML is piped via stdin (`docker compose -f - run`)
+- `network_mode: "host"` means both proxy and updater share DinD's network namespace
 
-### Environment Variable Filtering
+### Orchestration (Standalone vs Service Mode)
 
-The `CredentialFilter` uses an explicit allowlist approach for determining which environment variables are
-forwarded to the updater container. This applies to both Compose and Standalone modes.
+Two orchestrators exist for different contexts:
 
-**Allowlist (safe configuration forwarded to updater):**
+**`Container::Orchestrator`** — Used in standalone mode (GitLab CI). Fetches project configuration via
+`Dependabot::Config::Fetcher`, builds `proxy_config` and `deny_vars`, delegates to `Compose::Runner`.
+Does not support per-project GitLab tokens (returns `nil`).
 
-- `RAILS_ENV`
-- `SETTINGS__GITLAB_URL`, `SETTINGS__DEPENDABOT_URL`
-- `SETTINGS__LOG_LEVEL`, `SETTINGS__LOG_COLOR`, `SETTINGS__LOG_STDOUT`
-- `SETTINGS__COMMANDS_PREFIX`, `SETTINGS__APP_COMPONENT`
-- `SETTINGS__STANDALONE`, `SETTINGS__CREATE_PROJECT_HOOK`, `SETTINGS__DEPLOY_MODE`
-- `SETTINGS__DRY_RUN`
-- `SETTINGS__CONFIG_FILENAME`, `SETTINGS__CONFIG_BRANCH`, `SETTINGS__CONFIG_BASE_FILENAME`,
-  `SETTINGS__CONFIG_LOCAL_FILENAME`
-- `SETTINGS__GITLAB_API_MAX_RETRY`, `SETTINGS__GITLAB_API_MAX_RETRY_INTERVAL`
-- `SETTINGS__METRICS` (forced `false`)
-- `PACKAGE_MANAGER`
-- `SECRET_KEY_BASE` — required for Rails boot
-- `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_NAME`, `DB_PASSWORD`, `RAILS_MAX_THREADS` (compose only — not
-  needed in standalone where NullDB is used)
+**`Container::ServiceMode::Orchestrator`** — Used in service mode (web application). A concern that
+provides the same `proxy_config`/`deny_vars` logic but reads from the `Project` model (supporting
+per-project tokens). Dispatches to the appropriate runner based on `UpdaterConfig.deploy_mode`.
 
-**Blocked (credentials — routed to proxy only):**
+Both orchestrators:
 
-- `SETTINGS__GITLAB_ACCESS_TOKEN`
-- `SETTINGS__GITHUB_ACCESS_TOKEN`
-- `SETTINGS__GITLAB_AUTH_TOKEN`
-- `SENTRY_DSN`
-- Any env vars referenced by registry `${{VAR}}` patterns
+1. Build full credentials via `Credentials.call(gitlab_access_token, with_secrets: true)`
+2. Get registry credentials via `configuration.allowed_registries("*", with_secrets: true)`
+3. Pass both to `Dependabot::Proxy::Context.call` to generate the `Proxy::Config`
+4. Compute `deny_vars` from `CredentialsConfig.config_attributes` + `registries.secret_env_var_names`
+5. Delegate to `Compose::Runner.call(**base_args, proxy_config:, deny_vars:)`
 
-**Added (proxy):**
-
-- `http_proxy` / `HTTP_PROXY` → `http://<proxy-ip>:1080`
-- `https_proxy` / `HTTPS_PROXY` → `http://<proxy-ip>:1080`
-- `no_proxy` / `NO_PROXY` → `host.docker.internal,<db-host>` (compose) or empty (standalone)
-- `SSL_CERT_FILE` → `/etc/ssl/certs/ca-certificates.crt`
-- `NODE_EXTRA_CA_CERTS` → `/etc/ssl/certs/ca-certificates.crt`
-
-## Kubernetes Mode
+## Kubernetes Mode (Not Yet Implemented)
 
 ### Sidecar Architecture
 
-In Kubernetes, the proxy runs as a **sidecar container** in the same pod as the updater. Since containers in a
-pod share a network namespace, the updater reaches the proxy at `localhost:1080`.
+In Kubernetes, the proxy will run as a **sidecar container** in the same pod as the updater. Since
+containers in a pod share a network namespace, the updater reaches the proxy at `localhost:1080` (fixed
+port is safe since pods are isolated).
 
-Network isolation is enforced via a **NetworkPolicy** instead of Docker networks.
+Network isolation will be enforced via a **NetworkPolicy** instead of Docker networks.
 
 ### Helm Chart Resources (created once at install)
 
@@ -344,32 +376,23 @@ thousands of concurrent update jobs.
 
 ## Standalone Mode (GitLab CI)
 
-### Breaking Change
+### Architecture (Implemented)
 
-In standalone mode, the credential proxy is **always enabled** — there is no feature flag. This is a
-breaking change released with a major version bump. Maintaining a conditional toggle in CI templates adds
-significant complexity (conditional services, conditional images, conditional scripts) for minimal benefit.
-Users upgrading to the new major version get proxy-based credential isolation automatically.
+In standalone mode, the core image (`andrcuns/dependabot-gitlab`) runs the rake task which delegates to
+`Container::Orchestrator`. The orchestrator builds the proxy configuration and passes it to the same
+`Compose::Runner` + `Compose::Proxy` concern used in service mode.
 
-### Architecture Change
+The standalone rake task (`dependabot:update`) checks `AppConfig.app_component`:
 
-The CI job's role changes from "run the updater in-process" to "orchestrate containers via DinD":
+- If `"updater"` — runs the update in-process (this is the updater container itself)
+- Otherwise — delegates to `Container::Orchestrator.call(...)` which orchestrates via Compose
 
-| Aspect              | Current (no proxy)                                    | With proxy                                                         |
-| ------------------- | ----------------------------------------------------- | ------------------------------------------------------------------ |
-| **CI job image**    | Per-ecosystem (`-bundler`, `-npm`, etc.)              | Core image (`andrcuns/dependabot-gitlab`)                          |
-| **DinD service**    | None                                                  | `docker:dind`                                                      |
-| **Execution**       | In-process rake task                                  | Docker CLI orchestration via DinD                                  |
-| **Updater runs in** | CI job process                                        | Separate container (ecosystem image) inside DinD                   |
-| **Credentials**     | CI job environment variables (accessible to all code) | Proxy container only; updater gets allowlisted non-credential vars |
+This means standalone mode reuses the exact same compose integration as service mode. The proxy container
+and updater container run inside DinD, orchestrated by the core image.
 
-The core image (`andrcuns/dependabot-gitlab`) already has the Docker CLI installed (via `Dockerfile.core`),
-so no image changes are needed. The ecosystem images (`Dockerfile.ecosystem`) serve as the updater container
-image, pulled and run inside DinD by the orchestrator.
+### CI Template
 
-### CI Template Changes
-
-The `dependabot-standalone` CI component template (`.dependabot-gitlab` job definition) changes to:
+The CI job uses the core image with a DinD service:
 
 ```yaml
 .dependabot-gitlab:
@@ -379,228 +402,89 @@ The `dependabot-standalone` CI component template (`.dependabot-gitlab` job defi
   services:
     - name: docker:dind
       alias: docker
-  stage: $[[ inputs.stage_name ]]
   variables:
-    GIT_STRATEGY: none
     DOCKER_HOST: tcp://docker:2376
     DOCKER_TLS_CERTDIR: /certs
     DOCKER_CERT_PATH: /certs/client
     DOCKER_TLS_VERIFY: "1"
-    RAILS_ENV: standalone
-    SECRET_KEY_BASE: key
-    PACKAGE_MANAGER: $CI_JOB_NAME
-    SETTINGS__GITLAB_URL: $CI_SERVER_URL
-    SETTINGS__LOG_COLOR: $[[ inputs.log_color ]]
-    SETTINGS__LOG_LEVEL: $[[ inputs.log_level ]]
-    SETTINGS__GITLAB_ACCESS_TOKEN: $[[ inputs.gitlab_access_token ]]
-    SETTINGS__GITHUB_ACCESS_TOKEN: $[[ inputs.github_access_token ]]
-    SETTINGS__UPDATER_IMAGE: >-
-      $[[ inputs.dependabot_gitlab_image ]]$[[ inputs.image_registry_separator ]]${CI_JOB_NAME}:$[[ inputs.dependabot_gitlab_version ]]
-    SSL_CERT_FILE: $[[ inputs.gitlab_ssl_cert_file ]]
+    SETTINGS__DEPLOY_MODE: compose
+    SETTINGS__CREDENTIAL_PROXY_ENABLED: "true"
+    SETTINGS__UPDATER_IMAGE_PATTERN: "<ecosystem-image-pattern>"
   script:
-    - '[ -z "${SSL_CERT_FILE}" ] && unset SSL_CERT_FILE || true'
     - cd /home/dependabot/app
-    - if [ -z "${DEPENDENCY}" ]; then
-      bundle exec rake "dependabot:update[${PROJECT_PATH:-$CI_PROJECT_PATH},${PACKAGE_MANAGER?},${DIRECTORY},${CONFIG_ENTRY_NAME}]";
-      else
-      bundle exec rake "dependabot:update_single_dependency[${DEPENDENCY},${PROJECT_PATH:-$CI_PROJECT_PATH},${PACKAGE_MANAGER?},${DIRECTORY},${FORCE_RECREATE}]";
-      fi
+    - bundle exec rake "dependabot:update[...]"
 ```
 
-Key differences from current template:
+## Components
 
-- **Image**: Core image (`andrcuns/dependabot-gitlab:version`) instead of per-ecosystem
-  (`andrcuns/dependabot-gitlab-bundler:version`). The core image has Docker CLI.
-- **Services**: `docker:dind` added for Docker daemon access
-- **Docker variables**: `DOCKER_HOST`, `DOCKER_TLS_CERTDIR`, `DOCKER_CERT_PATH`, `DOCKER_TLS_VERIFY` added
-- **`SETTINGS__UPDATER_IMAGE`**: New variable telling the `Standalone::Runner` which ecosystem image to pull
-  and run as the updater container. Constructed from the same inputs used previously for the job image.
-- **Script**: Unchanged — same rake task entry point. The code path branches internally based on
-  `AppConfig.standalone?` to use `Container::Standalone::Runner`.
+### Implemented
 
-### Orchestration Sequence (`Container::Standalone::Runner`)
+| File                                                  | Type         | Description                                                                                                               |
+| ----------------------------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| `app/services/dependabot/proxy/context.rb`            | Service      | Generates CA keypair, builds proxy config JSON, returns `Proxy::Config`                                                   |
+| `app/value_objects/dependabot/proxy/config.rb`        | Value Object | Immutable holder for `proxy_image`, `ca_cert`, `ca_key`, `config_json`, `custom_cert` (all raw PEM/JSON)                  |
+| `app/services/dependabot/proxy/log_parser.rb`         | Service      | Parses proxy container log output into structured entries                                                                 |
+| `app/services/container/compose/proxy.rb`             | Concern      | Prepended onto `Runner` — adds proxy service to compose, handles env filtering, port allocation, teardown, log collection |
+| `app/services/container/compose/runner.rb`            | Service      | Base compose runner — loads template, builds updater service, executes compose run. Prepends `Proxy` when enabled         |
+| `app/services/container/orchestrator.rb`              | Service      | Standalone mode orchestrator — builds proxy config from project credentials, delegates to `Compose::Runner`               |
+| `app/services/container/service_mode/orchestrator.rb` | Concern      | Service mode orchestrator — same logic but reads from `Project` model with per-project token support                      |
+| `app/services/concerns/cert_wrapper.rb`               | Concern      | Installs proxy CA cert (when proxy enabled) or custom cert (when disabled) via `update-ca-certificates`                   |
+| `app/services/concerns/shell_command.rb`              | Concern      | Shell command execution via `Open3.popen3` with stdin piping, output streaming, and error handling                        |
+| `app/models/registries.rb`                            | Model        | `secret_env_var_names` method returns env var names from `${{VAR}}` patterns across all registries                        |
 
-The standalone rake task (`dependabot:update`) detects standalone mode and delegates to
-`Container::Standalone::Runner` instead of running in-process:
+### Changes to Existing Components
 
-```
-rake dependabot:update[project, bundler, /, ]
-  │
-  └── Container::Standalone::Runner.call(...)
-        │
-        1. Pull images (proxy + updater via SETTINGS__UPDATER_IMAGE)
-        2. Create internal Docker network (--internal, no external routing)
-        3. Create external Docker network (standard bridge)
-        4. Generate CA keypair via CaCertificate.call
-        5. Assemble proxy credentials via Credentials.proxy_credentials
-        6. Start proxy container:
-           - Connected to both networks
-           - /config.json with credentials + CA via docker cp
-           - Custom SSL cert bind-mounted if present
-           - Entrypoint: update-ca-certificates && /dependabot-proxy
-        7. Get proxy container IP on internal network → proxy URL
-        8. Start updater container (SETTINGS__UPDATER_IMAGE):
-           - Internal network only
-           - Explicit env var allowlist (no credentials, proxy vars added)
-           - CA cert copied in via docker cp
-           - update-ca-certificates run before the rake task
-           - Runs: bundle exec rake dependabot:update[project, ecosystem, dir, config]
-        9. Stream updater logs, wait for completion
-       10. Cleanup (ensure): stop/remove containers, remove networks
-```
+| Component                          | Change                                                                                                                                                                                                             |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Container::Compose::Runner`       | Prepends `Proxy` concern when `credential_proxy_enabled?`. Base class handles non-proxy compose logic. Proxy concern overrides `compose_conf`, `updater_service`, `cert_env_vars`, `pull_images`, `run_teardown!`. |
+| `CertWrapper`                      | Branches on `credential_proxy_enabled?` — installs `PROXY_CA_CERT` (proxy mode) or `CUSTOM_CA_CERT` (standard mode)                                                                                                |
+| `Registries`                       | New `#secret_env_var_names` method collecting all `${{VAR}}` env var names across registries                                                                                                                       |
+| `config/configs/updater_config.rb` | New attributes: `credential_proxy_enabled` (boolean), `print_proxy_logs` (boolean), `proxy_image` (string)                                                                                                         |
+| `lib/tasks/dependabot.rake`        | Standalone `dependabot:update` checks `app_component` — delegates to `Container::Orchestrator` when not the updater                                                                                                |
+| `ShellCommand`                     | Fixed double-read bug on stderr IO stream                                                                                                                                                                          |
 
-Steps 1-10 reuse the same `NetworkIsolation`, `CaCertificate`, `Proxy`, and `CredentialFilter` services
-designed for Compose mode. The `Standalone::Runner` is a simplified variant of the Compose proxy
-orchestration that:
+### Not Implemented (Planned)
 
-- Reads env vars from the current process (`ENV`) and applies the explicit allowlist via `CredentialFilter`
-  instead of reading from `docker-compose.yml`
-- Uses the `SETTINGS__UPDATER_IMAGE` env var for the updater image instead of `updater_image_pattern`
-- Does not forward database variables (NullDB adapter in standalone — no database)
-- Does not need `DOCKER_HOST` redirection (DinD is available directly as the CI service)
-
-### Integration Point
-
-In the standalone rake task, `Job::Triggers::DependencyUpdate` delegates to `Container::Standalone::Runner`
-instead of running `Dependabot::Update::Runner.call(...)` in-process. The `Standalone::Runner` inherits from
-`Container::Base` and receives the same `package_ecosystem`, `task_name`, `project_name`, and `task_args`
-parameters as the Compose and K8s runners.
-
-### DinD Considerations
-
-- The `docker:dind` service provides a Docker daemon accessible at `tcp://docker:2376` with TLS
-- Docker networks created inside DinD are isolated to the DinD daemon
-- The CI job container shares `/certs` with the DinD service for TLS client authentication
-- Custom SSL certificates (`SSL_CERT_FILE`) from the CI job environment must be copied into DinD's
-  filesystem (via `docker cp` to a helper container or bind-mounted volume) so the proxy container can
-  mount them
-
-## New Components
-
-### `app/services/container/ca_certificate.rb`
-
-Generates a per-run (compose) or per-deploy (k8s) CA keypair:
-
-- RSA 2048-bit key
-- Self-signed CA certificate (subject: "Dependabot Proxy CA", short-lived expiry)
-- Returns PEM-encoded cert and key strings
-
-### `app/services/container/credential_filter.rb`
-
-Filters environment variables for the updater container:
-
-- Input: full environment variable hash, proxy URL, CA cert path
-- Removes credential-bearing variables
-- Adds proxy-specific variables
-- Returns sanitized environment hash
-
-### `app/services/container/proxy.rb`
-
-Proxy config assembly and container lifecycle (compose mode):
-
-- Builds proxy config JSON (`all_credentials` array + `ca` struct)
-- Creates and starts proxy container via Docker CLI
-- Copies config into container via `docker cp`
-- Returns proxy URL and CA cert
-- Handles cleanup (stop + remove)
-
-### `app/services/container/network_isolation.rb`
-
-Docker network management (compose and standalone modes):
-
-- Creates internal network (no external routing) and external network (bridge)
-- Handles cleanup (remove networks)
-- Tolerates already-removed networks during cleanup
-
-### `app/services/container/standalone/runner.rb`
-
-Standalone mode orchestrator (GitLab CI with DinD):
-
-- Inherits from `Container::Base`
-- Orchestrates proxy + updater containers via Docker CLI commands through DinD
-- Reads environment from current process (`ENV`), applies explicit allowlist via `CredentialFilter`
-- Uses `SETTINGS__UPDATER_IMAGE` for the ecosystem container image
-- Reuses `NetworkIsolation`, `CaCertificate`, `Proxy`, and `CredentialFilter` services
-- Streams updater container logs to stdout for CI job visibility
-- Cleanup via `ensure` block (containers, networks)
-
-## Changes to Existing Components
-
-| Component                            | Change                                                                                                                                              |
-| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Container::Compose::Runner`         | When proxy enabled: orchestrates networks + proxy + updater via Docker CLI instead of `docker compose -f - run`. Filters env vars, injects CA cert. |
-| `Container::Kubernetes::Runner`      | When proxy enabled: references pre-existing proxy config and CA Secrets in pod spec. No per-run Secret creation.                                    |
-| `Credentials`                        | New `#proxy_credentials` method returning credentials in proxy config format. Existing `#call` unchanged.                                           |
-| `CertWrapper`                        | Skipped when proxy mode enabled (proxy handles custom SSL certs).                                                                                   |
-| `State::ProjectConfigurationSyncJob` | When proxy enabled and k8s mode: creates/updates per-project proxy config K8s Secret after config sync.                                             |
-| `Dependabot::Projects::Creator`      | When proxy enabled and k8s mode: triggers proxy config Secret sync after project save.                                                              |
-| `config/configs/updater_config.rb`   | New attributes: `credential_proxy_enabled` (boolean), `proxy_image` (string), `updater_image` (string).                                             |
-| `lib/tasks/dependabot.rake`          | Standalone `dependabot:update` task delegates to `Container::Standalone::Runner` instead of running in-process.                                     |
-| `Job::Triggers::DependencyUpdate`    | Standalone mode: delegates to `Container::Standalone::Runner.call(...)` instead of `Update::Runner.call(...)`.                                      |
-
-### Helm Chart Changes
-
-| Resource                               | Change                                                                      |
-| -------------------------------------- | --------------------------------------------------------------------------- |
-| `values.yaml`                          | New `credentialProxy` section (enabled, image, imagePullPolicy, resources). |
-| `templates/_updater.tpl`               | Conditional proxy sidecar, init container, volumes, filtered env vars.      |
-| `templates/role.yaml`                  | Conditional Secret create/update/delete permissions.                        |
-| `templates/networkpolicy-updater.yaml` | New template, created when `credentialProxy.enabled`.                       |
-| `templates/configmap.yaml`             | `SETTINGS__CREDENTIAL_PROXY_ENABLED` from values.                           |
+| Component                                     | Phase   | Description                                                           |
+| --------------------------------------------- | ------- | --------------------------------------------------------------------- |
+| `Container::Kubernetes::Runner` proxy support | Phase 3 | Pod spec augmentation with proxy sidecar container                    |
+| Helm chart changes                            | Phase 3 | `credentialProxy` values, NetworkPolicy, RBAC, updated `_updater.tpl` |
+| K8s proxy config Secret sync                  | Phase 3 | Per-project Secret creation/update at config sync time                |
+| Post-deploy CA keypair generation             | Phase 3 | Background task to generate and store CA Secret for K8s               |
 
 ## Configuration
 
-### Environment Variables (Compose Mode)
+### Environment Variables (Compose & Standalone Modes)
 
-| Variable                             | Default                           | Description                  |
-| ------------------------------------ | --------------------------------- | ---------------------------- |
-| `SETTINGS__CREDENTIAL_PROXY_ENABLED` | `false`                           | Enable credential proxy mode |
-| `SETTINGS__PROXY_IMAGE`              | `ghcr.io/dependabot/proxy:latest` | Proxy Docker image           |
+| Variable                             | Default                            | Description                               |
+| ------------------------------------ | ---------------------------------- | ----------------------------------------- |
+| `SETTINGS__CREDENTIAL_PROXY_ENABLED` | `false`                            | Enable credential proxy mode              |
+| `SETTINGS__PROXY_IMAGE`              | `andrcuns/dependabot-proxy:latest` | Proxy Docker image                        |
+| `SETTINGS__PRINT_PROXY_LOGS`         | `false`                            | Log proxy output at info level (vs debug) |
 
-### Environment Variables (Standalone Mode)
-
-In standalone mode, the proxy is always enabled — no feature flag.
-
-| Variable                  | Default                           | Description                                        |
-| ------------------------- | --------------------------------- | -------------------------------------------------- |
-| `SETTINGS__PROXY_IMAGE`   | `ghcr.io/dependabot/proxy:latest` | Proxy Docker image                                 |
-| `SETTINGS__UPDATER_IMAGE` | (set by CI template)              | Ecosystem updater image (e.g., `-bundler:version`) |
-
-### Helm Values (Kubernetes Mode)
+### Helm Values (Kubernetes Mode — Planned)
 
 ```yaml
 credentialProxy:
   enabled: false # Enable credential proxy mode
-  image: ghcr.io/dependabot/proxy:latest # Proxy Docker image
+  image: andrcuns/dependabot-proxy:latest # Proxy Docker image
   imagePullPolicy: IfNotPresent # Image pull policy for proxy
   resources: {} # Resource requests/limits for proxy sidecar
 ```
 
-## Testing Strategy
+## Testing
 
-### Unit Tests
+### Implemented Specs
 
-| Test File                                           | Coverage                                                                        |
-| --------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `spec/services/container/ca_certificate_spec.rb`    | CA keypair generation, valid certificate, PEM encoding                          |
-| `spec/services/container/credential_filter_spec.rb` | Credential removal, proxy var injection, kept vars, registry var removal        |
-| `spec/services/container/proxy_spec.rb`             | Config JSON assembly, per-project tokens, registry credentials, GitHub optional |
-| `spec/services/container/network_isolation_spec.rb` | Network creation/cleanup, internal flag, error tolerance                        |
-
-### Extended Runner Tests
-
-| Test File                                           | Coverage                                                                                                                         |
-| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `spec/services/container/compose/runner_spec.rb`    | Proxy disabled: unchanged. Proxy enabled: full orchestration sequence, env filtering, cert handling, cleanup on success/failure. |
-| `spec/services/container/kubernetes/runner_spec.rb` | Proxy disabled: unchanged. Proxy enabled: sidecar in pod spec, Secret references, env filtering, no per-run Secret creation.     |
-| `spec/services/container/standalone/runner_spec.rb` | Full orchestration sequence: DinD setup, network creation, proxy/updater lifecycle, env allowlist, cleanup on success/failure.   |
-
-### Config Sync Tests
-
-| Test File                                                | Coverage                                           |
-| -------------------------------------------------------- | -------------------------------------------------- |
-| `spec/jobs/state/project_configuration_sync_job_spec.rb` | K8s proxy Secret creation/update after config sync |
-| `spec/services/dependabot/projects/creator_spec.rb`      | K8s proxy Secret sync after project save           |
+| Test File                                           | Examples | Coverage                                                                                                        |
+| --------------------------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------- |
+| `spec/services/dependabot/proxy/context_spec.rb`    | 13       | CA generation, config JSON assembly, custom cert handling                                                       |
+| `spec/services/dependabot/proxy/log_parser_spec.rb` | 8        | Log parsing, timestamp extraction, blank/malformed input                                                        |
+| `spec/services/container/compose/runner_spec.rb`    | 5        | Non-proxy compose runner (command execution, env vars, cert, pull, failure)                                     |
+| `spec/services/container/compose/proxy_spec.rb`     | 10       | Proxy concern (service config, env filtering, depends_on, certs, user proxy vars, github token, teardown, logs) |
+| `spec/services/container/orchestrator_spec.rb`      | 7        | Standalone orchestrator (proxy config building, deny_vars, SSL cert, deploy modes)                              |
+| `spec/services/concerns/cert_wrapper_spec.rb`       | 7        | Proxy CA cert install, custom cert install, mode branching                                                      |
+| `spec/models/registries_spec.rb`                    | 6        | Secret env var name extraction from `${{VAR}}` patterns                                                         |
 
 ### Backward Compatibility
 
@@ -608,26 +492,31 @@ All existing tests pass unchanged with `credential_proxy_enabled: false` (the de
 
 ## Migration & Rollout
 
-### Phase 1: Core Infrastructure
+### Phase 1: Core Infrastructure (Complete)
 
-Implement new services without wiring into runners:
+Implemented core proxy services:
 
-- `Container::CaCertificate`
-- `Container::CredentialFilter`
-- `Container::Proxy` (config assembly only)
-- Full test coverage
+- `Dependabot::Proxy::Context` — CA keypair generation + config JSON assembly
+- `Dependabot::Proxy::Config` — immutable value object (raw PEM types only)
+- `Dependabot::Proxy::LogParser` — proxy log parsing
+- `Registries#secret_env_var_names` — registry secret env var discovery
+- `CertWrapper` — proxy CA cert installation support
+- Full test coverage for all components
 
-### Phase 2: Compose Mode
+### Phase 2: Compose Mode (Complete)
 
-Wire proxy into `Container::Compose::Runner`:
+Wired proxy into compose runner as a sidecar service:
 
-- `Container::NetworkIsolation`
-- Proxy container lifecycle via Docker CLI
-- Updater container changes (network, filtered env, CA cert, `update-ca-certificates`)
-- `CertWrapper` skip in proxy mode
-- Gated behind `credential_proxy_enabled`
+- `Container::Compose::Proxy` concern — proxy service definition, env filtering, dynamic port, teardown
+- `Container::Compose::Runner` refactored — clean base class, prepends `Proxy` when enabled
+- `Container::Orchestrator` — standalone mode orchestrator with proxy config/deny_vars
+- `Container::ServiceMode::Orchestrator` — service mode orchestrator concern
+- `ShellCommand` stderr double-read bug fix
+- `UpdaterConfig` — proxy configuration attributes
+- Standalone rake task delegation to `Container::Orchestrator`
+- Full test coverage, rubocop/reek clean
 
-### Phase 3: Kubernetes Mode
+### Phase 3: Kubernetes Mode (Not Started)
 
 Wire proxy into k8s runner and Helm chart:
 
@@ -637,62 +526,78 @@ Wire proxy into k8s runner and Helm chart:
 - Runner references pre-existing Secrets
 - `CertWrapper` skip in proxy mode
 
-### Phase 4: Standalone Mode (Breaking Change)
-
-Wire proxy into standalone mode as a mandatory feature:
-
-- `Container::Standalone::Runner` — orchestrates proxy + updater via DinD
-- Update CI component template (`dependabot-standalone/templates/template.yml`):
-  core image, DinD service, Docker variables, `SETTINGS__UPDATER_IMAGE`
-- Integration in `Job::Triggers::DependencyUpdate` to delegate to `Standalone::Runner`
-- Released as a major version bump (breaking change — no feature flag)
-
-### Phase 5: Documentation & Rollout
+### Phase 4: Documentation & Rollout
 
 - Update SSL certificate docs
 - Add proxy configuration docs for all three modes
-- Update standalone README with new CI template requirements
-- Changelog entry noting standalone breaking change
-- Compose/K8s default remains `false` — opt-in via flag
+- Changelog entry
+- Compose default remains `false` — opt-in via flag
 
 ### Rollback
 
-- **Compose/K8s**: Disable by unsetting `credential_proxy_enabled` / `credentialProxy.enabled`
-- **Standalone**: Rollback by pinning to the previous major version in the CI template
+- **Compose/Standalone**: Disable by unsetting `SETTINGS__CREDENTIAL_PROXY_ENABLED`
+- **K8s**: Disable via `credentialProxy.enabled: false` in Helm values
 - No database migrations involved
 - K8s: orphaned Secrets and NetworkPolicy cleaned up by Helm when flag is off
 - Compose: no persistent state to clean up
 
+## Discoveries & Decisions
+
+Key architectural decisions made during implementation:
+
+1. **No network isolation** — The DinD architecture requires `network_mode: "host"` for database connectivity.
+   The CLI's dual-network approach was dropped in favor of host networking for both proxy and updater.
+
+2. **Compose service integration over Docker CLI** — Adding the proxy as a compose service (with `depends_on`)
+   is simpler and more reliable than managing containers via raw `docker run`/`docker cp` commands. Compose
+   handles lifecycle, dependencies, and cleanup.
+
+3. **Denylist over allowlist** — Instead of an explicit allowlist of safe variables, a denylist strips only
+   known credential variables. This is more maintainable as new non-credential settings are added.
+
+4. **Base64 encoding at deploy boundary** — `Proxy::Config` holds raw PEM/JSON strings. Base64 encoding
+   happens in `Compose::Proxy#base_encode` at compose time. This keeps the value object deploy-agnostic
+   (K8s may handle encoding differently).
+
+5. **Dynamic port allocation** — `TCPServer.new("127.0.0.1", 0)` assigns a guaranteed-free port per run,
+   solving parallel execution conflicts on shared host network.
+
+6. **Blank GitHub token** — When `SETTINGS__GITHUB_ACCESS_TOKEN` is configured, the updater receives `""`
+   (blank string) instead of having it fully stripped. This prevents the updater from skipping GitHub-related
+   tasks like vulnerability fetching. The proxy holds and injects the real token.
+
+7. **Proxy concern prepend** — The `Proxy` module is prepended based on `UpdaterConfig.credential_proxy_enabled?`,
+   not by inspecting arguments. This keeps the activation mechanism centralized in configuration.
+
+8. **`username` is not a secret** — Kept in stripped credentials. Only auth fields (`token`, `key`, `password`,
+   `auth_key`, `public_key_fingerprint`) are treated as secrets.
+
 ## File Summary
 
-| File                                                     | Action | Description                                            |
-| -------------------------------------------------------- | ------ | ------------------------------------------------------ |
-| `app/services/container/ca_certificate.rb`               | Create | RSA 2048-bit CA keypair generation                     |
-| `app/services/container/credential_filter.rb`            | Create | Environment variable filtering (allowlist) for updater |
-| `app/services/container/proxy.rb`                        | Create | Proxy config assembly and container lifecycle          |
-| `app/services/container/network_isolation.rb`            | Create | Docker network management (compose + standalone)       |
-| `app/services/container/standalone/runner.rb`            | Create | Standalone mode DinD orchestrator                      |
-| `app/services/container/compose/runner.rb`               | Modify | Proxy orchestration when enabled                       |
-| `app/services/container/kubernetes/runner.rb`            | Modify | Pod spec augmentation with sidecar                     |
-| `app/services/credentials.rb`                            | Modify | Add `#proxy_credentials` method                        |
-| `app/services/concerns/cert_wrapper.rb`                  | Modify | Skip when proxy mode enabled                           |
-| `app/services/job/triggers/dependency_update.rb`         | Modify | Standalone: delegate to Standalone::Runner             |
-| `app/jobs/state/project_configuration_sync_job.rb`       | Modify | K8s proxy Secret sync after config update              |
-| `app/services/dependabot/projects/creator.rb`            | Modify | Trigger proxy Secret sync on save                      |
-| `config/configs/updater_config.rb`                       | Modify | Add proxy and updater image attributes                 |
-| `lib/tasks/dependabot.rake`                              | Modify | Standalone task delegates to container runner          |
-| `dependabot-standalone/templates/template.yml`           | Modify | Core image, DinD service, SETTINGS\_\_UPDATER_IMAGE    |
-| `chart/.../values.yaml`                                  | Modify | Add `credentialProxy` section                          |
-| `chart/.../templates/_updater.tpl`                       | Modify | Proxy sidecar, init container, filtered env            |
-| `chart/.../templates/role.yaml`                          | Modify | Secret RBAC permissions                                |
-| `chart/.../templates/networkpolicy-updater.yaml`         | Create | NetworkPolicy for updater egress                       |
-| `chart/.../templates/configmap.yaml`                     | Modify | `SETTINGS__CREDENTIAL_PROXY_ENABLED`                   |
-| `spec/services/container/ca_certificate_spec.rb`         | Create | CA generation tests                                    |
-| `spec/services/container/credential_filter_spec.rb`      | Create | Env filtering (allowlist) tests                        |
-| `spec/services/container/proxy_spec.rb`                  | Create | Proxy config assembly tests                            |
-| `spec/services/container/network_isolation_spec.rb`      | Create | Network management tests                               |
-| `spec/services/container/standalone/runner_spec.rb`      | Create | Standalone orchestration tests                         |
-| `spec/services/container/compose/runner_spec.rb`         | Modify | Proxy-enabled runner tests                             |
-| `spec/services/container/kubernetes/runner_spec.rb`      | Modify | Sidecar pod spec tests                                 |
-| `spec/jobs/state/project_configuration_sync_job_spec.rb` | Modify | K8s Secret sync tests                                  |
-| `spec/services/dependabot/projects/creator_spec.rb`      | Modify | Proxy Secret trigger tests                             |
+| File                                                  | Status      | Description                                          |
+| ----------------------------------------------------- | ----------- | ---------------------------------------------------- |
+| `app/services/dependabot/proxy/context.rb`            | Implemented | CA keypair generation + proxy config JSON assembly   |
+| `app/value_objects/dependabot/proxy/config.rb`        | Implemented | Immutable value object for proxy configuration       |
+| `app/services/dependabot/proxy/log_parser.rb`         | Implemented | Proxy container log parser                           |
+| `app/services/container/compose/proxy.rb`             | Implemented | Proxy concern for compose runner                     |
+| `app/services/container/compose/runner.rb`            | Modified    | Base compose runner, prepends Proxy when enabled     |
+| `app/services/container/orchestrator.rb`              | Modified    | Standalone mode proxy orchestration                  |
+| `app/services/container/service_mode/orchestrator.rb` | Implemented | Service mode proxy orchestration concern             |
+| `app/services/concerns/cert_wrapper.rb`               | Modified    | Proxy CA cert installation support                   |
+| `app/services/concerns/shell_command.rb`              | Modified    | Fixed stderr double-read bug                         |
+| `app/models/registries.rb`                            | Modified    | `secret_env_var_names` method                        |
+| `config/configs/updater_config.rb`                    | Modified    | Proxy configuration attributes                       |
+| `lib/tasks/dependabot.rake`                           | Modified    | Standalone task delegates to Container::Orchestrator |
+| `app/services/container/kubernetes/runner.rb`         | Planned     | Pod spec augmentation with proxy sidecar             |
+| `chart/.../values.yaml`                               | Planned     | `credentialProxy` Helm values                        |
+| `chart/.../templates/_updater.tpl`                    | Planned     | Proxy sidecar, init container, filtered env          |
+| `chart/.../templates/role.yaml`                       | Planned     | Secret RBAC permissions                              |
+| `chart/.../templates/networkpolicy-updater.yaml`      | Planned     | NetworkPolicy for updater egress                     |
+| `chart/.../templates/configmap.yaml`                  | Planned     | `SETTINGS__CREDENTIAL_PROXY_ENABLED`                 |
+| `spec/services/dependabot/proxy/context_spec.rb`      | Implemented | 13 examples                                          |
+| `spec/services/dependabot/proxy/log_parser_spec.rb`   | Implemented | 8 examples                                           |
+| `spec/services/container/compose/runner_spec.rb`      | Modified    | 5 examples                                           |
+| `spec/services/container/compose/proxy_spec.rb`       | Implemented | 10 examples                                          |
+| `spec/services/container/orchestrator_spec.rb`        | Modified    | 7 examples                                           |
+| `spec/services/concerns/cert_wrapper_spec.rb`         | Implemented | 7 examples                                           |
+| `spec/models/registries_spec.rb`                      | Modified    | 6 examples                                           |
