@@ -18,15 +18,7 @@ module Dependabot
       #
       # @return [Configuration]
       def call
-        opts = if AppConfig.standalone?
-                 Rails.cache.fetch("config_opts:#{project_name}", expires_in: 5.minutes) do
-                   Options::All.new(raw_config, project_name).transform
-                 end
-               else
-                 Options::All.new(raw_config, project_name).transform
-               end
-
-        ::Configuration.new(**opts)
+        ::Configuration.new(**options)
       end
 
       private
@@ -40,6 +32,23 @@ module Dependabot
       # @return [String]
       def branch
         @branch ||= gitlab.project(project_name).default_branch
+      end
+
+      # Fetch project options
+      #
+      # Rails cache is used in order to avoid duplicating api calls when in standalone mode both orchestrator and
+      # updater container have to fetch configuration from upstream
+      #
+      # Thread local current is used to preserve options for long running updates that span multiple folders
+      #
+      # @return [Dependabot::Options::All]
+      def options
+        return Options::All.new(raw_config, project_name).transform unless AppConfig.standalone?
+        return Current.project_options if Current.project_options
+
+        Current.project_options = Rails.cache.fetch("config_opts:#{project_name}", expires_in: 5.minutes) do
+          Options::All.new(raw_config, project_name).transform
+        end
       end
 
       # Local dependabot.yml configuration
