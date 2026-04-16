@@ -117,11 +117,13 @@ describe Container::Orchestrator do
     end
 
     before do
-      allow(UpdaterConfig).to receive(:updater_template_path).and_return("k8s-template.yml")
+      allow(Container::Kubernetes::Runner).to receive(:call)
     end
 
     it "raises unsupported error" do
-      expect { orchestrate }.to raise_error(RuntimeError, "Kubernetes deployment is not yet supported")
+      orchestrate
+
+      expect(Container::Kubernetes::Runner).to have_received(:call).with(**base_args)
     end
   end
 
