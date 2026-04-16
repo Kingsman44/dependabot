@@ -229,8 +229,8 @@ module Dependabot
         id = vuln.id
 
         if hsh.key?(id)
-          hsh[id]["patched_versions"] << vuln.first_patched_version if vuln.first_patched_version
-          hsh[id]["affected_versions"] << vuln.vulnerable_version_range
+          hsh[id]["patched_versions"].concat(vuln.first_patched_version) if vuln.first_patched_version
+          hsh[id]["affected_versions"].concat(vuln.vulnerable_version_range)
           next
         end
 
