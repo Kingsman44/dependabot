@@ -15,11 +15,11 @@ services:
       setup:
         condition: service_completed_successfully
     environment:
-      RAILS_ENV: standalone
+      RAILS_ENV: ${RAILS_ENV:-production}
       SECRET_KEY_BASE: dummy
       SETTINGS__GITLAB_ACCESS_TOKEN: ${SETTINGS__GITLAB_ACCESS_TOKEN:-dev}
       SETTINGS__GITHUB_ACCESS_TOKEN: ${SETTINGS__GITHUB_ACCESS_TOKEN}
-
+      SETTINGS__APP_COMPONENT: updater
 
 volumes:
   tmp:
