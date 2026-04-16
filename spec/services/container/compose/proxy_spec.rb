@@ -199,12 +199,12 @@ describe Container::Compose::Proxy, type: :service do
       allow(CredentialsConfig).to receive(:github_access_token).and_return("ghp-secret")
     end
 
-    it "injects blank github token env var to updater" do
+    it "sets github token configured flag for updater" do
       create_container
 
       expect(stdin).to have_received(:write).with(kind_of(String)).at_least(:once) do |yaml|
         expect(YAML.safe_load(yaml).dig("services", "updater", "environment")).to include(
-          "SETTINGS__GITHUB_ACCESS_TOKEN" => ""
+          "SETTINGS__GITHUB_ACCESS_TOKEN_CONFIGURED" => "true"
         )
       end
     end
