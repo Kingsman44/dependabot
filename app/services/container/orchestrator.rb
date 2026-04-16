@@ -21,6 +21,8 @@ module Container
 
     attr_reader :project_name, :package_ecosystem, :task_name, :task_args
 
+    delegate :credential_proxy_enabled?, to: UpdaterConfig
+
     # Base args for running task container
     #
     # @return [Hash]
@@ -71,7 +73,7 @@ module Container
     #
     # @return [void]
     def run_compose_task
-      return Compose::Runner.call(**base_args) unless UpdaterConfig.credential_proxy_enabled?
+      return Compose::Runner.call(**base_args) unless credential_proxy_enabled?
 
       Compose::Runner.call(**base_args, proxy_config: proxy_config, deny_vars: proxy_deny_vars)
     end

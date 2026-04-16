@@ -17,7 +17,7 @@ module Container
       def call
         case UpdaterConfig.deploy_mode
         when UpdaterConfig::K8S_DEPLOYMENT
-          raise("Kubernetes deployment is not yet supported")
+          run_kubernetes_task
         when UpdaterConfig::COMPOSE_DEPLOYMENT
           run_compose_task
         when UpdaterConfig::TEST_DEPLOYMENT
@@ -62,6 +62,18 @@ module Container
         ]
       end
 
+      # Run task in kubernetes environment
+      #
+      # @return [void]
+      def run_kubernetes_task
+        raise("Kubernetes deployment is not yet supported!") if credential_proxy_enabled?
+
+        Kubernetes::Runner.call(**base_args)
+      end
+
+      # Run basic rake task
+      #
+      # @return [void]
       def run_rake_task
         Rake::Runner.call(**base_args)
       end
