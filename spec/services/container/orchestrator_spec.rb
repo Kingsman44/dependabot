@@ -120,7 +120,7 @@ describe Container::Orchestrator do
       allow(Container::Kubernetes::Runner).to receive(:call)
     end
 
-    it "raises unsupported error" do
+    it "delegates to Kubernetes::Runner" do
       orchestrate
 
       expect(Container::Kubernetes::Runner).to have_received(:call).with(**base_args)
