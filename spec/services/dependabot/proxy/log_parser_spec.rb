@@ -9,7 +9,7 @@ describe Dependabot::Proxy::LogParser do
     it "parses into structured entry with correct fields" do
       expect(result).to eq([{
         timestamp: Time.utc(2024, 1, 15, 10, 30, 45),
-        level: "info",
+        level: "debug",
         message: "proxy starting"
       }])
     end
@@ -46,7 +46,7 @@ describe Dependabot::Proxy::LogParser do
       freeze_time do
         expect(result).to eq([{
           timestamp: Time.current,
-          level: "info",
+          level: "debug",
           message: "some random log without timestamp"
         }])
       end
