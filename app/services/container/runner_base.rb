@@ -46,5 +46,11 @@ module Container
     def rake_task
       @rake_task ||= "dependabot:#{task_name}[#{task_args.join(',')}]"
     end
+
+    # @param value [String]
+    # @return [String]
+    def base_encode(value)
+      Base64.strict_encode64(value)
+    end
   end
 end

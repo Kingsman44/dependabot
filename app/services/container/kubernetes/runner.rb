@@ -5,10 +5,12 @@ require "securerandom"
 module Container
   module Kubernetes
     class Runner < RunnerBase
-      def initialize(...)
+      # @param proxy_config [Dependabot::Proxy::Config, nil] proxy configuration when credential proxy is enabled
+      def initialize(proxy_config: nil, **)
+        @proxy_config = proxy_config
         @container_startup_timeout = UpdaterConfig.updater_container_startup_timeout
 
-        super
+        super(**)
       end
 
       def call
@@ -17,6 +19,7 @@ module Container
         run_updater
         wait_for_completion
       ensure
+        collect_proxy_logs
         print_log
         delete_pod
       end
@@ -35,7 +38,7 @@ module Container
 
       private
 
-      attr_reader :container_startup_timeout
+      attr_reader :container_startup_timeout, :proxy_config
 
       # Kubernetes client
       #
@@ -72,15 +75,34 @@ module Container
         }.deep_merge(YAML.safe_load(pod_yml, symbolize_names: true))
       end
 
-      # Pod template yml
+      # Pod template yml with placeholders filled
       #
       # @return [String]
       def pod_yml
         @pod_yml ||= format(
           File.read(UpdaterConfig.updater_template_path),
+          **template_args
+        )
+      end
+
+      # Template format arguments
+      #
+      # @return [Hash]
+      def template_args
+        args = {
           package_ecosystem: package_ecosystem,
           rake_task: rake_task,
           name_sha: unique_name_postfix
+        }
+
+        return args unless proxy_config
+
+        args.merge(
+          proxy_config: base_encode(proxy_config.config_json),
+          proxy_ca_cert: base_encode(proxy_config.ca_cert),
+          proxy_custom_ca_cert: proxy_config.custom_cert ? base_encode(proxy_config.custom_cert) : "",
+          proxy_image: UpdaterConfig.proxy_image,
+          github_access_token_configured: CredentialsConfig.github_access_token.present?.to_s
         )
       end
 
@@ -127,9 +149,26 @@ module Container
       # @return [void]
       def print_log
         log(:debug, "Fetching updater container log")
-        puts client.get_pod_log(pod_name, namespace) # rubocop:disable Rails/Output
+        puts client.get_pod_log(pod_name, namespace, container: "updater") # rubocop:disable Rails/Output
       rescue StandardError => e
         log_error(e, message_prefix: "Failed to fetch updater container log")
+      end
+
+      # Collect and parse proxy sidecar logs
+      #
+      # @return [void]
+      def collect_proxy_logs
+        return unless proxy_config
+
+        log(:info, "Collecting proxy logs")
+        out = client.get_pod_log(pod_name, namespace, container: "proxy")
+
+        Dependabot::Proxy::LogParser.call(out).each do |entry|
+          log(UpdaterConfig.print_proxy_logs ? :info : :debug, entry[:message], tags: ["proxy"], persist: false)
+          UpdateLogs.add(**entry, app_component: "proxy")
+        end
+      rescue StandardError => e
+        log(:warn, "Failed to collect proxy logs: #{e.message}")
       end
 
       # Wait for pod finish status

@@ -70,11 +70,12 @@ describe Container::Orchestrator do
         expect(Container::Compose::Runner).to have_received(:call).with(
           **base_args,
           proxy_config: proxy_config,
-          deny_vars: %w[
-            SETTINGS__GITLAB_ACCESS_TOKEN
-            SETTINGS__GITHUB_ACCESS_TOKEN
-            SETTINGS__GITLAB_AUTH_TOKEN
-          ]
+          deny_vars: contain_exactly(
+            "SETTINGS__GITLAB_ACCESS_TOKEN",
+            "SETTINGS__GITHUB_ACCESS_TOKEN",
+            "SETTINGS__GITHUB_ACCESS_TOKEN_CONFIGURED",
+            "SETTINGS__GITLAB_AUTH_TOKEN"
+          )
         )
       end
 
@@ -101,6 +102,7 @@ describe Container::Orchestrator do
               deny_vars: contain_exactly(
                 "SETTINGS__GITLAB_ACCESS_TOKEN",
                 "SETTINGS__GITHUB_ACCESS_TOKEN",
+                "SETTINGS__GITHUB_ACCESS_TOKEN_CONFIGURED",
                 "SETTINGS__GITLAB_AUTH_TOKEN",
                 "NPM_TOKEN"
               )
