@@ -96,7 +96,7 @@ describe Container::Kubernetes::Runner do
         runner.call
 
         expect(client).to have_received(:create_pod) { |arg| expect(arg.to_h).to eq(pod_hash) }
-        expect(client).to have_received(:get_pod_log).with(pod_name, namespace)
+        expect(client).to have_received(:get_pod_log).with(pod_name, namespace, container: "updater")
         expect(client).to have_received(:delete_pod)
       end
     end
@@ -153,8 +153,130 @@ describe Container::Kubernetes::Runner do
         runner.call
 
         expect(client).to have_received(:create_pod) { |arg| expect(arg.to_h).to eq(pod_hash) }
-        expect(client).to have_received(:get_pod_log).with(pod_name, namespace)
+        expect(client).to have_received(:get_pod_log).with(pod_name, namespace, container: "updater")
         expect(client).to have_received(:delete_pod)
+      end
+    end
+
+    context "with credential proxy enabled" do
+      let(:proxy_config) do
+        Dependabot::Proxy::Config.new(
+          ca_cert: "test-ca-cert",
+          ca_key: "test-ca-key",
+          config_json: '{"all_credentials":[]}'
+        )
+      end
+
+      let(:runner) do
+        described_class.new(
+          package_ecosystem: package_ecosystem,
+          task_name: task_name,
+          task_args: task_args,
+          project_name: project_name,
+          proxy_config: proxy_config
+        )
+      end
+
+      let(:proxy_image) { "ghcr.io/dependabot-gitlab/dependabot-proxy:latest" }
+      let(:github_access_token) { "ghp_test123" }
+
+      let(:pod_yml) do
+        <<~YML
+          ---
+          metadata:
+            name: runner-%<name_sha>s
+            namespace: #{namespace}
+          spec:
+            containers:
+              - name: updater
+                image: image/%<package_ecosystem>s
+                args:
+                  - "rake"
+                  - "%<rake_task>s"
+                env:
+                  - name: http_proxy
+                    value: "http://localhost:1080"
+                  - name: PROXY_CA_CERT
+                    value: "%<proxy_ca_cert>s"
+                  - name: SETTINGS__GITHUB_ACCESS_TOKEN_CONFIGURED
+                    value: "%<github_access_token_configured>s"
+              - name: proxy
+                image: "%<proxy_image>s"
+                env:
+                  - name: PROXY_CONFIG
+                    value: "%<proxy_config>s"
+        YML
+      end
+
+      let(:pod_hash) do
+        {
+          metadata: {
+            name: pod_name,
+            namespace: namespace,
+            labels: { package_ecosystem: package_ecosystem, project_name: project_name }
+          },
+          spec: {
+            containers: [
+              {
+                name: "updater",
+                image: "image/#{package_ecosystem}",
+                args: ["rake", "dependabot:#{task_name}[#{project_name},#{package_ecosystem},#{directory}]"],
+                env: [
+                  { name: "http_proxy", value: "http://localhost:1080" },
+                  { name: "PROXY_CA_CERT", value: Base64.strict_encode64("test-ca-cert") },
+                  { name: "SETTINGS__GITHUB_ACCESS_TOKEN_CONFIGURED", value: github_access_token_configured }
+                ]
+              },
+              {
+                name: "proxy",
+                image: proxy_image,
+                env: [
+                  { name: "PROXY_CONFIG", value: Base64.strict_encode64('{"all_credentials":[]}') }
+                ]
+              }
+            ]
+          }
+        }
+      end
+
+      let(:env) do
+        {
+          "SETTINGS__DEPLOY_MODE" => "k8s",
+          "SETTINGS__UPDATER_TEMPLATE_PATH" => updater_template_path,
+          "SETTINGS__CREDENTIAL_PROXY_ENABLED" => "true"
+        }
+      end
+
+      before do
+        allow(UpdaterConfig).to receive_messages(proxy_image: proxy_image, print_proxy_logs: false)
+        allow(CredentialsConfig).to receive(:github_access_token).and_return(github_access_token)
+      end
+
+      context "when github access token is configured" do
+        let(:github_access_token_configured) { "true" }
+
+        it "creates pod with proxy sidecar and configured flag", :aggregate_failures do
+          runner.call
+
+          expect(client).to have_received(:create_pod) { |arg| expect(arg.to_h).to eq(pod_hash) }
+          expect(client).to have_received(:get_pod_log).with(pod_name, namespace, container: "updater")
+          expect(client).to have_received(:get_pod_log).with(pod_name, namespace, container: "proxy")
+          expect(client).to have_received(:delete_pod)
+        end
+      end
+
+      context "when github access token is not configured" do
+        let(:github_access_token) { nil }
+        let(:github_access_token_configured) { "false" }
+
+        it "creates pod with proxy sidecar and unconfigured flag", :aggregate_failures do
+          runner.call
+
+          expect(client).to have_received(:create_pod) { |arg| expect(arg.to_h).to eq(pod_hash) }
+          expect(client).to have_received(:get_pod_log).with(pod_name, namespace, container: "updater")
+          expect(client).to have_received(:get_pod_log).with(pod_name, namespace, container: "proxy")
+          expect(client).to have_received(:delete_pod)
+        end
       end
     end
   end

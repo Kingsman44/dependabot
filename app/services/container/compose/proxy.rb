@@ -25,6 +25,23 @@ module Container
 
       attr_reader :proxy_config, :deny_vars
 
+      def proxy_url
+        @proxy_url ||= "http://localhost:#{proxy_port}"
+      end
+
+      # Allocate a free ephemeral port for the proxy to listen on.
+      # Binds to port 0 so the OS assigns a guaranteed-free port.
+      #
+      # @return [Integer]
+      def proxy_port
+        @proxy_port ||= begin
+          server = TCPServer.new("127.0.0.1", 0)
+          server.addr[1]
+        ensure
+          server&.close
+        end
+      end
+
       # Adds proxy service alongside updater
       #
       # @return [String]
@@ -44,7 +61,13 @@ module Container
         super.then do |service|
           env = service["environment"]
                 .except(*deny_vars, *USER_PROXY_VARS)
-                .merge({ **proxy_env_vars, **github_token_env_var })
+                .merge({
+                  "http_proxy" => proxy_url,
+                  "HTTP_PROXY" => proxy_url,
+                  "https_proxy" => proxy_url,
+                  "HTTPS_PROXY" => proxy_url,
+                  "SETTINGS__GITHUB_ACCESS_TOKEN_CONFIGURED" => CredentialsConfig.github_access_token.present?.to_s
+                })
 
           service.merge({
             "depends_on" => { "proxy" => { "condition" => "service_healthy" } },
@@ -76,28 +99,6 @@ module Container
         }
       end
 
-      # Proxy env vars to inject into updater service
-      #
-      # @return [Hash]
-      def proxy_env_vars
-        proxy_url = "http://localhost:#{proxy_port}"
-        {
-          "http_proxy" => proxy_url,
-          "HTTP_PROXY" => proxy_url,
-          "https_proxy" => proxy_url,
-          "HTTPS_PROXY" => proxy_url
-        }
-      end
-
-      # Add blank github access token if configure to prevent skipping github related tasks like vulnerability fetching
-      #
-      # @return [Hash]
-      def github_token_env_var
-        return {} if CredentialsConfig.github_access_token.nil?
-
-        { "SETTINGS__GITHUB_ACCESS_TOKEN" => "" }
-      end
-
       # Cert related variables
       #
       # @return [Hash]
@@ -110,19 +111,6 @@ module Container
       # @return [Hash]
       def user_proxy_env
         USER_PROXY_VARS.each_with_object({}) { |var, hash| hash[var] = ENV[var] if ENV[var].present? }
-      end
-
-      # Allocate a free ephemeral port for the proxy to listen on.
-      # Binds to port 0 so the OS assigns a guaranteed-free port.
-      #
-      # @return [Integer]
-      def proxy_port
-        @proxy_port ||= begin
-          server = TCPServer.new("127.0.0.1", 0)
-          server.addr[1]
-        ensure
-          server&.close
-        end
       end
 
       # Collect proxy logs and remove proxy service after run completes
@@ -149,12 +137,6 @@ module Container
         end
       rescue StandardError => e
         log(:warn, "Failed to collect proxy logs: #{e.message}")
-      end
-
-      # @param value [String]
-      # @return [String]
-      def base_encode(value)
-        Base64.strict_encode64(value)
       end
     end
   end

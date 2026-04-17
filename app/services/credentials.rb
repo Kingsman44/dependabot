@@ -36,12 +36,13 @@ class Credentials < ApplicationService
 
   # Get github credentials
   #
-  # @return [Dependabot::Credential]
+  # @return [Dependabot::Credential, nil]
   def github_credentials
     token = sanitize_token(CredentialsConfig.github_access_token, "GitHub")
-    return if CredentialsConfig.token_missing?(token, <<~WARN)
-      Missing GitHub access token. Dependency updates may fail if api rate limit is exceeded.
-    WARN
+    unless CredentialsConfig.github_token_configured_with_proxy? || token.present?
+      log(:warn, "GitHub access token is not configured. Dependency updates may fail if API rate limit is exceeded.")
+      return
+    end
 
     Dependabot::Credential.new({
       "type" => "git_source",

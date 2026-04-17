@@ -33,6 +33,15 @@ function section_end() {
   echo -e "\e[0Ksection_end:`date +%s`:${1}\r\e[0K"
 }
 
+function proxy_image() {
+  local values_file="${MISE_PROJECT_ROOT}/config/configs/proxy/values.yaml"
+  local repo tag
+
+  repo=$(awk '/repository:/ {print $2}' "$values_file")
+  tag=$(awk '/tag:/ {print $2}' "$values_file")
+  echo "${repo}:${tag}"
+}
+
 function dependabot_version() {
   echo "$(awk '/^    dependabot-omnibus \([0-9.]+\)/ {print $2; exit}' Gemfile.lock | sed 's/[()]//g')"
 }

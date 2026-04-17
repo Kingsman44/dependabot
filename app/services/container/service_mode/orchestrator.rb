@@ -66,9 +66,9 @@ module Container
       #
       # @return [void]
       def run_kubernetes_task
-        raise("Kubernetes deployment is not yet supported!") if credential_proxy_enabled?
+        return Kubernetes::Runner.call(**base_args) unless credential_proxy_enabled?
 
-        Kubernetes::Runner.call(**base_args)
+        Kubernetes::Runner.call(**base_args, proxy_config: proxy_config)
       end
 
       # Run basic rake task

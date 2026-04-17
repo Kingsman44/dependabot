@@ -45,6 +45,10 @@ class UpdaterConfig < ApplicationConfig
     update_retry.is_a?(Numeric) ? update_retry : 0
   end
 
+  def updater_container?
+    AppConfig.app_component == "updater"
+  end
+
   # App deployment mode
   #
   # @return [String]
