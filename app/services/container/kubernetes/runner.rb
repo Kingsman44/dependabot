@@ -163,7 +163,7 @@ module Container
         log(:info, "Collecting proxy logs")
         out = client.get_pod_log(pod_name, namespace, container: "proxy")
 
-        Dependabot::Proxy::LogParser.call(out).each do |entry|
+        Dependabot::Proxy::LogParser.call(out.split("\n")).each do |entry|
           log(UpdaterConfig.print_proxy_logs ? :info : :debug, entry[:message], tags: ["proxy"], persist: false)
           UpdateLogs.add(**entry, app_component: "proxy")
         end
