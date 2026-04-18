@@ -31,8 +31,7 @@ module Container
         project_name: project_name,
         package_ecosystem: package_ecosystem,
         task_name: task_name,
-        task_args: task_args,
-        secret_env_vars: secret_env_vars
+        task_args: task_args
       }
     end
 
@@ -74,9 +73,9 @@ module Container
     #
     # @return [void]
     def run_compose_task
-      return Compose::Runner.call(**base_args) unless credential_proxy_enabled?
+      return Compose::Runner.call(**base_args, secret_env_vars: secret_env_vars) unless credential_proxy_enabled?
 
-      Compose::Runner.call(**base_args, proxy_config: proxy_config)
+      Compose::Runner.call(**base_args, proxy_config: proxy_config, secret_env_vars: secret_env_vars)
     end
   end
 end

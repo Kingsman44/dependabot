@@ -29,16 +29,21 @@ describe Container::Orchestrator do
       project_name: project_name,
       package_ecosystem: package_ecosystem,
       task_name: task_name,
-      task_args: task_args,
-      secret_env_vars: %w[
-        SETTINGS__GITLAB_ACCESS_TOKEN
-        SETTINGS__GITHUB_ACCESS_TOKEN
-        SETTINGS__GITLAB_AUTH_TOKEN
-      ]
+      task_args: task_args
     }
   end
 
   context "with compose deployment" do
+    let(:secret_args) do
+      {
+        secret_env_vars: %w[
+          SETTINGS__GITLAB_ACCESS_TOKEN
+          SETTINGS__GITHUB_ACCESS_TOKEN
+          SETTINGS__GITLAB_AUTH_TOKEN
+        ]
+      }
+    end
+
     around do |example|
       with_env("SETTINGS__DEPLOY_MODE" => "compose") { example.run }
     end
@@ -55,7 +60,7 @@ describe Container::Orchestrator do
       it "delegates to Compose::Runner" do
         orchestrate
 
-        expect(Container::Compose::Runner).to have_received(:call).with(**base_args)
+        expect(Container::Compose::Runner).to have_received(:call).with(**base_args, **secret_args)
       end
     end
 
@@ -74,6 +79,7 @@ describe Container::Orchestrator do
 
         expect(Container::Compose::Runner).to have_received(:call).with(
           **base_args,
+          **secret_args,
           proxy_config: proxy_config
         )
       end
