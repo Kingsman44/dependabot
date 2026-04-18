@@ -9,14 +9,13 @@ class CredentialsConfig < ApplicationConfig
 
   attr_config :gitlab_access_token,
               :github_access_token,
-              :gitlab_auth_token,
-              github_access_token_configured: false
+              :gitlab_auth_token
 
   # Is token configured in updater with credential proxy enabled?
   #
   # @return [Boolean]
   def self.github_token_configured_with_proxy?
-    UpdaterConfig.updater_container? && UpdaterConfig.credential_proxy_enabled? && github_access_token_configured?
+    updater_container? && credential_proxy_enabled? && github_access_token_configured?
   end
 
   # Global gitlab access token
@@ -32,6 +31,8 @@ class CredentialsConfig < ApplicationConfig
   end
 
   private
+
+  delegate :updater_container?, :credential_proxy_enabled?, :github_access_token_configured?, to: UpdaterConfig
 
   # Service mode component
   #

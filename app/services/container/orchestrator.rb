@@ -31,7 +31,8 @@ module Container
         project_name: project_name,
         package_ecosystem: package_ecosystem,
         task_name: task_name,
-        task_args: task_args
+        task_args: task_args,
+        secret_env_vars: secret_env_vars
       }
     end
 
@@ -62,7 +63,7 @@ module Container
     # Env var names to strip from updater container when proxy is enabled
     #
     # @return [Array<String>]
-    def proxy_deny_vars
+    def secret_env_vars
       [
         *CredentialsConfig.config_attributes.map { |attr| "#{CredentialsConfig.env_prefix}_#{attr}".upcase },
         *configuration.registries.secret_env_var_names
@@ -75,7 +76,7 @@ module Container
     def run_compose_task
       return Compose::Runner.call(**base_args) unless credential_proxy_enabled?
 
-      Compose::Runner.call(**base_args, proxy_config: proxy_config, deny_vars: proxy_deny_vars)
+      Compose::Runner.call(**base_args, proxy_config: proxy_config)
     end
   end
 end

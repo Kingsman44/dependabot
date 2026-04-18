@@ -22,7 +22,8 @@ class UpdaterConfig < ApplicationConfig
               updater_container_startup_timeout: 180,
               # credential proxy configuration
               credential_proxy_enabled: false,
-              print_proxy_logs: false
+              print_proxy_logs: false,
+              github_access_token_configured: false
 
   # Deployed via docker compose
   #

@@ -8,7 +8,7 @@ describe Container::Compose::Proxy, type: :service do
       task_args: task_args,
       project_name: project_name,
       proxy_config: proxy_config,
-      deny_vars: %w[SETTINGS__GITLAB_ACCESS_TOKEN]
+      secret_env_vars: %w[SETTINGS__GITLAB_ACCESS_TOKEN]
     )
   end
 
