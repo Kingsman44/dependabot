@@ -80,7 +80,7 @@ module Container
         return env unless credential_proxy_enabled?
 
         # For standalone mode secrets are defined in ENV, not in the template
-        env.merge(secrets).uniq
+        env.merge(secrets)
       end
 
       # Cert related variables
