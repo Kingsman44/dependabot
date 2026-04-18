@@ -29,7 +29,12 @@ describe Container::Orchestrator do
       project_name: project_name,
       package_ecosystem: package_ecosystem,
       task_name: task_name,
-      task_args: task_args
+      task_args: task_args,
+      secret_env_vars: %w[
+        SETTINGS__GITLAB_ACCESS_TOKEN
+        SETTINGS__GITHUB_ACCESS_TOKEN
+        SETTINGS__GITLAB_AUTH_TOKEN
+      ]
     }
   end
 
@@ -64,18 +69,12 @@ describe Container::Orchestrator do
         allow(Dependabot::Proxy::Context).to receive(:call).and_return(proxy_config)
       end
 
-      it "passes proxy_config and deny_vars to Compose::Runner" do
+      it "passes proxy_config Compose::Runner" do
         orchestrate
 
         expect(Container::Compose::Runner).to have_received(:call).with(
           **base_args,
-          proxy_config: proxy_config,
-          deny_vars: contain_exactly(
-            "SETTINGS__GITLAB_ACCESS_TOKEN",
-            "SETTINGS__GITHUB_ACCESS_TOKEN",
-            "SETTINGS__GITHUB_ACCESS_TOKEN_CONFIGURED",
-            "SETTINGS__GITLAB_AUTH_TOKEN"
-          )
+          proxy_config: proxy_config
         )
       end
 
@@ -94,15 +93,14 @@ describe Container::Orchestrator do
           Registries.new({ "npm" => { "type" => "npm_registry", "token" => "${{NPM_TOKEN}}" } })
         end
 
-        it "includes registry env vars in deny_vars" do
+        it "includes registry env vars in secret_env_vars" do
           orchestrate
 
           expect(Container::Compose::Runner).to have_received(:call).with(
             hash_including(
-              deny_vars: contain_exactly(
+              secret_env_vars: contain_exactly(
                 "SETTINGS__GITLAB_ACCESS_TOKEN",
                 "SETTINGS__GITHUB_ACCESS_TOKEN",
-                "SETTINGS__GITHUB_ACCESS_TOKEN_CONFIGURED",
                 "SETTINGS__GITLAB_AUTH_TOKEN",
                 "NPM_TOKEN"
               )

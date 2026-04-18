@@ -6,7 +6,8 @@ describe Container::Compose::Runner do
       package_ecosystem: ecosystem,
       task_name: task_name,
       task_args: task_args,
-      project_name: project_name
+      project_name: project_name,
+      secret_env_vars: %w[REGISTRY_TOKEN EMPTY_TOKEN]
     )
   end
 
@@ -67,7 +68,8 @@ describe Container::Compose::Runner do
       "SETTINGS__DEPLOY_MODE" => "compose",
       "SETTINGS__UPDATER_IMAGE_PATTERN" => "image-%<package_ecosystem>s:latest",
       "SETTINGS__COMPOSE_UPDATER_ALWAYS_PULL" => always_pull.to_s,
-      "SSL_CERT_FILE" => cert_file
+      "SSL_CERT_FILE" => cert_file,
+      "REGISTRY_TOKEN" => "token"
     }.compact
   end
 
@@ -94,7 +96,8 @@ describe Container::Compose::Runner do
             "environment" => {
               "SETTINGS__METRICS" => "false",
               "RAILS_ENV" => Rails.env.to_s,
-              "SETTINGS__GITLAB_ACCESS_TOKEN" => "glpat-secret"
+              "SETTINGS__GITLAB_ACCESS_TOKEN" => "glpat-secret",
+              "REGISTRY_TOKEN" => "token"
             }
           }
         }
