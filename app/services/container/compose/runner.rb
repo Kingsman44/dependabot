@@ -9,6 +9,12 @@ module Container
 
       SSL_CERT_FILE_VAR_NAME = "SSL_CERT_FILE"
 
+      def initialize(secret_env_vars: [], **args)
+        @secret_env_vars = secret_env_vars
+
+        super(**args)
+      end
+
       def call
         super
 
@@ -19,6 +25,8 @@ module Container
       end
 
       private
+
+      attr_reader :secret_env_vars
 
       delegate :updater_image_pattern,
                :delete_updater_container?,
@@ -54,16 +62,25 @@ module Container
       # @return [Hash]
       def updater_service
         compose_yml["x-updater"].then do |conf|
-          env = conf["environment"]
-                .except(SSL_CERT_FILE_VAR_NAME)
-                .merge({ "SETTINGS__METRICS" => "false", "RAILS_ENV" => Rails.env.to_s, **cert_env_vars })
-
-          service = { "image" => updater_image, **conf.merge("environment" => env) }
+          service = { "image" => updater_image, **conf.merge("environment" => updater_env) }
           return service unless AppConfig.standalone?
 
           service["volumes"] ? service["volumes"].push(cache_volume) : service["volumes"] = [cache_volume]
           service
         end
+      end
+
+      # Updater container environment
+      #
+      # @return [Hash]
+      def updater_env
+        env = compose_yml["x-updater"]["environment"]
+              .except(SSL_CERT_FILE_VAR_NAME)
+              .merge({ "SETTINGS__METRICS" => "false", "RAILS_ENV" => Rails.env.to_s, **cert_env_vars })
+        return env unless credential_proxy_enabled?
+
+        # For standalone mode secrets are defined in ENV, not in the template
+        env.merge(secrets).uniq
       end
 
       # Cert related variables
@@ -73,6 +90,13 @@ module Container
         return {} unless encoded_custom_cert
 
         { "CUSTOM_CA_CERT" => encoded_custom_cert }
+      end
+
+      # Collect all secret related env vars
+      #
+      # @return [Hash]
+      def secrets
+        secret_env_vars.each_with_object({}) { |var, hash| hash[var] = ENV[var] if ENV[var].present? }
       end
 
       # Cache volume mount for sharing file cache with updater container

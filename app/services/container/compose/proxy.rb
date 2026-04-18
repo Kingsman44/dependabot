@@ -14,16 +14,15 @@ module Container
 
       # @param proxy_config [Dependabot::Proxy::Config, nil] proxy configuration when credential proxy is enabled
       # @param deny_vars [Array<String>] env var names to strip from updater compose environment
-      def initialize(proxy_config: nil, deny_vars: [], **rest)
+      def initialize(proxy_config: nil, **rest)
         super(**rest)
 
-        @deny_vars = [*deny_vars, "SSL_CERT_FILE"]
         @proxy_config = proxy_config
       end
 
       private
 
-      attr_reader :proxy_config, :deny_vars
+      attr_reader :proxy_config
 
       def proxy_url
         @proxy_url ||= "http://localhost:#{proxy_port}"
@@ -59,21 +58,24 @@ module Container
       # @return [Hash]
       def updater_service
         super.then do |service|
-          env = service["environment"]
-                .except(*deny_vars, *USER_PROXY_VARS)
-                .merge({
-                  "http_proxy" => proxy_url,
-                  "HTTP_PROXY" => proxy_url,
-                  "https_proxy" => proxy_url,
-                  "HTTPS_PROXY" => proxy_url,
-                  "SETTINGS__GITHUB_ACCESS_TOKEN_CONFIGURED" => CredentialsConfig.github_access_token.present?.to_s
-                })
-
           service.merge({
             "depends_on" => { "proxy" => { "condition" => "service_healthy" } },
-            "environment" => env
+            "environment" => updater_env
           })
         end
+      end
+
+      # Updater container environment
+      #
+      # @return [Hash]
+      def updater_env
+        super.except(*secret_env_vars, *USER_PROXY_VARS).merge({
+          "http_proxy" => proxy_url,
+          "HTTP_PROXY" => proxy_url,
+          "https_proxy" => proxy_url,
+          "HTTPS_PROXY" => proxy_url,
+          "SETTINGS__GITHUB_ACCESS_TOKEN_CONFIGURED" => CredentialsConfig.github_access_token.present?.to_s
+        })
       end
 
       # Proxy service configuration
