@@ -134,12 +134,22 @@ module ApplicationHelper
 
   # Execute block without reporting errors to Sentry
   #
+  # The exception must be captured inside the scope so Sentry marks it as already
+  # captured via CAPTURED_SIGNATURE. Without this, the exception propagates out of
+  # with_scope (which pops the nil processor in its ensure), and is later caught by
+  # the job framework outside the scope where suppression is no longer active.
+  #
   # @return [void]
   def with_ignored_sentry_error
     Sentry.with_scope do |scope|
       scope.add_event_processor { |_event, _hint| nil }
 
-      yield
+      begin
+        yield
+      rescue => e # rubocop:disable Style/RescueStandardError
+        Sentry.capture_exception(e)
+        raise
+      end
     end
   end
 
