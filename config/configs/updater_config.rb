@@ -71,6 +71,21 @@ class UpdaterConfig < ApplicationConfig
     raise("Updater template must be set via 'SETTINGS__UPDATER_TEMPLATE_PATH'") if k8s_deployment?
   end
 
+  # Is credential proxy enabled
+  #
+  # @return [Boolean]
+  def credential_proxy_enabled
+    return @credential_proxy_enabled if defined?(@credential_proxy_enabled)
+    return super if super
+
+    ApplicationHelper.log(:warn, <<~WARN.strip)
+      Credential proxy is not enabled. Consider setting 'SETTINGS__CREDENTIAL_PROXY_ENABLED' environment variable to 'true' to enable it for enhanced security.
+      This option will be removed and become default in future releases.
+    WARN
+    @credential_proxy_enabled = false
+  end
+  alias_method :credential_proxy_enabled?, :credential_proxy_enabled
+
   # Proxy image
   #
   # @return [String] proxy image
