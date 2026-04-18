@@ -74,16 +74,17 @@ class UpdaterConfig < ApplicationConfig
   # Is credential proxy enabled
   #
   # @return [Boolean]
-  def credential_proxy_enabled?
+  def credential_proxy_enabled
     return @credential_proxy_enabled if defined?(@credential_proxy_enabled)
     return super if super
 
     ApplicationHelper.log(:warn, <<~WARN.strip)
       Credential proxy is not enabled. Consider setting 'SETTINGS__CREDENTIAL_PROXY_ENABLED' environment variable to 'true' to enable it for enhanced security.
-      This option will be enabled by default in future releases.
+      This option will be removed and become default in future releases.
     WARN
     @credential_proxy_enabled = false
   end
+  alias_method :credential_proxy_enabled?, :credential_proxy_enabled
 
   # Proxy image
   #
