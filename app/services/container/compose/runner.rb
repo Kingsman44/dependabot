@@ -77,7 +77,7 @@ module Container
         env = compose_yml["x-updater"]["environment"]
               .except(SSL_CERT_FILE_VAR_NAME)
               .merge({ "SETTINGS__METRICS" => "false", "RAILS_ENV" => Rails.env.to_s, **cert_env_vars })
-        return env unless credential_proxy_enabled?
+        return env if credential_proxy_enabled?
 
         # For standalone mode secrets are defined in ENV, not in the template
         env.merge(secrets)
