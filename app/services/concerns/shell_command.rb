@@ -9,7 +9,7 @@ module ShellCommand
 
   private
 
-  # :reek:ControlParameter
+  # :reek:ControlParameter, :reek:TooManyStatements
 
   # Run shell command
   #
@@ -28,10 +28,11 @@ module ShellCommand
       # Read stderr concurrently to prevent pipe buffer deadlocks
       err_thread = Thread.new { err.read }
       output = out.map { |line| line.tap { puts line if stream_output } } # rubocop:disable Rails/Output
+      err_output = err_thread.value
       next output if wait_thr.value.success?
 
       msg = "Command '#{cmd.join(' ')}' failed with code: #{wait_thr.value.exitstatus}!"
-      err_msg = err_thread.value.strip.then { |e| e.blank? ? "" : " Stderr output:\n#{e}" }
+      err_msg = err_output.strip.then { |e| e.blank? ? "" : " Stderr output:\n#{e}" }
       raise(Container::Failure, "#{msg}#{err_msg}")
     end
   end
