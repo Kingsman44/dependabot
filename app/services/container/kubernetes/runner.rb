@@ -98,9 +98,8 @@ module Container
         return args unless proxy_config
 
         args.merge(
-          proxy_config: base_encode(proxy_config.config_json),
-          proxy_ca_cert: base_encode(proxy_config.ca_cert),
-          proxy_custom_ca_cert: proxy_config.custom_cert ? base_encode(proxy_config.custom_cert) : "",
+          proxy_config: encrypt_for_proxy(proxy_config.config_json),
+          proxy_ca_cert: encrypt_for_proxy(proxy_config.ca_cert),
           proxy_image: UpdaterConfig.proxy_image,
           github_access_token_configured: CredentialsConfig.github_access_token.present?.to_s
         )
