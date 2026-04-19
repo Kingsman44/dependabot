@@ -3,7 +3,6 @@
 module Dependabot
   module Proxy
     class LogParser < ApplicationService
-      TIMESTAMP_PATTERN = %r{\A(\d{4}/\d{2}/\d{2}\s\d{2}:\d{2}:\d{2})\s(.*)\z}
       LOG_LEVEL = "debug"
 
       # @param [Array, nil] log_output raw proxy log lines
@@ -27,16 +26,15 @@ module Dependabot
       def parse_line(line)
         return if line.blank?
 
-        match = line.match(TIMESTAMP_PATTERN)
-        if match
-          {
-            timestamp: Time.zone.strptime(match[1], "%Y/%m/%d %H:%M:%S").utc,
-            level: LOG_LEVEL,
-            message: match[2]
-          }
-        else
-          { timestamp: Time.zone.now, level: LOG_LEVEL, message: line }
-        end
+        entry = JSON.parse(line)
+        {
+          timestamp: Time.zone.parse(entry["timestamp"]),
+          level: LOG_LEVEL,
+          message: entry["message"]
+        }
+      rescue JSON::ParserError => e
+        log(:debug, "Failed to parse log line as JSON: #{e.message}. Line content: #{line}")
+        nil
       end
     end
   end
