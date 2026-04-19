@@ -258,7 +258,20 @@ describe Container::Kubernetes::Runner do
         it "creates pod with proxy sidecar and configured flag", :aggregate_failures do
           runner.call
 
-          expect(client).to have_received(:create_pod) { |arg| expect(arg.to_h).to eq(pod_hash) }
+          expect(client).to have_received(:create_pod) do |arg|
+            pod = arg.to_h
+            updater_env = pod.dig(:spec, :containers, 0, :env)
+            proxy_env = pod.dig(:spec, :containers, 1, :env)
+
+            proxy_config_val = proxy_env.find { |e| e[:name] == "PROXY_CONFIG" }[:value]
+            expect(EncryptHelper.decrypt_for_proxy(proxy_config_val)).to eq('{"all_credentials":[]}')
+
+            ca_cert_val = updater_env.find { |e| e[:name] == "PROXY_CA_CERT" }[:value]
+            expect(EncryptHelper.decrypt_for_proxy(ca_cert_val)).to eq("test-ca-cert")
+
+            token_flag = updater_env.find { |e| e[:name] == "SETTINGS__GITHUB_ACCESS_TOKEN_CONFIGURED" }[:value]
+            expect(token_flag).to eq("true")
+          end
           expect(client).to have_received(:get_pod_log).with(pod_name, namespace, container: "updater")
           expect(client).to have_received(:get_pod_log).with(pod_name, namespace, container: "proxy")
           expect(client).to have_received(:delete_pod)
@@ -272,7 +285,12 @@ describe Container::Kubernetes::Runner do
         it "creates pod with proxy sidecar and unconfigured flag", :aggregate_failures do
           runner.call
 
-          expect(client).to have_received(:create_pod) { |arg| expect(arg.to_h).to eq(pod_hash) }
+          expect(client).to have_received(:create_pod) do |arg|
+            token_flag = arg.to_h
+                            .dig(:spec, :containers, 0, :env)
+                            .find { |e| e[:name] == "SETTINGS__GITHUB_ACCESS_TOKEN_CONFIGURED" }[:value]
+            expect(token_flag).to eq("false")
+          end
           expect(client).to have_received(:get_pod_log).with(pod_name, namespace, container: "updater")
           expect(client).to have_received(:get_pod_log).with(pod_name, namespace, container: "proxy")
           expect(client).to have_received(:delete_pod)

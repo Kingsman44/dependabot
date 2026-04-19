@@ -12,6 +12,7 @@ module Container
   #
   class RunnerBase < ApplicationService
     include ShellCommand
+    include EncryptHelper
 
     # Initialize container runner
     #

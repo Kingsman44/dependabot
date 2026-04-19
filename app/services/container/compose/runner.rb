@@ -76,11 +76,12 @@ module Container
       def updater_env
         env = compose_yml["x-updater"]["environment"]
               .except(SSL_CERT_FILE_VAR_NAME)
-              .merge({ "SETTINGS__METRICS" => "false", "RAILS_ENV" => Rails.env.to_s, **cert_env_vars })
+              .merge({ "SETTINGS__METRICS" => "false", "RAILS_ENV" => Rails.env.to_s })
         return env if credential_proxy_enabled?
 
         # For standalone mode secrets are defined in ENV, not in the template
-        env.merge(secrets)
+        # CUSTOM_CA_CERT is added directly to updater only when proxy is not enabled
+        env.merge({ **secrets, **cert_env_vars })
       end
 
       # Cert related variables
