@@ -52,7 +52,8 @@ const composeEnv = {
   SETTINGS__UI_LOGIN_RATE_LIMIT: "100",
   SETTINGS__UPDATE_RETRY: "0",
   SETTINGS__CREDENTIAL_PROXY_ENABLED: "true",
-  SETTINGS__PRINT_PROXY_LOGS: "true"
+  SETTINGS__PRINT_PROXY_LOGS: "true",
+  SETTINGS__PROXY_IMAGE: "registry.gitlab.com/dependabot-gitlab/proxy:latest"
 };
 
 const composeOpts = async () => {
