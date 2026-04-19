@@ -10,6 +10,7 @@ include:
     dependabot_gitlab_version: ${CI_COMMIT_REF_SLUG}-${CI_COMMIT_SHORT_SHA}
     image_registry_separator: "/"
     credentials_proxy: "true"
+    proxy_image: registry.gitlab.com/dependabot-gitlab/proxy:latest
 
 default:
   interruptible: true
