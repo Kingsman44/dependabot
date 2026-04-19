@@ -9,6 +9,12 @@ spec:
         - "patch"
         - "pre"
         - "none"
+    manual_deploy:
+      description: Trigger a manual deploy pipeline.
+      default: "false"
+      options:
+        - "true"
+        - "false"
 ---
 # ======================================================================================================================
 # Global
@@ -64,6 +70,7 @@ variables:
   MISE_AUTO_INSTALL: "false"
   # Manual web triggers
   VERSION_COMPONENT: $[[ inputs.semver_component ]]
+  MANUAL_DEPLOY: $[[ inputs.manual_deploy ]]
 
 include:
   - local: .gitlab/ci/*.gitlab-ci.yml
