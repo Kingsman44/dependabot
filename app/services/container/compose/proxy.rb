@@ -109,16 +109,6 @@ module Container
         { "PROXY_CA_CERT" => encrypt_for_proxy(proxy_config.ca_cert) }
       end
 
-      # Encoded custom cert for proxy container
-      #
-      # @return [String, nil]
-      def encoded_custom_cert
-        cert_file = ENV[Container::Compose::Runner::SSL_CERT_FILE_VAR_NAME]
-        return unless cert_file.present? && File.file?(cert_file) && !File.empty?(cert_file)
-
-        base_encode(File.read(cert_file))
-      end
-
       # Collect user-defined proxy env vars to forward to proxy container
       #
       # @return [Hash]

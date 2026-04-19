@@ -76,12 +76,12 @@ module Container
       def updater_env
         env = compose_yml["x-updater"]["environment"]
               .except(SSL_CERT_FILE_VAR_NAME)
-              .merge({ "SETTINGS__METRICS" => "false", "RAILS_ENV" => Rails.env.to_s })
+              .merge({ "SETTINGS__METRICS" => "false", "RAILS_ENV" => Rails.env.to_s, **cert_env_vars })
         return env if credential_proxy_enabled?
 
         # For standalone mode secrets are defined in ENV, not in the template
         # CUSTOM_CA_CERT is added directly to updater only when proxy is not enabled
-        env.merge({ **secrets, **cert_env_vars })
+        env.merge(secrets)
       end
 
       # Cert related variables
@@ -123,7 +123,7 @@ module Container
         cert_file = ENV[SSL_CERT_FILE_VAR_NAME]
         return @encoded_custom_cert = nil unless cert_file.present? && File.file?(cert_file) && !File.empty?(cert_file)
 
-        @encoded_custom_cert = Base64.strict_encode64(File.read(cert_file))
+        @encoded_custom_cert = base_encode(File.read(cert_file))
       end
 
       # Run dependency update
@@ -161,7 +161,16 @@ module Container
       #
       # @return [String]
       def sanitized_compose_conf
-        compose_conf.gsub(/(CUSTOM_CA_CERT|PROXY_CA_CERT|PROXY_CONFIG)(: ?)\S+/i, '\1\2[FILTERED]')
+        secret_vars = [
+          "CUSTOM_CA_CERT",
+          "PROXY_CA_CERT",
+          "PROXY_CONFIG",
+          "SENTRY_DSN",
+          "SECRET_KEY_BASE",
+          "DB_PASSWORD",
+          *secret_env_vars
+        ]
+        compose_conf.gsub(/(#{secret_vars.join('|')})(: ?)\S+/i, '\1\2[FILTERED]')
       end
     end
   end
