@@ -5,6 +5,7 @@ describe CertWrapper do
 
   let(:ca_pem) { "-----BEGIN CERTIFICATE-----\nproxy-ca-cert\n-----END CERTIFICATE-----\n" }
   let(:ca_base64) { Base64.strict_encode64(ca_pem) }
+  let(:ca_proxy_encrypted) { EncryptHelper.encrypt_for_proxy(ca_pem) }
 
   let(:test_service_class) do
     Class.new(ApplicationService) do
@@ -46,18 +47,18 @@ describe CertWrapper do
       expect(Open3).to have_received(:capture2e).with("update-ca-certificates")
     end
 
-    it "sets NODE_EXTRA_CA_CERTS and YARN_HTTPS_CA_FILE_PATH" do
-      with_env("NODE_EXTRA_CA_CERTS" => nil, "YARN_HTTPS_CA_FILE_PATH" => nil) do
+    it "sets NODE_EXTRA_CA_CERTS" do
+      with_env("NODE_EXTRA_CA_CERTS" => nil) do
         run_service
+
         expect(ENV["NODE_EXTRA_CA_CERTS"]).to eq(CertWrapper::CA_CERT_BUNDLE)
-        expect(ENV["YARN_HTTPS_CA_FILE_PATH"]).to eq(CertWrapper::CA_CERT_BUNDLE)
       end
     end
   end
 
   context "with proxy enabled" do
     around do |example|
-      with_env("PROXY_CA_CERT" => ca_base64) { example.run }
+      with_env("PROXY_CA_CERT" => ca_proxy_encrypted) { example.run }
     end
 
     it_behaves_like "cert setup", true
