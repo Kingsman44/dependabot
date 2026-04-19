@@ -110,7 +110,17 @@ describe Container::Compose::Proxy, type: :service do
     create_container
 
     expect(stdin).to have_received(:write).with(kind_of(String)).at_least(:once) do |yaml|
-      expect(YAML.safe_load(yaml).dig("services", "proxy")).to eq(proxy_service)
+      proxy = YAML.safe_load(yaml).dig("services", "proxy")
+      expect(proxy).to include(
+        "image" => UpdaterConfig.proxy_image,
+        "network_mode" => "host",
+        "cap_drop" => ["ALL"]
+      )
+
+      proxy_config_val = proxy.dig("environment", "PROXY_CONFIG")
+      expect(EncryptHelper.decrypt_for_proxy(proxy_config_val)).to eq(proxy_config.config_json)
+
+      expect(proxy.dig("environment", "SECRET_KEY_BASE")).to eq(Rails.application.secret_key_base)
     end
   end
 
@@ -128,13 +138,14 @@ describe Container::Compose::Proxy, type: :service do
     create_container
 
     expect(stdin).to have_received(:write).with(kind_of(String)).at_least(:once) do |yaml|
-      expect(YAML.safe_load(yaml).dig("services", "updater", "environment")).to include(
+      updater_env = YAML.safe_load(yaml).dig("services", "updater", "environment")
+      expect(updater_env).to include(
         "http_proxy" => "http://localhost:#{allocated_port}",
         "HTTP_PROXY" => "http://localhost:#{allocated_port}",
         "https_proxy" => "http://localhost:#{allocated_port}",
-        "HTTPS_PROXY" => "http://localhost:#{allocated_port}",
-        "PROXY_CA_CERT" => Base64.strict_encode64(proxy_config.ca_cert)
+        "HTTPS_PROXY" => "http://localhost:#{allocated_port}"
       )
+      expect(EncryptHelper.decrypt_for_proxy(updater_env["PROXY_CA_CERT"])).to eq(proxy_config.ca_cert)
     end
   end
 
@@ -164,13 +175,12 @@ describe Container::Compose::Proxy, type: :service do
   context "with custom cert" do
     let(:cert_file) { Tempfile.create.path.tap { |path| File.write(path, "cert content") } }
 
-    it "passes custom cert to proxy service" do
+    it "passes encoded custom cert to proxy service" do
       create_container
 
       expect(stdin).to have_received(:write).with(kind_of(String)).at_least(:once) do |yaml|
-        expect(YAML.safe_load(yaml).dig("services", "proxy", "environment")).to include(
-          "PROXY_CUSTOM_CA_CERT" => Base64.strict_encode64(File.read(cert_file))
-        )
+        proxy_custom_cert = YAML.safe_load(yaml).dig("services", "proxy", "environment", "PROXY_CUSTOM_CA_CERT")
+        expect(Base64.strict_decode64(proxy_custom_cert)).to eq(File.read(cert_file))
       end
     end
   end

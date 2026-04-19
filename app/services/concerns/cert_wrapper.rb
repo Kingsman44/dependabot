@@ -23,7 +23,7 @@ module CertWrapper
   #
   # @return [void]
   def setup_proxy_ca_cert
-    log(:info, "PROXY_CA_CERT set, installing proxy CA certificate")
+    log(:info, "Setting up temporary CA bundle with proxy CA certificate")
     setup_cert(proxy_ca_cert)
   end
 
@@ -34,22 +34,17 @@ module CertWrapper
     return unless custom_ca_cert
 
     log(:info, "Custom certificates set, installing custom CA certificate")
-    setup_cert(custom_ca_cert)
+    setup_cert(Base64.strict_decode64(custom_ca_cert))
   end
 
   # Setup the custom cert file
   #
-  # @param encoded_cert [String] Base64-encoded certificate
+  # @param pem [String] PEM-encoded certificate
   # @return [Array]
-  def setup_cert(encoded_cert)
-    pem = Base64.strict_decode64(encoded_cert)
-
+  def setup_cert(pem)
     log(:info, "  creating local CA bundle '#{CA_CERT_BUNDLE}'")
     File.write(CA_CERT_BUNDLE, pem)
     ENV["NODE_EXTRA_CA_CERTS"] = CA_CERT_BUNDLE
-    # Yarn Berry (v4+) uses its own HTTP client that may not honor NODE_EXTRA_CA_CERTS.
-    # httpsCaFilePath (env: YARN_HTTPS_CA_FILE_PATH) ensures Yarn trusts MITM proxy certs.
-    ENV["YARN_HTTPS_CA_FILE_PATH"] = CA_CERT_BUNDLE
     log(:info, "  running update-ca-certificates")
     out, status = Open3.capture2e("update-ca-certificates")
 
@@ -64,7 +59,11 @@ module CertWrapper
   #
   # @return [String, nil]
   def proxy_ca_cert
-    @proxy_ca_cert ||= ENV["PROXY_CA_CERT"].presence
+    @proxy_ca_cert ||= ENV["PROXY_CA_CERT"].then do |cert|
+      raise "Proxy CA certificates missing!" if cert.blank?
+
+      EncryptHelper.decrypt_for_proxy(cert)
+    end
   end
 
   # Custom ssl cert file
