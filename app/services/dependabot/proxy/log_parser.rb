@@ -27,8 +27,11 @@ module Dependabot
         return if line.blank?
 
         entry = JSON.parse(line)
+        timestamp = Time.zone.parse(entry["timestamp"])
+        return if timestamp.nil? || entry["message"].blank?
+
         {
-          timestamp: Time.zone.parse(entry["timestamp"]),
+          timestamp: timestamp,
           level: LOG_LEVEL,
           message: entry["message"]
         }
