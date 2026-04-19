@@ -36,6 +36,8 @@
   if: '$CI_PIPELINE_SOURCE == "web" && $VERSION_COMPONENT != "none"'
   variables:
     MANUAL_VERSION_BUMP: "true"
+.manual_deploy: &manual_deploy
+  if: '$CI_PIPELINE_SOURCE == "web" && $MANUAL_DEPLOY == "true"'
 .core-update-version-bump: &core-update-version-bump
   if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_MESSAGE =~ /Bump dependabot-omnibus from \d+\.\d+\.\d+ to \d+\.\d+\.\d+/'
   variables:
@@ -148,6 +150,7 @@
       when: never
     - <<: *merge_train
       when: never
+    - <<: *manual_deploy
     - *mr-dependabot-omnibus-update
     - *release
     - <<: *nightly
@@ -420,12 +423,8 @@
   rules:
     - <<: *fork
       when: never
-    - <<: *version_update
-      when: never
-    - <<: *web
-      variables:
-        MANUAL_DEPLOY: "true"
-    - <<: *auto_deploy_disabled
+    - *manual_deploy
+    - *auto_deploy_disabled
     - <<: *mr
       changes: *tf_changes
     - <<: *mr
