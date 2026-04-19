@@ -23,7 +23,7 @@ module CertWrapper
   #
   # @return [void]
   def setup_proxy_ca_cert
-    log(:info, "PROXY_CA_CERT set, installing proxy CA certificate")
+    log(:info, "Setting up temporary CA bundle with proxy CA certificate")
     setup_cert(proxy_ca_cert)
   end
 
