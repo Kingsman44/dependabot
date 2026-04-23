@@ -3,7 +3,7 @@
 #   with path exposed via 'SETTINGS__UPDATER_TEMPLATE_PATH' envronment variables
 
 # Dependabot-gitlab base image
-x-base-image: &base_image "${BASE_IMAGE:-andrcuns/dependabot-gitlab:5.4.0-alpha.1}"
+x-base-image: &base_image "${BASE_IMAGE:-andrcuns/dependabot-gitlab:6.0.0-alpha.1}"
 
 # Option documentation
 # https://gitlab.com/dependabot-gitlab/dependabot/-/blob/master/doc/environment.md
@@ -29,7 +29,7 @@ x-environment: &environment_variables
   #  docker-compose
   #  dotnet-sdk
   #
-  SETTINGS__UPDATER_IMAGE_PATTERN: "${UPDATER_IMAGE_PATTERN:-andrcuns/dependabot-gitlab-%<package_ecosystem>s:5.4.0-alpha.1}"
+  SETTINGS__UPDATER_IMAGE_PATTERN: "${UPDATER_IMAGE_PATTERN:-andrcuns/dependabot-gitlab-%<package_ecosystem>s:6.0.0-alpha.1}"
   # Persistance
   DB_HOST: postgres
   DB_PORT: 5432
