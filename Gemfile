@@ -38,7 +38,7 @@ gem "yabeda-prometheus", "~> 0.9.1"
 group :test do
   gem "debug", "~> 1.11", require: false
   gem "factory_bot_rails", "~> 6.5"
-  gem "faker", "~> 3.7"
+  gem "faker", "~> 3.8"
   gem "git", "~> 4.3", require: false
   gem "httparty", "~> 0.24.2"
   gem "mustache", "~> 1.1", require: false
