@@ -1,3 +1,14 @@
+## 6.0.1-alpha.1 (2026-04-24)
+
+### 📦 Dependency updates (2 changes)
+
+- [Update grape-entity to 1.0.4](dependabot-gitlab/dependabot@238fc8c1308d2ff6a4ade68565a936c5a88504f1) by @andrcuns. See merge request dependabot-gitlab/dependabot!4671
+- [Bump grape from 3.2.0 to 3.2.1](dependabot-gitlab/dependabot@b5025bfc4880231bbac383863ec955045295f860) by @dependabot. See merge request dependabot-gitlab/dependabot!4669
+
+### 📦🔧 Development dependency updates (1 change)
+
+- [Bump faker from 3.7.1 to 3.8.0](dependabot-gitlab/dependabot@7af655c24e5bab76e3526d6a80db2b5e6fb9cbe2) by @dependabot. See merge request dependabot-gitlab/dependabot!4670
+
 ## 6.0.0-alpha.1 (2026-04-23)
 
 ### 💥 Breaking changes (1 change)
