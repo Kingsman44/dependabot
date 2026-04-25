@@ -67,9 +67,17 @@ module Container
     def allowed_registries_pattern
       find_by = { package_ecosystem: package_ecosystem, directory: directory, config_name: config_name }.compact
       registries = configuration.entries(**find_by).flat_map { |entry| entry[:registries] }.uniq
-      return "*" if registries.include?("*")
+      allowed = registries.include?("*") ? "*" : registries
+      msg = if allowed == "*"
+              "Passing credentials for all registries to dependency proxy"
+            elsif allowed.empty?
+              "Passing credentials for no registries to dependency proxy (none matched current job configuration)"
+            else
+              "Passing credentials for registries #{allowed.join(', ')} to dependency proxy"
+            end
+      log(:debug, msg)
 
-      registries
+      allowed
     end
 
     # Env var names to strip from updater container when proxy is enabled
