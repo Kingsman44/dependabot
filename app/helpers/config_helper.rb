@@ -24,4 +24,6 @@ module ConfigHelper
   def glob?(directory)
     directory.include?("*") || directory.include?("?") || (directory.include?("[") && directory.include?("]"))
   end
+
+  module_function :glob?
 end
