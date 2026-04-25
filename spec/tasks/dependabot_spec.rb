@@ -23,6 +23,8 @@ describe "rake" do # rubocop:disable RSpec/DescribeClass
           project_name: project_name,
           package_ecosystem: package_ecosystem,
           task_name: "update",
+          directory: directory,
+          config_name: nil,
           task_args: [project_name, package_ecosystem, directory, nil]
         )
       end
@@ -41,6 +43,8 @@ describe "rake" do # rubocop:disable RSpec/DescribeClass
             project_name: project_name,
             package_ecosystem: package_ecosystem,
             task_name: "update",
+            directory: nil,
+            config_name: config_name,
             task_args: [project_name, package_ecosystem, nil, config_name]
           )
         end
@@ -181,6 +185,7 @@ describe "rake" do # rubocop:disable RSpec/DescribeClass
           project_name: project_name,
           package_ecosystem: package_ecosystem,
           task_name: "update_single_dependency",
+          directory: directory,
           task_args: [dependency_name, project_name, package_ecosystem, directory, nil, nil]
         )
       end

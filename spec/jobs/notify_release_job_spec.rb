@@ -32,6 +32,7 @@ describe NotifyReleaseJob, type: :job do
     expect(Container::Orchestrator).to have_received(:call).with(
       project: project,
       package_ecosystem: package_ecosystem,
+      directory: nil,
       task_name: "update_single_dependency",
       task_args: [dependency_name, project_name, package_ecosystem, nil, nil, ignore_rules]
     )

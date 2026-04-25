@@ -135,6 +135,8 @@ module Mr
       Container::Orchestrator.call(
         project: project,
         package_ecosystem: package_ecosystem,
+        directory: directory,
+        config_name: config_name,
         task_name: "recreate_mr",
         task_args: [project_name, mr_iid]
       )

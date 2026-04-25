@@ -6,11 +6,13 @@ module Container
   class Orchestrator < ApplicationService
     include ServiceModeConcern
 
-    def initialize(project_name:, package_ecosystem:, task_name:, task_args:)
+    def initialize(project_name:, package_ecosystem:, task_name:, task_args:, directory: nil, config_name: nil)
       @project_name = project_name
       @package_ecosystem = package_ecosystem
       @task_name = task_name
       @task_args = task_args
+      @directory = directory
+      @config_name = config_name
     end
 
     def call
@@ -19,7 +21,7 @@ module Container
 
     private
 
-    attr_reader :project_name, :package_ecosystem, :task_name, :task_args
+    attr_reader :project_name, :package_ecosystem, :task_name, :task_args, :directory, :config_name
 
     delegate :credential_proxy_enabled?, to: UpdaterConfig
 
@@ -55,8 +57,19 @@ module Container
     def proxy_config
       @proxy_config ||= Dependabot::Proxy::Context.call(
         credentials: Credentials.call(gitlab_access_token, with_secrets: true),
-        registries: configuration.allowed_registries("*", with_secrets: true)
+        registries: configuration.allowed_registries(allowed_registries_pattern, with_secrets: true)
       )
+    end
+
+    # Allowed registries for current task
+    #
+    # @return [String, Array]
+    def allowed_registries_pattern
+      find_by = { package_ecosystem: package_ecosystem, directory: directory, config_name: config_name }.compact
+      registries = configuration.entries(**find_by).flat_map { |entry| entry[:registries] }.uniq
+      return "*" if registries.include?("*")
+
+      registries
     end
 
     # Env var names to strip from updater container when proxy is enabled
