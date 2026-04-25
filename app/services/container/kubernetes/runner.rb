@@ -105,11 +105,22 @@ module Container
         )
       end
 
+      # Updater pod template yml with sensitive values removed for safe logging
+      #
+      # @return [String]
+      def sanitized_updater_template
+        resource_hash.to_yaml.gsub(
+          /(name:\s+(?:PROXY_CONFIG})\s*\n\s+value:\s+).*/i,
+          '\1"[REDACTED]"'
+        )
+      end
+
       # Run updater
       #
       # @return [void]
       def run_updater
         log(:info, "Creating updater pod '#{pod_name}'")
+        log(:debug, "Using pod template:\n#{sanitized_updater_template}")
         pod = client.create_pod(Kubeclient::Resource.new(resource_hash))
 
         log(:info, "Waiting for updater container to start")
