@@ -24,6 +24,7 @@ class NotifyReleaseJob < ApplicationJob
       Container::Orchestrator.call(
         project: project,
         package_ecosystem: package_ecosystem,
+        directory: directory,
         task_name: "update_single_dependency",
         task_args: [dependency_name, project_name, package_ecosystem, directory, nil, ignore_rules]
       )

@@ -60,6 +60,8 @@ describe Mr::UpdateJob, :integration, type: :job do
     expect(container_orchestrator).to have_received(:call).with(
       project: project,
       package_ecosystem: mr.package_ecosystem,
+      directory: mr.directory,
+      config_name: mr.config_name,
       task_name: "recreate_mr",
       task_args: [project.name, mr.iid]
     )

@@ -29,6 +29,8 @@ describe UpdateRunnerJob, :integration, type: :job do
     expect(Container::Orchestrator).to have_received(:call).with(
       project: project,
       package_ecosystem: package_ecosystem,
+      directory: update_job.directory,
+      config_name: update_job.name,
       task_name: "update",
       task_args: [update_run.id]
     )

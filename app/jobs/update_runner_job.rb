@@ -42,6 +42,8 @@ class UpdateRunnerJob < ApplicationJob
     Container::Orchestrator.call(
       project: update_job.project,
       package_ecosystem: update_job.package_ecosystem,
+      directory: update_job.directory,
+      config_name: update_job.name,
       task_name: "update",
       task_args: [update_run.id]
     )
