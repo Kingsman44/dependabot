@@ -65,7 +65,7 @@ module Container
     #
     # @return [String, Array]
     def allowed_registries_pattern
-      find_by = { package_ecosystem: package_ecosystem, directory: directory, config_name: config_name }.compact
+      find_by = { package_ecosystem: package_ecosystem, directory: directory, name: config_name }.compact
       log(:debug, "Performing registry lookup with parameters: #{find_by}")
       registries = configuration.entries(**find_by).flat_map { |entry| entry[:registries] }.uniq
       allowed = registries.include?("*") ? "*" : registries
