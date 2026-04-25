@@ -18,6 +18,8 @@ default:
 .dependabot-gitlab:
   variables:
     PROJECT_PATH: $CI_PROJECT_NAMESPACE/testing/standalone-test
+    GITLAB_DOCKER_REGISTRY_TOKEN: ${GITLAB_ACCESS_TOKEN_TEST}
+    GITLAB_TF_REGISTRY_TOKEN: ${GITLAB_ACCESS_TOKEN_TEST}
 
 bundler:
   variables:

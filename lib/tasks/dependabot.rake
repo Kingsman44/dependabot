@@ -239,6 +239,8 @@ if AppConfig.standalone?
           Container::Orchestrator.call(
             project_name: project_name,
             package_ecosystem: package_ecosystem,
+            directory: directory,
+            config_name: config_name,
             task_name: "update",
             task_args: [project_name, package_ecosystem, directory, config_name]
           )
@@ -289,6 +291,7 @@ if AppConfig.standalone?
           Container::Orchestrator.call(
             project_name: project_name,
             package_ecosystem: package_ecosystem,
+            directory: args[:directory],
             task_name: "update_single_dependency",
             task_args: [
               dependency_name,

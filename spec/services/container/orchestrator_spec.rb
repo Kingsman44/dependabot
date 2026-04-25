@@ -6,7 +6,9 @@ describe Container::Orchestrator do
       project: project,
       package_ecosystem: package_ecosystem,
       task_name: task_name,
-      task_args: task_args
+      task_args: task_args,
+      directory: directory,
+      config_name: config_name
     )
   end
 
@@ -15,12 +17,25 @@ describe Container::Orchestrator do
   let(:task_name) { "update" }
   let(:task_args) { ["arg1"] }
   let(:gitlab_access_token) { "glpat-test-token" }
-  let(:configuration) { instance_double(Configuration, allowed_registries: registries, registries: raw_registries) }
+  let(:directory) { "/" }
+  let(:config_name) { "default" }
+
+  let(:configuration) do
+    instance_double(
+      Configuration,
+      allowed_registries: registries,
+      registries: raw_registries,
+      entries: configuration_entries
+    )
+  end
+
   let(:project) do
     instance_double(
       Project, name: project_name, gitlab_access_token: gitlab_access_token, configuration: configuration
     )
   end
+
+  let(:configuration_entries) { [{ registries: "*" }] }
   let(:registries) { [] }
   let(:raw_registries) { Registries.new({}) }
 
@@ -84,10 +99,14 @@ describe Container::Orchestrator do
         )
       end
 
-      it "builds proxy context with full credentials" do
+      it "builds proxy context with correct credentials" do
         orchestrate
 
         expect(Credentials).to have_received(:call).with(gitlab_access_token, with_secrets: true)
+        expect(configuration).to have_received(:entries).with(
+          package_ecosystem: package_ecosystem, directory: directory, config_name: config_name
+        )
+        expect(configuration).to have_received(:allowed_registries).with("*", with_secrets: true)
         expect(Dependabot::Proxy::Context).to have_received(:call).with(
           credentials: credentials,
           registries: registries
@@ -95,6 +114,7 @@ describe Container::Orchestrator do
       end
 
       context "with registry secret env vars" do
+        let(:configuration_entries) { [{ registries: "npm" }, { registries: "docker" }] }
         let(:raw_registries) do
           Registries.new({ "npm" => { "type" => "npm_registry", "token" => "${{NPM_TOKEN}}" } })
         end
@@ -102,6 +122,7 @@ describe Container::Orchestrator do
         it "includes registry env vars in secret_env_vars" do
           orchestrate
 
+          expect(configuration).to have_received(:allowed_registries).with(%w[npm docker], with_secrets: true)
           expect(Container::Compose::Runner).to have_received(:call).with(
             hash_including(
               secret_env_vars: contain_exactly(

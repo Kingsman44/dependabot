@@ -7,11 +7,13 @@ module Container
     # Concern for containerized task execution for different deployment modes
     #
     module Orchestrator
-      def initialize(project:, package_ecosystem:, task_name:, task_args:)
+      def initialize(project:, package_ecosystem:, task_name:, task_args:, directory: nil, config_name: nil)
         @project = project
         @package_ecosystem = package_ecosystem
         @task_name = task_name
         @task_args = task_args
+        @directory = directory
+        @config_name = config_name
       end
 
       def call
@@ -29,7 +31,7 @@ module Container
 
       private
 
-      attr_reader :project, :package_ecosystem, :task_name, :task_args
+      attr_reader :project
 
       # Project name
       #
