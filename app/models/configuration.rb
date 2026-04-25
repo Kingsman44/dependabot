@@ -84,7 +84,7 @@ class Configuration < ApplicationRecord
   def entries(**find_by)
     entries = updates.select do |conf|
       find_by.all? do |key, value|
-        next conf[:directories]&.include?(value) || conf[:directory] == value if key == :directory
+        next includes_directory?(conf, value) if key == :directory
 
         conf[key] == value || conf[key.to_s] == value
       end
@@ -101,6 +101,18 @@ class Configuration < ApplicationRecord
   end
 
   private
+
+  # Check if config includes directory
+  #
+  # @param [Hash] conf
+  # @param [String] directory
+  # @return [Boolean]
+  def includes_directory?(conf, directory)
+    configured_dir = conf[:directory]
+    return configured_dir == directory unless ConfigHelper.glob?(configured_dir)
+
+    File.fnmatch?(configured_dir, directory, File::FNM_DOTMATCH)
+  end
 
   # Compare updates config
   #

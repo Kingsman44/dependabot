@@ -104,7 +104,7 @@ describe Container::Orchestrator do
 
         expect(Credentials).to have_received(:call).with(gitlab_access_token, with_secrets: true)
         expect(configuration).to have_received(:entries).with(
-          package_ecosystem: package_ecosystem, directory: directory, config_name: config_name
+          package_ecosystem: package_ecosystem, directory: directory, name: config_name
         )
         expect(configuration).to have_received(:allowed_registries).with("*", with_secrets: true)
         expect(Dependabot::Proxy::Context).to have_received(:call).with(
