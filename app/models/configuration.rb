@@ -86,7 +86,7 @@ class Configuration < ApplicationRecord
       find_by.all? do |key, value|
         next includes_directory?(conf, value) if key == :directory
 
-        conf[key] == value || conf[key.to_s] == value
+        conf[key] == value
       end
     end
 
