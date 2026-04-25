@@ -82,7 +82,13 @@ class Configuration < ApplicationRecord
   # @param [Hash] find_by
   # @return [Array<Hash>]
   def entries(**find_by)
-    entries = updates.select { |conf| find_by.all? { |key, value| conf[key] == value || conf[key.to_s] == value } }
+    entries = updates.select do |conf|
+      find_by.all? do |key, value|
+        next conf[:directories]&.include?(value) || conf[:directory] == value if key == :directory
+
+        conf[key] == value || conf[key.to_s] == value
+      end
+    end
 
     symbolize_entries(entries)
   end
