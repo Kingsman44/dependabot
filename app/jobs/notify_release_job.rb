@@ -7,8 +7,6 @@ class NotifyReleaseJob < ApplicationJob
 
   queue_as :low
 
-  discard_on StandardError
-
   # Trigger package updates
   #
   # @param [String] name
