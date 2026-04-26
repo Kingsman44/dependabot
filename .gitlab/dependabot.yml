@@ -60,3 +60,10 @@ updates:
     commit-message:
       trailers:
         - changelog: deploy
+  - package-ecosystem: pre-commit
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      trailers:
+        - changelog: chore
