@@ -21,7 +21,14 @@ const ecosystems = [
   "bun",
   "dotnet-sdk",
   "uv",
-  "helm"
+  "helm",
+  "bazel",
+  "julia",
+  "nix",
+  "opentofu",
+  "pre-commit",
+  "rust-toolchain",
+  "vcpkg"
 ];
 const tag = (process.env.CI_COMMIT_TAG || "nightly").replace(/^v/, "");
 

@@ -34,7 +34,14 @@ const ECOSYSTEM_ICONS = {
   elm: "elm",
   gitsubmodule: "git",
   "dotnet-sdk": "csharp",
-  composer: "json"
+  composer: "json",
+  opentofu: "terraform",
+  "pre-commit": "file",
+  "rust-toolchain": "rust",
+  bazel: "file",
+  julia: "julia",
+  nix: "nix",
+  vcpkg: "cpp"
 };
 
 function statusIcon(status) {
