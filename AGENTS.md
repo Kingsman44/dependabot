@@ -249,7 +249,7 @@ Pre-commit hooks run automatically (installed via mise/pre-commit):
 
 ## Adding a New Ecosystem
 
-Adding a new ecosystem requires changes across **5 files**. Always verify the internal package manager name
+Adding a new ecosystem requires changes across **8 files**. Always verify the internal package manager name
 the gem registers under before starting — it often differs from the config-file name.
 
 ### 1. Look up the internal package manager name
@@ -309,6 +309,20 @@ Fall back to `"file"` if no suitable icon exists.
 
 - Add the config-file name to the `ecosystems` `%w[...]` array.
 - This controls which built images are copied to the release registries (DockerHub, GitHub Container Registry).
+
+**`README.md`**
+
+- Add a Docker image badge entry under "Ecosystem updater images" following the existing pattern:
+  `[![pulls](...hub.docker.com/r/andrcuns/dependabot-gitlab-NAME...)](...)`
+
+**`docs/config/environment.md`**
+
+- Add the config-file name to the ecosystem list in the `SETTINGS__UPDATER_IMAGE_PATTERN` description.
+
+**`docs/.vitepress/imageDocs.ts`**
+
+- Add the config-file name to the `ecosystems` array.
+- This script generates `docs/guide/updater-images.md` at build time, which renders the per-ecosystem image listing in the documentation site.
 
 ## Research & Documentation
 
