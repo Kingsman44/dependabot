@@ -49,10 +49,8 @@ describe Job::Triggers::SingleDependencyUpdate do
     context "without valid existing project" do
       let(:package_ecosystem) { "npm" }
 
-      it "does not trigger updates" do
-        trigger_update
-
-        expect(Dependabot::Update::Runner).not_to have_received(:call)
+      it "raises error on no valid configurations" do
+        expect { trigger_update }.to raise_error("No configurations found for requested dependency update")
       end
     end
   end
