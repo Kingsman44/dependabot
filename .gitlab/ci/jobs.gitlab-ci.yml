@@ -188,7 +188,7 @@ include:
 
 .multiarch_image_builder:
   extends: .docker_runner
-  stage: build
+  stage: combine
   before_script:
     - mise run ci:docker-login
   script:
