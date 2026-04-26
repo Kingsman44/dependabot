@@ -1,8 +1,0 @@
-#!/usr/bin/env bash
-#MISE description="Add mock certs to system"
-#MISE hide=true
-#USAGE arg "<username>" help="Registry username"
-#USAGE arg "<password>" help="Registry password"
-#USAGE arg "<registry>" help="Registry"
-
-echo "$usage_password" | regctl registry login "$usage_registry" -u "$usage_username" --pass-stdin

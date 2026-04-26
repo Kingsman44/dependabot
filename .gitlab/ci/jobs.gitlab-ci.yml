@@ -484,14 +484,17 @@ include:
   variables:
     DOCKERHUB_IMAGE: docker.io/andrcuns/dependabot-gitlab
     GITHUB_IMAGE: ${CONTAINER_REGISTRY}/dependabot-gitlab/dependabot-gitlab
+  parallel:
+    matrix:
+      - IMAGE: docker.io/andrcuns/dependabot-gitlab
+      - IMAGE: ${CONTAINER_REGISTRY}/dependabot-gitlab/dependabot-gitlab
   before_script:
     - mise install regctl
-    - mise ci:regctl-login "$CI_REGISTRY_USER" "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
-    - mise ci:regctl-login "$CONTAINER_REGISTRY_USER" "$CONTAINER_REGISTRY_PASSWORD" "$CONTAINER_REGISTRY"
-    - mise ci:regctl-login "$DOCKERHUB_USERNAME" "$DOCKERHUB_PASSWORD" docker.io
+    - echo "$CI_REGISTRY_PASSWORD" | regctl registry login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --pass-stdin
+    - echo "$CONTAINER_REGISTRY_PASSWORD" | regctl registry login "$CONTAINER_REGISTRY" -u "$CONTAINER_REGISTRY_USER" --pass-stdin
+    - echo "$DOCKERHUB_PASSWORD" | regctl registry login docker.io -u "$DOCKERHUB_USERNAME" --pass-stdin
   script:
-    - mise run ci:publish-images "$CURRENT_TAG" "$CI_COMMIT_TAG" "$DOCKERHUB_IMAGE" "$CI_REGISTRY_IMAGE"
-    - mise run ci:publish-images "$CURRENT_TAG" "$CI_COMMIT_TAG" "$GITHUB_IMAGE" "$CI_REGISTRY_IMAGE"
+    - mise run ci:publish-images "$CURRENT_TAG" "$CI_COMMIT_TAG" "$IMAGE" "$CI_REGISTRY_IMAGE"
   interruptible: false
   cache:
     - *gem_cache
