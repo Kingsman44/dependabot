@@ -247,6 +247,83 @@ Pre-commit hooks run automatically (installed via mise/pre-commit):
 - **Frontend data fetching**: Composables wrap API calls; auto-generated API clients in `app/frontend/api/`
 - **GitLab UI components**: Manual implementations in `app/frontend/components/gitlab/` mirror `@gitlab/ui` API
 
+## Adding a New Ecosystem
+
+Adding a new ecosystem requires changes across **8 files**. Always verify the internal package manager name
+the gem registers under before starting — it often differs from the config-file name.
+
+### 1. Look up the internal package manager name
+
+Run this to see every name registered with dependabot-core:
+
+```bash
+bundle exec ruby -e "
+  require 'dependabot/omnibus'
+  puts Dependabot::FileUpdaters.instance_variable_get(:@file_updaters).keys.sort
+"
+```
+
+If the config-file name (what goes in `.dependabot.yml`) differs from the registered internal name,
+a mapping entry is required. Common pattern: hyphens become underscores (e.g. `pre-commit` → `pre_commit`,
+`rust-toolchain` → `rust_toolchain`). Some ecosystems have completely different names (e.g. `npm` → `npm_and_yarn`,
+`gomod` → `go_modules`, `mix` → `hex`, `gitsubmodule` → `submodules`).
+
+### 2. Verify available file icons
+
+Check which `@gitlab/svgs` file icons exist before choosing one:
+
+```bash
+find node_modules/@gitlab/svgs/dist/file_icons/file_icons -name '*.svg' | sed 's|.*/||;s|\.svg||' | sort
+```
+
+Fall back to `"file"` if no suitable icon exists.
+
+### 3. Update all 5 files
+
+**`app/value_objects/dependabot_ecosystem.rb`**
+
+- Add a constant: `MYECOSYSTEM = "my-ecosystem"`
+- If the config name differs from the internal gem name, add entries to both mappings:
+  ```ruby
+  PACKAGE_ECOSYSTEM_MAPPING = { ..., MY_ECOSYSTEM => "my_ecosystem" }
+  PACKAGE_MANAGER_MAPPING  = { ..., "my_ecosystem" => MY_ECOSYSTEM }
+  ```
+- Ecosystems whose names are identical in both worlds need no mapping entry.
+
+**`config/schemas/dependabot/configuration.schema.json`**
+
+- Add the config-file name to the `"enum"` array under `"package-ecosystem"`.
+
+**`app/frontend/components/JobCard.vue`**
+
+- Add an entry to `ECOSYSTEM_ICONS`: `myecosystem: "icon-name"` (use the file icon name from step 2).
+- Quoted keys are required for names containing hyphens: `"my-ecosystem": "icon-name"`.
+
+**`.gitlab/ci/jobs.gitlab-ci.yml`**
+
+- Add the config-file name to the `&image_types` YAML anchor.
+- This single anchor drives three CI jobs automatically: `build-ecosystem-images`,
+  `build-ecosystem-multiarch-images`, and `container-scan`.
+
+**`.mise-tasks/ci/publish-images`**
+
+- Add the config-file name to the `ecosystems` `%w[...]` array.
+- This controls which built images are copied to the release registries (DockerHub, GitHub Container Registry).
+
+**`README.md`**
+
+- Add a Docker image badge entry under "Ecosystem updater images" following the existing pattern:
+  `[![pulls](...hub.docker.com/r/andrcuns/dependabot-gitlab-NAME...)](...)`
+
+**`docs/config/environment.md`**
+
+- Add the config-file name to the ecosystem list in the `SETTINGS__UPDATER_IMAGE_PATTERN` description.
+
+**`docs/.vitepress/imageDocs.ts`**
+
+- Add the config-file name to the `ecosystems` array.
+- This script generates `docs/guide/updater-images.md` at build time, which renders the per-ecosystem image listing in the documentation site.
+
 ## Research & Documentation
 
 - **NEVER hallucinate or guess URLs**
