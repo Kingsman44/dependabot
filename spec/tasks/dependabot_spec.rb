@@ -247,6 +247,7 @@ describe "rake" do # rubocop:disable RSpec/DescribeClass
     let(:args) do
       {
         dependency_name: "rspec",
+        project_name: "test-project",
         package_ecosystem: "bundler",
         directory: "/",
         force_recreate: false
@@ -263,7 +264,7 @@ describe "rake" do # rubocop:disable RSpec/DescribeClass
       expect(Job::Triggers::SingleDependencyUpdate).to have_received(:call).with(
         dependency_name: args[:dependency_name],
         package_ecosystem: args[:package_ecosystem],
-        project_name: nil,
+        project_name: args[:project_name],
         directory: args[:directory],
         ignore_rules: nil,
         force_recreate: args[:force_recreate]

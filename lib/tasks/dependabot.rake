@@ -178,6 +178,7 @@ unless AppConfig.standalone?
     task(
       :update_single_dependency, %i[
         dependency_name
+        project_name
         package_ecosystem
         directory
         force_recreate
@@ -186,7 +187,11 @@ unless AppConfig.standalone?
     ) do |_task, args|
       include ApplicationHelper
 
-      dependency_name, package_ecosystem = args.values_at(:dependency_name, :package_ecosystem)
+      dependency_name, project_name, package_ecosystem = args.values_at(
+        :dependency_name,
+        :project_name,
+        :package_ecosystem
+      )
 
       if dependency_name.blank? && package_ecosystem.blank?
         raise(ArgumentError, "dependency name and package ecosystem must be provided")
@@ -194,8 +199,8 @@ unless AppConfig.standalone?
 
       Job::Triggers::SingleDependencyUpdate.call(
         dependency_name: dependency_name,
+        project_name: project_name,
         package_ecosystem: package_ecosystem,
-        project_name: nil,
         directory: args[:directory],
         force_recreate: args[:force_recreate],
         ignore_rules: args[:ignore_rules]
