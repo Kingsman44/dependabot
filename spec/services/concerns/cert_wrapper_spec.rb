@@ -54,6 +54,14 @@ describe CertWrapper do
         expect(ENV["NODE_EXTRA_CA_CERTS"]).to eq(CertWrapper::CA_CERT_BUNDLE)
       end
     end
+
+    it "enables UV_SYSTEM_CERTS so uv delegates to the OS verifier" do
+      with_env("UV_SYSTEM_CERTS" => nil) do
+        run_service
+
+        expect(ENV["UV_SYSTEM_CERTS"]).to eq("true")
+      end
+    end
   end
 
   context "with proxy enabled" do
