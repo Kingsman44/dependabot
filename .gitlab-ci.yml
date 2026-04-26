@@ -22,7 +22,7 @@ spec:
 stages:
   - compile
   - build
-  - multi-arch
+  - combine
   - static analysis
   - test
   - report
@@ -132,21 +132,11 @@ build-core-multiarch-images:
   extends:
     - .build_core_multiarch_image
     - .rules:build-core-multiarch-images
-  stage: multi-arch
-  needs:
-    - job: build-core-image
-      optional: true
-    - job: build-bundler-image
-      optional: true
 
 build-ecosystem-multiarch-images:
   extends:
     - .build_ecosystem_multiarch_images
     - .rules:build-ecosystem-multiarch-images
-  stage: multi-arch
-  needs:
-    - job: build-ecosystem-images
-      optional: true
 
 # ======================================================================================================================
 # Static analysis stage
