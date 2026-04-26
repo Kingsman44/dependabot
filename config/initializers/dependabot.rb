@@ -28,7 +28,7 @@ module SharedHelpersPatch
     debug_message = error_context.merge({ args: convert_args(error_context[:args]) })
 
     ApplicationHelper.log(
-      :error,
+      :warn,
       "Native helper command failed:\n#{JSON.pretty_generate(debug_message)}", tags: ["core"]
     )
   rescue StandardError => e
