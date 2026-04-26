@@ -55,11 +55,11 @@ describe CertWrapper do
       end
     end
 
-    it "enables UV_SYSTEM_CERTS so uv delegates to the OS verifier" do
-      with_env("UV_SYSTEM_CERTS" => nil) do
+    it "sets SSL_CERT_FILE to the merged system bundle so uv's rustls backend trusts the proxy CA" do
+      with_env("SSL_CERT_FILE" => nil) do
         run_service
 
-        expect(ENV["UV_SYSTEM_CERTS"]).to eq("true")
+        expect(ENV["SSL_CERT_FILE"]).to eq(CertWrapper::SYSTEM_CA_BUNDLE)
       end
     end
   end
