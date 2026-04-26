@@ -30,6 +30,8 @@ module Job
         errors = []
 
         run_within_context({ job: "single-dependency-update", project: project_name }.compact) do
+          raise("No configurations found for requested dependency update") if configurations.empty?
+
           configurations.each do |config|
             execution_context.merge!({
               project: config[:project_name],
@@ -68,12 +70,10 @@ module Job
       # @return [Array]
       def configurations
         config = Dependabot::Config::Fetcher.call(project_name)
-        args = { package_ecosystem: package_ecosystem }
-        args[:directory] = directory if directory.present?
-        entries = config.entries(**args)
-        raise("Could not find config entry for #{package_ecosystem} in #{project_name}") if entries.blank?
+        args = { package_ecosystem: package_ecosystem, directory: directory }.compact
 
-        entries.map { |entry| { project_name: project_name, config_entry: entry } }
+        log(:info, "Finding configurations for #{args} in project '#{project_name}'")
+        config.entries(**args).map { |entry| { project_name: project_name, config_entry: entry } }
       end
     end
   end
