@@ -4,8 +4,18 @@ describe CertWrapper do
   subject(:run_service) { test_service_class.call }
 
   let(:ca_pem) { "-----BEGIN CERTIFICATE-----\nproxy-ca-cert\n-----END CERTIFICATE-----\n" }
-  let(:ca_base64) { Base64.strict_encode64(ca_pem) }
-  let(:ca_proxy_encrypted) { EncryptHelper.encrypt_for_proxy(ca_pem) }
+  let(:ca_base64) { nil }
+  let(:ca_proxy_encrypted) { nil }
+  let(:ssl_cert_file) { nil }
+
+  let(:env_dup) do
+    ENV.to_h.merge({
+      "PROXY_CA_CERT" => ca_proxy_encrypted,
+      "CUSTOM_CA_CERT" => ca_base64,
+      "SSL_CERT_FILE" => ssl_cert_file,
+      "NODE_EXTRA_CA_CERTS" => nil
+    })
+  end
 
   let(:test_service_class) do
     Class.new(ApplicationService) do
@@ -23,11 +33,12 @@ describe CertWrapper do
   end
 
   before do
+    stub_const("ENV", env_dup)
+
+    allow(File).to receive(:write).with(CertWrapper::CA_CERT_BUNDLE, ca_pem)
     allow(Open3).to receive(:capture2e)
       .with("update-ca-certificates")
       .and_return(["", instance_double(Process::Status, success?: true)])
-
-    allow(File).to receive(:write).with(CertWrapper::CA_CERT_BUNDLE, ca_pem)
   end
 
   shared_examples "cert setup" do |proxy_enabled|
@@ -48,34 +59,36 @@ describe CertWrapper do
     end
 
     it "sets NODE_EXTRA_CA_CERTS" do
-      with_env("NODE_EXTRA_CA_CERTS" => nil) do
-        run_service
+      run_service
 
-        expect(ENV["NODE_EXTRA_CA_CERTS"]).to eq(CertWrapper::CA_CERT_BUNDLE)
-      end
+      expect(env_dup["NODE_EXTRA_CA_CERTS"]).to eq(CertWrapper::CA_CERT_BUNDLE)
     end
 
-    it "enables UV_SYSTEM_CERTS so uv delegates to the OS verifier" do
-      with_env("UV_SYSTEM_CERTS" => nil) do
+    it "sets SSL_CERT_FILE to the merged system bundle so uv's rustls backend trusts the proxy CA" do
+      run_service
+
+      expect(env_dup["SSL_CERT_FILE"]).to eq(CertWrapper::SYSTEM_CA_BUNDLE)
+    end
+
+    context "when SSL_CERT_FILE is already set" do
+      let(:ssl_cert_file) { "/path/to/custom/cert.pem" }
+
+      it "does not override SSL_CERT_FILE" do
         run_service
 
-        expect(ENV["UV_SYSTEM_CERTS"]).to eq("true")
+        expect(env_dup["SSL_CERT_FILE"]).to eq(ssl_cert_file)
       end
     end
   end
 
   context "with proxy enabled" do
-    around do |example|
-      with_env("PROXY_CA_CERT" => ca_proxy_encrypted) { example.run }
-    end
+    let(:ca_proxy_encrypted) { EncryptHelper.encrypt_for_proxy(ca_pem) }
 
     it_behaves_like "cert setup", true
   end
 
   context "with proxy disabled and custom cert present" do
-    around do |example|
-      with_env("CUSTOM_CA_CERT" => ca_base64) { example.run }
-    end
+    let(:ca_base64) { Base64.strict_encode64(ca_pem) }
 
     it_behaves_like "cert setup", false
   end
@@ -83,10 +96,6 @@ describe CertWrapper do
   context "with proxy disabled and no custom cert" do
     before do
       allow(UpdaterConfig).to receive(:credential_proxy_enabled?).and_return(false)
-    end
-
-    around do |example|
-      with_env("CUSTOM_CA_CERT" => nil) { example.run }
     end
 
     it "does not setup certs" do
