@@ -69,11 +69,13 @@ module Job
       #
       # @return [Array]
       def configurations
+        return @configurations if @configurations
+
         config = Dependabot::Config::Fetcher.call(project_name)
         args = { package_ecosystem: package_ecosystem, directory: directory }.compact
 
         log(:info, "Finding configurations for #{args} in project '#{project_name}'")
-        config.entries(**args).map { |entry| { project_name: project_name, config_entry: entry } }
+        @configurations = config.entries(**args).map { |entry| { project_name: project_name, config_entry: entry } }
       end
     end
   end
