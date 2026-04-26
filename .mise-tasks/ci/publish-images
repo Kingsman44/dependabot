@@ -49,6 +49,13 @@ ecosystems = %w[
   dotnet-sdk
   uv
   helm
+  bazel
+  julia
+  nix
+  opentofu
+  pre-commit
+  rust-toolchain
+  vcpkg
 ]
 
 images = ecosystems.map do |ecosystem|
