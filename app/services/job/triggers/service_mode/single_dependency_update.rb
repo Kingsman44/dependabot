@@ -8,9 +8,12 @@ module Job
         #
         # @return [Array]
         def configurations
-          (project_name ? [Project.find_by!(name: project_name)] : Project.all).filter_map do |project|
-            args = { package_ecosystem: package_ecosystem }
-            args[:directory] = directory if directory.present?
+          args = { package_ecosystem: package_ecosystem, directory: directory }.compact
+          projects = project_name ? [Project.find_by!(name: project_name)] : Project.all
+
+          log(:info, "Finding configurations for #{args} in #{projects.size} project(s)")
+          projects.filter_map do |project|
+            log(:debug, "Checking project '#{project.name}' for matching configurations")
             configs = project.configuration&.entries(**args)
             next if configs.blank?
 
