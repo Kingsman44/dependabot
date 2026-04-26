@@ -76,3 +76,9 @@ terraform:
     DIRECTORY: "/terraform"
   rules:
     - when: always
+
+uv:
+  variables:
+    DIRECTORY: "/uv"
+  rules:
+    - when: always

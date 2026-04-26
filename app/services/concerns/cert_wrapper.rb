@@ -8,6 +8,7 @@ module CertWrapper
   class CertSetupError < StandardError; end
 
   CA_CERT_BUNDLE = "/usr/local/share/ca-certificates/custom-ca-bundle.crt"
+  SYSTEM_CA_BUNDLE = "/etc/ssl/certs/ca-certificates.crt"
 
   def call
     if UpdaterConfig.credential_proxy_enabled?
@@ -79,8 +80,8 @@ module CertWrapper
   def set_tool_cert_vars!
     # Point node to custom CA bundle
     ENV["NODE_EXTRA_CA_CERTS"] = CA_CERT_BUNDLE
-    # uv uses bundled Mozilla roots (rustls) by default and ignores the system cert store.
-    # UV_SYSTEM_CERTS delegates to the OS verifier, picking up certs installed by update-ca-certificates.
-    ENV["UV_SYSTEM_CERTS"] = "true"
+    # Set system CA bundle for tools that may rely on it and don't read system certs by default (like uv)
+    # Only set if not already set to avoid overwriting any custom path set by the user
+    ENV["SSL_CERT_FILE"] ||= SYSTEM_CA_BUNDLE
   end
 end
