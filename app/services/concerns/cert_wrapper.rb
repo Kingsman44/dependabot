@@ -44,11 +44,12 @@ module CertWrapper
   def setup_cert(pem)
     log(:info, "  creating local CA bundle '#{CA_CERT_BUNDLE}'")
     File.write(CA_CERT_BUNDLE, pem)
-    ENV["NODE_EXTRA_CA_CERTS"] = CA_CERT_BUNDLE
+
     log(:info, "  running update-ca-certificates")
     out, status = Open3.capture2e("update-ca-certificates")
 
     if status.success?
+      set_tool_cert_vars!
       log(:info, "  successfully installed CA certificate")
     else
       log(:warn, "  failed to install CA certificate:\n#{out}")
@@ -71,5 +72,16 @@ module CertWrapper
   # @return [String]
   def custom_ca_cert
     @custom_ca_cert ||= ENV["CUSTOM_CA_CERT"]
+  end
+
+  # Set tool specific ssl related variables
+  #
+  # @return [void]
+  def set_tool_cert_vars!
+    # Point node to custom CA bundle
+    ENV["NODE_EXTRA_CA_CERTS"] = CA_CERT_BUNDLE
+    # uv uses bundled Mozilla roots (rustls) by default and ignores the system cert store.
+    # UV_SYSTEM_CERTS delegates to the OS verifier, picking up certs installed by update-ca-certificates.
+    ENV["UV_SYSTEM_CERTS"] = "true"
   end
 end
