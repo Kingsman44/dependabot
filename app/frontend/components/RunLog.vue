@@ -69,7 +69,7 @@ onMounted(() => fetchLogs(showDebug.value ? 0 : 1));
     <EmptyState
       v-else-if="logs.length === 0"
       title="No log entries found"
-      description="Log entries may not be available if the retention period has expired."
+      description="Log entries may not be available if the retention period has expired or latest run is still in progress."
     />
 
     <!-- Log lines -->
