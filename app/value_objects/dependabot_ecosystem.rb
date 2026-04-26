@@ -21,6 +21,13 @@ class DependabotEcosystem
   DOTNET_SDK = "dotnet-sdk"
   UV = "uv"
   HELM = "helm"
+  BAZEL = "bazel"
+  JULIA = "julia"
+  NIX = "nix"
+  OPENTOFU = "opentofu"
+  PRE_COMMIT = "pre-commit"
+  RUST_TOOLCHAIN = "rust-toolchain"
+  VCPKG = "vcpkg"
 
   PACKAGE_ECOSYSTEM_MAPPING = {
     NPM => Dependabot::NpmAndYarn::ECOSYSTEM,
@@ -28,7 +35,9 @@ class DependabotEcosystem
     MIX => Dependabot::Hex::PACKAGE_MANAGER,
     DOCKER_COMPOSE => Dependabot::DockerCompose::ECOSYSTEM,
     GIT => "submodules",
-    DOTNET_SDK => Dependabot::DotnetSdk::DotNetSdkPackageManager::NAME
+    DOTNET_SDK => Dependabot::DotnetSdk::DotNetSdkPackageManager::NAME,
+    PRE_COMMIT => "pre_commit",
+    RUST_TOOLCHAIN => "rust_toolchain"
   }.freeze
 
   PACKAGE_MANAGER_MAPPING = {
@@ -37,6 +46,8 @@ class DependabotEcosystem
     Dependabot::Hex::PACKAGE_MANAGER => MIX,
     Dependabot::DockerCompose::ECOSYSTEM => DOCKER_COMPOSE,
     Dependabot::DotnetSdk::DotNetSdkPackageManager::NAME => DOTNET_SDK,
-    "submodules" => GIT
+    "submodules" => GIT,
+    "pre_commit" => PRE_COMMIT,
+    "rust_toolchain" => RUST_TOOLCHAIN
   }.freeze
 end
