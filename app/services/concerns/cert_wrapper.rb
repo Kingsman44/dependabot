@@ -81,7 +81,7 @@ module CertWrapper
     # Point node to custom CA bundle
     ENV["NODE_EXTRA_CA_CERTS"] = CA_CERT_BUNDLE
     # Set system CA bundle for tools that may rely on it and don't read system certs by default (like uv)
-    # Use custom SSL_CERT_FILE if present
+    # Only set if not already set to avoid overwriting any custom path set by the user
     ENV["SSL_CERT_FILE"] ||= SYSTEM_CA_BUNDLE
   end
 end
