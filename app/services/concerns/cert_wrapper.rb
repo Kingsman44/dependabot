@@ -5,6 +5,8 @@ require "open3"
 # Self signed certs setup to be added before dependency update actions
 #
 module CertWrapper
+  class CertSetupError < StandardError; end
+
   CA_CERT_BUNDLE = "/usr/local/share/ca-certificates/custom-ca-bundle.crt"
 
   def call
@@ -40,20 +42,17 @@ module CertWrapper
   # Setup the custom cert file
   #
   # @param pem [String] PEM-encoded certificate
-  # @return [Array]
+  # @return [void]
   def setup_cert(pem)
     log(:info, "  creating local CA bundle '#{CA_CERT_BUNDLE}'")
     File.write(CA_CERT_BUNDLE, pem)
 
     log(:info, "  running update-ca-certificates")
     out, status = Open3.capture2e("update-ca-certificates")
+    raise(CertSetupError, "Failed to install CA certificate: #{out}") unless status.success?
 
-    if status.success?
-      set_tool_cert_vars!
-      log(:info, "  successfully installed CA certificate")
-    else
-      log(:warn, "  failed to install CA certificate:\n#{out}")
-    end
+    set_tool_cert_vars!
+    log(:info, "  successfully installed CA certificate")
   end
 
   # Base64-encoded proxy CA certificate from env
@@ -61,7 +60,7 @@ module CertWrapper
   # @return [String, nil]
   def proxy_ca_cert
     @proxy_ca_cert ||= ENV["PROXY_CA_CERT"].then do |cert|
-      raise "Proxy CA certificates missing!" if cert.blank?
+      raise(CertSetupError, "Proxy CA certificates missing!") if cert.blank?
 
       EncryptHelper.decrypt_for_proxy(cert)
     end
