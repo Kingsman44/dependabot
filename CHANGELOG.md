@@ -1,3 +1,48 @@
+## 6.1.0-alpha.1 (2026-04-26)
+
+### ⚠️ Security updates (2 changes)
+
+- [[Security] Bump postcss from 8.5.8 to 8.5.10](dependabot-gitlab/dependabot@e3c8abbadb5580bb15070b8a47d85959ebbb89a7) by @dependabot. See merge request dependabot-gitlab/dependabot!4680
+- [[Security] Bump fast-xml-parser and @aws-sdk/xml-builder](dependabot-gitlab/dependabot@078501343f4eb2df0134168ea88b1b6d3c78c7fa) by @dependabot. See merge request dependabot-gitlab/dependabot!4674
+
+### 🚀 New features (1 change)
+
+- [Add additional dependabot ecosystem support](dependabot-gitlab/dependabot@e3a18623d3e8eb5e5135cb8857fc70ea4917d0e1) by @andrcuns. See merge request dependabot-gitlab/dependabot!4687
+
+### 🐞 Bug Fixes (7 changes)
+
+- [Explicitly set SSL_CERT_FILE variable to system ca bundle file](dependabot-gitlab/dependabot@96611afdd9ff43d8931bc71195287bfde28b1f78) by @andrcuns. See merge request dependabot-gitlab/dependabot!4688
+- [Ensure uv picks up custom credential proxy certificates](dependabot-gitlab/dependabot@bf85d9fcd3f485ca247bfeb4d46eba5acae351ba) by @andrcuns. See merge request dependabot-gitlab/dependabot!4686
+- [Fix notify_release and single dependency update workflow in service mode](dependabot-gitlab/dependabot@62ab4480182b7f18d8c728eb3a2c66a0fcc3498d) by @andrcuns. See merge request dependabot-gitlab/dependabot!4684
+- [Do not discard notify_release job failures](dependabot-gitlab/dependabot@48e7dd49d4885eb9fe9bcdd450846e7e846c527e) by @andrcuns. See merge request dependabot-gitlab/dependabot!4683
+- [Correctly handle directory glob patterns for config entry lookups](dependabot-gitlab/dependabot@cb8cb70a1327a65d4240a6644552a85ce4cc8dec) by @andrcuns. See merge request dependabot-gitlab/dependabot!4682
+- [Fix incorrect config entry lookup for entries with directories key](dependabot-gitlab/dependabot@7ecce5cbc82d6a71bfc7c2bb2b48f6552d3d8a49) by @andrcuns. See merge request dependabot-gitlab/dependabot!4678
+- [Correctly inject only job specific registries in to credentials proxy](dependabot-gitlab/dependabot@8ff69d046dd062e6f3f5420bc2380b14675ca2d1) by @andrcuns. See merge request dependabot-gitlab/dependabot!4676
+
+### 📦 Dependency updates (4 changes)
+
+- [Bump dependabot-omnibus from 0.366.0 to 0.372.0](dependabot-gitlab/dependabot@3ea6e687feda10369f5d2d795e7a25d8ab2fb0b7) by @dependabot. See merge request dependabot-gitlab/dependabot!4685
+- [Bump good_job from 4.18.0 to 4.18.1](dependabot-gitlab/dependabot@e92f3b2d82eff66f586a2ed012141b40c6b5a8eb) by @dependabot. See merge request dependabot-gitlab/dependabot!4681
+- [Bump credential proxy version to v2.0.20260423171302](dependabot-gitlab/dependabot@4ffaed779e2dd124bb61f924422133b9735c226e) by @andrcuns.
+- [Bump good_job from 4.16.0 to 4.18.0](dependabot-gitlab/dependabot@430496896125f3ad4b2b01783eaded123fccb88f) by @dependabot. See merge request dependabot-gitlab/dependabot!4675
+
+### 📦🔧 Development dependency updates (2 changes)
+
+- [Bump allure-report-publisher from 5.3.0 to 5.4.0](dependabot-gitlab/dependabot@b71f094ee0111b142b5db6077a4d21bb36cc7008) by @dependabot. See merge request dependabot-gitlab/dependabot!4679
+- [Bump typescript from 6.0.2 to 6.0.3](dependabot-gitlab/dependabot@7b2213bb83f6a16d1badb4b1dd5587625d3c3bed) by @dependabot. See merge request dependabot-gitlab/dependabot!4673
+
+### 🧰 Maintenance (4 changes)
+
+- [Raise on certificate setup error](dependabot-gitlab/dependabot@fd34fe24d644af145006de73326d31054bec4c44) by @andrcuns. See merge request dependabot-gitlab/dependabot!4686
+- [Add missing memoize for configurations in SingleDependencyUpdate](dependabot-gitlab/dependabot@ef65b8094df4e1902aae7e672e50f68ddbe9bcf3) by @andrcuns.
+- [Add debug log message for selected registries for update run](dependabot-gitlab/dependabot@82a4e3b08a45a77584aae1472d196b8d43601ca4) by @andrcuns. See merge request dependabot-gitlab/dependabot!4678
+- [Add used kubernetes pod template to debug log](dependabot-gitlab/dependabot@1f5c9c99f7789ddfae2f87c228bba8e7d632b262) by @andrcuns. See merge request dependabot-gitlab/dependabot!4678
+
+### 🚀 Deployment changes (2 changes)
+
+- [Bump chart version to 6.0.0-pre](dependabot-gitlab/dependabot@00d1d111145a2ecb6fa895c600621b12fcf609c5) by @andrcuns.
+- [Bump gitlab-org/cluster-integration/gitlab-agent/agentk in /deploy/agent](dependabot-gitlab/dependabot@5a564557ba0145a30bcd9564684fa38b559d88d0) by @dependabot. See merge request dependabot-gitlab/dependabot!4672
+
 ## 6.0.1-alpha.1 (2026-04-24)
 
 ### 📦 Dependency updates (2 changes)
