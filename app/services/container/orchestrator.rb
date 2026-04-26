@@ -69,10 +69,12 @@ module Container
       log(:debug, "Performing registry lookup with parameters: #{find_by}")
       registries = configuration.entries(**find_by).flat_map { |entry| entry[:registries] }.uniq
       allowed = registries.include?("*") ? "*" : registries
-      msg = if allowed == "*"
-              "Passing credentials for all registries to dependency proxy"
+      msg = if configuration.registries.empty?
+              "No registries configured for dependency proxy, not passing any credentials"
             elsif allowed.empty?
               "Passing credentials for no registries to dependency proxy (none matched current job configuration)"
+            elsif allowed == "*"
+              "Passing credentials for all registries to dependency proxy"
             else
               "Passing credentials for registries #{allowed.join(', ')} to dependency proxy"
             end
