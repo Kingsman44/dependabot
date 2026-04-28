@@ -31,7 +31,7 @@
     "@js-from-routes/client": "^1.0.4",
     "@tailwindcss/vite": "^4.0.0",
     "@vitejs/plugin-vue": "^6.0.6",
-    "tailwindcss": "^4.0.0",
+    "tailwindcss": "^4.2.4",
     "vite": "^8.0.9",
     "vite-plugin-ruby": "^5.2.1",
     "vite-plugin-static-copy": "^4.1.0",
