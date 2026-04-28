@@ -29,7 +29,7 @@
     "@gitlab/svgs": "^3.157.0",
     "@gitlab/ui": "^132.0.0",
     "@js-from-routes/client": "^1.0.4",
-    "@tailwindcss/vite": "^4.0.0",
+    "@tailwindcss/vite": "^4.2.4",
     "@vitejs/plugin-vue": "^6.0.6",
     "tailwindcss": "^4.0.0",
     "vite": "^8.0.9",
