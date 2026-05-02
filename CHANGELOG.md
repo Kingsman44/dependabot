@@ -1,3 +1,48 @@
+## 6.1.1-alpha.1 (2026-05-02)
+
+### ⚠️ Security updates (2 changes)
+
+- [Bump vite from 8.0.9 to 8.0.10](dependabot-gitlab/dependabot@318628528dfd89bf2fa2d3749443d82d8f5b35d3) by @dependabot. See merge request dependabot-gitlab/dependabot!4706
+- [Bump vite from 8.0.8 to 8.0.9](dependabot-gitlab/dependabot@8e8a02f4bfe9dc156eb421a1f07bf94c70d11975) by @dependabot. See merge request dependabot-gitlab/dependabot!4691
+
+### 🐞 Bug Fixes (1 change)
+
+- [Remove username fields from credentials metadata when credentials proxy is used](dependabot-gitlab/dependabot@2053bd72c0cfcec18797f4bf129ed48291d32a86) by @andrcuns. See merge request dependabot-gitlab/dependabot!4711
+
+### 📦 Dependency updates (9 changes)
+
+- [Bump pagy from 43.5.1 to 43.5.2](dependabot-gitlab/dependabot@f105c11a08b85260285c39517fd8ec619f741944) by @dependabot. See merge request dependabot-gitlab/dependabot!4710
+- [Bump @gitlab/svgs from 3.157.0 to 3.159.0](dependabot-gitlab/dependabot@65efc294a33990acd549312e62f3ae3e192c1761) by @dependabot. See merge request dependabot-gitlab/dependabot!4704
+- [Bump vue from 3.5.32 to 3.5.33](dependabot-gitlab/dependabot@72239af9ca61d704f80f25404953f7feb674c1d3) by @dependabot. See merge request dependabot-gitlab/dependabot!4700
+- [Bump @gitlab/ui from 132.0.1 to 132.0.2](dependabot-gitlab/dependabot@acc29f51e91278c17c90f728a7dc127474ff40df) by @dependabot. See merge request dependabot-gitlab/dependabot!4699
+- [Bump tailwindcss from 4.2.2 to 4.2.4](dependabot-gitlab/dependabot@5a22bf89b348380e6378b7b2efc40dbdc25e0e3b) by @dependabot. See merge request dependabot-gitlab/dependabot!4697
+- [Bump @tailwindcss/vite from 4.2.2 to 4.2.4](dependabot-gitlab/dependabot@38805ef2a81513de32a7c1957f0723e8518a6eb1) by @dependabot. See merge request dependabot-gitlab/dependabot!4696
+- [Bump @gitlab/ui from 132.0.0 to 132.0.1](dependabot-gitlab/dependabot@9915ef3d5903d176365ccf3954c0b1833cd037fb) by @dependabot. See merge request dependabot-gitlab/dependabot!4695
+- [Bump good_job from 4.18.1 to 4.18.2](dependabot-gitlab/dependabot@2141ca77db4e280fb779b7c83a14103ece553e0a) by @dependabot. See merge request dependabot-gitlab/dependabot!4693
+- [Bump vite-plugin-static-copy from 4.0.1 to 4.1.0](dependabot-gitlab/dependabot@2fc276ff87846fa21b2f1400741271ff4bc28989) by @dependabot. See merge request dependabot-gitlab/dependabot!4689
+
+### 📦🔧 Development dependency updates (2 changes)
+
+- [Bump eslint-plugin-vue from 10.8.0 to 10.9.0](dependabot-gitlab/dependabot@1cce25f13ffa32aeb7c5b667e9d2e3f7f8d3ab46) by @dependabot. See merge request dependabot-gitlab/dependabot!4702
+- [Bump typescript-eslint from 8.58.2 to 8.59.0](dependabot-gitlab/dependabot@038be21f6ffb697a76979637f338188a56f22dc5) by @dependabot. See merge request dependabot-gitlab/dependabot!4692
+
+### 🔧 CI changes (1 change)
+
+- [Remove regctl-login helper and run publish in parallel](dependabot-gitlab/dependabot@8313350c6c9f0814a6378d8474afae4e26340ea0) by @andrcuns.
+
+### 🧰 Maintenance (4 changes)
+
+- [Change native helper failure message log level to warn](dependabot-gitlab/dependabot@3d8276db6a3ee24c610b5b42c15040fa2078e837) by @andrcuns.
+- [Improve empty update run logs page message](dependabot-gitlab/dependabot@a7d71d6ae883006e0792e073ba699b6412f686f6) by @andrcuns.
+- [Improve log message when private registries are not configured](dependabot-gitlab/dependabot@18d3cca481bd8bd3623063762975bd9a4fc556c0) by @andrcuns.
+- [Add pre-commit ecosystem to dependabot.yml](dependabot-gitlab/dependabot@6ebe0ed592642a854f807a4389d9a8fec82acd9a) by @andrcuns.
+
+### 🚀 Deployment changes (3 changes)
+
+- [Update dependency terraform to v1.15.1](dependabot-gitlab/dependabot@e04208c6f7170fdfc5b8ca7e0b3183ae2054f6ad) by @dependabot. See merge request dependabot-gitlab/dependabot!4709
+- [Bump gitlab-org/cluster-integration/gitlab-agent/agentk in /deploy/agent](dependabot-gitlab/dependabot@712bb5d513ab23a066c420302cc0b2c3e0718dea) by @dependabot. See merge request dependabot-gitlab/dependabot!4707
+- [Update dependency terraform to v1.15.0](dependabot-gitlab/dependabot@a621bffd9a8ea3e26ccee735489152bfc1fe1947) by @dependabot. See merge request dependabot-gitlab/dependabot!4703
+
 ## 6.1.0-alpha.1 (2026-04-26)
 
 ### ⚠️ Security updates (2 changes)
