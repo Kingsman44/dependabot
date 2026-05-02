@@ -67,14 +67,14 @@ describe Credentials, type: :config do
       subject(:credentials) { described_class.call(project_gitlab_token, with_secrets: false) }
 
       let(:stripped_gitlab_creds) do
-        { "type" => "git_source", "host" => URI(AppConfig.gitlab_url).host, "username" => "x-access-token" }
+        { "type" => "git_source", "host" => URI(AppConfig.gitlab_url).host }
       end
 
       let(:stripped_github_creds) do
-        { "type" => "git_source", "host" => "github.com", "username" => "x-access-token" }
+        { "type" => "git_source", "host" => "github.com" }
       end
 
-      it "removes password from credentials" do
+      it "removes username and password from credentials" do
         expect(credentials.map(&:to_h)).to eq([stripped_github_creds, stripped_gitlab_creds])
       end
     end
@@ -91,11 +91,11 @@ describe Credentials, type: :config do
       subject(:credentials) { described_class.call(project_gitlab_token) }
 
       let(:stripped_gitlab_creds) do
-        { "type" => "git_source", "host" => URI(AppConfig.gitlab_url).host, "username" => "x-access-token" }
+        { "type" => "git_source", "host" => URI(AppConfig.gitlab_url).host }
       end
 
       let(:stripped_github_creds) do
-        { "type" => "git_source", "host" => "github.com", "username" => "x-access-token" }
+        { "type" => "git_source", "host" => "github.com" }
       end
 
       it "strips secrets by default" do

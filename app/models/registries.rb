@@ -46,7 +46,7 @@ class Registries
       .select { |name, _registry| name.match?(filter) }
       .map do |name, registry|
         cred = registry
-               .reject { |key, _| !with_secrets && AUTH_FIELDS.include?(key) }
+               .reject { |key, _| !with_secrets && [*AUTH_FIELDS, "username"].include?(key) }
                .to_h { |key, value| [key, env_value(name, key, value)] }
 
         Dependabot::Credential.new(cred)
@@ -88,7 +88,7 @@ class Registries
   # @param [Object] value
   # @return [Object]
   def env_value(registry_name, key, value)
-    return value unless ["username", *AUTH_FIELDS].include?(key) && value.match?(SECRET_PATTERN)
+    return value unless [*AUTH_FIELDS, "username"].include?(key) && value.match?(SECRET_PATTERN)
 
     env_val = value.scan(SECRET_PATTERN).flatten.reduce(value) do |val, env_key|
       val.gsub("${{#{env_key}}}", ENV[env_key] || "")
