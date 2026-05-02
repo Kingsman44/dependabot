@@ -70,11 +70,11 @@ describe Registries do
     end
 
     context "when with_secrets is false" do
-      it "removes auth fields but keeps username from credentials" do
+      it "removes auth fields including username from credentials" do
         creds = registries_model.select(".*", with_secrets: false)
 
         expect(creds.map(&:to_h)).to contain_exactly(
-          { "type" => "docker_registry", "registry" => "registry.hub.docker.com", "username" => "octocat" },
+          { "type" => "docker_registry", "registry" => "registry.hub.docker.com" },
           { "type" => "npm_registry", "registry" => "https://npm.pkg.github.com" }
         )
       end
@@ -85,7 +85,7 @@ describe Registries do
         creds = registries_model.select(".*")
 
         expect(creds.map(&:to_h)).to contain_exactly(
-          { "type" => "docker_registry", "registry" => "registry.hub.docker.com", "username" => "octocat" },
+          { "type" => "docker_registry", "registry" => "registry.hub.docker.com" },
           { "type" => "npm_registry", "registry" => "https://npm.pkg.github.com" }
         )
       end

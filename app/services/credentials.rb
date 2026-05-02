@@ -30,7 +30,7 @@ class Credentials < ApplicationService
   # @return [Array<Dependabot::Credential>]
   def strip(credentials)
     credentials.map do |cred|
-      Dependabot::Credential.new(cred.to_h.except("password"))
+      Dependabot::Credential.new(cred.to_h.except("username", "password"))
     end
   end
 
