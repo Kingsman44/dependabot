@@ -51,7 +51,7 @@
     "concurrently": "^9.2.1",
     "docker-compose": "^1.4.2",
     "eslint": "^9.39.2",
-    "eslint-plugin-vue": "^10.9.0",
+    "eslint-plugin-vue": "^10.9.1",
     "globals": "^17.6.0",
     "handlebars": "^4.7.9",
     "js-yaml": "^4.1.1",
