@@ -1,3 +1,41 @@
+## 6.2.0-alpha.1 (2026-05-12)
+
+### ⚠️ Security updates (5 changes)
+
+- [[Security] Bump fast-xml-builder from 1.1.5 to 1.2.0](dependabot-gitlab/dependabot@fccd1854380eaedabbd7fe5b8695500fc957b3f7) by @dependabot. See merge request dependabot-gitlab/dependabot!4732
+- [[Security] Bump fast-uri from 3.1.0 to 3.1.2](dependabot-gitlab/dependabot@d702db8a38a7d847c3e85e2c0b780999cbf4a18d) by @dependabot. See merge request dependabot-gitlab/dependabot!4731
+- [[Security] Bump graphql from 2.5.8 to 2.5.26](dependabot-gitlab/dependabot@09bc58b31c5c9d6c6105693302779a8c7968f52f) by @dependabot. See merge request dependabot-gitlab/dependabot!4721
+- [[Security] Bump net-imap from 0.6.3 to 0.6.4](dependabot-gitlab/dependabot@aa1a315ec9fb005a804c96c0c5e5db5a952b5b3f) by @dependabot. See merge request dependabot-gitlab/dependabot!4718
+- [[Security] Bump axios from 1.15.0 to 1.16.0](dependabot-gitlab/dependabot@fccaa59ece2431c407e1b883962d54e31e520601) by @dependabot. See merge request dependabot-gitlab/dependabot!4717
+
+### 📦 Dependency updates (13 changes)
+
+- [Bump dependabot-omnibus from 0.372.0 to 0.375.0](dependabot-gitlab/dependabot@a59af53329b56f9e3e39bea24d499952db16a46e) by @dependabot. See merge request dependabot-gitlab/dependabot!4736
+- [Bump bootsnap from 1.24.1 to 1.24.2](dependabot-gitlab/dependabot@e57872215472c718235c2ceb9f58981c84a7585a) by @dependabot. See merge request dependabot-gitlab/dependabot!4733
+- [Update docker Docker tag to v29.4.3](dependabot-gitlab/dependabot@456cdcc7f1c8cc95c0db19d154cd971b53ce9225) by @dependabot. See merge request dependabot-gitlab/dependabot!4727
+- [Bump @gitlab/ui from 133.0.0 to 134.0.0](dependabot-gitlab/dependabot@909cbd624a11852ad382bf687823949d29e2e7c9) by @dependabot. See merge request dependabot-gitlab/dependabot!4724
+- [Bump @gitlab/ui from 132.1.0 to 133.0.0](dependabot-gitlab/dependabot@2069606f5fc262e2cfb148031ee397b595f98f44) by @dependabot. See merge request dependabot-gitlab/dependabot!4722
+- [Bump bootsnap from 1.24.0 to 1.24.1](dependabot-gitlab/dependabot@c289d041dee761db7f9d9c8b43d68f061a9bee91) by @dependabot. See merge request dependabot-gitlab/dependabot!4720
+- [Bump puma from 8.0.0 to 8.0.1](dependabot-gitlab/dependabot@ca29765f1767d193b704b74555f467c255866302) by @dependabot. See merge request dependabot-gitlab/dependabot!4716
+- [Bump pagy from 43.5.2 to 43.5.3](dependabot-gitlab/dependabot@8f274a1fc47918db60ab57cd3be223059124a645) by @dependabot. See merge request dependabot-gitlab/dependabot!4714
+- [Bump bootsnap from 1.23.0 to 1.24.0](dependabot-gitlab/dependabot@16cada400ddd0ca63fdac0d5b1cccb2828b632fc) by @dependabot. See merge request dependabot-gitlab/dependabot!4713
+- [Bump vue-router from 5.0.4 to 5.0.6](dependabot-gitlab/dependabot@d8485cd1fa83ce6e6f713bd13c104e5c1467d6f4) by @dependabot. See merge request dependabot-gitlab/dependabot!4701
+- [Bump @gitlab/ui from 132.0.2 to 132.1.0](dependabot-gitlab/dependabot@f376ab5af98ad232a0abf8854ed99fbb81123e51) by @dependabot. See merge request dependabot-gitlab/dependabot!4705
+- [Bump tzinfo-data from 1.2026.1 to 1.2026.2](dependabot-gitlab/dependabot@0274340f8cbf050ee73a7ff45448904ba7e0ec33) by @dependabot. See merge request dependabot-gitlab/dependabot!4712
+- [Bump pagy from 43.5.1 to 43.5.2](dependabot-gitlab/dependabot@f105c11a08b85260285c39517fd8ec619f741944) by @dependabot. See merge request dependabot-gitlab/dependabot!4710
+
+### 📦🔧 Development dependency updates (5 changes)
+
+- [Bump typescript-eslint from 8.59.1 to 8.59.2](dependabot-gitlab/dependabot@a2d054efb977709096d76bad2487c3145340c9af) by @dependabot. See merge request dependabot-gitlab/dependabot!4730
+- [Bump allure-js-commons from 3.7.1 to 3.7.2](dependabot-gitlab/dependabot@4197cc34536b214e23bfc06bf6ba9fbcb4c4bd7b) by @dependabot. See merge request dependabot-gitlab/dependabot!4728
+- [Bump globals from 17.5.0 to 17.6.0](dependabot-gitlab/dependabot@dfb5952a2d9393fa836c26b696031a497d7fa97e) by @dependabot. See merge request dependabot-gitlab/dependabot!4726
+- [Bump @readme/openapi-parser from 6.0.1 to 6.1.0](dependabot-gitlab/dependabot@26ffaee684ea55f2848fc0c118d96a99e37efc60) by @dependabot. See merge request dependabot-gitlab/dependabot!4725
+- [Bump typescript-eslint from 8.59.0 to 8.59.1](dependabot-gitlab/dependabot@5f3eebef13a60e7886b40649e42e230a14cd5949) by @dependabot. See merge request dependabot-gitlab/dependabot!4715
+
+### 🚀 Deployment changes (1 change)
+
+- [Update dependency terraform to v1.15.2](dependabot-gitlab/dependabot@d80c2ed261d4472ee0f6d847633aa1bedfdb2b85) by @dependabot. See merge request dependabot-gitlab/dependabot!4719
+
 ## 6.1.1-alpha.1 (2026-05-02)
 
 ### ⚠️ Security updates (2 changes)
