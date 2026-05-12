@@ -30,7 +30,7 @@ gem "solid_cache", "~> 1.0"
 gem "stackprof", "~> 0.2.28", require: false
 gem "terminal-table", "~> 4.0"
 gem "tzinfo-data", "~> 1.2026"
-gem "vite_rails", "~> 3.10"
+gem "vite_rails", "~> 3.11"
 gem "warning", "~> 1.5", require: false
 gem "yabeda", "~> 0.16.0"
 gem "yabeda-prometheus", "~> 0.9.1"
