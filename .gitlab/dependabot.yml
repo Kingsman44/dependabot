@@ -23,6 +23,7 @@ update-options:
     exclude:
         - dependabot-gitlab/*
         - gitlab-org/*
+        - dependabot-omnibus
 updates:
   - package-ecosystem: bundler
     directory: /
