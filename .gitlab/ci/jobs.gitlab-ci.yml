@@ -499,7 +499,7 @@ include:
     - *tools_cache
 
 .gitlab_release:
-  image: registry.gitlab.com/dependabot-gitlab/ci-images/glab:1.96
+  image: registry.gitlab.com/dependabot-gitlab/ci-images/glab:1.97
   extends:
     - .ruby_runner
     - .with-release-access-token
