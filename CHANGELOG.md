@@ -1,3 +1,36 @@
+## 6.3.0-alpha.1 (2026-05-15)
+
+### ⚠️ Security updates (1 change)
+
+- [Bump vite from 8.0.10 to 8.0.11](dependabot-gitlab/dependabot@e154e7bb9477c993e066c4c472931cb7debe1eb2) by @dependabot. See merge request dependabot-gitlab/dependabot!4746
+
+### 📦 Dependency updates (6 changes)
+
+- [Bump dependabot-omnibus from 0.375.0 to 0.376.0](dependabot-gitlab/dependabot@9fce8d922502f96f53788cf34ed7346b3a59bb8d) by @dependabot. See merge request dependabot-gitlab/dependabot!4751
+- [Bump vue from 3.5.33 to 3.5.34](dependabot-gitlab/dependabot@3529d76e86d856c79b7ce514137fcfc0f12d34ac) by @dependabot. See merge request dependabot-gitlab/dependabot!4743
+- [Bump vite_rails from 3.10.0 to 3.11.0](dependabot-gitlab/dependabot@9fb6b9d7d3137c5ac5485d32b5a0ed0428a9bec9) by @dependabot. See merge request dependabot-gitlab/dependabot!4742
+- [Bump bootsnap from 1.24.2 to 1.24.3](dependabot-gitlab/dependabot@e1a0c37dd100dc909a64be38f25939f764e508bc) by @dependabot. See merge request dependabot-gitlab/dependabot!4741
+- [Bump vite-plugin-ruby from 5.2.1 to 5.2.2](dependabot-gitlab/dependabot@8796d5fc941e696bbb9807562abeaf7d2fa18a6d) by @dependabot. See merge request dependabot-gitlab/dependabot!4738
+- [Bump @gitlab/svgs from 3.159.0 to 3.160.0](dependabot-gitlab/dependabot@f1fee6a1b8300ebf27b8ea708b3c4e8796b9d69e) by @dependabot. See merge request dependabot-gitlab/dependabot!4737
+
+### 📦🔧 Development dependency updates (3 changes)
+
+- [Bump @types/node from 25.6.0 to 25.6.1](dependabot-gitlab/dependabot@e280fdd3b90887f24528507aefe54e3fb77e2e54) by @dependabot. See merge request dependabot-gitlab/dependabot!4748
+- [Bump @readme/openapi-parser from 6.1.0 to 6.1.1](dependabot-gitlab/dependabot@7d6c251486c726c33314c6dd23cfcb3c37f077bd) by @dependabot. See merge request dependabot-gitlab/dependabot!4747
+- [Bump eslint-plugin-vue from 10.9.0 to 10.9.1](dependabot-gitlab/dependabot@82a0c28d2f2557b4850e6e0b5ef6812fac5aa4ba) by @dependabot. See merge request dependabot-gitlab/dependabot!4739
+
+### 🧰 Maintenance (1 change)
+
+- [Update logging for superseded mr closing](dependabot-gitlab/dependabot@755a66eca848adc3d890aa10f3053bc6557f30f2) by @andrcuns.
+
+### 📄 Documentation updates (1 change)
+
+- [Remove credentials proxy design doc](dependabot-gitlab/dependabot@4727af172461fee4256e74f54b332dd9f1306e4f) by @andrcuns.
+
+### 🚀 Deployment changes (1 change)
+
+- [Update k8s-tools](dependabot-gitlab/dependabot@9cff7553c83e69a862b9523358345dafea4725e2) by @dependabot. See merge request dependabot-gitlab/dependabot!4740
+
 ## 6.2.0-alpha.1 (2026-05-12)
 
 ### ⚠️ Security updates (5 changes)
