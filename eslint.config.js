@@ -28,6 +28,7 @@ export default defineConfig([
     "vitepress/**",
     "docs/.vitepress/cache/**",
     "reports/**",
+    ".mise/**/*",
     // ignore generated files
     "app/frontend/api/**"
   ]),
