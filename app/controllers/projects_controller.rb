@@ -122,7 +122,7 @@ class ProjectsController < ApplicationController
   #
   # @return [Symbol]
   def sort_column
-    SORT_COLUMNS.include?(params[:sort_by]) ? params[:sort_by].to_sym : :name
+    SORT_COLUMNS.include?(params[:sort_by]) ? params.expect(:sort_by).to_sym : :name
   end
 
   # Validated sort direction from params, defaults to asc
