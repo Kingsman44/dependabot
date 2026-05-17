@@ -67,9 +67,12 @@
   - Gemfile
   - Gemfile.lock
 
-.mise_node_changes: &mise_node_changes
-  - mise.toml
+.node_modules_changes: &node_modules_changes
+  - package.json
   - package-lock.json
+
+.mise_tools_changes: &mise_tools_changes
+  - mise.toml
 
 .db_changes: &db_changes
   - db/**/*.rb
@@ -124,18 +127,20 @@
         - Gemfile.lock
     - *mr-regenerate-cache
 
-.rules:cache:tools-node:
+.rules:cache:tools:
   rules:
     - <<: *main
-      changes: *mise_node_changes
+      changes: *mise_tools_changes
     - <<: *mr
-      changes: *mise_node_changes
+      changes: *mise_tools_changes
+    - *mr-regenerate-cache
+
+.rules:cache:node-modules:
+  rules:
+    - <<: *main
+      changes: *node_modules_changes
     - <<: *mr
-      changes:
-        - '**/*.js'
-        - '**/*.ts'
-        - mise.toml
-        - package-lock.json
+      changes: *node_modules_changes
     - *mr-regenerate-cache
 
 .rules:main:

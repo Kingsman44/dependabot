@@ -5,10 +5,6 @@ include:
   - local: .gitlab/ci/deploy/rules.gitlab-ci.yml
   - local: .gitlab/ci/deploy/jobs.gitlab-ci.yml
 
-default:
-  image: registry.gitlab.com/dependabot-gitlab/ci-images/ruby:latest
-  interruptible: true
-
 variables:
   TF_STATE_NAME: production
   TF_ROOT: $CI_PROJECT_DIR/deploy
