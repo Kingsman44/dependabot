@@ -173,17 +173,22 @@ gitlab-sast:
     - .gitlab_sast
     - .rules:sast
   needs: []
+  before_script: []
+  cache: []
 
 dependency-scan:
   extends:
     - .dependency_scan
     - .rules:dependency-scan
   needs: []
+  before_script: []
+  cache: []
 
 container-scan:
   extends:
     - .container_scan
     - .rules:container-scan
+  cache: []
 
 # ======================================================================================================================
 # Test Stage
