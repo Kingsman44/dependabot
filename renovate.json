@@ -87,8 +87,7 @@
     {
       "matchDepNames": [
         "helm",
-        "kubectl",
-        "terraform"
+        "kubectl"
       ],
       "groupName": "k8s-tools",
       "commitBody": "changelog: deploy"

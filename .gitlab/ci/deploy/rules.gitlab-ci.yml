@@ -1,29 +1,16 @@
-# Reusable rules
 .mr: &mr
   if: '$CI_MERGE_REQUEST_IID'
 
 .main: &main
   if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
 
-.manual-deploy: &manual_deploy
-  if: '$MANUAL_DEPLOY == "true"'
-
 .ci_changes: &ci_changes
   - .gitlab/ci/deploy/*
-  - .mise-tasks/deploy/*
-  - .mise-tasks/utils.sh
-
-.tf_changes: &tf_changes
-  - deploy/*.tf
-  - deploy/.terraform.lock.hcl
 
 .agent_changes: &agent_changes
   - deploy/agent/values.yaml
   - .mise-tasks/deploy/update-agent
 
-# ======================================================================================================================
-# Rules
-# ======================================================================================================================
 .rules:update-agent:
   rules:
     - <<: *mr
@@ -32,39 +19,3 @@
       changes: *ci_changes
     - <<: *main
       changes: *agent_changes
-
-.rules:init:
-  rules:
-    - when: always
-
-.rules:build:
-  rules:
-    - <<: *mr
-      changes: *tf_changes
-    - <<: *mr
-      changes: *ci_changes
-
-.rules:static-analysis:
-  rules:
-    - <<: *mr
-      changes: *tf_changes
-    - <<: *mr
-      changes: *ci_changes
-    - <<: *main
-      changes: *tf_changes
-
-.rules:deploy:
-  rules:
-    - *main
-    - <<: *manual_deploy
-      allow_failure: true
-      when: manual
-    - <<: *mr
-      allow_failure: true
-      when: manual
-
-.rules:destroy:
-  rules:
-    - <<: *main
-      when: manual
-      allow_failure: true

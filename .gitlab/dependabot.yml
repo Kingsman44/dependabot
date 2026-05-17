@@ -47,7 +47,7 @@ updates:
         - changelog: dev-dependency
   - package-ecosystem: npm
     directory: /
-  - package-ecosystem: terraform
+  - package-ecosystem: opentofu
     directory: /deploy
     schedule:
       interval: weekly

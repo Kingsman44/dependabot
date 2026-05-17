@@ -1,98 +1,19 @@
-.tf_cache: &tf_cache
-  key:
-    prefix: terraform
-    files:
-      - $TF_ROOT/.terraform.lock.hcl
-  paths:
-    - $TF_ROOT/.terraform
-  policy: pull
-
-.tools_cache: &tools_cache
-  key:
-    prefix: deplopy-mise
-    files: [mise.toml]
-  paths:
-    - $MISE_DATA_DIR
-  policy: pull
-
-.default_before_script: &default_before_script
-  - mise install -j $(nproc) helm kubectl terraform
-  - eval "$(mise activate --shims)"
-
-stages:
-  - static analysis
-  - build
-  - test
-  - deploy
-  - cleanup
-
-default:
-  interruptible: true
-  image: registry.gitlab.com/dependabot-gitlab/ci-images/mise:latest
-  before_script: *default_before_script
-  cache:
-    - *tf_cache
-    - *tools_cache
-
-# ======================================================================================================================
-# Jobs
-# ======================================================================================================================
-.init:
-  stage: .pre
-  script:
-    - mise deploy:terraform init
-  cache:
-    - <<: *tf_cache
-      policy: pull-push
-    - <<: *tools_cache
-      policy: pull-push
-
-.build:
-  stage: build
-  resource_group: $TF_STATE_NAME
-  script:
-    - mise deploy:terraform plan
-    - mise deploy:terraform plan-json
-  artifacts:
-    reports:
-      terraform: $TF_ROOT/plan.json
-
-.fmt:
-  stage: static analysis
-  script:
-    - terraform fmt
-
-.validate:
-  stage: static analysis
-  script:
-    - mise deploy:terraform validate
-
-.deploy:
-  stage: deploy
-  resource_group: $TF_STATE_NAME
-  environment:
-    name: $TF_STATE_NAME
-    url: https://$TF_VAR_dependabot_host
-    on_stop: destroy
-  script:
-    - mise deploy:terraform plan
-    - mise deploy:terraform apply
-  interruptible: false
-
 .update_agent:
   stage: deploy
+  image: registry.gitlab.com/dependabot-gitlab/ci-images/mise:latest
+  interruptible: false
+  variables:
+    MISE_DATA_DIR: $CI_PROJECT_DIR/.mise/mise-data
+    HELM_PLUGINS: $CI_PROJECT_DIR/.mise/mise-data/helm/plugins
+  cache:
+    key:
+      prefix: deploy-mise
+      files: [mise.toml]
+    paths:
+      - $MISE_DATA_DIR
+    policy: pull
+  before_script:
+    - mise install -j $(nproc) helm kubectl
+    - eval "$(mise activate --shims)"
   script:
     - mise deploy:update-agent $GITLAB_AGENT_TOKEN
-  interruptible: false
-
-.destroy:
-  stage: deploy
-  resource_group: $TF_STATE_NAME
-  environment:
-    name: $TF_STATE_NAME
-    action: stop
-  script:
-    - mise deploy:terraform destroy
-  interruptible: false
-  allow_failure: true
-  when: manual
