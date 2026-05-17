@@ -37,10 +37,10 @@ repos:
         args:
           - --tag=~integration
         stages: [pre-push]
-      - id: terraform
-        name: Check Terraform code
-        description: Enforce Terraform style guide
-        entry: terraform fmt
+      - id: tofu-fmt
+        name: Check OpenTofu code
+        description: Enforce OpenTofu style guide
+        entry: tofu fmt
         args: [-write=false, -diff, -check]
         language: system
         types: [terraform]

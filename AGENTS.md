@@ -225,7 +225,7 @@ Pre-commit hooks run automatically (installed via mise/pre-commit):
 - `rubocop` — Ruby style enforcement
 - `eslint` — JavaScript/Vue style enforcement
 - `rspec` — Unit tests (pre-push only, excludes `integration` tag)
-- `terraform fmt` — Terraform formatting check
+- `tofu fmt` — OpenTofu formatting check
 
 ## Key Dependencies
 
