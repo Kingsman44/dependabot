@@ -55,17 +55,9 @@ include:
     POSTGRES_DB: dependabot_test
     DB_HOST: postgres
 
-.activate-shims: &activate-shims eval "$(mise activate --shims)"
-
-.install-all-tools:
-  before_script:
-    - mise install -j $(nproc) node regctl github:codacy/codacy-coverage-reporter
-    - *activate-shims
-
-.install-node-tools:
-  before_script:
-    - mise install -j $(nproc) node
-    - *activate-shims
+.install-mise-tools: &install-mise-tools
+  - eval "mise install -j $(nproc) ${MISE_TOOLS}"
+  - eval "$(mise activate --shims)"
 
 .gem_cache: &gem_cache
   key:
@@ -95,38 +87,36 @@ include:
     - $MISE_DATA_DIR
   policy: pull
 
-.with-mise-tools:
-  before_script:
-    - !reference [.install-all-tools, before_script]
-  cache:
-    <<: *tools_cache
-
 .ruby_runner:
   variables:
     BUNDLE_PATH: vendor/bundle
     BUNDLE_FROZEN: "true"
     BUNDLE_SUPPRESS_INSTALL_USING_MESSAGES: "true"
     BUNDLE_SILENCE_ROOT_WARNING: "true"
+    MISE_TOOLS: "ruby"
   before_script:
+    - !reference [.install-mise-tools]
     - mise ci:install-gems
   cache:
-    <<: *gem_cache
+    - *tools_cache
+    - *gem_cache
 
 .node_runner:
-  extends:
-    - .ruby_runner
-    - .with-mise-tools
+  variables:
+    MISE_TOOLS: "node"
   before_script:
-    - !reference [.install-node-tools, before_script]
+    - !reference [.install-mise-tools]
     - mise ci:install-node-modules
   cache:
     - *tools_cache
     - *node_cache
 
 .node_ruby_runner:
-  extends: .node_runner
+  extends: .ruby_runner
+  variables:
+    MISE_TOOLS: "node ruby"
   before_script:
-    - !reference [.install-node-tools, before_script]
+    - !reference [.install-mise-tools]
     - "mise run -o keep-order ci:install-gems ::: ci:install-node-modules"
   cache:
     - *tools_cache
@@ -177,6 +167,7 @@ include:
     matrix:
       - ARCH: ["arm64", "amd64"]
   retry: 2
+  cache: []
   before_script:
     - "mise run -o keep-order ci:docker-login ::: ci:setup-buildx"
   script:
@@ -211,27 +202,36 @@ include:
   script:
     - echo "Cached ruby gems"
   cache:
-    <<: *gem_cache
-    policy: pull-push
+    - <<: *tools_cache
+      policy: pull
+    - <<: *gem_cache
+      policy: pull-push
 
-.cache_tools_node:
+.cache_npm:
   stage: .pre
-  extends:
-    - .node_runner
-    - .install-all-tools
+  extends: .node_runner
   script:
-    - mise ci:install-node-modules
+    - echo "Cached node_modules"
   cache:
     - <<: *tools_cache
-      policy: pull-push
+      policy: pull
     - <<: *node_cache
+      policy: pull-push
+
+.cache_tools:
+  stage: .pre
+  script:
+    - echo "Cached mise tools"
+  cache:
+    - <<: *tools_cache
       policy: pull-push
 
 .get_playwright_version:
   stage: .pre
-  image: apteno/alpine-jq
+  before_script: []
   script:
     - echo "PLAYWRIGHT_VERSION=$(jq -r '.devDependencies["@playwright/test"] | split(".")[0:2] | join(".")' package.json)" > build.env
+  cache: []
   artifacts:
     reports:
       dotenv: build.env
@@ -448,16 +448,13 @@ include:
   stage: report
   extends: .ruby_runner
   variables:
+    MISE_TOOLS: ruby github:codacy/codacy-coverage-reporter
     MAX_ROWS: 5
     OUTPUT_STYLE: block
     NO_COLOR: 1
   coverage: /Line Coverage.\s+\d+.\d+\%/
   when: always
   allow_failure: true
-  before_script:
-    - mise install github:codacy/codacy-coverage-reporter
-    - *activate-shims
-    - !reference [.ruby_runner, before_script]
   script:
     - bundle exec rake "ci:merge_coverage"
     - |
@@ -481,25 +478,20 @@ include:
 .release_image:
   stage: release
   extends: .ruby_runner
+  variables:
+    MISE_TOOLS: "ruby regctl"
   parallel:
     matrix:
       - IMAGE: docker.io/andrcuns/dependabot-gitlab
       - IMAGE: ghcr.io/dependabot-gitlab/dependabot-gitlab
-  before_script:
-    - mise install regctl
-    - *activate-shims
+  script:
     - echo "$CI_REGISTRY_PASSWORD" | regctl registry login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --pass-stdin
     - echo "$GITHUB_CONTAINER_REGISTRY_PASSWORD" | regctl registry login ghcr.io -u "$GITHUB_CONTAINER_REGISTRY_USER" --pass-stdin
     - echo "$DOCKERHUB_PASSWORD" | regctl registry login docker.io -u "$DOCKERHUB_USERNAME" --pass-stdin
-  script:
     - mise run ci:publish-images "$CURRENT_TAG" "$CI_COMMIT_TAG" "$IMAGE" "$CI_REGISTRY_IMAGE"
   interruptible: false
-  cache:
-    - *gem_cache
-    - *tools_cache
 
 .gitlab_release:
-  image: registry.gitlab.com/dependabot-gitlab/ci-images/glab:1.97
   extends:
     - .ruby_runner
     - .with-release-access-token
@@ -507,6 +499,7 @@ include:
   variables:
     CHANGELOG_FILE: release_notes.md
     RAILS_ENV: production # workaround to skip js runtime check
+    MISE_TOOLS: "ruby gitlab:gitlab-org/cli"
   script:
     - bundle exec rake "release:changelog[$CI_COMMIT_TAG,$CHANGELOG_FILE]"
   release:
@@ -571,3 +564,12 @@ include:
   trigger:
     include: .gitlab/ci/deploy/main.gitlab-ci.yml
     strategy: depend
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Defaults
+#
+default:
+  cache: *tools_cache
+  before_script: *install-mise-tools
+  image: registry.gitlab.com/dependabot-gitlab/ci-images/mise:latest
+  interruptible: true

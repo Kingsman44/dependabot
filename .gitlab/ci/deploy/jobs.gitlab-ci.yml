@@ -15,7 +15,7 @@
     - $MISE_DATA_DIR
   policy: pull
 
-.default_before_script:
+.default_before_script: &default_before_script
   - mise install -j $(nproc) helm kubectl terraform
   - eval "$(mise activate --shims)"
 
@@ -26,12 +26,13 @@ stages:
   - deploy
   - cleanup
 
-cache:
-  - *tf_cache
-  - *tools_cache
-
-before_script:
-  - !reference [.default_before_script]
+default:
+  interruptible: true
+  image: registry.gitlab.com/dependabot-gitlab/ci-images/mise:latest
+  before_script: *default_before_script
+  cache:
+    - *tf_cache
+    - *tools_cache
 
 # ======================================================================================================================
 # Jobs

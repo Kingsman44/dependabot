@@ -1,17 +1,23 @@
 [tools]
-# Main pipeline tools
+ruby = "3.4.8"
 node = "25.9.0"
 regctl = "0.11.4"
 "github:codacy/codacy-coverage-reporter" = "14.1.3"
+"gitlab:gitlab-org/cli" = "1.97.0"
+
 # Deployment pipeline related tools
 helm = "4.2.0"
 kubectl = "1.36.1"
 terraform = "1.15.3"
+
 # Pre-commit hooks
 pre-commit = { version = "4.6.0", postinstall = "mise exec pre-commit -- pre-commit install --install-hooks || true" }
 
 [task_config]
-includes = [
-  ".mise-tasks/tasks.toml",
-  ".mise-tasks",
-]
+includes = [".mise-tasks/tasks.toml", ".mise-tasks"]
+
+[settings.ruby]
+compile = false
+
+[settings.node]
+compile = false

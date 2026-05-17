@@ -40,10 +40,6 @@ workflow:
     - if: $CI_MERGE_REQUEST_IID
     - when: always
 
-default:
-  image: registry.gitlab.com/dependabot-gitlab/ci-images/ruby:latest
-  interruptible: true
-
 variables:
   # App tags
   CURRENT_TAG: ${CI_COMMIT_REF_SLUG}-${CI_COMMIT_SHORT_SHA}
@@ -60,14 +56,16 @@ variables:
   LICENSE_MANAGEMENT_DISABLED: "true"
   CONTAINER_SCANNING_DISABLED: "true"
   # Misc
-  DOCKER_VERSION: "29.5"
+  DOCKER_VERSION: "29.4"
   PLAYWRIGHT_BROWSERS_PATH: $CI_PROJECT_DIR/.local-browsers
+  ARCH: amd64
   # Runner flags
   FF_TIMESTAMPS: "true"
   FF_USE_FASTZIP: "true"
   # Mise related variables
   MISE_DATA_DIR: $CI_PROJECT_DIR/.mise/mise-data
   MISE_AUTO_INSTALL: "false"
+  MISE_TOOLS: "ruby node regctl github:codacy/codacy-coverage-reporter gitlab:gitlab-org/cli"
   # Manual web triggers
   VERSION_COMPONENT: $[[ inputs.semver_component ]]
   MANUAL_DEPLOY: $[[ inputs.manual_deploy ]]
@@ -78,12 +76,17 @@ include:
 # ======================================================================================================================
 # Pre Stage
 # ======================================================================================================================
-cache-tools-node:
+cache-tools:
   extends:
-    - .cache_tools_node
-    - .rules:cache:tools-node
+    - .cache_tools
+    - .rules:cache:tools
 
-cache-ruby:
+cache-npm:
+  extends:
+    - .cache_npm
+    - .rules:cache:node-modules
+
+cache-gems:
   extends:
     - .cache_ruby
     - .rules:cache:ruby
