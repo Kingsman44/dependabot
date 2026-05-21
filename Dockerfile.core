@@ -1,7 +1,7 @@
 #syntax=docker/dockerfile:1.24-labs
 
 ARG BASE_IMAGE=registry.gitlab.com/dependabot-gitlab/core-images/core:latest
-ARG DOCKER_VERSION=29.5.0
+ARG DOCKER_VERSION=29.5.1
 
 FROM docker:${DOCKER_VERSION}-cli AS docker
 FROM ${BASE_IMAGE} AS core
