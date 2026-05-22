@@ -526,6 +526,8 @@ include:
 .publish_docs:
   stage: release
   image: eeacms/rsync:3.0
+  before_script: []
+  cache: []
   script:
     - rsync -ravh --delete vitepress/ public/
   interruptible: false
