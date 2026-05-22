@@ -1,3 +1,26 @@
+## 6.4.1-alpha.1 (2026-05-22)
+
+### 📦 Dependency updates (4 changes)
+
+- [Bump docker from 29.1.3-dind to 29.5.2-dind](dependabot-gitlab/dependabot@258c353b913ccbd700cd13beaa06dd81f93e44e1) by @dependabot. See merge request dependabot-gitlab/dependabot!4787
+- [Bump postgres from 18.1 to 18.4](dependabot-gitlab/dependabot@077b38071d76a384155405cb0b4871463b26de04) by @dependabot. See merge request dependabot-gitlab/dependabot!4786
+- [Bump andrcuns/dependabot-proxy in /config/configs/proxy](dependabot-gitlab/dependabot@52d03aaa67292ce9fccb2a79c73a046ef27936c6) by @dependabot. See merge request dependabot-gitlab/dependabot!4785
+- [Update docker Docker tag to v29.5.1](dependabot-gitlab/dependabot@34d4b51cf77aa54ec9343653cc218d3c86aff293) by @dependabot. See merge request dependabot-gitlab/dependabot!4776
+
+### 📦🔧 Development dependency updates (1 change)
+
+- [Bump rubocop from 1.86.1 to 1.86.2](dependabot-gitlab/dependabot@dd7d3cca67fe036031de90f7f3293706037ad267) by @dependabot. See merge request dependabot-gitlab/dependabot!4784
+
+### 🔧 CI changes (3 changes)
+
+- [Fix publish docs job](dependabot-gitlab/dependabot@ea7ffb4c7bd2c20115d0c0705c550f0b021ebd12) by @andrcuns. See merge request dependabot-gitlab/dependabot!4789
+- [Add missing release creation command](dependabot-gitlab/dependabot@6c6d811cddccdacee32b4d9ed8c8b918bd736463) by @andrcuns. See merge request dependabot-gitlab/dependabot!4788
+- [Update docker Docker tag to v29.5](dependabot-gitlab/dependabot@e2fadd3396a4621c75b2c247d053c32e0f96ef04) by @dependabot. See merge request dependabot-gitlab/dependabot!4765
+
+### 📄 Documentation updates (1 change)
+
+- [Update standalone docs with added description and preconditions section](dependabot-gitlab/dependabot@d04aed5472b1dfc6ffc43494b9d2da2a60ccc629) by @andrcuns. See merge request dependabot-gitlab/dependabot!4783
+
 ## 6.4.0-alpha.1 (2026-05-21)
 
 ### ⚠️ Security updates (2 changes)
