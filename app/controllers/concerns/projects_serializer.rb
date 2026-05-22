@@ -48,8 +48,8 @@ module ProjectsSerializer
       enabled: project.enabled,
       last_run_status: project.last_run_status,
       jobs: project.update_jobs
-            .order(directory: :asc, package_ecosystem: :asc)
-            .map { |job| serialize_job(job, project) }
+                   .order(directory: :asc, package_ecosystem: :asc)
+                   .map { |job| serialize_job(job, project) }
     }
   end
 
