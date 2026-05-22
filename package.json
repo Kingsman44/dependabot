@@ -30,7 +30,7 @@
     "@gitlab/ui": "^134.0.0",
     "@js-from-routes/client": "^1.0.4",
     "@tailwindcss/vite": "^4.3.0",
-    "@vitejs/plugin-vue": "^6.0.6",
+    "@vitejs/plugin-vue": "^6.0.7",
     "tailwindcss": "^4.3.0",
     "vite": "^8.0.13",
     "vite-plugin-ruby": "^5.2.2",
