@@ -502,7 +502,7 @@ include:
     MISE_TOOLS: "ruby gitlab:gitlab-org/cli"
   script:
     - bundle exec rake "release:changelog[$CI_COMMIT_TAG,$CHANGELOG_FILE]"
-    - glab release create "$CI_COMMIT_TAG" --notes-files "$CHANGELOG_FILE"
+    - glab release create "$CI_COMMIT_TAG" --notes-file "$CHANGELOG_FILE"
   interruptible: false
 
 .update_chart:
