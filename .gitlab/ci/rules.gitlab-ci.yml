@@ -108,6 +108,9 @@
 .standalone_pipeline_changes: &standalone_pipeline_changes
   - .gitlab/ci/standalone/*
 
+.proxy_image_changes: &proxy_image_changes
+  - config/configs/proxy
+
 # ======================================================================================================================
 # Rules
 # ======================================================================================================================
@@ -166,6 +169,8 @@
         LATEST_TAG: latest
     - <<: *mr
       changes: *standalone_pipeline_changes
+    - <<: *mr
+      changes: *proxy_image_changes
     - *mr-build-arm-images
 
 # ---------------------------------------------------------------------------------------------
