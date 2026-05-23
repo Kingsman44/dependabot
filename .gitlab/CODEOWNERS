@@ -9,3 +9,4 @@ docker-compose.yml @dependabot
 deploy/*.tf @dependabot
 deploy/.terraform.lock.hcl @dependabot
 deploy/agent/ @dependabot
+config/configs/proxy/values.yaml @dependabot
