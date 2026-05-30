@@ -1,0 +1,34 @@
+{
+  "data": {
+    "dependencies": [
+      {
+        "name": "rails",
+        "previous-version": "7.0.0",
+        "requirements": [
+          { "file": "Gemfile", "requirement": "~> 7.1.0", "groups": [], "source": null }
+        ],
+        "previous-requirements": [
+          { "file": "Gemfile", "requirement": "~> 7.0.0", "groups": [], "source": null }
+        ],
+        "directory": "/",
+        "version": "7.1.0"
+      }
+    ],
+    "updated-dependency-files": [
+      {
+        "name": "Gemfile",
+        "content": "source 'https://rubygems.org'\ngem 'rails', '~> 7.1.0'\n",
+        "directory": "/",
+        "type": "file",
+        "support_file": false,
+        "content_encoding": "utf-8",
+        "deleted": false,
+        "operation": "update"
+      }
+    ],
+    "base-commit-sha": "base-sha",
+    "commit-message": "Bump rails from 7.0.0 to 7.1.0",
+    "pr-title": "Bump rails from 7.0.0 to 7.1.0",
+    "pr-body": "Updates rails from 7.0.0 to 7.1.0."
+  }
+}
