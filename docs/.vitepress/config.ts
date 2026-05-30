@@ -112,7 +112,10 @@ export default defineConfig({
       {
         text: "Diagrams",
         collapsed: false,
-        items: [{ text: "Upstream updater instrumentation", link: "/diagrams/upstream-updater-instrumentation.html" }]
+        items: [
+          { text: "Current updater flow", link: "/diagrams/current-updater-flow.html" },
+          { text: "Upstream updater instrumentation", link: "/diagrams/upstream-updater-instrumentation.html" }
+        ]
       },
       {
         text: "Development",
