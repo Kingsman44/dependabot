@@ -2,141 +2,12 @@
 
 require "dependabot/pull_request_updater"
 
-Dependabot.logger = CustomLogger.logger(source: "dependabot-core", logdev: :file)
-
-module SharedHelpersPatch
-  def run_helper_subprocess(**kwargs)
-    command = JSON.pretty_generate({
-      cmd: kwargs[:command],
-      function: kwargs[:function],
-      args: convert_args(kwargs[:args])
-    }.compact)
-    ApplicationHelper.log(:debug, "Performing native helper command:\n#{command}", tags: ["core"])
-    super(**kwargs.merge({ args: convert_args(kwargs[:args], sanitize: false) })).tap do |result|
-      ApplicationHelper.log(:debug, "Native helper command finished successfully, result:\n'#{result}'", tags: ["core"])
-    end
-  rescue ::Dependabot::SharedHelpers::HelperSubprocessFailed => e
-    log_helper_error(e.error_context)
-    raise e
-  end
-
-  # Log helper result
-  #
-  # @param [Hash] error_context
-  # @return [void]
-  def log_helper_error(error_context)
-    debug_message = error_context.merge({ args: convert_args(error_context[:args]) })
-
-    ApplicationHelper.log(
-      :warn,
-      "Native helper command failed:\n#{JSON.pretty_generate(debug_message)}", tags: ["core"]
-    )
-  rescue StandardError => e
-    ApplicationHelper.log(:error, "Attempted to log core helper subprocess result, but failed: #{e}", tags: ["core"])
-  end
-
-  # Convert credentials objects to hash and optionally sanitize sensitive field for log output
-  #
-  # @param [Object] args
-  # @param [Boolean] sanitize
-  # @return [Object]
-  def convert_args(args, sanitize: true)
-    credentials_hash = args.is_a?(Hash) && args[:credentials]
-
-    return args unless credentials_hash || args.is_a?(Array)
-    return args.merge({ credentials: credentials_to_hash(args[:credentials], sanitize: sanitize) }) if credentials_hash
-
-    args.map do |arg|
-      next arg unless arg_is_credential?(arg)
-
-      credentials_to_hash(arg, sanitize: sanitize)
-    end
-  end
-
-  # Check if arg is a credential
-  #
-  # @param [Object] arg
-  # @return [Boolean]
-  def arg_is_credential?(arg)
-    arg.is_a?(Array) && arg.any? do |item|
-      item.is_a?(Dependabot::Credential) || (item.is_a?(Hash) && ::Registries::AUTH_FIELDS.any? do |key|
-        item.key?(key)
-      end)
-    end
-  end
-
-  # Convert credentials to hash
-  #
-  # @param [Array] credentials
-  # @param [Boolean] sanitize
-  # @return [Array]
-  def credentials_to_hash(credentials, sanitize: true)
-    credentials.map do |cred|
-      cred_hash = cred.to_h
-      next cred_hash unless sanitize
-
-      sanitize_credentials(cred_hash)
-    end
-  end
-
-  # Sanitize sensitive fields in credentials hash
-  #
-  # @param [Hash] credentials_hash
-  # @return [Hash]
-  def sanitize_credentials(credentials_hash)
-    credentials_hash.each_with_object({}) do |(key, value), hsh|
-      next hsh[key] = value unless ::Registries::AUTH_FIELDS.any?(key)
-      next hsh[key] = sanitize_registry(value) if key == ::Registries::REGISTRY_FIELD
-
-      hsh[key] = "*****"
-    end
-  end
-
-  # Replace sensitive part in registry url
-  #
-  # @param [String] registry
-  # @return [String]
-  def sanitize_registry(registry)
-    return registry unless registry.match?(/.+:.+@.+/)
-
-    registry.gsub(/:.+@/, ":*****@")
-  end
-end
-
 # Dependabot patches
 #
 module Dependabot
-  # monkey patch method visibility until https://github.com/dependabot/dependabot-core/pull/12719 is released
   module Docker
     class FileFetcher
       public :fetch_files
-    end
-  end
-
-  module Composer
-    class UpdateChecker
-      class LatestVersionFinder
-        protected :fetch_latest_version
-        protected :fetch_lowest_security_fix_version
-      end
-    end
-  end
-
-  module Gradle
-    class UpdateChecker
-      class RequirementsUpdater
-        public :version_class
-        public :requirement_class
-      end
-    end
-  end
-
-  module Maven
-    class UpdateChecker
-      class RequirementsUpdater
-        public :version_class
-        public :requirement_class
-      end
     end
   end
 
@@ -148,14 +19,6 @@ module Dependabot
       def commit_being_updated
         Struct.new(:title).new(old_commit)
       end
-    end
-  end
-
-  # Log dependabot helpers output to debug level
-  #
-  module SharedHelpers
-    class << self
-      prepend ::SharedHelpersPatch
     end
   end
 

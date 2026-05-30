@@ -2,16 +2,34 @@
 
 module Dependabot
   class DependencySnapshot
-    # @param [Dependabot::MultiDirFileFetcher] multi_dir_file_fetcher
-    # @param [String] repo_contents_path
-    # @param [Hash] config_entry
-    # @param [Array<Hash>] credentials
-    def initialize(multi_dir_file_fetcher:, repo_contents_path:, config_entry:, credentials:)
-      @multi_dir_file_fetcher = multi_dir_file_fetcher
-      @repo_contents_path = repo_contents_path
-      @config_entry = config_entry
-      @credentials = credentials
-      @dependency_name = dependency_name
+    # @param entries [Array<Hash>]
+    def initialize(entries:)
+      @entries = entries
+    end
+
+    attr_reader :entries
+
+    # @return [Array<String>]
+    def dependency_names
+      dependencies.map(&:name).uniq
+    end
+
+    # @return [Array<Dependabot::Dependency>]
+    def dependencies
+      entries.flat_map { |entry| entry.fetch(:dependencies) }
+    end
+
+    # @return [Hash<String, Array<Dependabot::Dependency>>]
+    def dependencies_by_name
+      @dependencies_by_name ||= dependencies.group_by { |dependency| normalized_name(dependency.name) }
+    end
+
+    private
+
+    # @param name [String]
+    # @return [String]
+    def normalized_name(name)
+      name.to_s.downcase
     end
   end
 end
