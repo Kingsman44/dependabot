@@ -8,7 +8,7 @@ RSpec.shared_context "with rake helper" do
   let(:task_name) { self.class.description }
 
   before(:all) do
-    Rails.application.load_tasks
+    Rails.application.load_tasks unless Rake::Task.task_defined?("dependabot:validate")
   end
 
   after do
