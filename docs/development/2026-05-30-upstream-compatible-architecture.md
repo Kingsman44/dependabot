@@ -13,6 +13,7 @@
 ## Source design
 
 - Design doc: `docs/development/2026-05-27-upstream-compatible-architecture-design.md`
+- Grouped-update scout research: `scout/grouped-updates-research.md`
 - Scope: full replace of update execution; `/api/v2`, Vue frontend, webhook payloads, and `.dependabot.yml` parsing stay public-compatible.
 - Implementation shape: one big-bang refactor branch. No runtime cutover flag; old update execution code is removed in the same refactor before validation.
 
@@ -23,6 +24,7 @@
 3. Use `Internal::API` constant, not `Internal::Api`, to match current `V2::API` naming.
 4. Preserve current `VulnerabilityUpdateJob` as the GitHub Advisory DB sync until the cleanup task proves no code path reads local `Vulnerability` rows. New update execution lives in `UpdateRunnerJob`.
 5. No cutover flag. Do not add any runtime flow-selection config; once `UpdateRunnerJob` is rewritten, it uses the upstream flow unconditionally.
+6. Grouped updates are first-class. Persist group identity and structured dependency sets so normal group creation, separate group refresh jobs, and close/update callbacks can follow upstream matching rules.
 
 ## File map
 
@@ -30,12 +32,16 @@
 
 - Create: `db/migrate/20260530090000_add_upstream_callback_fields_to_update_runs.rb`
 - Create: `db/migrate/20260530090001_create_update_warnings.rb`
+- Create: `db/migrate/20260530090002_add_grouped_update_fields_to_merge_requests.rb`
 - Modify: `app/models/update/run.rb`
 - Create: `app/models/update/warning.rb`
+- Modify: `app/models/merge_request.rb`
 - Modify: `spec/factories/update_run.rb`
 - Create: `spec/factories/update_warning.rb`
+- Modify: `spec/factories/merge_request.rb`
 - Modify: `spec/models/update/run_spec.rb`
 - Create: `spec/models/update/warning_spec.rb`
+- Modify: `spec/models/merge_request_spec.rb`
 - Create: `app/services/updater/run_store.rb`
 - Create: `app/services/updater/run_store/persistent.rb`
 - Create: `app/services/updater/run_store/in_memory.rb`
@@ -97,6 +103,10 @@
 - Create: `spec/fixtures/updater/callbacks/create_pull_request.json`
 - Create: `spec/fixtures/updater/callbacks/update_pull_request.json`
 - Create: `spec/fixtures/updater/callbacks/close_pull_request.json`
+- Create: `spec/fixtures/updater/callbacks/grouped_create_pull_request.json`
+- Create: `spec/fixtures/updater/callbacks/grouped_update_pull_request.json`
+- Create: `spec/fixtures/updater/callbacks/nuget_grouped_update_pull_request.json`
+- Create: `spec/fixtures/updater/callbacks/grouped_close_pull_request.json`
 - Create: `spec/services/updater/callbacks/*_spec.rb`
 - Create: `spec/services/gitlab/mr/*_spec.rb`
 
@@ -111,6 +121,7 @@
 - Modify: `app/jobs/update_runner_job.rb`
 - Modify: `app/jobs/mr/update_job.rb`
 - Modify: `app/jobs/mr/recreate_job.rb`
+- Create: `app/services/updater/grouped_refresh_scheduler.rb`
 - Create: `app/jobs/post_update_hooks_job.rb`
 - Create: `app/services/updater/callback_server.rb`
 - Create: `app/services/updater/post_update/vulnerability_issue_creation.rb`
@@ -120,6 +131,7 @@
 - Modify: `spec/jobs/update_runner_job_spec.rb`
 - Modify: `spec/jobs/mr/update_job_spec.rb`
 - Modify: `spec/jobs/mr/recreate_job_spec.rb`
+- Create: `spec/services/updater/grouped_refresh_scheduler_spec.rb`
 - Create: `spec/jobs/post_update_hooks_job_spec.rb`
 - Create: `spec/services/updater/callback_server_spec.rb`
 - Delete during old-code cleanup: old `Dependabot::Update::*`, `Dependabot::Files::*`, `Dependabot::MergeRequest::*`, and `Job::Triggers::*` specs listed in Task 15.
@@ -132,12 +144,16 @@
 
 - Create: `db/migrate/20260530090000_add_upstream_callback_fields_to_update_runs.rb`
 - Create: `db/migrate/20260530090001_create_update_warnings.rb`
+- Create: `db/migrate/20260530090002_add_grouped_update_fields_to_merge_requests.rb`
 - Modify: `app/models/update/run.rb`
 - Create: `app/models/update/warning.rb`
+- Modify: `app/models/merge_request.rb`
 - Modify: `spec/factories/update_run.rb`
 - Create: `spec/factories/update_warning.rb`
+- Modify: `spec/factories/merge_request.rb`
 - Modify: `spec/models/update/run_spec.rb`
 - Create: `spec/models/update/warning_spec.rb`
+- Modify: `spec/models/merge_request_spec.rb`
 
 - [ ] **Step 1: Write failing model specs**
 
@@ -152,6 +168,9 @@ describe Update::Run, type: :model do
   it "supports upstream callback persistence fields", :aggregate_failures do
     expect(run).to be_running
     expect(run.job_token).to eq("secret-token")
+    expect(run.dependency_names).to eq([])
+    expect(run.dependency_group_to_refresh).to be_nil
+    expect(run.security_updates_only).to be(false)
     expect(run.ecosystem_versions).to eq({})
     expect(run.ecosystem_meta).to eq({})
     expect(run.cooldown_meta).to eq({})
@@ -185,15 +204,40 @@ describe Update::Warning, type: :model do
 end
 ```
 
+Add grouped MR persistence coverage to `spec/models/merge_request_spec.rb`.
+
+```ruby
+# frozen_string_literal: true
+
+describe MergeRequest, type: :model do
+  it "persists grouped update identity and dependency changes", :aggregate_failures do
+    dependency_changes = [
+      { "name" => "rails", "version" => "8.1.0", "previous-version" => "8.0.0", "directory" => "/" },
+      { "name" => "rack", "version" => "3.2.0", "previous-version" => "3.1.0", "directory" => "/" }
+    ]
+    merge_request = create(
+      :merge_request,
+      main_dependency: "production-minor-patch",
+      dependency_group_name: "production-minor-patch",
+      dependency_changes: dependency_changes
+    )
+
+    expect(merge_request.dependency_group_name).to eq("production-minor-patch")
+    expect(merge_request.dependency_changes).to eq(dependency_changes)
+    expect(merge_request.dependency_names).to eq(%w[rails rack])
+  end
+end
+```
+
 - [ ] **Step 2: Run specs and verify failure**
 
 Run:
 
 ```bash
-bundle exec rspec spec/models/update/run_spec.rb spec/models/update/warning_spec.rb
+bundle exec rspec spec/models/update/run_spec.rb spec/models/update/warning_spec.rb spec/models/merge_request_spec.rb
 ```
 
-Expected: fail because columns and `Update::Warning` do not exist.
+Expected: fail because columns, `Update::Warning`, and grouped MR helpers do not exist.
 
 - [ ] **Step 3: Add migrations**
 
@@ -207,6 +251,9 @@ class AddUpstreamCallbackFieldsToUpdateRuns < ActiveRecord::Migration[8.1]
     change_table :update_runs, bulk: true do |t|
       t.string :job_token
       t.string :base_commit_sha
+      t.text :dependency_names, array: true, default: [], null: false
+      t.string :dependency_group_to_refresh
+      t.boolean :security_updates_only, default: false, null: false
       t.jsonb :ecosystem_versions, default: {}, null: false
       t.jsonb :ecosystem_meta, default: {}, null: false
       t.jsonb :cooldown_meta, default: {}, null: false
@@ -228,6 +275,22 @@ class CreateUpdateWarnings < ActiveRecord::Migration[8.1]
       t.string :warn_title, null: false
       t.text :warn_description, null: false
       t.timestamps
+    end
+  end
+end
+```
+
+Create `db/migrate/20260530090002_add_grouped_update_fields_to_merge_requests.rb`.
+
+```ruby
+# frozen_string_literal: true
+
+class AddGroupedUpdateFieldsToMergeRequests < ActiveRecord::Migration[8.1]
+  def change
+    change_table :merge_requests, bulk: true do |t|
+      t.string :dependency_group_name
+      t.jsonb :dependency_changes, default: [], null: false
+      t.index %i[project_id dependency_group_name state], name: "idx_mrs_on_project_group_state"
     end
   end
 end
@@ -255,6 +318,7 @@ STATUSES = {
 encrypts :job_token, deterministic: false
 
 enum :status, STATUSES, validate: true
+array_attribute :dependency_names, :string, default: []
 
 has_many :warnings, dependent: :destroy, foreign_key: :update_run_id, inverse_of: :run
 ```
@@ -300,13 +364,30 @@ FactoryBot.define do
 end
 ```
 
+Update `app/models/merge_request.rb` with a helper used by job-json reconstruction.
+
+```ruby
+def dependency_names
+  dependency_changes.pluck("name")
+end
+```
+
+Update `spec/factories/merge_request.rb` defaults.
+
+```ruby
+dependency_group_name { nil }
+dependency_changes do
+  [{ "name" => main_dependency, "version" => update_to, "previous-version" => update_from, "directory" => directory }]
+end
+```
+
 - [ ] **Step 5: Run migration and specs**
 
 Run:
 
 ```bash
 bundle exec rails db:migrate db:schema:dump
-bundle exec rspec spec/models/update/run_spec.rb spec/models/update/warning_spec.rb
+bundle exec rspec spec/models/update/run_spec.rb spec/models/update/warning_spec.rb spec/models/merge_request_spec.rb
 ```
 
 Expected: all examples pass.
@@ -315,10 +396,11 @@ Expected: all examples pass.
 
 ```bash
 git add db/migrate/20260530090000_add_upstream_callback_fields_to_update_runs.rb \
-  db/migrate/20260530090001_create_update_warnings.rb db/schema.rb \
-  app/models/update/run.rb app/models/update/warning.rb \
-  spec/factories/update_run.rb spec/factories/update_warning.rb \
-  spec/models/update/run_spec.rb spec/models/update/warning_spec.rb
+  db/migrate/20260530090001_create_update_warnings.rb \
+  db/migrate/20260530090002_add_grouped_update_fields_to_merge_requests.rb db/schema.rb \
+  app/models/update/run.rb app/models/update/warning.rb app/models/merge_request.rb \
+  spec/factories/update_run.rb spec/factories/update_warning.rb spec/factories/merge_request.rb \
+  spec/models/update/run_spec.rb spec/models/update/warning_spec.rb spec/models/merge_request_spec.rb
 git commit -m "feat: add updater callback run persistence"
 ```
 
@@ -348,10 +430,17 @@ RSpec.shared_examples "updater run store" do
   let(:update_job) { create(:update_job) }
 
   it "creates, finds, verifies, finalizes, and rejects finalized tokens", :aggregate_failures do
-    run = store.create_run!(update_job: update_job)
+    run = store.create_run!(
+      update_job: update_job,
+      dependency_names: %w[rails rack],
+      dependency_group_to_refresh: "production-minor-patch",
+      security_updates_only: false
+    )
     token = Updater::JobTokenIssuer.call(run_store: store, run: run)
 
     expect(store.find(run.id)).to be_present
+    expect(run.dependency_names).to eq(%w[rails rack])
+    expect(run.dependency_group_to_refresh).to eq("production-minor-patch")
     expect(store.verify_token(run, token)).to be(true)
 
     store.finalize_run!(run, base_commit_sha: "abc123", status: Update::Run::SUCCESS)
@@ -485,8 +574,21 @@ Create `app/services/updater/run_store/persistent.rb` with these exact method na
 module Updater
   module RunStore
     class Persistent
-      def create_run!(update_job:, started_at: Time.zone.now)
-        Update::Run.create!(job: update_job, status: Update::Run::RUNNING, created_at: started_at)
+      def create_run!(
+        update_job:,
+        dependency_names: [],
+        dependency_group_to_refresh: nil,
+        security_updates_only: false,
+        started_at: Time.zone.now
+      )
+        Update::Run.create!(
+          job: update_job,
+          status: Update::Run::RUNNING,
+          created_at: started_at,
+          dependency_names: dependency_names,
+          dependency_group_to_refresh: dependency_group_to_refresh,
+          security_updates_only: security_updates_only
+        )
       end
 
       def find(job_id)
@@ -553,7 +655,7 @@ end
 
 - [ ] **Step 5: Implement in-memory backend**
 
-Create `app/services/updater/run_store/in_memory.rb`. The struct must expose `id`, `job`, `status`, `job_token`, `base_commit_sha`, `ecosystem_versions`, `ecosystem_meta`, `cooldown_meta`, `failures`, `warnings`, `merge_requests`, `finished_at`, and `project_name`.
+Create `app/services/updater/run_store/in_memory.rb`. The struct must expose `id`, `job`, `status`, `job_token`, `base_commit_sha`, `dependency_names`, `dependency_group_to_refresh`, `security_updates_only`, `ecosystem_versions`, `ecosystem_meta`, `cooldown_meta`, `failures`, `warnings`, `merge_requests`, `finished_at`, and `project_name`.
 
 - [ ] **Step 6: Run run-store specs**
 
@@ -890,7 +992,7 @@ expect(job_json).to include(
 )
 ```
 
-Add separate examples for credentials, registries, groups, cooldown, security advisories, `recreate_for`, existing pull requests, and `security_updates_only`.
+Add separate examples for credentials, registries, groups, cooldown, security advisories, single-MR refresh, grouped-MR refresh, existing ungrouped pull requests, existing grouped pull requests, and `security_updates_only`. Group specs must assert `dependency-groups`, `existing-group-pull-requests`, `dependency-group-to-refresh`, and persisted dependency names.
 
 - [ ] **Step 3: Run builder specs and verify failure**
 
@@ -924,8 +1026,8 @@ module Updater
     attr_reader :context
 
     delegate :project, :update_job, :config_entry, :credentials, :security_advisories,
-             :existing_pull_requests, :existing_group_pull_requests, :recreate_for,
-             :security_updates_only?, to: :context
+             :existing_pull_requests, :existing_group_pull_requests, :dependency_names,
+             :dependency_group_to_refresh, :security_updates_only?, to: :context
 
     def job
       {
@@ -937,6 +1039,7 @@ module Updater
         "dependency-groups" => dependency_groups,
         "existing-pull-requests" => existing_pull_requests,
         "existing-group-pull-requests" => existing_group_pull_requests,
+        "dependency-group-to-refresh" => dependency_group_to_refresh,
         "experiments" => Experiments::FEATURES,
         "ignore-conditions" => ignore_conditions,
         "max-updater-run-time" => 2700,
@@ -946,7 +1049,7 @@ module Updater
         "security-advisories" => security_advisories,
         "security-updates-only" => security_updates_only?,
         "source" => source,
-        "updating-a-pull-request" => recreate_for.present?,
+        "updating-a-pull-request" => dependency_names.present? || dependency_group_to_refresh.present?,
         "vendor-dependencies" => config_entry[:vendor]
       }
     end
@@ -958,11 +1061,14 @@ Fill private helpers in the same file with tested conversions:
 
 - `allowed_updates`: stringify `allow` entries and convert underscores to hyphens.
 - `ignore_conditions`: expand each ignored version into `version-requirement`; keep `update-types` arrays.
-- `dependency_groups`: convert configured groups into upstream `dependency-groups` array.
+- `dependency_groups`: convert configured groups into upstream `{ "name", "rules", "applies-to" }` entries and preserve `patterns`, `exclude-patterns`, `dependency-type`, `update-types`, and `group-by`.
 - `source`: include GitLab provider, hostname, API endpoint, repo, branch, directory, and directories when present.
-- `dependencies`: `[recreate_for]` when a merge request recreation is requested, otherwise `nil`.
-- `existing_pull_requests`: map open `MergeRequest` rows to upstream `dependency-name`, `dependency-version`, and `directory` entries.
+- `dependencies`: return persisted package names for refresh jobs, otherwise `nil`.
+- `dependency_group_to_refresh`: return the grouped MR's persisted `dependency_group_name` only for grouped refresh jobs.
+- `existing_pull_requests`: map open ungrouped `MergeRequest` rows to upstream dependency arrays.
+- `existing_group_pull_requests`: map open grouped rows to `{ "dependency-group-name", "dependencies" }`, with `directory` on every dependency when known.
 - `security_advisories`: map active `Vulnerability` rows from `Github::Vulnerabilities::LocalStore` into `dependency-name`, `affected-versions`, `patched-versions`, and `unaffected-versions` hashes.
+- `multi-ecosystem-update`: omit unless a later feature explicitly implements multi-ecosystem orchestration.
 
 - [ ] **Step 5: Run builder specs**
 
@@ -998,7 +1104,7 @@ git commit -m "feat: build upstream updater job json"
 
 - [ ] **Step 1: Write failing specs for context resolution**
 
-`ServiceContext` spec creates an `Update::Run` and expects `config_entry` to come from `run.job.project.configuration.entry(name: run.job.name, package_ecosystem: run.job.package_ecosystem, directory: run.job.directory)`.
+`ServiceContext` spec creates an `Update::Run` with `dependency_names` and `dependency_group_to_refresh`, expects `config_entry` to come from `run.job.project.configuration.entry(name: run.job.name, package_ecosystem: run.job.package_ecosystem, directory: run.job.directory)`, and expects context readers to expose the run refresh fields for `JobJsonBuilder`.
 
 `StandaloneContext` spec sets these environment variables and expects a fetched project config entry:
 
@@ -1252,6 +1358,10 @@ git commit -m "feat: prepare upstream updater container entrypoint"
 - Create: `spec/fixtures/updater/callbacks/create_pull_request.json`
 - Create: `spec/fixtures/updater/callbacks/update_pull_request.json`
 - Create: `spec/fixtures/updater/callbacks/close_pull_request.json`
+- Create: `spec/fixtures/updater/callbacks/grouped_create_pull_request.json`
+- Create: `spec/fixtures/updater/callbacks/grouped_update_pull_request.json`
+- Create: `spec/fixtures/updater/callbacks/nuget_grouped_update_pull_request.json`
+- Create: `spec/fixtures/updater/callbacks/grouped_close_pull_request.json`
 - Create: `spec/services/gitlab/mr/change_spec.rb`
 - Create: `spec/services/gitlab/mr/create_from_change_spec.rb`
 - Create: `spec/services/gitlab/mr/update_from_change_spec.rb`
@@ -1259,7 +1369,7 @@ git commit -m "feat: prepare upstream updater container entrypoint"
 
 - [ ] **Step 1: Capture callback fixtures**
 
-Create fixture JSON files matching upstream `Dependabot::ApiClient#create_pull_request_data`, `update_pull_request`, and `close_pull_request` payloads. Each fixture must include a top-level `data` object with kebab-case fields.
+Create fixture JSON files matching upstream `Dependabot::ApiClient#create_pull_request_data`, `update_pull_request`, and `close_pull_request` payloads. Each fixture must include a top-level `data` object with kebab-case fields. Include grouped fixtures for Ruby create (`dependency-group` present), Ruby grouped update (`dependency-group` absent), NuGet grouped update (`dependency-group` present), and close reasons `dependency_group_empty` and `dependencies_changed`.
 
 - [ ] **Step 2: Write failing adapter specs**
 
@@ -1273,21 +1383,24 @@ change.commit_message
 change.pr_title
 change.pr_body
 change.dependency_group
+change.dependency_group_name
+change.grouped?
+change.dependency_names
 change.main_dependency
 change.previous_versions
 change.current_versions
 change.directory
 ```
 
-The spec must assert `main_dependency` uses the first dependency name for single updates and the dependency group name for grouped updates.
+The spec must assert `main_dependency` uses the first dependency name for single updates and the dependency group name for grouped updates. It must also assert update payloads without versions keep `previous_versions` and `current_versions` nil until `UpdateFromChange` merges existing MR metadata.
 
 - [ ] **Step 3: Write failing service specs**
 
 For `CreateFromChange`, mock `Gitlab::Client` and assert calls for branch creation, commit creation, MR creation, DB persistence, severity label creation, auto-approve, auto-merge, and unsubscribe when configured. Use current `Dependabot::MergeRequest::CreateService` specs as the parity source.
 
-For `UpdateFromChange`, assert existing branch commit update, MR title/body update, and DB metadata update.
+For `UpdateFromChange`, assert existing branch commit update, MR title/body update, and DB metadata update. Add grouped examples where the target MR is found from `dependency_group_name` and persisted dependency set, not only `main_dependency`.
 
-For `Close`, assert GitLab MR close, branch removal, DB row close, and idempotent no-op when the row is already closed.
+For `Close`, assert GitLab MR close, branch removal, DB row close, and idempotent no-op when the row is already closed. Add grouped examples for `dependency_group_empty` and `dependencies_changed`.
 
 - [ ] **Step 4: Implement `Gitlab::Mr::Change`**
 
@@ -1295,11 +1408,11 @@ Create a focused value object that stores normalized payload and current run con
 
 - [ ] **Step 5: Implement branch naming**
 
-Create `Gitlab::Mr::BranchName.call(change:, config_entry:)`. Use configured `branch_name_prefix`, `branch_name_separator`, and `branch_name_max_length`. Preserve current branch examples from existing specs. Fail loudly with `Gitlab::Mr::ApiError` if a computed name is blank.
+Create `Gitlab::Mr::BranchName.call(change:, config_entry:)`. Use configured `branch_name_prefix`, `branch_name_separator`, and `branch_name_max_length`. Preserve current branch examples from existing specs. For grouped changes, implement upstream digest behavior: sort dependency `name-version` entries, include removed markers, MD5 the joined string, and append the first 10 hex chars to the group branch suffix. Specs must prove changed target versions produce a different branch. Fail loudly with `Gitlab::Mr::ApiError` if a computed name is blank.
 
 - [ ] **Step 6: Implement create, update, and close services**
 
-Each service inherits `ApplicationService` and accepts `project:`, `config_entry:`, `change:`, and `run:`. The services call GitLab APIs directly with upstream-provided file contents and PR text. Persist `MergeRequest` rows with current schema fields, then attach the row to `run` through `Updater::RunStore.current.record_pull_request`.
+Each service inherits `ApplicationService` and accepts `project:`, `config_entry:`, `change:`, and `run:`. The services call GitLab APIs directly with upstream-provided file contents and PR text. Persist `MergeRequest` rows with current schema fields, `dependency_group_name`, and `dependency_changes`, then attach the row to `run` through `Updater::RunStore.current.record_pull_request`. Update/close services locate grouped MRs by group name plus dependency set/directory set before falling back to display fields.
 
 - [ ] **Step 7: Run MR service specs**
 
@@ -1335,7 +1448,7 @@ git commit -m "feat: add upstream callback GitLab MR services"
 
 - [ ] **Step 1: Write failing callback specs**
 
-Each MR callback builds `Gitlab::Mr::Change` from normalized payload, resolves `project` and `config_entry` from `run.job`, and calls the matching `Gitlab::Mr::*` service.
+Each MR callback builds `Gitlab::Mr::Change` from normalized payload, resolves `project` and `config_entry` from `run.job`, and calls the matching `Gitlab::Mr::*` service. Add grouped callback examples for Ruby update payloads without `dependency-group`, NuGet update payloads with `dependency-group`, and close reasons `dependency_group_empty`, `dependencies_changed`, and `dependencies_removed`.
 
 - [ ] **Step 2: Write failing API error specs**
 
@@ -1356,6 +1469,8 @@ def initialize(run_store:, run:, payload:)
   @payload = payload
 end
 ```
+
+Update callbacks must accept optional `dependency_group` and must not require it. Close callbacks must tolerate known upstream reasons and unknown future reason strings; local behavior uses dependency names plus persisted MR metadata to locate the row.
 
 - [ ] **Step 4: Wire API endpoints**
 
@@ -1477,32 +1592,41 @@ git commit -m "feat: launch upstream updater command from containers"
 - Modify: `app/jobs/update_runner_job.rb`
 - Modify: `app/jobs/mr/update_job.rb`
 - Modify: `app/jobs/mr/recreate_job.rb`
+- Create: `app/services/updater/grouped_refresh_scheduler.rb`
 - Modify: `spec/jobs/update_runner_job_spec.rb`
 - Modify: `spec/jobs/mr/update_job_spec.rb`
 - Modify: `spec/jobs/mr/recreate_job_spec.rb`
+- Create: `spec/services/updater/grouped_refresh_scheduler_spec.rb`
 
 - [ ] **Step 1: Write failing job specs**
 
 For `UpdateRunnerJob`, add examples for the new unconditional upstream flow:
 
 ```ruby
-UpdateRunnerJob.perform_now(update_job.id, recreate_for: nil, security_updates_only: false)
+UpdateRunnerJob.perform_now(
+  update_job.id,
+  dependency_names: nil,
+  dependency_group_to_refresh: nil,
+  security_updates_only: false
+)
 ```
 
-Expect a run created through `Updater::RunStore::Persistent`, token minted, `Container::Orchestrator.call` invoked with `command: "update_files"`, and `fail_run!` called with `system_failure` when the orchestrator raises before `mark_as_processed`.
+Expect a run created through `Updater::RunStore::Persistent` with `dependency_names`, `dependency_group_to_refresh`, and `security_updates_only`, token minted, `Container::Orchestrator.call` invoked with `command: "update_files"`, and `fail_run!` called with `system_failure` when the orchestrator raises before `mark_as_processed`.
 
 - [ ] **Step 2: Write MR job specs**
 
-`Mr::UpdateJob` keeps direct GitLab rebase when no conflicts and schedules `UpdateRunnerJob.perform_later(mr.job.id, recreate_for: mr.main_dependency)` when conflicts require recreation.
+`Mr::UpdateJob` keeps direct GitLab rebase when no conflicts. When conflicts require recreation, it schedules `UpdateRunnerJob.perform_later(mr.job.id, dependency_names: mr.dependency_names)` for ungrouped MRs and `UpdateRunnerJob.perform_later(mr.job.id, dependency_names: mr.dependency_names, dependency_group_to_refresh: mr.dependency_group_name)` for grouped MRs.
 
-`Mr::RecreateJob` schedules the same recreate run and replies to the discussion before and after enqueue.
+`Mr::RecreateJob` schedules the same refresh run and replies to the discussion before and after enqueue. Add grouped MR examples where `main_dependency` is the display group name but refresh arguments use `dependency_names` plus `dependency_group_to_refresh`.
+
+`Updater::GroupedRefreshScheduler` finds open grouped MRs for an update job and enqueues one refresh `UpdateRunnerJob` per `dependency_group_name`. It does nothing for runs that already have `dependency_group_to_refresh` set, preventing recursive refresh scheduling.
 
 - [ ] **Step 3: Run job specs and verify failure**
 
 Run:
 
 ```bash
-bundle exec rspec spec/jobs/update_runner_job_spec.rb spec/jobs/mr/update_job_spec.rb spec/jobs/mr/recreate_job_spec.rb
+bundle exec rspec spec/jobs/update_runner_job_spec.rb spec/jobs/mr/update_job_spec.rb spec/jobs/mr/recreate_job_spec.rb spec/services/updater/grouped_refresh_scheduler_spec.rb
 ```
 
 Expected: old container rake-task expectations fail.
@@ -1512,22 +1636,23 @@ Expected: old container rake-task expectations fail.
 Remove the old `run_via_container_runner` path. New flow:
 
 1. Load `Update::Job`.
-2. Create run through `Updater::RunStore.current.create_run!(update_job: update_job)`.
+2. Create run through `Updater::RunStore.current.create_run!(update_job: update_job, dependency_names: dependency_names || [], dependency_group_to_refresh: dependency_group_to_refresh, security_updates_only: security_updates_only)`.
 3. Mint token through `Updater::JobTokenIssuer`.
 4. Call `Container::Orchestrator.call(run: run, project: update_job.project, package_ecosystem: update_job.package_ecosystem, command: "update_files")`.
-5. On orchestrator error before finalization, call `run_store.fail_run!(run, error: error)` and re-raise `Container::Failure`.
-6. Save worker logs to the run.
+5. After a successful normal run (`dependency_group_to_refresh.nil?`), call `Updater::GroupedRefreshScheduler.call(update_job: update_job)` so existing group MRs receive separate refresh jobs.
+6. On orchestrator error before finalization, call `run_store.fail_run!(run, error: error)` and re-raise `Container::Failure`.
+7. Save worker logs to the run.
 
 - [ ] **Step 5: Update MR jobs**
 
-Change recreate paths to enqueue `UpdateRunnerJob` instead of `Container::Orchestrator` with `task_name: "recreate_mr"`. Keep public job arguments unchanged.
+Change recreate paths to enqueue `UpdateRunnerJob` instead of `Container::Orchestrator` with `task_name: "recreate_mr"`. Keep public job arguments unchanged. For grouped MRs, derive refresh package names from `mr.dependency_names`; never pass the group display name as `dependencies` because upstream expects package names there.
 
 - [ ] **Step 6: Run job specs**
 
 Run:
 
 ```bash
-bundle exec rspec spec/jobs/update_runner_job_spec.rb spec/jobs/mr/update_job_spec.rb spec/jobs/mr/recreate_job_spec.rb
+bundle exec rspec spec/jobs/update_runner_job_spec.rb spec/jobs/mr/update_job_spec.rb spec/jobs/mr/recreate_job_spec.rb spec/services/updater/grouped_refresh_scheduler_spec.rb
 ```
 
 Expected: all examples pass with only the upstream flow covered.
@@ -1536,7 +1661,9 @@ Expected: all examples pass with only the upstream flow covered.
 
 ```bash
 git add app/jobs/update_runner_job.rb app/jobs/mr/update_job.rb app/jobs/mr/recreate_job.rb \
-  spec/jobs/update_runner_job_spec.rb spec/jobs/mr/update_job_spec.rb spec/jobs/mr/recreate_job_spec.rb
+  app/services/updater/grouped_refresh_scheduler.rb \
+  spec/jobs/update_runner_job_spec.rb spec/jobs/mr/update_job_spec.rb spec/jobs/mr/recreate_job_spec.rb \
+  spec/services/updater/grouped_refresh_scheduler_spec.rb
 git commit -m "feat: route update jobs through upstream container flow"
 ```
 
@@ -1628,7 +1755,7 @@ Assert `PostUpdateHooksJob.perform_now(run.id)` invokes the three post-update se
 
 `ObsoleteVulnerabilityIssueCleanup` closes open vulnerability issues whose package no longer appears in the latest dependency list for the run.
 
-`ObsoleteMrCleanup` closes stale open MR rows for dependencies reported by upstream `close_pull_request` or rows superseded by newly created MRs.
+`ObsoleteMrCleanup` closes stale open MR rows for dependencies reported by upstream `close_pull_request` or rows superseded by newly created MRs. Grouped cleanup matches by `dependency_group_name` and structured dependency set/version changes, not by package title search only.
 
 - [ ] **Step 3: Run specs and verify failure**
 
@@ -1682,7 +1809,7 @@ git commit -m "feat: run GitLab post-update hooks after callbacks"
 
 - [ ] **Step 1: Write system spec**
 
-Create a system spec for the unconditional upstream flow. Stub GitLab API calls with existing WireMock helpers, use `Container::Rake::Runner`, post create/update/close/error/warning callbacks through the internal API, and assert persisted run status, MR row, warnings, failures, dependency files, and logs.
+Create a system spec for the unconditional upstream flow. Stub GitLab API calls with existing WireMock helpers, use `Container::Rake::Runner`, post create/update/close/error/warning callbacks through the internal API, and assert persisted run status, MR row, warnings, failures, dependency files, and logs. Include a grouped scenario that creates a group MR, persists `dependency_group_name`/`dependency_changes`, emits `existing-group-pull-requests`, refreshes that group via `dependency-group-to-refresh`, and handles a grouped close reason.
 
 - [ ] **Step 2: Run system spec and verify failure**
 
@@ -1703,7 +1830,7 @@ Only fix code paths already introduced by this plan. Do not reintroduce old `Dep
 Run:
 
 ```bash
-bundle exec rspec spec/system/updates/upstream_flow_spec.rb spec/jobs/update_runner_job_spec.rb
+bundle exec rspec spec/system/updates/upstream_flow_spec.rb spec/jobs/update_runner_job_spec.rb spec/services/updater/job_json_builder_spec.rb
 ```
 
 Expected: all examples pass.
