@@ -39,8 +39,11 @@ const test = base.extend<{ user: User; projectName: string; wiremock: Wiremock; 
 
       await use(wiremock);
 
-      await wiremock.verify();
-      await wiremock.dispose();
+      try {
+        await wiremock.verify();
+      } finally {
+        await wiremock.dispose();
+      }
     },
     { auto: true }
   ]

@@ -15,11 +15,13 @@ export class Wiremock {
   private readonly baseUrl: string;
   private readonly headers: { headers: Record<string, string> };
   private readonly scenarioName: string;
+  private readonly mappingIds: string[];
 
   constructor(scenarioName: string) {
     this.baseUrl = `${process.env.MOCK_URL || "https://localhost"}`;
     this.headers = { headers: { "Content-Type": "application/json" } };
     this.scenarioName = scenarioName;
+    this.mappingIds = [];
   }
 
   async init() {
@@ -37,13 +39,16 @@ export class Wiremock {
     const stubDefinitions = this.definitionYml(params.projectName, params.definitions);
     const stubs = yaml.load(stubDefinitions) as any[];
 
-    stubs.forEach(async (stub) => {
-      const response = await this.context.post("/__admin/mappings", {
-        ...this.headers,
-        data: JSON.stringify({ ...stub, scenarioName: this.scenarioName })
-      });
-      expectResponseOk(response);
-    });
+    await Promise.all(
+      stubs.map(async (stub) => {
+        const response = await this.context.post("/__admin/mappings", {
+          ...this.headers,
+          data: JSON.stringify({ ...stub, scenarioName: this.scenarioName })
+        });
+        expectResponseOk(response);
+        this.mappingIds.push((await response.json()).id);
+      })
+    );
   }
 
   async verify() {
@@ -57,6 +62,7 @@ export class Wiremock {
   }
 
   async dispose() {
+    await Promise.all(this.mappingIds.map((id) => this.context.delete(`/__admin/mappings/${id}`)));
     await this.context.dispose();
   }
 
