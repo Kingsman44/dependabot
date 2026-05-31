@@ -8,7 +8,7 @@ gem "activerecord-nulldb-adapter", "~> 1.2", require: false # nulldb adapter for
 gem "anyway_config", "~> 2.8"
 gem "bcrypt", "~> 3.1"
 gem "bootsnap", "~> 1.24", require: false
-gem "dependabot-omnibus", "0.378.0"
+gem "dependabot-omnibus", "0.379.0"
 gem "good_job", "~> 4.18.2"
 gem "grape", "~> 3.2"
 gem "grape-entity", "~> 1.0"
