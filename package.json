@@ -46,7 +46,7 @@
     "@types/node": "^25.9.1",
     "@types/tmp": "^0.2.6",
     "allure-playwright": "^3.9.0",
-    "allure-report-publisher": "^5.4.0",
+    "allure-report-publisher": "^5.5.0",
     "concurrently": "^10.0.0",
     "docker-compose": "^1.4.2",
     "eslint": "^9.39.2",
