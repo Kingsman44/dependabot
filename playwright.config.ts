@@ -21,12 +21,12 @@ const projects = [
   {
     name: "api",
     testMatch: "api/**/*.spec.ts",
-    dependencies: setupEnv ? ["setup"] : ["reset-mocks"]
+    dependencies: setupEnv ? ["setup", "reset-mocks"] : ["reset-mocks"]
   },
   {
     name: "ui",
     testMatch: "ui/**/*.spec.ts",
-    dependencies: setupEnv ? ["setup"] : ["reset-mocks"]
+    dependencies: setupEnv ? ["setup", "reset-mocks"] : ["reset-mocks"]
   }
 ];
 

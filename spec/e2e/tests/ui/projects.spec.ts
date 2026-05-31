@@ -36,8 +36,11 @@ test.beforeEach(async ({ page, user }) => {
 });
 
 test.afterEach(async ({ wiremock }) => {
-  await wiremock.verify();
-  await wiremock.dispose();
+  try {
+    await wiremock.verify();
+  } finally {
+    await wiremock.dispose();
+  }
 });
 
 test("renders main page", async ({ projectsPage }) => {
