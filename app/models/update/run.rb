@@ -44,6 +44,10 @@ module Update
 
     array_attribute :dependency_names, :string, default: []
 
+    # Explicit type lets the status enum resolve under the NullDB adapter (standalone mode),
+    # where columns carry no backing SQL type.
+    attribute :status, :string
+
     has_many :log_entries, dependent: :destroy, foreign_key: :update_run_id, inverse_of: :run
     has_many :failures, dependent: :destroy, foreign_key: :update_run_id, inverse_of: :run
     has_many :warnings, dependent: :destroy, foreign_key: :update_run_id, inverse_of: :run
