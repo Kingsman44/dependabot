@@ -1,3 +1,18 @@
+## 6.6.0-alpha.1 (2026-06-02)
+
+### 📦 Dependency updates (2 changes)
+
+- [Bump dependabot-omnibus from 0.379.0 to 0.380.0](dependabot-gitlab/dependabot@81019fa1b38b0f8de4aa4004ffec8d9dc14b0db9) by @dependabot. See merge request dependabot-gitlab/dependabot!4827
+- [Bump pagy from 43.5.4 to 43.5.5](dependabot-gitlab/dependabot@b88e0959962ddc0f94ceae01a6ff8180d62bc25b) by @dependabot. See merge request dependabot-gitlab/dependabot!4824
+
+### 📦🔧 Development dependency updates (1 change)
+
+- [Bump typescript-eslint from 8.59.4 to 8.60.0](dependabot-gitlab/dependabot@a6cb025340590d5c984ceb96aebfd0f624b4be3c) by @dependabot. See merge request dependabot-gitlab/dependabot!4826
+
+### 🚀 Deployment changes (1 change)
+
+- [Bump hashicorp/helm from 3.1.1 to 3.1.2 in /deploy](dependabot-gitlab/dependabot@e7daf7f5b003b4738327db81082fc632125fbc42) by @dependabot. See merge request dependabot-gitlab/dependabot!4825
+
 ## 6.5.0-alpha.1 (2026-05-31)
 
 ### ⚠️ Security updates (3 changes)
