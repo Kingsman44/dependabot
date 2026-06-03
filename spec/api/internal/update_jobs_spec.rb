@@ -2,30 +2,28 @@
 
 describe "Internal update jobs", :integration, type: :request do
   include_context "with api helper"
+  include ActiveJob::TestHelper
 
   let(:run_store) { Updater::RunStore.instance }
   let(:update_job) { create(:update_job) }
   let(:run) { run_store.create_run!(update_job: update_job) }
   let(:token) { Updater::JobTokenIssuer.call(run_store: run_store, run: run) }
-  let(:path) { "/api/internal/update_jobs/#{run.id}/record_update_job_warning" }
-  let(:mutable_endpoints) do
+  let(:path) { "/api/internal/update_jobs/#{run.id}/create_pull_request" }
+  let(:warning_path) { "/api/internal/update_jobs/#{run.id}/record_update_job_warning" }
+  let(:stub_endpoints) do
     [
       [:post, "create_pull_request"],
       [:patch, "update_pull_request"],
-      [:patch, "close_pull_request"],
-      [:post, "record_update_job_error"],
-      [:post, "record_update_job_unknown_error"],
-      [:post, "record_update_job_warning"],
-      [:post, "record_ecosystem_versions"],
-      [:post, "record_ecosystem_meta"],
-      [:post, "record_cooldown_meta"],
-      [:post, "update_dependency_list"],
-      [:post, "increment_metric"],
-      [:patch, "mark_as_processed"]
+      [:patch, "close_pull_request"]
     ]
   end
 
-  after { Updater::RunStore.reset! }
+  before { clear_enqueued_jobs }
+
+  after do
+    clear_enqueued_jobs
+    Updater::RunStore.reset!
+  end
 
   it "rejects missing tokens" do
     internal_api_post(path)
@@ -51,8 +49,8 @@ describe "Internal update jobs", :integration, type: :request do
     expect_status(204)
   end
 
-  it "accepts valid tokens on all mutable stub endpoints", :aggregate_failures do
-    mutable_endpoints.each do |method, endpoint|
+  it "accepts valid tokens on merge request stub endpoints", :aggregate_failures do
+    stub_endpoints.each do |method, endpoint|
       public_send("internal_api_#{method}", "/api/internal/update_jobs/#{run.id}/#{endpoint}", token: token)
 
       expect_status(204)
@@ -76,5 +74,70 @@ describe "Internal update jobs", :integration, type: :request do
     internal_api_get("/api/internal/update_jobs/#{run.id}/blocked_versions", token: token)
 
     expect_json({ data: [] })
+  end
+
+  it "persists warning callbacks" do
+    payload = {
+      data: { "warn-type" => "deprecated", "warn-title" => "Deprecated", "warn-description" => "Use another" }
+    }
+
+    internal_api_post(warning_path, payload, token: token)
+    expect(run.reload.warnings.first.warn_type).to eq("deprecated")
+  end
+
+  it "persists error callbacks" do
+    payload = { data: { "error-type" => "git_dependency_file_not_found", "error-details" => { message: "missing" } } }
+
+    internal_api_post("/api/internal/update_jobs/#{run.id}/record_update_job_error", payload, token: token)
+    expect(run.reload.failures.first.klass).to eq("git_dependency_file_not_found")
+  end
+
+  it "persists unknown error callbacks" do
+    payload = { data: { "error-details" => { message: "unknown" } } }
+
+    internal_api_post("/api/internal/update_jobs/#{run.id}/record_update_job_unknown_error", payload, token: token)
+    expect(run.reload.failures.first.klass).to eq("unknown_error")
+  end
+
+  it "persists metadata callbacks" do
+    payload = { data: { "package-manager" => "bundler" } }
+
+    internal_api_post("/api/internal/update_jobs/#{run.id}/record_ecosystem_versions", payload, token: token)
+    expect(run.reload.ecosystem_versions).to eq("package_manager" => "bundler")
+  end
+
+  it "persists dependency list callbacks" do
+    payload = { data: { dependencies: [{ name: "rails" }], "dependency-files" => ["Gemfile"] } }
+
+    internal_api_post("/api/internal/update_jobs/#{run.id}/update_dependency_list", payload, token: token)
+    expect(run.job.reload.dependency_files).to eq(["Gemfile"])
+  end
+
+  it "marks runs as processed" do
+    request = -> { mark_run_as_processed }
+
+    expect(&request).to have_enqueued_job(PostUpdateHooksJob).with(run.id)
+    expect(run.reload).to be_success
+  end
+
+  def mark_run_as_processed
+    internal_api_patch(
+      "/api/internal/update_jobs/#{run.id}/mark_as_processed",
+      { data: { "base-commit-sha" => "abc123" } },
+      token: token
+    )
+  end
+
+  it "increments metric callbacks" do
+    counter = Class.new { def increment(_tags); end }.new
+    allow(counter).to receive(:increment)
+    allow(Yabeda).to receive(:public_send).with("updater_callback").and_return(counter)
+
+    internal_api_post(
+      "/api/internal/update_jobs/#{run.id}/increment_metric",
+      { data: { metric: "updater_callback" } },
+      token: token
+    )
+    expect_status(204)
   end
 end
