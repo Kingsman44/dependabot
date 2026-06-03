@@ -13,7 +13,6 @@
 ## Source design
 
 - Design doc: `docs/development/2026-05-27-upstream-compatible-architecture-design.md`
-- Grouped-update scout research: `scout/grouped-updates-research.md`
 - Scope: full replace of update execution; `/api/v2`, Vue frontend, webhook payloads, and `.dependabot.yml` parsing stay public-compatible.
 - Implementation shape: one big-bang refactor branch. No runtime cutover flag; old update execution code is removed in the same refactor before validation.
 
@@ -942,25 +941,8 @@ git commit -m "feat: persist updater callback metadata"
 
 - Create: `app/services/updater/job_json_builder.rb`
 - Create: `spec/services/updater/job_json_builder_spec.rb`
-- Modify: `config/configs/updater_config.rb`
 
-- [ ] **Step 1: Add local updater path config**
-
-Modify `config/configs/updater_config.rb` attr_config list. Do not add a cutover flag.
-
-```ruby
-local_updater_path: Rails.root.join("tmp/dependabot-core/updater")
-```
-
-Add path coercion.
-
-```ruby
-def local_updater_path
-  Pathname(super)
-end
-```
-
-- [ ] **Step 2: Write failing builder specs**
+- [ ] **Step 1: Write failing builder specs**
 
 Create examples that assert this output shape for a configured `Update::Job`:
 
@@ -994,7 +976,7 @@ expect(job_json).to include(
 
 Add separate examples for credentials, registries, groups, cooldown, security advisories, single-MR refresh, grouped-MR refresh, existing ungrouped pull requests, existing grouped pull requests, and `security_updates_only`. Group specs must assert `dependency-groups`, `existing-group-pull-requests`, `dependency-group-to-refresh`, and persisted dependency names.
 
-- [ ] **Step 3: Run builder specs and verify failure**
+- [ ] **Step 2: Run builder specs and verify failure**
 
 Run:
 
@@ -1004,7 +986,7 @@ bundle exec rspec spec/services/updater/job_json_builder_spec.rb
 
 Expected: builder is missing.
 
-- [ ] **Step 4: Implement builder public API**
+- [ ] **Step 3: Implement builder public API**
 
 Create `app/services/updater/job_json_builder.rb`.
 
@@ -1070,7 +1052,7 @@ Fill private helpers in the same file with tested conversions:
 - `security_advisories`: map active `Vulnerability` rows from `Github::Vulnerabilities::LocalStore` into `dependency-name`, `affected-versions`, `patched-versions`, and `unaffected-versions` hashes.
 - `multi-ecosystem-update`: omit unless a later feature explicitly implements multi-ecosystem orchestration.
 
-- [ ] **Step 5: Run builder specs**
+- [ ] **Step 4: Run builder specs**
 
 Run:
 
@@ -1080,10 +1062,10 @@ bundle exec rspec spec/services/updater/job_json_builder_spec.rb
 
 Expected: all builder examples pass.
 
-- [ ] **Step 6: Commit builder**
+- [ ] **Step 5: Commit builder**
 
 ```bash
-git add app/services/updater/job_json_builder.rb spec/services/updater/job_json_builder_spec.rb config/configs/updater_config.rb
+git add app/services/updater/job_json_builder.rb spec/services/updater/job_json_builder_spec.rb
 git commit -m "feat: build upstream updater job json"
 ```
 
@@ -1554,10 +1536,11 @@ Add `DEPENDABOT_JOB_TOKEN` to `sanitized_compose_conf` filtering.
 
 - [ ] **Step 6: Update rake runner**
 
-`Container::Rake::Runner` runs upstream `bin/run` in `UpdaterConfig.local_updater_path`:
+`Container::Rake::Runner` exercises the same job JSON and callback API contract as the container runners through a
+repository-owned test seam:
 
 ```ruby
-run_shell_cmd({ **ENV.to_h, **env_vars }, [UpdaterConfig.local_updater_path.join("bin/run").to_s, command])
+run_shell_cmd({ **ENV.to_h, **env_vars }, command)
 ```
 
 Adapt `ShellCommand#run_shell_cmd` call style to the helper signature in this repo.
