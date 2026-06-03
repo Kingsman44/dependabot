@@ -41,7 +41,7 @@ Three deployment modes exist:
 
 ### Upstream architecture
 
-Upstream's `dependabot-core` updater (`tmp/dependabot-core/updater/`) defines a single, well-known entrypoint:
+The updater container exposes a single, well-known entrypoint:
 
 ```
 bin/run [update_files|update_graph]
@@ -63,11 +63,12 @@ The script reads `DEPENDABOT_JOB_PATH` (a JSON file conforming to `Dependabot::J
 - `GET  /update_jobs/:id/blocked_versions`
 - `PATCH /update_jobs/:id/mark_as_processed`
 
-In upstream's hosted service, a central API receives these callbacks. The official `dependabot-cli` (`tmp/cli/internal/server/api.go`) implements the same contract via an in-process Go HTTP server bound to `127.0.0.1:0`, with results captured in memory.
+In hosted service deployments, a central API receives these callbacks. Standalone mode mirrors the same HTTP contract
+with an in-process callback server and in-memory run storage.
 
 ### The nuget problem
 
-Nuget's image (`tmp/dependabot-core/nuget/Dockerfile`) overrides `bin/run` with a PowerShell script:
+Nuget updater images may wrap the same entrypoint with ecosystem-specific launchers:
 
 ```
 COPY --chown=dependabot:dependabot nuget/updater/* $DEPENDABOT_HOME/dependabot-updater/bin/
@@ -92,13 +93,13 @@ All decisions captured during brainstorming, with rationale:
 | GitLab-only features     | Run as post-callback hooks server-side.                                                                                                                                                                         |
 | Filtering (allow/ignore) | Encoded in `job.json` and enforced by upstream `Job#allowed_update?` inside the container. `RuleHandler` deleted.                                                                                               |
 | Grouped updates          | Fully supported through upstream `dependency-groups`, `existing-group-pull-requests`, and `dependency-group-to-refresh` job fields. Group MR identity is persisted locally.                                     |
-| Test deployment mode     | `Container::Rake::Runner` execs the real upstream `bin/run` in-process against an in-process internal API.                                                                                                      |
+| Test deployment mode     | `Container::Rake::Runner` exercises this repository's job JSON and callback API contract through repository-owned test seams.                                                                                       |
 | Auth model               | Per-run token persisted on `Update::Run` (encrypted), verified by middleware.                                                                                                                                   |
 | Persistence              | Add warnings table, ecosystem versions/meta/cooldown JSONB columns to `Update::Run`. Add `dependency_group_name` and structured dependency metadata to `MergeRequest`. Metrics routed to Yabeda, not persisted. |
 | Sequencing               | Big-bang refactor branch. No cutover flag; old update code is removed in the same branch before validation.                                                                                                     |
 | `job.json` delivery      | Built **inside** the container by a rake task (`dependabot:build_job_json`) shipped in the image. No env-var blob, no API-fetch endpoint.                                                                       |
 | Advisory caching         | `Github::Vulnerabilities::LocalStore` backed by `Rails.cache` with 1h TTL. Full ecosystem advisory list embedded in `job.json`; container filters per-dependency via upstream `Job#security_advisories_for`.    |
-| Standalone mode          | `RunStore` abstraction with `Persistent` (AR) and `InMemory` (struct + mutex) backends. Embedded `CallbackServer` (Puma on `127.0.0.1:0`) mirrors `dependabot-cli`.                                             |
+| Standalone mode          | `RunStore` abstraction with service-mode persistence and standalone in-memory run storage. Embedded `CallbackServer` (Puma on `127.0.0.1:0`) mirrors the callback API contract.                                  |
 
 ## Architecture overview
 
@@ -170,7 +171,8 @@ CallbackServer (in-memory accumulation)
 On container exit: server shutdown, exit(failures.empty? ? 0 : 1)
 ```
 
-This pattern mirrors `dependabot-cli` (`tmp/cli/internal/server/api.go:43-66`, `tmp/cli/internal/infra/run.go:150`), which solves the same stateless problem the same way.
+This pattern mirrors the dependabot-cli standalone callback-server architecture, which solves the same stateless
+problem with an in-process API and in-memory result capture.
 
 ## Components
 
@@ -220,7 +222,7 @@ This pattern mirrors `dependabot-cli` (`tmp/cli/internal/server/api.go:43-66`, `
 | `Container::RunnerBase`                      | Drops `rake_task` helper. Adds `command`/`env_vars` accessors.                                                                                                                                      |
 | `Container::Compose::Runner`                 | Container `command:` becomes `["update_files"]`. Env includes the DEPENDABOT\_\* group. Sanitization extended for `DEPENDABOT_JOB_TOKEN`.                                                           |
 | `Container::Kubernetes::Runner`              | Pod template `args:` becomes `["update_files"]`. Same env additions. Same sanitization additions.                                                                                                   |
-| `Container::Rake::Runner` (test mode)        | Execs upstream `bin/run update_files` from `tmp/dependabot-core/updater/bin/` in a subprocess with the same env vars. Internal API runs as in-process Puma instance.                                |
+| `Container::Rake::Runner` (test mode)        | Runs a repository-owned test-mode command with the same env vars. Internal API runs as an in-process Puma instance.                                                                    |
 | `Update::Run`                                | New columns: `job_token` (encrypted), `base_commit_sha`, `ecosystem_versions` (jsonb), `ecosystem_meta` (jsonb), `cooldown_meta` (jsonb). New status: `system_failure`. has_many :warnings.         |
 | `Update::Job`                                | `dependency_files` column kept; now populated by `Updater::Callbacks::UpdateDependencyList`.                                                                                                        |
 | `MergeRequest`                               | Adds nullable `dependency_group_name` and JSONB `dependency_changes` so grouped PRs can be refreshed and matched using upstream's group-name + dependency-set rules.                                |
@@ -247,7 +249,7 @@ This pattern mirrors `dependabot-cli` (`tmp/cli/internal/server/api.go:43-66`, `
 | `Dependabot::MergeRequest::ServiceMode::CreateService`                                                | No more split.                                                    |
 | `Job::Triggers::DependencyUpdate`, `SingleDependencyUpdate`, `MergeRequestRecreate`, `ServiceMode::*` | Replaced by direct `UpdateRunnerJob` enqueue.                     |
 | `AppConfig#integrated?` + 6 call sites                                                                | Mode dropped.                                                     |
-| In-container `dependabot:update`, `dependabot:update_single_dependency` rake task branches            | Replaced by upstream `bin/run`.                                   |
+| In-container `dependabot:update`, `dependabot:update_single_dependency` rake task branches            | Replaced by the updater image entrypoint contract.                 |
 
 ### Untouched
 
@@ -660,7 +662,8 @@ Ruby updater payloads do not include `dependency-group` on update; NuGet may inc
 { "data": { "base-commit-sha": "..." } }
 ```
 
-Full payload reference in upstream `Dependabot::ApiClient` (`tmp/dependabot-core/updater/lib/dependabot/api_client.rb`).
+Payload shapes are captured in this design and in callback request specs. Do not reference external implementation
+details that are not shipped in this repository or stable public interfaces.
 
 ### Key normalization
 
@@ -775,9 +778,10 @@ Pod template changes (operator-applied, reference shipped in `kube/updater-pod-t
 
 ### Rake (test) mode
 
-`Container::Rake::Runner` execs upstream `bin/run` from `UpdaterConfig.local_updater_path` (default: `Rails.root.join("tmp/dependabot-core/updater")`). Internal API serves via in-process Puma instance bound to a known port. Same env contract as production.
+`Container::Rake::Runner` uses a repository-owned test-mode command. Internal API serves via in-process Puma instance bound to a known port. Same env contract as production.
 
-End-to-end tests run real upstream code against the real internal API, with `RunStore::InMemory` backing in standalone mode and `RunStore::Persistent` (testcontainers Postgres) in service mode.
+End-to-end tests exercise this repository's job JSON, container-runner, and callback API contract through
+repository-owned test seams.
 
 ## Rollout plan
 
@@ -891,16 +895,6 @@ None at design time. Surfaced during brainstorming and resolved:
 
 ## References
 
-- Grouped update scout research: `scout/grouped-updates-research.md`
-- Upstream updater: `tmp/dependabot-core/updater/`
-- Upstream API client: `tmp/dependabot-core/updater/lib/dependabot/api_client.rb`
-- Upstream Job: `tmp/dependabot-core/updater/lib/dependabot/job.rb`
-- Upstream entrypoints: `tmp/dependabot-core/updater/bin/`
-- Nuget custom entrypoint: `tmp/dependabot-core/nuget/Dockerfile`, `tmp/dependabot-core/nuget/updater/main.ps1`
-- Dependabot CLI (standalone-mode pattern reference): `tmp/cli/internal/server/api.go`, `tmp/cli/internal/infra/run.go`
-- Grouped update operation: `tmp/dependabot-core/updater/lib/dependabot/updater/operations/group_update_all_versions.rb`
-- Grouped refresh operation: `tmp/dependabot-core/updater/lib/dependabot/updater/operations/refresh_group_update_pull_request.rb`
-- Grouped refresh helper: `tmp/dependabot-core/updater/lib/dependabot/updater/group_update_refreshing.rb`
-- DependencyChange grouped matching: `tmp/dependabot-core/updater/lib/dependabot/dependency_change.rb`
-- Group branch digest strategy: `tmp/dependabot-core/common/lib/dependabot/pull_request_creator/branch_namer/dependency_group_strategy.rb`
-- NuGet callback models: `tmp/dependabot-core/nuget/helpers/lib/NuGetUpdater/NuGetUpdater.Core/Run/ApiModel/`
+- Job JSON contract: captured by `spec/services/updater/job_json_builder_spec.rb`.
+- Callback payload contract: captured by `spec/api/internal/update_jobs_spec.rb` and callback fixtures/specs.
+- Container command contract: captured by container runner specs and environment variable assertions.
