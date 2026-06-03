@@ -939,10 +939,93 @@ git commit -m "feat: persist updater callback metadata"
 
 **Files:**
 
+- Create: `lib/dependabot/updater/builder_context.rb`
+- Create: `lib/dependabot/updater/builder_context/service_context.rb`
+- Create: `lib/dependabot/updater/builder_context/standalone_context.rb`
+- Create: `spec/lib/dependabot/updater/builder_context_spec.rb`
 - Create: `app/services/updater/job_json_builder.rb`
 - Create: `spec/services/updater/job_json_builder_spec.rb`
 
-- [ ] **Step 1: Write failing builder specs**
+- [ ] **Step 1: Write failing specs for real builder contexts**
+
+Create `spec/lib/dependabot/updater/builder_context_spec.rb`. Do not use structs or synthetic context classes.
+Specs must instantiate real context classes and assert the interface consumed by `Updater::JobJsonBuilder`.
+
+`ServiceContext` spec creates an `Update::Run` with `dependency_names`, `dependency_group_to_refresh`, and
+`security_updates_only`. It expects `config_entry` to come from
+`run.job.project.configuration.entry(name: run.job.name, package_ecosystem: run.job.package_ecosystem, directory: run.job.directory)`
+and expects context readers to expose `project`, `update_job`, `dependency_names`, `dependency_group_to_refresh`,
+`security_updates_only?`, credentials, security advisories, existing ungrouped MRs, and existing grouped MRs.
+
+`StandaloneContext` spec sets these environment variables and expects a fetched project config entry:
+
+```ruby
+{
+  "BUILDER_PROJECT_NAME" => project_name,
+  "BUILDER_PACKAGE_ECOSYSTEM" => "bundler",
+  "BUILDER_DIRECTORY" => "/",
+  "BUILDER_CONFIG_NAME" => "main"
+}
+```
+
+- [ ] **Step 2: Run context specs and verify failure**
+
+Run:
+
+```bash
+bundle exec rspec spec/lib/dependabot/updater/builder_context_spec.rb
+```
+
+Expected: constants missing.
+
+- [ ] **Step 3: Implement builder contexts**
+
+Create `lib/dependabot/updater/builder_context.rb`.
+
+```ruby
+# frozen_string_literal: true
+
+module Dependabot
+  module Updater
+    module BuilderContext
+      module_function
+
+      def from_env
+        return ServiceContext.new(job_id: ENV.fetch("DEPENDABOT_JOB_ID")) if ENV["DEPENDABOT_JOB_ID"].present?
+
+        StandaloneContext.new(
+          project_name: ENV.fetch("BUILDER_PROJECT_NAME"),
+          package_ecosystem: ENV.fetch("BUILDER_PACKAGE_ECOSYSTEM"),
+          directory: ENV["BUILDER_DIRECTORY"],
+          config_name: ENV["BUILDER_CONFIG_NAME"]
+        )
+      end
+    end
+  end
+end
+```
+
+Create `lib/dependabot/updater/builder_context/service_context.rb` with real readers consumed by the builder:
+`run`, `project`, `update_job`, `config_entry`, `credentials`, `security_advisories`, `existing_pull_requests`,
+`existing_group_pull_requests`, `dependency_names`, `dependency_group_to_refresh`, and `security_updates_only?`.
+It must load `Update::Run.includes(job: %i[project merge_requests]).find(job_id)` and derive everything from the
+persisted run, job, project, and configuration.
+
+Create `lib/dependabot/updater/builder_context/standalone_context.rb` with the same public reader interface. It must
+resolve `project` and `config_entry` from `BUILDER_*` env-derived constructor arguments and use empty refresh fields,
+empty MR lists, and `security_updates_only? == false`.
+
+- [ ] **Step 4: Run context specs**
+
+Run:
+
+```bash
+bundle exec rspec spec/lib/dependabot/updater/builder_context_spec.rb
+```
+
+Expected: context examples pass.
+
+- [ ] **Step 5: Write failing builder specs using real contexts**
 
 Create examples that assert this output shape for a configured `Update::Job`:
 
@@ -974,9 +1057,9 @@ expect(job_json).to include(
 )
 ```
 
-Add separate examples for credentials, registries, groups, cooldown, security advisories, single-MR refresh, grouped-MR refresh, existing ungrouped pull requests, existing grouped pull requests, and `security_updates_only`. Group specs must assert `dependency-groups`, `existing-group-pull-requests`, `dependency-group-to-refresh`, and persisted dependency names.
+Add separate examples for credentials, registries, groups, cooldown, security advisories, single-MR refresh, grouped-MR refresh, existing ungrouped pull requests, existing grouped pull requests, and `security_updates_only`. Builder specs must use real `Dependabot::Updater::BuilderContext::ServiceContext` or `StandaloneContext` objects, not structs, synthetic constants, or generic doubles. Group specs must assert `dependency-groups`, `existing-group-pull-requests`, `dependency-group-to-refresh`, and persisted dependency names.
 
-- [ ] **Step 2: Run builder specs and verify failure**
+- [ ] **Step 6: Run builder specs and verify failure**
 
 Run:
 
@@ -986,7 +1069,7 @@ bundle exec rspec spec/services/updater/job_json_builder_spec.rb
 
 Expected: builder is missing.
 
-- [ ] **Step 3: Implement builder public API**
+- [ ] **Step 7: Implement builder public API**
 
 Create `app/services/updater/job_json_builder.rb`.
 
@@ -1052,7 +1135,7 @@ Fill private helpers in the same file with tested conversions:
 - `security_advisories`: map active `Vulnerability` rows from `Github::Vulnerabilities::LocalStore` into `dependency-name`, `affected-versions`, `patched-versions`, and `unaffected-versions` hashes.
 - `multi-ecosystem-update`: omit unless a later feature explicitly implements multi-ecosystem orchestration.
 
-- [ ] **Step 4: Run builder specs**
+- [ ] **Step 8: Run builder specs**
 
 Run:
 
@@ -1062,10 +1145,12 @@ bundle exec rspec spec/services/updater/job_json_builder_spec.rb
 
 Expected: all builder examples pass.
 
-- [ ] **Step 5: Commit builder**
+- [ ] **Step 9: Commit builder and contexts**
 
 ```bash
-git add app/services/updater/job_json_builder.rb spec/services/updater/job_json_builder_spec.rb
+git add lib/dependabot/updater/builder_context.rb lib/dependabot/updater/builder_context \
+  app/services/updater/job_json_builder.rb spec/lib/dependabot/updater/builder_context_spec.rb \
+  spec/services/updater/job_json_builder_spec.rb
 git commit -m "feat: build upstream updater job json"
 ```
 
@@ -1076,34 +1161,15 @@ git commit -m "feat: build upstream updater job json"
 **Files:**
 
 - Create: `lib/dependabot/updater/job_json_task.rb`
-- Create: `lib/dependabot/updater/builder_context.rb`
-- Create: `lib/dependabot/updater/builder_context/service_context.rb`
-- Create: `lib/dependabot/updater/builder_context/standalone_context.rb`
 - Create: `lib/dependabot/updater/api_client.rb`
 - Modify: `lib/tasks/dependabot.rake`
 - Create: `spec/lib/dependabot/updater/job_json_task_spec.rb`
-- Create: `spec/lib/dependabot/updater/builder_context_spec.rb`
 
-- [ ] **Step 1: Write failing specs for context resolution**
-
-`ServiceContext` spec creates an `Update::Run` with `dependency_names` and `dependency_group_to_refresh`, expects `config_entry` to come from `run.job.project.configuration.entry(name: run.job.name, package_ecosystem: run.job.package_ecosystem, directory: run.job.directory)`, and expects context readers to expose the run refresh fields for `JobJsonBuilder`.
-
-`StandaloneContext` spec sets these environment variables and expects a fetched project config entry:
-
-```ruby
-{
-  "BUILDER_PROJECT_NAME" => project_name,
-  "BUILDER_PACKAGE_ECOSYSTEM" => "bundler",
-  "BUILDER_DIRECTORY" => "/",
-  "BUILDER_CONFIG_NAME" => "main"
-}
-```
-
-- [ ] **Step 2: Write failing specs for `JobJsonTask`**
+- [ ] **Step 1: Write failing specs for `JobJsonTask`**
 
 Assert that `JobJsonTask.call` writes JSON to `ENV.fetch("DEPENDABOT_JOB_PATH")` and posts `record_update_job_error` through `Dependabot::Updater::ApiClient` before re-raising when context resolution fails.
 
-- [ ] **Step 3: Run specs and verify failure**
+- [ ] **Step 2: Run specs and verify failure**
 
 Run:
 
@@ -1113,34 +1179,7 @@ bundle exec rspec spec/lib/dependabot/updater
 
 Expected: constants missing.
 
-- [ ] **Step 4: Implement builder contexts**
-
-Create `lib/dependabot/updater/builder_context.rb`.
-
-```ruby
-# frozen_string_literal: true
-
-module Dependabot
-  module Updater
-    module BuilderContext
-      module_function
-
-      def from_env
-        return ServiceContext.new(job_id: ENV.fetch("DEPENDABOT_JOB_ID")) if ENV["DEPENDABOT_JOB_ID"].present?
-
-        StandaloneContext.new(
-          project_name: ENV.fetch("BUILDER_PROJECT_NAME"),
-          package_ecosystem: ENV.fetch("BUILDER_PACKAGE_ECOSYSTEM"),
-          directory: ENV["BUILDER_DIRECTORY"],
-          config_name: ENV["BUILDER_CONFIG_NAME"]
-        )
-      end
-    end
-  end
-end
-```
-
-- [ ] **Step 5: Implement task and API client**
+- [ ] **Step 3: Implement task and API client**
 
 Create `lib/dependabot/updater/job_json_task.rb`.
 
@@ -1179,7 +1218,7 @@ end
 
 Create `lib/dependabot/updater/api_client.rb` with `record_update_job_error` only. It must post to `#{ENV.fetch("DEPENDABOT_API_URL")}/update_jobs/#{ENV.fetch("DEPENDABOT_JOB_ID")}/record_update_job_error` with `Authorization: Bearer #{ENV.fetch("DEPENDABOT_JOB_TOKEN")}`.
 
-- [ ] **Step 6: Add rake task**
+- [ ] **Step 4: Add rake task**
 
 Modify `lib/tasks/dependabot.rake` outside the standalone/service conditionals:
 
@@ -1192,7 +1231,7 @@ namespace :dependabot do
 end
 ```
 
-- [ ] **Step 7: Run task specs**
+- [ ] **Step 5: Run task specs**
 
 Run:
 
@@ -1202,10 +1241,11 @@ bundle exec rspec spec/lib/dependabot/updater
 
 Expected: all examples pass.
 
-- [ ] **Step 8: Commit job JSON task**
+- [ ] **Step 6: Commit job JSON task**
 
 ```bash
-git add lib/dependabot/updater lib/tasks/dependabot.rake spec/lib/dependabot/updater
+git add lib/dependabot/updater/job_json_task.rb lib/dependabot/updater/api_client.rb \
+  lib/tasks/dependabot.rake spec/lib/dependabot/updater/job_json_task_spec.rb
 git commit -m "feat: add container job json build task"
 ```
 
