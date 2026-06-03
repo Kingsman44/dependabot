@@ -1,0 +1,169 @@
+# frozen_string_literal: true
+
+require "dependabot/updater/builder_context"
+
+describe Updater::JobJsonBuilder, :integration do
+  subject(:job) { described_class.call(context: context).fetch(:job) }
+
+  let(:context) { Dependabot::Updater::BuilderContext::ServiceContext.new(run_id: run.id) }
+  let(:project) { create(:project, jobs_enabled: false) }
+  let(:update_job) { create(:update_job, project: project, name: "main", package_ecosystem: "bundler", directory: "/") }
+  let(:dependency_names) { [] }
+  let(:dependency_group_to_refresh) { nil }
+  let(:security_updates_only) { false }
+  let(:vulnerability) { build(:vulnerability, package: "rails") }
+  let(:run) do
+    create(
+      :update_run,
+      :running,
+      job: update_job,
+      dependency_names: dependency_names,
+      dependency_group_to_refresh: dependency_group_to_refresh,
+      security_updates_only: security_updates_only
+    )
+  end
+
+  let(:config_entry) do
+    {
+      package_manager: "bundler", package_ecosystem: "bundler", name: "main", directory: "/", branch: "main",
+      allow: [{ dependency_type: "direct" }], ignore: [ignore_rule], groups: groups, cooldown: cooldown,
+      registries: ["npm"], reject_external_code: false, versioning_strategy: "widen", vendor: false
+    }
+  end
+
+  let(:ignore_rule) do
+    { dependency_name: "rails", versions: ["7.x"], update_types: ["version-update:semver-major"] }
+  end
+
+  let(:ignore_condition) do
+    {
+      "dependency-name" => "rails", "version-requirement" => "7.x",
+      "update-types" => ["version-update:semver-major"]
+    }
+  end
+
+  let(:groups) do
+    {
+      "production-minor-patch" => {
+        "patterns" => ["*"], "exclude-patterns" => ["ignored-*"], "dependency-type" => "production",
+        "update-types" => %w[minor patch], "group-by" => "dependency-name"
+      }
+    }
+  end
+
+  let(:group_rules) do
+    {
+      "patterns" => ["*"], "exclude-patterns" => ["ignored-*"], "dependency-type" => "production",
+      "update-types" => %w[minor patch], "group-by" => "dependency-name"
+    }
+  end
+
+  let(:cooldown) { { default_days: 7, semver_major_days: 14, include: ["*"], exclude: ["test-dep"] } }
+  let(:registries) do
+    { "npm" => { "type" => "npm_registry", "url" => "https://npm.pkg.github.com", "token" => "${{NPM_TOKEN}}" } }
+  end
+  let(:existing_dependency) do
+    { "dependency-name" => "rails", "dependency-version" => "test-0.2.0", "directory" => "/" }
+  end
+
+  before do
+    project.configuration.update!(updates: [config_entry], registries: registries)
+    allow(Github::Vulnerabilities::LocalStore).to receive(:call).with("bundler").and_return([vulnerability])
+  end
+
+  around do |example|
+    with_env("NPM_TOKEN" => "registry-token") { example.run }
+  end
+
+  it "builds the core upstream job shape" do
+    expect(job).to include(
+      "package-manager" => "bundler", "allowed-updates" => [{ "dependency-type" => "direct" }],
+      "ignore-conditions" => [ignore_condition], "security-updates-only" => false,
+      "updating-a-pull-request" => false, "experiments" => kind_of(Hash)
+    )
+  end
+
+  it "builds the GitLab source" do
+    expect(job.fetch("source")).to include(
+      "provider" => "gitlab", "repo" => project.name, "directory" => update_job.directory,
+      "api-endpoint" => "#{AppConfig.gitlab_url}/api/v4", "hostname" => URI(AppConfig.gitlab_url).host
+    )
+  end
+
+  it "combines source credentials and selected registries" do
+    expect(job.fetch("credentials")).to include(
+      include("type" => "git_source", "host" => URI(AppConfig.gitlab_url).host),
+      include("type" => "npm_registry", "token" => "registry-token")
+    )
+  end
+
+  it "builds dependency groups" do
+    expect(job.fetch("dependency-groups")).to contain_exactly(
+      "name" => "production-minor-patch", "rules" => group_rules, "applies-to" => "version-updates"
+    )
+  end
+
+  it "builds cooldown options" do
+    expect(job.fetch("cooldown")).to eq(
+      "default-days" => 7, "semver-major-days" => 14, "include" => ["*"], "exclude" => ["test-dep"]
+    )
+  end
+
+  it "builds security advisories" do
+    expect(job.fetch("security-advisories")).to contain_exactly(
+      "dependency-name" => "rails", "affected-versions" => ["< 1.13.4"],
+      "patched-versions" => ["1.13.4"], "unaffected-versions" => []
+    )
+  end
+
+  context "with single pull request refresh" do
+    let(:dependency_names) { ["rails"] }
+
+    it "sets refresh dependency fields" do
+      expect(job).to include("dependencies" => ["rails"], "updating-a-pull-request" => true)
+    end
+  end
+
+  context "with grouped pull request refresh" do
+    let(:dependency_names) { %w[rails rack] }
+    let(:dependency_group_to_refresh) { "production-minor-patch" }
+
+    it "sets group refresh fields" do
+      expect(job).to include(
+        "dependencies" => %w[rails rack], "dependency-group-to-refresh" => "production-minor-patch"
+      )
+    end
+  end
+
+  context "with open ungrouped merge request" do
+    before { create(:merge_request, project: project, job: update_job, main_dependency: "rails") }
+
+    it "builds existing pull request dependencies" do
+      expect(job.fetch("existing-pull-requests")).to contain_exactly([existing_dependency])
+    end
+  end
+
+  context "with open grouped merge request" do
+    before do
+      create(
+        :merge_request, project: project, job: update_job, main_dependency: "rails", dependency_group_name: group_name
+      )
+    end
+
+    let(:group_name) { "production-minor-patch" }
+
+    it "builds existing group pull request dependencies" do
+      expect(job.fetch("existing-group-pull-requests")).to contain_exactly(
+        "dependency-group-name" => group_name, "dependencies" => [existing_dependency]
+      )
+    end
+  end
+
+  context "with security updates only" do
+    let(:security_updates_only) { true }
+
+    it "sets the security update flag" do
+      expect(job.fetch("security-updates-only")).to be(true)
+    end
+  end
+end

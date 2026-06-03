@@ -17,6 +17,15 @@ FactoryBot.define do
     commit_message { "commit-message" }
     target_project_id { nil }
     web_url { "mr-url" }
+    dependency_group_name { nil }
+    dependency_changes do
+      [{
+        "name" => main_dependency,
+        "version" => update_to,
+        "previous-version" => update_from,
+        "directory" => directory
+      }]
+    end
 
     project
     job { nil }
