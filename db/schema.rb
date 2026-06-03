@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_03_31_231000) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_30_090002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -121,7 +121,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_31_231000) do
     t.text "commit_message"
     t.string "config_name"
     t.datetime "created_at", null: false
+    t.jsonb "dependency_changes", default: [], null: false
     t.string "dependency_file_dir", null: false
+    t.string "dependency_group_name"
     t.string "directory", null: false
     t.bigint "iid", null: false
     t.string "main_dependency"
@@ -137,6 +139,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_31_231000) do
     t.datetime "updated_at", null: false
     t.text "vulnerability_severities", default: [], array: true
     t.string "web_url", default: ""
+    t.index ["project_id", "dependency_group_name", "state"], name: "idx_mrs_on_project_group_state"
     t.index ["project_id", "state", "vulnerability_severities"], name: "index_mrs_on_project_state_severities"
     t.index ["project_id"], name: "index_merge_requests_on_project_id"
     t.index ["state", "package_ecosystem", "directory", "iid"], name: "idx_on_state_package_ecosystem_directory_iid_5eeb018a82"
@@ -214,8 +217,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_31_231000) do
   end
 
   create_table "update_runs", force: :cascade do |t|
+    t.string "base_commit_sha"
+    t.jsonb "cooldown_meta", default: {}, null: false
     t.datetime "created_at", null: false
+    t.string "dependency_group_to_refresh"
+    t.text "dependency_names", default: [], null: false, array: true
+    t.jsonb "ecosystem_meta", default: {}, null: false
+    t.jsonb "ecosystem_versions", default: {}, null: false
     t.datetime "finished_at"
+    t.string "job_token"
+    t.boolean "security_updates_only", default: false, null: false
     t.string "status", null: false
     t.bigint "update_job_id", null: false
     t.datetime "updated_at", null: false
@@ -229,6 +240,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_31_231000) do
     t.index ["merge_request_id"], name: "index_update_runs_merge_requests_on_merge_request_id"
     t.index ["update_run_id", "merge_request_id"], name: "index_runs_mrs_on_run_id_and_mr_id", unique: true
     t.index ["update_run_id"], name: "index_update_runs_merge_requests_on_update_run_id"
+  end
+
+  create_table "update_warnings", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.bigint "update_run_id", null: false
+    t.datetime "updated_at", null: false
+    t.text "warn_description", null: false
+    t.string "warn_title", null: false
+    t.string "warn_type", null: false
+    t.index ["update_run_id"], name: "index_update_warnings_on_update_run_id"
   end
 
   create_table "users", force: :cascade do |t|
@@ -291,6 +312,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_31_231000) do
   add_foreign_key "update_runs", "update_jobs"
   add_foreign_key "update_runs_merge_requests", "merge_requests"
   add_foreign_key "update_runs_merge_requests", "update_runs"
+  add_foreign_key "update_warnings", "update_runs"
   add_foreign_key "vulnerability_issues", "projects"
   add_foreign_key "vulnerability_issues", "vulnerabilities"
 end
