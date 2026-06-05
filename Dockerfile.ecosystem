@@ -55,6 +55,9 @@ COPY --chown=dependabot:dependabot \
     --exclude=.mise-tasks \
     ./ ./
 
+COPY --chown=dependabot:dependabot containers/dependabot-entrypoint /usr/local/bin/dependabot-entrypoint
+RUN chmod +x /usr/local/bin/dependabot-entrypoint
+
 # Precompile bootsnap code for faster boot times
 RUN set -eux; \
     bundle exec bootsnap precompile app/ lib/; \
@@ -73,4 +76,5 @@ LABEL org.opencontainers.image.authors="andrejs.cunskis@gmail.com" \
     org.opencontainers.image.version=$VERSION \
     org.opencontainers.image.base.name=$BASE_IMAGE
 
-ENTRYPOINT [ "bundle", "exec" ]
+ENTRYPOINT ["/usr/local/bin/dependabot-entrypoint"]
+CMD ["update_files"]
