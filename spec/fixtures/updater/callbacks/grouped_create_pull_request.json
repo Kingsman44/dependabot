@@ -1,0 +1,28 @@
+{
+  "data": {
+    "dependencies": [
+      {
+        "name": "rails",
+        "previous-version": "7.0.0",
+        "requirements": [],
+        "previous-requirements": [],
+        "directory": "/",
+        "version": "7.1.0"
+      },
+      {
+        "name": "rack",
+        "previous-version": "2.2.0",
+        "requirements": [],
+        "previous-requirements": [],
+        "directory": "/",
+        "version": "3.0.0"
+      }
+    ],
+    "updated-dependency-files": [],
+    "base-commit-sha": "base-sha",
+    "dependency-group": { "name": "production-minor-patch" },
+    "commit-message": "Bump the production-minor-patch group",
+    "pr-title": "Bump the production-minor-patch group",
+    "pr-body": "Updates grouped dependencies."
+  }
+}
