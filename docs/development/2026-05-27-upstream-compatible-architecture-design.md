@@ -203,8 +203,7 @@ problem with an in-process API and in-memory result capture.
 | `Gitlab::Mr::CreateFromChange`                           | ApplicationService | `app/services/gitlab/mr/create_from_change.rb`                             | Consumes upstream `create_pull_request` payload, creates GitLab MR.                                     |
 | `Gitlab::Mr::UpdateFromChange`                           | ApplicationService | `app/services/gitlab/mr/update_from_change.rb`                             |                                                                                                         |
 | `Gitlab::Mr::Close`                                      | ApplicationService | `app/services/gitlab/mr/close.rb`                                          |                                                                                                         |
-| `Updater::GroupedRefreshScheduler`                       | ApplicationService | `app/services/updater/grouped_refresh_scheduler.rb`                        | Finds grouped MRs that need targeted refresh runs after a normal update.                                |
-| `GroupedRefreshSchedulerJob`                             | GoodJob            | `app/jobs/grouped_refresh_scheduler_job.rb`                                | Enqueues grouped refresh update runs.                                                                   |
+| `Updater::GroupedRefreshScheduler`                       | ApplicationService | `app/services/updater/grouped_refresh_scheduler.rb`                        | Finds currently open grouped MRs and enqueues explicit targeted refresh runs at scheduler time.         |
 | `PostUpdateHooksJob`                                     | GoodJob            | `app/jobs/post_update_hooks_job.rb`                                        | Runs the three GitLab-only post-hooks asynchronously.                                                   |
 | `Updater::PostUpdate::VulnerabilityIssueCreation`        | ApplicationService | `app/services/updater/post_update/vulnerability_issue_creation.rb`         | Creates GitLab vulnerability issues after updater callbacks.                                            |
 | `Updater::PostUpdate::ObsoleteVulnerabilityIssueCleanup` | ApplicationService | `app/services/updater/post_update/obsolete_vulnerability_issue_cleanup.rb` | Closes obsolete vulnerability issues after updater callbacks.                                           |
@@ -327,6 +326,8 @@ exec bin/run update_files
 
 **Step 4.** Upstream `bin/run update_files`:
 
+Current `dependabot-core` keeps `bin/run fetch_files` only as a backward-compatible no-op. `bin/update_files.rb` runs `FileFetcherCommand` first and then passes fetched files into `UpdateFilesCommand`, so `fetch_files` is not a separate precondition for the wrapper.
+
 - Reads `$DEPENDABOT_JOB_PATH`, builds `Dependabot::Job`.
 - `FileFetcherCommand#run` clones repo, captures `base_commit_sha`, fetches files.
 - Posts `record_ecosystem_versions` callback.
@@ -373,7 +374,7 @@ Each is independent; failures don't block siblings. Standalone mode skips per ex
 
 Normal scheduled jobs include `dependency-groups` from config and `existing-group-pull-requests` from open grouped `MergeRequest` rows. Upstream creates missing group MRs and explicitly skips groups that already have an existing group PR.
 
-Open group MRs are refreshed by separate jobs: `UpdateRunnerJob.perform_later(update_job_id, dependency_names: mr.dependency_names, dependency_group_to_refresh: mr.dependency_group_name)`. `JobJsonBuilder` sets `updating-a-pull-request: true`, `dependencies` to the persisted package names, `dependency-group-to-refresh` to the group name, and `existing-group-pull-requests` to persisted group PR dependency sets. Operation class becomes `Operations::RefreshGroupUpdatePullRequest`.
+Open group MRs are refreshed by separate jobs scheduled explicitly when `DynamicJobSchedulerJob` schedules the normal update job: `UpdateRunnerJob.perform_later(update_job_id, dependency_names: mr.dependency_names, dependency_group_to_refresh: mr.dependency_group_name)`. `JobJsonBuilder` sets `updating-a-pull-request: true`, `dependencies` to the persisted package names, `dependency-group-to-refresh` to the group name, and `existing-group-pull-requests` to persisted group PR dependency sets. Operation class becomes `Operations::RefreshGroupUpdatePullRequest`.
 
 ### Variant: standalone mode
 
@@ -840,7 +841,7 @@ After Phase 4 the container env contract is ready for the unconditional job rewr
 ### Phase 5 — Cutover
 
 - `UpdateRunnerJob`, MR recreate paths, and standalone rake tasks rewritten to use new flow unconditionally.
-- Grouped MR refresh arguments added (`dependency_names`, `dependency_group_to_refresh`) and scheduled for open grouped MRs.
+- Grouped MR refresh arguments added (`dependency_names`, `dependency_group_to_refresh`) and open grouped MR refreshes scheduled explicitly by `DynamicJobSchedulerJob` alongside the normal update job.
 - `PostUpdateHooksJob` introduced.
 - Standalone-mode bits: `Updater::CallbackServer`, single-run `Updater::RunStore`, run-store middleware, standalone rake task rewrite.
 - Standalone-mode integration spec via `Container::Rake::Runner`.
@@ -867,22 +868,22 @@ Delete:
 
 ## Risks and mitigations
 
-| Risk                                                                | Mitigation                                                                                                                                                                                                          |
-| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| MR pipeline feature regression (deepest GitLab integration surface) | Per-feature checklist in Phase 3; spec each against fixture payload; manual smoke with assignees/reviewers/labels/milestones/approvers in Phase 7.                                                                  |
-| Grouped update refresh skipped by upstream                          | Persist group identity and dependency sets. Emit `existing-group-pull-requests` for scheduled creation jobs and enqueue separate grouped refresh jobs with `dependency-group-to-refresh` for every open grouped MR. |
-| Grouped MR branch collisions when target versions change            | Implement upstream digest behavior for group branches using sorted dependency name/version/removed data. Specs prove changed target versions create a different branch.                                             |
-| Long-lived branch drift                                             | Weekly rebase. Phase boundaries are natural rebase points.                                                                                                                                                          |
-| Operators with custom k8s pod templates                             | Documented env-var additions in CHANGELOG with diff against reference template. Migration script provided.                                                                                                          |
-| Operators with docker-compose overrides                             | Documented env-var additions. Mechanical merge.                                                                                                                                                                     |
-| Standalone-mode users scripting rake tasks                          | Public rake CLI surface (`dependabot:update[...]`) preserved. Internal change only. CHANGELOG entry.                                                                                                                |
-| Existing `Update::Run` rows                                         | New columns have defaults. Old rows display correctly with nil/empty new fields.                                                                                                                                    |
-| GitHub Advisory cache staleness                                     | `Rails.cache` with 1h TTL is better than today's per-process `RequestStore` window. SolidCache shared across containers in service mode.                                                                            |
-| Internal API exposure if `web` publicly accessible                  | Bearer-token middleware. Tokens per-run, encrypted at rest, cleared on finalize. Defense in depth: document firewalling `/api/internal` via ingress.                                                                |
-| Updater container DB access (service mode)                          | Already required by current `ServiceMode::Runner` for project/config lookup. No new requirement.                                                                                                                    |
-| Image entrypoint change breaks debug `docker run` invocations       | `--entrypoint=""` standard escape hatch documented.                                                                                                                                                                 |
-| Rake task failure visibility                                        | `JobJsonTask` posts `record_update_job_error` itself before re-raising. Orchestrator safety net handles cases where even error reporting fails.                                                                     |
-| Container start-up latency from bundle exec rake                    | Bootsnap precompiled (`Dockerfile.ecosystem` line 60). Cold start ~2-3s. Acceptable.                                                                                                                                |
+| Risk                                                                | Mitigation                                                                                                                                                                                                                                        |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MR pipeline feature regression (deepest GitLab integration surface) | Per-feature checklist in Phase 3; spec each against fixture payload; manual smoke with assignees/reviewers/labels/milestones/approvers in Phase 7.                                                                                                |
+| Grouped update refresh skipped by upstream                          | Persist group identity and dependency sets. Emit `existing-group-pull-requests` for scheduled creation jobs and have `DynamicJobSchedulerJob` enqueue explicit grouped refresh jobs with `dependency-group-to-refresh` for every open grouped MR. |
+| Grouped MR branch collisions when target versions change            | Implement upstream digest behavior for group branches using sorted dependency name/version/removed data. Specs prove changed target versions create a different branch.                                                                           |
+| Long-lived branch drift                                             | Weekly rebase. Phase boundaries are natural rebase points.                                                                                                                                                                                        |
+| Operators with custom k8s pod templates                             | Documented env-var additions in CHANGELOG with diff against reference template. Migration script provided.                                                                                                                                        |
+| Operators with docker-compose overrides                             | Documented env-var additions. Mechanical merge.                                                                                                                                                                                                   |
+| Standalone-mode users scripting rake tasks                          | Public rake CLI surface (`dependabot:update[...]`) preserved. Internal change only. CHANGELOG entry.                                                                                                                                              |
+| Existing `Update::Run` rows                                         | New columns have defaults. Old rows display correctly with nil/empty new fields.                                                                                                                                                                  |
+| GitHub Advisory cache staleness                                     | `Rails.cache` with 1h TTL is better than today's per-process `RequestStore` window. SolidCache shared across containers in service mode.                                                                                                          |
+| Internal API exposure if `web` publicly accessible                  | Bearer-token middleware. Tokens per-run, encrypted at rest, cleared on finalize. Defense in depth: document firewalling `/api/internal` via ingress.                                                                                              |
+| Updater container DB access (service mode)                          | Already required by current `ServiceMode::Runner` for project/config lookup. No new requirement.                                                                                                                                                  |
+| Image entrypoint change breaks debug `docker run` invocations       | `--entrypoint=""` standard escape hatch documented.                                                                                                                                                                                               |
+| Rake task failure visibility                                        | `JobJsonTask` posts `record_update_job_error` itself before re-raising. Orchestrator safety net handles cases where even error reporting fails.                                                                                                   |
+| Container start-up latency from bundle exec rake                    | Bootsnap precompiled (`Dockerfile.ecosystem` line 60). Cold start ~2-3s. Acceptable.                                                                                                                                                              |
 
 ## Documentation deliverables
 

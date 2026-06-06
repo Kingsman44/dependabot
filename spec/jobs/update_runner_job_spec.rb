@@ -37,16 +37,6 @@ describe UpdateRunnerJob, :integration, type: :job do
     )
   end
 
-  def create_grouped_mr(group_name, dependency_names)
-    create(
-      :merge_request,
-      job: update_job,
-      project: project,
-      dependency_group_name: group_name,
-      dependency_changes: dependency_names.map { |name| { "name" => name } }
-    )
-  end
-
   it "queues job on default queue" do
     expect { job.perform_later(update_job.id) }.to have_enqueued_job(described_class)
       .with(update_job.id)
@@ -60,19 +50,6 @@ describe UpdateRunnerJob, :integration, type: :job do
     expect(update_run).to have_attributes(upstream_run_attrs)
     expect(update_run.job_token).to be_present
     expect_upstream_command(update_run)
-    expect(GroupedRefreshSchedulerJob).not_to have_been_enqueued
-  end
-
-  it "enqueues grouped refresh scheduler with pre-update snapshot" do
-    create_grouped_mr("production", %w[rails rack])
-    allow(Container::Orchestrator).to receive(:call) { create_grouped_mr("new-group", ["new-dep"]) }
-
-    perform_update(dependency_names: nil, dependency_group_to_refresh: nil, security_updates_only: false)
-
-    expect(GroupedRefreshSchedulerJob).to have_been_enqueued.with(
-      update_job.id,
-      refreshes: [{ "dependency_group_name" => "production", "dependency_names" => %w[rails rack] }]
-    )
   end
 
   it "passes targeted refresh attributes into the run", :aggregate_failures do
@@ -89,7 +66,6 @@ describe UpdateRunnerJob, :integration, type: :job do
       ignore_rules: false,
       security_updates_only: true
     )
-    expect(GroupedRefreshSchedulerJob).not_to have_been_enqueued
   end
 
   it "stores ignore rules flag" do

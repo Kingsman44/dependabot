@@ -56,11 +56,9 @@ class UpdateRunnerJob < ApplicationJob
   #
   # @return [void]
   def run_update
-    grouped_refreshes
     create_run!
     Updater::JobTokenIssuer.call(run_store: run_store, run: update_run)
     run_via_container_runner
-    enqueue_grouped_refresh_scheduler
   end
 
   # Create upstream callback-backed update run
@@ -88,22 +86,6 @@ class UpdateRunnerJob < ApplicationJob
       config_name: update_job.name,
       command: "update_files"
     )
-  end
-
-  # Enqueue grouped refresh scheduler after successful normal update
-  #
-  # @return [void]
-  def enqueue_grouped_refresh_scheduler
-    return if dependency_group_to_refresh || grouped_refreshes.empty?
-
-    GroupedRefreshSchedulerJob.perform_later(update_job.id, refreshes: grouped_refreshes)
-  end
-
-  # Existing grouped merge requests captured before normal update side effects
-  #
-  # @return [Array<Hash>]
-  def grouped_refreshes
-    @grouped_refreshes ||= dependency_group_to_refresh ? [] : Updater::GroupedRefreshScheduler.refreshes_for(update_job)
   end
 
   # Job context used for logging and error tagging
