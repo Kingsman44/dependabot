@@ -21,6 +21,7 @@ x-environment: &environment_variables
   #  cargo
   #  maven
   #  gradle
+  #  nuget
   #  mix
   #  terraform
   #  elm

@@ -6,12 +6,13 @@ describe Gitlab::Mr::CreateFromChange, :integration do
   let(:project) { create(:project, jobs_enabled: false) }
   let(:update_job) { create(:update_job, project: project, package_ecosystem: "bundler", directory: "/") }
   let(:run) { create(:update_run, :running, job: update_job) }
-  let(:payload) { JSON.parse(fixture_path.read).fetch("data") }
+  let(:payload) { normalizer.deep_kebab_to_snake(JSON.parse(fixture_path.read).fetch("data")) }
   let(:fixture_path) { Rails.root.join("spec/fixtures/updater/callbacks/create_pull_request.json") }
   let(:change) { Gitlab::Mr::Change.new(payload: payload, run: run) }
+  let(:normalizer) { Object.new.extend(Internal::Helpers::PayloadNormalizer) }
   let(:config_entry) do
     {
-      package_ecosystem: "bundler", directory: "/", branch: "main", auto_approve: true,
+      package_ecosystem: "bundler", package_manager: "bundler", directory: "/", branch: "main", auto_approve: true,
       auto_merge: { squash: false }, unsubscribe_from_mr: true
     }
   end
@@ -53,6 +54,28 @@ describe Gitlab::Mr::CreateFromChange, :integration do
 
     expect(Dependabot::PullRequestCreator).to have_received(:new).with(hash_including(upstream_creator_args))
     expect(gitlab_creator).to have_received(:create)
+  end
+
+  context "with normalized callback payload" do
+    it "passes dependency versions and requirements to upstream creator" do
+      created_mr
+
+      expect(Dependabot::PullRequestCreator).to have_received(:new).with(
+        hash_including(dependencies: [have_attributes(previous_version: "7.0.0")])
+      )
+    end
+  end
+
+  context "with mapped package manager" do
+    let(:config_entry) { super().merge(package_ecosystem: "npm", package_manager: "npm_and_yarn") }
+
+    it "passes package manager to upstream dependency" do
+      created_mr
+
+      expect(Dependabot::PullRequestCreator).to have_received(:new).with(
+        hash_including(dependencies: [have_attributes(package_manager: "npm_and_yarn")])
+      )
+    end
   end
 
   it "persists merge request metadata and records the run", :aggregate_failures do

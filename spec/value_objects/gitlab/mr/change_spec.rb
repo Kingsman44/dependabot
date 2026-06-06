@@ -5,9 +5,10 @@ describe Gitlab::Mr::Change do
 
   let(:run) { build(:update_run, dependency_group_to_refresh: dependency_group_to_refresh) }
   let(:dependency_group_to_refresh) { nil }
-  let(:payload) { JSON.parse(fixture_path.read).fetch("data") }
+  let(:payload) { normalized_payload(fixture_name) }
   let(:fixture_path) { Rails.root.join("spec/fixtures/updater/callbacks/#{fixture_name}.json") }
   let(:fixture_name) { "create_pull_request" }
+  let(:normalizer) { Object.new.extend(Internal::Helpers::PayloadNormalizer) }
 
   it "exposes create payload fields", :aggregate_failures do
     expect(change.dependencies.first).to include("name" => "rails", "version" => "7.1.0")
@@ -61,5 +62,18 @@ describe Gitlab::Mr::Change do
       expect(change.dependency_names).to eq(["rails"])
       expect(change.reason).to eq("dependency_removed")
     end
+  end
+
+  context "with unnormalized payload" do
+    let(:payload) { JSON.parse(fixture_path.read).fetch("data") }
+
+    it "does not read kebab-case callback keys" do
+      expect(change.base_commit_sha).to be_nil
+    end
+  end
+
+  def normalized_payload(fixture_name)
+    path = Rails.root.join("spec/fixtures/updater/callbacks/#{fixture_name}.json")
+    normalizer.deep_kebab_to_snake(JSON.parse(path.read).fetch("data"))
   end
 end

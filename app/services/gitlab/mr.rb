@@ -3,5 +3,6 @@
 module Gitlab
   module Mr
     class ApiError < StandardError; end
+    class DependencyFileNotSupported < StandardError; end
   end
 end

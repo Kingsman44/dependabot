@@ -32,9 +32,23 @@ module Gitlab
 
       def find_merge_request
         relation = project.merge_requests.where(update_job_id: run.job.id)
-        return relation.find_by(dependency_group_name: change.dependency_group_name) if change.grouped?
+        find_merge_request_in(relation.where(state: "opened")) || find_merge_request_in(relation)
+      end
+
+      def find_merge_request_in(relation)
+        return group_merge_request(relation) if change.grouped?
+        return dependency_names_merge_request(relation) if change.dependency_names.any?
 
         relation.find_by(main_dependency: change.main_dependency)
+      end
+
+      def group_merge_request(relation)
+        relation.find_by(dependency_group_name: change.dependency_group_name)
+      end
+
+      def dependency_names_merge_request(relation)
+        dependency_names = change.dependency_names.sort
+        relation.detect { |merge_request| merge_request.dependency_names.sort == dependency_names }
       end
     end
   end

@@ -7,10 +7,11 @@ describe Gitlab::Mr::UpdateFromChange, :integration do
   let(:update_job) { create(:update_job, project: project, package_ecosystem: "bundler", directory: "/") }
   let(:run) { create(:update_run, :running, job: update_job, dependency_group_to_refresh: dependency_group_to_refresh) }
   let(:dependency_group_to_refresh) { nil }
-  let(:payload) { JSON.parse(fixture_path.read).fetch("data") }
+  let(:payload) { normalized_payload(fixture_name) }
   let(:fixture_path) { Rails.root.join("spec/fixtures/updater/callbacks/#{fixture_name}.json") }
   let(:fixture_name) { "update_pull_request" }
   let(:change) { Gitlab::Mr::Change.new(payload: payload, run: run) }
+  let(:normalizer) { Object.new.extend(Internal::Helpers::PayloadNormalizer) }
   let(:config_entry) { { package_ecosystem: "bundler", directory: "/", branch: "main" } }
   let!(:merge_request) { create(:merge_request, project: project, job: update_job, main_dependency: "rails") }
   let(:old_commit) { merge_request.commit_message }
@@ -44,5 +45,10 @@ describe Gitlab::Mr::UpdateFromChange, :integration do
     it "finds merge request by dependency group" do
       expect(updated_mr).to eq(merge_request)
     end
+  end
+
+  def normalized_payload(fixture_name)
+    path = Rails.root.join("spec/fixtures/updater/callbacks/#{fixture_name}.json")
+    normalizer.deep_kebab_to_snake(JSON.parse(path.read).fetch("data"))
   end
 end

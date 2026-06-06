@@ -77,10 +77,11 @@ module Gitlab
       def dependencies
         change.dependencies.map do |dependency|
           Dependabot::Dependency.new(
-            name: dependency.fetch("name"), package_manager: config_entry[:package_ecosystem],
+            name: dependency.fetch("name"), package_manager: config_entry.fetch(:package_manager),
             version: dependency["version"],
-            previous_version: dependency["previous-version"], requirements: requirements(dependency, "requirements"),
-            previous_requirements: requirements(dependency, "previous-requirements")
+            previous_version: dependency["previous_version"],
+            requirements: requirements(dependency, "requirements"),
+            previous_requirements: requirements(dependency, "previous_requirements")
           )
         end
       end
@@ -97,7 +98,7 @@ module Gitlab
       end
 
       def requirements(dependency, key)
-        dependency.fetch(key, []).map(&:deep_symbolize_keys)
+        Array(dependency[key]).map(&:deep_symbolize_keys)
       end
 
       def source

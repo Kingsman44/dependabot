@@ -10,15 +10,20 @@ describe "Internal update jobs", :integration, type: :request do
   let(:token) { Updater::JobTokenIssuer.call(run_store: run_store, run: run) }
   let(:path) { "/api/internal/update_jobs/#{run.id}/create_pull_request" }
   let(:warning_path) { "/api/internal/update_jobs/#{run.id}/record_update_job_warning" }
-  let(:stub_endpoints) do
-    [
-      [:post, "create_pull_request"],
-      [:patch, "update_pull_request"],
-      [:patch, "close_pull_request"]
-    ]
+  let(:create_payload) { JSON.parse(Rails.root.join("spec/fixtures/updater/callbacks/create_pull_request.json").read) }
+  let(:create_pull_request_callback_error) { nil }
+  let(:mr_callback_services) do
+    [Updater::Callbacks::UpdatePullRequest, Updater::Callbacks::ClosePullRequest]
   end
 
-  before { clear_enqueued_jobs }
+  before do
+    clear_enqueued_jobs
+    mr_callback_services.each { |service| allow(service).to receive(:call) }
+
+    allow(Updater::Callbacks::CreatePullRequest).to receive(:call) do
+      raise create_pull_request_callback_error if create_pull_request_callback_error
+    end
+  end
 
   after do
     clear_enqueued_jobs
@@ -43,17 +48,83 @@ describe "Internal update jobs", :integration, type: :request do
     expect_status(404)
   end
 
-  it "accepts valid tokens on a stub endpoint" do
+  it "routes create pull request callbacks" do
     internal_api_post(path, token: token)
 
     expect_status(204)
+    expect(Updater::Callbacks::CreatePullRequest).to have_received(:call)
   end
 
-  it "accepts valid tokens on merge request stub endpoints", :aggregate_failures do
-    stub_endpoints.each do |method, endpoint|
-      public_send("internal_api_#{method}", "/api/internal/update_jobs/#{run.id}/#{endpoint}", token: token)
+  it "routes update and close pull request callbacks", :aggregate_failures do
+    internal_api_patch("/api/internal/update_jobs/#{run.id}/update_pull_request", token: token)
+    expect_status(204)
 
-      expect_status(204)
+    internal_api_patch("/api/internal/update_jobs/#{run.id}/close_pull_request", token: token)
+    expect_status(204)
+
+    expect(Updater::Callbacks::UpdatePullRequest).to have_received(:call)
+    expect(Updater::Callbacks::ClosePullRequest).to have_received(:call)
+  end
+
+  it "routes update and close pull request post aliases", :aggregate_failures do
+    internal_api_post("/api/internal/update_jobs/#{run.id}/update_pull_request", token: token)
+    expect_status(204)
+
+    internal_api_post("/api/internal/update_jobs/#{run.id}/close_pull_request", token: token)
+    expect_status(204)
+
+    expect(Updater::Callbacks::UpdatePullRequest).to have_received(:call)
+    expect(Updater::Callbacks::ClosePullRequest).to have_received(:call)
+  end
+
+  context "with unsupported dependency files" do
+    let(:create_pull_request_callback_error) { Gitlab::Mr::DependencyFileNotSupported }
+
+    it "returns bad request" do
+      internal_api_post(path, create_payload, token: token)
+
+      expect_status(400)
+      expect(JSON.parse(response.body).dig("errors", 0, "detail")).to eq(
+        "The request contains invalid or unauthorized changes"
+      )
+    end
+  end
+
+  context "with upstream unsupported dependency files" do
+    let(:create_pull_request_callback_error) { Dependabot::DependencyFileNotSupported }
+
+    it "returns bad request" do
+      internal_api_post(path, create_payload, token: token)
+
+      expect_status(400)
+      expect(JSON.parse(response.body).dig("errors", 0, "detail")).to eq(
+        "The request contains invalid or unauthorized changes"
+      )
+    end
+  end
+
+  context "with GitLab MR API errors" do
+    let(:create_pull_request_callback_error) { Gitlab::Mr::ApiError }
+
+    it "returns server error" do
+      internal_api_post(path, create_payload, token: token)
+
+      expect_status(500)
+    end
+  end
+
+  context "with unexpected callback errors" do
+    let(:create_pull_request_callback_error) { StandardError.new("boom") }
+
+    before do
+      allow(ApplicationHelper).to receive(:log_error)
+    end
+
+    it "logs the error" do
+      internal_api_post(path, create_payload, token: token)
+
+      expect_status(500)
+      expect(ApplicationHelper).to have_received(:log_error).with(create_pull_request_callback_error)
     end
   end
 

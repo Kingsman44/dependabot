@@ -13,31 +13,31 @@ module Gitlab
       end
 
       def dependencies
-        payload.fetch("dependencies", [])
+        payload["dependencies"] || []
       end
 
       def updated_dependency_files
-        payload.fetch("updated-dependency-files", [])
+        payload["updated_dependency_files"] || []
       end
 
       def base_commit_sha
-        payload["base-commit-sha"]
+        payload["base_commit_sha"]
       end
 
       def commit_message
-        payload["commit-message"]
+        payload["commit_message"]
       end
 
       def pr_title
-        payload["pr-title"]
+        payload["pr_title"]
       end
 
       def pr_body
-        payload["pr-body"]
+        payload["pr_body"]
       end
 
       def dependency_group
-        payload["dependency-group"]
+        payload["dependency_group"]
       end
 
       def dependency_group_name
@@ -50,7 +50,7 @@ module Gitlab
 
       def dependency_names
         names = dependencies.map { |dependency| dependency.fetch("name") }
-        names.presence || Array(payload["dependency-names"])
+        names.presence || Array(payload["dependency_names"])
       end
 
       def main_dependency
@@ -58,7 +58,7 @@ module Gitlab
       end
 
       def previous_versions
-        versions("previous-version")
+        versions("previous_version")
       end
 
       def current_versions
