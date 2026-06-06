@@ -93,13 +93,14 @@ All decisions captured during brainstorming, with rationale:
 | GitLab-only features     | Run as post-callback hooks server-side.                                                                                                                                                                         |
 | Filtering (allow/ignore) | Encoded in `job.json` and enforced by upstream `Job#allowed_update?` inside the container. `RuleHandler` deleted.                                                                                               |
 | Grouped updates          | Fully supported through upstream `dependency-groups`, `existing-group-pull-requests`, and `dependency-group-to-refresh` job fields. Group MR identity is persisted locally.                                     |
-| Test deployment mode     | `Container::Rake::Runner` exercises this repository's job JSON and callback API contract through repository-owned test seams.                                                                                       |
+| Test deployment mode     | `Container::Rake::Runner` should exercise this repository's job JSON and callback API contract through repository-owned test seams.                                                                             |
 | Auth model               | Per-run token persisted on `Update::Run` (encrypted), verified by middleware.                                                                                                                                   |
 | Persistence              | Add warnings table, ecosystem versions/meta/cooldown JSONB columns to `Update::Run`. Add `dependency_group_name` and structured dependency metadata to `MergeRequest`. Metrics routed to Yabeda, not persisted. |
 | Sequencing               | Big-bang refactor branch. No cutover flag; old update code is removed in the same branch before validation.                                                                                                     |
 | `job.json` delivery      | Built **inside** the container by a rake task (`dependabot:build_job_json`) shipped in the image. No env-var blob, no API-fetch endpoint.                                                                       |
 | Advisory caching         | `Github::Vulnerabilities::LocalStore` backed by `Rails.cache` with 1h TTL. Full ecosystem advisory list embedded in `job.json`; container filters per-dependency via upstream `Job#security_advisories_for`.    |
-| Standalone mode          | `RunStore` abstraction with service-mode persistence and standalone in-memory run storage. Embedded `CallbackServer` (Puma on `127.0.0.1:0`) mirrors the callback API contract.                                  |
+| Standalone mode          | `RunStore` abstraction with service-mode persistence layered onto a standalone in-memory base store. Embedded `CallbackServer` (Puma on `127.0.0.1:0`) mirrors the callback API contract.                       |
+| Kubernetes template      | Kubernetes updater pod templates are operator-supplied through `UpdaterConfig.updater_template_path`; this repository documents required placeholders but does not ship a canonical template.                   |
 
 ## Architecture overview
 
@@ -113,7 +114,7 @@ Scheduler / Webhook --> Update::Job (AR) --> UpdateRunnerJob (GoodJob)
                                                 |
                                                 v
    Container runtime (compose / k8s / rake-test)
-     ENTRYPOINT: /usr/local/bin/dependabot-entrypoint
+     ENTRYPOINT: /home/dependabot/app/kube/dependabot-entrypoint
        1. cd /home/dependabot/app
        2. bundle exec rake dependabot:build_job_json
             -> Dependabot::Updater::JobJsonTask
@@ -155,12 +156,12 @@ $ rake dependabot:update[project,ecosystem,dir]
     |
     v
 Updater::CallbackServer (Puma on 127.0.0.1:<ephemeral port>)
-    | binds Internal::Api root
-    | backed by Updater::RunStore::InMemory
+    | binds Internal::API root
+    | backed by a single-run Updater::RunStore instance
     v
 Container::Orchestrator
-    | DEPENDABOT_API_URL=http://host.docker.internal:<port>
-    | BUILDER_PROJECT_NAME, BUILDER_PACKAGE_ECOSYSTEM, ... (in env)
+    | DEPENDABOT_API_URL=http://127.0.0.1:<port>/api/internal (host-networked container)
+    | STANDALONE_PROJECT_NAME, STANDALONE_PACKAGE_ECOSYSTEM, ... (in env)
     v
 [ updater container, identical to service mode ]
     |  callbacks
@@ -178,59 +179,63 @@ problem with an in-process API and in-memory result capture.
 
 ### New components
 
-| Component                                                | Type               | Path                                                           | Purpose                                                                        |
-| -------------------------------------------------------- | ------------------ | -------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `Updater::JobJsonBuilder`                                | ApplicationService | `app/services/updater/job_json_builder.rb`                     | Builds upstream-shaped `job.json` Hash from project/configuration/run context. |
-| `Updater::JobTokenIssuer`                                | ApplicationService | `app/services/updater/job_token_issuer.rb`                     | Generates token, persists via `RunStore`.                                      |
-| `Updater::RunStore`                                      | Module             | `app/services/updater/run_store.rb`                            | Storage abstraction. `RunStore.current` returns configured backend.            |
-| `Updater::RunStore::Persistent`                          | Class              | `app/services/updater/run_store/persistent.rb`                 | AR-backed. Service mode.                                                       |
-| `Updater::RunStore::InMemory`                            | Class              | `app/services/updater/run_store/in_memory.rb`                  | Mutex-guarded Hash. Standalone mode.                                           |
-| `Updater::CallbackServer`                                | Class              | `app/services/updater/callback_server.rb`                      | Embedded Puma server. Mounts `Internal::Api` on `127.0.0.1:0`.                 |
-| `Internal::Api`                                          | Grape API          | `app/api/internal/api.rb`                                      | Root of internal API.                                                          |
-| `Internal::UpdateJobs`                                   | Grape API          | `app/api/internal/update_jobs.rb`                              | Callback endpoints.                                                            |
-| `Internal::Concerns::JobTokenAuth`                       | Grape concern      | `app/api/internal/concerns/job_token_auth.rb`                  | Bearer-token middleware.                                                       |
-| `Updater::Callbacks::CreatePullRequest`                  | ApplicationService | `app/services/updater/callbacks/create_pull_request.rb`        | Translates upstream payload to `Gitlab::Mr::CreateFromChange`.                 |
-| `Updater::Callbacks::UpdatePullRequest`                  | ApplicationService | `app/services/updater/callbacks/update_pull_request.rb`        |                                                                                |
-| `Updater::Callbacks::ClosePullRequest`                   | ApplicationService | `app/services/updater/callbacks/close_pull_request.rb`         |                                                                                |
-| `Updater::Callbacks::RecordError`                        | ApplicationService | `app/services/updater/callbacks/record_error.rb`               |                                                                                |
-| `Updater::Callbacks::RecordWarning`                      | ApplicationService | `app/services/updater/callbacks/record_warning.rb`             |                                                                                |
-| `Updater::Callbacks::RecordEcosystemVersions`            | ApplicationService | `app/services/updater/callbacks/record_ecosystem_versions.rb`  |                                                                                |
-| `Updater::Callbacks::RecordEcosystemMeta`                | ApplicationService | `app/services/updater/callbacks/record_ecosystem_meta.rb`      |                                                                                |
-| `Updater::Callbacks::RecordCooldownMeta`                 | ApplicationService | `app/services/updater/callbacks/record_cooldown_meta.rb`       |                                                                                |
-| `Updater::Callbacks::UpdateDependencyList`               | ApplicationService | `app/services/updater/callbacks/update_dependency_list.rb`     | Persists dependency_files to `Update::Job#dependency_files`.                   |
-| `Updater::Callbacks::IncrementMetric`                    | ApplicationService | `app/services/updater/callbacks/increment_metric.rb`           | Routes to Yabeda.                                                              |
-| `Updater::Callbacks::MarkAsProcessed`                    | ApplicationService | `app/services/updater/callbacks/mark_as_processed.rb`          | Finalizes run, enqueues PostUpdateHooksJob.                                    |
-| `Gitlab::Mr::CreateFromChange`                           | ApplicationService | `app/services/gitlab/mr/create_from_change.rb`                 | Consumes upstream `create_pull_request` payload, creates GitLab MR.            |
-| `Gitlab::Mr::UpdateFromChange`                           | ApplicationService | `app/services/gitlab/mr/update_from_change.rb`                 |                                                                                |
-| `Gitlab::Mr::Close`                                      | ApplicationService | `app/services/gitlab/mr/close.rb`                              |                                                                                |
-| `PostUpdateHooksJob`                                     | GoodJob            | `app/jobs/post_update_hooks_job.rb`                            | Runs the three GitLab-only post-hooks asynchronously.                          |
-| `Dependabot::Updater::JobJsonTask`                       | Task object        | `lib/dependabot/updater/job_json_task.rb`                      | Invoked by rake task inside container.                                         |
-| `Dependabot::Updater::BuilderContext`                    | Factory            | `lib/dependabot/updater/builder_context.rb`                    | Resolves run context from DB (service) or env (standalone).                    |
-| `Dependabot::Updater::BuilderContext::ServiceContext`    | Class              | `lib/dependabot/updater/builder_context/service_context.rb`    | DB lookup.                                                                     |
-| `Dependabot::Updater::BuilderContext::StandaloneContext` | Class              | `lib/dependabot/updater/builder_context/standalone_context.rb` | Env-var driven.                                                                |
-| `Dependabot::Updater::ApiClient`                         | HTTP client        | `lib/dependabot/updater/api_client.rb`                         | Used by `JobJsonTask` to POST early-failure errors.                            |
-| `dependabot:build_job_json`                              | Rake task          | `lib/tasks/dependabot.rake`                                    | Container-side entrypoint into `JobJsonTask`.                                  |
-| `dependabot-entrypoint`                                  | Bash script        | `containers/dependabot-entrypoint`                             | Image ENTRYPOINT. Runs rake task, then execs `bin/run`.                        |
-| `Update::Warning`                                        | AR model           | `app/models/update/warning.rb`                                 | Mirrors `Update::Failure` shape.                                               |
+| Component                                                | Type               | Path                                                                       | Purpose                                                                                                 |
+| -------------------------------------------------------- | ------------------ | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `Updater::JobJsonBuilder`                                | ApplicationService | `app/services/updater/job_json_builder.rb`                                 | Builds upstream-shaped `job.json` Hash from project/configuration/run context.                          |
+| `Updater::JobTokenIssuer`                                | ApplicationService | `app/services/updater/job_token_issuer.rb`                                 | Generates token, persists via `RunStore`.                                                               |
+| `Updater::RunStore`                                      | Class              | `app/services/updater/run_store.rb`                                        | Storage abstraction and standalone in-memory base. `RunStore.current` returns the request-scoped store. |
+| `Updater::ServiceMode::RunStore`                         | Module             | `app/services/updater/service_mode/run_store.rb`                           | ActiveRecord persistence layer prepended in service mode.                                               |
+| `Updater::CallbackServer`                                | Class              | `app/services/updater/callback_server.rb`                                  | Embedded Puma server. Mounts `Internal::API` on `127.0.0.1:0`.                                          |
+| `Internal::API`                                          | Grape API          | `app/api/internal/api.rb`                                                  | Root of internal API.                                                                                   |
+| `Internal::UpdateJobs`                                   | Grape API          | `app/api/internal/update_jobs.rb`                                          | Callback endpoints.                                                                                     |
+| `Internal::Concerns::JobTokenAuth`                       | Grape concern      | `app/api/internal/concerns/job_token_auth.rb`                              | Bearer-token middleware.                                                                                |
+| `Updater::Callbacks::CreatePullRequest`                  | ApplicationService | `app/services/updater/callbacks/create_pull_request.rb`                    | Translates upstream payload to `Gitlab::Mr::CreateFromChange`.                                          |
+| `Updater::Callbacks::UpdatePullRequest`                  | ApplicationService | `app/services/updater/callbacks/update_pull_request.rb`                    |                                                                                                         |
+| `Updater::Callbacks::ClosePullRequest`                   | ApplicationService | `app/services/updater/callbacks/close_pull_request.rb`                     |                                                                                                         |
+| `Updater::Callbacks::RecordError`                        | ApplicationService | `app/services/updater/callbacks/record_error.rb`                           |                                                                                                         |
+| `Updater::Callbacks::RecordWarning`                      | ApplicationService | `app/services/updater/callbacks/record_warning.rb`                         |                                                                                                         |
+| `Updater::Callbacks::RecordEcosystemVersions`            | ApplicationService | `app/services/updater/callbacks/record_ecosystem_versions.rb`              |                                                                                                         |
+| `Updater::Callbacks::RecordEcosystemMeta`                | ApplicationService | `app/services/updater/callbacks/record_ecosystem_meta.rb`                  |                                                                                                         |
+| `Updater::Callbacks::RecordCooldownMeta`                 | ApplicationService | `app/services/updater/callbacks/record_cooldown_meta.rb`                   |                                                                                                         |
+| `Updater::Callbacks::UpdateDependencyList`               | ApplicationService | `app/services/updater/callbacks/update_dependency_list.rb`                 | Persists dependency_files to `Update::Job#dependency_files`.                                            |
+| `Updater::Callbacks::IncrementMetric`                    | ApplicationService | `app/services/updater/callbacks/increment_metric.rb`                       | Routes to Yabeda.                                                                                       |
+| `Updater::Callbacks::MarkAsProcessed`                    | ApplicationService | `app/services/updater/callbacks/mark_as_processed.rb`                      | Finalizes run, enqueues PostUpdateHooksJob.                                                             |
+| `Gitlab::Mr::CreateFromChange`                           | ApplicationService | `app/services/gitlab/mr/create_from_change.rb`                             | Consumes upstream `create_pull_request` payload, creates GitLab MR.                                     |
+| `Gitlab::Mr::UpdateFromChange`                           | ApplicationService | `app/services/gitlab/mr/update_from_change.rb`                             |                                                                                                         |
+| `Gitlab::Mr::Close`                                      | ApplicationService | `app/services/gitlab/mr/close.rb`                                          |                                                                                                         |
+| `Updater::GroupedRefreshScheduler`                       | ApplicationService | `app/services/updater/grouped_refresh_scheduler.rb`                        | Finds grouped MRs that need targeted refresh runs after a normal update.                                |
+| `GroupedRefreshSchedulerJob`                             | GoodJob            | `app/jobs/grouped_refresh_scheduler_job.rb`                                | Enqueues grouped refresh update runs.                                                                   |
+| `PostUpdateHooksJob`                                     | GoodJob            | `app/jobs/post_update_hooks_job.rb`                                        | Runs the three GitLab-only post-hooks asynchronously.                                                   |
+| `Updater::PostUpdate::VulnerabilityIssueCreation`        | ApplicationService | `app/services/updater/post_update/vulnerability_issue_creation.rb`         | Creates GitLab vulnerability issues after updater callbacks.                                            |
+| `Updater::PostUpdate::ObsoleteVulnerabilityIssueCleanup` | ApplicationService | `app/services/updater/post_update/obsolete_vulnerability_issue_cleanup.rb` | Closes obsolete vulnerability issues after updater callbacks.                                           |
+| `Updater::PostUpdate::ObsoleteMrCleanup`                 | ApplicationService | `app/services/updater/post_update/obsolete_mr_cleanup.rb`                  | Closes stale dependency MRs after updater callbacks.                                                    |
+| `Dependabot::Updater::JobJsonTask`                       | Task object        | `lib/dependabot/updater/job_json_task.rb`                                  | Invoked by rake task inside container.                                                                  |
+| `Dependabot::Updater::BuilderContext`                    | Factory            | `lib/dependabot/updater/builder_context.rb`                                | Resolves run context from DB (service) or env (standalone).                                             |
+| `Dependabot::Updater::BuilderContext::ServiceContext`    | Class              | `lib/dependabot/updater/builder_context/service_context.rb`                | DB lookup.                                                                                              |
+| `Dependabot::Updater::BuilderContext::StandaloneContext` | Class              | `lib/dependabot/updater/builder_context/standalone_context.rb`             | Env-var driven.                                                                                         |
+| `Dependabot::Updater::ApiClient`                         | HTTP client        | `lib/dependabot/updater/api_client.rb`                                     | Used by `JobJsonTask` to POST early-failure errors.                                                     |
+| `dependabot:build_job_json`                              | Rake task          | `lib/tasks/dependabot.rake`                                                | Container-side entrypoint into `JobJsonTask`.                                                           |
+| `dependabot-entrypoint`                                  | Bash script        | `kube/dependabot-entrypoint`                                               | Image ENTRYPOINT. Runs rake task, then execs `bin/run`.                                                 |
+| `Update::Warning`                                        | AR model           | `app/models/update/warning.rb`                                             | Mirrors `Update::Failure` shape.                                                                        |
 
 ### Modified components
 
-| Component                                    | Change                                                                                                                                                                                              |
-| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `UpdateRunnerJob`                            | Rewritten to create Run via RunStore, mint token, call Container::Orchestrator. No more in-process update logic.                                                                                    |
-| `Container::Orchestrator`                    | New signature `(run:, project:, package_ecosystem:, command: "update_files")`. Builds env hash for the wrapper.                                                                                     |
-| `Container::RunnerBase`                      | Drops `rake_task` helper. Adds `command`/`env_vars` accessors.                                                                                                                                      |
-| `Container::Compose::Runner`                 | Container `command:` becomes `["update_files"]`. Env includes the DEPENDABOT\_\* group. Sanitization extended for `DEPENDABOT_JOB_TOKEN`.                                                           |
-| `Container::Kubernetes::Runner`              | Pod template `args:` becomes `["update_files"]`. Same env additions. Same sanitization additions.                                                                                                   |
-| `Container::Rake::Runner` (test mode)        | Runs a repository-owned test-mode command with the same env vars. Internal API runs as an in-process Puma instance.                                                                    |
-| `Update::Run`                                | New columns: `job_token` (encrypted), `base_commit_sha`, `ecosystem_versions` (jsonb), `ecosystem_meta` (jsonb), `cooldown_meta` (jsonb). New status: `system_failure`. has_many :warnings.         |
-| `Update::Job`                                | `dependency_files` column kept; now populated by `Updater::Callbacks::UpdateDependencyList`.                                                                                                        |
-| `MergeRequest`                               | Adds nullable `dependency_group_name` and JSONB `dependency_changes` so grouped PRs can be refreshed and matched using upstream's group-name + dependency-set rules.                                |
-| `Github::Vulnerabilities::LocalStore`        | Inner `RequestStore` preserved; outer wrap via `Rails.cache.fetch(key, expires_in: 1.hour)` so cache survives across runs and across updater containers.                                            |
-| `docker-compose.yml`                         | `x-updater` adds `DEPENDABOT_JOB_PATH` default; per-run env injected dynamically.                                                                                                                   |
-| `kube/updater-pod-template.yaml` (reference) | Drops rake command; adds `args: [update_files]` and DEPENDABOT\_\* env.                                                                                                                             |
-| `Dockerfile.ecosystem`                       | Adds `COPY containers/dependabot-entrypoint`, replaces ENTRYPOINT.                                                                                                                                  |
-| `lib/tasks/dependabot.rake`                  | Standalone `dependabot:update` rewritten to boot CallbackServer, call Orchestrator. The `if AppConfig.app_component == "updater"` branches are deleted. New `dependabot:build_job_json` task added. |
+| Component                             | Change                                                                                                                                                                                                                         |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `UpdateRunnerJob`                     | Rewritten to create Run via RunStore, mint token, call Container::Orchestrator. No more in-process update logic.                                                                                                               |
+| `Container::Orchestrator`             | New signature `(run:, project:, package_ecosystem:, command: "update_files")`. Builds env hash for the wrapper.                                                                                                                |
+| `Container::RunnerBase`               | Drops `rake_task` helper. Adds `command`/`env_vars` accessors.                                                                                                                                                                 |
+| `Container::Compose::Runner`          | Container `command:` becomes `["update_files"]`. Env includes the DEPENDABOT\_\* group. Sanitization extended for `DEPENDABOT_JOB_TOKEN`.                                                                                      |
+| `Container::Kubernetes::Runner`       | Pod template `args:` becomes `["update_files"]`. Same env additions. Same sanitization additions.                                                                                                                              |
+| `Container::Rake::Runner` (test mode) | Should run a repository-owned test-mode command with the same env vars. Internal API runs as an in-process Puma instance.                                                                                                      |
+| `Update::Run`                         | New columns: `job_token` (encrypted), `base_commit_sha`, `ignore_rules`, `ecosystem_versions` (jsonb), `ecosystem_meta` (jsonb), `cooldown_meta` (jsonb). String-backed status enum adds `system_failure`. has_many :warnings. |
+| `Update::Job`                         | `dependency_files` column kept; now populated by `Updater::Callbacks::UpdateDependencyList`.                                                                                                                                   |
+| `MergeRequest`                        | Adds nullable `dependency_group_name` and JSONB `dependency_changes` so grouped PRs can be refreshed and matched using upstream's group-name + dependency-set rules.                                                           |
+| `Github::Vulnerabilities::LocalStore` | Inner `RequestStore` preserved; outer wrap via `Rails.cache.fetch(key, expires_in: 1.hour)` so cache survives across runs and across updater containers.                                                                       |
+| `docker-compose.yml`                  | `x-updater` adds `DEPENDABOT_JOB_PATH` default; per-run env injected dynamically.                                                                                                                                              |
+| Kubernetes updater pod template       | Operator-supplied via `UpdaterConfig.updater_template_path`; drops rake command and adds `args: [update_files]` plus DEPENDABOT\_\* placeholders.                                                                              |
+| `Dockerfile.ecosystem`                | Uses the repository entrypoint script at `kube/dependabot-entrypoint` and replaces ENTRYPOINT.                                                                                                                                 |
+| `lib/tasks/dependabot.rake`           | Standalone `dependabot:update` rewritten to boot CallbackServer, call Orchestrator. The `if AppConfig.app_component == "updater"` branches are deleted. New `dependabot:build_job_json` task added.                            |
 
 ### Deleted components
 
@@ -249,7 +254,7 @@ problem with an in-process API and in-memory result capture.
 | `Dependabot::MergeRequest::ServiceMode::CreateService`                                                | No more split.                                                    |
 | `Job::Triggers::DependencyUpdate`, `SingleDependencyUpdate`, `MergeRequestRecreate`, `ServiceMode::*` | Replaced by direct `UpdateRunnerJob` enqueue.                     |
 | `AppConfig#integrated?` + 6 call sites                                                                | Mode dropped.                                                     |
-| In-container `dependabot:update`, `dependabot:update_single_dependency` rake task branches            | Replaced by the updater image entrypoint contract.                 |
+| In-container `dependabot:update`, `dependabot:update_single_dependency` rake task branches            | Replaced by the updater image entrypoint contract.                |
 
 ### Untouched
 
@@ -271,11 +276,12 @@ Tracing a scheduled regular version update for an npm project.
 
 ```ruby
 update_job = Update::Job.find(update_job_id)
-run_store  = Updater::RunStore::Persistent.new
+run_store = Updater::RunStore.current
 run = run_store.create_run!(
   update_job: update_job,
   dependency_names: [],
   dependency_group_to_refresh: nil,
+  ignore_rules: false,
   security_updates_only: false
 )
 # run.id is DEPENDABOT_JOB_ID, run.job_token is DEPENDABOT_JOB_TOKEN
@@ -299,14 +305,14 @@ DEPENDABOT_API_URL   = AppConfig.internal_api_url
 DEPENDABOT_JOB_PATH  = /tmp/dependabot/job.json
 ```
 
-In standalone mode, additionally `BUILDER_PROJECT_NAME`, `BUILDER_PACKAGE_ECOSYSTEM`, `BUILDER_DIRECTORY`, `BUILDER_CONFIG_NAME`.
+In standalone mode, additionally `STANDALONE_PROJECT_NAME`, `STANDALONE_PACKAGE_ECOSYSTEM`, `STANDALONE_DIRECTORY`, `STANDALONE_CONFIG_NAME`.
 
 `Compose::Runner.call` (or `Kubernetes::Runner.call`) launches the container with `command: ["update_files"]`. Orchestrator blocks on container completion.
 
 **Step 3.** Wrapper script runs inside container:
 
 ```bash
-cd /home/dependabot/app
+# Dockerfile sets WORKDIR to /home/dependabot/app
 bundle exec rake dependabot:build_job_json
 cd /home/dependabot/dependabot-updater
 exec bin/run update_files
@@ -376,8 +382,8 @@ Same as above except:
 - Entrypoint is `rake dependabot:update[...]` instead of GoodJob.
 - Orchestrator boots `Updater::CallbackServer` on `127.0.0.1:0` before spawning container.
 - `DEPENDABOT_API_URL` points at the embedded server.
-- `BUILDER_*` env vars are passed to the container so its `JobJsonTask` can resolve context without DB access.
-- `RunStore::InMemory` accumulates callbacks.
+- `STANDALONE_*` env vars are passed to the container so its `JobJsonTask` can resolve context without DB access.
+- The single-run standalone `Updater::RunStore` accumulates callbacks.
 - Post-hooks run inline.
 - Process exit code is 0 if run finalized as success, 1 otherwise.
 
@@ -405,6 +411,7 @@ update_runs:
   + base_commit_sha             :string
   + dependency_names            :text[]   default: [], null: false
   + dependency_group_to_refresh :string
+  + ignore_rules                :boolean  default: false, null: false
   + security_updates_only       :boolean  default: false, null: false
   + ecosystem_versions          :jsonb    default: {}
   + ecosystem_meta              :jsonb    default: {}
@@ -440,7 +447,7 @@ class Update::Run < ApplicationRecord
   has_many :warnings, class_name: "Update::Warning",
            foreign_key: :update_run_id, dependent: :destroy
 
-  enum :status, { running: 0, success: 1, failed: 2, system_failure: 3 }
+  enum :status, { running: "running", success: "success", failed: "failed", system_failure: "system_failure" }
 end
 ```
 
@@ -455,7 +462,7 @@ end
 Duck-typed module; both backends implement:
 
 ```
-create_run!(update_job:, dependency_names:, dependency_group_to_refresh:, security_updates_only:, started_at:) -> run
+create_run!(update_job:, dependency_names:, dependency_group_to_refresh:, ignore_rules:, security_updates_only:, started_at:) -> run
 find(job_id)                                  -> run or nil
 verify_token(run, candidate_token)            -> boolean
 fail_run!(run, error:)                        -> void  (sets system_failure)
@@ -471,11 +478,11 @@ record_pull_request(run, merge_request_record)
 
 ### Backends
 
-**`RunStore::Persistent`** wraps AR. `verify_token` uses `ActiveSupport::SecurityUtils.secure_compare`. Token cleared on finalize.
+**`Updater::RunStore`** is the standalone in-memory base store. It holds one unsaved `Update::Run` instance for the lifetime of a standalone rake invocation and uses the same model accessor surface as service mode. `verify_token` uses `ActiveSupport::SecurityUtils.secure_compare`. Token cleared on finalize.
 
-**`RunStore::InMemory`** wraps a Hash + Mutex. Run is a Struct with the same accessor surface. `id` is a UUID string. Used only for the lifetime of one rake invocation.
+**`Updater::ServiceMode::RunStore`** is prepended onto `Updater::RunStore` in service mode. It overrides creation, lookup, and mutation methods to persist through ActiveRecord while preserving the same public interface.
 
-Standalone mode containers do **not** consult `RunStore::InMemory` during `JobJsonTask` — they read project/config from `BUILDER_*` env vars and call `Dependabot::Config::Fetcher` directly. The in-memory store backs only the callback HTTP path.
+Standalone mode containers do **not** consult the in-memory run store during `JobJsonTask` — they read project/config from `STANDALONE_*` env vars and call `Dependabot::Config::Fetcher` directly. The in-memory store backs only the callback HTTP path.
 
 ### Lifecycle states
 
@@ -511,10 +518,10 @@ All terminal transitions clear `job_token`.
 ```ruby
 # app/api/api.rb
 mount V2::Api       => "/v2"
-mount Internal::Api => "/internal"
+mount Internal::API => "/internal"
 ```
 
-In service mode, internal API serves under `/api/internal/*` on the main web server. In standalone mode, `Updater::CallbackServer` mounts `Internal::Api` at root on `127.0.0.1:<ephemeral>`.
+In service mode, internal API serves under `/api/internal/*` on the main web server. In standalone mode, `Updater::CallbackServer` mounts `Internal::API` at root on `127.0.0.1:<ephemeral>`.
 
 ### Authentication
 
@@ -540,7 +547,7 @@ end
 before { authenticate_job_token! }
 ```
 
-`Updater::RunStore.current` resolves the configured backend. Service mode: returns `RunStore::Persistent`. Standalone: returns the `RunStore::InMemory` instance injected by `CallbackServer` via Rack middleware.
+`Updater::RunStore.current` resolves the request-scoped store. Service mode uses the process singleton with `Updater::ServiceMode::RunStore` prepended for ActiveRecord persistence. Standalone injects a single-run `Updater::RunStore` instance through callback-server Rack middleware.
 
 Error responses:
 
@@ -709,7 +716,7 @@ Upstream `ApiClient` retries on 5xx + Excon socket/timeout/SSL errors (3 attempt
 
 ### Wrapper script
 
-`containers/dependabot-entrypoint`:
+`kube/dependabot-entrypoint`:
 
 ```bash
 #!/usr/bin/env bash
@@ -720,7 +727,7 @@ set -euo pipefail
 : "${DEPENDABOT_API_URL:?required}"
 : "${DEPENDABOT_JOB_PATH:?required}"
 
-cd /home/dependabot/app
+# Dockerfile sets WORKDIR to /home/dependabot/app
 bundle exec rake dependabot:build_job_json
 
 cd /home/dependabot/dependabot-updater
@@ -734,9 +741,8 @@ Wrapper exits non-zero on any failure. `JobJsonTask` posts `record_update_job_er
 `Dockerfile.ecosystem` production stage:
 
 ```dockerfile
-COPY --chown=dependabot:dependabot containers/dependabot-entrypoint /usr/local/bin/dependabot-entrypoint
-RUN chmod +x /usr/local/bin/dependabot-entrypoint
-ENTRYPOINT ["/usr/local/bin/dependabot-entrypoint"]
+# Repository is copied into /home/dependabot/app during image build.
+ENTRYPOINT ["/home/dependabot/app/kube/dependabot-entrypoint"]
 CMD ["update_files"]
 ```
 
@@ -759,7 +765,7 @@ x-updater:
     <<: *environment_variables
 ```
 
-Per-run env (DEPENDABOT*JOB_ID, DEPENDABOT_JOB_TOKEN, DEPENDABOT_API_URL, BUILDER*\*) is injected dynamically into the generated compose-yml by `Container::Compose::Runner` (same mechanism as today's `updater_env`).
+Per-run env (DEPENDABOT*JOB_ID, DEPENDABOT_JOB_TOKEN, DEPENDABOT_API_URL, STANDALONE*\*) is injected dynamically into the generated compose-yml by `Container::Compose::Runner` (same mechanism as today's `updater_env`).
 
 `AppConfig.internal_api_url` defaults to `"http://localhost:3000/api/internal"` (host network). Configurable via `SETTINGS__INTERNAL_API_URL`.
 
@@ -767,14 +773,16 @@ Sanitization list (`Container::Compose::Runner#sanitized_compose_conf`) gains `D
 
 ### Kubernetes
 
-Pod template changes (operator-applied, reference shipped in `kube/updater-pod-template.yaml`):
+Pod template changes (operator-applied through `UpdaterConfig.updater_template_path`):
+
+Operator-supplied pod templates configured through `UpdaterConfig.updater_template_path` must:
 
 1. Drop `command: [bundle, exec, rake, ...]`. Image ENTRYPOINT runs the wrapper.
-2. Set `args: ["update_files"]`.
-3. Add DEPENDABOT\_\* env vars (via `%<...>s` template substitution).
+2. Set `args: ["%<command>s"]`.
+3. Add DEPENDABOT\_\* env vars via `%<...>s` template substitution.
 4. Ensure updater pod can reach web service (`http://<web-service>.<namespace>.svc.cluster.local:3000/api/internal`).
 
-`Container::Kubernetes::Runner#template_args` gains entries for `job_id`, `job_token`, `api_url`. `sanitized_updater_template` adds `DEPENDABOT_JOB_TOKEN`.
+`Container::Kubernetes::Runner#template_args` provides `job_id`, `job_token`, `api_url`, `job_path`, and command values. `sanitized_updater_template` adds `DEPENDABOT_JOB_TOKEN`.
 
 ### Rake (test) mode
 
@@ -791,8 +799,8 @@ Big-bang refactor branch with old-code deletion before final validation. Phase c
 
 - DB migrations: `update_runs` new columns; `update_warnings` table; grouped MR metadata columns on `merge_requests`; AR encryption setup.
 - `Update::Run` / `Update::Warning` model changes.
-- `Updater::RunStore::Persistent` implementation.
-- `Internal::Api` mount with all endpoints stubbed (204 responses, no business logic).
+- `Updater::RunStore` base implementation plus `Updater::ServiceMode::RunStore` persistence layer.
+- `Internal::API` mount with all endpoints stubbed (204 responses, no business logic).
 - `JobTokenAuth` concern.
 - Unit specs for everything in isolation.
 
@@ -804,7 +812,7 @@ App unchanged in behavior.
 - `Dependabot::Updater::JobJsonTask`, `BuilderContext::ServiceContext`, `BuilderContext::StandaloneContext`.
 - `dependabot:build_job_json` rake task.
 - `Github::Vulnerabilities::LocalStore` cache backend change.
-- Wrapper script `containers/dependabot-entrypoint`.
+- Wrapper script `kube/dependabot-entrypoint`.
 - `Dockerfile.ecosystem` ENTRYPOINT change.
 - Specs covering full upstream schema mapping, including `dependency-groups`, `existing-group-pull-requests`, and `dependency-group-to-refresh`.
 
@@ -824,7 +832,7 @@ App still unchanged — new MR pipeline reachable only via internal API, which h
 
 - `Container::Orchestrator` new signature.
 - `Container::Compose::Runner`, `Kubernetes::Runner`, `Rake::Runner` changes.
-- docker-compose.yml + k8s pod template updates.
+- docker-compose.yml + Kubernetes template placeholder contract updates.
 - Specs covering env-var construction.
 
 After Phase 4 the container env contract is ready for the unconditional job rewrite. No runtime flow-selection flag is introduced.
@@ -834,7 +842,7 @@ After Phase 4 the container env contract is ready for the unconditional job rewr
 - `UpdateRunnerJob`, MR recreate paths, and standalone rake tasks rewritten to use new flow unconditionally.
 - Grouped MR refresh arguments added (`dependency_names`, `dependency_group_to_refresh`) and scheduled for open grouped MRs.
 - `PostUpdateHooksJob` introduced.
-- Standalone-mode bits: `Updater::CallbackServer`, `RunStore::InMemory`, `RunStoreMiddleware`, standalone rake task rewrite.
+- Standalone-mode bits: `Updater::CallbackServer`, single-run `Updater::RunStore`, run-store middleware, standalone rake task rewrite.
 - Standalone-mode integration spec via `Container::Rake::Runner`.
 
 ### Phase 6 — Cleanup
@@ -879,19 +887,8 @@ Delete:
 ## Documentation deliverables
 
 - `CHANGELOG.md`: architecture change, env-var additions, k8s pod template diff.
-- `docs/development/architecture.md` (new): the design as reference.
-- `docs/config/environment.md`: new `SETTINGS__INTERNAL_API_URL`, `SETTINGS__LOCAL_UPDATER_PATH`.
-- `docs/operations/upgrade-X.Y.md` (new): operator upgrade guide.
-- `kube/updater-pod-template.yaml`: updated reference template.
-
-## Open questions
-
-None at design time. Surfaced during brainstorming and resolved:
-
-- Standalone-mode run lookup: `RunStore` abstraction with `InMemory` backend.
-- TOCTOU between dependency cache and update run: dissolved by passing full-ecosystem advisories to the container and letting upstream `Job#security_advisories_for` filter per-dependency.
-- `job.json` size limit: bypassed by building it inside the container with Rails app code.
-- Advisory caching: `Rails.cache.fetch` with 1h TTL, shared across containers via SolidCache.
+- `docs/config/environment.md`: new `SETTINGS__INTERNAL_API_URL`.
+- Kubernetes operators: update configured `UpdaterConfig.updater_template_path` templates to the new ENTRYPOINT/args/env contract.
 
 ## References
 

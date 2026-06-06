@@ -57,10 +57,10 @@ describe Container::Orchestrator do
   end
   let(:standalone_env) do
     updater_env.merge(
-      "BUILDER_PROJECT_NAME" => project_name,
-      "BUILDER_PACKAGE_ECOSYSTEM" => package_ecosystem,
-      "BUILDER_DIRECTORY" => directory,
-      "BUILDER_CONFIG_NAME" => config_name
+      "STANDALONE_PROJECT_NAME" => project_name,
+      "STANDALONE_PACKAGE_ECOSYSTEM" => package_ecosystem,
+      "STANDALONE_DIRECTORY" => directory,
+      "STANDALONE_CONFIG_NAME" => config_name
     )
   end
 

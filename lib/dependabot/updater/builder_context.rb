@@ -13,10 +13,10 @@ module Dependabot
         return ServiceContext.new(run_id: ENV.fetch("DEPENDABOT_JOB_ID")) if ENV["DEPENDABOT_JOB_ID"].present?
 
         StandaloneContext.new(
-          project_name: ENV.fetch("BUILDER_PROJECT_NAME"),
-          package_ecosystem: ENV.fetch("BUILDER_PACKAGE_ECOSYSTEM"),
-          directory: ENV["BUILDER_DIRECTORY"],
-          config_name: ENV["BUILDER_CONFIG_NAME"]
+          project_name: ENV.fetch("STANDALONE_PROJECT_NAME"),
+          package_ecosystem: ENV.fetch("STANDALONE_PACKAGE_ECOSYSTEM"),
+          directory: ENV["STANDALONE_DIRECTORY"],
+          config_name: ENV["STANDALONE_CONFIG_NAME"]
         )
       end
     end

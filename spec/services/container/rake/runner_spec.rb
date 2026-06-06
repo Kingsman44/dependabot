@@ -17,10 +17,10 @@ describe Container::Rake::Runner do
       "DEPENDABOT_JOB_TOKEN" => "job-token",
       "DEPENDABOT_API_URL" => "http://localhost:3000/api/internal",
       "DEPENDABOT_JOB_PATH" => "/tmp/dependabot/job.json",
-      "BUILDER_PROJECT_NAME" => "test-project",
-      "BUILDER_PACKAGE_ECOSYSTEM" => "bundler",
-      "BUILDER_DIRECTORY" => "/",
-      "BUILDER_CONFIG_NAME" => "default"
+      "STANDALONE_PROJECT_NAME" => "test-project",
+      "STANDALONE_PACKAGE_ECOSYSTEM" => "bundler",
+      "STANDALONE_DIRECTORY" => "/",
+      "STANDALONE_CONFIG_NAME" => "default"
     }
   end
 

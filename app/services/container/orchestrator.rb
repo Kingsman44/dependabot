@@ -54,20 +54,20 @@ module Container
         "DEPENDABOT_JOB_TOKEN" => run.job_token,
         "DEPENDABOT_API_URL" => AppConfig.internal_api_url,
         "DEPENDABOT_JOB_PATH" => DEFAULT_JOB_PATH
-      }.merge(builder_env_vars)
+      }.merge(standalone_env_vars)
     end
 
-    # Standalone job-json builder environment variables
+    # Standalone job-json environment variables
     #
     # @return [Hash]
-    def builder_env_vars
+    def standalone_env_vars
       return {} unless AppConfig.standalone?
 
       {
-        "BUILDER_PROJECT_NAME" => project_name,
-        "BUILDER_PACKAGE_ECOSYSTEM" => package_ecosystem,
-        "BUILDER_DIRECTORY" => directory,
-        "BUILDER_CONFIG_NAME" => config_name
+        "STANDALONE_PROJECT_NAME" => project_name,
+        "STANDALONE_PACKAGE_ECOSYSTEM" => package_ecosystem,
+        "STANDALONE_DIRECTORY" => directory,
+        "STANDALONE_CONFIG_NAME" => config_name
       }.compact
     end
 
