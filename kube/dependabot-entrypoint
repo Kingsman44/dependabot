@@ -6,7 +6,6 @@ set -euo pipefail
 : "${DEPENDABOT_API_URL:?required}"
 : "${DEPENDABOT_JOB_PATH:?required}"
 
-cd /home/dependabot/app
 bundle exec rake dependabot:build_job_json
 
 cd /home/dependabot/dependabot-updater
