@@ -6,6 +6,7 @@ class AppConfig < ApplicationConfig
   env_prefix :settings_
 
   attr_config :dependabot_url,
+              internal_api_url: "http://localhost:3000/api/internal",
               gitlab_url: "https://gitlab.com",
               gitlab_api_max_retry: 3,
               gitlab_api_max_retry_interval: 1,
@@ -51,6 +52,15 @@ class AppConfig < ApplicationConfig
   # @return [String]
   def dependabot_url
     sanitize_url(super)
+  end
+
+  # Internal callback API url with removed trailing slash
+  #
+  # @return [String]
+  def internal_api_url
+    return Updater::CallbackServer.current_url if Rails.env.standalone?
+
+    sanitize_url(super).to_s
   end
 
   # Enable metrics

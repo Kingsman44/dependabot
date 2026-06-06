@@ -4,8 +4,8 @@ describe Container::Compose::Proxy, type: :service do
   subject(:create_container) do
     runner_class.call(
       package_ecosystem: ecosystem,
-      task_name: task_name,
-      task_args: task_args,
+      command: command,
+      env_vars: env_vars,
       project_name: project_name,
       proxy_config: proxy_config,
       secret_env_vars: %w[SETTINGS__GITLAB_ACCESS_TOKEN]
@@ -22,8 +22,15 @@ describe Container::Compose::Proxy, type: :service do
   let(:ecosystem) { "bundler" }
   let(:directory) { "/" }
   let(:sha) { "123" }
-  let(:task_name) { "update" }
-  let(:task_args) { [project_name, ecosystem, directory] }
+  let(:command) { "update_files" }
+  let(:env_vars) do
+    {
+      "DEPENDABOT_JOB_ID" => "123",
+      "DEPENDABOT_JOB_TOKEN" => "job-token",
+      "DEPENDABOT_API_URL" => "http://localhost:3000/api/internal",
+      "DEPENDABOT_JOB_PATH" => "/tmp/dependabot/job.json"
+    }
+  end
   let(:allocated_port) { 54_321 }
   let(:cert_file) { nil }
 

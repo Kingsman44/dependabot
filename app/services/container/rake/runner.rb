@@ -6,7 +6,7 @@ module Container
     #
     class Runner < RunnerBase
       def call
-        run_shell_cmd(["bundle", "exec", "rake", rake_task])
+        run_shell_cmd([{ **ENV.to_h, **env_vars }, command])
       end
     end
   end
