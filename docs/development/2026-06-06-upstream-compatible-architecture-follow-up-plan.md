@@ -589,6 +589,16 @@ git commit -m "feat: implement updater post update hooks"
 - Create: `spec/services/gitlab/mr/metadata_applier_spec.rb`
 - Modify: `spec/services/gitlab/mr/create_from_change_spec.rb`
 
+**Main-worktree parity audit addendum:** Metadata applier coverage is necessary but not sufficient. The main branch (`tmp/worktrees/main-mr-parity`) also passes options into `Dependabot::PullRequestCreator` and performs post-create behavior that the new callback pipeline must preserve:
+
+- Pull-request creator options: `custom_labels`, `branch_name_separator`, `branch_name_prefix`, `branch_name_max_length`, `label_language: true`, `assignees`, `reviewers`, `approvers`, CODEOWNERS users/groups, `milestone`, `commit_message_options`, and `author_details`.
+- Upstream payload usage: persist/use callback `commit_message`, `pr_title`, and `pr_body` rather than regenerating different values without config options.
+- Target project/fork support: pass `target_project_id` when `config_entry[:fork]` is enabled.
+- Auto-merge parity: pass `automerge_candidate`, preserve `auto_merge`/`squash` persistence, keep merge-train and delay behavior.
+- Vulnerability parity: pass `vulnerabilities_fixed`, persist MR vulnerabilities, add severity labels.
+- Cleanup parity: close/comment superseded MRs and remove superseded branches.
+- Safety parity: skip when matching closed MR exists, honor dry-run mode, avoid re-approving already-approved MRs, and tolerate GitLab errors that happen after the MR was created.
+
 - [ ] **Step 1: Add metadata applier spec**
 
 Cover labels, assignees, reviewers, milestone, and approvers from `config_entry`:

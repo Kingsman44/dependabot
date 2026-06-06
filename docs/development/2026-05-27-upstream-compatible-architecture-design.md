@@ -823,7 +823,7 @@ App still unchanged — wrapper exists but isn't reachable through current rake-
 - `Gitlab::Mr::CreateFromChange`, `UpdateFromChange`, `Close`.
 - All `Updater::Callbacks::*` services.
 - Wire callbacks into API endpoint handlers.
-- Per-feature parity checklist drawn from auditing current `Dependabot::MergeRequest::CreateService` (assignees, reviewers, labels, milestones, approvers, commit messages, MR templates).
+- Per-feature parity checklist drawn from auditing current `Dependabot::MergeRequest::CreateService` and `Gitlab::MergeRequest::Creator`: assignees, reviewers, approvers, CODEOWNERS users/groups, custom labels, language labels, vulnerability severity labels, milestones, commit-message options/trailers, author details, branch naming options, command footer, fork target project, auto-merge candidate metadata, merge-train/delay handling, auto-approve skip-if-already-approved, unsubscribe, superseded-MR cleanup, persisted MR metadata (`auto_merge`, `squash`, `config_name`, vulnerabilities), dry-run handling, closed-MR skip, and resilient create error handling when GitLab creates the MR but later metadata calls fail.
 - Specs against fixture upstream payloads, including grouped create, grouped refresh update, and grouped close reasons.
 
 App still unchanged — new MR pipeline reachable only via internal API, which has no producer yet.
