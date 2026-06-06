@@ -8,7 +8,7 @@ module Internal
       included do
         helpers do
           def run_store
-            Updater::RunStore.instance
+            Updater::RunStore.current
           end
 
           def current_run

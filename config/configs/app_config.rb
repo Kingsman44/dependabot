@@ -58,6 +58,8 @@ class AppConfig < ApplicationConfig
   #
   # @return [String]
   def internal_api_url
+    return Updater::CallbackServer.current_url if Rails.env.standalone?
+
     sanitize_url(super).to_s
   end
 

@@ -92,7 +92,7 @@ unless AppConfig.standalone?
   namespace :dependabot do
     desc "Recreate merge request"
     task(:recreate_mr, %i[project mr_iid discussion_id] => :environment) do |_task, args|
-      Job::Triggers::MergeRequestRecreate.call(args[:project], args[:mr_iid], args[:discussion_id])
+      Mr::RecreateJob.perform_now(args[:project], args[:mr_iid], args[:discussion_id])
     rescue StandardError => e
       log_error(e)
 
@@ -167,7 +167,7 @@ unless AppConfig.standalone?
       run_id = args[:run_id]
       raise(ArgumentError, "run_id must be provided") if run_id.blank?
 
-      Job::Triggers::DependencyUpdate.call(run_id)
+      UpdateRunnerJob.perform_now(run_id)
     rescue StandardError => e
       log_error(e, with_stacktrace: false)
 
@@ -197,12 +197,11 @@ unless AppConfig.standalone?
         raise(ArgumentError, "dependency name and package ecosystem must be provided")
       end
 
-      Job::Triggers::SingleDependencyUpdate.call(
+      NotifyReleaseJob.perform_now(
         dependency_name: dependency_name,
         project_name: project_name,
         package_ecosystem: package_ecosystem,
         directory: args[:directory],
-        force_recreate: args[:force_recreate],
         ignore_rules: args[:ignore_rules]
       )
     rescue StandardError => e
@@ -232,27 +231,39 @@ if AppConfig.standalone?
         raise(ArgumentError, "directory or config entry name must be provided")
       end
 
-      if AppConfig.app_component == "updater"
-        begin
-          Job::Triggers::DependencyUpdate.call(project_name, package_ecosystem, directory, config_name)
-        rescue StandardError => e
-          log_error(e, with_stacktrace: false)
-          exit(1)
-        end
-      else
-        begin
-          Container::Orchestrator.call(
-            project_name: project_name,
-            package_ecosystem: package_ecosystem,
-            directory: directory,
-            config_name: config_name,
-            task_name: "update",
-            task_args: [project_name, package_ecosystem, directory, config_name]
-          )
-        rescue StandardError => e
-          log_error(e, with_stacktrace: false)
-          exit(1)
-        end
+      run_store = Updater::RunStore.new
+      server = nil
+      run = nil
+
+      begin
+        require "dependabot/updater/builder_context"
+
+        context = Dependabot::Updater::BuilderContext::StandaloneContext.new(
+          project_name: project_name,
+          package_ecosystem: package_ecosystem,
+          directory: directory,
+          config_name: config_name
+        )
+        run = run_store.create_run!(update_job: context.update_job)
+        Updater::JobTokenIssuer.call(run_store: run_store, run: run)
+        server = Updater::CallbackServer.start(run_store: run_store)
+
+        Container::Orchestrator.call(
+          run: run,
+          project_name: project_name,
+          package_ecosystem: package_ecosystem,
+          directory: directory,
+          config_name: config_name,
+          command: "update_files"
+        )
+
+        exit(1) unless run.success?
+      rescue StandardError => e
+        run_store.fail_run!(run, error: e) if run&.finished_at.nil?
+        log_error(e, with_stacktrace: false)
+        exit(1)
+      ensure
+        server&.stop
       end
     end
 
@@ -277,40 +288,43 @@ if AppConfig.standalone?
         raise(ArgumentError, "dependency name, project name and package ecosystem must be provided")
       end
 
-      if AppConfig.app_component == "updater"
-        begin
-          Job::Triggers::SingleDependencyUpdate.call(
-            dependency_name: dependency_name,
-            package_ecosystem: package_ecosystem,
-            project_name: project_name,
-            directory: args[:directory],
-            force_recreate: args[:force_recreate],
-            ignore_rules: args[:ignore_rules]
-          )
-        rescue StandardError => e
-          log_error(e)
-          exit(1)
-        end
-      else
-        begin
-          Container::Orchestrator.call(
-            project_name: project_name,
-            package_ecosystem: package_ecosystem,
-            directory: args[:directory],
-            task_name: "update_single_dependency",
-            task_args: [
-              dependency_name,
-              project_name,
-              package_ecosystem,
-              args[:directory],
-              args[:force_recreate],
-              args[:ignore_rules]
-            ]
-          )
-        rescue StandardError => e
-          log_error(e)
-          exit(1)
-        end
+      run_store = Updater::RunStore.new
+      server = nil
+      run = nil
+
+      begin
+        require "dependabot/updater/builder_context"
+
+        context = Dependabot::Updater::BuilderContext::StandaloneContext.new(
+          project_name: project_name,
+          package_ecosystem: package_ecosystem,
+          directory: args[:directory],
+          config_name: nil
+        )
+        run = run_store.create_run!(
+          update_job: context.update_job,
+          dependency_names: [dependency_name],
+          ignore_rules: ActiveModel::Type::Boolean.new.cast(args[:ignore_rules])
+        )
+        Updater::JobTokenIssuer.call(run_store: run_store, run: run)
+        server = Updater::CallbackServer.start(run_store: run_store)
+
+        Container::Orchestrator.call(
+          run: run,
+          project_name: project_name,
+          package_ecosystem: package_ecosystem,
+          directory: args[:directory],
+          config_name: nil,
+          command: "update_files"
+        )
+
+        exit(1) unless run.success?
+      rescue StandardError => e
+        run_store.fail_run!(run, error: e) if run&.finished_at.nil?
+        log_error(e)
+        exit(1)
+      ensure
+        server&.stop
       end
     end
   end

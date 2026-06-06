@@ -2,6 +2,7 @@
 
 module Internal
   class API < Grape::API
+    format :json
     prefix "api"
 
     namespace :internal do

@@ -107,6 +107,24 @@ module Updater
       run.merge_requests << merge_request_record unless run.merge_requests.include?(merge_request_record)
     end
 
+    class Middleware
+      def initialize(app, store)
+        @app = app
+        @store = store
+      end
+
+      def call(env)
+        RunStore.current = store
+        app.call(env)
+      ensure
+        RunStore.reset_current!
+      end
+
+      private
+
+      attr_reader :app, :store
+    end
+
     class << self
       REQUEST_STORE_KEY = :updater_run_store
 
@@ -133,6 +151,11 @@ module Updater
       # @return [void]
       def reset!
         @instance = nil
+        reset_current!
+      end
+
+      # @return [void]
+      def reset_current!
         RequestStore.store.delete(REQUEST_STORE_KEY)
       end
     end
