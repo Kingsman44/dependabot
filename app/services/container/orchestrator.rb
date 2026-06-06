@@ -6,11 +6,13 @@ module Container
   class Orchestrator < ApplicationService
     include ServiceModeConcern
 
-    def initialize(project_name:, package_ecosystem:, task_name:, task_args:, directory: nil, config_name: nil)
+    DEFAULT_JOB_PATH = "/tmp/dependabot/job.json"
+
+    def initialize(run:, project_name:, package_ecosystem:, command:, directory: nil, config_name: nil)
+      @run = run
       @project_name = project_name
       @package_ecosystem = package_ecosystem
-      @task_name = task_name
-      @task_args = task_args
+      @command = command
       @directory = directory
       @config_name = config_name
     end
@@ -21,7 +23,7 @@ module Container
 
     private
 
-    attr_reader :project_name, :package_ecosystem, :task_name, :task_args, :directory, :config_name
+    attr_reader :run, :project_name, :package_ecosystem, :command, :directory, :config_name
 
     delegate :credential_proxy_enabled?, to: UpdaterConfig
 
@@ -32,9 +34,35 @@ module Container
       @base_args ||= {
         project_name: project_name,
         package_ecosystem: package_ecosystem,
-        task_name: task_name,
-        task_args: task_args
+        command: command,
+        env_vars: env_vars
       }
+    end
+
+    # Upstream updater environment variables
+    #
+    # @return [Hash]
+    def env_vars
+      @env_vars ||= {
+        "DEPENDABOT_JOB_ID" => run.id.to_s,
+        "DEPENDABOT_JOB_TOKEN" => run.job_token,
+        "DEPENDABOT_API_URL" => AppConfig.internal_api_url,
+        "DEPENDABOT_JOB_PATH" => DEFAULT_JOB_PATH
+      }.merge(builder_env_vars)
+    end
+
+    # Standalone job-json builder environment variables
+    #
+    # @return [Hash]
+    def builder_env_vars
+      return {} unless AppConfig.standalone?
+
+      {
+        "BUILDER_PROJECT_NAME" => project_name,
+        "BUILDER_PACKAGE_ECOSYSTEM" => package_ecosystem,
+        "BUILDER_DIRECTORY" => directory,
+        "BUILDER_CONFIG_NAME" => config_name
+      }.compact
     end
 
     # Project configuration

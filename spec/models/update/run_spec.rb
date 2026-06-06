@@ -33,6 +33,7 @@ describe Update::Run, :integration do
       expect(run.job_token).to eq("secret-token")
       expect(run.dependency_names).to eq([])
       expect(run.dependency_group_to_refresh).to be_nil
+      expect(run.ignore_rules).to be(false)
       expect(run.security_updates_only).to be(false)
       expect(run.ecosystem_versions).to eq({})
       expect(run.ecosystem_meta).to eq({})

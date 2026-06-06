@@ -33,6 +33,7 @@ describe Dependabot::Updater::BuilderContext, :integration do
         job: update_job,
         dependency_names: %w[rails rack],
         dependency_group_to_refresh: "production",
+        ignore_rules: true,
         security_updates_only: true
       )
     end
@@ -47,6 +48,7 @@ describe Dependabot::Updater::BuilderContext, :integration do
       expect(context.update_job).to eq(update_job)
       expect(context.dependency_names).to eq(%w[rails rack])
       expect(context.dependency_group_to_refresh).to eq("production")
+      expect(context.ignore_rules?).to be(true)
     end
 
     it "exposes config and supporting collections", :aggregate_failures do
@@ -83,6 +85,7 @@ describe Dependabot::Updater::BuilderContext, :integration do
     it "uses empty refresh and merge request state", :aggregate_failures do
       expect(context.dependency_names).to eq([])
       expect(context.dependency_group_to_refresh).to be_nil
+      expect(context.ignore_rules?).to be(false)
       expect(context.existing_pull_requests).to eq([])
       expect(context.existing_group_pull_requests).to eq([])
     end

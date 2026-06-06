@@ -15,7 +15,7 @@ module Updater
     attr_reader :context
 
     delegate :project, :update_job, :config_entry, :credentials, :dependency_names,
-             :dependency_group_to_refresh, :security_updates_only?, to: :context
+             :dependency_group_to_refresh, :ignore_rules?, :security_updates_only?, to: :context
 
     def job
       config_fields.merge(dependency_fields).compact.tap do |payload|
@@ -70,6 +70,12 @@ module Updater
     end
 
     def ignore_conditions
+      return [] if ignore_rules?
+
+      expanded_ignore_conditions
+    end
+
+    def expanded_ignore_conditions
       Array(config_entry[:ignore]).flat_map do |rule|
         versions = Array(fetch_value(rule, :versions, "versions")).presence || [nil]
         versions.map do |version|

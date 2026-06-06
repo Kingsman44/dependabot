@@ -16,6 +16,7 @@ module Updater
         update_job:,
         dependency_names: [],
         dependency_group_to_refresh: nil,
+        ignore_rules: false,
         security_updates_only: false,
         started_at: Time.zone.now
       )
@@ -25,6 +26,7 @@ module Updater
           created_at: started_at,
           dependency_names: dependency_names,
           dependency_group_to_refresh: dependency_group_to_refresh,
+          ignore_rules: ignore_rules,
           security_updates_only: security_updates_only
         )
       end

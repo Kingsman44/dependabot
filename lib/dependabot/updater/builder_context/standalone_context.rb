@@ -69,6 +69,11 @@ module Dependabot
         def dependency_group_to_refresh; end
 
         # @return [Boolean]
+        def ignore_rules?
+          false
+        end
+
+        # @return [Boolean]
         def security_updates_only?
           false
         end

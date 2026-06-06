@@ -11,6 +11,7 @@ describe Updater::JobJsonBuilder, :integration do
   let(:dependency_names) { [] }
   let(:dependency_group_to_refresh) { nil }
   let(:security_updates_only) { false }
+  let(:ignore_rules) { false }
   let(:vulnerability) { build(:vulnerability, package: "rails") }
   let(:run) do
     create(
@@ -19,6 +20,7 @@ describe Updater::JobJsonBuilder, :integration do
       job: update_job,
       dependency_names: dependency_names,
       dependency_group_to_refresh: dependency_group_to_refresh,
+      ignore_rules: ignore_rules,
       security_updates_only: security_updates_only
     )
   end
@@ -26,7 +28,10 @@ describe Updater::JobJsonBuilder, :integration do
   let(:config_entry) do
     {
       package_manager: "bundler", package_ecosystem: "bundler", name: "main", directory: "/", branch: "main",
-      allow: [{ dependency_type: "direct" }], ignore: [ignore_rule], groups: groups, cooldown: cooldown,
+      allow: [{ dependency_type: "direct" }],
+      ignore: [ignore_rule, rack_ignore_rule],
+      groups: groups,
+      cooldown: cooldown,
       registries: ["npm"], reject_external_code: false, versioning_strategy: "widen", vendor: false
     }
   end
@@ -35,10 +40,20 @@ describe Updater::JobJsonBuilder, :integration do
     { dependency_name: "rails", versions: ["7.x"], update_types: ["version-update:semver-major"] }
   end
 
+  let(:rack_ignore_rule) do
+    { dependency_name: "rack", versions: ["3.x"], update_types: ["version-update:semver-minor"] }
+  end
+
   let(:ignore_condition) do
     {
       "dependency-name" => "rails", "version-requirement" => "7.x",
       "update-types" => ["version-update:semver-major"]
+    }
+  end
+  let(:rack_ignore_condition) do
+    {
+      "dependency-name" => "rack", "version-requirement" => "3.x",
+      "update-types" => ["version-update:semver-minor"]
     }
   end
 
@@ -78,7 +93,7 @@ describe Updater::JobJsonBuilder, :integration do
   it "builds the core upstream job shape" do
     expect(job).to include(
       "package-manager" => "bundler", "allowed-updates" => [{ "dependency-type" => "direct" }],
-      "ignore-conditions" => [ignore_condition], "security-updates-only" => false,
+      "ignore-conditions" => [ignore_condition, rack_ignore_condition], "security-updates-only" => false,
       "updating-a-pull-request" => false, "experiments" => kind_of(Hash)
     )
   end
@@ -121,6 +136,14 @@ describe Updater::JobJsonBuilder, :integration do
 
     it "sets refresh dependency fields" do
       expect(job).to include("dependencies" => ["rails"], "updating-a-pull-request" => true)
+    end
+
+    context "with ignore rules bypass" do
+      let(:ignore_rules) { true }
+
+      it "removes all ignore conditions only" do
+        expect(job).to include("allowed-updates" => [{ "dependency-type" => "direct" }], "ignore-conditions" => [])
+      end
     end
   end
 

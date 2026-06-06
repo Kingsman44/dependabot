@@ -7,11 +7,11 @@ module Container
     # Concern for containerized task execution for different deployment modes
     #
     module Orchestrator
-      def initialize(project:, package_ecosystem:, task_name:, task_args:, directory: nil, config_name: nil)
+      def initialize(run:, project:, package_ecosystem:, command:, directory: nil, config_name: nil)
+        @run = run
         @project = project
         @package_ecosystem = package_ecosystem
-        @task_name = task_name
-        @task_args = task_args
+        @command = command
         @directory = directory
         @config_name = config_name
       end

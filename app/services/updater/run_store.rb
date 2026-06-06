@@ -23,6 +23,7 @@ module Updater
       update_job:,
       dependency_names: [],
       dependency_group_to_refresh: nil,
+      ignore_rules: false,
       security_updates_only: false,
       started_at: Time.zone.now
     )
@@ -33,6 +34,7 @@ module Updater
         created_at: started_at,
         dependency_names: dependency_names,
         dependency_group_to_refresh: dependency_group_to_refresh,
+        ignore_rules: ignore_rules,
         security_updates_only: security_updates_only
       )
     end
@@ -106,6 +108,21 @@ module Updater
     end
 
     class << self
+      REQUEST_STORE_KEY = :updater_run_store
+
+      # Request-scoped current store, defaulting to the service-mode singleton.
+      #
+      # @return [Updater::RunStore]
+      def current
+        RequestStore.store[REQUEST_STORE_KEY] ||= instance
+      end
+
+      # @param store [Updater::RunStore]
+      # @return [Updater::RunStore]
+      def current=(store)
+        RequestStore.store[REQUEST_STORE_KEY] = store
+      end
+
       # Process-wide singleton store shared by the standalone rake task and callback server
       #
       # @return [Updater::RunStore]
@@ -116,6 +133,7 @@ module Updater
       # @return [void]
       def reset!
         @instance = nil
+        RequestStore.store.delete(REQUEST_STORE_KEY)
       end
     end
 

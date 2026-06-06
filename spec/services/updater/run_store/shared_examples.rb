@@ -7,6 +7,7 @@ RSpec.shared_examples "updater run store" do
         update_job: update_job,
         dependency_names: %w[rails rack],
         dependency_group_to_refresh: "production-minor-patch",
+        ignore_rules: true,
         security_updates_only: false
       )
     end
@@ -17,6 +18,7 @@ RSpec.shared_examples "updater run store" do
       expect(store.find(run.id)).to be_present
       expect(run.dependency_names).to eq(%w[rails rack])
       expect(run.dependency_group_to_refresh).to eq("production-minor-patch")
+      expect(run.ignore_rules).to be(true)
       expect(store.verify_token(run, token)).to be(true)
 
       store.finalize_run!(run, base_commit_sha: "abc123", status: Update::Run::SUCCESS)
