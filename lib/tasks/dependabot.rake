@@ -317,6 +317,13 @@ if AppConfig.standalone?
 end
 
 namespace :dependabot do
+  desc "Build upstream dependabot job json"
+  task(build_job_json: :environment) do
+    require "dependabot/updater/job_json_task"
+
+    Dependabot::Updater::JobJsonTask.call
+  end
+
   desc "Validate config file"
   task(:validate, %i[project branch] => :environment) do |_task, args|
     include ApplicationHelper

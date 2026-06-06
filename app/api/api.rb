@@ -17,4 +17,5 @@ class API < Grape::API
   use GrapeLogging
 
   mount V2::API
+  mount Internal::API
 end
