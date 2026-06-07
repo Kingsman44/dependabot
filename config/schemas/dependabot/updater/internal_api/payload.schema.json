@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Dependabot internal API callback payload definitions",
+  "$defs": {
+    "object": {
+      "type": "object",
+      "additionalProperties": true
+    }
+  }
+}

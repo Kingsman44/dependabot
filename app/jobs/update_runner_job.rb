@@ -3,8 +3,6 @@
 class UpdateRunnerJob < ApplicationJob
   self.good_job_labels = ["dependency_update"]
 
-  include UpdateRunHelper
-
   queue_as :default
 
   # Prevent concurrent execution of the same update job
@@ -18,12 +16,26 @@ class UpdateRunnerJob < ApplicationJob
   # Trigger update runner
   #
   # @param [Integer] job_id
+  # @param [Array<String>, nil] dependency_names
+  # @param [String, nil] dependency_group_to_refresh
+  # @param [Boolean] security_updates_only
+  # @param [Boolean] ignore_rules
   # @return [void]
-  def perform(job_id)
+  def perform(
+    job_id,
+    dependency_names: nil,
+    dependency_group_to_refresh: nil,
+    security_updates_only: false,
+    ignore_rules: false
+  )
     @update_job_id = job_id
+    @dependency_names = Array(dependency_names)
+    @dependency_group_to_refresh = dependency_group_to_refresh
+    @security_updates_only = security_updates_only
+    @ignore_rules = ignore_rules
 
     run_within_context(job_context, dependency_updates: true) do
-      run_via_container_runner
+      run_update
     rescue StandardError => e
       handle_failure(e)
     ensure
@@ -33,20 +45,65 @@ class UpdateRunnerJob < ApplicationJob
 
   private
 
-  attr_reader :update_job_id
+  attr_reader :update_job_id,
+              :dependency_names,
+              :dependency_group_to_refresh,
+              :security_updates_only,
+              :ignore_rules,
+              :update_run
 
   # Trigger update run via container runner
   #
   # @return [void]
+  def run_update
+    create_run!
+    create_job_token!
+    run_via_container_runner
+    fail_unprocessed_run!
+  end
+
+  # Create upstream callback-backed update run
+  #
+  # @return [Update::Run]
+  def create_run!
+    @update_run = run_store.create_run!(
+      update_job: update_job,
+      dependency_names: dependency_names,
+      dependency_group_to_refresh: dependency_group_to_refresh,
+      ignore_rules: ignore_rules,
+      security_updates_only: security_updates_only
+    )
+  end
+
+  # Create job token
+  #
+  # @return [void]
+  def create_job_token!
+    Updater::JobTokenIssuer.call(run_store: run_store, run: update_run)
+  end
+
+  # Run updater command via selected container backend
+  #
+  # @return [void]
   def run_via_container_runner
     Container::Orchestrator.call(
+      run: update_run,
       project: update_job.project,
       package_ecosystem: update_job.package_ecosystem,
       directory: update_job.directory,
       config_name: update_job.name,
-      task_name: "update",
-      task_args: [update_run.id]
+      command: "update_files"
     )
+  end
+
+  # Mark runs failed when updater exits without final callback
+  #
+  # @return [void]
+  def fail_unprocessed_run!
+    return if update_run.finished_at.present?
+
+    run_store.fail_run!(update_run, error: Container::Failure.new("Updater exited without mark_as_processed"))
+    raise(Container::Failure, "Update job failed")
   end
 
   # Job context used for logging and error tagging
@@ -68,11 +125,11 @@ class UpdateRunnerJob < ApplicationJob
     @update_job ||= Update::Job.find(update_job_id)
   end
 
-  # Dependency update run
+  # Run store backend
   #
-  # @return [Update::Run]
-  def update_run
-    @update_run ||= Update::Run.create!(job: update_job, status: Update::Run::RUNNING)
+  # @return [Updater::RunStore]
+  def run_store
+    @run_store ||= Updater::RunStore.current
   end
 
   # Handle update failure
@@ -80,41 +137,18 @@ class UpdateRunnerJob < ApplicationJob
   # @param [StandardError] error
   # @return [void]
   def handle_failure(error)
-    return with_ignored_sentry_error { raise(error) } unless update_run.reload.finished_at.nil?
+    return with_ignored_sentry_error { raise(error) } unless update_run && update_run.finished_at.nil?
 
-    # If update_run is missing finished_at, update job did not finish properly or container did not even start
-    # Save execution details in order for update job to not fail silently
-    capture_error(error)
-    save_execution_details
+    run_store.fail_run!(update_run, error: error)
     with_ignored_sentry_error { raise(Container::Failure, "Update job failed") }
-  end
-
-  # Save execution details of the run
-  #
-  # @return [void]
-  def save_execution_details
-    log(:debug, "Saving execution details for update run")
-    finished_at = Time.zone.now
-    status = Update::Run::FAILED
-
-    update_run_details(
-      update_run: update_run,
-      finished_at: finished_at,
-      status: status,
-      errors: UpdateFailures.update_failures,
-      logs: []
-    )
-    update_project_details(
-      project: update_job.project,
-      finished_at: finished_at,
-      status: status
-    )
   end
 
   # Save log entries created by worker service
   #
   # @return [void]
   def save_worker_logs
+    return unless update_run&.persisted?
+
     ignored_log_entries = ["Fetching updater container log", "waiting..."]
     logs = UpdateLogs.fetch.reject { |log| ignored_log_entries.any? { |entry| log[:message].include?(entry) } }
     update_run.save_log_entries!(logs)
