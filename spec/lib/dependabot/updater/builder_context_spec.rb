@@ -99,5 +99,28 @@ describe Dependabot::Updater::BuilderContext, :integration do
         expect(described_class.from_env).to be_a(Dependabot::Updater::BuilderContext::ServiceContext)
       end
     end
+
+    context "with standalone builder environment" do
+      let(:project_name) { "group/project" }
+      let(:package_ecosystem) { "bundler" }
+      let(:directory) { "/" }
+      let(:config_name) { "bundler" }
+
+      around do |example|
+        with_env(
+          "DEPENDABOT_JOB_ID" => "1",
+          "STANDALONE_PROJECT_NAME" => project_name,
+          "STANDALONE_PACKAGE_ECOSYSTEM" => package_ecosystem,
+          "STANDALONE_DIRECTORY" => directory,
+          "STANDALONE_CONFIG_NAME" => config_name
+        ) { example.run }
+      end
+
+      it "returns a standalone context" do
+        context = described_class.from_env
+
+        expect(context).to be_a(described_class::StandaloneContext)
+      end
+    end
   end
 end
