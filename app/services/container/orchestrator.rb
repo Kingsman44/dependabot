@@ -1,27 +1,35 @@
 # frozen_string_literal: true
 
 module Container
-  # Container runner class responsible for executing task in a container
-  #
+  # Container runner class responsible for executing updater commands.
   class Orchestrator < ApplicationService
-    include ServiceModeConcern
+    DEFAULT_JOB_PATH = "/tmp/dependabot/job.json"
 
-    def initialize(project_name:, package_ecosystem:, task_name:, task_args:, directory: nil, config_name: nil)
-      @project_name = project_name
+    def initialize(run:, package_ecosystem:, command:, project: nil, project_name: nil, directory: nil,
+                   config_name: nil)
+      @run = run
+      @project = project
+      @project_name = project&.name || project_name
       @package_ecosystem = package_ecosystem
-      @task_name = task_name
-      @task_args = task_args
+      @command = command
       @directory = directory
       @config_name = config_name
     end
 
     def call
-      run_compose_task
+      return run_compose_task if AppConfig.standalone?
+
+      case UpdaterConfig.deploy_mode
+      when UpdaterConfig::K8S_DEPLOYMENT then run_kubernetes_task
+      when UpdaterConfig::COMPOSE_DEPLOYMENT then run_compose_task
+      when UpdaterConfig::TEST_DEPLOYMENT then run_rake_task
+      else raise("Unsupported deploy mode: #{UpdaterConfig.deploy_mode}")
+      end
     end
 
     private
 
-    attr_reader :project_name, :package_ecosystem, :task_name, :task_args, :directory, :config_name
+    attr_reader :run, :project, :project_name, :package_ecosystem, :command, :directory, :config_name
 
     delegate :credential_proxy_enabled?, to: UpdaterConfig
 
@@ -32,23 +40,49 @@ module Container
       @base_args ||= {
         project_name: project_name,
         package_ecosystem: package_ecosystem,
-        task_name: task_name,
-        task_args: task_args
+        command: command,
+        env_vars: env_vars
       }
+    end
+
+    # Upstream updater environment variables
+    #
+    # @return [Hash]
+    def env_vars
+      @env_vars ||= {
+        "DEPENDABOT_JOB_ID" => run.id.to_s,
+        "DEPENDABOT_JOB_TOKEN" => run.job_token,
+        "DEPENDABOT_API_URL" => AppConfig.internal_api_url,
+        "DEPENDABOT_JOB_PATH" => DEFAULT_JOB_PATH
+      }.merge(standalone_env_vars)
+    end
+
+    # Standalone job-json environment variables
+    #
+    # @return [Hash]
+    def standalone_env_vars
+      return {} unless AppConfig.standalone?
+
+      {
+        "STANDALONE_PROJECT_NAME" => project_name,
+        "STANDALONE_PACKAGE_ECOSYSTEM" => package_ecosystem,
+        "STANDALONE_DIRECTORY" => directory,
+        "STANDALONE_CONFIG_NAME" => config_name
+      }.compact
     end
 
     # Project configuration
     #
     # @return [Configuration]
     def configuration
-      @configuration ||= Dependabot::Config::Fetcher.call(project_name)
+      @configuration ||= project&.configuration || Dependabot::Config::Fetcher.call(project_name)
     end
 
     # Gitlab access token
     #
-    # @return [nil]
+    # @return [String, nil]
     def gitlab_access_token
-      nil # project specific tokens are not supported in standalone mode
+      project&.gitlab_access_token
     end
 
     # Proxy config from project credentials and registries
@@ -69,18 +103,23 @@ module Container
       log(:debug, "Performing registry lookup with parameters: #{find_by}")
       registries = configuration.entries(**find_by).flat_map { |entry| entry[:registries] }.uniq
       allowed = registries.include?("*") ? "*" : registries
-      msg = if configuration.registries.empty?
-              "No registries configured for dependency proxy, not passing any credentials"
-            elsif allowed.empty?
-              "Passing credentials for no registries to dependency proxy (none matched current job configuration)"
-            elsif allowed == "*"
-              "Passing credentials for all registries to dependency proxy"
-            else
-              "Passing credentials for registries #{allowed.join(', ')} to dependency proxy"
-            end
-      log(:debug, msg)
+      log(:debug, registries_message(allowed))
 
       allowed
+    end
+
+    # @param allowed [String, Array]
+    # @return [String]
+    def registries_message(allowed)
+      if configuration.registries.empty?
+        return "No registries configured for dependency proxy, not passing any credentials"
+      end
+      if allowed.empty?
+        return "Passing credentials for no registries to dependency proxy (none matched current job configuration)"
+      end
+      return "Passing credentials for all registries to dependency proxy" if allowed == "*"
+
+      "Passing credentials for registries #{allowed.join(', ')} to dependency proxy"
     end
 
     # Env var names to strip from updater container when proxy is enabled
@@ -100,6 +139,22 @@ module Container
       return Compose::Runner.call(**base_args, secret_env_vars: secret_env_vars) unless credential_proxy_enabled?
 
       Compose::Runner.call(**base_args, proxy_config: proxy_config, secret_env_vars: secret_env_vars)
+    end
+
+    # Run task in kubernetes environment
+    #
+    # @return [void]
+    def run_kubernetes_task
+      return Kubernetes::Runner.call(**base_args) unless credential_proxy_enabled?
+
+      Kubernetes::Runner.call(**base_args, proxy_config: proxy_config)
+    end
+
+    # Run updater command locally in test mode
+    #
+    # @return [void]
+    def run_rake_task
+      Rake::Runner.call(**base_args)
     end
   end
 end
