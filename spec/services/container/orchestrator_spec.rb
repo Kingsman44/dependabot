@@ -185,22 +185,6 @@ describe Container::Orchestrator do
     end
   end
 
-  context "with test deployment" do
-    around do |example|
-      with_env("SETTINGS__DEPLOY_MODE" => "test") { example.run }
-    end
-
-    before do
-      allow(Container::Rake::Runner).to receive(:call)
-    end
-
-    it "delegates to Rake::Runner with updater env vars" do
-      orchestrate
-
-      expect(Container::Rake::Runner).to have_received(:call).with(**base_args)
-    end
-  end
-
   context "with unsupported deploy mode" do
     it "raises error" do
       expect { with_env("SETTINGS__DEPLOY_MODE" => "invalid") { orchestrate } }

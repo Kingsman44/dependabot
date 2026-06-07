@@ -57,7 +57,7 @@ class UpdateRunnerJob < ApplicationJob
   # @return [void]
   def run_update
     create_run!
-    Updater::JobTokenIssuer.call(run_store: run_store, run: update_run)
+    create_job_token!
     run_via_container_runner
     fail_unprocessed_run!
   end
@@ -73,6 +73,13 @@ class UpdateRunnerJob < ApplicationJob
       ignore_rules: ignore_rules,
       security_updates_only: security_updates_only
     )
+  end
+
+  # Create job token
+  #
+  # @return [void]
+  def create_job_token!
+    Updater::JobTokenIssuer.call(run_store: run_store, run: update_run)
   end
 
   # Run updater command via selected container backend

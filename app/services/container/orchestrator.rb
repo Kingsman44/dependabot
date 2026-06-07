@@ -5,8 +5,15 @@ module Container
   class Orchestrator < ApplicationService
     DEFAULT_JOB_PATH = "/tmp/dependabot/job.json"
 
-    def initialize(run:, package_ecosystem:, command:, project: nil, project_name: nil, directory: nil,
-                   config_name: nil)
+    def initialize(
+      run:,
+      package_ecosystem:,
+      command:,
+      project: nil,
+      project_name: nil,
+      directory: nil,
+      config_name: nil
+    )
       @run = run
       @project = project
       @project_name = project&.name || project_name
@@ -22,7 +29,6 @@ module Container
       case UpdaterConfig.deploy_mode
       when UpdaterConfig::K8S_DEPLOYMENT then run_kubernetes_task
       when UpdaterConfig::COMPOSE_DEPLOYMENT then run_compose_task
-      when UpdaterConfig::TEST_DEPLOYMENT then run_rake_task
       else raise("Unsupported deploy mode: #{UpdaterConfig.deploy_mode}")
       end
     end
@@ -148,13 +154,6 @@ module Container
       return Kubernetes::Runner.call(**base_args) unless credential_proxy_enabled?
 
       Kubernetes::Runner.call(**base_args, proxy_config: proxy_config)
-    end
-
-    # Run updater command locally in test mode
-    #
-    # @return [void]
-    def run_rake_task
-      Rake::Runner.call(**base_args)
     end
   end
 end
