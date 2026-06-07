@@ -338,6 +338,13 @@ namespace :dependabot do
     Dependabot::Updater::JobJsonTask.call
   end
 
+  desc "Run repository-owned test updater command"
+  task(test_update_files: :environment) do
+    require "dependabot/updater/test_update_files_task"
+
+    Dependabot::Updater::TestUpdateFilesTask.call
+  end
+
   desc "Validate config file"
   task(:validate, %i[project branch] => :environment) do |_task, args|
     include ApplicationHelper

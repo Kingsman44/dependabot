@@ -41,6 +41,9 @@ describe Container::Rake::Runner do
   it "executes the updater command with the upstream env contract" do
     run_command
 
-    expect(Open3).to have_received(:popen3).with(hash_including(env_vars), command)
+    expect(Open3).to have_received(:popen3).with(
+      hash_including(env_vars),
+      "bundle exec rake dependabot:test_update_files"
+    )
   end
 end
