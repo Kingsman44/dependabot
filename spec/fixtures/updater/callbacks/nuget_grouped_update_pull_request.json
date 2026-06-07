@@ -1,7 +1,6 @@
 {
   "data": {
     "dependency-names": ["Microsoft.Extensions.Logging", "Newtonsoft.Json"],
-    "dependency-group": { "name": "nuget-production" },
     "updated-dependency-files": [],
     "base-commit-sha": "base-sha",
     "commit-message": "Bump the nuget-production group",

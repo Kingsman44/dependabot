@@ -10,7 +10,7 @@ module Updater
       end
 
       def call
-        run_store.record_ecosystem_versions(run, payload)
+        run_store.record_ecosystem_versions(run, payload.fetch("ecosystem_versions"))
       end
 
       private

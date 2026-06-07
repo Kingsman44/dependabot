@@ -59,11 +59,12 @@ describe Updater::Callbacks::UpdatePullRequest, :integration do
     end
   end
 
-  context "with NuGet grouped update with dependency group payload" do
+  context "with NuGet grouped update without dependency group payload" do
     let(:fixture_name) { "nuget_grouped_update_pull_request" }
+    let(:dependency_group_to_refresh) { "nuget-production" }
     let(:package_ecosystem) { "nuget" }
 
-    it "uses dependency group from payload" do
+    it "keeps dependency group from the run" do
       callback
 
       expect(Gitlab::MergeRequest::UpdateFromChange).to have_received(:call).with(

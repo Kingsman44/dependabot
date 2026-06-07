@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Dependabot create_pull_request callback payload",
+  "type": "object",
+  "required": [
+    "data"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "type": "object",
+      "required": [
+        "base-commit-sha",
+        "commit-message",
+        "dependencies",
+        "pr-body",
+        "pr-title",
+        "updated-dependency-files"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "base-commit-sha": {},
+        "commit-message": {},
+        "dependencies": {},
+        "dependency-group": {},
+        "pr-body": {},
+        "pr-title": {},
+        "updated-dependency-files": {}
+      }
+    }
+  }
+}

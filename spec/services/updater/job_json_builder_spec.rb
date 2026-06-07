@@ -1,10 +1,12 @@
 # frozen_string_literal: true
 
 require "dependabot/updater/builder_context"
+require "dependabot/updater/schema_validator"
 
 describe Updater::JobJsonBuilder, :integration do
-  subject(:job) { described_class.call(context: context).fetch(:job) }
+  subject(:payload) { described_class.call(context: context) }
 
+  let(:job) { payload.fetch("job") }
   let(:context) { Dependabot::Updater::BuilderContext::ServiceContext.new(run_id: run.id) }
   let(:project) { create(:project, jobs_enabled: false) }
   let(:update_job) { create(:update_job, project: project, name: "main", package_ecosystem: "bundler", directory: "/") }
@@ -105,11 +107,18 @@ describe Updater::JobJsonBuilder, :integration do
     )
   end
 
-  it "combines source credentials and selected registries" do
-    expect(job.fetch("credentials")).to include(
+  it "combines source credentials and selected registries at the top level" do
+    expect(payload.fetch("credentials")).to include(
       include("type" => "git_source", "host" => URI(AppConfig.gitlab_url).host),
       include("type" => "npm_registry", "token" => "registry-token")
     )
+    expect(job).not_to have_key("credentials")
+  end
+
+  it "builds actual job JSON from test data that satisfies the updater job schema" do
+    result = Dependabot::Updater::SchemaValidator.call(schema: Schemas.updater_job_schema, payload: payload)
+
+    expect(result).to be_success, result.error_message
   end
 
   it "builds dependency groups" do

@@ -7,7 +7,7 @@ module Updater
     end
 
     def call
-      { job: job }
+      { "credentials" => job_credentials, "job" => job }
     end
 
     private
@@ -28,7 +28,6 @@ module Updater
         "allowed-updates" => allowed_updates,
         "commit-message-options" => kebab_hash(config_entry[:commit_message_options] || {}),
         "cooldown" => kebab_hash(config_entry[:cooldown]),
-        "credentials" => job_credentials,
         "dependency-groups" => dependency_groups,
         "experiments" => Experiments::FEATURES,
         "ignore-conditions" => ignore_conditions,
@@ -113,7 +112,7 @@ module Updater
       context.security_advisories.map do |advisory|
         { "dependency-name" => advisory.package.downcase,
           "affected-versions" => advisory.vulnerable_version_range,
-          "patched-versions" => advisory.first_patched_version,
+          "patched-versions" => Array(advisory.first_patched_version).compact,
           "unaffected-versions" => [] }
       end
     end

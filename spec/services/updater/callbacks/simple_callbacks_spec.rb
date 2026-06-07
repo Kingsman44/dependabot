@@ -34,7 +34,7 @@ describe "updater persistence callbacks", :integration do
       Updater::Callbacks::RecordEcosystemVersions.call(run_store: run_store, run: run, payload: payload)
     end
 
-    let(:payload) { { "package_manager" => "bundler" } }
+    let(:payload) { { "ecosystem_versions" => { "package_manager" => "bundler" } } }
 
     it "records ecosystem versions" do
       call_callback
