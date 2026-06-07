@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Gitlab::Mr::Change do
+describe Gitlab::MergeRequest::Change do
   subject(:change) { described_class.new(payload: payload, run: run) }
 
   let(:run) { build(:update_run, dependency_group_to_refresh: dependency_group_to_refresh) }

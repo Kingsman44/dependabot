@@ -130,9 +130,9 @@ Scheduler / Webhook --> Update::Job (AR) --> UpdateRunnerJob (GoodJob)
    /api/internal/update_jobs/:job_id/*
      middleware: lookup Run via RunStore, verify token
      handlers: Updater::Callbacks::* (one per upstream endpoint)
-       - create_pull_request  -> Gitlab::Mr::CreateFromChange
-       - update_pull_request  -> Gitlab::Mr::UpdateFromChange
-       - close_pull_request   -> Gitlab::Mr::Close
+       - create_pull_request  -> Gitlab::MergeRequest::CreateFromChange
+       - update_pull_request  -> Gitlab::MergeRequest::UpdateFromChange
+       - close_pull_request   -> Gitlab::MergeRequest::Close
        - record_update_job_error    -> RunStore#record_failure
        - record_update_job_warning  -> RunStore#record_warning
        - record_ecosystem_versions  -> RunStore#record_ecosystem_versions
@@ -189,7 +189,7 @@ problem with an in-process API and in-memory result capture.
 | `Internal::API`                                          | Grape API          | `app/api/internal/api.rb`                                                  | Root of internal API.                                                                                   |
 | `Internal::UpdateJobs`                                   | Grape API          | `app/api/internal/update_jobs.rb`                                          | Callback endpoints.                                                                                     |
 | `Internal::Concerns::JobTokenAuth`                       | Grape concern      | `app/api/internal/concerns/job_token_auth.rb`                              | Bearer-token middleware.                                                                                |
-| `Updater::Callbacks::CreatePullRequest`                  | ApplicationService | `app/services/updater/callbacks/create_pull_request.rb`                    | Translates upstream payload to `Gitlab::Mr::CreateFromChange`.                                          |
+| `Updater::Callbacks::CreatePullRequest`                  | ApplicationService | `app/services/updater/callbacks/create_pull_request.rb`                    | Translates upstream payload to `Gitlab::MergeRequest::CreateFromChange`.                                          |
 | `Updater::Callbacks::UpdatePullRequest`                  | ApplicationService | `app/services/updater/callbacks/update_pull_request.rb`                    |                                                                                                         |
 | `Updater::Callbacks::ClosePullRequest`                   | ApplicationService | `app/services/updater/callbacks/close_pull_request.rb`                     |                                                                                                         |
 | `Updater::Callbacks::RecordError`                        | ApplicationService | `app/services/updater/callbacks/record_error.rb`                           |                                                                                                         |
@@ -200,9 +200,9 @@ problem with an in-process API and in-memory result capture.
 | `Updater::Callbacks::UpdateDependencyList`               | ApplicationService | `app/services/updater/callbacks/update_dependency_list.rb`                 | Persists dependency_files to `Update::Job#dependency_files`.                                            |
 | `Updater::Callbacks::IncrementMetric`                    | ApplicationService | `app/services/updater/callbacks/increment_metric.rb`                       | Routes to Yabeda.                                                                                       |
 | `Updater::Callbacks::MarkAsProcessed`                    | ApplicationService | `app/services/updater/callbacks/mark_as_processed.rb`                      | Finalizes run, enqueues PostUpdateHooksJob.                                                             |
-| `Gitlab::Mr::CreateFromChange`                           | ApplicationService | `app/services/gitlab/mr/create_from_change.rb`                             | Consumes upstream `create_pull_request` payload, creates GitLab MR.                                     |
-| `Gitlab::Mr::UpdateFromChange`                           | ApplicationService | `app/services/gitlab/mr/update_from_change.rb`                             |                                                                                                         |
-| `Gitlab::Mr::Close`                                      | ApplicationService | `app/services/gitlab/mr/close.rb`                                          |                                                                                                         |
+| `Gitlab::MergeRequest::CreateFromChange`                           | ApplicationService | `app/services/gitlab/merge_request/create_from_change.rb`                             | Consumes upstream `create_pull_request` payload, creates GitLab MR.                                     |
+| `Gitlab::MergeRequest::UpdateFromChange`                           | ApplicationService | `app/services/gitlab/merge_request/update_from_change.rb`                             |                                                                                                         |
+| `Gitlab::MergeRequest::Close`                                      | ApplicationService | `app/services/gitlab/merge_request/close.rb`                                          |                                                                                                         |
 | `Updater::GroupedRefreshScheduler`                       | ApplicationService | `app/services/updater/grouped_refresh_scheduler.rb`                        | Finds currently open grouped MRs and enqueues explicit targeted refresh runs at scheduler time.         |
 | `PostUpdateHooksJob`                                     | GoodJob            | `app/jobs/post_update_hooks_job.rb`                                        | Runs the three GitLab-only post-hooks asynchronously.                                                   |
 | `Updater::PostUpdate::VulnerabilityIssueCreation`        | ApplicationService | `app/services/updater/post_update/vulnerability_issue_creation.rb`         | Creates GitLab vulnerability issues after updater callbacks.                                            |
@@ -248,8 +248,8 @@ problem with an in-process API and in-memory result capture.
 | `Dependabot::Update::Operations::ServiceMode::*`                                                      | Same.                                                             |
 | `Dependabot::Files::Fetcher`, `Files::Parser`, `Files::Updater`                                       | Upstream code runs in container.                                  |
 | `Dependabot::JobJsonCreator`                                                                          | Replaced by `Updater::JobJsonBuilder` (full schema).              |
-| `Dependabot::MergeRequest::CreateService`                                                             | Replaced by `Gitlab::Mr::CreateFromChange`.                       |
-| `Dependabot::MergeRequest::RecreateService`                                                           | Subsumed by `Gitlab::Mr::UpdateFromChange`.                       |
+| `Dependabot::MergeRequest::CreateService`                                                             | Replaced by `Gitlab::MergeRequest::CreateFromChange`.                       |
+| `Dependabot::MergeRequest::RecreateService`                                                           | Subsumed by `Gitlab::MergeRequest::UpdateFromChange`.                       |
 | `Dependabot::MergeRequest::ServiceMode::CreateService`                                                | No more split.                                                    |
 | `Job::Triggers::DependencyUpdate`, `SingleDependencyUpdate`, `MergeRequestRecreate`, `ServiceMode::*` | Replaced by direct `UpdateRunnerJob` enqueue.                     |
 | `AppConfig#integrated?` + 6 call sites                                                                | Mode dropped.                                                     |
@@ -632,7 +632,7 @@ All payloads use `{ "data": {...} }` envelope and kebab-case field names (matchi
 }
 ```
 
-`dependency-group` is optional for Ruby and may be `null` for NuGet. When present, `Gitlab::Mr::CreateFromChange` persists `dependency_group_name` and structured `dependency_changes`.
+`dependency-group` is optional for Ruby and may be `null` for NuGet. When present, `Gitlab::MergeRequest::CreateFromChange` persists `dependency_group_name` and structured `dependency_changes`.
 
 **update_pull_request:**
 
@@ -688,11 +688,11 @@ Callback services accept `dependency_names`, `base_commit_sha`, `updated_depende
 ### Error handling
 
 ```ruby
-rescue_from Gitlab::Mr::DependencyFileNotSupported do |e|
+rescue_from Gitlab::MergeRequest::DependencyFileNotSupported do |e|
   # Body literally contains "The request contains invalid or unauthorized changes"
   # to satisfy upstream INVALID_REQUEST_MSG check.
 end
-rescue_from Gitlab::Mr::ApiError do |e|
+rescue_from Gitlab::MergeRequest::ApiError do |e|
   error!({ error: e.message }, 500)   # Upstream retries up to 3 times
 end
 rescue_from StandardError do |e|
@@ -821,7 +821,7 @@ App still unchanged — wrapper exists but isn't reachable through current rake-
 
 ### Phase 3 — New MR pipeline
 
-- `Gitlab::Mr::CreateFromChange`, `UpdateFromChange`, `Close`.
+- `Gitlab::MergeRequest::CreateFromChange`, `UpdateFromChange`, `Close`.
 - All `Updater::Callbacks::*` services.
 - Wire callbacks into API endpoint handlers.
 - Per-feature parity checklist drawn from auditing current `Dependabot::MergeRequest::CreateService` and `Gitlab::MergeRequest::Creator`: assignees, reviewers, approvers, CODEOWNERS users/groups, custom labels, language labels, vulnerability severity labels, milestones, commit-message options/trailers, author details, branch naming options, command footer, fork target project, auto-merge candidate metadata, merge-train/delay handling, auto-approve skip-if-already-approved, unsubscribe, superseded-MR cleanup, persisted MR metadata (`auto_merge`, `squash`, `config_name`, vulnerabilities), dry-run handling, closed-MR skip, and resilient create error handling when GitLab creates the MR but later metadata calls fail.

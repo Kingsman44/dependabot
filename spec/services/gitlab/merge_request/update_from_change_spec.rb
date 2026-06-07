@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Gitlab::Mr::UpdateFromChange, :integration do
+describe Gitlab::MergeRequest::UpdateFromChange, :integration do
   subject(:updated_mr) { described_class.call(project: project, config_entry: config_entry, change: change, run: run) }
 
   let(:project) { create(:project, jobs_enabled: false) }
@@ -10,7 +10,7 @@ describe Gitlab::Mr::UpdateFromChange, :integration do
   let(:payload) { normalized_payload(fixture_name) }
   let(:fixture_path) { Rails.root.join("spec/fixtures/updater/callbacks/#{fixture_name}.json") }
   let(:fixture_name) { "update_pull_request" }
-  let(:change) { Gitlab::Mr::Change.new(payload: payload, run: run) }
+  let(:change) { Gitlab::MergeRequest::Change.new(payload: payload, run: run) }
   let(:normalizer) { Object.new.extend(Internal::Helpers::PayloadNormalizer) }
   let(:config_entry) { { package_ecosystem: "bundler", directory: "/", branch: "main" } }
   let!(:merge_request) { create(:merge_request, project: project, job: update_job, main_dependency: "rails") }

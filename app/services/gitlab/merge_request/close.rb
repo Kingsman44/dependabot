@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Gitlab
-  module Mr
+  module MergeRequest
     class Close < ApplicationService
       def initialize(project:, change:, run:, **)
         @project = project

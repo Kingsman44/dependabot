@@ -78,7 +78,7 @@ describe "Internal update jobs", :integration, type: :request do
   end
 
   context "with unsupported dependency files" do
-    let(:create_pull_request_callback_error) { Gitlab::Mr::DependencyFileNotSupported }
+    let(:create_pull_request_callback_error) { Gitlab::MergeRequest::DependencyFileNotSupported }
 
     it "returns bad request" do
       internal_api_post(path, create_payload, token: token)
@@ -104,7 +104,7 @@ describe "Internal update jobs", :integration, type: :request do
   end
 
   context "with GitLab MR API errors" do
-    let(:create_pull_request_callback_error) { Gitlab::Mr::ApiError }
+    let(:create_pull_request_callback_error) { Gitlab::MergeRequest::ApiError }
 
     it "returns server error" do
       internal_api_post(path, create_payload, token: token)

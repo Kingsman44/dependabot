@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Gitlab
-  module Mr
+  module MergeRequest
     class Change
       attr_reader :payload, :run
 

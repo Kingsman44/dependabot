@@ -27,9 +27,9 @@
 - Modify `app/services/updater/post_update/obsolete_vulnerability_issue_cleanup.rb`: close vulnerability issues no longer present in latest dependency list.
 - Modify `app/services/updater/post_update/obsolete_mr_cleanup.rb`: close stale dependency MRs not touched by the run.
 - Modify `spec/jobs/post_update_hooks_job_spec.rb` and add service specs under `spec/services/updater/post_update/`.
-- Create `app/services/gitlab/mr/metadata_applier.rb`: apply labels, assignees, reviewers, milestone, approvers, and template-derived metadata after MR creation.
-- Modify `app/services/gitlab/mr/create_from_change.rb`: call metadata applier after MR record is persisted.
-- Modify `spec/services/gitlab/mr/create_from_change_spec.rb` and create `spec/services/gitlab/mr/metadata_applier_spec.rb`.
+- Create `app/services/gitlab/merge_request/metadata_applier.rb`: apply labels, assignees, reviewers, milestone, approvers, and template-derived metadata after MR creation.
+- Modify `app/services/gitlab/merge_request/create_from_change.rb`: call metadata applier after MR record is persisted.
+- Modify `spec/services/gitlab/merge_request/create_from_change_spec.rb` and create `spec/services/gitlab/merge_request/metadata_applier_spec.rb`.
 
 ---
 
@@ -559,7 +559,7 @@ def close_merge_request(merge_request)
 end
 ```
 
-Reuse the same branch-removal and close semantics as `app/services/gitlab/mr/close.rb`.
+Reuse the same branch-removal and close semantics as `app/services/gitlab/merge_request/close.rb`.
 
 - [ ] **Step 7: Run post-update tests**
 
@@ -584,10 +584,10 @@ git commit -m "feat: implement updater post update hooks"
 
 **Files:**
 
-- Create: `app/services/gitlab/mr/metadata_applier.rb`
-- Modify: `app/services/gitlab/mr/create_from_change.rb`
-- Create: `spec/services/gitlab/mr/metadata_applier_spec.rb`
-- Modify: `spec/services/gitlab/mr/create_from_change_spec.rb`
+- Create: `app/services/gitlab/merge_request/metadata_applier.rb`
+- Modify: `app/services/gitlab/merge_request/create_from_change.rb`
+- Create: `spec/services/gitlab/merge_request/metadata_applier_spec.rb`
+- Modify: `spec/services/gitlab/merge_request/create_from_change_spec.rb`
 
 **Main-worktree parity audit addendum:** Metadata applier coverage is necessary but not sufficient. The main branch (`tmp/worktrees/main-mr-parity`) also passes options into `Dependabot::PullRequestCreator` and performs post-create behavior that the new callback pipeline must preserve:
 
@@ -628,7 +628,7 @@ end
 
 Use exact GitLab client method names supported by the installed `gitlab` gem; if approval API method differs, use that concrete method in the spec and implementation.
 
-- [ ] **Step 2: Implement `Gitlab::Mr::MetadataApplier`**
+- [ ] **Step 2: Implement `Gitlab::MergeRequest::MetadataApplier`**
 
 Create a focused service:
 
@@ -636,7 +636,7 @@ Create a focused service:
 # frozen_string_literal: true
 
 module Gitlab
-  module Mr
+  module MergeRequest
     class MetadataApplier < ApplicationService
       def initialize(project:, merge_request:, config_entry:)
         @project = project
@@ -691,7 +691,7 @@ Split methods if RuboCop/Reek flags method length or duplicate calls.
 
 - [ ] **Step 3: Wire create pipeline**
 
-In `Gitlab::Mr::CreateFromChange#call`, invoke metadata before approve/accept/unsubscribe:
+In `Gitlab::MergeRequest::CreateFromChange#call`, invoke metadata before approve/accept/unsubscribe:
 
 ```ruby
 persist_mr(gitlab_creator.create).tap do |merge_request|
@@ -705,15 +705,15 @@ end
 
 - [ ] **Step 4: Add create pipeline regression spec**
 
-In `spec/services/gitlab/mr/create_from_change_spec.rb`:
+In `spec/services/gitlab/merge_request/create_from_change_spec.rb`:
 
 ```ruby
 it "applies merge request metadata after creation" do
-  allow(Gitlab::Mr::MetadataApplier).to receive(:call)
+  allow(Gitlab::MergeRequest::MetadataApplier).to receive(:call)
 
   described_class.call(project: project, config_entry: config_entry, change: change, run: run)
 
-  expect(Gitlab::Mr::MetadataApplier).to have_received(:call).with(
+  expect(Gitlab::MergeRequest::MetadataApplier).to have_received(:call).with(
     project: project,
     merge_request: kind_of(MergeRequest),
     config_entry: config_entry
@@ -726,7 +726,7 @@ end
 Run:
 
 ```bash
-bundle exec rspec spec/services/gitlab/mr/create_from_change_spec.rb spec/services/gitlab/mr/metadata_applier_spec.rb
+bundle exec rspec spec/services/gitlab/merge_request/create_from_change_spec.rb spec/services/gitlab/merge_request/metadata_applier_spec.rb
 ```
 
 Expected: all examples pass.
@@ -734,7 +734,7 @@ Expected: all examples pass.
 - [ ] **Step 6: Commit**
 
 ```bash
-git add app/services/gitlab/mr/create_from_change.rb app/services/gitlab/mr/metadata_applier.rb spec/services/gitlab/mr/create_from_change_spec.rb spec/services/gitlab/mr/metadata_applier_spec.rb
+git add app/services/gitlab/merge_request/create_from_change.rb app/services/gitlab/merge_request/metadata_applier.rb spec/services/gitlab/merge_request/create_from_change_spec.rb spec/services/gitlab/merge_request/metadata_applier_spec.rb
 git commit -m "feat: apply merge request metadata callbacks"
 ```
 
@@ -758,8 +758,8 @@ bundle exec rspec \
   spec/jobs/update_runner_job_spec.rb \
   spec/jobs/post_update_hooks_job_spec.rb \
   spec/services/container/rake/runner_spec.rb \
-  spec/services/gitlab/mr/create_from_change_spec.rb \
-  spec/services/gitlab/mr/metadata_applier_spec.rb \
+  spec/services/gitlab/merge_request/create_from_change_spec.rb \
+  spec/services/gitlab/merge_request/metadata_applier_spec.rb \
   spec/services/updater/post_update
 ```
 
@@ -777,8 +777,8 @@ bundle exec rubocop \
   app/jobs/update_runner_job.rb \
   app/services/container/rake/runner.rb \
   app/services/updater/post_update \
-  app/services/gitlab/mr/create_from_change.rb \
-  app/services/gitlab/mr/metadata_applier.rb
+  app/services/gitlab/merge_request/create_from_change.rb \
+  app/services/gitlab/merge_request/metadata_applier.rb
 ```
 
 Expected: no offenses.

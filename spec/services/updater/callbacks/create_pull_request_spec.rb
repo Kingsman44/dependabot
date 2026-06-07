@@ -11,7 +11,7 @@ describe Updater::Callbacks::CreatePullRequest, :integration do
   let(:normalizer) { Object.new.extend(Internal::Helpers::PayloadNormalizer) }
 
   before do
-    allow(Gitlab::Mr::CreateFromChange).to receive(:call)
+    allow(Gitlab::MergeRequest::CreateFromChange).to receive(:call)
   end
 
   after { Updater::RunStore.reset! }
@@ -19,8 +19,8 @@ describe Updater::Callbacks::CreatePullRequest, :integration do
   it "builds a change and delegates merge request creation" do
     callback
 
-    expect(Gitlab::Mr::CreateFromChange).to have_received(:call).with(
-      project: project, config_entry: include(package_ecosystem: "bundler"), change: instance_of(Gitlab::Mr::Change),
+    expect(Gitlab::MergeRequest::CreateFromChange).to have_received(:call).with(
+      project: project, config_entry: include(package_ecosystem: "bundler"), change: instance_of(Gitlab::MergeRequest::Change),
       run: run
     )
   end

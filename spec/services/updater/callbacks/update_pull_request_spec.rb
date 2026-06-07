@@ -30,7 +30,7 @@ describe Updater::Callbacks::UpdatePullRequest, :integration do
   end
 
   before do
-    allow(Gitlab::Mr::UpdateFromChange).to receive(:call)
+    allow(Gitlab::MergeRequest::UpdateFromChange).to receive(:call)
   end
 
   after { Updater::RunStore.reset! }
@@ -38,10 +38,10 @@ describe Updater::Callbacks::UpdatePullRequest, :integration do
   it "delegates merge request updates" do
     callback
 
-    expect(Gitlab::Mr::UpdateFromChange).to have_received(:call).with(
+    expect(Gitlab::MergeRequest::UpdateFromChange).to have_received(:call).with(
       project: project,
       config_entry: include(package_ecosystem: package_ecosystem),
-      change: instance_of(Gitlab::Mr::Change),
+      change: instance_of(Gitlab::MergeRequest::Change),
       run: run
     )
   end
@@ -53,7 +53,7 @@ describe Updater::Callbacks::UpdatePullRequest, :integration do
     it "keeps dependency group from the run" do
       callback
 
-      expect(Gitlab::Mr::UpdateFromChange).to have_received(:call).with(
+      expect(Gitlab::MergeRequest::UpdateFromChange).to have_received(:call).with(
         hash_including(change: have_attributes(dependency_group_name: "production-minor-patch"))
       )
     end
@@ -66,7 +66,7 @@ describe Updater::Callbacks::UpdatePullRequest, :integration do
     it "uses dependency group from payload" do
       callback
 
-      expect(Gitlab::Mr::UpdateFromChange).to have_received(:call).with(
+      expect(Gitlab::MergeRequest::UpdateFromChange).to have_received(:call).with(
         hash_including(change: have_attributes(dependency_group_name: "nuget-production"))
       )
     end

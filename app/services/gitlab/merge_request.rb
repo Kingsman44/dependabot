@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Gitlab
-  module Mr
+  module MergeRequest
     class ApiError < StandardError; end
     class DependencyFileNotSupported < StandardError; end
   end

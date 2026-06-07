@@ -10,7 +10,8 @@ module Updater
       end
 
       def call
-        Gitlab::Mr::UpdateFromChange.call(project: project, config_entry: config_entry, change: change, run: run)
+        Gitlab::MergeRequest::UpdateFromChange.call(project: project, config_entry: config_entry, change: change,
+                                                    run: run)
       end
 
       private
@@ -18,7 +19,7 @@ module Updater
       attr_reader :run_store, :run, :payload
 
       def change
-        @change ||= Gitlab::Mr::Change.new(payload: payload, run: run)
+        @change ||= Gitlab::MergeRequest::Change.new(payload: payload, run: run)
       end
 
       def project

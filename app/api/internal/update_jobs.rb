@@ -14,9 +14,9 @@ module Internal
 
       def mr_callback(service)
         callback(service)
-      rescue Gitlab::Mr::DependencyFileNotSupported, Dependabot::DependencyFileNotSupported
+      rescue Gitlab::MergeRequest::DependencyFileNotSupported, Dependabot::DependencyFileNotSupported
         error!(unsupported_dependency_file_error, 400)
-      rescue Gitlab::Mr::ApiError => e
+      rescue Gitlab::MergeRequest::ApiError => e
         error!(e.message, 500)
       rescue StandardError => e
         ApplicationHelper.log_error(e)
