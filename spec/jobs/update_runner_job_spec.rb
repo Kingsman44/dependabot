@@ -9,7 +9,9 @@ describe UpdateRunnerJob, :integration, type: :job do
 
   before do
     clear_enqueued_jobs
-    allow(Container::Orchestrator).to receive(:call)
+    allow(Container::Orchestrator).to receive(:call) do |run:, **|
+      Updater::RunStore.current.finalize_run!(run, base_commit_sha: "test-sha", status: Update::Run::SUCCESS)
+    end
   end
 
   def perform_update(**args)
@@ -18,7 +20,7 @@ describe UpdateRunnerJob, :integration, type: :job do
 
   def upstream_run_attrs
     {
-      status: Update::Run::RUNNING,
+      status: Update::Run::SUCCESS,
       dependency_names: [],
       dependency_group_to_refresh: nil,
       ignore_rules: false,
@@ -48,7 +50,7 @@ describe UpdateRunnerJob, :integration, type: :job do
 
     update_run = update_job.runs.last
     expect(update_run).to have_attributes(upstream_run_attrs)
-    expect(update_run.job_token).to be_present
+    expect(update_run.job_token).to be_nil
     expect_upstream_command(update_run)
   end
 
@@ -86,6 +88,21 @@ describe UpdateRunnerJob, :integration, type: :job do
       expect(update_run.status).to eq(Update::Run::SYSTEM_FAILURE)
       expect(update_run.finished_at).to be_present
       expect(update_run.failures.last.message).to include("premature error")
+    end
+  end
+
+  context "when the container exits without mark_as_processed" do
+    before do
+      allow(Container::Orchestrator).to receive(:call)
+    end
+
+    it "marks the run as system_failure" do
+      job.perform_now(update_job.id)
+
+      update_run = update_job.runs.order(:created_at).last
+      expect(update_run).to be_system_failure
+      expect(update_run.job_token).to be_nil
+      expect(update_run.failures.last.klass).to eq("container_crash")
     end
   end
 end

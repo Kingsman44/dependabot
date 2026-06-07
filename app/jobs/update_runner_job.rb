@@ -59,6 +59,7 @@ class UpdateRunnerJob < ApplicationJob
     create_run!
     Updater::JobTokenIssuer.call(run_store: run_store, run: update_run)
     run_via_container_runner
+    fail_unprocessed_run!
   end
 
   # Create upstream callback-backed update run
@@ -86,6 +87,16 @@ class UpdateRunnerJob < ApplicationJob
       config_name: update_job.name,
       command: "update_files"
     )
+  end
+
+  # Mark runs failed when updater exits without final callback
+  #
+  # @return [void]
+  def fail_unprocessed_run!
+    return if update_run.finished_at.present?
+
+    run_store.fail_run!(update_run, error: Container::Failure.new("Updater exited without mark_as_processed"))
+    raise(Container::Failure, "Update job failed")
   end
 
   # Job context used for logging and error tagging
