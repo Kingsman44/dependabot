@@ -1,9 +1,8 @@
 # frozen_string_literal: true
 
-require "fileutils"
-require "json"
 require "dependabot/updater/api_client"
-require "dependabot/updater/builder_context"
+require "dependabot/updater/builder_context/service_context"
+require "dependabot/updater/builder_context/standalone_context"
 
 module Dependabot
   module Updater
@@ -25,14 +24,24 @@ module Dependabot
       rescue MissingEnvironmentVariablesError
         raise
       rescue StandardError => e
-        ApiClient.call.record_update_job_error(error_type: "job_json_creation_failed", error_details: error_details(e))
+        ApiClient.call.record_update_job_error(
+          error_type: "job_json_creation_failed",
+          error_details: { "class" => e.class.name, "message" => e.message, "backtrace" => e.backtrace }
+        )
         raise
       end
 
       private
 
       def context
-        @context ||= BuilderContext.from_env
+        return BuilderContext::ServiceContext.new(run_id: ENV.fetch("DEPENDABOT_JOB_ID")) unless Rails.env.standalone?
+
+        BuilderContext::StandaloneContext.new(
+          project_name: ENV.fetch("STANDALONE_PROJECT_NAME"),
+          package_ecosystem: ENV.fetch("STANDALONE_PACKAGE_ECOSYSTEM"),
+          directory: ENV["STANDALONE_DIRECTORY"],
+          config_name: ENV["STANDALONE_CONFIG_NAME"]
+        )
       end
 
       def job_path
@@ -45,12 +54,6 @@ module Dependabot
 
         raise MissingEnvironmentVariablesError,
               "Missing required environment variables for job json creation: #{missing_variables.join(', ')}"
-      end
-
-      # @param error [StandardError]
-      # @return [Hash]
-      def error_details(error)
-        { "class" => error.class.name, "message" => error.message, "backtrace" => error.backtrace }
       end
     end
   end

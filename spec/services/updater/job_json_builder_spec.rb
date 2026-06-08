@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-require "dependabot/updater/builder_context"
 require "dependabot/updater/schema_validator"
 
 describe Updater::JobJsonBuilder, :integration do
