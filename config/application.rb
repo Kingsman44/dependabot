@@ -41,10 +41,8 @@ module DependabotGitlab
     # Set custom log level for ActiveRecord if RAILS_AR_LOG_LEVEL is set
     if ENV["RAILS_AR_LOG_LEVEL"].present?
       config.after_initialize do
-        ActiveRecord::Base.logger = CustomLogger.logger(
-          source: "active_record",
-          log_level: ENV.fetch("RAILS_AR_LOG_LEVEL")
-        )
+        ActiveRecord::Base.logger = CustomLogger.logger(source: "active_record")
+        ActiveRecord::Base.logger.level = Logger.const_get(ENV["RAILS_AR_LOG_LEVEL"].upcase)
       end
     end
   end
