@@ -5,6 +5,14 @@ FactoryBot.define do
     job { create(:update_job) } # rubocop:disable FactoryBot/FactoryAssociationWithStrategy
     status { Update::Run::SUCCESS }
 
+    trait :running do
+      status { Update::Run::RUNNING }
+    end
+
+    trait :system_failure do
+      status { Update::Run::SYSTEM_FAILURE }
+    end
+
     factory :update_run_with_failures do
       status { Update::Run::FAILED }
 

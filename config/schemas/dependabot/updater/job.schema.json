@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Dependabot updater job JSON",
+  "type": "object",
+  "required": [
+    "job"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "job": {
+      "$ref": "#/$defs/job"
+    },
+    "credentials": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    }
+  },
+  "$defs": {
+    "job": {
+      "type": "object",
+      "required": [
+        "allowed-updates",
+        "dependencies",
+        "ignore-conditions",
+        "package-manager",
+        "security-advisories",
+        "security-updates-only",
+        "source",
+        "update-subdependencies",
+        "updating-a-pull-request"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "allowed-updates": {},
+        "blocked-versions": {},
+        "command": {},
+        "commit-message-options": {},
+        "cooldown": {},
+        "credentials-metadata": {},
+        "debug": {},
+        "dependencies": {},
+        "dependency-group-to-refresh": {},
+        "dependency-groups": {},
+        "exclude-paths": {},
+        "existing-group-pull-requests": {},
+        "existing-pull-requests": {},
+        "experiments": {},
+        "ignore-conditions": {},
+        "lockfile-only": {},
+        "max-updater-run-time": {},
+        "multi-ecosystem-update": {},
+        "package-manager": {},
+        "proxy-log-response-body-on-auth-failure": {},
+        "reject-external-code": {},
+        "repo-contents-path": {},
+        "repo-private": {},
+        "requirements-update-strategy": {},
+        "security-advisories": {},
+        "security-updates-only": {},
+        "source": {},
+        "update-subdependencies": {},
+        "updating-a-pull-request": {},
+        "vendor-dependencies": {}
+      }
+    }
+  }
+}
