@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Dependabot record_update_job_unknown_error callback payload",
+  "type": "object",
+  "required": [
+    "data"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "type": "object",
+      "required": [
+        "error-details",
+        "error-type"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "error-details": {},
+        "error-type": {}
+      }
+    }
+  }
+}
