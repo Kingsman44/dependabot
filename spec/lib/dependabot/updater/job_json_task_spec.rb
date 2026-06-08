@@ -10,7 +10,12 @@ describe Dependabot::Updater::JobJsonTask do
 
   around do |example|
     FileUtils.rm_rf(job_path.dirname)
-    with_env("DEPENDABOT_JOB_PATH" => job_path.to_s) { example.run }
+    with_env(
+      "DEPENDABOT_API_URL" => "https://dependabot.example/api/internal",
+      "DEPENDABOT_JOB_ID" => "123",
+      "DEPENDABOT_JOB_PATH" => job_path.to_s,
+      "DEPENDABOT_JOB_TOKEN" => "secret-token"
+    ) { example.run }
     FileUtils.rm_rf(job_path.dirname)
   end
 
@@ -34,6 +39,18 @@ describe Dependabot::Updater::JobJsonTask do
       error_type: "job_json_creation_failed",
       error_details: include("class" => "KeyError", "message" => "missing env")
     )
+  end
+
+  it "raises a clear Ruby error when required environment variables are missing" do
+    allow(Dependabot::Updater::ApiClient).to receive(:call).and_return(api_client)
+
+    with_env("DEPENDABOT_JOB_ID" => nil, "DEPENDABOT_JOB_TOKEN" => "") do
+      expect { described_class.call }.to raise_error(
+        Dependabot::Updater::JobJsonTask::MissingEnvironmentVariablesError,
+        "Missing required environment variables for job json creation: DEPENDABOT_JOB_ID, DEPENDABOT_JOB_TOKEN"
+      )
+    end
+    expect(Dependabot::Updater::ApiClient).not_to have_received(:call)
   end
 
   describe Dependabot::Updater::ApiClient do

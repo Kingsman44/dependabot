@@ -726,11 +726,6 @@ Upstream `ApiClient` retries on 5xx + Excon socket/timeout/SSL errors (3 attempt
 #!/usr/bin/env bash
 set -euo pipefail
 
-: "${DEPENDABOT_JOB_ID:?required}"
-: "${DEPENDABOT_JOB_TOKEN:?required}"
-: "${DEPENDABOT_API_URL:?required}"
-: "${DEPENDABOT_JOB_PATH:?required}"
-
 # Dockerfile sets WORKDIR to /home/dependabot/app
 bundle exec rake dependabot:build_job_json
 
@@ -738,7 +733,7 @@ cd /home/dependabot/dependabot-updater
 exec bin/run "$@"
 ```
 
-Wrapper exits non-zero on any failure. `JobJsonTask` posts `record_update_job_error` to the API on failure before re-raising. Orchestrator treats absent-`mark_as_processed` exits as `system_failure` regardless.
+Wrapper exits non-zero on any failure. `JobJsonTask` validates required environment variables in Ruby before building `job.json`; missing variables raise a clear Ruby error without attempting API callbacks. Other job-json failures post `record_update_job_error` to the API before re-raising. Orchestrator treats absent-`mark_as_processed` exits as `system_failure` regardless.
 
 ### Image build
 
