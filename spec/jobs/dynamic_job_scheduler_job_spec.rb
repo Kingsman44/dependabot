@@ -62,6 +62,29 @@ RSpec.describe DynamicJobSchedulerJob, type: :job do
       # Assert
       expect(UpdateRunnerJob).to have_received(:perform_later).with(job_to_run.id)
     end
+
+    context "with open grouped merge requests" do
+      before do
+        create(
+          :merge_request,
+          job: job_to_run,
+          project: project,
+          dependency_group_name: "production",
+          dependency_changes: [{ "name" => "rails" }, { "name" => "rack" }]
+        )
+      end
+
+      it "schedules grouped refresh jobs explicitly at scheduler time" do
+        run_scheduler
+
+        expect(UpdateRunnerJob).to have_received(:perform_later).with(job_to_run.id)
+        expect(UpdateRunnerJob).to have_received(:perform_later).with(
+          job_to_run.id,
+          dependency_names: %w[rails rack],
+          dependency_group_to_refresh: "production"
+        )
+      end
+    end
   end
 
   context "when jobs are disabled" do

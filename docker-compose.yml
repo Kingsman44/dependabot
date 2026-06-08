@@ -21,6 +21,7 @@ x-environment: &environment_variables
   #  cargo
   #  maven
   #  gradle
+  #  nuget
   #  mix
   #  terraform
   #  elm
@@ -111,6 +112,7 @@ x-updater:
   network_mode: "host"
   environment:
     SETTINGS__APP_COMPONENT: updater
+    DEPENDABOT_JOB_PATH: /tmp/dependabot/job.json
     <<: *environment_variables
 
 services:

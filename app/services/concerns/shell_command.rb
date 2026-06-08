@@ -18,7 +18,7 @@ module ShellCommand
   # @param stream_output [Boolean] whether to stream stdout
   # @return [Array<String>] stdout output
   def run_shell_cmd(cmd, stdin_data: nil, stream_output: true)
-    log(:debug, "Running shell command: '#{cmd.join(' ')}'")
+    log(:debug, "Running shell command: '#{shell_cmd(cmd)}'")
     Open3.popen3(*cmd) do |stdin, out, err, wait_thr|
       if stdin_data
         stdin.write(stdin_data)
@@ -31,9 +31,15 @@ module ShellCommand
       err_output = err_thread.value
       next output if wait_thr.value.success?
 
-      msg = "Command '#{cmd.join(' ')}' failed with code: #{wait_thr.value.exitstatus}!"
+      msg = "Command '#{shell_cmd(cmd)}' failed with code: #{wait_thr.value.exitstatus}!"
       err_msg = err_output.strip.then { |e| e.blank? ? "" : " Stderr output:\n#{e}" }
       raise(Container::Failure, "#{msg}#{err_msg}")
     end
+  end
+
+  # @param cmd [Array]
+  # @return [String]
+  def shell_cmd(cmd)
+    cmd.map { |part| part.is_a?(Hash) ? "[env]" : part }.join(" ")
   end
 end
