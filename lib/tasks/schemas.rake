@@ -10,5 +10,10 @@ namespace :dependabot do
       Dependabot::Updater::SchemaUpdater.call
       puts "Updater schemas updated"
     end
+
+    desc "Update GitHub GraphQL schema"
+    task(update_github_schema: :environment) do
+      GraphQL::Client.dump_schema(Github::GraphqlHelper::HTTPAdapter, "config/schemas/github/github_schema.json")
+    end
   end
 end
