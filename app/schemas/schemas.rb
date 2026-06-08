@@ -108,6 +108,34 @@ module Schemas
       )
     end
 
+    # Schema for upstream updater job JSON
+    #
+    # @return [Hash]
+    def updater_job_schema
+      @updater_job_schema ||= JSON.parse(
+        File.read(Rails.root.join("config/schemas/dependabot/updater/job.schema.json").to_s)
+      )
+    end
+
+    # Schemas for upstream internal API callback payloads
+    #
+    # @return [Hash<String, Hash>]
+    def internal_api_payload_schemas
+      @internal_api_payload_schemas ||= Rails.root
+                                             .glob("config/schemas/dependabot/updater/internal_api/*.schema.json")
+                                             .to_h do |path|
+                                               [path.basename(".schema.json").to_s, JSON.parse(path.read)]
+                                             end
+    end
+
+    # Schema for one internal API callback endpoint
+    #
+    # @param endpoint [String, Symbol]
+    # @return [Hash]
+    def internal_api_payload_schema(endpoint)
+      internal_api_payload_schemas.fetch(endpoint.to_s)
+    end
+
     # Custom formats for JSONSchemer
     #
     # @return [Hash]

@@ -1,0 +1,6 @@
+{
+  "data": {
+    "dependency-names": ["rails", "rack"],
+    "reason": "dependency_group_empty"
+  }
+}
