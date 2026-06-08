@@ -3,9 +3,11 @@
 describe Github::Vulnerabilities::LocalStore do
   let(:vulnerability) { build(:vulnerability) }
   let(:ecosystem) { "npm" }
+  let(:cache_store) { ActiveSupport::Cache::MemoryStore.new }
 
   before do
     allow(Github::Vulnerabilities::Fetcher).to receive(:call).and_return([vulnerability])
+    allow(Rails).to receive(:cache).and_return(cache_store)
 
     RequestStore.clear!
   end
@@ -32,6 +34,15 @@ describe Github::Vulnerabilities::LocalStore do
     context "with active vulnerabilities" do
       it "fetches vulnerabilities for supported ecosystems" do
         expect(described_class.call(ecosystem)).to eq([vulnerability])
+      end
+
+      it "caches vulnerabilities across request stores" do
+        described_class.call(ecosystem)
+        RequestStore.clear!
+
+        described_class.call(ecosystem)
+
+        expect(Github::Vulnerabilities::Fetcher).to have_received(:call).once
       end
     end
 
