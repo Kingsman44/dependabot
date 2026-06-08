@@ -41,7 +41,6 @@ const composeYml = (() => {
 const composeEnv = {
   BASE_IMAGE: baseImage,
   UPDATER_IMAGE_PATTERN: updaterImagePattern,
-  RAILS_AR_LOG_LEVEL: "info",
   SETTINGS__GITLAB_URL: "https://wiremock",
   SETTINGS__DEPENDABOT_URL: "http://dependabot-gitlab.com",
   SETTINGS__GITLAB_ACCESS_TOKEN: "e2e-test",

@@ -39,6 +39,8 @@ x-environment: &environment_variables
   DB_NAME: ${DB_NAME:-dependabot_gitlab}
   # Rails
   RAILS_ENV: production
+  # Useful to suppress verbose SQL logs when overall log level is set to debug
+  RAILS_AR_LOG_LEVEL: info
   # https://dependabot-gitlab.gitlab.io/dependabot/config/environment.html#concurrency
   RAILS_MAX_THREADS:
   RAILS_MIN_THREADS:
