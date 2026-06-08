@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Dependabot mark_as_processed callback payload",
+  "type": "object",
+  "required": [
+    "data"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "type": "object",
+      "required": [
+        "base-commit-sha"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "base-commit-sha": {}
+      }
+    }
+  }
+}

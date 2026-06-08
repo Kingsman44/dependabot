@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+: "${DEPENDABOT_JOB_ID:?required}"
+: "${DEPENDABOT_JOB_TOKEN:?required}"
+: "${DEPENDABOT_API_URL:?required}"
+: "${DEPENDABOT_JOB_PATH:?required}"
+
+bundle exec rake dependabot:build_job_json
+
+cd /home/dependabot/dependabot-updater
+exec bin/run "$@"
