@@ -3,19 +3,18 @@
 module Updater
   module Callbacks
     class RecordCooldownMeta < ApplicationService
-      def initialize(run_store:, run:, payload:)
-        @run_store = run_store
+      def initialize(run:, payload:)
         @run = run
         @payload = payload
       end
 
       def call
-        run_store.record_cooldown_meta(run, payload)
+        run.record_cooldown_meta!(payload)
       end
 
       private
 
-      attr_reader :run_store, :run, :payload
+      attr_reader :run, :payload
     end
   end
 end

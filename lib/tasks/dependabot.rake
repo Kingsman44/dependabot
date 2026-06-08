@@ -231,8 +231,7 @@ if AppConfig.standalone?
         raise(ArgumentError, "directory or config entry name must be provided")
       end
 
-      run_store = Updater::RunStore.new
-      server = nil
+      run_store = Updater::RunStore.instance
       run = nil
 
       begin
@@ -245,8 +244,6 @@ if AppConfig.standalone?
           config_name: config_name
         )
         run = run_store.create_run!(update_job: context.update_job)
-        Updater::JobTokenIssuer.call(run_store: run_store, run: run)
-        server = Updater::CallbackServer.start(run_store: run_store)
 
         Container::Orchestrator.call(
           run: run,
@@ -259,11 +256,11 @@ if AppConfig.standalone?
 
         exit(1) unless run.success?
       rescue StandardError => e
-        run_store.fail_run!(run, error: e) if run&.finished_at.nil?
+        run.fail_with_error!(e) if run&.finished_at.nil?
         log_error(e, with_stacktrace: false)
         exit(1)
       ensure
-        server&.stop
+        Updater::RunStore.reset!
       end
     end
 
@@ -288,8 +285,7 @@ if AppConfig.standalone?
         raise(ArgumentError, "dependency name, project name and package ecosystem must be provided")
       end
 
-      run_store = Updater::RunStore.new
-      server = nil
+      run_store = Updater::RunStore.instance
       run = nil
 
       begin
@@ -306,8 +302,6 @@ if AppConfig.standalone?
           dependency_names: [dependency_name],
           ignore_rules: ActiveModel::Type::Boolean.new.cast(args[:ignore_rules])
         )
-        Updater::JobTokenIssuer.call(run_store: run_store, run: run)
-        server = Updater::CallbackServer.start(run_store: run_store)
 
         Container::Orchestrator.call(
           run: run,
@@ -320,11 +314,11 @@ if AppConfig.standalone?
 
         exit(1) unless run.success?
       rescue StandardError => e
-        run_store.fail_run!(run, error: e) if run&.finished_at.nil?
+        run.fail_with_error!(e) if run&.finished_at.nil?
         log_error(e)
         exit(1)
       ensure
-        server&.stop
+        Updater::RunStore.reset!
       end
     end
   end

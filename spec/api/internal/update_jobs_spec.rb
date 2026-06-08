@@ -6,10 +6,9 @@ describe "Internal update jobs", :integration, type: :request do
   include_context "with api helper"
   include ActiveJob::TestHelper
 
-  let(:run_store) { Updater::RunStore.instance }
   let(:update_job) { create(:update_job) }
-  let(:run) { run_store.create_run!(update_job: update_job) }
-  let(:token) { Updater::JobTokenIssuer.call(run_store: run_store, run: run) }
+  let(:run) { create(:update_run, :running, job: update_job) }
+  let(:token) { run.job_token }
   let(:path) { endpoint_path("create_pull_request") }
   let(:warning_path) { endpoint_path("record_update_job_warning") }
   let(:create_payload) { callback_fixture("create_pull_request") }
@@ -29,7 +28,6 @@ describe "Internal update jobs", :integration, type: :request do
 
   after do
     clear_enqueued_jobs
-    Updater::RunStore.reset!
   end
 
   it "rejects missing tokens" do
@@ -208,7 +206,8 @@ describe "Internal update jobs", :integration, type: :request do
     payload = { "data" => { "dependencies" => [{ "name" => "rails" }], "dependency_files" => ["Gemfile"] } }
 
     schema_validated_post("update_dependency_list", payload)
-    expect(run.job.reload.dependency_files).to eq(["Gemfile"])
+    expect(run.job.reload.dependencies).to eq([{ "name" => "rails" }])
+    expect(run.job.dependency_files).to eq(["Gemfile"])
   end
 
   it "marks runs as processed" do

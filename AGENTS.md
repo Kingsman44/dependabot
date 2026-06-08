@@ -20,6 +20,7 @@ MUST FOLLOW THESE RULES, NO EXCEPTIONS
 - Use YARD `@param`/`@return` for complex methods
 - ONLY add meaningful comments that explain why something is done, not what it does
 - ALWAYS prefer named exports and explicit interfaces over implicit conventions
+- Changes to schema.rb must always be applied through rails schema dump, never run rubocop format against it
 
 ### JavaScript / TypeScript / Vue
 

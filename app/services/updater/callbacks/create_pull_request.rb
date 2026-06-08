@@ -3,8 +3,7 @@
 module Updater
   module Callbacks
     class CreatePullRequest < ApplicationService
-      def initialize(run_store:, run:, payload:)
-        @run_store = run_store
+      def initialize(run:, payload:)
         @run = run
         @payload = payload
       end
@@ -16,7 +15,7 @@ module Updater
 
       private
 
-      attr_reader :run_store, :run, :payload
+      attr_reader :run, :payload
 
       def change
         @change ||= Gitlab::MergeRequest::Change.new(payload: payload, run: run)

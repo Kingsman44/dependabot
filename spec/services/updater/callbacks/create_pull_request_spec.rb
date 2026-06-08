@@ -1,9 +1,8 @@
 # frozen_string_literal: true
 
 describe Updater::Callbacks::CreatePullRequest, :integration do
-  subject(:callback) { described_class.call(run_store: run_store, run: run, payload: payload) }
+  subject(:callback) { described_class.call(run: run, payload: payload) }
 
-  let(:run_store) { Updater::RunStore.instance }
   let(:project) { create(:project, jobs_enabled: false) }
   let(:update_job) { create(:update_job, project: project, package_ecosystem: "bundler", directory: "/") }
   let(:run) { create(:update_run, :running, job: update_job) }
@@ -13,8 +12,6 @@ describe Updater::Callbacks::CreatePullRequest, :integration do
   before do
     allow(Gitlab::MergeRequest::CreateFromChange).to receive(:call)
   end
-
-  after { Updater::RunStore.reset! }
 
   it "builds a change and delegates merge request creation" do
     callback

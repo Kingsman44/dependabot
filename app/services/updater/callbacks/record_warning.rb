@@ -3,15 +3,13 @@
 module Updater
   module Callbacks
     class RecordWarning < ApplicationService
-      def initialize(run_store:, run:, payload:)
-        @run_store = run_store
+      def initialize(run:, payload:)
         @run = run
         @payload = payload
       end
 
       def call
-        run_store.record_warning(
-          run,
+        run.record_warning!(
           warn_type: payload.fetch("warn_type"),
           warn_title: payload.fetch("warn_title"),
           warn_description: payload.fetch("warn_description")
@@ -20,7 +18,7 @@ module Updater
 
       private
 
-      attr_reader :run_store, :run, :payload
+      attr_reader :run, :payload
     end
   end
 end

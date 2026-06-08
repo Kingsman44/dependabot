@@ -14,7 +14,7 @@ module Gitlab
         pull_request_updater.update
         merge_request.tap do |mr|
           mr.update!(commit_message: change.commit_message, dependency_changes: dependency_changes(mr))
-          Updater::RunStore.instance.record_pull_request(run, mr)
+          run.record_pull_request!(mr)
         end
       end
 

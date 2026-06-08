@@ -8,7 +8,7 @@ module Internal
 
     helpers do
       def callback(service, payload = normalized_payload)
-        service.call(run_store: run_store, run: current_run, payload: payload)
+        service.call(run: current_run, payload: payload)
         status 204
       end
 

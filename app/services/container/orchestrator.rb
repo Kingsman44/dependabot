@@ -56,7 +56,7 @@ module Container
     # @return [Hash]
     def env_vars
       @env_vars ||= {
-        "DEPENDABOT_JOB_ID" => run.id.to_s,
+        "DEPENDABOT_JOB_ID" => callback_job_id,
         "DEPENDABOT_JOB_TOKEN" => run.job_token,
         "DEPENDABOT_API_URL" => AppConfig.internal_api_url,
         "DEPENDABOT_JOB_PATH" => DEFAULT_JOB_PATH
@@ -75,6 +75,13 @@ module Container
         "STANDALONE_DIRECTORY" => directory,
         "STANDALONE_CONFIG_NAME" => config_name
       }.compact
+    end
+
+    # @return [String]
+    def callback_job_id
+      return "current" if AppConfig.standalone? && run.id.blank?
+
+      run.id.to_s
     end
 
     # Project configuration

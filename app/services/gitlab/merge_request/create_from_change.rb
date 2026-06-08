@@ -25,7 +25,7 @@ module Gitlab
           accept(merge_request)
           unsubscribe(merge_request)
 
-          Updater::RunStore.instance.record_pull_request(run, merge_request)
+          run.record_pull_request!(merge_request)
         end
       end
 

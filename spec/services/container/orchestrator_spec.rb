@@ -13,6 +13,7 @@ describe Container::Orchestrator do
   end
 
   let(:run) { instance_double(Update::Run, id: 123, job_token: "job-token") }
+  let(:expected_job_id) { run.id.to_s }
   let(:project_name) { "test-project" }
   let(:package_ecosystem) { "bundler" }
   let(:command) { "update_files" }
@@ -40,7 +41,7 @@ describe Container::Orchestrator do
   let(:raw_registries) { Registries.new({}) }
   let(:updater_env) do
     {
-      "DEPENDABOT_JOB_ID" => run.id.to_s,
+      "DEPENDABOT_JOB_ID" => expected_job_id,
       "DEPENDABOT_JOB_TOKEN" => run.job_token,
       "DEPENDABOT_API_URL" => AppConfig.internal_api_url,
       "DEPENDABOT_JOB_PATH" => "/tmp/dependabot/job.json"
@@ -106,6 +107,20 @@ describe Container::Orchestrator do
             **base_args, env_vars: standalone_env,
                          **secret_args
           )
+        end
+
+        context "with unpersisted run" do
+          let(:run) { instance_double(Update::Run, id: nil, job_token: "job-token") }
+          let(:expected_job_id) { "current" }
+
+          it "uses a route-safe callback job id" do
+            orchestrate
+
+            expect(Container::Compose::Runner).to have_received(:call).with(
+              **base_args, env_vars: standalone_env,
+                           **secret_args
+            )
+          end
         end
       end
     end

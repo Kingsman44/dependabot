@@ -2,11 +2,10 @@
 
 # rubocop:disable RSpec/DescribeClass
 describe "updater persistence callbacks", :integration do
-  let(:run_store) { Updater::RunStore.new }
-  let(:run) { run_store.create_run!(update_job: create(:update_job)) }
+  let(:run) { create(:update_run, :running, job: create(:update_job)) }
 
   describe "RecordError" do
-    subject(:call_callback) { Updater::Callbacks::RecordError.call(run_store: run_store, run: run, payload: payload) }
+    subject(:call_callback) { Updater::Callbacks::RecordError.call(run: run, payload: payload) }
 
     let(:payload) { { "error_type" => "git_dependency_file_not_found", "error_details" => { "message" => "missing" } } }
 
@@ -18,7 +17,7 @@ describe "updater persistence callbacks", :integration do
   end
 
   describe "RecordWarning" do
-    subject(:call_callback) { Updater::Callbacks::RecordWarning.call(run_store: run_store, run: run, payload: payload) }
+    subject(:call_callback) { Updater::Callbacks::RecordWarning.call(run: run, payload: payload) }
 
     let(:payload) { { "warn_type" => "deprecated", "warn_title" => "Deprecated", "warn_description" => "Use another" } }
 
@@ -31,7 +30,7 @@ describe "updater persistence callbacks", :integration do
 
   describe "RecordEcosystemVersions" do
     subject(:call_callback) do
-      Updater::Callbacks::RecordEcosystemVersions.call(run_store: run_store, run: run, payload: payload)
+      Updater::Callbacks::RecordEcosystemVersions.call(run: run, payload: payload)
     end
 
     let(:payload) { { "ecosystem_versions" => { "package_manager" => "bundler" } } }
@@ -44,7 +43,7 @@ describe "updater persistence callbacks", :integration do
   end
 
   describe "RecordEcosystemMeta" do
-    subject(:call_callback) { Updater::Callbacks::RecordEcosystemMeta.call(run_store: run_store, run: run, payload: payload) }
+    subject(:call_callback) { Updater::Callbacks::RecordEcosystemMeta.call(run: run, payload: payload) }
 
     let(:payload) { { "manager" => "bundler" } }
 
@@ -56,7 +55,7 @@ describe "updater persistence callbacks", :integration do
   end
 
   describe "RecordCooldownMeta" do
-    subject(:call_callback) { Updater::Callbacks::RecordCooldownMeta.call(run_store: run_store, run: run, payload: payload) }
+    subject(:call_callback) { Updater::Callbacks::RecordCooldownMeta.call(run: run, payload: payload) }
 
     let(:payload) { { "dependencies" => [] } }
 
@@ -69,20 +68,21 @@ describe "updater persistence callbacks", :integration do
 
   describe "UpdateDependencyList" do
     subject(:call_callback) do
-      Updater::Callbacks::UpdateDependencyList.call(run_store: run_store, run: run, payload: payload)
+      Updater::Callbacks::UpdateDependencyList.call(run: run, payload: payload)
     end
 
     let(:payload) { { "dependencies" => [{ "name" => "rails" }], "dependency_files" => ["Gemfile"] } }
 
-    it "records dependency files" do
+    it "records dependencies and dependency files", :aggregate_failures do
       call_callback
 
-      expect(run.job.reload.dependency_files).to eq(["Gemfile"])
+      expect(run.job.reload.dependencies).to eq([{ "name" => "rails" }])
+      expect(run.job.dependency_files).to eq(["Gemfile"])
     end
   end
 
   describe "IncrementMetric" do
-    subject(:call_callback) { Updater::Callbacks::IncrementMetric.call(run_store: run_store, run: run, payload: payload) }
+    subject(:call_callback) { Updater::Callbacks::IncrementMetric.call(run: run, payload: payload) }
 
     let(:counter) { Class.new { def increment(_tags); end }.new }
     let(:payload) { { "metric" => "updater_callback", "tags" => { "event" => "warning" } } }

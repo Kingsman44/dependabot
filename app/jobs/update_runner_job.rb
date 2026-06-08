@@ -57,7 +57,6 @@ class UpdateRunnerJob < ApplicationJob
   # @return [void]
   def run_update
     create_run!
-    create_job_token!
     run_via_container_runner
     fail_unprocessed_run!
   end
@@ -66,20 +65,13 @@ class UpdateRunnerJob < ApplicationJob
   #
   # @return [Update::Run]
   def create_run!
-    @update_run = run_store.create_run!(
-      update_job: update_job,
+    @update_run = update_job.runs.create!(
+      status: Update::Run::RUNNING,
       dependency_names: dependency_names,
       dependency_group_to_refresh: dependency_group_to_refresh,
       ignore_rules: ignore_rules,
       security_updates_only: security_updates_only
     )
-  end
-
-  # Create job token
-  #
-  # @return [void]
-  def create_job_token!
-    Updater::JobTokenIssuer.call(run_store: run_store, run: update_run)
   end
 
   # Run updater command via selected container backend
@@ -102,7 +94,7 @@ class UpdateRunnerJob < ApplicationJob
   def fail_unprocessed_run!
     return if update_run.finished_at.present?
 
-    run_store.fail_run!(update_run, error: Container::Failure.new("Updater exited without mark_as_processed"))
+    update_run.fail_with_error!(Container::Failure.new("Updater exited without mark_as_processed"))
     raise(Container::Failure, "Update job failed")
   end
 
@@ -125,13 +117,6 @@ class UpdateRunnerJob < ApplicationJob
     @update_job ||= Update::Job.find(update_job_id)
   end
 
-  # Run store backend
-  #
-  # @return [Updater::RunStore]
-  def run_store
-    @run_store ||= Updater::RunStore.current
-  end
-
   # Handle update failure
   #
   # @param [StandardError] error
@@ -139,7 +124,7 @@ class UpdateRunnerJob < ApplicationJob
   def handle_failure(error)
     return with_ignored_sentry_error { raise(error) } unless update_run && update_run.finished_at.nil?
 
-    run_store.fail_run!(update_run, error: error)
+    update_run.fail_with_error!(error)
     with_ignored_sentry_error { raise(Container::Failure, "Update job failed") }
   end
 

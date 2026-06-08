@@ -2,16 +2,11 @@
 
 describe "Updater::Callbacks::MarkAsProcessed", :integration, type: :job do
   subject(:call_callback) do
-    Updater::Callbacks::MarkAsProcessed.call(run_store: run_store, run: run, payload: payload)
+    Updater::Callbacks::MarkAsProcessed.call(run: run, payload: payload)
   end
 
-  let(:run_store) { Updater::RunStore.new }
-  let(:run) { run_store.create_run!(update_job: create(:update_job)) }
+  let(:run) { create(:update_run, :running, job: create(:update_job)) }
   let(:payload) { { "base_commit_sha" => "abc123" } }
-
-  before do
-    Updater::JobTokenIssuer.call(run_store: run_store, run: run)
-  end
 
   it "marks successful runs as processed", :aggregate_failures do
     expect { call_callback }.to have_enqueued_job(PostUpdateHooksJob).with(run.id)
@@ -22,7 +17,7 @@ describe "Updater::Callbacks::MarkAsProcessed", :integration, type: :job do
   end
 
   it "marks runs with failures as failed" do
-    run_store.record_failure(run, error_type: "error", error_details: { "message" => "failure" })
+    run.record_failure!(error_type: "error", error_details: { "message" => "failure" })
 
     call_callback
 
@@ -33,9 +28,7 @@ describe "Updater::Callbacks::MarkAsProcessed", :integration, type: :job do
     call_callback
 
     expect do
-      Updater::Callbacks::MarkAsProcessed.call(
-        run_store: run_store, run: run, payload: { "base_commit_sha" => "def456" }
-      )
+      Updater::Callbacks::MarkAsProcessed.call(run: run, payload: { "base_commit_sha" => "def456" })
     end.not_to have_enqueued_job(PostUpdateHooksJob)
 
     expect(run.reload.base_commit_sha).to eq("abc123")

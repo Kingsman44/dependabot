@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_06_06_133000) do
+ActiveRecord::Schema[8.1].define(version: 2026_06_08_080000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -193,6 +193,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_06_133000) do
   create_table "update_jobs", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "cron", null: false
+    t.jsonb "dependencies", default: [], null: false
     t.text "dependency_files", default: [], array: true
     t.string "directory", null: false
     t.boolean "enabled", default: true, null: false

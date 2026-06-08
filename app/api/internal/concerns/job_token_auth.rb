@@ -7,22 +7,18 @@ module Internal
 
       included do
         helpers do
-          def run_store
-            Updater::RunStore.current
-          end
-
           def current_run
-            @current_run ||= run_store.find(params[:job_id]) || error!("Unknown job", 404)
+            @current_run ||= if Rails.env.standalone?
+                               Updater::RunStore.instance.find(params[:job_id]) || error!("Run not found", 404)
+                             else
+                               Update::Run.find_by(id: params[:job_id]) || error!("Run not found", 404)
+                             end
           end
 
           def authenticate_job_token!
-            token = bearer_token
+            token = headers["Authorization"].to_s[/\ABearer (.+)\z/, 1]
 
-            error!("Unauthorized", 401) unless token && run_store.verify_token(current_run, token)
-          end
-
-          def bearer_token
-            headers["Authorization"].to_s[/\ABearer (.+)\z/, 1]
+            error!("Unauthorized", 401) unless token && current_run.verify_token(token)
           end
         end
 

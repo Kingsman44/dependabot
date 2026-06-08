@@ -26,11 +26,11 @@ describe Update::Run, :integration do
   end
 
   describe "upstream callback persistence" do
-    subject(:run) { create(:update_run, :running, job_token: "secret-token") }
+    subject(:run) { create(:update_run, :running) }
 
     it "supports upstream callback persistence fields", :aggregate_failures do
       expect(run).to be_running
-      expect(run.job_token).to eq("secret-token")
+      expect(run.job_token).to be_present
       expect(run.dependency_names).to eq([])
       expect(run.dependency_group_to_refresh).to be_nil
       expect(run.ignore_rules).to be(false)
@@ -45,5 +45,53 @@ describe Update::Run, :integration do
 
       expect(run).to be_system_failure
     end
+  end
+
+  describe "callback mutation methods" do
+    subject(:run) { create(:update_run, :running) }
+
+    before { record_callback_data }
+
+    it "records failures and warnings", :aggregate_failures do
+      expect(run.reload.failures.first.klass).to eq("git_dependency_file_not_found")
+      expect(run.warnings.first.warn_type).to eq("deprecated")
+    end
+
+    it "records metadata", :aggregate_failures do
+      expect(run.reload.ecosystem_versions).to include("package-manager" => "bundler")
+      expect(run.ecosystem_meta).to include("manager" => "bundler")
+      expect(run.cooldown_meta).to include("dependencies" => [])
+    end
+
+    it "records merge requests" do
+      expect(run.reload.merge_requests).to include(merge_request)
+    end
+
+    it "finalizes and rejects the previous callback token", :aggregate_failures do
+      token = run.job_token
+      run.finalize!(base_commit_sha: "abc123", status: Update::Run::SUCCESS)
+
+      expect(run.reload).to be_success
+      expect(run.base_commit_sha).to eq("abc123")
+      expect(run.job_token).to be_nil
+      expect(run.verify_token(token)).to be(false)
+    end
+
+    it "marks container failures as system failures", :aggregate_failures do
+      run.fail_with_error!(Container::Failure.new("updater crashed"))
+
+      expect(run.reload).to be_system_failure
+      expect(run.finished_at).to be_present
+      expect(run.failures.last.message).to include("updater crashed")
+    end
+  end
+
+  def record_callback_data
+    run.record_failure!(error_type: "git_dependency_file_not_found", error_details: { "message" => "missing" })
+    run.record_warning!(warn_type: "deprecated", warn_title: "Deprecated", warn_description: "Use another")
+    run.record_ecosystem_versions!({ "package-manager" => "bundler" })
+    run.record_ecosystem_meta!({ "manager" => "bundler" })
+    run.record_cooldown_meta!({ "dependencies" => [] })
+    run.record_pull_request!(merge_request)
   end
 end

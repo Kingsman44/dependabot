@@ -14,8 +14,15 @@ module Updater
 
     attr_reader :context
 
-    delegate :project, :update_job, :config_entry, :credentials, :dependency_names,
-             :dependency_group_to_refresh, :ignore_rules?, :security_updates_only?, to: :context
+    delegate :project,
+             :update_job,
+             :config_entry,
+             :credentials,
+             :dependency_names,
+             :dependency_group_to_refresh,
+             :ignore_rules?,
+             :security_updates_only?,
+             to: :context
 
     def job
       config_fields.merge(dependency_fields).compact.tap do |payload|

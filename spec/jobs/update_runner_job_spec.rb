@@ -10,7 +10,7 @@ describe UpdateRunnerJob, :integration, type: :job do
   before do
     clear_enqueued_jobs
     allow(Container::Orchestrator).to receive(:call) do |run:, **|
-      Updater::RunStore.current.finalize_run!(run, base_commit_sha: "test-sha", status: Update::Run::SUCCESS)
+      run.finalize!(base_commit_sha: "test-sha", status: Update::Run::SUCCESS)
     end
   end
 

@@ -1,9 +1,8 @@
 # frozen_string_literal: true
 
 describe Updater::Callbacks::ClosePullRequest, :integration do
-  subject(:callback) { described_class.call(run_store: run_store, run: run, payload: payload) }
+  subject(:callback) { described_class.call(run: run, payload: payload) }
 
-  let(:run_store) { Updater::RunStore.instance }
   let(:project) { create(:project, jobs_enabled: false) }
   let(:update_job) { create(:update_job, project: project, package_ecosystem: "bundler", directory: "/") }
   let(:run) do
@@ -17,8 +16,6 @@ describe Updater::Callbacks::ClosePullRequest, :integration do
   before do
     allow(Gitlab::MergeRequest::Close).to receive(:call)
   end
-
-  after { Updater::RunStore.reset! }
 
   it "delegates merge request close" do
     callback
