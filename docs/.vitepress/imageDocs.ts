@@ -11,6 +11,7 @@ const ecosystems = [
   "cargo",
   "maven",
   "gradle",
+  "nuget",
   "mix",
   "terraform",
   "elm",

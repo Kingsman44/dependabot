@@ -37,5 +37,13 @@ module DependabotGitlab
     config.lograge.base_controller_class = ["ActionController::API", "ActionController::Base"]
 
     Warning.process { |warning| logger.warn(warning.strip) }
+
+    # Set custom log level for ActiveRecord if RAILS_AR_LOG_LEVEL is set
+    if ENV["RAILS_AR_LOG_LEVEL"].present?
+      config.after_initialize do
+        ActiveRecord::Base.logger = CustomLogger.logger(source: "active_record")
+        ActiveRecord::Base.logger.level = Logger.const_get(ENV["RAILS_AR_LOG_LEVEL"].upcase)
+      end
+    end
   end
 end
