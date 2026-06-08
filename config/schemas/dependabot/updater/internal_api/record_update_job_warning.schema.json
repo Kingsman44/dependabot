@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Dependabot record_update_job_warning callback payload",
+  "type": "object",
+  "required": [
+    "data"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "type": "object",
+      "required": [
+        "warn-description",
+        "warn-title",
+        "warn-type"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "warn-description": {},
+        "warn-title": {},
+        "warn-type": {}
+      }
+    }
+  }
+}
