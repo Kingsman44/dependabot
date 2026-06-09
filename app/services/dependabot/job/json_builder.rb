@@ -26,6 +26,7 @@ module Dependabot
                to: :context
 
       def validate!(payload)
+        log(:info, "Validating generated job JSON against schema")
         schemer = JSONSchemer.schema(Schemas.updater_job_schema)
         result = Schemas::ValidationResult.new(schemer.validate(payload))
         return if result.success?

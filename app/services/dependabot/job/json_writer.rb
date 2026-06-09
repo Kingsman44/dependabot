@@ -19,6 +19,10 @@ module Dependabot
 
       private
 
+      def job_id
+        ENV.fetch("DEPENDABOT_JOB_ID")
+      end
+
       def validate_environment!
         missing_variables = REQUIRED_ENVIRONMENT_VARIABLES.select { |variable| ENV[variable].blank? }
         return if missing_variables.empty?
@@ -27,13 +31,13 @@ module Dependabot
       end
 
       def save_job_json_file!
+        log(:info, "Creating job json file for job ID '#{job_id}' at '#{job_path}'")
         FileUtils.mkdir_p(File.dirname(job_path))
         File.write(job_path, JSON.pretty_generate(JsonBuilder.call(context: context)))
-        log(:debug, "Created upstream Dependabot job json in '#{job_path}'")
       end
 
       def context
-        return Context::Service.new(run_id: ENV.fetch("DEPENDABOT_JOB_ID")) unless Rails.env.standalone?
+        return Context::Service.new(run_id: job_id) unless Rails.env.standalone?
 
         Context::Standalone.new(
           project_name: ENV.fetch("STANDALONE_PROJECT_NAME"),
