@@ -43,17 +43,32 @@ module Mr
         :warning: `dependabot-gitlab` is recreating merge request. All changes will be overwritten! :warning:
       MSG
 
-      Container::Orchestrator.call(
-        project: project,
-        package_ecosystem: package_ecosystem,
-        directory: directory,
-        config_name: config_name,
-        task_name: "recreate_mr",
-        task_args: [project_name, mr_iid, discussion_id]
-      )
+      UpdateRunnerJob.perform_later(update_job.id, **refresh_args)
+      reply_status(":white_check_mark: `dependabot-gitlab` queued merge request recreation.")
     rescue StandardError => e
       reply_status(":x: `dependabot-gitlab` failed to recreate merge request. :x:\n\n```\n#{e}\n```")
       raise(e)
+    end
+
+    # Update job owning the merge request
+    #
+    # @return [Update::Job]
+    def update_job
+      @update_job ||= mr.job || project.update_jobs.find_by!(
+        package_ecosystem: package_ecosystem,
+        directory: directory,
+        name: config_name
+      )
+    end
+
+    # Upstream targeted refresh arguments
+    #
+    # @return [Hash]
+    def refresh_args
+      args = { dependency_names: mr.dependency_names, ignore_rules: true }
+      return args if mr.dependency_group_name.blank?
+
+      args.merge(dependency_group_to_refresh: mr.dependency_group_name)
     end
 
     # Add reply when recreate performed via comment command
