@@ -77,6 +77,25 @@ describe Configuration, :integration do
         directory: "/"
       )
     end
+
+    context "with NuGet ecosystem" do
+      let(:config_yaml) do
+        <<~YAML
+          version: 2
+          updates:
+            - package-ecosystem: nuget
+              directory: "/"
+              schedule:
+                interval: weekly
+        YAML
+      end
+
+      it "maps to registered package manager" do
+        expect(persisted_project.configuration.entry(package_ecosystem: "nuget")).to include(
+          package_ecosystem: "nuget", package_manager: "nuget"
+        )
+      end
+    end
   end
 
   describe "#registries", feature: "registries config" do

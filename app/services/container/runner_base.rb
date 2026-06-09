@@ -1,13 +1,10 @@
 # frozen_string_literal: true
 
 module Container
-  class Failure < StandardError; end
-  class TimeoutFailure < Failure; end
-
   # Container runner base class
   #
   # This class is used as a base class for all container runners
-  # that run arbitrary rake tasks which require specific
+  # that run updater commands requiring specific
   # ecosystem containers
   #
   class RunnerBase < ApplicationService
@@ -17,35 +14,28 @@ module Container
     # Initialize container runner
     #
     # @param [String] package_ecosystem
-    # @param [String] task_name
-    # @param [Array] task_args
-    def initialize(package_ecosystem:, task_name:, project_name:, task_args: [])
+    # @param [String] command
+    # @param [Hash] env_vars
+    def initialize(package_ecosystem:, command:, project_name:, env_vars: {})
       @package_ecosystem = package_ecosystem
-      @task_name = task_name
-      @task_args = task_args
+      @command = command
+      @env_vars = env_vars
       @project_name = project_name
     end
 
     def call
-      log(:info, "Starting dependency updates using task '#{rake_task}'")
+      log(:info, "Starting dependency updates using command '#{command}'")
     end
 
     private
 
-    attr_reader :package_ecosystem, :task_name, :task_args, :project_name
+    attr_reader :package_ecosystem, :command, :env_vars, :project_name
 
     # Unique name postfix for updater
     #
     # @return [String]
     def unique_name_postfix
       @unique_name_postfix ||= "#{SecureRandom.alphanumeric(9)}-#{SecureRandom.alphanumeric(5)}".downcase
-    end
-
-    # Rake task string
-    #
-    # @return [String]
-    def rake_task
-      @rake_task ||= "dependabot:#{task_name}[#{task_args.join(',')}]"
     end
 
     # @param value [String]
