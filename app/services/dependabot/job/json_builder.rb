@@ -45,7 +45,7 @@ module Dependabot
           "allowed-updates" => allowed_updates,
           "commit-message-options" => kebab_hash(config_entry[:commit_message_options] || {}),
           "cooldown" => kebab_hash(config_entry[:cooldown]),
-          "dependency-groups" => dependency_groups,
+          "dependency-groups" => dependency_groups || [],
           "experiments" => ::Experiments::FEATURES,
           "ignore-conditions" => ignore_conditions,
           "max-updater-run-time" => 2700,
@@ -53,7 +53,7 @@ module Dependabot
           "reject-external-code" => config_entry[:reject_external_code],
           "requirements-update-strategy" => config_entry[:versioning_strategy],
           "update-subdependencies" => false,
-          "vendor-dependencies" => config_entry[:vendor],
+          "vendor-dependencies" => config_entry[:vendor] || false,
           "lockfile-only" => config_entry[:versioning_strategy] == :lockfile_only
         }
       end
