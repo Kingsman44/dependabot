@@ -14,7 +14,8 @@ module Dependabot
         validate_environment!
         save_job_json_file!
       rescue StandardError => e
-        log(:error, e.message) && raise
+        log(:error, e.message)
+        raise
       end
 
       private

@@ -156,6 +156,8 @@ namespace :dependabot do
   desc "Build upstream dependabot job json"
   task(build_job_json: :environment) do
     Dependabot::Job::JsonWriter.call
+  rescue StandardError
+    exit(1)
   end
 
   desc "Validate config file"
