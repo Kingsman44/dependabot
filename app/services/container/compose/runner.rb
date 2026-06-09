@@ -76,7 +76,7 @@ module Container
       def updater_env
         env = compose_yml["x-updater"]["environment"]
               .except(SSL_CERT_FILE_VAR_NAME)
-              .merge({ "SETTINGS__METRICS" => "false", "RAILS_ENV" => Rails.env.to_s, **cert_env_vars })
+              .merge({ "SETTINGS__METRICS" => "false", "RAILS_ENV" => Rails.env.to_s, **cert_env_vars, **env_vars })
         return env if credential_proxy_enabled?
 
         # For standalone mode secrets are defined in ENV, not in the template
@@ -137,7 +137,7 @@ module Container
         cmd = [*cmd_base, "run", "--no-TTY", "--quiet-pull"]
         cmd.push("--rm") if delete_updater_container?
         cmd.push("--pull", "always") if compose_updater_always_pull? && !credential_proxy_enabled?
-        run_shell_cmd([*cmd, "updater", "bundle", "exec", "rake", rake_task], stdin_data: compose_conf)
+        run_shell_cmd([*cmd, "updater", command], stdin_data: compose_conf)
       end
 
       # Remove updater container after run completes
@@ -168,6 +168,7 @@ module Container
           "SENTRY_DSN",
           "SECRET_KEY_BASE",
           "DB_PASSWORD",
+          "DEPENDABOT_JOB_TOKEN",
           *secret_env_vars
         ]
         compose_conf.gsub(/(#{secret_vars.join('|')})(: ?)\S+/i, '\1\2[FILTERED]')
