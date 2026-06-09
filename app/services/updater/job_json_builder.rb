@@ -43,7 +43,8 @@ module Updater
         "reject-external-code" => config_entry[:reject_external_code],
         "requirements-update-strategy" => config_entry[:versioning_strategy],
         "update-subdependencies" => false,
-        "vendor-dependencies" => config_entry[:vendor]
+        "vendor-dependencies" => config_entry[:vendor],
+        "lockfile-only" => config_entry[:versioning_strategy] == :lockfile_only
       }
     end
 
