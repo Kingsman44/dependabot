@@ -67,10 +67,11 @@ ARG BASE_IMAGE
 
 ENV APP_VERSION=$VERSION
 
-LABEL org.opencontainers.image.authors="andrejs.cunskis@gmail.com" \
+LABEL org.opencontainers.image.authors="andrejs" \
     org.opencontainers.image.source=$PROJECT_URL \
     org.opencontainers.image.revision=$COMMIT_SHA \
     org.opencontainers.image.version=$VERSION \
     org.opencontainers.image.base.name=$BASE_IMAGE
 
-ENTRYPOINT [ "bundle", "exec" ]
+ENTRYPOINT ["/home/dependabot/app/kube/dependabot-entrypoint"]
+CMD ["update_files"]

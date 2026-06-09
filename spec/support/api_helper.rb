@@ -29,6 +29,18 @@ RSpec.shared_context("with api helper") do
     delete(uri, headers: headers(nil))
   end
 
+  def internal_api_post(uri, body = {}, token: nil)
+    post(uri, params: json(body), headers: internal_headers(token))
+  end
+
+  def internal_api_patch(uri, body = {}, token: nil)
+    patch(uri, params: json(body), headers: internal_headers(token))
+  end
+
+  def internal_api_get(uri, token: nil)
+    get(uri, headers: internal_headers(token))
+  end
+
   def json(body)
     body.is_a?(Hash) ? body : hash(body)
   end
@@ -71,5 +83,9 @@ RSpec.shared_context("with api helper") do
       "authorization" => with_basic_auth ? "Basic #{Base64.encode64(basic_auth)}" : nil,
       "x-gitlab-token" => token
     }.compact_blank
+  end
+
+  def internal_headers(token)
+    { "content_type" => "application/json", "authorization" => token }.compact_blank
   end
 end
