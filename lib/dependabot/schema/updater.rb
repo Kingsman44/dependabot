@@ -49,8 +49,7 @@ module Dependabot
 
       ARRAY_DATA_ENDPOINTS = %w[record_cooldown_meta record_ecosystem_meta].freeze
 
-      def initialize(sources: UpstreamSchemaSources.new,
-                     schema_root: Rails.root.join("config/schemas/dependabot/updater"))
+      def initialize(sources: UpstreamSources.new, schema_root: Rails.root.join("config/schemas/dependabot/updater"))
         @sources = sources
         @schema_root = schema_root
       end
