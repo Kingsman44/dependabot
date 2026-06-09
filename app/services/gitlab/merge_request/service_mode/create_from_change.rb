@@ -14,8 +14,8 @@ module Gitlab
           )
         end
 
-        def merge_request_record(gitlab_mr)
-          ::MergeRequest.create!(merge_request_attributes(gitlab_mr))
+        def persist_merge_request!(gitlab_mr)
+          @merge_request = ::MergeRequest.create!(merge_request_attributes(gitlab_mr))
         end
 
         def message_footer

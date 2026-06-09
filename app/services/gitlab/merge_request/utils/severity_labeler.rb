@@ -13,9 +13,10 @@ module Gitlab
         def call
           return if labels.blank?
 
+          log(:debug, "Adding severity labels #{labels} to merge request !#{merge_request.iid}")
           gitlab.update_merge_request(project_id, merge_request.iid, add_labels: labels)
         rescue Gitlab::Error::Error => e
-          log_error(e, message_prefix: "Failed to add severity labels to merge request #{merge_request.web_url}")
+          log_error(e, message_prefix: "Failed to add severity labels to merge request")
         end
 
         private

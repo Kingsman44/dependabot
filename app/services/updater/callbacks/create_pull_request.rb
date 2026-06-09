@@ -9,8 +9,12 @@ module Updater
       end
 
       def call
-        Gitlab::MergeRequest::CreateFromChange.call(project: project, config_entry: config_entry, change: change,
-                                                    run: run)
+        Gitlab::MergeRequest::CreateFromChange.call(
+          project: project,
+          config_entry: config_entry,
+          change: change,
+          run: run
+        )
       end
 
       private
