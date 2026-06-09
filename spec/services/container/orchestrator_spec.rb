@@ -3,22 +3,24 @@
 describe Container::Orchestrator do
   subject(:orchestrate) do
     described_class.call(
-      project: project,
+      run_id: run_id,
+      project_name: project_name,
       package_ecosystem: package_ecosystem,
-      task_name: task_name,
-      task_args: task_args,
       directory: directory,
-      config_name: config_name
+      config_name: config_name,
+      job_token: job_token
     )
   end
 
+  let(:run_id) { 123 }
+  let(:run) { instance_double(Update::Run, id: run_id, job_token: "job-token", job: update_job) }
+  let(:update_job) { instance_double(Update::Job, project: project) }
   let(:project_name) { "test-project" }
   let(:package_ecosystem) { "bundler" }
-  let(:task_name) { "update" }
-  let(:task_args) { ["arg1"] }
   let(:gitlab_access_token) { "glpat-test-token" }
   let(:directory) { "/" }
   let(:config_name) { "default" }
+  let(:job_token) { nil }
 
   let(:configuration) do
     instance_double(
@@ -38,14 +40,26 @@ describe Container::Orchestrator do
   let(:configuration_entries) { [{ registries: "*" }] }
   let(:registries) { [] }
   let(:raw_registries) { Registries.new({}) }
+  let(:updater_env) do
+    {
+      "DEPENDABOT_JOB_ID" => run_id.to_s,
+      "DEPENDABOT_JOB_TOKEN" => job_token || run.job_token,
+      "DEPENDABOT_API_URL" => "#{AppConfig.internal_api_url}/api/internal",
+      "DEPENDABOT_JOB_PATH" => "/tmp/dependabot/job.json"
+    }
+  end
 
   let(:base_args) do
     {
       project_name: project_name,
       package_ecosystem: package_ecosystem,
-      task_name: task_name,
-      task_args: task_args
+      command: "update_files",
+      env_vars: updater_env
     }
+  end
+
+  before do |example|
+    allow(Update::Run).to receive(:find).with(run_id).and_return(run) unless example.metadata[:standalone]
   end
 
   context "with compose deployment" do
@@ -72,7 +86,7 @@ describe Container::Orchestrator do
         allow(UpdaterConfig).to receive(:credential_proxy_enabled?).and_return(false)
       end
 
-      it "delegates to Compose::Runner" do
+      it "delegates to Compose::Runner with updater env vars" do
         orchestrate
 
         expect(Container::Compose::Runner).to have_received(:call).with(**base_args, **secret_args)
@@ -89,7 +103,7 @@ describe Container::Orchestrator do
         allow(Dependabot::Proxy::Context).to receive(:call).and_return(proxy_config)
       end
 
-      it "passes proxy_config Compose::Runner" do
+      it "passes proxy_config to Compose::Runner" do
         orchestrate
 
         expect(Container::Compose::Runner).to have_received(:call).with(
@@ -147,26 +161,10 @@ describe Container::Orchestrator do
       allow(Container::Kubernetes::Runner).to receive(:call)
     end
 
-    it "delegates to Kubernetes::Runner" do
+    it "delegates to Kubernetes::Runner with updater env vars" do
       orchestrate
 
       expect(Container::Kubernetes::Runner).to have_received(:call).with(**base_args)
-    end
-  end
-
-  context "with test deployment" do
-    around do |example|
-      with_env("SETTINGS__DEPLOY_MODE" => "test") { example.run }
-    end
-
-    before do
-      allow(Container::Rake::Runner).to receive(:call)
-    end
-
-    it "delegates to Rake::Runner" do
-      orchestrate
-
-      expect(Container::Rake::Runner).to have_received(:call).with(**base_args)
     end
   end
 
@@ -174,6 +172,36 @@ describe Container::Orchestrator do
     it "raises error" do
       expect { with_env("SETTINGS__DEPLOY_MODE" => "invalid") { orchestrate } }
         .to raise_error(RuntimeError, /Unsupported deploy mode/)
+    end
+  end
+
+  context "with standalone mode", :standalone do
+    let(:run_id) { "456" }
+    let(:job_token) { "provided-job-token" }
+    let(:configuration) { instance_double(Configuration, registries: raw_registries) }
+    let(:standalone_env) do
+      updater_env.merge(
+        "DEPENDABOT_JOB_ID" => run_id,
+        "STANDALONE_PROJECT_NAME" => project_name,
+        "STANDALONE_PACKAGE_ECOSYSTEM" => package_ecosystem,
+        "STANDALONE_DIRECTORY" => directory,
+        "STANDALONE_CONFIG_NAME" => config_name
+      )
+    end
+
+    before do
+      allow(Container::Compose::Runner).to receive(:call)
+      allow(UpdaterConfig).to receive(:credential_proxy_enabled?).and_return(false)
+      allow(Dependabot::Config::Fetcher).to receive(:call).with(project_name).and_return(configuration)
+    end
+
+    it "runs compose with standalone job-json env vars" do
+      orchestrate
+
+      expect(Container::Compose::Runner).to have_received(:call).with(
+        **base_args, env_vars: standalone_env,
+                     secret_env_vars: array_including("SETTINGS__GITLAB_ACCESS_TOKEN")
+      )
     end
   end
 end

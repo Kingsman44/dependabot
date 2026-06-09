@@ -8,6 +8,7 @@
 !lib/tasks/json_to_postgres.rake
 !lib/tasks/mongo_to_json.rake
 !lib/tasks/data_migration/
+!lib/dependabot/updater/
 !vendor/bundle
 !config.ru
 !Gemfile
