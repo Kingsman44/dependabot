@@ -4,20 +4,16 @@ require "open3"
 
 # Self signed certs setup to be added before dependency update actions
 #
-module CertWrapper
+class CertWrapper < ApplicationService
   class CertSetupError < StandardError; end
 
   CA_CERT_BUNDLE = "/usr/local/share/ca-certificates/custom-ca-bundle.crt"
   SYSTEM_CA_BUNDLE = "/etc/ssl/certs/ca-certificates.crt"
 
   def call
-    if UpdaterConfig.credential_proxy_enabled?
-      setup_proxy_ca_cert
-    else
-      setup_self_signed_certs
-    end
+    return setup_proxy_ca_cert if UpdaterConfig.credential_proxy_enabled?
 
-    super
+    setup_self_signed_certs
   end
 
   private

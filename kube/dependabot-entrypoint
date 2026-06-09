@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+bundle exec rake dependabot:setup_certificates
 bundle exec rake dependabot:build_job_json
 
 cd $DEPENDABOT_HOME/dependabot-updater

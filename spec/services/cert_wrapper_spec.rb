@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 describe CertWrapper do
-  subject(:run_service) { test_service_class.call }
+  subject(:run_cert_setup) { described_class.call }
 
   let(:ca_pem) { "-----BEGIN CERTIFICATE-----\nproxy-ca-cert\n-----END CERTIFICATE-----\n" }
   let(:ca_base64) { nil }
@@ -15,21 +15,6 @@ describe CertWrapper do
       "SSL_CERT_FILE" => ssl_cert_file,
       "NODE_EXTRA_CA_CERTS" => nil
     })
-  end
-
-  let(:test_service_class) do
-    Class.new(ApplicationService) do
-      prepend CertWrapper
-
-      def call
-        # no-op base for testing the concern
-      end
-
-      # Expose log method for the concern
-      def log(level, message)
-        Rails.logger.send(level, message)
-      end
-    end
   end
 
   before do
@@ -47,25 +32,25 @@ describe CertWrapper do
     end
 
     it "writes decoded cert to proxy CA path" do
-      run_service
+      run_cert_setup
 
       expect(File).to have_received(:write).with(CertWrapper::CA_CERT_BUNDLE, ca_pem)
     end
 
     it "runs update-ca-certificates" do
-      run_service
+      run_cert_setup
 
       expect(Open3).to have_received(:capture2e).with("update-ca-certificates")
     end
 
     it "sets NODE_EXTRA_CA_CERTS" do
-      run_service
+      run_cert_setup
 
       expect(env_dup["NODE_EXTRA_CA_CERTS"]).to eq(CertWrapper::CA_CERT_BUNDLE)
     end
 
     it "sets SSL_CERT_FILE to the merged system bundle so uv's rustls backend trusts the proxy CA" do
-      run_service
+      run_cert_setup
 
       expect(env_dup["SSL_CERT_FILE"]).to eq(CertWrapper::SYSTEM_CA_BUNDLE)
     end
@@ -74,7 +59,7 @@ describe CertWrapper do
       let(:ssl_cert_file) { "/path/to/custom/cert.pem" }
 
       it "does not override SSL_CERT_FILE" do
-        run_service
+        run_cert_setup
 
         expect(env_dup["SSL_CERT_FILE"]).to eq(ssl_cert_file)
       end
@@ -99,7 +84,7 @@ describe CertWrapper do
     end
 
     it "does not setup certs" do
-      run_service
+      run_cert_setup
 
       expect(File).not_to have_received(:write)
       expect(Open3).not_to have_received(:capture2e).with("update-ca-certificates")

@@ -148,6 +148,11 @@ unless AppConfig.standalone?
 end
 
 namespace :dependabot do
+  desc "Set up certificates"
+  task(setup_certificates: :environment) do
+    CertWrapper.call
+  end
+
   desc "Build upstream dependabot job json"
   task(build_job_json: :environment) do
     require "dependabot/updater/job_json_task"
