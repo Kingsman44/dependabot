@@ -51,6 +51,31 @@ describe "rake" do # rubocop:disable RSpec/DescribeClass
     end
   end
 
+  describe "dependabot:update", :standalone do
+    let(:project_name) { "group/project" }
+    let(:package_ecosystem) { "bundler" }
+    let(:directory) { "/" }
+    let(:config_name) { "default" }
+
+    before do
+      allow(SecureRandom).to receive_messages(random_number: 123_456, urlsafe_base64: "job-token")
+      allow(Container::Orchestrator).to receive(:call)
+    end
+
+    it "runs standalone update through container orchestrator" do
+      task.invoke(project_name, package_ecosystem, directory, config_name)
+
+      expect(Container::Orchestrator).to have_received(:call).with(
+        run_id: "123456",
+        job_token: "job-token",
+        project_name: project_name,
+        package_ecosystem: package_ecosystem,
+        directory: directory,
+        config_name: config_name
+      )
+    end
+  end
+
   describe "dependabot:remove", :integration do
     let(:project_name) { "test-project" }
 

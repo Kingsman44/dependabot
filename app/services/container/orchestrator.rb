@@ -12,7 +12,8 @@ module Container
       package_ecosystem:,
       project_name:,
       directory: nil,
-      config_name: nil
+      config_name: nil,
+      job_token: nil
     )
       @run_id = run_id
       @project_name = project_name
@@ -20,6 +21,7 @@ module Container
       @command = "update_files"
       @directory = directory
       @config_name = config_name
+      @job_token = job_token
     end
 
     def call
@@ -50,8 +52,8 @@ module Container
     def env_vars
       {
         "DEPENDABOT_JOB_ID" => run_id.to_s,
-        "DEPENDABOT_JOB_TOKEN" => run.job_token,
-        "DEPENDABOT_API_URL" => "#{AppConfig.internal_api_url}/api/internal",
+        "DEPENDABOT_JOB_TOKEN" => job_token,
+        "DEPENDABOT_API_URL" => internal_api_url,
         "DEPENDABOT_JOB_PATH" => DEFAULT_JOB_PATH,
         "STANDALONE_PROJECT_NAME" => project_name,
         "STANDALONE_PACKAGE_ECOSYSTEM" => package_ecosystem,
@@ -60,11 +62,11 @@ module Container
       }.compact
     end
 
-    # Current standalone run
+    # Job token for callback authentication
     #
-    # @return [Update::Run]
-    def run
-      @run ||= Updater::RunStore.instance.find(run_id)
+    # @return [String, nil]
+    def job_token
+      @job_token || run&.job_token
     end
 
     # Project configuration
@@ -79,6 +81,13 @@ module Container
     # @return [nil]
     def gitlab_access_token
       nil # project specific tokens are not supported in standalone mode
+    end
+
+    # In standalone a sidecar "web" service is always started alongside updater
+    #
+    # @return [String]
+    def internal_api_url
+      "http//:web:3000/api/internal"
     end
 
     # Proxy config from project credentials and registries

@@ -48,6 +48,19 @@ describe Container::Compose::Runner do
           "SETTINGS__GITLAB_ACCESS_TOKEN" => "glpat-secret",
           "SSL_CERT_FILE" => "/etc/ssl/custom/tls-ca-bundle.pem"
         }
+      },
+      "services" => {
+        "web" => {
+          "image" => "image:tag",
+          "depends_on" => { "postgres" => { "condition" => "service_healthy" } },
+          "environment" => {
+            "RAILS_ENV" => "production",
+            "SETTINGS__APP_COMPONENT" => "web"
+          },
+          "ports" => ["3000:3000"],
+          "command" => "rails server",
+          "healthcheck" => { "test" => ["CMD", "curl", "-f", "localhost:3000/healthcheck"] }
+        }
       }
     }
   end
@@ -177,20 +190,28 @@ describe Container::Compose::Runner do
     end
   end
 
-  context "with standalone mode" do
+  context "with standalone mode", :standalone do
     let(:cache_path) { "/builds/project/.dependabot-cache" }
 
     before do
-      allow(AppConfig).to receive_messages(standalone?: true, standalone_cache_path: cache_path)
+      allow(AppConfig).to receive(:standalone_cache_path).and_return(cache_path)
     end
 
-    it "includes cache volume mount in updater service", :aggregate_failures do
+    it "includes web callback service and standalone updater settings", :aggregate_failures do
       expect { create_container }.to output(/command output/).to_stdout
 
       expect(stdin).to have_received(:write).with(kind_of(String)).at_least(:once) do |yaml|
-        expect(YAML.safe_load(yaml).dig("services", "updater", "volumes")).to eq(
-          ["#{cache_path}:#{Rails.root.join('tmp/cache')}"]
+        services = YAML.safe_load(yaml).fetch("services")
+        expect(services.keys).to contain_exactly("web", "updater")
+        expect(services.dig("web", "depends_on")).to be_nil
+        expect(services.dig("web", "environment")).to include(
+          "RAILS_ENV" => "standalone",
+          "DEPENDABOT_JOB_ID" => "123",
+          "DEPENDABOT_JOB_TOKEN" => "job-token"
         )
+        expect(services.dig("updater", "depends_on")).to eq("web" => { "condition" => "service_healthy" })
+        expect(services.dig("updater", "environment", "RAILS_ENV")).to eq("standalone")
+        expect(services.dig("updater", "volumes")).to eq(["#{cache_path}:#{Rails.root.join('tmp/cache')}"])
       end
     end
   end

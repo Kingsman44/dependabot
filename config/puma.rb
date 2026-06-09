@@ -38,3 +38,8 @@ preload_app!
 
 # Allow puma to be restarted by `rails restart` command.
 plugin :tmp_restart
+
+# Initialize standalone callback run state after the web server boots.
+after_booted do
+  Updater::RunStore.initialize_from_environment! if ENV["RAILS_ENV"] == "standalone"
+end

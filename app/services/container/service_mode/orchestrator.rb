@@ -13,6 +13,13 @@ module Container
         end
       end
 
+      # Use configured internal api url in deployed mode
+      #
+      # @return [String]
+      def internal_api_url
+        "#{AppConfig.internal_api_url}/api/internal"
+      end
+
       # Upstream updater environment variables
       #
       # @return [Hash]

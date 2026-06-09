@@ -7,7 +7,8 @@ describe Container::Orchestrator do
       project_name: project_name,
       package_ecosystem: package_ecosystem,
       directory: directory,
-      config_name: config_name
+      config_name: config_name,
+      job_token: job_token
     )
   end
 
@@ -19,6 +20,7 @@ describe Container::Orchestrator do
   let(:gitlab_access_token) { "glpat-test-token" }
   let(:directory) { "/" }
   let(:config_name) { "default" }
+  let(:job_token) { nil }
 
   let(:configuration) do
     instance_double(
@@ -41,7 +43,7 @@ describe Container::Orchestrator do
   let(:updater_env) do
     {
       "DEPENDABOT_JOB_ID" => run_id.to_s,
-      "DEPENDABOT_JOB_TOKEN" => run.job_token,
+      "DEPENDABOT_JOB_TOKEN" => job_token || run.job_token,
       "DEPENDABOT_API_URL" => "#{AppConfig.internal_api_url}/api/internal",
       "DEPENDABOT_JOB_PATH" => "/tmp/dependabot/job.json"
     }
@@ -174,12 +176,12 @@ describe Container::Orchestrator do
   end
 
   context "with standalone mode", :standalone do
-    let(:run_id) { run.id }
-    let(:run) { Updater::RunStore.instance.create_run!(update_job: build(:update_job)) }
+    let(:run_id) { "456" }
+    let(:job_token) { "provided-job-token" }
     let(:configuration) { instance_double(Configuration, registries: raw_registries) }
     let(:standalone_env) do
       updater_env.merge(
-        "DEPENDABOT_JOB_ID" => "current",
+        "DEPENDABOT_JOB_ID" => run_id,
         "STANDALONE_PROJECT_NAME" => project_name,
         "STANDALONE_PACKAGE_ECOSYSTEM" => package_ecosystem,
         "STANDALONE_DIRECTORY" => directory,
@@ -188,13 +190,10 @@ describe Container::Orchestrator do
     end
 
     before do
-      Updater::RunStore.reset!
       allow(Container::Compose::Runner).to receive(:call)
       allow(UpdaterConfig).to receive(:credential_proxy_enabled?).and_return(false)
       allow(Dependabot::Config::Fetcher).to receive(:call).with(project_name).and_return(configuration)
     end
-
-    after { Updater::RunStore.reset! }
 
     it "runs compose with standalone job-json env vars" do
       orchestrate
