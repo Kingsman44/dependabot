@@ -70,6 +70,13 @@ class MergeRequest < ApplicationRecord
     branch
   end
 
+  # Dependency names captured in the structured dependency changes
+  #
+  # @return [Array<String>]
+  def dependency_names
+    dependency_changes.pluck("name")
+  end
+
   # Set merge request status to closed
   #
   # @return [void]

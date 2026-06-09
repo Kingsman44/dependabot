@@ -18,6 +18,7 @@ repos:
         name: Check Ruby style with rubocop
         description: Enforce Ruby style guide with rubocop
         entry: bundle exec rubocop
+        args: [--force-exclusion]
         language: system
         types: ['ruby']
         exclude: \.lock|\.json
