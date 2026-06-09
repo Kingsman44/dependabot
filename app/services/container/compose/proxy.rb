@@ -41,28 +41,25 @@ module Container
         end
       end
 
-      # Adds proxy service alongside updater
+      # Adds proxy service alongside current compose services
       #
-      # @return [String]
-      def compose_conf
-        @compose_conf ||= {
-          "services" => {
-            "updater" => updater_service,
-            "proxy" => proxy_service
-          }
-        }.to_yaml
+      # @return [Hash]
+      def services
+        super.merge("proxy" => proxy_service)
       end
 
       # Extends updater service with proxy env vars and dependency
       #
       # @return [Hash]
       def updater_service
-        super.then do |service|
-          service.merge({
-            "depends_on" => { "proxy" => { "condition" => "service_healthy" } },
-            "environment" => updater_env
-          })
-        end
+        super.merge({ "environment" => updater_env })
+      end
+
+      # Updater service dependencies
+      #
+      # @return [Hash]
+      def updater_service_dependencies
+        super.merge("proxy" => { "condition" => "service_healthy" })
       end
 
       # Updater container environment

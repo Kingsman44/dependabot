@@ -4,8 +4,8 @@ describe Container::Compose::Runner do
   subject(:create_container) do
     described_class.call(
       package_ecosystem: ecosystem,
-      task_name: task_name,
-      task_args: task_args,
+      command: command,
+      env_vars: env_vars,
       project_name: project_name,
       secret_env_vars: %w[REGISTRY_TOKEN EMPTY_TOKEN]
     )
@@ -13,14 +13,20 @@ describe Container::Compose::Runner do
 
   let(:project_name) { "test-project" }
   let(:ecosystem) { "bundler" }
-  let(:directory) { "/" }
   let(:sha) { "123" }
-  let(:task_name) { "update" }
-  let(:task_args) { [project_name, ecosystem, directory] }
+  let(:command) { "update_files" }
   let(:always_pull) { false }
   let(:success) { true }
   let(:exitstatus) { 0 }
   let(:cert_file) { nil }
+  let(:env_vars) do
+    {
+      "DEPENDABOT_JOB_ID" => "123",
+      "DEPENDABOT_JOB_TOKEN" => "job-token",
+      "DEPENDABOT_API_URL" => "http://localhost:3000/api/internal",
+      "DEPENDABOT_JOB_PATH" => "/tmp/dependabot/job.json"
+    }
+  end
 
   let(:wait_thr) do
     instance_double(
@@ -42,6 +48,19 @@ describe Container::Compose::Runner do
           "SETTINGS__GITLAB_ACCESS_TOKEN" => "glpat-secret",
           "SSL_CERT_FILE" => "/etc/ssl/custom/tls-ca-bundle.pem"
         }
+      },
+      "services" => {
+        "web" => {
+          "image" => "image:tag",
+          "depends_on" => { "postgres" => { "condition" => "service_healthy" } },
+          "environment" => {
+            "RAILS_ENV" => "production",
+            "SETTINGS__APP_COMPONENT" => "web"
+          },
+          "ports" => ["3000:3000"],
+          "command" => "rails server",
+          "healthcheck" => { "test" => ["CMD", "curl", "-f", "localhost:3000/healthcheck"] }
+        }
       }
     }
   end
@@ -54,12 +73,7 @@ describe Container::Compose::Runner do
     ]
   end
 
-  let(:compose_cmd) do
-    [*cmd_base, "run", "--no-TTY", "--quiet-pull", "--rm",
-     "updater", "bundle", "exec", "rake",
-     "dependabot:#{task_name}[#{project_name},#{ecosystem},#{directory}]"]
-  end
-
+  let(:compose_cmd) { [*cmd_base, "run", "--no-TTY", "--quiet-pull", "--rm", "updater", command] }
   let(:down_cmd) { [*cmd_base, "down"] }
 
   let(:env) do
@@ -68,9 +82,27 @@ describe Container::Compose::Runner do
       "SETTINGS__DEPLOY_MODE" => "compose",
       "SETTINGS__UPDATER_IMAGE_PATTERN" => "image-%<package_ecosystem>s:latest",
       "SETTINGS__COMPOSE_UPDATER_ALWAYS_PULL" => always_pull.to_s,
-      "SSL_CERT_FILE" => cert_file,
+      "SSL_CERT_FILE" => cert_file.to_s,
       "REGISTRY_TOKEN" => "token"
-    }.compact
+    }
+  end
+
+  let(:updater_conf) do
+    {
+      "services" => {
+        "updater" => {
+          "image" => "image-bundler:latest",
+          "network_mode" => "host",
+          "environment" => {
+            "SETTINGS__METRICS" => "false",
+            "RAILS_ENV" => Rails.env.to_s,
+            "SETTINGS__GITLAB_ACCESS_TOKEN" => "glpat-secret",
+            "REGISTRY_TOKEN" => "token",
+            **env_vars
+          }
+        }
+      }
+    }
   end
 
   before do
@@ -87,23 +119,6 @@ describe Container::Compose::Runner do
   end
 
   context "with success", :aggregate_failures do
-    let(:updater_conf) do
-      {
-        "services" => {
-          "updater" => {
-            "image" => "image-bundler:latest",
-            "network_mode" => "host",
-            "environment" => {
-              "SETTINGS__METRICS" => "false",
-              "RAILS_ENV" => Rails.env.to_s,
-              "SETTINGS__GITLAB_ACCESS_TOKEN" => "glpat-secret",
-              "REGISTRY_TOKEN" => "token"
-            }
-          }
-        }
-      }
-    end
-
     it "executes updater compose command" do
       expect { create_container }.to output(/command output/).to_stdout
 
@@ -136,11 +151,8 @@ describe Container::Compose::Runner do
 
   context "with pull updater image set to true" do
     let(:always_pull) { true }
-
     let(:compose_cmd_with_pull) do
-      [*cmd_base, "run", "--no-TTY", "--quiet-pull", "--rm", "--pull", "always",
-       "updater", "bundle", "exec", "rake",
-       "dependabot:#{task_name}[#{project_name},#{ecosystem},#{directory}]"]
+      [*cmd_base, "run", "--no-TTY", "--quiet-pull", "--rm", "--pull", "always", "updater", command]
     end
 
     it "pulls updater image before running update", :aggregate_failures do
@@ -148,6 +160,18 @@ describe Container::Compose::Runner do
 
       expect(Open3).to have_received(:popen3).with(*compose_cmd_with_pull)
     end
+  end
+
+  it "filters job token from sanitized compose configuration" do
+    runner = described_class.new(
+      package_ecosystem: ecosystem,
+      command: command,
+      env_vars: env_vars,
+      project_name: project_name
+    )
+
+    expect(runner.send(:sanitized_compose_conf)).to include("DEPENDABOT_JOB_TOKEN: [FILTERED]")
+    expect(runner.send(:sanitized_compose_conf)).not_to include("job-token")
   end
 
   context "with custom ssl cert file" do
@@ -166,20 +190,21 @@ describe Container::Compose::Runner do
     end
   end
 
-  context "with standalone mode" do
-    let(:cache_path) { "/builds/project/.dependabot-cache" }
-
-    before do
-      allow(AppConfig).to receive_messages(standalone?: true, standalone_cache_path: cache_path)
-    end
-
-    it "includes cache volume mount in updater service", :aggregate_failures do
+  context "with standalone mode", :standalone do
+    it "includes web callback service and standalone updater settings", :aggregate_failures do
       expect { create_container }.to output(/command output/).to_stdout
 
       expect(stdin).to have_received(:write).with(kind_of(String)).at_least(:once) do |yaml|
-        expect(YAML.safe_load(yaml).dig("services", "updater", "volumes")).to eq(
-          ["#{cache_path}:#{Rails.root.join('tmp/cache')}"]
+        services = YAML.safe_load(yaml).fetch("services")
+        expect(services.keys).to contain_exactly("web", "updater")
+        expect(services.dig("web", "depends_on")).to be_nil
+        expect(services.dig("web", "environment")).to include(
+          "RAILS_ENV" => Rails.env.to_s,
+          "DEPENDABOT_JOB_ID" => "123",
+          "DEPENDABOT_JOB_TOKEN" => "job-token"
         )
+        expect(services.dig("updater", "depends_on")).to eq("web" => { "condition" => "service_healthy" })
+        expect(services.dig("updater", "environment", "RAILS_ENV")).to eq(Rails.env.to_s)
       end
     end
   end
