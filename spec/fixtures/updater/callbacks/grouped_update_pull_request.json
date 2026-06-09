@@ -1,0 +1,10 @@
+{
+  "data": {
+    "dependency-names": ["rails", "rack"],
+    "updated-dependency-files": [],
+    "base-commit-sha": "base-sha",
+    "commit-message": "Bump the production-minor-patch group",
+    "pr-title": "Bump the production-minor-patch group",
+    "pr-body": "Updates grouped dependencies."
+  }
+}

@@ -3,19 +3,20 @@
 describe Container::Orchestrator do
   subject(:orchestrate) do
     described_class.call(
+      run: run,
       project: project,
       package_ecosystem: package_ecosystem,
-      task_name: task_name,
-      task_args: task_args,
+      command: command,
       directory: directory,
       config_name: config_name
     )
   end
 
+  let(:run) { instance_double(Update::Run, id: 123, job_token: "job-token") }
+  let(:expected_job_id) { run.id.to_s }
   let(:project_name) { "test-project" }
   let(:package_ecosystem) { "bundler" }
-  let(:task_name) { "update" }
-  let(:task_args) { ["arg1"] }
+  let(:command) { "update_files" }
   let(:gitlab_access_token) { "glpat-test-token" }
   let(:directory) { "/" }
   let(:config_name) { "default" }
@@ -38,14 +39,30 @@ describe Container::Orchestrator do
   let(:configuration_entries) { [{ registries: "*" }] }
   let(:registries) { [] }
   let(:raw_registries) { Registries.new({}) }
+  let(:updater_env) do
+    {
+      "DEPENDABOT_JOB_ID" => expected_job_id,
+      "DEPENDABOT_JOB_TOKEN" => run.job_token,
+      "DEPENDABOT_API_URL" => "#{AppConfig.internal_api_url}/api/internal",
+      "DEPENDABOT_JOB_PATH" => "/tmp/dependabot/job.json"
+    }
+  end
 
   let(:base_args) do
     {
       project_name: project_name,
       package_ecosystem: package_ecosystem,
-      task_name: task_name,
-      task_args: task_args
+      command: command,
+      env_vars: updater_env
     }
+  end
+  let(:standalone_env) do
+    updater_env.merge(
+      "STANDALONE_PROJECT_NAME" => project_name,
+      "STANDALONE_PACKAGE_ECOSYSTEM" => package_ecosystem,
+      "STANDALONE_DIRECTORY" => directory,
+      "STANDALONE_CONFIG_NAME" => config_name
+    )
   end
 
   context "with compose deployment" do
@@ -72,10 +89,39 @@ describe Container::Orchestrator do
         allow(UpdaterConfig).to receive(:credential_proxy_enabled?).and_return(false)
       end
 
-      it "delegates to Compose::Runner" do
+      it "delegates to Compose::Runner with updater env vars" do
         orchestrate
 
         expect(Container::Compose::Runner).to have_received(:call).with(**base_args, **secret_args)
+      end
+
+      context "with standalone mode" do
+        before do
+          allow(AppConfig).to receive(:standalone?).and_return(true)
+        end
+
+        it "includes job-json builder env vars" do
+          orchestrate
+
+          expect(Container::Compose::Runner).to have_received(:call).with(
+            **base_args, env_vars: standalone_env,
+                         **secret_args
+          )
+        end
+
+        context "with unpersisted run" do
+          let(:run) { instance_double(Update::Run, id: nil, job_token: "job-token") }
+          let(:expected_job_id) { "current" }
+
+          it "uses a route-safe callback job id" do
+            orchestrate
+
+            expect(Container::Compose::Runner).to have_received(:call).with(
+              **base_args, env_vars: standalone_env,
+                           **secret_args
+            )
+          end
+        end
       end
     end
 
@@ -89,7 +135,7 @@ describe Container::Orchestrator do
         allow(Dependabot::Proxy::Context).to receive(:call).and_return(proxy_config)
       end
 
-      it "passes proxy_config Compose::Runner" do
+      it "passes proxy_config to Compose::Runner" do
         orchestrate
 
         expect(Container::Compose::Runner).to have_received(:call).with(
@@ -147,26 +193,10 @@ describe Container::Orchestrator do
       allow(Container::Kubernetes::Runner).to receive(:call)
     end
 
-    it "delegates to Kubernetes::Runner" do
+    it "delegates to Kubernetes::Runner with updater env vars" do
       orchestrate
 
       expect(Container::Kubernetes::Runner).to have_received(:call).with(**base_args)
-    end
-  end
-
-  context "with test deployment" do
-    around do |example|
-      with_env("SETTINGS__DEPLOY_MODE" => "test") { example.run }
-    end
-
-    before do
-      allow(Container::Rake::Runner).to receive(:call)
-    end
-
-    it "delegates to Rake::Runner" do
-      orchestrate
-
-      expect(Container::Rake::Runner).to have_received(:call).with(**base_args)
     end
   end
 
