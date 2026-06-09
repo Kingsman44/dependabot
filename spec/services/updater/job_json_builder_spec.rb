@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "dependabot/updater/builder_context/service_context"
 require "dependabot/updater/schema_validator"
 
 describe Updater::JobJsonBuilder, :integration do
@@ -121,6 +122,27 @@ describe Updater::JobJsonBuilder, :integration do
     result = Dependabot::Updater::SchemaValidator.call(schema: Schemas.updater_job_schema, payload: payload)
 
     expect(result).to be_success, result.error_message
+  end
+
+  it "validates the built job JSON against the updater job schema" do
+    allow(Dependabot::Updater::SchemaValidator).to receive(:call).and_call_original
+
+    described_class.call(context: context)
+
+    expect(Dependabot::Updater::SchemaValidator).to have_received(:call).with(
+      schema: Schemas.updater_job_schema,
+      payload: kind_of(Hash)
+    )
+  end
+
+  context "when built job JSON does not match the updater job schema" do
+    before do
+      allow(context).to receive(:config_entry).and_return(config_entry.merge(package_manager: nil))
+    end
+
+    it "raises a schema validation error" do
+      expect { payload }.to raise_error(Schemas::ValidationError, /Invalid updater job JSON/)
+    end
   end
 
   it "builds dependency groups" do

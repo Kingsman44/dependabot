@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "dependabot/updater/schema_validator"
+
 module Updater
   class JobJsonBuilder < ApplicationService
     def initialize(context:)
@@ -7,7 +9,7 @@ module Updater
     end
 
     def call
-      { "credentials" => job_credentials, "job" => job }
+      { "credentials" => job_credentials, "job" => job }.tap { |payload| validate!(payload) }
     end
 
     private
@@ -23,6 +25,13 @@ module Updater
              :ignore_rules?,
              :security_updates_only?,
              to: :context
+
+    def validate!(payload)
+      result = Dependabot::Updater::SchemaValidator.call(schema: Schemas.updater_job_schema, payload: payload)
+      return if result.success?
+
+      raise Schemas::ValidationError, "Invalid updater job JSON:\n#{result.error_message}"
+    end
 
     def job
       config_fields.merge(dependency_fields).tap do |payload|
