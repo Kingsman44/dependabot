@@ -1,0 +1,6 @@
+{
+  "data": {
+    "dependency-names": ["rails"],
+    "reason": "dependency_removed"
+  }
+}
