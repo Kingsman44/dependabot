@@ -31,4 +31,23 @@ describe MergeRequest, :integration do
       expect(merge_request.reload.update_job_id).to be_nil
     end
   end
+
+  describe "grouped update persistence" do
+    let(:dependency_changes) do
+      [
+        { "name" => "rails", "version" => "8.1.0", "previous-version" => "8.0.0", "directory" => "/" },
+        { "name" => "rack", "version" => "3.2.0", "previous-version" => "3.1.0", "directory" => "/" }
+      ]
+    end
+
+    let!(:merge_request) do
+      create(:merge_request, dependency_group_name: "production-minor-patch", dependency_changes: dependency_changes)
+    end
+
+    it "persists grouped update identity and dependency changes", :aggregate_failures do
+      expect(merge_request.dependency_group_name).to eq("production-minor-patch")
+      expect(merge_request.dependency_changes).to eq(dependency_changes)
+      expect(merge_request.dependency_names).to eq(%w[rails rack])
+    end
+  end
 end

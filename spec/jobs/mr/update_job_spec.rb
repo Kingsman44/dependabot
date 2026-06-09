@@ -6,7 +6,7 @@ describe Mr::UpdateJob, :integration, type: :job do
   include_context "with dependabot helper"
 
   let(:gitlab) { instance_double(Gitlab::Client, merge_request: gitlab_mr, rebase_merge_request: nil) }
-  let(:container_orchestrator) { Container::Orchestrator }
+  let(:update_runner) { UpdateRunnerJob }
 
   let(:config_yaml) do
     <<~YAML
@@ -40,6 +40,8 @@ describe Mr::UpdateJob, :integration, type: :job do
   let(:conflicts) { false }
   let(:discussion_id) { nil }
   let(:ecosystem_update) { false }
+  let(:dependency_group_name) { nil }
+  let(:dependency_changes) { nil }
 
   let(:gitlab_mr) do
     Gitlab::ObjectifiedHash.new({
@@ -57,29 +59,41 @@ describe Mr::UpdateJob, :integration, type: :job do
 
   def expect_mr_recreated
     expect(gitlab).not_to have_received(:rebase_merge_request)
-    expect(container_orchestrator).to have_received(:call).with(
-      project: project,
-      package_ecosystem: mr.package_ecosystem,
-      directory: mr.directory,
-      config_name: mr.config_name,
-      task_name: "recreate_mr",
-      task_args: [project.name, mr.iid]
+    expect(update_runner).to have_been_enqueued.with(
+      mr.job.id,
+      dependency_names: mr.dependency_names,
+      ignore_rules: true
+    )
+  end
+
+  def expect_grouped_mr_recreated
+    expect(gitlab).not_to have_received(:rebase_merge_request)
+    expect(update_runner).to have_been_enqueued.with(
+      mr.job.id,
+      dependency_names: mr.dependency_names,
+      ignore_rules: true,
+      dependency_group_to_refresh: mr.dependency_group_name
     )
   end
 
   def expect_mr_skipped
     expect(gitlab).not_to have_received(:rebase_merge_request)
-    expect(container_orchestrator).not_to have_received(:call)
+    expect(update_runner).not_to have_been_enqueued
   end
 
   def expect_mr_rebased
     expect(gitlab).to have_received(:rebase_merge_request).with(project.name, mr.iid)
-    expect(container_orchestrator).not_to have_received(:call)
+    expect(update_runner).not_to have_been_enqueued
   end
 
   before do
+    clear_enqueued_jobs
     allow(Gitlab::ClientWithRetry).to receive(:current) { gitlab }
-    allow(container_orchestrator).to receive(:call)
+    mr.update!(
+      job: project.update_jobs.first,
+      dependency_group_name: dependency_group_name,
+      dependency_changes: dependency_changes || mr.dependency_changes
+    )
   end
 
   context "with successfull update", :aggregate_failures do
@@ -94,6 +108,13 @@ describe Mr::UpdateJob, :integration, type: :job do
         let(:conflicts) { true }
 
         it("recreates mr") { expect_mr_recreated }
+
+        context "with grouped merge request" do
+          let(:dependency_group_name) { "production" }
+          let(:dependency_changes) { [{ "name" => "rails" }, { "name" => "rack" }] }
+
+          it("recreates grouped mr") { expect_grouped_mr_recreated }
+        end
       end
     end
 

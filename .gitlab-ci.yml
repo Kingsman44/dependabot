@@ -160,6 +160,18 @@ reek:
     - job: cache-ruby
       optional: true
 
+schema-validation:
+  stage: static analysis
+  extends:
+    - .ruby_runner
+    - .rules:main
+  needs:
+    - job: cache-ruby
+      optional: true
+  script:
+    - bundle exec rake dependabot:schemas:update
+    - git diff --exit-code -- config/schemas/dependabot/updater
+
 eslint:
   extends:
     - .eslint
