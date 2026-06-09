@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 unless AppConfig.standalone?
-  # rubocop:disable Metrics/BlockLength
   namespace :background_tasks do
     desc "Run background tasks"
     task(run_post_deploy_tasks: :environment) do
@@ -25,11 +24,6 @@ unless AppConfig.standalone?
       end
 
       exit(1) unless errors.empty?
-    end
-
-    desc "Update GitHub GraphQL schema"
-    task(update_github_schema: :environment) do
-      GraphQL::Client.dump_schema(Github::GraphqlHelper::HTTPAdapter, "config/schemas/github/github_schema.json")
     end
 
     desc "Update local vulnerability database"
@@ -90,15 +84,6 @@ unless AppConfig.standalone?
   end
 
   namespace :dependabot do
-    desc "Recreate merge request"
-    task(:recreate_mr, %i[project mr_iid discussion_id] => :environment) do |_task, args|
-      Job::Triggers::MergeRequestRecreate.call(args[:project], args[:mr_iid], args[:discussion_id])
-    rescue StandardError => e
-      log_error(e)
-
-      exit(1)
-    end
-
     desc "Run automatic project registration"
     task(automatic_registration: :environment) do
       ProjectRegistrationJob.perform_now
@@ -159,164 +144,20 @@ unless AppConfig.standalone?
     rescue ActiveRecord::RecordNotFound
       log(:error, "User with username: #{args[:username]} not found!")
     end
-
-    desc "Update project dependencies"
-    task(:update, [:run_id] => :environment) do |_task, args|
-      include ApplicationHelper
-
-      run_id = args[:run_id]
-      raise(ArgumentError, "run_id must be provided") if run_id.blank?
-
-      Job::Triggers::DependencyUpdate.call(run_id)
-    rescue StandardError => e
-      log_error(e, with_stacktrace: false)
-
-      exit(1)
-    end
-
-    desc "Trigger updates for specific dependency"
-    task(
-      :update_single_dependency, %i[
-        dependency_name
-        project_name
-        package_ecosystem
-        directory
-        force_recreate
-        ignore_rules
-      ] => :environment
-    ) do |_task, args|
-      include ApplicationHelper
-
-      dependency_name, project_name, package_ecosystem = args.values_at(
-        :dependency_name,
-        :project_name,
-        :package_ecosystem
-      )
-
-      if dependency_name.blank? && package_ecosystem.blank?
-        raise(ArgumentError, "dependency name and package ecosystem must be provided")
-      end
-
-      Job::Triggers::SingleDependencyUpdate.call(
-        dependency_name: dependency_name,
-        project_name: project_name,
-        package_ecosystem: package_ecosystem,
-        directory: args[:directory],
-        force_recreate: args[:force_recreate],
-        ignore_rules: args[:ignore_rules]
-      )
-    rescue StandardError => e
-      log_error(e)
-
-      exit(1)
-    end
-  end
-end
-
-if AppConfig.standalone?
-  namespace :dependabot do
-    desc "Update project dependencies"
-    task(:update, %i[project_name package_ecosystem directory config_name] => :environment) do |_task, args|
-      include ApplicationHelper
-
-      project_name, package_ecosystem, directory, config_name = args.values_at(
-        :project_name,
-        :package_ecosystem,
-        :directory,
-        :config_name
-      )
-
-      if [project_name, package_ecosystem].any?(&:blank?)
-        raise(ArgumentError, "project name and package ecosystem must be provided")
-      elsif directory.blank? && config_name.blank?
-        raise(ArgumentError, "directory or config entry name must be provided")
-      end
-
-      if AppConfig.app_component == "updater"
-        begin
-          Job::Triggers::DependencyUpdate.call(project_name, package_ecosystem, directory, config_name)
-        rescue StandardError => e
-          log_error(e, with_stacktrace: false)
-          exit(1)
-        end
-      else
-        begin
-          Container::Orchestrator.call(
-            project_name: project_name,
-            package_ecosystem: package_ecosystem,
-            directory: directory,
-            config_name: config_name,
-            task_name: "update",
-            task_args: [project_name, package_ecosystem, directory, config_name]
-          )
-        rescue StandardError => e
-          log_error(e, with_stacktrace: false)
-          exit(1)
-        end
-      end
-    end
-
-    desc "Trigger updates for specific dependency"
-    task(
-      :update_single_dependency, %i[
-        dependency_name
-        project_name
-        package_ecosystem
-        directory
-        force_recreate
-        ignore_rules
-      ] => :environment
-    ) do |_task, args|
-      include ApplicationHelper
-
-      dependency_name, project_name, package_ecosystem = args.values_at(
-        :dependency_name, :project_name, :package_ecosystem
-      )
-
-      if [dependency_name, project_name, package_ecosystem].any?(&:blank?)
-        raise(ArgumentError, "dependency name, project name and package ecosystem must be provided")
-      end
-
-      if AppConfig.app_component == "updater"
-        begin
-          Job::Triggers::SingleDependencyUpdate.call(
-            dependency_name: dependency_name,
-            package_ecosystem: package_ecosystem,
-            project_name: project_name,
-            directory: args[:directory],
-            force_recreate: args[:force_recreate],
-            ignore_rules: args[:ignore_rules]
-          )
-        rescue StandardError => e
-          log_error(e)
-          exit(1)
-        end
-      else
-        begin
-          Container::Orchestrator.call(
-            project_name: project_name,
-            package_ecosystem: package_ecosystem,
-            directory: args[:directory],
-            task_name: "update_single_dependency",
-            task_args: [
-              dependency_name,
-              project_name,
-              package_ecosystem,
-              args[:directory],
-              args[:force_recreate],
-              args[:ignore_rules]
-            ]
-          )
-        rescue StandardError => e
-          log_error(e)
-          exit(1)
-        end
-      end
-    end
   end
 end
 
 namespace :dependabot do
+  desc "Set up certificates"
+  task(setup_certificates: :environment) do
+    CertWrapper.call
+  end
+
+  desc "Build upstream dependabot job json"
+  task(build_job_json: :environment) do
+    Dependabot::Job::JsonWriter.call
+  end
+
   desc "Validate config file"
   task(:validate, %i[project branch] => :environment) do |_task, args|
     include ApplicationHelper
@@ -329,5 +170,21 @@ namespace :dependabot do
     log(:error, "Configuration not valid: #{e}")
     exit(1)
   end
+
+  if AppConfig.standalone?
+    desc "Run dependency update"
+    task(:update, %i[project_name package_ecosystem directory config_name] => :environment) do |_task, args|
+      required_args = args.values_at(:project_name, :package_ecosystem, :directory)
+      raise("project_name, package_ecosystem and directory arguments required") unless required_args.all?(&:present?)
+
+      Container::Orchestrator.call(
+        run_id: 1,
+        job_token: SecureRandom.urlsafe_base64(48),
+        project_name: args[:project_name],
+        package_ecosystem: args[:package_ecosystem],
+        directory: args[:directory],
+        config_name: args[:config_name]
+      )
+    end
+  end
 end
-# rubocop:enable Metrics/BlockLength

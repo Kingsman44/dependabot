@@ -5,6 +5,8 @@ require "yaml"
 module Container
   module Compose
     class Runner < RunnerBase
+      include ServiceModeConcern
+
       prepend Proxy if UpdaterConfig.credential_proxy_enabled?
 
       SSL_CERT_FILE_VAR_NAME = "SSL_CERT_FILE"
@@ -42,11 +44,18 @@ module Container
         @compose_yml ||= YAML.load_file(UpdaterConfig.updater_template_path, aliases: true)
       end
 
-      # Full compose configuration with updater service
+      # Full compose configuration with required services
       #
       # @return [String]
       def compose_conf
-        @compose_conf ||= { "services" => { "updater" => updater_service } }.to_yaml
+        @compose_conf ||= { "services" => services }.to_yaml
+      end
+
+      # Compose services for standalone updater execution
+      #
+      # @return [Hash]
+      def services
+        { "web" => web_service, "updater" => updater_service }
       end
 
       def cmd_base
@@ -62,12 +71,15 @@ module Container
       # @return [Hash]
       def updater_service
         compose_yml["x-updater"].then do |conf|
-          service = { "image" => updater_image, **conf.merge("environment" => updater_env) }
-          return service unless AppConfig.standalone?
-
-          service["volumes"] ? service["volumes"].push(cache_volume) : service["volumes"] = [cache_volume]
-          service
+          standalone_updater_service({ "image" => updater_image, **conf.merge("environment" => updater_env) })
         end
+      end
+
+      # Web service configuration used as standalone callback API
+      #
+      # @return [Hash]
+      def web_service
+        compose_yml.fetch("services").fetch("web").deep_dup.except("depends_on").merge("environment" => web_env)
       end
 
       # Updater container environment
@@ -76,12 +88,34 @@ module Container
       def updater_env
         env = compose_yml["x-updater"]["environment"]
               .except(SSL_CERT_FILE_VAR_NAME)
-              .merge({ "SETTINGS__METRICS" => "false", "RAILS_ENV" => Rails.env.to_s, **cert_env_vars })
+              .merge({ "SETTINGS__METRICS" => "false", "RAILS_ENV" => Rails.env.to_s, **cert_env_vars, **env_vars })
         return env if credential_proxy_enabled?
 
         # For standalone mode secrets are defined in ENV, not in the template
         # CUSTOM_CA_CERT is added directly to updater only when proxy is not enabled
         env.merge(secrets)
+      end
+
+      # Web container environment
+      #
+      # @return [Hash]
+      def web_env
+        compose_yml.dig("services", "web", "environment").to_h.merge(
+          "SETTINGS__METRICS" => "false",
+          "RAILS_ENV" => Rails.env.to_s,
+          **env_vars,
+          **secrets
+        )
+      end
+
+      # Apply standalone-only updater service settings
+      #
+      # @param service [Hash]
+      # @return [Hash]
+      def standalone_updater_service(service)
+        service["depends_on"] = { "web" => { "condition" => "service_healthy" } }
+        service["volumes"] ? service["volumes"].push(cache_volume) : service["volumes"] = [cache_volume]
+        service
       end
 
       # Cert related variables
@@ -137,7 +171,7 @@ module Container
         cmd = [*cmd_base, "run", "--no-TTY", "--quiet-pull"]
         cmd.push("--rm") if delete_updater_container?
         cmd.push("--pull", "always") if compose_updater_always_pull? && !credential_proxy_enabled?
-        run_shell_cmd([*cmd, "updater", "bundle", "exec", "rake", rake_task], stdin_data: compose_conf)
+        run_shell_cmd([*cmd, "updater", command], stdin_data: compose_conf)
       end
 
       # Remove updater container after run completes
@@ -168,6 +202,7 @@ module Container
           "SENTRY_DSN",
           "SECRET_KEY_BASE",
           "DB_PASSWORD",
+          "DEPENDABOT_JOB_TOKEN",
           *secret_env_vars
         ]
         compose_conf.gsub(/(#{secret_vars.join('|')})(: ?)\S+/i, '\1\2[FILTERED]')
