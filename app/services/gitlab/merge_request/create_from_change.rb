@@ -19,19 +19,25 @@ module Gitlab
         gitlab_mr = gitlab_creator.create
         return unless gitlab_mr
 
-        merge_request_record(gitlab_mr).tap do |merge_request|
-          add_severity_labels(merge_request)
-          approve(merge_request)
-          accept(merge_request)
-          unsubscribe(merge_request)
+        log(:info, <<~MSG)
+          Created merge request !#{gitlab_mr.iid} for #{change.main_dependency} (#{change.previous_versions} -> #{change.current_versions})
+        MSG
 
+        persist_merge_request!(gitlab_mr).tap do
           run.record_pull_request!(merge_request)
+
+          add_severity_labels
+          approve
+          accept
+          unsubscribe
         end
       end
 
       private
 
-      attr_reader :project, :config_entry, :change, :run
+      attr_reader :project, :config_entry, :change, :run, :merge_request
+
+      delegate :iid, to: :merge_request
 
       def pull_request_context
         @pull_request_context ||= Gitlab::MergeRequest::PullRequestContext.new(
@@ -87,8 +93,8 @@ module Gitlab
         )
       end
 
-      def merge_request_record(gitlab_mr)
-        ::MergeRequest.new(merge_request_attributes(gitlab_mr))
+      def persist_merge_request!(gitlab_mr)
+        @merge_request = ::MergeRequest.new(merge_request_attributes(gitlab_mr))
       end
 
       def merge_request_attributes(gitlab_mr)
@@ -118,7 +124,7 @@ module Gitlab
         }
       end
 
-      def add_severity_labels(merge_request)
+      def add_severity_labels
         Gitlab::MergeRequest::Utils::SeverityLabeler.call(
           project: project,
           merge_request: merge_request,
@@ -126,35 +132,42 @@ module Gitlab
         )
       end
 
-      def approve(merge_request)
+      def approve
         return unless config_entry[:auto_approve]
 
-        gitlab.approve_merge_request(merge_request.target_project_id || project.name, merge_request.iid)
+        log(:debug, "Approving merge request !#{iid}")
+        gitlab.approve_merge_request(merge_request.target_project_id || project.name, iid)
       rescue Gitlab::Error::Error => e
-        log_error(e, message_prefix: "  failed to approve merge request")
+        log_error(e, message_prefix: "Failed to approve merge request !#{iid}")
       end
 
-      def accept(merge_request)
+      def accept
         return unless auto_mergeable?
 
         delay_auto_merge
         return add_to_merge_train(merge_request) if config_entry.dig(:auto_merge, :merge_train)
 
+        log(:debug, "Accepting merge request !#{iid}")
         gitlab.accept_merge_request(
           merge_request.target_project_id || project.name,
-          merge_request.iid,
+          iid,
           merge_when_pipeline_succeeds: true,
           squash: auto_merge_squash
         )
+      rescue Gitlab::Error::Error => e
+        log_error(e, message_prefix: "Failed to accept merge request !#{iid}")
       end
 
-      def add_to_merge_train(merge_request)
+      def add_to_merge_train
+        log(:debug, "Adding merge request !#{iid} to merge train")
         gitlab.add_merge_request_to_merge_train(
           merge_request.target_project_id || project.name,
-          merge_request.iid,
+          iid,
           when_pipeline_succeeds: true,
           squash: auto_merge_squash
         )
+      rescue Gitlab::Error::Error => e
+        log_error(e, message_prefix: "Failed to add merge request !#{iid} to merge train")
       end
 
       def delay_auto_merge
@@ -162,12 +175,12 @@ module Gitlab
         sleep(delay) if delay
       end
 
-      def unsubscribe(merge_request)
+      def unsubscribe
         return unless config_entry[:unsubscribe_from_mr]
 
-        gitlab.unsubscribe_from_merge_request(merge_request.target_project_id || project.name, merge_request.iid)
+        gitlab.unsubscribe_from_merge_request(merge_request.target_project_id || project.name, iid)
       rescue Gitlab::Error::Error => e
-        log_error(e, message_prefix: "  failed to unsubscribe from merge request")
+        log_error(e, message_prefix: "Failed to unsubscribe from merge request !#{iid}")
       end
 
       def closed_merge_request_exists?
@@ -178,7 +191,7 @@ module Gitlab
           state: "closed"
         ).any?
       rescue Gitlab::Error::Error => e
-        log_error(e, message_prefix: "  failed to check closed merge requests")
+        log_error(e, message_prefix: "Failed to fetch closed merge requests for branch #{gitlab_creator.branch_name}")
         false
       end
 
