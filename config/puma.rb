@@ -41,5 +41,5 @@ plugin :tmp_restart
 
 # Initialize standalone callback run state after the web server boots.
 after_booted do
-  Updater::RunStore.initialize_from_environment! if ENV["RAILS_ENV"] == "standalone"
+  Updater::RunStore.initialize_from_environment! if Rails.env.standalone?
 end
