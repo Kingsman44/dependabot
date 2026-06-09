@@ -5,7 +5,7 @@ FactoryBot.define do
     transient do
       parsed_config { Dependabot::Options::All.new(config_yaml, project_name).transform }
       project_name { Faker::Alphanumeric.unique.alpha(number: 15) }
-      config_yaml { "" }
+      config_yaml { Rails.root.join("spec/fixture/gitlab/responses/dependabot.yml").read }
     end
 
     forked { parsed_config[:forked] || false }
