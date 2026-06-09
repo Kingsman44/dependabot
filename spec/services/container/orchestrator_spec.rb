@@ -21,6 +21,7 @@ describe Container::Orchestrator do
   let(:directory) { "/" }
   let(:config_name) { "default" }
   let(:job_token) { nil }
+  let(:expected_api_url) { "#{AppConfig.internal_api_url}/api/internal" }
 
   let(:configuration) do
     instance_double(
@@ -44,7 +45,7 @@ describe Container::Orchestrator do
     {
       "DEPENDABOT_JOB_ID" => run_id.to_s,
       "DEPENDABOT_JOB_TOKEN" => job_token || run.job_token,
-      "DEPENDABOT_API_URL" => "#{AppConfig.internal_api_url}/api/internal",
+      "DEPENDABOT_API_URL" => expected_api_url,
       "DEPENDABOT_JOB_PATH" => "/tmp/dependabot/job.json"
     }
   end
@@ -178,6 +179,7 @@ describe Container::Orchestrator do
   context "with standalone mode", :standalone do
     let(:run_id) { "456" }
     let(:job_token) { "provided-job-token" }
+    let(:expected_api_url) { "http://web:3000/api/internal" }
     let(:configuration) { instance_double(Configuration, registries: raw_registries) }
     let(:standalone_env) do
       updater_env.merge(

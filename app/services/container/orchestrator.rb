@@ -87,7 +87,7 @@ module Container
     #
     # @return [String]
     def internal_api_url
-      "http//:web:3000/api/internal"
+      "http://web:3000/api/internal"
     end
 
     # Proxy config from project credentials and registries

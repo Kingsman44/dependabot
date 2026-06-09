@@ -205,12 +205,12 @@ describe Container::Compose::Runner do
         expect(services.keys).to contain_exactly("web", "updater")
         expect(services.dig("web", "depends_on")).to be_nil
         expect(services.dig("web", "environment")).to include(
-          "RAILS_ENV" => "standalone",
+          "RAILS_ENV" => Rails.env.to_s,
           "DEPENDABOT_JOB_ID" => "123",
           "DEPENDABOT_JOB_TOKEN" => "job-token"
         )
         expect(services.dig("updater", "depends_on")).to eq("web" => { "condition" => "service_healthy" })
-        expect(services.dig("updater", "environment", "RAILS_ENV")).to eq("standalone")
+        expect(services.dig("updater", "environment", "RAILS_ENV")).to eq(Rails.env.to_s)
         expect(services.dig("updater", "volumes")).to eq(["#{cache_path}:#{Rails.root.join('tmp/cache')}"])
       end
     end

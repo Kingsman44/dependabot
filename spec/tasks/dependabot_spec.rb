@@ -66,7 +66,7 @@ describe "rake" do # rubocop:disable RSpec/DescribeClass
       task.invoke(project_name, package_ecosystem, directory, config_name)
 
       expect(Container::Orchestrator).to have_received(:call).with(
-        run_id: "123456",
+        run_id: 1,
         job_token: "job-token",
         project_name: project_name,
         package_ecosystem: package_ecosystem,
