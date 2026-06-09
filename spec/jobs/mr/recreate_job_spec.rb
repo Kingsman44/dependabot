@@ -5,16 +5,26 @@ describe Mr::RecreateJob, type: :job do
 
   include_context "with dependabot helper"
 
-  let(:container_orchestrator) { Container::Orchestrator }
+  let(:update_runner) { UpdateRunnerJob }
   let(:discussion_replier) { Gitlab::MergeRequest::DiscussionReplier }
-
   let(:project) { create(:project_with_mr) }
   let(:mr) { project.merge_requests.first }
   let(:discussion_id) { 123 }
+  let(:dependency_group_name) { nil }
+  let(:dependency_changes) { nil }
 
   before do
-    allow(Gitlab::MergeRequest::DiscussionReplier).to receive(:call)
-    allow(container_orchestrator).to receive(:call)
+    clear_enqueued_jobs
+    mr.update!(
+      job: project.update_jobs.first,
+      dependency_group_name: dependency_group_name,
+      dependency_changes: dependency_changes || mr.dependency_changes
+    )
+    allow(discussion_replier).to receive(:call)
+  end
+
+  def perform_job
+    job.perform_now(project.name, mr.iid, discussion_id)
   end
 
   def expect_comment_reply(message)
@@ -26,31 +36,44 @@ describe Mr::RecreateJob, type: :job do
     )
   end
 
+  def expect_refresh_enqueued(args = {})
+    expect(update_runner).to have_been_enqueued.with(
+      mr.job.id,
+      { dependency_names: mr.dependency_names, ignore_rules: true }.merge(args)
+    )
+  end
+
   context "without errors", :integration do
-    it "recreates merge request and replies mr status" do
-      job.perform_now(project.name, mr.iid, discussion_id)
+    it "enqueues merge request refresh and replies status", :aggregate_failures do
+      perform_job
 
       expect_comment_reply(<<~MSG.strip)
         :warning: `dependabot-gitlab` is recreating merge request. All changes will be overwritten! :warning:
       MSG
-      expect(container_orchestrator).to have_received(:call).with(
-        project: project,
-        package_ecosystem: mr.package_ecosystem,
-        directory: mr.directory,
-        config_name: mr.config_name,
-        task_name: "recreate_mr",
-        task_args: [project.name, mr.iid, discussion_id]
-      )
+      expect_comment_reply(":white_check_mark: `dependabot-gitlab` queued merge request recreation.")
+      expect_refresh_enqueued
+    end
+
+    context "with grouped merge request" do
+      let(:dependency_group_name) { "production" }
+      let(:dependency_changes) { [{ "name" => "rails" }, { "name" => "rack" }] }
+
+      it "passes group refresh arguments" do
+        perform_job
+
+        expect_refresh_enqueued(dependency_group_to_refresh: "production")
+      end
     end
   end
 
   context "with errors", :integration do
     before do
-      allow(container_orchestrator).to receive(:call).and_raise("error")
+      allow(update_runner).to receive(:perform_later).and_raise("error")
     end
 
     it "replies recreate failure" do
-      job.perform_now(project.name, mr.iid, discussion_id)
+      perform_job
+
       expect_comment_reply(":x: `dependabot-gitlab` failed to recreate merge request. :x:\n\n```\nerror\n```")
     end
   end
