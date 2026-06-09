@@ -9,8 +9,8 @@ describe UpdateRunnerJob, :integration, type: :job do
 
   before do
     clear_enqueued_jobs
-    allow(Container::Orchestrator).to receive(:call) do |run:, **|
-      run.finalize!(base_commit_sha: "test-sha", status: Update::Run::SUCCESS)
+    allow(Container::Orchestrator).to receive(:call) do |run_id:, **|
+      Update::Run.find(run_id).finalize!(base_commit_sha: "test-sha", status: Update::Run::SUCCESS)
     end
   end
 
@@ -30,12 +30,11 @@ describe UpdateRunnerJob, :integration, type: :job do
 
   def expect_upstream_command(update_run)
     expect(Container::Orchestrator).to have_received(:call).with(
-      run: update_run,
-      project: project,
+      run_id: update_run.id,
+      project_name: project.name,
       package_ecosystem: package_ecosystem,
       directory: update_job.directory,
-      config_name: update_job.name,
-      command: "update_files"
+      config_name: update_job.name
     )
   end
 

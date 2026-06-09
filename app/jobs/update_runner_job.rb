@@ -79,12 +79,11 @@ class UpdateRunnerJob < ApplicationJob
   # @return [void]
   def run_via_container_runner
     Container::Orchestrator.call(
-      run: update_run,
-      project: update_job.project,
+      run_id: update_run.id,
+      project_name: update_job.project.name,
       package_ecosystem: update_job.package_ecosystem,
       directory: update_job.directory,
-      config_name: update_job.name,
-      command: "update_files"
+      config_name: update_job.name
     )
   end
 
@@ -92,7 +91,7 @@ class UpdateRunnerJob < ApplicationJob
   #
   # @return [void]
   def fail_unprocessed_run!
-    return if update_run.finished_at.present?
+    return if update_run.reload.finished_at.present?
 
     update_run.fail_with_error!(Container::Failure.new("Updater exited without mark_as_processed"))
     raise(Container::Failure, "Update job failed")
