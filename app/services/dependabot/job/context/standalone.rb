@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
 module Dependabot
-  module Updater
-    module BuilderContext
-      class StandaloneContext
+  module Job
+    module Context
+      class Standalone
         attr_reader :project_name, :package_ecosystem, :directory, :config_name
 
         # @param project_name [String]

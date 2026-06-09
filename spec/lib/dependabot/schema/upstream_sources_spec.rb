@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
-require "dependabot/updater/upstream_schema_sources"
+require "dependabot/schema/upstream_sources"
 
-RSpec.describe Dependabot::Updater::UpstreamSchemaSources do
+RSpec.describe Dependabot::Schema::UpstreamSources do
   it "builds raw GitHub URLs from dependabot-omnibus version" do
     source = described_class.new(omnibus_version: "0.380.0")
 

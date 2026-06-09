@@ -4,10 +4,9 @@ namespace :dependabot do
   namespace :schemas do
     desc "Update updater schemas from upstream Dependabot source"
     task(update: :environment) do
-      require "dependabot/updater/schema_updater"
-      require "dependabot/updater/upstream_schema_sources"
+      require "dependabot/schema/updater"
 
-      Dependabot::Updater::SchemaUpdater.call
+      Dependabot::Schema::Updater.call
       puts "Updater schemas updated"
     end
 

@@ -1,9 +1,6 @@
 # frozen_string_literal: true
 
-require "dependabot/updater/builder_context/service_context"
-require "dependabot/updater/schema_validator"
-
-describe Updater::JobJsonBuilder, :integration do
+describe Dependabot::Job::JsonBuilder, :integration do
   subject(:payload) { described_class.call(context: context) }
 
   let!(:project) { create(:project, jobs_enabled: false) }
@@ -12,7 +9,7 @@ describe Updater::JobJsonBuilder, :integration do
   end
 
   let(:job) { payload.fetch("job") }
-  let(:context) { Dependabot::Updater::BuilderContext::ServiceContext.new(run_id: run.id) }
+  let(:context) { Dependabot::Job::Context::Service.new(run_id: run.id) }
   let(:dependency_names) { [] }
   let(:dependency_group_to_refresh) { nil }
   let(:security_updates_only) { false }
@@ -119,20 +116,9 @@ describe Updater::JobJsonBuilder, :integration do
   end
 
   it "builds actual job JSON from test data that satisfies the updater job schema" do
-    result = Dependabot::Updater::SchemaValidator.call(schema: Schemas.updater_job_schema, payload: payload)
+    result = Schemas::ValidationResult.new(JSONSchemer.schema(Schemas.updater_job_schema).validate(payload))
 
     expect(result).to be_success, result.error_message
-  end
-
-  it "validates the built job JSON against the updater job schema" do
-    allow(Dependabot::Updater::SchemaValidator).to receive(:call).and_call_original
-
-    described_class.call(context: context)
-
-    expect(Dependabot::Updater::SchemaValidator).to have_received(:call).with(
-      schema: Schemas.updater_job_schema,
-      payload: kind_of(Hash)
-    )
   end
 
   context "when built job JSON does not match the updater job schema" do

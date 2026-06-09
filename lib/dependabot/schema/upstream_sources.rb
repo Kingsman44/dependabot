@@ -3,8 +3,8 @@
 require "open-uri"
 
 module Dependabot
-  module Updater
-    class UpstreamSchemaSources
+  module Schema
+    class UpstreamSources
       CLI_REF = "v1.87.0"
 
       SOURCES = {

@@ -11,16 +11,16 @@ using upstream `dependabot-core` commands and job-json shape.
 
 ## Implementation Layers
 
-| Layer                        | Main components                                                                                                                                                 | Purpose                                                                                                                                        |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Triggering                   | `DynamicJobSchedulerJob`, `UpdateRunnerJob`, `Mr::UpdateJob`, `Mr::RecreateJob`, rake tasks                                                                     | Start scheduled, targeted refresh, standalone, and MR recreation runs.                                                                         |
-| Run identity and persistence | `Update::Run`, `Update::Job`, `Updater::RunStore`                                                                                                               | Create runs, persist run-scoped callback tokens, verify callbacks, store failures, warnings, metadata, dependency list data, and final status. |
-| Container orchestration      | `Container::Orchestrator`, `Container::Compose::Runner`, `Container::Kubernetes::Runner`                                                                        | Launch the selected ecosystem updater with upstream environment variables and the `update_files` command.                                      |
-| Job JSON bridge              | `kube/dependabot-entrypoint`, `dependabot:build_job_json`, `Dependabot::Updater::JobJsonTask`, `Dependabot::Updater::BuilderContext`, `Updater::JobJsonBuilder` | Build upstream-shaped `job.json` inside the updater container from Rails DB state or standalone env state.                                     |
-| Upstream updater             | `bin/run update_files`, `FileFetcherCommand`, `UpdateFilesCommand`, `Dependabot::Updater::Operations::*`                                                        | Fetch dependency files, build dependency snapshot, select update operation, create/update/close dependency pull requests, and emit callbacks.  |
-| Internal callback API        | `Internal::API`, `Internal::UpdateJobs`, `Internal::Concerns::JobTokenAuth`, `Updater::Callbacks::*`                                                            | Receive upstream callbacks, authenticate them with per-run bearer token, and translate payloads into app persistence or GitLab actions.        |
-| GitLab integration           | `Gitlab::MergeRequest::CreateFromChange`, `UpdateFromChange`, `Close`, `PullRequestContext`, `VulnerabilityContext`                                             | Create, update, close, approve, auto-merge, unsubscribe, label, and persist GitLab merge requests from upstream dependency-change payloads.    |
-| Post-update hooks            | `PostUpdateHooksJob`, `Updater::PostUpdate::*`                                                                                                                  | Run GitLab-only cleanup/issue hooks after final callback. Current branch has service classes present but hook bodies are still TODO stubs.     |
+| Layer                        | Main components                                                                                                                                         | Purpose                                                                                                                                        |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Triggering                   | `DynamicJobSchedulerJob`, `UpdateRunnerJob`, `Mr::UpdateJob`, `Mr::RecreateJob`, rake tasks                                                             | Start scheduled, targeted refresh, standalone, and MR recreation runs.                                                                         |
+| Run identity and persistence | `Update::Run`, `Update::Job`, `Updater::RunStore`                                                                                                       | Create runs, persist run-scoped callback tokens, verify callbacks, store failures, warnings, metadata, dependency list data, and final status. |
+| Container orchestration      | `Container::Orchestrator`, `Container::Compose::Runner`, `Container::Kubernetes::Runner`                                                                | Launch the selected ecosystem updater with upstream environment variables and the `update_files` command.                                      |
+| Job JSON bridge              | `kube/dependabot-entrypoint`, `dependabot:build_job_json`, `Dependabot::Job::JsonWriter`, `Dependabot::Job::Context::*`, `Dependabot::Job::JsonBuilder` | Build upstream-shaped `job.json` inside the updater container from Rails DB state or standalone env state.                                     |
+| Upstream updater             | `bin/run update_files`, `FileFetcherCommand`, `UpdateFilesCommand`, `Dependabot::Updater::Operations::*`                                                | Fetch dependency files, build dependency snapshot, select update operation, create/update/close dependency pull requests, and emit callbacks.  |
+| Internal callback API        | `Internal::API`, `Internal::UpdateJobs`, `Internal::Concerns::JobTokenAuth`, `Updater::Callbacks::*`                                                    | Receive upstream callbacks, authenticate them with per-run bearer token, and translate payloads into app persistence or GitLab actions.        |
+| GitLab integration           | `Gitlab::MergeRequest::CreateFromChange`, `UpdateFromChange`, `Close`, `PullRequestContext`, `VulnerabilityContext`                                     | Create, update, close, approve, auto-merge, unsubscribe, label, and persist GitLab merge requests from upstream dependency-change payloads.    |
+| Post-update hooks            | `PostUpdateHooksJob`, `Updater::PostUpdate::*`                                                                                                          | Run GitLab-only cleanup/issue hooks after final callback. Current branch has service classes present but hook bodies are still TODO stubs.     |
 
 ## Scheduled Service-Mode Flow
 
@@ -155,12 +155,12 @@ kube/dependabot-entrypoint
 dependabot:build_job_json
   |
   v
-Dependabot::Updater::JobJsonTask.call
+Dependabot::Job::JsonWriter.call
   |
-  +--> context = Dependabot::Updater::BuilderContext.from_env
+  +--> context selected from Rails environment
   |      |
   |      +--> service mode:
-  |      |      ServiceContext.new(run_id: DEPENDABOT_JOB_ID)
+  |      |      Dependabot::Job::Context::Service.new(run_id: DEPENDABOT_JOB_ID)
   |      |        - loads Update::Run.includes(job: [:project, :merge_requests])
   |      |        - resolves project.configuration.entry(name, package_ecosystem, directory)
   |      |        - fetches GitLab credentials with secrets
@@ -168,19 +168,18 @@ Dependabot::Updater::JobJsonTask.call
   |      |        - lists open existing ungrouped and grouped MergeRequest rows
   |      |
   |      +--> standalone mode:
-  |             StandaloneContext from STANDALONE_* env vars
+  |             Dependabot::Job::Context::Standalone.new(...) from STANDALONE_* env vars
   |             - fetches project configuration from GitLab
   |             - has no existing persisted pull requests
   |
-  +--> Updater::JobJsonBuilder.call(context: context)
+  +--> Dependabot::Job::JsonBuilder.call(context: context)
   |
-  +--> write JSON.pretty_generate({ job: ... }) to DEPENDABOT_JOB_PATH
+  +--> write JSON.pretty_generate({ "credentials" => ..., "job" => ... }) to DEPENDABOT_JOB_PATH
 ```
 
-If job-json creation fails, `JobJsonTask` posts `record_update_job_error(error_type: "job_json_creation_failed")`
-through `Dependabot::Updater::ApiClient`, then re-raises so the container fails.
+If job-json creation fails, `Dependabot::Job::JsonWriter` logs the error and re-raises so the container fails.
 
-`Updater::JobJsonBuilder` maps application configuration to upstream job keys:
+`Dependabot::Job::JsonBuilder` maps application configuration to upstream job keys:
 
 ```text
 config entry
@@ -520,7 +519,7 @@ rails server -e standalone
 standalone rake dependabot:update[project_name, package_ecosystem, directory, config_name]
   |
   +--> run_store = Updater::RunStore.instance
-  +--> context = Dependabot::Updater::BuilderContext::StandaloneContext.new(...)
+  +--> context = Dependabot::Job::Context::Standalone.new(...)
   +--> run = run_store.create_run!(update_job: context.update_job)
   |      |
   |      +--> creates unpersisted Update::Run

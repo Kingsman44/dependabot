@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
-require "dependabot/updater/go_model_schema_builder"
+require "dependabot/schema/go_model_builder"
 
-RSpec.describe Dependabot::Updater::GoModelSchemaBuilder do
+RSpec.describe Dependabot::Schema::GoModelBuilder do
   let(:source) do
     <<~GO
       package model
@@ -27,7 +27,7 @@ RSpec.describe Dependabot::Updater::GoModelSchemaBuilder do
       type Experiment map[string]any
     GO
   end
-  let(:builder) { described_class.call(source: source) }
+  let(:builder) { described_class.new(source: source) }
 
   it "generates object schemas from Go struct JSON tags" do
     schema = builder.struct_schema("Job")

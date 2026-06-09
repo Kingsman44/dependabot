@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-require "dependabot/updater/schema_validator"
-
 describe "Internal update jobs", :integration, type: :request do
   include_context "with api helper"
   include ActiveJob::TestHelper
@@ -245,8 +243,8 @@ describe "Internal update jobs", :integration, type: :request do
   end
 
   def expect_schema_valid(endpoint, payload)
-    result = Dependabot::Updater::SchemaValidator.call(schema: Schemas.internal_api_payload_schema(endpoint),
-                                                       payload: payload)
+    schemer = JSONSchemer.schema(Schemas.internal_api_payload_schema(endpoint))
+    result = Schemas::ValidationResult.new(schemer.validate(payload))
 
     expect(result).to be_success, "#{endpoint}: #{result.error_message}"
   end

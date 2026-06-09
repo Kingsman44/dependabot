@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
 module Dependabot
-  module Updater
-    module BuilderContext
-      class ServiceContext
+  module Job
+    module Context
+      class Service
         attr_reader :run
 
         delegate :project, to: :update_job

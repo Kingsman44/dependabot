@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 module Dependabot
-  module Updater
-    class GoModelSchemaBuilder < ApplicationService
+  module Schema
+    class GoModelBuilder
       SIMPLE_TYPES = {
         "string" => { "type" => "string" },
         "bool" => { "type" => "boolean" },
@@ -13,10 +13,6 @@ module Dependabot
 
       def initialize(source:)
         @source = source
-      end
-
-      def call
-        self
       end
 
       def struct_schema(name)

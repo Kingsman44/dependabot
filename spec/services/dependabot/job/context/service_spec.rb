@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
-require "dependabot/updater/builder_context/service_context"
-
-describe Dependabot::Updater::BuilderContext::ServiceContext, :integration do
+describe Dependabot::Job::Context::Service, :integration do
   subject(:context) { described_class.new(run_id: run.id) }
 
   let(:config_yaml) do

@@ -1,11 +1,10 @@
 # frozen_string_literal: true
 
-require "dependabot/updater/schema_updater"
-require "dependabot/updater/upstream_schema_sources"
+require "dependabot/schema/updater"
 
-RSpec.describe Dependabot::Updater::SchemaUpdater do
+RSpec.describe Dependabot::Schema::Updater do
   let(:schema_root) { Rails.root.join("tmp/schema-updater-spec") }
-  let(:sources) { instance_double(Dependabot::Updater::UpstreamSchemaSources) }
+  let(:sources) { instance_double(Dependabot::Schema::UpstreamSources) }
   let(:job_source) do
     <<~RUBY
       PERMITTED_KEYS = T.let(%i(package_manager source new_option).freeze, T::Array[Symbol])

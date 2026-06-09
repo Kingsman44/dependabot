@@ -1,16 +1,15 @@
 # frozen_string_literal: true
 
-require "json"
-require "yaml"
-require "dependabot/updater/go_model_schema_builder"
-require "dependabot/updater/job_schema_property_builder"
+require_relative "upstream_sources"
+require_relative "go_model_builder"
+require_relative "job_property_builder"
 
 module Dependabot
-  module Updater
+  module Schema
     # Generates several closely-related updater schemas from upstream Dependabot sources.
     # :reek:TooManyMethods
     # rubocop:disable Metrics/ClassLength
-    class SchemaUpdater < ApplicationService
+    class Updater < ApplicationService
       CALLBACK_METHODS = {
         "close_pull_request" => "close_pull_request",
         "create_pull_request" => "create_pull_request_data",
@@ -224,7 +223,7 @@ module Dependabot
       end
 
       def job_schema_properties
-        @job_schema_properties ||= JobSchemaPropertyBuilder.call(cli_properties: cli_job_properties)
+        @job_schema_properties ||= JobPropertyBuilder.new(cli_properties: cli_job_properties)
       end
 
       def cli_job_properties
@@ -232,11 +231,11 @@ module Dependabot
       end
 
       def cli_job_schema
-        @cli_job_schema ||= GoModelSchemaBuilder.call(source: sources.fetch(:cli_job_model))
+        @cli_job_schema ||= GoModelBuilder.new(source: sources.fetch(:cli_job_model))
       end
 
       def cli_update_schema
-        @cli_update_schema ||= GoModelSchemaBuilder.call(source: sources.fetch(:cli_update_model))
+        @cli_update_schema ||= GoModelBuilder.new(source: sources.fetch(:cli_update_model))
       end
 
       def write_schema(path, schema)

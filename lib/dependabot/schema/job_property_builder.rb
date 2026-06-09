@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 module Dependabot
-  module Updater
-    class JobSchemaPropertyBuilder < ApplicationService
+  module Schema
+    class JobPropertyBuilder
       SERVICE_JOB_KEYS = {
         "enable-beta-ecosystems" => { "type" => "boolean" }
       }.freeze
@@ -13,10 +13,6 @@ module Dependabot
 
       def initialize(cli_properties:)
         @cli_properties = cli_properties
-      end
-
-      def call
-        self
       end
 
       def keys
