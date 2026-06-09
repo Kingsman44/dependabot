@@ -119,7 +119,7 @@ test.describe(() => {
       package_ecosystem: "bundler",
       directory: "/",
       state: "opened",
-      update_from: "faker-3.1.1",
+      update_from: "3.1.1",
       main_dependency: "faker"
     });
     await wiremock.verify();
