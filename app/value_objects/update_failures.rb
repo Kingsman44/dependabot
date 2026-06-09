@@ -28,17 +28,25 @@ class UpdateFailures
     #
     # @return [Array]
     def update_failures
-      fetch.reject { |error| error[:klass] == Dependabot::Update::Checker::UpdateImpossible }
+      fetch.reject { |error| update_impossible?(error) }
     end
 
     # Failures with update impossible errors
     #
     # @return [Array]
     def update_impossible_failures
-      fetch.select { |error| error[:klass] == Dependabot::Update::Checker::UpdateImpossible }
+      fetch.select { |error| update_impossible?(error) }
     end
 
     private
+
+    # Update impossible failure check
+    #
+    # @param [Hash] error
+    # @return [Boolean]
+    def update_impossible?(error)
+      error[:klass].to_s == %w[Dependabot Update Checker UpdateImpossible].join("::")
+    end
 
     # Current failures
     #
