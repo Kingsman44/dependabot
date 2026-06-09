@@ -4,7 +4,16 @@ describe Updater::RunStore, :standalone do
   subject(:store) { described_class.new }
 
   let(:update_job) { build(:update_job) }
-  let(:configuration) { Configuration.new(updates: [], registries: Registries.new({})) }
+  let(:configuration) do
+    build(:configuration, config_yaml: <<~YAML)
+      version: 2
+      updates:
+        - package-ecosystem: bundler
+          directory: "/"
+          name: default
+    YAML
+  end
+
   let(:standalone_env) do
     {
       "DEPENDABOT_JOB_ID" => "12345",
