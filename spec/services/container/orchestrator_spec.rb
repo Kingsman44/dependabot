@@ -43,7 +43,7 @@ describe Container::Orchestrator do
     {
       "DEPENDABOT_JOB_ID" => expected_job_id,
       "DEPENDABOT_JOB_TOKEN" => run.job_token,
-      "DEPENDABOT_API_URL" => AppConfig.internal_api_url,
+      "DEPENDABOT_API_URL" => "#{AppConfig.internal_api_url}/api/internal",
       "DEPENDABOT_JOB_PATH" => "/tmp/dependabot/job.json"
     }
   end

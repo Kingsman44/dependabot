@@ -6,7 +6,7 @@ class AppConfig < ApplicationConfig
   env_prefix :settings_
 
   attr_config :dependabot_url,
-              internal_api_url: "http://localhost:3000/api/internal",
+              internal_api_url: "http://localhost:3000",
               gitlab_url: "https://gitlab.com",
               gitlab_api_max_retry: 3,
               gitlab_api_max_retry_interval: 1,

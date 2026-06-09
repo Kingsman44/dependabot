@@ -197,6 +197,7 @@ services:
       GOOD_JOB_PROBE_PORT: 7001
       SETTINGS__APP_COMPONENT: worker
       SETTINGS__UPDATER_TEMPLATE_PATH: ${UPDATER_TEMPLATE_PATH:-docker-compose.yml}
+      SETTINGS__INTERNAL_API_URL: http://web:3000
     entrypoint: kube/compose-entrypoint.sh
     command: good_job start
     healthcheck:
