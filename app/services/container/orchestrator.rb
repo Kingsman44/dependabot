@@ -1,16 +1,23 @@
 # frozen_string_literal: true
 
 module Container
-  # Container runner class responsible for executing task in a container
-  #
+  # Container runner class responsible for executing updater commands.
   class Orchestrator < ApplicationService
     include ServiceModeConcern
 
-    def initialize(project_name:, package_ecosystem:, task_name:, task_args:, directory: nil, config_name: nil)
+    DEFAULT_JOB_PATH = "/tmp/dependabot/job.json"
+
+    def initialize(
+      run_id:,
+      package_ecosystem:,
+      project_name:,
+      directory: nil,
+      config_name: nil
+    )
+      @run_id = run_id
       @project_name = project_name
       @package_ecosystem = package_ecosystem
-      @task_name = task_name
-      @task_args = task_args
+      @command = "update_files"
       @directory = directory
       @config_name = config_name
     end
@@ -21,7 +28,7 @@ module Container
 
     private
 
-    attr_reader :project_name, :package_ecosystem, :task_name, :task_args, :directory, :config_name
+    attr_reader :run_id, :project_name, :package_ecosystem, :command, :directory, :config_name
 
     delegate :credential_proxy_enabled?, to: UpdaterConfig
 
@@ -32,9 +39,32 @@ module Container
       @base_args ||= {
         project_name: project_name,
         package_ecosystem: package_ecosystem,
-        task_name: task_name,
-        task_args: task_args
+        command: command,
+        env_vars: env_vars
       }
+    end
+
+    # Standalone job-json environment variables
+    #
+    # @return [Hash]
+    def env_vars
+      {
+        "DEPENDABOT_JOB_ID" => run_id.to_s,
+        "DEPENDABOT_JOB_TOKEN" => run.job_token,
+        "DEPENDABOT_API_URL" => "#{AppConfig.internal_api_url}/api/internal",
+        "DEPENDABOT_JOB_PATH" => DEFAULT_JOB_PATH,
+        "STANDALONE_PROJECT_NAME" => project_name,
+        "STANDALONE_PACKAGE_ECOSYSTEM" => package_ecosystem,
+        "STANDALONE_DIRECTORY" => directory,
+        "STANDALONE_CONFIG_NAME" => config_name
+      }.compact
+    end
+
+    # Current standalone run
+    #
+    # @return [Update::Run]
+    def run
+      @run ||= Updater::RunStore.instance.find(run_id)
     end
 
     # Project configuration
