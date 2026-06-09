@@ -28,6 +28,7 @@ RSpec.describe Gitlab::MergeRequest::Utils::CreationOptions do
       milestone: "0.0.1",
       commit_message_options: { prefix: "dep" },
       author_details: { name: "Dependabot", email: "dependabot@example.com" },
+      branch: "main",
       fork: true
     }
   end
@@ -88,7 +89,9 @@ RSpec.describe Gitlab::MergeRequest::Utils::CreationOptions do
     let(:codeowners) { Gitlab::Codeowners::Resolver::Result.new(users: [7], groups: [8]) }
 
     before do
-      allow(Gitlab::Codeowners::Resolver).to receive(:call).with(updated_files: files).and_return(codeowners)
+      allow(Gitlab::Codeowners::Resolver).to receive(:call)
+        .with(updated_files: files, project: project, branch: "main")
+        .and_return(codeowners)
     end
 
     it "uses users as reviewers and users plus groups as approvers" do

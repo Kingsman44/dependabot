@@ -6,14 +6,6 @@ module Gitlab
       module CreateFromChange
         private
 
-        def closed_merge_request_exists?
-          project.merge_requests.exists?(
-            branch: gitlab_creator.branch_name,
-            target_branch: pull_request_context.source.branch,
-            state: "closed"
-          )
-        end
-
         def persist_merge_request!(gitlab_mr)
           @merge_request = ::MergeRequest.create!(merge_request_attributes(gitlab_mr))
         end

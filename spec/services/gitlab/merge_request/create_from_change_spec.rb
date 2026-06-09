@@ -32,9 +32,10 @@ describe Gitlab::MergeRequest::CreateFromChange, :integration do
   let(:mr_id) { Faker::Number.unique.number(digits: 10) }
   let(:mr_iid) { Faker::Number.unique.number(digits: 5) }
   let(:branch_name) { "dependabot-bundler-rails-7.1.0" }
+  let(:closed_merge_requests) { [] }
   let(:gitlab) do
     instance_double(
-      Gitlab::Client, approve_merge_request: true, accept_merge_request: true,
+      Gitlab::Client, merge_requests: closed_merge_requests, approve_merge_request: true, accept_merge_request: true,
                       unsubscribe_from_merge_request: true
     )
   end
@@ -73,6 +74,26 @@ describe Gitlab::MergeRequest::CreateFromChange, :integration do
 
     expect(Dependabot::PullRequestCreator).to have_received(:new).with(hash_including(upstream_creator_args))
     expect(gitlab_creator).to have_received(:create)
+  end
+
+  it "checks GitLab for closed merge requests" do
+    created_mr
+
+    expect(gitlab).to have_received(:merge_requests).with(
+      123,
+      source_branch: branch_name,
+      target_branch: "main",
+      state: "closed"
+    )
+  end
+
+  context "with a closed merge request in GitLab" do
+    let(:closed_merge_requests) { [Gitlab::ObjectifiedHash.new(iid: mr_iid)] }
+
+    it "skips merge request creation" do
+      expect(created_mr).to be_nil
+      expect(gitlab_creator).not_to have_received(:create)
+    end
   end
 
   context "with normalized callback payload" do

@@ -92,7 +92,11 @@ module Gitlab
         end
 
         def codeowners
-          @codeowners ||= Gitlab::Codeowners::Resolver.call(updated_files: files)
+          @codeowners ||= Gitlab::Codeowners::Resolver.call(
+            updated_files: files,
+            project: project,
+            branch: config_entry[:branch]
+          )
         end
       end
     end
