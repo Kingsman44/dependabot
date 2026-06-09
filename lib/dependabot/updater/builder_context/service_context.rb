@@ -33,9 +33,11 @@ module Dependabot
           Credentials.call(project.gitlab_access_token, with_secrets: true)
         end
 
-        # @return [Array<Vulnerability>]
-        def security_advisories
-          Github::Vulnerabilities::LocalStore.call(update_job.package_ecosystem)
+        # @return [ActiveRecord::Relation<Vulnerability>]
+        def security_vulnerabilities
+          return Vulnerability.none unless advisory_ecosystem
+
+          Vulnerability.where(advisory_ecosystem: advisory_ecosystem, withdrawn_at: nil)
         end
 
         # @return [ActiveRecord::Relation<MergeRequest>]
@@ -54,6 +56,11 @@ module Dependabot
         end
 
         private
+
+        # @return [String, nil]
+        def advisory_ecosystem
+          @advisory_ecosystem ||= Github::Vulnerabilities::Fetcher::PACKAGE_ECOSYSTEMS[update_job.package_ecosystem]
+        end
 
         # @return [ActiveRecord::Relation<MergeRequest>]
         def existing_merge_requests

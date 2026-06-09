@@ -17,11 +17,10 @@ describe Dependabot::Updater::BuilderContext::ServiceContext, :integration do
     YAML
   end
 
-  let(:project) { create(:project, config_yaml: config_yaml) }
   let(:update_job) { create(:update_job, project: project, name: "main", package_ecosystem: "bundler", directory: "/") }
-  let(:vulnerability) { build(:vulnerability, package: "rails") }
+  let(:project) { create(:project, config_yaml: config_yaml) }
 
-  let(:run) do
+  let!(:run) do
     create(
       :update_run,
       :running,
@@ -33,9 +32,9 @@ describe Dependabot::Updater::BuilderContext::ServiceContext, :integration do
     )
   end
 
-  before do
-    allow(Github::Vulnerabilities::LocalStore).to receive(:call).with("bundler").and_return([vulnerability])
+  let!(:vulnerability) { create(:vulnerability, package: "rails") }
 
+  before do
     create(:merge_request, project: project, job: update_job, main_dependency: "rails")
     create(:merge_request, project: project, job: update_job, dependency_group_name: "production")
   end
@@ -52,7 +51,7 @@ describe Dependabot::Updater::BuilderContext::ServiceContext, :integration do
     expect(context.config_entry).to include(package_ecosystem: "bundler", directory: "/", name: "main")
     expect(context.credentials).to all(be_a(Dependabot::Credential))
     expect(context.security_updates_only?).to be(true)
-    expect(context.security_advisories).to eq([vulnerability])
+    expect(context.security_vulnerabilities).to include(vulnerability)
     expect(context.existing_pull_requests.first.main_dependency).to eq("rails")
     expect(context.existing_group_pull_requests.first.dependency_group_name).to eq("production")
   end

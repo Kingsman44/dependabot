@@ -46,7 +46,7 @@ module Dependabot
         end
 
         # @return [Array<Vulnerability>]
-        def security_advisories
+        def security_vulnerabilities
           Github::Vulnerabilities::LocalStore.call(package_ecosystem)
         end
 

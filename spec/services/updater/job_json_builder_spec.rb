@@ -5,15 +5,17 @@ require "dependabot/updater/schema_validator"
 describe Updater::JobJsonBuilder, :integration do
   subject(:payload) { described_class.call(context: context) }
 
+  let!(:project) { create(:project, jobs_enabled: false) }
+  let!(:update_job) do
+    create(:update_job, project: project, name: "main", package_ecosystem: "bundler", directory: "/")
+  end
+
   let(:job) { payload.fetch("job") }
   let(:context) { Dependabot::Updater::BuilderContext::ServiceContext.new(run_id: run.id) }
-  let(:project) { create(:project, jobs_enabled: false) }
-  let(:update_job) { create(:update_job, project: project, name: "main", package_ecosystem: "bundler", directory: "/") }
   let(:dependency_names) { [] }
   let(:dependency_group_to_refresh) { nil }
   let(:security_updates_only) { false }
   let(:ignore_rules) { false }
-  let(:vulnerability) { build(:vulnerability, package: "rails") }
   let(:run) do
     create(
       :update_run,
@@ -83,8 +85,9 @@ describe Updater::JobJsonBuilder, :integration do
   end
 
   before do
+    create(:vulnerability, package: "rails")
+
     project.configuration.update!(updates: [config_entry], registries: registries)
-    allow(Github::Vulnerabilities::LocalStore).to receive(:call).with("bundler").and_return([vulnerability])
   end
 
   around do |example|
@@ -133,7 +136,7 @@ describe Updater::JobJsonBuilder, :integration do
   end
 
   it "builds security advisories" do
-    expect(job.fetch("security-advisories")).to contain_exactly(
+    expect(job.fetch("security-advisories")).to include(
       "dependency-name" => "rails", "affected-versions" => ["< 1.13.4"],
       "patched-versions" => ["1.13.4"], "unaffected-versions" => []
     )

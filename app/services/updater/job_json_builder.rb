@@ -25,7 +25,7 @@ module Updater
              to: :context
 
     def job
-      config_fields.merge(dependency_fields).compact.tap do |payload|
+      config_fields.merge(dependency_fields).tap do |payload|
         payload["dependencies"] = dependency_names.presence
       end
     end
@@ -110,17 +110,21 @@ module Updater
 
     def existing_group_pull_requests
       context.existing_group_pull_requests.map do |merge_request|
-        { "dependency-group-name" => merge_request.dependency_group_name,
-          "dependencies" => pull_request_dependencies(merge_request) }
+        {
+          "dependency-group-name" => merge_request.dependency_group_name,
+          "dependencies" => pull_request_dependencies(merge_request)
+        }
       end
     end
 
     def security_advisories
-      context.security_advisories.map do |advisory|
-        { "dependency-name" => advisory.package.downcase,
-          "affected-versions" => advisory.vulnerable_version_range,
-          "patched-versions" => Array(advisory.first_patched_version).compact,
-          "unaffected-versions" => [] }
+      context.security_vulnerabilities.map do |vulnerability|
+        {
+          "dependency-name" => vulnerability.package.downcase,
+          "affected-versions" => vulnerability.vulnerable_version_range,
+          "patched-versions" => Array(vulnerability.first_patched_version).compact,
+          "unaffected-versions" => []
+        }
       end
     end
 

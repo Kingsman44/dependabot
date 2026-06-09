@@ -18,9 +18,7 @@ module Dependabot
 
       def call
         validate_environment!
-        FileUtils.mkdir_p(File.dirname(job_path))
-        File.write(job_path, JSON.pretty_generate(::Updater::JobJsonBuilder.call(context: context)))
-        log(:debug, "Created upstream Dependabot job json in '#{job_path}'")
+        save_job_json_file!
       rescue MissingEnvironmentVariablesError
         raise
       rescue StandardError => e
@@ -32,6 +30,25 @@ module Dependabot
       end
 
       private
+
+      def validate_environment!
+        missing_variables = REQUIRED_ENVIRONMENT_VARIABLES.select { |variable| ENV[variable].blank? }
+        return if missing_variables.empty?
+
+        raise MissingEnvironmentVariablesError,
+              "Missing required environment variables for job json creation: #{missing_variables.join(', ')}"
+      end
+
+      def save_job_json_file!
+        FileUtils.mkdir_p(File.dirname(job_path))
+
+        File.write(
+          job_path,
+          JSON.pretty_generate(::Updater::JobJsonBuilder.call(context: context))
+        )
+
+        log(:debug, "Created upstream Dependabot job json in '#{job_path}'")
+      end
 
       def context
         return BuilderContext::ServiceContext.new(run_id: ENV.fetch("DEPENDABOT_JOB_ID")) unless Rails.env.standalone?
@@ -45,15 +62,7 @@ module Dependabot
       end
 
       def job_path
-        ENV.fetch("DEPENDABOT_JOB_PATH")
-      end
-
-      def validate_environment!
-        missing_variables = REQUIRED_ENVIRONMENT_VARIABLES.select { |variable| ENV[variable].blank? }
-        return if missing_variables.empty?
-
-        raise MissingEnvironmentVariablesError,
-              "Missing required environment variables for job json creation: #{missing_variables.join(', ')}"
+        @job_path ||= ENV.fetch("DEPENDABOT_JOB_PATH")
       end
     end
   end
