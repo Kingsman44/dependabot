@@ -13,12 +13,8 @@ module Container
           { "updater" => updater_service }
         end
 
-        # Preserve service mode updater-only compose behavior
-        #
-        # @param service [Hash]
-        # @return [Hash]
-        def standalone_updater_service(service)
-          service
+        def updater_service_dependencies
+          super.except("web")
         end
       end
     end

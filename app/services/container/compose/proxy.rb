@@ -52,12 +52,14 @@ module Container
       #
       # @return [Hash]
       def updater_service
-        super.then do |service|
-          service.merge({
-            "depends_on" => service.fetch("depends_on", {}).merge("proxy" => { "condition" => "service_healthy" }),
-            "environment" => updater_env
-          })
-        end
+        super.merge({ "environment" => updater_env })
+      end
+
+      # Updater service dependencies
+      #
+      # @return [Hash]
+      def updater_service_dependencies
+        super.merge("proxy" => { "condition" => "service_healthy" })
       end
 
       # Updater container environment

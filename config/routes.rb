@@ -4,6 +4,7 @@ Rails.application.routes.draw do
   if Rails.env.standalone?
     # Standalone mode starts web server with just internal api endpoint
     mount API => "/"
+    get "healthcheck" => "health#show", as: :rails_health_check
   else
     constraints AdminConstraint do
       mount GoodJob::Engine => "/jobs"

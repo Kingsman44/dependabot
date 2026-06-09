@@ -185,6 +185,8 @@ namespace :dependabot do
         directory: args[:directory],
         config_name: args[:config_name]
       )
+    rescue StandardError
+      exit(1)
     end
   end
 end

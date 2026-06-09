@@ -191,12 +191,6 @@ describe Container::Compose::Runner do
   end
 
   context "with standalone mode", :standalone do
-    let(:cache_path) { "/builds/project/.dependabot-cache" }
-
-    before do
-      allow(AppConfig).to receive(:standalone_cache_path).and_return(cache_path)
-    end
-
     it "includes web callback service and standalone updater settings", :aggregate_failures do
       expect { create_container }.to output(/command output/).to_stdout
 
@@ -211,7 +205,6 @@ describe Container::Compose::Runner do
         )
         expect(services.dig("updater", "depends_on")).to eq("web" => { "condition" => "service_healthy" })
         expect(services.dig("updater", "environment", "RAILS_ENV")).to eq(Rails.env.to_s)
-        expect(services.dig("updater", "volumes")).to eq(["#{cache_path}:#{Rails.root.join('tmp/cache')}"])
       end
     end
   end

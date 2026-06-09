@@ -22,6 +22,9 @@ module Container
 
         log(:debug, "Using following configuration for updater container:\n#{sanitized_compose_conf}")
         run_update
+      rescue Container::Failure => e
+        log(:error, "Updater container execution failed: #{e.message}")
+        raise
       ensure
         run_teardown!
       end
@@ -71,15 +74,29 @@ module Container
       # @return [Hash]
       def updater_service
         compose_yml["x-updater"].then do |conf|
-          standalone_updater_service({ "image" => updater_image, **conf.merge("environment" => updater_env) })
+          {
+            "image" => updater_image,
+            "depends_on" => updater_service_dependencies.presence || nil,
+            **conf.merge("environment" => updater_env)
+          }.compact
         end
+      end
+
+      # Updater service dependencies
+      #
+      # @return [Hash]
+      def updater_service_dependencies
+        { "web" => { "condition" => "service_healthy" } }
       end
 
       # Web service configuration used as standalone callback API
       #
       # @return [Hash]
       def web_service
-        compose_yml.fetch("services").fetch("web").deep_dup.except("depends_on").merge("environment" => web_env)
+        compose_yml
+          .dig("services", "web")
+          .except("depends_on", "volumes")
+          .merge("environment" => web_env)
       end
 
       # Updater container environment
@@ -106,16 +123,6 @@ module Container
           **env_vars,
           **secrets
         )
-      end
-
-      # Apply standalone-only updater service settings
-      #
-      # @param service [Hash]
-      # @return [Hash]
-      def standalone_updater_service(service)
-        service["depends_on"] = { "web" => { "condition" => "service_healthy" } }
-        service["volumes"] ? service["volumes"].push(cache_volume) : service["volumes"] = [cache_volume]
-        service
       end
 
       # Cert related variables
