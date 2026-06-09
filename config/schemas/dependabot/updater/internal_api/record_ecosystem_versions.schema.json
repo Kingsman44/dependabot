@@ -14,7 +14,10 @@
       ],
       "additionalProperties": false,
       "properties": {
-        "ecosystem_versions": {}
+        "ecosystem_versions": {
+          "type": "object",
+          "additionalProperties": true
+        }
       }
     }
   }

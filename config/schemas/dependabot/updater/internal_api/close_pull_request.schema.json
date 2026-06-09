@@ -15,8 +15,15 @@
       ],
       "additionalProperties": false,
       "properties": {
-        "dependency-names": {},
-        "reason": {}
+        "dependency-names": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "reason": {
+          "type": "string"
+        }
       }
     }
   }

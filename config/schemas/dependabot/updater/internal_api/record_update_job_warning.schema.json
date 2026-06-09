@@ -16,9 +16,15 @@
       ],
       "additionalProperties": false,
       "properties": {
-        "warn-description": {},
-        "warn-title": {},
-        "warn-type": {}
+        "warn-description": {
+          "type": "string"
+        },
+        "warn-title": {
+          "type": "string"
+        },
+        "warn-type": {
+          "type": "string"
+        }
       }
     }
   }

@@ -2,11 +2,14 @@
 
 require "json"
 require "yaml"
+require "dependabot/updater/go_model_schema_builder"
+require "dependabot/updater/job_schema_property_builder"
 
 module Dependabot
   module Updater
     # Generates several closely-related updater schemas from upstream Dependabot sources.
     # :reek:TooManyMethods
+    # rubocop:disable Metrics/ClassLength
     class SchemaUpdater < ApplicationService
       CALLBACK_METHODS = {
         "close_pull_request" => "close_pull_request",
@@ -28,10 +31,21 @@ module Dependabot
         "update_pull_request" => ["dependency-group"]
       }.freeze
 
-      # NuGet uses a .NET updater for grouped update callbacks. Keep this small manual override instead of parsing
-      # C# sources for a single ecosystem-specific extension to the Ruby updater API payload shape.
-      ECOSYSTEM_CALLBACK_KEYS = {
-        "update_pull_request" => ["dependency-group"]
+      CLI_CALLBACK_MODELS = {
+        "close_pull_request" => "ClosePullRequest",
+        "create_pull_request" => "CreatePullRequest",
+        "increment_metric" => "IncrementMetric",
+        "mark_as_processed" => "MarkAsProcessed",
+        "record_ecosystem_versions" => "RecordEcosystemVersions",
+        "record_update_job_error" => "RecordUpdateJobError",
+        "record_update_job_unknown_error" => "RecordUpdateJobUnknownError",
+        "record_update_job_warning" => "RecordUpdateJobWarning",
+        "update_dependency_list" => "UpdateDependencyList",
+        "update_pull_request" => "UpdatePullRequest"
+      }.freeze
+
+      CALLBACK_PROPERTY_OVERRIDES = {
+        "dependency-group" => { "type" => %w[object null], "additionalProperties" => true }
       }.freeze
 
       ARRAY_DATA_ENDPOINTS = %w[record_cooldown_meta record_ecosystem_meta].freeze
@@ -75,12 +89,16 @@ module Dependabot
           "type" => "object",
           "required" => required_job_keys,
           "additionalProperties" => false,
-          "properties" => permitted_job_keys.index_with { {} }
+          "properties" => permitted_job_keys.index_with { |key| job_property_schema(key) }
         }
       end
 
       def permitted_job_keys
-        (job_source_keys | job_fixture_keys).sort
+        (job_source_keys | job_fixture_keys | job_schema_properties.keys).sort
+      end
+
+      def job_property_schema(key)
+        job_schema_properties.schema(key)
       end
 
       def job_source_keys
@@ -121,11 +139,14 @@ module Dependabot
       def callback_data_schema(endpoint, keys)
         return { "type" => "array", "items" => open_object } if ARRAY_DATA_ENDPOINTS.include?(endpoint)
 
+        properties = keys.sort.index_with do |key|
+          CALLBACK_PROPERTY_OVERRIDES[key] || cli_callback_properties(endpoint).fetch(key, {})
+        end
         {
           "type" => "object",
           "required" => (keys - Array(OPTIONAL_CALLBACK_KEYS[endpoint])).sort,
           "additionalProperties" => false,
-          "properties" => keys.sort.index_with { {} }
+          "properties" => properties
         }
       end
 
@@ -140,7 +161,18 @@ module Dependabot
       def callback_data_keys(endpoint, method_name)
         return [] if ARRAY_DATA_ENDPOINTS.include?(endpoint)
 
-        (extract_upstream_keys(method_name) | Array(ECOSYSTEM_CALLBACK_KEYS[endpoint])) - ignored_keys
+        (extract_upstream_keys(method_name) | cli_callback_keys(endpoint)) - ignored_keys
+      end
+
+      def cli_callback_keys(endpoint)
+        cli_callback_properties(endpoint).keys
+      end
+
+      def cli_callback_properties(endpoint)
+        model = CLI_CALLBACK_MODELS[endpoint]
+        return {} unless model
+
+        cli_update_schema.struct_schema(model).fetch("properties")
       end
 
       def extract_upstream_keys(method_name)
@@ -191,9 +223,26 @@ module Dependabot
         @core_job_fixture_source ||= sources.fetch(:core_job_fixture)
       end
 
+      def job_schema_properties
+        @job_schema_properties ||= JobSchemaPropertyBuilder.call(cli_properties: cli_job_properties)
+      end
+
+      def cli_job_properties
+        @cli_job_properties ||= cli_job_schema.struct_schema("Job").fetch("properties")
+      end
+
+      def cli_job_schema
+        @cli_job_schema ||= GoModelSchemaBuilder.call(source: sources.fetch(:cli_job_model))
+      end
+
+      def cli_update_schema
+        @cli_update_schema ||= GoModelSchemaBuilder.call(source: sources.fetch(:cli_update_model))
+      end
+
       def write_schema(path, schema)
         path.write("#{JSON.pretty_generate(schema)}\n")
       end
     end
+    # rubocop:enable Metrics/ClassLength
   end
 end

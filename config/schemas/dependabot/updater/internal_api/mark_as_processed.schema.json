@@ -14,7 +14,9 @@
       ],
       "additionalProperties": false,
       "properties": {
-        "base-commit-sha": {}
+        "base-commit-sha": {
+          "type": "string"
+        }
       }
     }
   }

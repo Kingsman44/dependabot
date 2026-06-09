@@ -15,8 +15,13 @@
       ],
       "additionalProperties": false,
       "properties": {
-        "error-details": {},
-        "error-type": {}
+        "error-details": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "error-type": {
+          "type": "string"
+        }
       }
     }
   }

@@ -19,13 +19,70 @@
       ],
       "additionalProperties": false,
       "properties": {
-        "base-commit-sha": {},
-        "commit-message": {},
-        "dependency-group": {},
-        "dependency-names": {},
-        "pr-body": {},
-        "pr-title": {},
-        "updated-dependency-files": {}
+        "base-commit-sha": {
+          "type": "string"
+        },
+        "commit-message": {
+          "type": "string"
+        },
+        "dependency-group": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": true
+        },
+        "dependency-names": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "pr-body": {
+          "type": "string"
+        },
+        "pr-title": {
+          "type": "string"
+        },
+        "updated-dependency-files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "content": {
+                "type": "string"
+              },
+              "content_encoding": {
+                "type": "string"
+              },
+              "deleted": {
+                "type": "boolean"
+              },
+              "directory": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "operation": {
+                "type": "string"
+              },
+              "support_file": {
+                "type": "boolean"
+              },
+              "symlink_target": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string"
+              },
+              "mode": {
+                "type": "string"
+              }
+            }
+          }
+        }
       }
     }
   }

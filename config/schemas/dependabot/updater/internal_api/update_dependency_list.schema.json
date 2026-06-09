@@ -15,8 +15,16 @@
       ],
       "additionalProperties": false,
       "properties": {
-        "dependencies": {},
-        "dependency_files": {}
+        "dependencies": {
+          "type": "array",
+          "items": {}
+        },
+        "dependency_files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
       }
     }
   }

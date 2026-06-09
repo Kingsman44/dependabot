@@ -15,8 +15,13 @@
       ],
       "additionalProperties": false,
       "properties": {
-        "metric": {},
-        "tags": {}
+        "metric": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "object",
+          "additionalProperties": true
+        }
       }
     }
   }
