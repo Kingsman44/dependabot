@@ -31,7 +31,8 @@ module Dependabot
             project: project,
             name: config_name,
             package_ecosystem: package_ecosystem,
-            directory: directory
+            directory: directory,
+            cron: config_entry[:cron]
           )
         end
 

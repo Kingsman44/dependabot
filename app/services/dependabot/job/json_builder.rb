@@ -42,8 +42,8 @@ module Dependabot
 
       def config_fields
         {
-          "allowed-updates" => allowed_updates,
-          "commit-message-options" => kebab_hash(config_entry[:commit_message_options] || {}),
+          "allowed-updates" => Array(config_entry[:allow]).map { |entry| kebab_hash(entry) },
+          "commit-message-options" => commit_message_options,
           "cooldown" => kebab_hash(config_entry[:cooldown]),
           "dependency-groups" => dependency_groups || [],
           "experiments" => ::Experiments::FEATURES,
@@ -82,8 +82,14 @@ module Dependabot
         }.compact
       end
 
-      def allowed_updates
-        Array(config_entry[:allow]).map { |entry| kebab_hash(entry) }
+      def commit_message_options
+        options = config_entry[:commit_message_options] || {}
+
+        {
+          "prefix" => options[:prefix],
+          "prefix-development" => options[:prefix_development],
+          "include-scope" => options[:include_scope] == "scope"
+        }.compact
       end
 
       def ignore_conditions

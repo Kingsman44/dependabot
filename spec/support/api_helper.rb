@@ -86,6 +86,6 @@ RSpec.shared_context("with api helper") do
   end
 
   def internal_headers(token)
-    { "content_type" => "application/json", "authorization" => token ? "Bearer #{token}" : nil }.compact_blank
+    { "content_type" => "application/json", "authorization" => token }.compact_blank
   end
 end

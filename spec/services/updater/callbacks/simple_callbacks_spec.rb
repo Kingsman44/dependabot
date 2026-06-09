@@ -89,13 +89,23 @@ describe "updater persistence callbacks", :integration do
 
     before do
       allow(counter).to receive(:increment)
-      allow(Yabeda).to receive(:public_send).with("updater_callback").and_return(counter)
+      allow(Yabeda).to receive(:metrics).and_return("updater_callback" => counter)
     end
 
     it "increments a Yabeda metric" do
       call_callback
 
       expect(counter).to have_received(:increment).with("event" => "warning")
+    end
+
+    context "when metric is not registered" do
+      before do
+        allow(Yabeda).to receive(:metrics).and_return({})
+      end
+
+      it "skips incrementing" do
+        expect { call_callback }.not_to raise_error
+      end
     end
   end
 end

@@ -218,7 +218,7 @@ describe "Internal update jobs", :integration, type: :request do
   it "increments metric callbacks" do
     counter = Class.new { def increment(_tags); end }.new
     allow(counter).to receive(:increment)
-    allow(Yabeda).to receive(:public_send).with("updater_callback").and_return(counter)
+    allow(Yabeda).to receive(:metrics).and_return("updater_callback" => counter)
 
     schema_validated_post("increment_metric", { "data" => { "metric" => "updater_callback", "tags" => {} } })
     expect_status(204)

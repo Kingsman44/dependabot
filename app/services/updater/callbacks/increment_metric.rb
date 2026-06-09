@@ -8,7 +8,10 @@ module Updater
       end
 
       def call
-        Yabeda.public_send(payload.fetch("metric")).increment(payload.fetch("tags", {}))
+        metric = Yabeda.metrics[payload.fetch("metric")]
+        return unless metric
+
+        metric.increment(payload.fetch("tags", {}))
       end
 
       private

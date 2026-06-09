@@ -156,6 +156,33 @@ describe Container::Compose::Proxy, type: :service do
     end
   end
 
+  context "with standalone mode", :standalone do
+    let(:compose_hash) do
+      super().merge(
+        "services" => {
+          "web" => {
+            "image" => "image:tag",
+            "environment" => {},
+            "ports" => ["3000:3000"],
+            "healthcheck" => { "test" => ["CMD", "curl", "-f", "localhost:3000/healthcheck"] }
+          }
+        }
+      )
+    end
+
+    it "uses compose networking for proxy sidecar", :aggregate_failures do
+      create_container
+
+      expect(stdin).to have_received(:write).with(kind_of(String)).at_least(:once) do |yaml|
+        services = YAML.safe_load(yaml).fetch("services")
+
+        expect(services.dig("proxy", "network_mode")).to be_nil
+        expect(services.dig("updater", "network_mode")).to be_nil
+        expect(services.dig("updater", "environment", "http_proxy")).to eq("http://proxy:#{allocated_port}")
+      end
+    end
+  end
+
   it "strips credential env vars from updater" do
     create_container
 

@@ -25,7 +25,11 @@ module Container
       attr_reader :proxy_config
 
       def proxy_url
-        @proxy_url ||= "http://localhost:#{proxy_port}"
+        @proxy_url ||= "http://#{proxy_host}:#{proxy_port}"
+      end
+
+      def proxy_host
+        AppConfig.service_mode? ? "localhost" : "proxy"
       end
 
       # Allocate a free ephemeral port for the proxy to listen on.
@@ -81,7 +85,7 @@ module Container
       def proxy_service
         {
           "image" => UpdaterConfig.proxy_image,
-          "network_mode" => "host",
+          "network_mode" => proxy_network_mode,
           "cap_drop" => ["ALL"],
           "command" => ["-addr", ":#{proxy_port}"],
           "healthcheck" => {
@@ -96,7 +100,11 @@ module Container
             "SECRET_KEY_BASE" => Rails.application.secret_key_base,
             **user_proxy_env
           }.compact
-        }
+        }.compact
+      end
+
+      def proxy_network_mode
+        "host" if AppConfig.service_mode?
       end
 
       # Cert related variables

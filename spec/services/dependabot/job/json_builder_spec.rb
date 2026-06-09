@@ -33,7 +33,8 @@ describe Dependabot::Job::JsonBuilder, :integration do
       ignore: [ignore_rule, rack_ignore_rule],
       groups: groups,
       cooldown: cooldown,
-      registries: ["npm"], reject_external_code: false, versioning_strategy: "widen", vendor: false
+      registries: ["npm"], reject_external_code: false, versioning_strategy: "widen", vendor: false,
+      commit_message_options: commit_message_options
     }
   end
 
@@ -75,6 +76,11 @@ describe Dependabot::Job::JsonBuilder, :integration do
   end
 
   let(:cooldown) { { default_days: 7, semver_major_days: 14, include: ["*"], exclude: ["test-dep"] } }
+  let(:commit_message_options) do
+    {
+      prefix: "dep", prefix_development: "dep-dev", include_scope: "scope", trailers: { "Changelog" => "deps" }
+    }
+  end
   let(:registries) do
     { "npm" => { "type" => "npm_registry", "url" => "https://npm.pkg.github.com", "token" => "${{NPM_TOKEN}}" } }
   end
@@ -140,6 +146,12 @@ describe Dependabot::Job::JsonBuilder, :integration do
   it "builds cooldown options" do
     expect(job.fetch("cooldown")).to eq(
       "default-days" => 7, "semver-major-days" => 14, "include" => ["*"], "exclude" => ["test-dep"]
+    )
+  end
+
+  it "builds upstream commit message options" do
+    expect(job.fetch("commit-message-options")).to eq(
+      "prefix" => "dep", "prefix-development" => "dep-dev", "include-scope" => true
     )
   end
 

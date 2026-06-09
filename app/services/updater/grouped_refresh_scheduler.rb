@@ -28,6 +28,7 @@ module Updater
       update_job.merge_requests
                 .where(state: "opened")
                 .where.not(dependency_group_name: [nil, ""])
+                .order(:created_at)
                 .to_a
                 .group_by(&:dependency_group_name)
                 .values

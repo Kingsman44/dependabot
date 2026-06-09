@@ -16,7 +16,7 @@ module Internal
           end
 
           def authenticate_job_token!
-            token = headers["Authorization"].to_s[/\ABearer (.+)\z/, 1]
+            token = headers["Authorization"].presence
 
             error!("Unauthorized", 401) unless token && current_run.verify_token(token)
           end

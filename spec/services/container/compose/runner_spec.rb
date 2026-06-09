@@ -204,6 +204,7 @@ describe Container::Compose::Runner do
           "DEPENDABOT_JOB_TOKEN" => "job-token"
         )
         expect(services.dig("updater", "depends_on")).to eq("web" => { "condition" => "service_healthy" })
+        expect(services.dig("updater", "network_mode")).to be_nil
         expect(services.dig("updater", "environment", "RAILS_ENV")).to eq(Rails.env.to_s)
       end
     end

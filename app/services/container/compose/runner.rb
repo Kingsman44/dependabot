@@ -73,13 +73,11 @@ module Container
       #
       # @return [Hash]
       def updater_service
-        compose_yml["x-updater"].then do |conf|
-          {
-            "image" => updater_image,
-            "depends_on" => updater_service_dependencies.presence || nil,
-            **conf.merge("environment" => updater_env)
-          }.compact
-        end
+        {
+          "image" => updater_image,
+          "depends_on" => updater_service_dependencies.presence || nil,
+          **compose_yml["x-updater"].except("network_mode").merge("environment" => updater_env)
+        }.compact
       end
 
       # Updater service dependencies
