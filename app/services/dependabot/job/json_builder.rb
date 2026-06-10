@@ -134,7 +134,10 @@ module Dependabot
       end
 
       def security_advisories
-        context.security_vulnerabilities.map do |vulnerability|
+        SecurityAdvisoryFilter.call(
+          context: context,
+          vulnerabilities: context.security_vulnerabilities.to_a
+        ).map do |vulnerability|
           {
             "dependency-name" => vulnerability.package.downcase,
             "affected-versions" => vulnerability.vulnerable_version_range,
