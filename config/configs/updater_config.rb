@@ -5,8 +5,6 @@ class UpdaterConfig < ApplicationConfig
   COMPOSE_DEPLOYMENT = "compose"
   # @return [String] kubernetes deployment
   K8S_DEPLOYMENT = "k8s"
-  # @return [String] inline job execution mode used for testing
-  TEST_DEPLOYMENT = "test"
 
   env_prefix :settings_
 
@@ -56,7 +54,7 @@ class UpdaterConfig < ApplicationConfig
   def deploy_mode
     mode = super
     raise("Deploy mode must be set via 'SETTINGS__DEPLOY_MODE' env variable!") unless mode
-    raise(<<~ERR.strip) unless container_deployment?(mode) || test_deployment?(mode)
+    raise(<<~ERR.strip) unless container_deployment?(mode)
       Unsupported deploy mode: #{mode}, must be set to '#{COMPOSE_DEPLOYMENT}' or '#{K8S_DEPLOYMENT}' via 'SETTINGS__DEPLOY_MODE' environment variable
     ERR
 
@@ -106,15 +104,5 @@ class UpdaterConfig < ApplicationConfig
   # @return [Boolean]
   def container_deployment?(mode)
     [COMPOSE_DEPLOYMENT, K8S_DEPLOYMENT].include?(mode)
-  end
-
-  # :reek:ControlParameter
-
-  # Test deployment
-  #
-  # @param [String] mode
-  # @return [Boolean]
-  def test_deployment?(mode)
-    mode == TEST_DEPLOYMENT && Rails.env.test?
   end
 end
