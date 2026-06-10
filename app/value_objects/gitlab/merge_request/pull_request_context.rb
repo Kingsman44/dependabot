@@ -1,0 +1,54 @@
+# frozen_string_literal: true
+
+module Gitlab
+  module MergeRequest
+    class PullRequestContext
+      def initialize(project:, config_entry:, change:)
+        @project = project
+        @config_entry = config_entry
+        @change = change
+      end
+
+      def dependency_files
+        @dependency_files ||= change.updated_dependency_files.map do |file|
+          Dependabot::DependencyFile.new(
+            name: file.fetch("name"), content: file["content"], directory: file.fetch("directory", "/"),
+            type: file.fetch("type", "file"), support_file: file.fetch("support_file", false),
+            content_encoding: file.fetch("content_encoding", "utf-8"), deleted: file.fetch("deleted", false),
+            operation: file.fetch("operation", "update")
+          )
+        end
+      end
+
+      def dependencies
+        @dependencies ||= change.dependencies.map do |dependency|
+          Dependabot::Dependency.new(
+            name: dependency.fetch("name"), package_manager: config_entry.fetch(:package_manager),
+            version: dependency["version"], previous_version: dependency["previous_version"],
+            requirements: requirements(dependency, "requirements"),
+            previous_requirements: requirements(dependency, "previous_requirements")
+          )
+        end
+      end
+
+      def source
+        Dependabot::Source.new(
+          provider: "gitlab", hostname: AppConfig.gitlab_url.host, api_endpoint: "#{AppConfig.gitlab_url}/api/v4",
+          repo: project.name, directory: config_entry[:directory], branch: config_entry[:branch]
+        )
+      end
+
+      def production?
+        dependencies.first&.production? || false
+      end
+
+      private
+
+      attr_reader :project, :config_entry, :change
+
+      def requirements(dependency, key)
+        Array(dependency[key]).map(&:deep_symbolize_keys)
+      end
+    end
+  end
+end

@@ -132,14 +132,28 @@ module Mr
     #
     # @return [void]
     def recreate_mr
-      Container::Orchestrator.call(
-        project: project,
+      UpdateRunnerJob.perform_later(update_job.id, **refresh_args)
+    end
+
+    # Update job owning the merge request
+    #
+    # @return [Update::Job]
+    def update_job
+      @update_job ||= mr.job || project.update_jobs.find_by!(
         package_ecosystem: package_ecosystem,
         directory: directory,
-        config_name: config_name,
-        task_name: "recreate_mr",
-        task_args: [project_name, mr_iid]
+        name: config_name
       )
+    end
+
+    # Upstream targeted refresh arguments
+    #
+    # @return [Hash]
+    def refresh_args
+      args = { dependency_names: mr.dependency_names, ignore_rules: true }
+      return args if mr.dependency_group_name.blank?
+
+      args.merge(dependency_group_to_refresh: mr.dependency_group_name)
     end
   end
 end
