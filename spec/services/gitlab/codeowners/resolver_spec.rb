@@ -1,19 +1,30 @@
 # frozen_string_literal: true
 
 describe Gitlab::Codeowners::Resolver do
-  subject(:result) { described_class.call(updated_files: updated_files) }
+  subject(:result) { described_class.call(updated_files: updated_files, project: project, branch: branch) }
 
-  let(:tmpdir) { Dir.mktmpdir }
+  let(:project_name) { "root/project" }
+  let(:project) { build(:project, name: project_name) }
+  let(:branch) { "main" }
+  let(:updated_files) { [dependency_file(name: "Gemfile")] }
+  let(:gitlab_project) { Gitlab::ObjectifiedHash.new(default_branch: "main") }
+  let(:gitlab) { instance_double(Gitlab::Client, project: gitlab_project) }
+  let(:not_found_response) do
+    Gitlab::ObjectifiedHash.new(
+      code: 404,
+      parsed_response: "Not found",
+      request: Gitlab::ObjectifiedHash.new(base_uri: "gitlab.com", path: "/file_contents")
+    )
+  end
+  let(:not_found) { Gitlab::Error::NotFound.new(not_found_response) }
 
-  after do
-    RequestStore.clear!
-    FileUtils.remove_entry(tmpdir)
+  before do
+    allow(Gitlab::ClientWithRetry).to receive(:current).and_return(gitlab)
+    allow(gitlab).to receive(:file_contents).and_raise(not_found)
   end
 
-  def write_codeowners(relative_path, content)
-    full_path = File.join(tmpdir, relative_path)
-    FileUtils.mkdir_p(File.dirname(full_path))
-    File.write(full_path, content)
+  def stub_codeowners(path, content)
+    allow(gitlab).to receive(:file_contents).with(project_name, path, branch).and_return(content)
   end
 
   def dependency_file(name:, directory: "/")
@@ -21,11 +32,8 @@ describe Gitlab::Codeowners::Resolver do
   end
 
   context "when CODEOWNERS is in the root" do
-    let(:updated_files) { [dependency_file(name: "Gemfile")] }
-
     before do
-      RequestStore[:repo_contents_path] = tmpdir
-      write_codeowners("CODEOWNERS", "Gemfile @ruby-team\n")
+      stub_codeowners("CODEOWNERS", "Gemfile @ruby-team\n")
       allow(Gitlab::UserFinder).to receive(:find).with(%w[ruby-team]).and_return([42])
     end
 
@@ -35,11 +43,8 @@ describe Gitlab::Codeowners::Resolver do
   end
 
   context "when CODEOWNERS is in docs/" do
-    let(:updated_files) { [dependency_file(name: "Gemfile")] }
-
     before do
-      RequestStore[:repo_contents_path] = tmpdir
-      write_codeowners("docs/CODEOWNERS", "Gemfile @docs-owner\n")
+      stub_codeowners("docs/CODEOWNERS", "Gemfile @docs-owner\n")
       allow(Gitlab::UserFinder).to receive(:find).with(%w[docs-owner]).and_return([10])
     end
 
@@ -49,11 +54,8 @@ describe Gitlab::Codeowners::Resolver do
   end
 
   context "when CODEOWNERS is in .gitlab/" do
-    let(:updated_files) { [dependency_file(name: "Gemfile")] }
-
     before do
-      RequestStore[:repo_contents_path] = tmpdir
-      write_codeowners(".gitlab/CODEOWNERS", "Gemfile @gitlab-owner\n")
+      stub_codeowners(".gitlab/CODEOWNERS", "Gemfile @gitlab-owner\n")
       allow(Gitlab::UserFinder).to receive(:find).with(%w[gitlab-owner]).and_return([11])
     end
 
@@ -63,39 +65,49 @@ describe Gitlab::Codeowners::Resolver do
   end
 
   context "when CODEOWNERS exists in multiple locations" do
-    let(:updated_files) { [dependency_file(name: "Gemfile")] }
-
     before do
-      RequestStore[:repo_contents_path] = tmpdir
-      write_codeowners("CODEOWNERS", "Gemfile @root-owner\n")
-      write_codeowners(".gitlab/CODEOWNERS", "Gemfile @gitlab-owner\n")
+      stub_codeowners("CODEOWNERS", "Gemfile @root-owner\n")
+      stub_codeowners(".gitlab/CODEOWNERS", "Gemfile @gitlab-owner\n")
       allow(Gitlab::UserFinder).to receive(:find).with(%w[root-owner]).and_return([1])
     end
 
-    it "uses the first found (root takes priority)" do
+    it "uses the first found root CODEOWNERS file" do
       expect(result.users).to eq([1])
     end
   end
 
   context "when no CODEOWNERS file exists" do
-    let(:updated_files) { [dependency_file(name: "Gemfile")] }
-
-    before { RequestStore[:repo_contents_path] = tmpdir }
-
     it "returns nil for both", :aggregate_failures do
       expect(result.users).to be_nil
       expect(result.groups).to be_nil
     end
   end
 
-  context "when repo_contents_path is not available" do
-    let(:updated_files) { [dependency_file(name: "Gemfile")] }
+  context "with custom branch configuration" do
+    let(:branch) { "release/1.0" }
 
-    before { RequestStore[:repo_contents_path] = nil }
+    before do
+      stub_codeowners("CODEOWNERS", "Gemfile @release-owner\n")
+      allow(Gitlab::UserFinder).to receive(:find).with(%w[release-owner]).and_return([12])
+    end
 
-    it "returns nil for both", :aggregate_failures do
-      expect(result.users).to be_nil
-      expect(result.groups).to be_nil
+    it "fetches CODEOWNERS from the configured branch" do
+      expect(result.users).to eq([12])
+      expect(gitlab).to have_received(:file_contents).with(project_name, "CODEOWNERS", "release/1.0")
+    end
+  end
+
+  context "without branch configuration" do
+    subject(:result) { described_class.call(updated_files: updated_files, project: project) }
+
+    before do
+      stub_codeowners("CODEOWNERS", "Gemfile @default-owner\n")
+      allow(Gitlab::UserFinder).to receive(:find).with(%w[default-owner]).and_return([13])
+    end
+
+    it "fetches CODEOWNERS from the project default branch" do
+      expect(result.users).to eq([13])
+      expect(gitlab).to have_received(:project).with(project_name)
     end
   end
 
@@ -108,8 +120,7 @@ describe Gitlab::Codeowners::Resolver do
     end
 
     before do
-      RequestStore[:repo_contents_path] = tmpdir
-      write_codeowners("CODEOWNERS", "frontend/ @frontend-team\n")
+      stub_codeowners("CODEOWNERS", "frontend/ @frontend-team\n")
       allow(Gitlab::UserFinder).to receive(:find).with(%w[frontend-team]).and_return([20])
     end
 
@@ -127,8 +138,7 @@ describe Gitlab::Codeowners::Resolver do
     end
 
     before do
-      RequestStore[:repo_contents_path] = tmpdir
-      write_codeowners("CODEOWNERS", "Gemfile @ruby-team\nGemfile.lock @ruby-team\n")
+      stub_codeowners("CODEOWNERS", "Gemfile @ruby-team\nGemfile.lock @ruby-team\n")
       allow(Gitlab::UserFinder).to receive(:find).with(%w[ruby-team]).and_return([42])
     end
 
@@ -140,10 +150,7 @@ describe Gitlab::Codeowners::Resolver do
   context "when no rules match the updated files" do
     let(:updated_files) { [dependency_file(name: "README.md")] }
 
-    before do
-      RequestStore[:repo_contents_path] = tmpdir
-      write_codeowners("CODEOWNERS", "*.rb @ruby-team\n")
-    end
+    before { stub_codeowners("CODEOWNERS", "*.rb @ruby-team\n") }
 
     it "returns nil for both", :aggregate_failures do
       expect(result.users).to be_nil
@@ -160,8 +167,7 @@ describe Gitlab::Codeowners::Resolver do
     end
 
     before do
-      RequestStore[:repo_contents_path] = tmpdir
-      write_codeowners("CODEOWNERS", "Gemfile @ruby-team\npackage.json @js-team\n")
+      stub_codeowners("CODEOWNERS", "Gemfile @ruby-team\npackage.json @js-team\n")
       allow(Gitlab::UserFinder).to receive(:find).with(%w[ruby-team js-team]).and_return([42, 43])
     end
 
@@ -171,11 +177,8 @@ describe Gitlab::Codeowners::Resolver do
   end
 
   context "with group owners" do
-    let(:updated_files) { [dependency_file(name: "Gemfile")] }
-
     before do
-      RequestStore[:repo_contents_path] = tmpdir
-      write_codeowners("CODEOWNERS", "Gemfile @org/backend-team\n")
+      stub_codeowners("CODEOWNERS", "Gemfile @org/backend-team\n")
       allow(Gitlab::GroupFinder).to receive(:find).with(%w[org/backend-team]).and_return([100])
     end
 
@@ -186,12 +189,7 @@ describe Gitlab::Codeowners::Resolver do
   end
 
   context "with role owners" do
-    let(:updated_files) { [dependency_file(name: "Gemfile")] }
-
-    before do
-      RequestStore[:repo_contents_path] = tmpdir
-      write_codeowners("CODEOWNERS", "Gemfile @@maintainer\n")
-    end
+    before { stub_codeowners("CODEOWNERS", "Gemfile @@maintainer\n") }
 
     it "ignores roles and returns nil for both", :aggregate_failures do
       expect(result.users).to be_nil
@@ -200,11 +198,8 @@ describe Gitlab::Codeowners::Resolver do
   end
 
   context "with mixed owner types" do
-    let(:updated_files) { [dependency_file(name: "Gemfile")] }
-
     before do
-      RequestStore[:repo_contents_path] = tmpdir
-      write_codeowners("CODEOWNERS", "Gemfile @alice @org/frontend-team @@maintainer @bob\n")
+      stub_codeowners("CODEOWNERS", "Gemfile @alice @org/frontend-team @@maintainer @bob\n")
       allow(Gitlab::UserFinder).to receive(:find).with(%w[alice bob]).and_return([42, 43])
       allow(Gitlab::GroupFinder).to receive(:find).with(%w[org/frontend-team]).and_return([100])
     end
@@ -216,11 +211,8 @@ describe Gitlab::Codeowners::Resolver do
   end
 
   context "when finders return nil" do
-    let(:updated_files) { [dependency_file(name: "Gemfile")] }
-
     before do
-      RequestStore[:repo_contents_path] = tmpdir
-      write_codeowners("CODEOWNERS", "Gemfile @unknown @org/nonexistent\n")
+      stub_codeowners("CODEOWNERS", "Gemfile @unknown @org/nonexistent\n")
       allow(Gitlab::UserFinder).to receive(:find).with(%w[unknown]).and_return(nil)
       allow(Gitlab::GroupFinder).to receive(:find).with(%w[org/nonexistent]).and_return(nil)
     end
