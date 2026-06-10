@@ -1,0 +1,8 @@
+{
+  "job": {
+    "package-manager": "bundler",
+    "source": {
+      "repo": "group/project"
+    }
+  }
+}
