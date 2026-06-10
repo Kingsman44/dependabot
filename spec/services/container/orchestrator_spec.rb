@@ -205,5 +205,20 @@ describe Container::Orchestrator do
                      secret_env_vars: array_including("SETTINGS__GITLAB_ACCESS_TOKEN")
       )
     end
+
+    context "without directory" do
+      let(:directory) { nil }
+      let(:standalone_env) { super().except("STANDALONE_DIRECTORY") }
+
+      it "runs compose with config-name-only env vars" do
+        orchestrate
+
+        expect(Container::Compose::Runner).to have_received(:call).with(
+          **base_args,
+          env_vars: standalone_env,
+          secret_env_vars: array_including("SETTINGS__GITLAB_ACCESS_TOKEN")
+        )
+      end
+    end
   end
 end

@@ -74,8 +74,8 @@ module Dependabot
         {
           "provider" => "gitlab",
           "repo" => project.name,
-          "directory" => update_job.directory,
-          "directories" => config_entry[:directories],
+          "directory" => context.directory,
+          "directories" => context.directories,
           "branch" => config_entry[:branch],
           "api-endpoint" => "#{AppConfig.gitlab_url}/api/v4",
           "hostname" => URI(AppConfig.gitlab_url).host

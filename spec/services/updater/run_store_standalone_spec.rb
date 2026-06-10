@@ -4,8 +4,9 @@ describe Updater::RunStore, :standalone do
   subject(:store) { described_class.new }
 
   let(:update_job) { build(:update_job) }
-  let(:configuration) do
-    build(:configuration, config_yaml: <<~YAML)
+  let(:configuration) { build(:configuration, config_yaml: config_yaml) }
+  let(:config_yaml) do
+    <<~YAML
       version: 2
       updates:
         - package-ecosystem: bundler
@@ -48,6 +49,33 @@ describe Updater::RunStore, :standalone do
     expect(run.job).to have_attributes(
       name: "default", package_ecosystem: "bundler", directory: "/"
     )
+  end
+
+  context "with directories option" do
+    let(:standalone_env) { super().except("STANDALONE_DIRECTORY") }
+    let(:config_yaml) do
+      <<~YAML
+        version: 2
+        updates:
+          - package-ecosystem: bundler
+            name: default
+            directories:
+              - "/app"
+              - "/frontend"
+            schedule:
+              interval: weekly
+      YAML
+    end
+
+    it "initializes a multi-directory standalone job", :aggregate_failures do
+      allow(Dependabot::Config::Fetcher).to receive(:call).with("group/project").and_return(configuration)
+
+      with_env(standalone_env) { described_class.initialize_from_environment! }
+
+      expect(described_class.instance.run.job).to have_attributes(
+        name: "default", package_ecosystem: "bundler"
+      )
+    end
   end
 
   it "returns a process-wide singleton" do

@@ -6,7 +6,7 @@ module Dependabot
       class Service
         attr_reader :run
 
-        delegate :project, to: :update_job
+        delegate :project, :directory, to: :update_job
         delegate :dependency_names, :dependency_group_to_refresh, :ignore_rules?, to: :run
 
         # @param run_id [String, Integer]
@@ -21,12 +21,18 @@ module Dependabot
 
         # @return [Hash]
         def config_entry
-          project.configuration.entry(
+          @config_entry ||= project.configuration.entry(
             name: update_job.name,
             package_ecosystem: update_job.package_ecosystem,
             directory: update_job.directory
           )
         end
+
+        # In service mode, multiple directories are always split in to separate jobs and will never be passed as array
+        #   to underlying updater run
+        #
+        # @return [nil]
+        def directories; end
 
         # @return [Array<Dependabot::Credential>]
         def credentials

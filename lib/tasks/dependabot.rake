@@ -178,8 +178,11 @@ namespace :dependabot do
     task(:update, %i[project_name package_ecosystem directory config_name] => :environment) do |_task, args|
       include ApplicationHelper
 
-      required_args = args.values_at(:project_name, :package_ecosystem, :directory)
-      raise("project_name, package_ecosystem and directory arguments required") unless required_args.all?(&:present?)
+      required_args = args.values_at(:project_name, :package_ecosystem)
+      raise("project_name and package_ecosystem arguments required") unless required_args.all?(&:present?)
+
+      optional_args = args.values_at(:directory, :config_name)
+      raise("directory or config_name must be provided") if optional_args.none?(&:present?)
 
       Container::Orchestrator.call(
         run_id: 1,

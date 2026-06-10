@@ -113,6 +113,45 @@ describe Dependabot::Job::JsonBuilder, :integration do
     )
   end
 
+  context "with standalone directories configuration" do
+    let(:context) do
+      Dependabot::Job::Context::Standalone.new(
+        project_name: project.name,
+        package_ecosystem: "bundler",
+        directory: nil,
+        config_name: "main"
+      )
+    end
+
+    let(:standalone_configuration) do
+      build(:configuration, project_name: project.name, config_yaml: standalone_config_yaml)
+    end
+
+    let(:standalone_config_yaml) do
+      <<~YAML
+        version: 2
+        updates:
+          - package-ecosystem: bundler
+            name: main
+            directories:
+              - "/app"
+              - "/frontend"
+            schedule:
+              interval: weekly
+      YAML
+    end
+
+    before do
+      allow(Dependabot::Config::Fetcher).to receive(:call).with(project.name).and_return(standalone_configuration)
+      allow(Github::Vulnerabilities::LocalStore).to receive(:call).with("bundler").and_return([])
+    end
+
+    it "builds a multi-directory source", :aggregate_failures do
+      expect(job.fetch("source")).to include("directories" => ["/app", "/frontend"])
+      expect(job.fetch("source")).not_to have_key("directory")
+    end
+  end
+
   it "combines source credentials and selected registries at the top level" do
     expect(payload.fetch("credentials")).to include(
       include("type" => "git_source", "host" => URI(AppConfig.gitlab_url).host),

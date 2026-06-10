@@ -3,8 +3,13 @@
 module Dependabot
   module Job
     module Context
+      # For standalone mode, directory can be nil if only config_name is provided
+      # This allows supporting configs with :directories key
+      #
+      # In service mode :directories key is always split in to separate jobs
+      #
       class Standalone
-        attr_reader :project_name, :package_ecosystem, :directory, :config_name
+        attr_reader :project_name, :package_ecosystem, :config_name
 
         # @param project_name [String]
         # @param package_ecosystem [String]
@@ -31,14 +36,33 @@ module Dependabot
             project: project,
             name: config_name,
             package_ecosystem: package_ecosystem,
-            directory: directory,
+            # non functional in standalone mode but required for model validation
+            directory: config_entry[:directory],
             cron: config_entry[:cron]
           )
         end
 
         # @return [Hash]
         def config_entry
-          configuration.entry(name: config_name, package_ecosystem: package_ecosystem, directory: directory)
+          @config_entry ||= config_entries.first
+        end
+
+        # Directory option to set in job json
+        #
+        # @return [String, nil]
+        def directory
+          return if directories.present? && directories.size > 1
+
+          config_entry[:directory]
+        end
+
+        # All directories that belong to named config option for specific ecosystem
+        #
+        # @return [Array, nil]
+        def directories
+          return unless config_name
+
+          @directories ||= config_entries.pluck(:directory).uniq
         end
 
         # @return [Array<Dependabot::Credential>]
@@ -84,6 +108,12 @@ module Dependabot
         # @return [Configuration]
         def configuration
           @configuration ||= Dependabot::Config::Fetcher.call(project_name)
+        end
+
+        def config_entries
+          @config_entries ||= configuration.entries(
+            **{ name: config_name, package_ecosystem: package_ecosystem, directory: @directory }.compact
+          )
         end
       end
     end
