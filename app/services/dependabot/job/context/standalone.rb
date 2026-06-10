@@ -62,7 +62,11 @@ module Dependabot
         def directories
           return unless config_name
 
-          @directories ||= config_entries.pluck(:directory).uniq
+          @directories ||= config_entries.pluck(:directory).uniq.then do |dirs|
+            next if dirs.size <= 1
+
+            dirs
+          end
         end
 
         # @return [Array<Dependabot::Credential>]

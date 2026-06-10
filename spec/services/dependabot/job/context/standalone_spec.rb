@@ -42,10 +42,10 @@ describe Dependabot::Job::Context::Standalone do
   context "with explicit directory" do
     let(:directory) { "/app" }
 
-    it "exposes a single directory", :aggregate_failures do
+    it "does not return both directory and directories", :aggregate_failures do
       expect(context.config_entry).to include(name: "default", directory: "/app")
       expect(context.directory).to eq("/app")
-      expect(context.directories).to eq(["/app"])
+      expect(context.directories).to be_nil
     end
   end
 
