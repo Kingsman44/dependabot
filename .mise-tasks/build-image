@@ -36,7 +36,7 @@ else
   image="${app_image_name}/${image_type}"
 fi
 
-[ -z "$CI" ] && push=false || push=true
+[ -z "$CI" ] && action="--load" || action="--push"
 
 images="${image}:${current_tag},${image}:${latest_tag}"
 
@@ -51,5 +51,7 @@ docker buildx build \
   --cache-from type=registry,ref="${image}:latest${arch_postfix}" \
   --cache-from type=registry,ref="${image}:${latest_tag}" \
   --cache-to type=inline \
-  --output type=image,\"name="${images}"\",push=${push} \
+  --tag "${image}:${current_tag}" \
+  --tag "${image}:${latest_tag}" \
+  $action \
   .

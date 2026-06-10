@@ -77,6 +77,25 @@ describe Configuration, :integration do
         directory: "/"
       )
     end
+
+    context "with NuGet ecosystem" do
+      let(:config_yaml) do
+        <<~YAML
+          version: 2
+          updates:
+            - package-ecosystem: nuget
+              directory: "/"
+              schedule:
+                interval: weekly
+        YAML
+      end
+
+      it "maps to registered package manager" do
+        expect(persisted_project.configuration.entry(package_ecosystem: "nuget")).to include(
+          package_ecosystem: "nuget", package_manager: "nuget"
+        )
+      end
+    end
   end
 
   describe "#registries", feature: "registries config" do
@@ -96,7 +115,7 @@ describe Configuration, :integration do
 
       it "returns registries credentials" do
         expect(
-          persisted_project.configuration.registries.select(".*", with_secrets: true).map(&:to_h)
+          persisted_project.configuration.registries.select(".*", metadata: false).map(&:to_h)
         ).to match_array(registries)
       end
     end
@@ -131,7 +150,7 @@ describe Configuration, :integration do
 
       it "returns registries credentials with correct password" do
         expect(
-          persisted_project.configuration.registries.select(".*", with_secrets: true).map(&:to_h)
+          persisted_project.configuration.registries.select(".*", metadata: false).map(&:to_h)
         ).to match_array(registries)
       end
     end
