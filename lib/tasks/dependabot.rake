@@ -176,6 +176,8 @@ namespace :dependabot do
   if AppConfig.standalone?
     desc "Run dependency update"
     task(:update, %i[project_name package_ecosystem directory config_name] => :environment) do |_task, args|
+      include ApplicationHelper
+
       required_args = args.values_at(:project_name, :package_ecosystem, :directory)
       raise("project_name, package_ecosystem and directory arguments required") unless required_args.all?(&:present?)
 
@@ -187,7 +189,8 @@ namespace :dependabot do
         directory: args[:directory],
         config_name: args[:config_name]
       )
-    rescue StandardError
+    rescue StandardError => e
+      log(:error, "Failed to run dependency update: #{e.message}")
       exit(1)
     end
   end

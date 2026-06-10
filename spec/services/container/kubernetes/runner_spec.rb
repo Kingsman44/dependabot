@@ -122,6 +122,23 @@ describe Container::Kubernetes::Runner do
       expect(runner.send(:sanitized_updater_template)).not_to include("job-token")
     end
 
+    context "with updater log output" do
+      before do
+        allow(client).to receive(:get_pod_log)
+          .with(pod_name, namespace, container: "updater")
+          .and_return("2026/06/10 07:12:27 INFO <job_1> Starting job processing\n")
+        allow($stdout).to receive(:print)
+      end
+
+      it "formats fetched updater logs" do
+        runner.call
+
+        expect($stdout).to have_received(:print).with(
+          satisfy { |message| message.include?("Starting job processing") && message.exclude?("<job_1>") }
+        )
+      end
+    end
+
     context "with unsuccessful update", :aggregate_failures do
       let(:result) { "Failed" }
 

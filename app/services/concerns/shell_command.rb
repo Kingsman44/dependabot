@@ -4,12 +4,13 @@ require "open3"
 
 # Shared shell command execution for container services
 #
+# :reek:ControlParameter
 module ShellCommand
   extend ActiveSupport::Concern
 
   private
 
-  # :reek:ControlParameter, :reek:TooManyStatements
+  # :reek:TooManyStatements
 
   # Run shell command
   #
@@ -34,8 +35,6 @@ module ShellCommand
     end
   end
 
-  # :reek:ControlParameter
-
   # Process command output
   #
   # @param [IO] out
@@ -44,7 +43,7 @@ module ShellCommand
   # @param [Proc, nil] output_processor
   # @return [Array<String>] [output, err_output]
   def handle_cmd_output(out, err, stream_output, output_processor)
-    processor = output_processor || stream_output ? ->(line) { puts line if stream_output } : ->(_line) {} # rubocop:disable Rails/Output
+    processor = output_processor || shell_output_processor(stream_output)
 
     # Read stderr concurrently to prevent pipe buffer deadlocks
     err_thread = Thread.new { err.read }
@@ -52,6 +51,16 @@ module ShellCommand
     err_output = err_thread.value
 
     [output, err_output]
+  end
+
+  # Output processor for shell command streams
+  #
+  # @param stream_output [Boolean]
+  # @return [Proc]
+  def shell_output_processor(stream_output)
+    return ->(line) { puts line } if stream_output # rubocop:disable Rails/Output
+
+    ->(_line) {}
   end
 
   # @param cmd [Array]
