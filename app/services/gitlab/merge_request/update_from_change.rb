@@ -24,7 +24,7 @@ module Gitlab
 
       def pull_request_updater
         Dependabot::PullRequestUpdater.new(
-          credentials: Credentials.call(project.gitlab_access_token, with_secrets: true),
+          credentials: Credentials.call(project.gitlab_access_token, metadata: false),
           source: source,
           base_commit: change.base_commit_sha,
           old_commit: merge_request.commit_message,

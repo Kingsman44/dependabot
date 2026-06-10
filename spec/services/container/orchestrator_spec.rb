@@ -117,11 +117,11 @@ describe Container::Orchestrator do
       it "builds proxy context with correct credentials" do
         orchestrate
 
-        expect(Credentials).to have_received(:call).with(gitlab_access_token, with_secrets: true)
+        expect(Credentials).to have_received(:call).with(gitlab_access_token, metadata: false)
         expect(configuration).to have_received(:entries).with(
           package_ecosystem: package_ecosystem, directory: directory, name: config_name
         )
-        expect(configuration).to have_received(:allowed_registries).with("*", with_secrets: true)
+        expect(configuration).to have_received(:allowed_registries).with("*", metadata: false)
         expect(Dependabot::Proxy::Context).to have_received(:call).with(
           credentials: credentials,
           registries: registries
@@ -137,7 +137,7 @@ describe Container::Orchestrator do
         it "includes registry env vars in secret_env_vars" do
           orchestrate
 
-          expect(configuration).to have_received(:allowed_registries).with(%w[npm docker], with_secrets: true)
+          expect(configuration).to have_received(:allowed_registries).with(%w[npm docker], metadata: false)
           expect(Container::Compose::Runner).to have_received(:call).with(
             hash_including(
               secret_env_vars: contain_exactly(
@@ -154,18 +154,23 @@ describe Container::Orchestrator do
   end
 
   context "with kubernetes deployment" do
+    let(:proxy_config) { instance_double(Dependabot::Proxy::Config) }
+    let(:credentials) { [instance_double(Dependabot::Credential)] }
+
     around do |example|
       with_env("SETTINGS__DEPLOY_MODE" => "k8s") { example.run }
     end
 
     before do
       allow(Container::Kubernetes::Runner).to receive(:call)
+      allow(Credentials).to receive(:call).and_return(credentials)
+      allow(Dependabot::Proxy::Context).to receive(:call).and_return(proxy_config)
     end
 
-    it "delegates to Kubernetes::Runner with updater env vars" do
+    it "delegates to Kubernetes::Runner with updater env vars and proxy config" do
       orchestrate
 
-      expect(Container::Kubernetes::Runner).to have_received(:call).with(**base_args)
+      expect(Container::Kubernetes::Runner).to have_received(:call).with(**base_args, proxy_config: proxy_config)
     end
   end
 

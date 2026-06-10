@@ -7,7 +7,8 @@ describe Container::Compose::Runner do
       command: command,
       env_vars: env_vars,
       project_name: project_name,
-      secret_env_vars: %w[REGISTRY_TOKEN EMPTY_TOKEN]
+      proxy_config: proxy_config,
+      secret_env_vars: %w[SETTINGS__GITLAB_ACCESS_TOKEN REGISTRY_TOKEN EMPTY_TOKEN]
     )
   end
 
@@ -19,6 +20,13 @@ describe Container::Compose::Runner do
   let(:success) { true }
   let(:exitstatus) { 0 }
   let(:cert_file) { nil }
+  let(:proxy_config) do
+    Dependabot::Proxy::Config.new(
+      ca_cert: "ca-cert-pem",
+      ca_key: "ca-key-pem",
+      config_json: '{"all_credentials":[]}'
+    )
+  end
   let(:env_vars) do
     {
       "DEPENDABOT_JOB_ID" => "123",
@@ -87,26 +95,9 @@ describe Container::Compose::Runner do
     }
   end
 
-  let(:updater_conf) do
-    {
-      "services" => {
-        "updater" => {
-          "image" => "image-bundler:latest",
-          "network_mode" => "host",
-          "environment" => {
-            "SETTINGS__METRICS" => "false",
-            "RAILS_ENV" => Rails.env.to_s,
-            "SETTINGS__GITLAB_ACCESS_TOKEN" => "glpat-secret",
-            "REGISTRY_TOKEN" => "token",
-            **env_vars
-          }
-        }
-      }
-    }
-  end
-
   before do
     allow(Open3).to receive(:popen3).and_yield(stdin, out, err, wait_thr)
+    allow(YAML).to receive(:load_file).and_call_original
     allow(YAML).to receive(:load_file).with("docker-compose.yml", aliases: true).and_return(compose_hash)
     allow(SecureRandom).to receive(:alphanumeric).and_return(sha)
     allow(Thread).to receive(:new).and_yield.and_return(instance_double(Thread, value: err.read))
@@ -124,7 +115,12 @@ describe Container::Compose::Runner do
 
       expect(Open3).to have_received(:popen3).with(*compose_cmd).at_least(:once)
       expect(stdin).to have_received(:write).with(kind_of(String)).at_least(:once) do |yaml|
-        expect(YAML.safe_load(yaml)).to eq(updater_conf)
+        services = YAML.safe_load(yaml).fetch("services")
+        updater_env = services.dig("updater", "environment")
+
+        expect(services.keys).to contain_exactly("updater", "proxy")
+        expect(updater_env).to include("http_proxy" => kind_of(String), **env_vars)
+        expect(updater_env.keys).not_to include("SETTINGS__GITLAB_ACCESS_TOKEN", "REGISTRY_TOKEN")
       end
     end
 
@@ -169,14 +165,12 @@ describe Container::Compose::Runner do
 
   context "with pull updater image set to true" do
     let(:always_pull) { true }
-    let(:compose_cmd_with_pull) do
-      [*cmd_base, "run", "--no-TTY", "--quiet-pull", "--rm", "--pull", "always", "updater", command]
-    end
 
-    it "pulls updater image before running update", :aggregate_failures do
+    it "does not pull updater image because proxy mode builds services from the same compose file",
+       :aggregate_failures do
       expect { create_container }.to output(/command output/).to_stdout
 
-      expect(Open3).to have_received(:popen3).with(*compose_cmd_with_pull)
+      expect(Open3).to have_received(:popen3).with(*compose_cmd)
     end
   end
 
@@ -185,7 +179,8 @@ describe Container::Compose::Runner do
       package_ecosystem: ecosystem,
       command: command,
       env_vars: env_vars,
-      project_name: project_name
+      project_name: project_name,
+      proxy_config: proxy_config
     )
 
     expect(runner.send(:sanitized_compose_conf)).to include("DEPENDABOT_JOB_TOKEN: [FILTERED]")
@@ -197,13 +192,12 @@ describe Container::Compose::Runner do
 
     after { File.unlink(cert_file) }
 
-    it "includes CUSTOM_CA_CERT in updater environment" do
+    it "passes custom cert to proxy service" do
       expect { create_container }.to output(/command output/).to_stdout
 
       expect(stdin).to have_received(:write).with(kind_of(String)).at_least(:once) do |yaml|
-        expect(YAML.safe_load(yaml).dig("services", "updater", "environment")).to include(
-          "CUSTOM_CA_CERT" => Base64.strict_encode64("cert content")
-        )
+        proxy_custom_cert = YAML.safe_load(yaml).dig("services", "proxy", "environment", "PROXY_CUSTOM_CA_CERT")
+        expect(Base64.strict_decode64(proxy_custom_cert)).to eq("cert content")
       end
     end
   end

@@ -8,7 +8,7 @@ module Dependabot
       end
 
       def call
-        { "credentials" => job_credentials, "job" => job }.tap { |payload| validate!(payload) }
+        { "job" => job }.tap { |payload| validate!(payload) }
       end
 
       private
@@ -45,11 +45,17 @@ module Dependabot
           "allowed-updates" => Array(config_entry[:allow]).map { |entry| kebab_hash(entry) },
           "commit-message-options" => commit_message_options,
           "cooldown" => kebab_hash(config_entry[:cooldown]),
+          "credentials-metadata" => job_credentials,
           "dependency-groups" => dependency_groups || [],
           "experiments" => ::Experiments::FEATURES,
           "ignore-conditions" => ignore_conditions,
           "max-updater-run-time" => 2700,
-          "package-manager" => config_entry.fetch(:package_manager),
+          "package-manager" => config_entry.fetch(:package_manager)
+        }.merge(update_behavior_fields)
+      end
+
+      def update_behavior_fields
+        {
           "reject-external-code" => config_entry[:reject_external_code],
           "requirements-update-strategy" => config_entry[:versioning_strategy],
           "update-subdependencies" => false,
@@ -91,39 +97,6 @@ module Dependabot
         }.compact
       end
 
-      def ignore_conditions
-        return [] if ignore_rules?
-
-        expanded_ignore_conditions
-      end
-
-      def expanded_ignore_conditions
-        Array(config_entry[:ignore]).flat_map do |rule|
-          versions = Array(fetch_value(rule, :versions, "versions")).presence || [nil]
-          versions.map do |version|
-            kebab_hash(rule.except(:versions, "versions").merge(version_requirement: version)).compact
-          end
-        end
-      end
-
-      def dependency_groups
-        config_entry[:groups]&.map do |name, rules|
-          rule_hash = kebab_hash(rules).except("applies-to")
-          applies_to = fetch_value(rules, :applies_to, :"applies-to", "applies-to") || "version-updates"
-          { "name" => name.to_s, "rules" => rule_hash, "applies-to" => applies_to }
-        end
-      end
-
-      def job_credentials
-        registry_credentials = project.configuration.allowed_registries(config_entry[:registries], with_secrets: true)
-
-        [*credentials, *registry_credentials].map(&:to_h)
-      end
-
-      def existing_pull_requests
-        context.existing_pull_requests.map { |merge_request| pull_request_dependencies(merge_request) }
-      end
-
       def existing_group_pull_requests
         context.existing_group_pull_requests.map do |merge_request|
           {
@@ -151,24 +124,48 @@ module Dependabot
         advisories
       end
 
+      def dependency_hash(dependency, merge_request)
+        {
+          "dependency-name" => dependency["name"],
+          "dependency-version" => dependency["version"],
+          "dependency-removed" => dependency["removed"],
+          "directory" => dependency["directory"] || merge_request.directory
+        }.compact
+      end
+
+      def ignore_conditions
+        return [] if ignore_rules?
+
+        Array(config_entry[:ignore]).flat_map do |rule|
+          versions = Array(rule[:versions]).presence || [nil]
+          versions.map do |version|
+            kebab_hash(rule.except(:versions).merge(version_requirement: version)).compact
+          end
+        end
+      end
+
+      def dependency_groups
+        config_entry[:groups]&.map do |name, rules|
+          rule_hash = kebab_hash(rules).except("applies-to")
+          applies_to = rules[:applies_to] || "version-updates"
+          { "name" => name.to_s, "rules" => rule_hash, "applies-to" => applies_to }
+        end
+      end
+
+      def job_credentials
+        registry_credentials = project.configuration.allowed_registries(config_entry[:registries], metadata: true)
+
+        [*credentials, *registry_credentials].map(&:to_h)
+      end
+
+      def existing_pull_requests
+        context.existing_pull_requests.map { |merge_request| pull_request_dependencies(merge_request) }
+      end
+
       def pull_request_dependencies(merge_request)
         merge_request.dependency_changes.map do |dependency|
           dependency_hash(dependency, merge_request)
         end
-      end
-
-      def dependency_hash(dependency, merge_request)
-        {
-          "dependency-name" => fetch_value(dependency, "dependency-name", "name"),
-          "dependency-version" => fetch_value(dependency, "dependency-version", "version"),
-          "dependency-removed" => fetch_value(dependency, "dependency-removed", "removed"),
-          "directory" => fetch_value(dependency, "directory") || merge_request.directory
-        }.compact
-      end
-
-      def fetch_value(hash, *keys)
-        keys.each { |key| return hash[key] if hash.key?(key) }
-        nil
       end
 
       def kebab_hash(hash)

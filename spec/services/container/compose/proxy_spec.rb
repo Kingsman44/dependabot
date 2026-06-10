@@ -12,11 +12,7 @@ describe Container::Compose::Proxy, type: :service do
     )
   end
 
-  let(:runner_class) do
-    Class.new(Container::Compose::Runner).tap do |klass|
-      klass.prepend(described_class)
-    end
-  end
+  let(:runner_class) { Class.new(Container::Compose::Runner) }
 
   let(:project_name) { "test-project" }
   let(:ecosystem) { "bundler" }
