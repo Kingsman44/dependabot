@@ -30,10 +30,12 @@ RSpec.describe "dependency parser", :system, type: :request do
     expect(snapshot.entries.first.fetch(:files).map(&:name)).to contain_exactly("Gemfile", "Gemfile.lock")
   end
 
-  it "filters advisories through the fetch and parse flow" do
-    vulnerabilities = [build(:vulnerability, package: "nokogiri"), build(:vulnerability, package: "rails")]
+  it "filters advisories through the fetch, parse, and version check flow" do
+    affected_nokogiri = build(:vulnerability, package: "nokogiri", vulnerable_version_range: ["< 1.13.4"])
+    old_nokogiri = build(:vulnerability, package: "nokogiri", vulnerable_version_range: ["< 1.0.0"])
+    rails = build(:vulnerability, package: "rails")
 
-    expect(filtered_vulnerabilities(vulnerabilities).map(&:package)).to contain_exactly("nokogiri")
+    expect(filtered_vulnerabilities([affected_nokogiri, old_nokogiri, rails])).to contain_exactly(affected_nokogiri)
   end
 
   def parsed_snapshot

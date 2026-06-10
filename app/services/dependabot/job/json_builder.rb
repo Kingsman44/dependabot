@@ -134,7 +134,8 @@ module Dependabot
       end
 
       def security_advisories
-        SecurityAdvisoryFilter.call(
+        log(:info, "Filtering relevant security advisories based on dependency files")
+        advisories = SecurityAdvisoryFilter.call(
           context: context,
           vulnerabilities: context.security_vulnerabilities.to_a
         ).map do |vulnerability|
@@ -145,6 +146,9 @@ module Dependabot
             "unaffected-versions" => []
           }
         end
+        log(:info, "Found #{advisories.size} relevant security advisories")
+
+        advisories
       end
 
       def pull_request_dependencies(merge_request)

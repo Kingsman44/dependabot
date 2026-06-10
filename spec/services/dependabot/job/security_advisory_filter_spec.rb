@@ -24,23 +24,81 @@ RSpec.describe Dependabot::Job::SecurityAdvisoryFilter do
   let(:requested_dependency_names) { [] }
   let(:repo_contents_path) { "/tmp/dependabot/repo-contents" }
   let(:vulnerabilities) { [rails_vulnerability, rack_vulnerability] }
-  let(:rails_vulnerability) { build(:vulnerability, package: "rails") }
-  let(:rack_vulnerability) { build(:vulnerability, package: "rack") }
+  let(:rails_vulnerability) { build(:vulnerability, package: "rails", vulnerable_version_range: ["< 2.0.0"]) }
+  let(:rack_vulnerability) { build(:vulnerability, package: "rack", vulnerable_version_range: ["< 2.0.0"]) }
   let(:file_fetcher) { instance_double(Dependabot::MultiDirFileFetcher) }
-  let(:snapshot) { instance_double(Dependabot::DependencySnapshot, dependency_names: parsed_dependency_names) }
-  let(:parsed_dependency_names) { ["rails"] }
+  let(:snapshot) { Dependabot::DependencySnapshot.new(entries: [{ name: "/", files: [], dependencies: dependencies }]) }
+  let(:dependencies) { [dependency("rails", "1.0.0")] }
 
   before do
     allow(Dependabot::Files::Fetcher).to receive(:call).and_return(file_fetcher)
     allow(Dependabot::Files::Parser).to receive(:call).and_return(snapshot)
   end
 
-  it "keeps only advisories for parsed dependency names" do
+  it "keeps only advisories for affected parsed dependencies" do
     expect(filtered_vulnerabilities).to contain_exactly(rails_vulnerability)
   end
 
+  context "with the same dependency name in affected and unaffected ranges" do
+    let(:vulnerabilities) { [affected_vulnerability, unaffected_vulnerability] }
+    let(:dependencies) { [dependency("nokogiri", "1.12.5")] }
+    let(:affected_vulnerability) do
+      build(:vulnerability, package: "nokogiri", vulnerable_version_range: ["< 1.13.4"])
+    end
+    let(:unaffected_vulnerability) do
+      build(:vulnerability, package: "nokogiri", vulnerable_version_range: ["< 1.0.0"])
+    end
+
+    it "drops advisories that do not affect the parsed version" do
+      expect(filtered_vulnerabilities).to contain_exactly(affected_vulnerability)
+    end
+  end
+
+  context "with Python extras" do
+    let(:package_ecosystem) { "uv" }
+    let(:package_manager) { "uv" }
+    let(:vulnerabilities) { [build(:vulnerability, package: "requests")] }
+    let(:dependencies) { [dependency("requests[socks]", nil)] }
+
+    it "matches extras when the package manager maps to the PIP advisory ecosystem" do
+      expect(filtered_vulnerabilities.map(&:package)).to contain_exactly("requests")
+    end
+  end
+
+  context "with non-Python bracketed names" do
+    let(:package_ecosystem) { "npm" }
+    let(:package_manager) { Dependabot::NpmAndYarn::ECOSYSTEM }
+    let(:vulnerabilities) { [build(:vulnerability, package: "left-pad")] }
+    let(:dependencies) { [dependency("left-pad[weird]", nil)] }
+
+    it "does not strip bracket suffixes" do
+      expect(filtered_vulnerabilities).to be_empty
+    end
+  end
+
+  context "with no parsed version" do
+    let(:dependencies) { [dependency("rack", nil)] }
+
+    it "keeps matching advisories as a safety fallback" do
+      expect(filtered_vulnerabilities).to contain_exactly(rack_vulnerability)
+    end
+  end
+
+  context "with an unparseable advisory range" do
+    let(:vulnerabilities) { [rack_vulnerability] }
+    let(:dependencies) { [dependency("rack", "1.0.0")] }
+
+    before do
+      allow(rack_vulnerability).to receive(:advisory).and_raise(ArgumentError, "bad range")
+    end
+
+    it "keeps matching advisories as a safety fallback" do
+      expect(filtered_vulnerabilities).to contain_exactly(rack_vulnerability)
+    end
+  end
+
   context "with explicitly requested dependency names" do
-    let(:parsed_dependency_names) { [] }
+    let(:dependencies) { [] }
     let(:requested_dependency_names) { ["rack"] }
 
     it "keeps advisories for requested dependencies" do
@@ -67,5 +125,14 @@ RSpec.describe Dependabot::Job::SecurityAdvisoryFilter do
       expect(Dependabot::Files::Fetcher).not_to have_received(:call)
       expect(Dependabot::Files::Parser).not_to have_received(:call)
     end
+  end
+
+  def dependency(name, version)
+    Dependabot::Dependency.new(
+      name: name,
+      package_manager: "bundler",
+      version: version,
+      requirements: []
+    )
   end
 end
