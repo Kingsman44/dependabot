@@ -25,7 +25,6 @@ FactoryBot.define do
       jobs_enabled { true }
     end
 
-    id { Faker::Number.number(digits: 7) }
     name { namespace.present? ? "#{namespace}/#{unique_name}" : unique_name }
     web_url { "#{AppConfig.gitlab_url}/#{name}" }
 
