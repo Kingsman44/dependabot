@@ -35,7 +35,7 @@ module Container
     end
 
     def call
-      log(:info, "Starting dependency updates using command '#{command}'")
+      log(:info, "Starting dependency updates using command")
     end
 
     private
