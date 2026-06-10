@@ -11,6 +11,8 @@ module Update
   #   @return [DateTime]
   # @!attribute cron
   #   @return [String]
+  # @!attribute dependencies
+  #   @return [Array<Hash>]
   # @!attribute dependency_files
   #   @return [Array<String>]
   # @!attribute directory
@@ -26,6 +28,8 @@ module Update
   # @!attribute merge_requests
   #   @return [Array<MergeRequest>]
   class Job < ApplicationRecord
+    attribute :dependencies, default: -> { [] }
+
     array_attribute :dependency_files, :string, default: []
 
     belongs_to :project

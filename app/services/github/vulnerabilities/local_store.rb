@@ -12,7 +12,9 @@ module Github
       end
 
       def call
-        RequestStore.fetch(:"#{advisory_ecosystem}-vulnerabilities") { fetch_vulnerabilities }
+        RequestStore.fetch(cache_key) do
+          Rails.cache.fetch(cache_key, expires_in: 1.hour) { fetch_vulnerabilities }
+        end
       end
 
       private
@@ -33,6 +35,11 @@ module Github
       rescue StandardError => e
         log_error(e, message_prefix: "Failed to fetch vulnerabilities, skipping")
         []
+      end
+
+      # @return [String]
+      def cache_key
+        "github-vulnerabilities-#{advisory_ecosystem}"
       end
 
       # Fetching vulnerabilities supported?
