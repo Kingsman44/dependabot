@@ -83,8 +83,8 @@ uv:
   rules:
     - when: always
 
-nuget:
-  variables:
-    DIRECTORY: "/nuget"
-  rules:
-    - when: always
+# nuget:
+#   variables:
+#     DIRECTORY: "/nuget"
+#   rules:
+#     - when: always
