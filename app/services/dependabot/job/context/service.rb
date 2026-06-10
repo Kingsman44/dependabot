@@ -6,7 +6,7 @@ module Dependabot
       class Service
         attr_reader :run
 
-        delegate :project, :directory, to: :update_job
+        delegate :project, to: :update_job
         delegate :dependency_names, :dependency_group_to_refresh, :ignore_rules?, to: :run
 
         # @param run_id [String, Integer]
@@ -31,8 +31,10 @@ module Dependabot
         # In service mode, multiple directories are always split in to separate jobs and will never be passed as array
         #   to underlying updater run
         #
-        # @return [nil]
-        def directories; end
+        # @return [Array]
+        def directories
+          [update_job.directory]
+        end
 
         # @return [Array<Dependabot::Credential>]
         def credentials

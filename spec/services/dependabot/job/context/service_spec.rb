@@ -43,6 +43,7 @@ describe Dependabot::Job::Context::Service, :integration do
     expect(context.dependency_names).to eq(%w[rails rack])
     expect(context.dependency_group_to_refresh).to eq("production")
     expect(context.ignore_rules?).to be(true)
+    expect(context.directories).to eq(["/"])
   end
 
   it "exposes config and supporting collections", :aggregate_failures do
