@@ -1,0 +1,139 @@
+#!/usr/bin/env bash
+#MISE description="Delete all merge requests and non-default branches from standalone test repository"
+
+set -euo pipefail
+
+source "${MISE_PROJECT_ROOT}/.mise-tasks/utils.sh"
+
+readonly PROJECT_PATH="dependabot-gitlab/testing/standalone-test"
+readonly API_URL="${GITLAB_API_URL:-https://gitlab.com/api/v4}"
+readonly PER_PAGE="100"
+
+readonly TMP_DIR="$(mktemp -d)"
+
+function cleanup() {
+  rm -rf "$TMP_DIR"
+}
+
+trap cleanup EXIT
+
+function require_command() {
+  if ! command -v "$1" >/dev/null 2>&1; then
+    error "Required command '$1' is not installed"
+    exit 1
+  fi
+}
+
+function url_encode() {
+  jq --null-input --raw-output --arg value "$1" '$value | @uri'
+}
+
+function tmp_file() {
+  mktemp "${TMP_DIR}/gitlab-api.XXXXXX"
+}
+
+function api_request() {
+  local method="$1"
+  local path="$2"
+  local output_file="$3"
+  local headers_file
+  local status
+
+  headers_file=$(tmp_file)
+  status=$(curl --silent --show-error --request "$method" \
+    --header "PRIVATE-TOKEN: ${GITLAB_TOKEN}" \
+    --dump-header "$headers_file" \
+    --output "$output_file" \
+    --write-out "%{http_code}" \
+    "${API_URL}/${path}")
+
+  if [[ ! "$status" =~ ^2 ]]; then
+    error "GitLab API request failed: ${method} ${path} returned HTTP ${status}"
+    if [[ -s "$output_file" ]]; then
+      cat "$output_file"
+    fi
+    exit 1
+  fi
+
+  echo "$headers_file"
+}
+
+function next_page_from_headers() {
+  awk 'tolower($1) == "x-next-page:" { gsub(/\r/, "", $2); print $2 }' "$1"
+}
+
+function paginated_get() {
+  local path="$1"
+  local output_file="$2"
+  local page=1
+  local body_file
+  local headers_file
+  local next_page
+
+  echo "[]" >"$output_file"
+
+  while [[ -n "$page" ]]; do
+    body_file=$(tmp_file)
+    headers_file=$(api_request "GET" "${path}&page=${page}" "$body_file")
+    jq --slurp '.[0] + .[1]' "$output_file" "$body_file" >"${output_file}.tmp"
+    mv "${output_file}.tmp" "$output_file"
+
+    next_page=$(next_page_from_headers "$headers_file")
+    page="$next_page"
+  done
+}
+
+function delete_merge_requests() {
+  local project_id="$1"
+  local merge_requests_file
+  local count
+  local iid
+  local body_file
+
+  merge_requests_file=$(tmp_file)
+  paginated_get "projects/${project_id}/merge_requests?state=all&per_page=${PER_PAGE}" "$merge_requests_file"
+  count=$(jq 'length' "$merge_requests_file")
+
+  info "Deleting ${count} merge requests"
+  jq --raw-output '.[].iid' "$merge_requests_file" | while read -r iid; do
+    body_file=$(tmp_file)
+    api_request "DELETE" "projects/${project_id}/merge_requests/${iid}" "$body_file" >/dev/null
+    echo "deleted merge request !${iid}"
+  done
+}
+
+function delete_branches() {
+  local project_id="$1"
+  local branches_file
+  local count
+  local branch
+  local branch_id
+  local body_file
+
+  branches_file=$(tmp_file)
+  paginated_get "projects/${project_id}/repository/branches?per_page=${PER_PAGE}" "$branches_file"
+  count=$(jq '[.[] | select(.default != true)] | length' "$branches_file")
+
+  info "Deleting ${count} non-default branches"
+  jq --raw-output '.[] | select(.default != true) | .name' "$branches_file" | while read -r branch; do
+    branch_id=$(url_encode "$branch")
+    body_file=$(tmp_file)
+    api_request "DELETE" "projects/${project_id}/repository/branches/${branch_id}" "$body_file" >/dev/null
+    echo "deleted branch ${branch}"
+  done
+}
+
+require_command curl
+require_command jq
+
+if [[ -z "${GITLAB_TOKEN:-}" ]]; then
+  error "GITLAB_TOKEN is required"
+  exit 1
+fi
+
+project_id=$(url_encode "$PROJECT_PATH")
+
+title "Cleaning ${PROJECT_PATH}"
+delete_merge_requests "$project_id"
+delete_branches "$project_id"
+success "Standalone test repository cleaned"

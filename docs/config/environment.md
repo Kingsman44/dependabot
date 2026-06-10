@@ -88,9 +88,10 @@ Not applicable for standalone mode
 - `SETTINGS__DELETE_UPDATER_CONTAINER` - remove updater container after dependency updates finished. Default: `true`
 - `SETTINGS__UPDATER_CONTAINER_STARTUP_TIMEOUT` - timeout in seconds before updater pod is considered to not have started successfully and update aborted. Default: `180`
 - `SETTINGS__DEPLOY_MODE` - application deployment mode, `compose` or `k8s`. This setting is used internally to determine how updater containers should be created.
-- `SETTINGS__UPDATER_IMAGE_PATTERN` - Ecosystem specific image pattern, where package_ecosystem is one of the supported ecosystems: `[bundler, npm, bun, conda, gomod, pip, docker, composer, pub, cargo, maven, gradle, mix, terraform, elm, gitsubmodule, swift, devcontainers, docker-compose, dotnet-sdk, uv, helm, bazel, julia, nix, opentofu, pre-commit, rust-toolchain, vcpkg]`, example: `andrcuns/dependabot-gitlab-%<package_ecosystem>s:latest`. Default: `none`
+- `SETTINGS__UPDATER_IMAGE_PATTERN` - Ecosystem specific image pattern, where package_ecosystem is one of the supported ecosystems: `[bundler, npm, bun, conda, gomod, pip, docker, composer, pub, cargo, maven, gradle, nuget, mix, terraform, elm, gitsubmodule, swift, devcontainers, docker-compose, dotnet-sdk, uv, helm, bazel, julia, nix, opentofu, pre-commit, rust-toolchain, vcpkg]`, example: `andrcuns/dependabot-gitlab-%<package_ecosystem>s:latest`. Default: `none`
+- `SETTINGS__INTERNAL_API_URL` - internal callback API base URL used by updater containers, default: `http://localhost:3000/api/internal`. Kubernetes deployments must point this at the web service DNS name ending in `/api/internal`.
 - `SETTINGS__COMPOSE_UPDATER_ALWAYS_PULL` - always pull updater image before running it. Only applicable when deploy mode is `compose`. Default: `false`
-- `SETTINGS__CREDENTIAL_PROXY_ENABLED` - enable or disable proxy for credentials. This proxy component ensures secrets like registries credentials and GitLab/GitHub tokens are not present in the updater container. Default: `false`
+- `SETTINGS__CREDENTIAL_PROXY_ENABLED` - enable or disable proxy for credentials. This proxy component ensures secrets like registry credentials and GitLab/GitHub tokens are not present in the updater container. Default: `true`
 
 ### Project registration
 

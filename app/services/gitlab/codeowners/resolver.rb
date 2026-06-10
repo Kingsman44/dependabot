@@ -15,8 +15,12 @@ module Gitlab
       OWNER_PREFIX = "@"
 
       # @param updated_files [Array<Dependabot::DependencyFile>]
-      def initialize(updated_files:)
+      # @param project [Project]
+      # @param branch [String, nil]
+      def initialize(updated_files:, project:, branch: nil)
         @updated_files = updated_files
+        @project = project
+        @branch = branch
       end
 
       # @return [Gitlab::Codeowners::Resolver::Result]
@@ -32,7 +36,7 @@ module Gitlab
 
       private
 
-      attr_reader :updated_files
+      attr_reader :updated_files, :project
 
       # @return [Array<String>]
       def file_paths
@@ -42,15 +46,13 @@ module Gitlab
         end
       end
 
-      # @return [String, nil]
-      def repo_contents_path
-        RequestStore[:repo_contents_path]
+      # @return [String]
+      def branch
+        @branch ||= gitlab.project(project.name).default_branch
       end
 
       # @return [Array<String>]
       def resolve_owners
-        return [] unless repo_contents_path
-
         content = read_codeowners
         return [] unless content
 
@@ -61,11 +63,22 @@ module Gitlab
       # @return [String, nil]
       def read_codeowners
         CODEOWNERS_PATHS.each do |path|
-          full_path = File.join(repo_contents_path, path)
-          return File.read(full_path) if File.exist?(full_path)
+          content = fetch_codeowners(path)
+          return content if content
         end
 
-        log(:debug, "No CODEOWNERS file found in local repo clone")
+        log(:debug, "No CODEOWNERS file found in project #{project.name}")
+        nil
+      end
+
+      # @param path [String]
+      # @return [String, nil]
+      def fetch_codeowners(path)
+        gitlab.file_contents(project.name, path, branch)
+      rescue Gitlab::Error::NotFound
+        nil
+      rescue Gitlab::Error::Error => e
+        log_error(e, message_prefix: "Failed to fetch CODEOWNERS file #{path}")
         nil
       end
 
