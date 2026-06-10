@@ -264,7 +264,7 @@ exec bin/run update_files
 1. Validates `DEPENDABOT_API_URL`, `DEPENDABOT_JOB_ID`, `DEPENDABOT_JOB_PATH`, and `DEPENDABOT_JOB_TOKEN`.
 2. In service mode, builds `Dependabot::Job::Context::Service.new(run_id: ENV["DEPENDABOT_JOB_ID"])`, finds `Update::Run`, and walks to `update_job.project.configuration` and the matching config entry.
 3. In standalone mode, builds `Dependabot::Job::Context::Standalone` from `STANDALONE_*` env and fetches configuration from GitLab.
-4. `Dependabot::Job::JsonBuilder.call(context:)` maps configuration to the upstream job schema (allow -> `allowed-updates`, ignore -> `ignore-conditions`, groups -> `dependency-groups`, registries -> credentials, etc.).
+4. `Dependabot::Job::JsonBuilder.call(context:)` maps configuration to the upstream job schema (allow -> `allowed-updates`, ignore -> `ignore-conditions`, groups -> `dependency-groups`, registries -> `credentials-metadata`, etc.).
 5. Writes JSON to `$DEPENDABOT_JOB_PATH`.
 
 **Step 4.** Upstream `bin/run update_files`:
