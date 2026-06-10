@@ -56,9 +56,9 @@ describe Registries do
   end
 
   describe "#select" do
-    context "when with_secrets is true" do
+    context "when metadata is false" do
       it "returns full credentials with secrets" do
-        creds = registries_model.select(".*", with_secrets: true)
+        creds = registries_model.select(".*", metadata: false)
 
         expect(creds.map(&:to_h)).to contain_exactly(
           { "type" => "docker_registry", "registry" => "registry.hub.docker.com",
@@ -69,9 +69,9 @@ describe Registries do
       end
     end
 
-    context "when with_secrets is false" do
+    context "when metadata is true" do
       it "removes auth fields including username from credentials" do
-        creds = registries_model.select(".*", with_secrets: false)
+        creds = registries_model.select(".*", metadata: true)
 
         expect(creds.map(&:to_h)).to contain_exactly(
           { "type" => "docker_registry", "registry" => "registry.hub.docker.com" },
@@ -80,8 +80,8 @@ describe Registries do
       end
     end
 
-    context "when with_secrets is not passed" do
-      it "strips secrets by default" do
+    context "when metadata is not passed" do
+      it "strips secrets and usernames by default" do
         creds = registries_model.select(".*")
 
         expect(creds.map(&:to_h)).to contain_exactly(

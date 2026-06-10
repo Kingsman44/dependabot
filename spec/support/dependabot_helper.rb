@@ -41,17 +41,6 @@ RSpec.shared_context("with dependabot helper") do
     )
   end
 
-  let(:updated_dependencies) do
-    [Dependabot::Dependency.new(
-      name: dependency.name,
-      package_manager: dependency.package_manager,
-      previous_requirements: [dependency.requirements.first],
-      previous_version: dependency.version,
-      version: "2.2.1",
-      requirements: [dependency.requirements.first.merge({ requirement: "~> 2.2.1" })]
-    )]
-  end
-
   # Content is not checked, for sake of readability use dependency files in cases where files before update are needed
   let(:dependency_files) { updated_files }
 

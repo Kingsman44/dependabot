@@ -1,0 +1,190 @@
+# frozen_string_literal: true
+
+describe Gitlab::MergeRequest::CreateFromChange, :integration do
+  subject(:created_mr) { described_class.call(project: project, config_entry: config_entry, change: change, run: run) }
+
+  let(:project) { create(:project, jobs_enabled: false, forked_from_id: 123) }
+  let(:update_job) { create(:update_job, project: project, package_ecosystem: "bundler", directory: "/") }
+  let(:run) { create(:update_run, :running, job: update_job) }
+  let(:payload) { normalizer.deep_kebab_to_snake(JSON.parse(fixture_path.read).fetch("data")) }
+  let(:fixture_path) { Rails.root.join("spec/fixtures/updater/callbacks/create_pull_request.json") }
+  let(:change) { Gitlab::MergeRequest::Change.new(payload: payload, run: run) }
+  let(:normalizer) { Object.new.extend(Internal::Helpers::PayloadNormalizer) }
+  let(:config_entry) do
+    {
+      package_ecosystem: "bundler", package_manager: "bundler", name: "main", directory: "/", branch: "main",
+      auto_approve: true, auto_merge: { squash: false }, unsubscribe_from_mr: true, custom_labels: ["dependency"],
+      assignees: ["john_doe"], reviewers: ["john_smith"], approvers: ["jane_smith"], milestone: "0.0.1",
+      branch_name_separator: "-", branch_name_prefix: "deps", branch_name_max_length: 50,
+      commit_message_options: { prefix: "dep" }, author_details: { name: "Dependabot" }, fork: true
+    }
+  end
+  let(:pr_creator) { instance_double(Dependabot::PullRequestCreator, gitlab_creator: gitlab_creator) }
+  let(:gitlab_creator) do
+    instance_double(
+      Dependabot::PullRequestCreator::Gitlab,
+      create: gitlab_mr,
+      branch_name: branch_name,
+      commit_message: change.commit_message
+    )
+  end
+  let(:gitlab_mr) { Gitlab::ObjectifiedHash.new(id: mr_id, iid: mr_iid, web_url: "mr-url", project_id: project.id) }
+  let(:mr_id) { Faker::Number.unique.number(digits: 10) }
+  let(:mr_iid) { Faker::Number.unique.number(digits: 5) }
+  let(:branch_name) { "dependabot-bundler-rails-7.1.0" }
+  let(:closed_merge_requests) { [] }
+  let(:gitlab) do
+    instance_double(
+      Gitlab::Client, merge_requests: closed_merge_requests, approve_merge_request: true, accept_merge_request: true,
+                      unsubscribe_from_merge_request: true
+    )
+  end
+  let(:upstream_creator_args) do
+    {
+      base_commit: change.base_commit_sha,
+      dependencies: all(be_a(Dependabot::Dependency)),
+      files: all(be_a(Dependabot::DependencyFile)),
+      credentials: all(be_a(Dependabot::Credential))
+    }
+  end
+  let(:creation_metadata) do
+    {
+      custom_labels: ["dependency"], branch_name_separator: "-", branch_name_prefix: "deps",
+      branch_name_max_length: 50, label_language: true, assignees: [1],
+      reviewers: { reviewers: [2], approvers: [3] }, milestone: 4, automerge_candidate: true,
+      commit_message_options: { prefix: "dep" }, author_details: { name: "Dependabot" },
+      provider_metadata: { target_project_id: 123 }
+    }
+  end
+
+  before do
+    allow(Vulnerability).to receive(:active_vulnerability).and_return([])
+    allow(Dependabot::PullRequestCreator).to receive(:new).and_return(pr_creator)
+    allow(Gitlab::ClientWithRetry).to receive(:current).and_return(gitlab)
+    allow(Gitlab::UserFinder).to receive(:find).with(["john_doe"]).and_return([1])
+    allow(Gitlab::UserFinder).to receive(:find).with(["john_smith"]).and_return([2])
+    allow(Gitlab::UserFinder).to receive(:find).with(["jane_smith"]).and_return([3])
+    allow(Gitlab::MilestoneFinder).to receive(:find).with(project, "0.0.1").and_return(4)
+    allow(Gitlab::LabelCreator).to receive(:call).and_return("severity:high")
+    allow(gitlab).to receive(:update_merge_request)
+  end
+
+  it "delegates merge request creation to upstream creator" do
+    created_mr
+
+    expect(Dependabot::PullRequestCreator).to have_received(:new).with(hash_including(upstream_creator_args))
+    expect(gitlab_creator).to have_received(:create)
+  end
+
+  it "checks GitLab for closed merge requests" do
+    created_mr
+
+    expect(gitlab).to have_received(:merge_requests).with(
+      123,
+      source_branch: branch_name,
+      target_branch: "main",
+      state: "closed"
+    )
+  end
+
+  context "with a closed merge request in GitLab" do
+    let(:closed_merge_requests) { [Gitlab::ObjectifiedHash.new(iid: mr_iid)] }
+
+    it "skips merge request creation" do
+      expect(created_mr).to be_nil
+      expect(gitlab_creator).not_to have_received(:create)
+    end
+  end
+
+  context "with normalized callback payload" do
+    it "passes dependency versions and requirements to upstream creator" do
+      created_mr
+
+      expect(Dependabot::PullRequestCreator).to have_received(:new).with(
+        hash_including(dependencies: [have_attributes(previous_version: "7.0.0")])
+      )
+    end
+  end
+
+  context "with mapped package manager" do
+    let(:config_entry) { super().merge(package_ecosystem: "npm", package_manager: "npm_and_yarn") }
+
+    it "passes package manager to upstream dependency" do
+      created_mr
+
+      expect(Dependabot::PullRequestCreator).to have_received(:new).with(
+        hash_including(dependencies: [have_attributes(package_manager: "npm_and_yarn")])
+      )
+    end
+  end
+
+  it "passes supported merge request metadata to upstream creation", :aggregate_failures do
+    created_mr
+
+    expect(Dependabot::PullRequestCreator).to have_received(:new).with(hash_including(creation_metadata))
+    expect(gitlab).not_to have_received(:update_merge_request)
+  end
+
+  it "persists merge request metadata and records the run", :aggregate_failures do
+    expect(created_mr).to have_attributes(
+      iid: mr_iid, main_dependency: "rails", branch: branch_name, auto_merge: true, squash: true, config_name: "main"
+    )
+    expect(created_mr.dependency_changes).to eq(change.dependencies)
+    expect(run.reload.merge_requests).to include(created_mr)
+  end
+
+  it "uses the upstream callback message payload with the command footer" do
+    created_mr
+
+    expect(Dependabot::PullRequestCreator).to have_received(:new).with(
+      hash_including(
+        message: have_attributes(
+          commit_message: change.commit_message,
+          pr_name: change.pr_title,
+          pr_message: include(change.pr_body, "Dependabot commands")
+        )
+      )
+    )
+  end
+
+  it "approves when configured" do
+    created_mr
+
+    expect(gitlab).to have_received(:approve_merge_request).with(project.id.to_s, mr_iid)
+  end
+
+  it "accepts and unsubscribes when configured", :aggregate_failures do
+    created_mr
+
+    expect(gitlab).to have_received(:accept_merge_request).with(
+      project.id.to_s, mr_iid, merge_when_pipeline_succeeds: true, squash: false
+    )
+    expect(gitlab).to have_received(:unsubscribe_from_merge_request).with(project.id.to_s, mr_iid)
+  end
+
+  context "with vulnerabilities fixed by the update" do
+    let!(:vulnerability) do
+      create(
+        :vulnerability,
+        package: "rails",
+        advisory_ecosystem: "RUBYGEMS",
+        vulnerable_version_range: [">= 7.0.0, < 7.1.0"],
+        first_patched_version: [">= 7.1.0"]
+      )
+    end
+
+    before do
+      allow(Vulnerability).to receive(:active_vulnerability)
+        .with(advisory_ecosystem: "RUBYGEMS", package: "rails")
+        .and_return([vulnerability])
+    end
+
+    it "passes and persists vulnerability metadata", :aggregate_failures do
+      expect(created_mr.vulnerabilities).to include(vulnerability)
+      expect(Dependabot::PullRequestCreator).to have_received(:new).with(
+        hash_including(vulnerabilities_fixed: hash_including("rails" => [hash_including("severity" => "HIGH")]))
+      )
+      expect(gitlab).to have_received(:update_merge_request).with(project.id.to_s, mr_iid, add_labels: "severity:high")
+    end
+  end
+end
