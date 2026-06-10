@@ -74,6 +74,24 @@ describe "rake" do # rubocop:disable RSpec/DescribeClass
         config_name: config_name
       )
     end
+
+    context "without directory" do
+      let(:directory) { nil }
+      let(:task_name) { "dependabot:update" }
+
+      it "runs standalone update by config name" do
+        task.invoke(project_name, package_ecosystem, directory, config_name)
+
+        expect(Container::Orchestrator).to have_received(:call).with(
+          run_id: 1,
+          job_token: "job-token",
+          project_name: project_name,
+          package_ecosystem: package_ecosystem,
+          directory: nil,
+          config_name: config_name
+        )
+      end
+    end
   end
 
   describe "dependabot:remove", :integration do
