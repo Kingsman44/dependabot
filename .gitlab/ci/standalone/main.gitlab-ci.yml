@@ -43,7 +43,7 @@ yarn:
 
 gradle:
   variables:
-    DIRECTORY: "*"
+    CONFIG_ENTRY_NAME: "java"
   rules:
     - when: always
 
@@ -80,5 +80,11 @@ terraform:
 uv:
   variables:
     DIRECTORY: "/uv"
+  rules:
+    - when: always
+
+nuget:
+  variables:
+    DIRECTORY: "/nuget"
   rules:
     - when: always
