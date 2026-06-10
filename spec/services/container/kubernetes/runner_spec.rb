@@ -5,8 +5,8 @@ describe Container::Kubernetes::Runner do
     let(:runner) do
       described_class.new(
         package_ecosystem: package_ecosystem,
-        task_name: task_name,
-        task_args: task_args,
+        command: command,
+        env_vars: env_vars,
         project_name: project_name
       )
     end
@@ -15,12 +15,18 @@ describe Container::Kubernetes::Runner do
     let(:sha) { "123" }
     let(:project_name) { "project-name" }
     let(:package_ecosystem) { "bundler" }
-    let(:directory) { "/directory" }
     let(:namespace) { "namespace" }
     let(:updater_template_path) { "/updater-template.yaml" }
     let(:result) { "Succeeded" }
-    let(:task_name) { "update" }
-    let(:task_args) { [project_name, package_ecosystem, directory] }
+    let(:command) { "update_files" }
+    let(:env_vars) do
+      {
+        "DEPENDABOT_JOB_ID" => "123",
+        "DEPENDABOT_JOB_TOKEN" => "job-token",
+        "DEPENDABOT_API_URL" => "http://localhost:3000/api/internal",
+        "DEPENDABOT_JOB_PATH" => "/tmp/dependabot/job.json"
+      }
+    end
 
     let(:env) do
       {
@@ -52,9 +58,26 @@ describe Container::Kubernetes::Runner do
           containers:
             - image: image/%<package_ecosystem>s
               args:
-                - "rake"
-                - "%<rake_task>s"
+                - "%<command>s"
+              env:
+                - name: DEPENDABOT_JOB_ID
+                  value: "%<job_id>s"
+                - name: DEPENDABOT_JOB_TOKEN
+                  value: "%<job_token>s"
+                - name: DEPENDABOT_API_URL
+                  value: "%<api_url>s"
+                - name: DEPENDABOT_JOB_PATH
+                  value: "%<job_path>s"
       YML
+    end
+
+    let(:updater_env) do
+      [
+        { name: "DEPENDABOT_JOB_ID", value: "123" },
+        { name: "DEPENDABOT_JOB_TOKEN", value: "job-token" },
+        { name: "DEPENDABOT_API_URL", value: "http://localhost:3000/api/internal" },
+        { name: "DEPENDABOT_JOB_PATH", value: "/tmp/dependabot/job.json" }
+      ]
     end
 
     let(:pod_hash) do
@@ -64,14 +87,7 @@ describe Container::Kubernetes::Runner do
           namespace: namespace,
           labels: { package_ecosystem: package_ecosystem, project_name: project_name }
         },
-        spec: {
-          containers: [
-            {
-              image: "image/#{package_ecosystem}",
-              args: ["rake", "dependabot:#{task_name}[#{project_name},#{package_ecosystem},#{directory}]"]
-            }
-          ]
-        }
+        spec: { containers: [{ image: "image/#{package_ecosystem}", args: [command], env: updater_env }] }
       }
     end
 
@@ -101,6 +117,28 @@ describe Container::Kubernetes::Runner do
       end
     end
 
+    it "filters job token from sanitized pod template" do
+      expect(runner.send(:sanitized_updater_template)).to include("value: \"[FILTERED]\"")
+      expect(runner.send(:sanitized_updater_template)).not_to include("job-token")
+    end
+
+    context "with updater log output" do
+      before do
+        allow(client).to receive(:get_pod_log)
+          .with(pod_name, namespace, container: "updater")
+          .and_return("2026/06/10 07:12:27 INFO <job_1> Starting job processing\n")
+        allow($stdout).to receive(:print)
+      end
+
+      it "formats fetched updater logs" do
+        runner.call
+
+        expect($stdout).to have_received(:print).with(
+          satisfy { |message| message.include?("Starting job processing") && message.exclude?("<job_1>") }
+        )
+      end
+    end
+
     context "with unsuccessful update", :aggregate_failures do
       let(:result) { "Failed" }
 
@@ -127,8 +165,6 @@ describe Container::Kubernetes::Runner do
 
     context "with too long project name (64+ characters)" do
       let(:project_name) { "infra/aws-1234567890123456789012345/aws-1234567890123456789012345-terraform" }
-
-      # label must be no more than 63 characters
       let(:truncated_project_name) { "infra_aws-1234567890123456789012345_aws-12345678901234567890123" }
 
       let(:pod_hash) do
@@ -138,14 +174,7 @@ describe Container::Kubernetes::Runner do
             namespace: namespace,
             labels: { package_ecosystem: package_ecosystem, project_name: truncated_project_name }
           },
-          spec: {
-            containers: [
-              {
-                image: "image/#{package_ecosystem}",
-                args: ["rake", "dependabot:#{task_name}[#{project_name},#{package_ecosystem},#{directory}]"]
-              }
-            ]
-          }
+          spec: { containers: [{ image: "image/#{package_ecosystem}", args: [command], env: updater_env }] }
         }
       end
 
@@ -170,8 +199,8 @@ describe Container::Kubernetes::Runner do
       let(:runner) do
         described_class.new(
           package_ecosystem: package_ecosystem,
-          task_name: task_name,
-          task_args: task_args,
+          command: command,
+          env_vars: env_vars,
           project_name: project_name,
           proxy_config: proxy_config
         )
@@ -191,9 +220,16 @@ describe Container::Kubernetes::Runner do
               - name: updater
                 image: image/%<package_ecosystem>s
                 args:
-                  - "rake"
-                  - "%<rake_task>s"
+                  - "%<command>s"
                 env:
+                  - name: DEPENDABOT_JOB_ID
+                    value: "%<job_id>s"
+                  - name: DEPENDABOT_JOB_TOKEN
+                    value: "%<job_token>s"
+                  - name: DEPENDABOT_API_URL
+                    value: "%<api_url>s"
+                  - name: DEPENDABOT_JOB_PATH
+                    value: "%<job_path>s"
                   - name: http_proxy
                     value: "http://localhost:1080"
                   - name: PROXY_CA_CERT
@@ -220,8 +256,9 @@ describe Container::Kubernetes::Runner do
               {
                 name: "updater",
                 image: "image/#{package_ecosystem}",
-                args: ["rake", "dependabot:#{task_name}[#{project_name},#{package_ecosystem},#{directory}]"],
+                args: [command],
                 env: [
+                  *updater_env,
                   { name: "http_proxy", value: "http://localhost:1080" },
                   { name: "PROXY_CA_CERT", value: Base64.strict_encode64("test-ca-cert") },
                   { name: "SETTINGS__GITHUB_ACCESS_TOKEN_CONFIGURED", value: github_access_token_configured }
@@ -230,9 +267,7 @@ describe Container::Kubernetes::Runner do
               {
                 name: "proxy",
                 image: proxy_image,
-                env: [
-                  { name: "PROXY_CONFIG", value: Base64.strict_encode64('{"all_credentials":[]}') }
-                ]
+                env: [{ name: "PROXY_CONFIG", value: Base64.strict_encode64('{"all_credentials":[]}') }]
               }
             ]
           }
