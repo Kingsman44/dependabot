@@ -1,18 +1,27 @@
 # frozen_string_literal: true
 
 module Container
-  # Container runner class responsible for executing task in a container
-  #
+  # Container runner class responsible for executing updater commands.
   class Orchestrator < ApplicationService
     include ServiceModeConcern
 
-    def initialize(project_name:, package_ecosystem:, task_name:, task_args:, directory: nil, config_name: nil)
+    DEFAULT_JOB_PATH = "/tmp/dependabot/job.json"
+
+    def initialize(
+      run_id:,
+      package_ecosystem:,
+      project_name:,
+      directory: nil,
+      config_name: nil,
+      job_token: nil
+    )
+      @run_id = run_id
       @project_name = project_name
       @package_ecosystem = package_ecosystem
-      @task_name = task_name
-      @task_args = task_args
+      @command = "update_files"
       @directory = directory
       @config_name = config_name
+      @job_token = job_token
     end
 
     def call
@@ -21,7 +30,7 @@ module Container
 
     private
 
-    attr_reader :project_name, :package_ecosystem, :task_name, :task_args, :directory, :config_name
+    attr_reader :run_id, :project_name, :package_ecosystem, :command, :directory, :config_name
 
     delegate :credential_proxy_enabled?, to: UpdaterConfig
 
@@ -32,9 +41,32 @@ module Container
       @base_args ||= {
         project_name: project_name,
         package_ecosystem: package_ecosystem,
-        task_name: task_name,
-        task_args: task_args
+        command: command,
+        env_vars: env_vars
       }
+    end
+
+    # Standalone job-json environment variables
+    #
+    # @return [Hash]
+    def env_vars
+      {
+        "DEPENDABOT_JOB_ID" => run_id.to_s,
+        "DEPENDABOT_JOB_TOKEN" => job_token,
+        "DEPENDABOT_API_URL" => internal_api_url,
+        "DEPENDABOT_JOB_PATH" => DEFAULT_JOB_PATH,
+        "STANDALONE_PROJECT_NAME" => project_name,
+        "STANDALONE_PACKAGE_ECOSYSTEM" => package_ecosystem,
+        "STANDALONE_DIRECTORY" => directory,
+        "STANDALONE_CONFIG_NAME" => config_name
+      }.compact
+    end
+
+    # Job token for callback authentication
+    #
+    # @return [String, nil]
+    def job_token
+      @job_token || run&.job_token
     end
 
     # Project configuration
@@ -49,6 +81,13 @@ module Container
     # @return [nil]
     def gitlab_access_token
       nil # project specific tokens are not supported in standalone mode
+    end
+
+    # In standalone a sidecar "web" service is always started alongside updater
+    #
+    # @return [String]
+    def internal_api_url
+      "http://web:3000/api/internal"
     end
 
     # Proxy config from project credentials and registries

@@ -1,519 +1,709 @@
 # Current Updater Flow
 
-This page maps how the current application runs dependency updates and applies GitLab-specific merge request behavior.
-Unlike the upstream updater flow, this repository orchestrates Dependabot library components itself, then calls GitLab
-through local service objects.
+This page maps how the current upstream-compatible dependency update architecture runs updates and applies
+GitLab-specific merge request behavior. It replaces the legacy in-process `dependabot-core` orchestration with the
+upstream updater container flow: Rails creates a run, the updater image executes `bin/run update_files`, and upstream
+callbacks drive all durable results through the internal API.
+
+Compared with [Legacy Updater Flow](legacy-updater-flow.md), Rails no longer fetches files, parses dependencies, runs
+package-manager checkers, or updates dependency files itself. Those steps now happen inside the ecosystem updater image
+using upstream `dependabot-core` commands and job-json shape.
 
 ## Implementation Layers
 
-| Layer | Main components | Purpose |
-|---|---|---|
-| Triggering | `UpdateRunnerJob`, rake tasks, `Job::Triggers::*` | Start scheduled, standalone, ad hoc, and MR-recreate update runs. |
-| Container orchestration | `Container::Orchestrator`, `Container::Compose::Runner`, `Container::Rake::Runner` | Run update tasks inside ecosystem-specific updater environments. |
-| Dependabot adapter | `Dependabot::Update::Runner`, `Files::*`, `Update::Checker` | Fetch files, parse dependencies, evaluate rules, check versions, update files. |
-| GitLab integration | `Dependabot::MergeRequest::CreateService`, `Gitlab::MergeRequest::Creator` | Create, update, rebase, approve, auto-merge, and persist GitLab merge requests. |
-| Run persistence | `Update::Run`, `Update::Failure`, `Update::LogEntry`, `MergeRequest` | Store run status, errors, logs, and MR associations. |
+| Layer                        | Main components                                                                                                                                         | Purpose                                                                                                                                        |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Triggering                   | `DynamicJobSchedulerJob`, `UpdateRunnerJob`, `Mr::UpdateJob`, `Mr::RecreateJob`, rake tasks                                                             | Start scheduled, targeted refresh, standalone, and MR recreation runs.                                                                         |
+| Run identity and persistence | `Update::Run`, `Update::Job`, `Updater::RunStore`                                                                                                       | Create runs, persist run-scoped callback tokens, verify callbacks, store failures, warnings, metadata, dependency list data, and final status. |
+| Container orchestration      | `Container::Orchestrator`, `Container::Compose::Runner`, `Container::Kubernetes::Runner`                                                                | Launch the selected ecosystem updater with upstream environment variables and the `update_files` command.                                      |
+| Job JSON bridge              | `kube/dependabot-entrypoint`, `dependabot:build_job_json`, `Dependabot::Job::JsonWriter`, `Dependabot::Job::Context::*`, `Dependabot::Job::JsonBuilder` | Build upstream-shaped `job.json` inside the updater container from Rails DB state or standalone env state.                                     |
+| Upstream updater             | `bin/run update_files`, `FileFetcherCommand`, `UpdateFilesCommand`, `Dependabot::Updater::Operations::*`                                                | Fetch dependency files, build dependency snapshot, select update operation, create/update/close dependency pull requests, and emit callbacks.  |
+| Internal callback API        | `Internal::API`, `Internal::UpdateJobs`, `Internal::Concerns::JobTokenAuth`, `Updater::Callbacks::*`                                                    | Receive upstream callbacks, authenticate them with per-run bearer token, and translate payloads into app persistence or GitLab actions.        |
+| GitLab integration           | `Gitlab::MergeRequest::CreateFromChange`, `UpdateFromChange`, `Close`, `PullRequestContext`, `VulnerabilityContext`                                     | Create, update, close, approve, auto-merge, unsubscribe, label, and persist GitLab merge requests from upstream dependency-change payloads.    |
+| Post-update hooks            | `PostUpdateHooksJob`, `Updater::PostUpdate::*`                                                                                                          | Run GitLab-only cleanup/issue hooks after final callback. Current branch has service classes present but hook bodies are still TODO stubs.     |
 
 ## Scheduled Service-Mode Flow
 
-Scheduled updates start in Rails, create an `Update::Run`, then launch an updater container. The container re-enters the
-application through a rake task and executes one configured update job.
+Scheduled service-mode updates start in Rails, create a persisted `Update::Run`, mint a per-run token, then launch an
+upstream updater container. The container calls back to the Rails internal API while it runs.
 
 ```text
-Scheduler / API / JobsController
+DynamicJobSchedulerJob.perform(project_id = nil)
+  |
+  +--> schedulable Update::Job rows:
+  |      enabled project + enabled job + next_run_at <= now
+  |      ordered by next_run_at, locked with FOR UPDATE SKIP LOCKED
   |
   v
-UpdateRunnerJob.perform(update_job_id)
+schedule_job(update_job)
+  |
+  +--> UpdateRunnerJob.perform_later(update_job.id)
+  +--> Updater::GroupedRefreshScheduler.call(update_job: update_job)
+  |      |
+  |      +--> for each open grouped MR:
+  |             UpdateRunnerJob.perform_later(
+  |               update_job.id,
+  |               dependency_names: mr.dependency_names,
+  |               dependency_group_to_refresh: mr.dependency_group_name
+  |             )
+  |
+  +--> update last_scheduled_at and next_run_at
+```
+
+`UpdateRunnerJob` owns the run lifecycle around the container call:
+
+```text
+UpdateRunnerJob.perform(update_job_id, dependency_names:, dependency_group_to_refresh:, security_updates_only:, ignore_rules:)
   |
   +--> good_job concurrency key: update_job:<id>
-  +--> create Update::Run(status: running)
   +--> run_within_context(job: dep-update, project, ecosystem, directory)
   |
   v
-Container::Orchestrator.call(..., task_name: "update", task_args: [update_run.id])
+run_update
   |
-  +--> fetch project configuration for credential proxy context
-  +--> collect allowed registry credentials when proxy enabled
-  |
-  v
-Container::Compose::Runner
-  |
-  +--> build updater service from compose template
-  +--> choose ecosystem image from updater_image_pattern
-  +--> inject Rails/updater environment
-  +--> run: docker compose run updater bundle exec rake dependabot:update[run_id]
-  +--> teardown compose project when configured
-```
-
-Inside the updater container, `dependabot:update[run_id]` resolves the persisted run and prepends service-mode behavior:
-
-```text
-dependabot:update[run_id]
-  |
-  v
-Job::Triggers::DependencyUpdate.call(run_id)
-  |
-  +--> ServiceMode::DependencyUpdate#call
+  +--> run = update_job.runs.create!(
+  |      status: Update::Run::RUNNING,
+  |      dependency_names: dependency_names,
+  |      dependency_group_to_refresh: dependency_group_to_refresh,
+  |      ignore_rules: ignore_rules,
+  |      security_updates_only: security_updates_only
+  |    )
   |      |
-  |      +--> load Update::Run.includes(job: :project)
-  |      +--> resolve config entry from project.configuration
-  |      +--> run_update(config_entry, run_id)
-  |      +--> validate_errors!
-  |      +--> ensure save_execution_details
+  |      +--> creates persisted Update::Run(status: running, created_at, run options)
+  |      +--> before_create generates encrypted Update::Run#job_token
   |
   v
-Dependabot::Update::Runner.call(project_name:, config_entry:, run_id:)
+Container::Orchestrator.call(
+  run: run,
+  project: update_job.project,
+  package_ecosystem: update_job.package_ecosystem,
+  directory: update_job.directory,
+  config_name: update_job.name,
+  command: "update_files"
+)
 ```
 
-## Standalone And Ad Hoc Variants
+`UpdateRunnerJob` blocks until the container backend returns. If the updater exits without a final
+`mark_as_processed` callback, the job records a `system_failure` through `Update::Run#fail_with_error!` and raises
+`Container::Failure`.
 
-Standalone mode can either execute directly when the current component is `updater`, or shell out to the same container
-orchestrator used by service mode.
+## Container Orchestration Flow
+
+`Container::Orchestrator` prepares the environment expected by upstream `dependabot-core` and dispatches to the
+configured runner backend.
 
 ```text
-standalone rake dependabot:update[project, ecosystem, directory, config_name]
+Container::Orchestrator#call
   |
-  +--> app component == updater?
+  +--> AppConfig.standalone?
   |      |
-  |      +--> yes: Job::Triggers::DependencyUpdate.call(project, ecosystem, directory, config_name)
-  |      +--> no: Container::Orchestrator.call(task_name: "update", task_args: [...])
-```
-
-Single-dependency updates use the same core runner, with dependency filtering and optional rule bypass:
-
-```text
-dependabot:update_single_dependency[dependency, project, ecosystem, directory, force_recreate, ignore_rules]
+  |      +--> yes: Compose::Runner.call(...)
   |
-  v
-Job::Triggers::SingleDependencyUpdate
-  |
-  +--> find matching configuration entries
-  +--> for each config entry:
+  +--> UpdaterConfig.deploy_mode
          |
-         +--> Dependabot::Update::Runner.call(
-               dependency_name: dependency,
-               force_recreate: force_recreate,
-               ignore_rules: ignore_rules
-             )
+         +--> k8s     -> Container::Kubernetes::Runner.call(...)
+         +--> compose -> Container::Compose::Runner.call(...)
 ```
 
-Merge request recreation is command-driven and updates an existing GitLab MR rather than creating a new one:
+Base arguments passed to every backend:
 
 ```text
-dependabot:recreate_mr[project, mr_iid, discussion_id]
-  |
-  v
-Job::Triggers::MergeRequestRecreate
-  |
-  v
-Dependabot::MergeRequest::RecreateService
-  |
-  +--> load persisted MergeRequest
-  +--> fetch files and parse only the MR's main dependency
-  +--> run Update::Checker with ignore rules bypassed
-  +--> verify target version still matches existing MR
-  +--> Dependabot::PullRequestUpdater#update
-  +--> optionally reply to and resolve the GitLab discussion
+project_name: project.name or standalone project_name
+package_ecosystem: update_job.package_ecosystem
+command: "update_files"
+env_vars:
+  DEPENDABOT_JOB_ID    = run.id (service mode) or current (unpersisted standalone)
+  DEPENDABOT_JOB_TOKEN = run.job_token
+  DEPENDABOT_API_URL   = AppConfig.internal_api_url
+  DEPENDABOT_JOB_PATH  = /tmp/dependabot/job.json
 ```
 
-## Runner Setup
+In service mode, `DEPENDABOT_API_URL` points at the configured Rails internal API URL. In standalone mode,
+`AppConfig.internal_api_url` points at the already-running standalone Rails server internal API URL.
 
-`Dependabot::Update::Runner` is the current implementation's main dependency-update entrypoint. It extends
-`Dependabot::Update::Base`, which prepares Dependabot runtime state and shared helpers.
+Standalone runs add job-json lookup variables:
 
 ```text
-Dependabot::Update::Base.call(run_id:, project_name:, ...)
-  |
-  +--> RequestStore[:update_run_id] = run_id
-  +--> ENV["DEPENDABOT_JOB_ID"] = run_id or random UUID
-  +--> ENV["DEPENDABOT_REPO_CONTENTS_PATH"] = tmp/repo-contents/<project>
-  +--> RequestStore[:repo_contents_path] = same path
-  +--> enable beta ecosystems experiment
-  |
-  v
-Dependabot::Update::Runner#call
-  |
-  +--> fetch_gitlab_project
-  +--> fetch_vulnerabilities when config entry is security-only
-  +--> update
-  +--> ensure local repo contents are removed
-  |
-  v
-ensure Base.reset_environment!
+STANDALONE_PROJECT_NAME
+STANDALONE_PACKAGE_ECOSYSTEM
+STANDALONE_DIRECTORY
+STANDALONE_CONFIG_NAME
 ```
 
-In service mode, `Dependabot::Update::ServiceMode::Runner` is prepended through `ServiceModeConcern`:
+When the credential proxy is enabled, the orchestrator also resolves project credentials and allowed registry secrets
+for the current package ecosystem, directory, and config entry name. Compose and Kubernetes runners receive proxy
+configuration; Compose also receives the list of secret env vars to strip from the updater container.
+
+## Container Entrypoint And Job JSON Flow
+
+The ecosystem image entrypoint runs repository-owned code first, writes upstream `job.json`, then hands off to the
+upstream updater command.
 
 ```text
-ServiceMode::Runner#call
+kube/dependabot-entrypoint
   |
-  +--> init_gitlab(project)
-  +--> sync persisted configuration when app is not integrated
-  +--> persist_dependency_files from fetched files onto Update::Job
-  +--> super -> Dependabot::Update::Runner#call
+  +--> bundle exec rake dependabot:build_job_json
+  |
+  +--> cd /home/dependabot/dependabot-updater
+  |
+  +--> exec bin/run "$@"       # normally: update_files
 ```
 
-## File Fetch And Parse Flow
+`dependabot:build_job_json` bridges application state to upstream shape:
 
 ```text
-Dependabot::Update::Base#fetcher
+dependabot:build_job_json
   |
-  +--> create_job_json
+  v
+Dependabot::Job::JsonWriter.call
+  |
+  +--> context selected from Rails environment
   |      |
-  |      +--> JobJsonCreator.call(project_name, default_branch, config_entry)
-  |      +--> ENV["DEPENDABOT_JOB_PATH"] = generated job file path
-  |
-  v
-Dependabot::Files::Fetcher.call
-  |
-  +--> build Dependabot::SourceWrapper(repo, branch, directory/directories)
-  +--> build Dependabot::Config::UpdateConfig(exclude_paths)
-  +--> package-manager FileFetcher
-  |
-  +--> plain directory?
+  |      +--> service mode:
+  |      |      Dependabot::Job::Context::Service.new(run_id: DEPENDABOT_JOB_ID)
+  |      |        - loads Update::Run.includes(job: [:project, :merge_requests])
+  |      |        - resolves project.configuration.entry(name, package_ecosystem, directory)
+  |      |        - fetches GitLab credentials with secrets
+  |      |        - fetches vulnerability advisories from Github::Vulnerabilities::LocalStore
+  |      |        - lists open existing ungrouped and grouped MergeRequest rows
   |      |
-  |      +--> clone repo contents
-  |      +--> fetch files for one directory
-  |      +--> return MultiDirFileFetcher(source, commit, [files])
+  |      +--> standalone mode:
+  |             Dependabot::Job::Context::Standalone.new(...) from STANDALONE_* env vars
+  |             - fetches project configuration from GitLab
+  |             - has no existing persisted pull requests
   |
-  +--> glob directory?
-         |
-         +--> clone repo contents
-         +--> expand matching directories under repo path
-         +--> fetch files for every matching directory
-         +--> return MultiDirFileFetcher(source, commit, files_by_directory)
+  +--> Dependabot::Job::JsonBuilder.call(context: context)
+  |
+  +--> write JSON.pretty_generate({ "credentials" => ..., "job" => ... }) to DEPENDABOT_JOB_PATH
 ```
 
+If job-json creation fails, `Dependabot::Job::JsonWriter` logs the error and re-raises so the container fails.
+
+`Dependabot::Job::JsonBuilder` maps application configuration to upstream job keys:
+
 ```text
-Dependabot::Update::Base#directories
+config entry
   |
-  v
-Dependabot::Files::Parser.call(multi_dir_file_fetcher:, config_entry:, credentials:)
-  |
-  +--> for each directory's dependency files
-  |      |
-  |      +--> package-manager FileParser
-  |      +--> parse dependencies
-  |      +--> filter by dependency_name for single-dependency/MR-recreate runs
-  |
-  v
-[
-  { name: directory, files: dependency_files, dependencies: parsed_dependencies },
-  ...
-]
+  +--> allowed-updates          from allow rules
+  +--> ignore-conditions        from ignore rules, unless run.ignore_rules?
+  +--> dependency-groups        from groups config
+  +--> credentials              from GitLab credentials + allowed registries
+  +--> package-manager          from internal package manager mapping
+  +--> source                   GitLab repo/directory/directories/branch/API endpoint
+  +--> security-advisories      from vulnerability local store
+  +--> existing-pull-requests   from open ungrouped MergeRequest records
+  +--> existing-group-pull-requests from open grouped MergeRequest records
+  +--> dependencies             from targeted refresh dependency_names
+  +--> dependency-group-to-refresh from grouped refresh or MR recreation
+  +--> updating-a-pull-request  true when dependencies or group refresh are present
 ```
 
-## Dependency Processing Flow
+## Upstream `update_files` Flow
 
-The current runner iterates dependencies one at a time. It does not execute upstream-style grouped update operations in
-the active update path.
+After `job.json` exists, the updater image runs upstream `dependabot-core`. Rails is no longer in the dependency
+fetch/check/update loop; it observes results only through callbacks.
 
 ```text
-Dependabot::Update::Runner#update
+bin/run update_files
   |
-  +--> if single dependency requested and all parsed directories are empty:
+  v
+bin/update_files.rb
+  |
+  +--> FileFetcherCommand#run
   |      |
-  |      +--> raise Dependabot::DependencyNotFound
+  |      +--> read DEPENDABOT_JOB_PATH
+  |      +--> build Dependabot::Job
+  |      +--> clone/fetch repository contents
+  |      +--> fetch dependency files
+  |      +--> capture base_commit_sha
+  |      +--> callback: record_ecosystem_versions
   |
   v
-for each parsed directory
+UpdateFilesCommand#run
   |
-  +--> store actual directory in execution context when config directory was a glob
-  |
-  v
-for each dependency
-  |
-  v
-process_dependency(dependency, files, created_mrs)
-  |
-  +--> execution_context[:dependency] = dependency.name
-  +--> updated_dependency = update_dependency(dependency, files)
-  +--> result = create_dependency_update_mr(updated_dependency, created_mrs)
-  |
-  +--> result == updated-or-created?
+  +--> build update Dependabot::Job
+  +--> DependencySnapshot.create_from_job_definition
+  +--> callback: update_dependency_list
+  +--> callback: record_ecosystem_meta / record_cooldown_meta during operation
+  +--> Dependabot::Updater#run
   |      |
-  |      +--> yes: skip post-update cleanup for this dependency
+  |      +--> choose operation from job shape:
+  |             - GroupUpdateAllVersions for normal version-update jobs
+  |             - RefreshVersionUpdatePullRequest for targeted ungrouped refresh
+  |             - RefreshGroupUpdatePullRequest for targeted grouped refresh
+  |             - CreateSecurityUpdatePullRequest for security-only jobs
+  |             - other upstream refresh/security operations as selected by core
   |
-  +--> no MR created/updated:
-         |
-         +--> VulnerabilityIssueCreation
-         +--> ObsoleteVulnerabilityIssueCleanup
-         +--> ObsoleteMrCleanup
+  +--> callback: mark_as_processed(base_commit_sha)
 ```
 
-## Update Checker Flow
-
-`Dependabot::Update::Checker` wraps upstream package-manager checkers and converts the outcome into an
-`UpdatedDependency` value object.
+For normal version updates, upstream grouped-update behavior runs before ungrouped dependency updates:
 
 ```text
-Update::Checker.call(dependency, dependency_files, config_entry, credentials)
+GroupUpdateAllVersions
   |
-  +--> ignore_rules disabled?
+  +--> configured dependency groups exist?
   |      |
-  |      +--> RuleHandler.allowed?
+  |      +--> yes: attempt each group first
   |             |
-  |             +--> allow security updates when checker.vulnerable?
-  |             +--> evaluate dependency-name and dependency-type allow rules
-  |             +--> skipped if no rule allows dependency
+  |             +--> existing-group-pull-requests contains group?
+  |             |      |
+  |             |      +--> yes: skip normal group creation for that group
+  |             |
+  |             +--> build one grouped DependencyChange
+  |             +--> callback: create_pull_request with dependency-group payload
   |
-  +--> build package-manager UpdateChecker
-  |      |
-  |      +--> ignored_versions from ignore rules
-  |      +--> security_advisories from local vulnerability store for security updates
-  |      +--> requirements_update_strategy from versioning_strategy
-  |      +--> update_cooldown from config entry
-  |      +--> updater_options
-  |
-  +--> completely ignored?
-  |      |
-  |      +--> return UpdatedDependency(state: skipped)
-  |
-  +--> checker.up_to_date?
-  |      |
-  |      +--> return UpdatedDependency(state: up_to_date)
-  |
-  +--> requirements_to_unlock
-  |      |
-  |      +--> :none, :own, :all, or :update_not_possible
-  |
-  +--> update not possible?
-  |      |
-  |      +--> UpdateFailures.add(UpdateImpossible)
-  |      +--> return UpdatedDependency(state: update_impossible)
-  |
-  v
-checker.updated_dependencies(requirements_to_unlock)
-  |
-  v
-Dependabot::Files::Updater.call
-  |
-  +--> package-manager FileUpdater#updated_dependency_files
-  |
-  v
-UpdatedDependency(state: has_updates, updated_dependencies:, updated_files:, vulnerable:, vulnerabilities:)
+  +--> run ungrouped dependency updates for remaining dependencies
+         |
+         +--> package-manager UpdateChecker
+         +--> package-manager FileUpdater
+         +--> build DependencyChange
+         +--> callback: create_pull_request per dependency
 ```
 
-If the checker raises, the error is captured and the method returns `UpdatedDependency(state: error, error:)`.
+Existing grouped MRs are refreshed by separate scheduler-created targeted jobs, not by the normal scheduled group
+creation pass.
 
-## Merge Request Creation And Update Flow
+## Internal Callback API Flow
+
+Every upstream callback targets `DEPENDABOT_API_URL/update_jobs/:job_id/<endpoint>` and includes
+`Authorization: Bearer <DEPENDABOT_JOB_TOKEN>`.
 
 ```text
-create_dependency_update_mr(updated_dependency, created_mrs)
-  |
-  +--> updated_dependency.updates?
-  |      |
-  |      +--> no: return nil
-  |
-  +--> MR limit allows this type?
-  |      |
-  |      +--> no: log limit reached, return limit-reached
+HTTP callback
   |
   v
-Dependabot::MergeRequest::CreateService.call(...)
+Internal::API
   |
-  +--> closed MR exists for target branch/source branch?
+  +--> prefix: /api
+  +--> namespace: /internal
+  +--> mount Internal::UpdateJobs
+  |
+  v
+Internal::Concerns::JobTokenAuth
+  |
+  +--> current_run
   |      |
-  |      +--> yes: log and skip
+  |      +--> service mode: Update::Run.find_by(id: params[:job_id])
+  |      +--> standalone: Updater::RunStore.instance.find(params[:job_id])
+  |      +--> not found -> 404 Run not found
   |
-  +--> dry run?
+  +--> bearer_token = Authorization header
+  +--> current_run.verify_token(bearer_token)
+         |
+         +--> false -> 401 Unauthorized
+```
+
+Authenticated callback routes:
+
+| Endpoint                           | Method     | Handler                                       | Effect                                                                |
+| ---------------------------------- | ---------- | --------------------------------------------- | --------------------------------------------------------------------- |
+| `/create_pull_request`             | POST       | `Updater::Callbacks::CreatePullRequest`       | Create and persist a GitLab MR from an upstream dependency change.    |
+| `/update_pull_request`             | POST/PATCH | `Updater::Callbacks::UpdatePullRequest`       | Update an existing GitLab MR from an upstream dependency change.      |
+| `/close_pull_request`              | POST/PATCH | `Updater::Callbacks::ClosePullRequest`        | Close a matching GitLab MR and remove its branch.                     |
+| `/record_update_job_error`         | POST       | `Updater::Callbacks::RecordError`             | Append an `Update::Failure`.                                          |
+| `/record_update_job_unknown_error` | POST       | `Updater::Callbacks::RecordError`             | Append an unknown-error `Update::Failure`.                            |
+| `/record_update_job_warning`       | POST       | `Updater::Callbacks::RecordWarning`           | Append an `Update::Warning`.                                          |
+| `/record_ecosystem_versions`       | POST       | `Updater::Callbacks::RecordEcosystemVersions` | Store ecosystem version metadata on the run.                          |
+| `/record_ecosystem_meta`           | POST       | `Updater::Callbacks::RecordEcosystemMeta`     | Store ecosystem metadata on the run.                                  |
+| `/record_cooldown_meta`            | POST       | `Updater::Callbacks::RecordCooldownMeta`      | Store cooldown metadata on the run.                                   |
+| `/update_dependency_list`          | POST       | `Updater::Callbacks::UpdateDependencyList`    | Store dependency and dependency-file inventory on the update job.     |
+| `/increment_metric`                | POST       | `Updater::Callbacks::IncrementMetric`         | Route upstream metric callback to Yabeda.                             |
+| `/mark_as_processed`               | PATCH      | `Updater::Callbacks::MarkAsProcessed`         | Finalize run, clear token, enqueue post-update hooks in service mode. |
+| `/blocked_versions`                | GET        | inline handler                                | Return an empty blocked-versions set.                                 |
+| `/create_dependency_submission`    | POST       | inline handler                                | Current branch returns `501 Not implemented`.                         |
+
+Callback payloads are normalized from upstream kebab-case keys to application snake_case keys before services receive
+them.
+
+## Merge Request Callback Flow
+
+Pull request callbacks convert upstream `DependencyChange` payloads into GitLab-specific operations.
+
+```text
+create_pull_request / update_pull_request / close_pull_request callback
+  |
+  v
+Updater::Callbacks::*
+  |
+  +--> change = Gitlab::MergeRequest::Change.new(payload:, run:)
   |      |
-  |      +--> yes: log and skip
+  |      +--> dependencies
+  |      +--> updated_dependency_files
+  |      +--> base_commit_sha
+  |      +--> commit_message, pr_title, pr_body
+  |      +--> dependency_group_name from payload dependency_group.name or run.dependency_group_to_refresh
+  |      +--> main_dependency = group name for grouped changes, first dependency for ungrouped changes
   |
-  +--> create_mr || update_mr
-  +--> approve_mr when configured and needed
-  +--> accept_mr when auto-merge rules allow it
-  +--> return GitLab MR
+  +--> config_entry from run.job.project.configuration
+  |
+  v
+Gitlab::MergeRequest::*FromChange / Close
 ```
 
 ### New GitLab Merge Request
 
 ```text
-Dependabot::MergeRequest::CreateService#create_mr
+Gitlab::MergeRequest::CreateFromChange.call(project:, config_entry:, change:, run:)
+  |
+  +--> dry run?
+  |      |
+  |      +--> yes: skip
+  |
+  +--> closed MR exists for generated source branch + target branch?
+  |      |
+  |      +--> yes: skip
   |
   v
-Gitlab::MergeRequest::Creator#call
+Dependabot::PullRequestCreator
   |
-  +--> Dependabot::PullRequestCreator.new(...).gitlab_creator.create
-  |      |
-  |      +--> source: fetcher.source
-  |      +--> base_commit: fetcher.commit
-  |      +--> dependencies: updated_dependency.updated_dependencies
-  |      +--> files: updated_dependency.updated_files
-  |      +--> provider_metadata: target_project_id for fork updates
-  |      +--> assignees, reviewers, approvers, milestone, labels, commit message options
-  |      +--> vulnerability metadata and optional MR command footer
-  |
-  +--> persist_mr in service/integrated mode
-  +--> add severity labels for vulnerable dependencies
-  +--> close superseded MRs
-  +--> return GitLab MR
-```
-
-Service-mode persistence adds local records and associations:
-
-```text
-ServiceMode::Creator#persist_mr
-  |
-  +--> create MergeRequest row with:
-  |      |
-  |      +--> GitLab id/iid/web_url/branch/target_branch
-  |      +--> package_ecosystem, config_name, directory, dependency_file_dir
-  |      +--> main_dependency, update_from, update_to
-  |      +--> auto_merge, squash, target_project_id
-  |      +--> fixed vulnerabilities
+  +--> source from project/config entry
+  +--> base_commit from change.base_commit_sha
+  +--> dependencies from change.dependencies
+  +--> files from change.updated_dependency_files
+  +--> credentials from project GitLab token
+  +--> vulnerabilities_fixed from Gitlab::MergeRequest::VulnerabilityContext
+  +--> commit message, PR title, PR body from upstream payload
+  +--> assignees, reviewers, approvers, milestone, labels, fork options, squash/auto-merge options
   |
   v
-ServiceMode::CreateService#associate_with_update_run
+gitlab_creator.create
   |
-  +--> RequestStore[:update_run_id]
-  +--> add MR to Update::Run#merge_requests
-  +--> set MergeRequest#update_job_id
+  +--> create MergeRequest record with:
+  |      GitLab id/iid/web_url/project, job, package ecosystem, directory, config name,
+  |      branch, target_branch, commit_message, dependency_file_dir,
+  |      main_dependency, update_from, update_to,
+  |      dependency_group_name, dependency_changes, vulnerabilities, auto_merge, squash
+  |
+  +--> add vulnerability severity labels when needed
+  +--> approve MR when auto_approve is configured
+  +--> accept MR / add to merge train when auto-merge rules allow
+  +--> unsubscribe when configured
+  +--> run.record_pull_request!(merge_request)
 ```
 
-### Existing GitLab Merge Request
+`Gitlab::MergeRequest::CreateFromChange` records the `MergeRequest` on the current run and checks locally persisted
+closed MRs before creating another MR for the same branch/target.
+
+### Existing GitLab Merge Request Update
 
 ```text
-Dependabot::MergeRequest::CreateService#update_mr
+Gitlab::MergeRequest::UpdateFromChange.call(project:, config_entry:, change:, run:)
   |
-  +--> update_mr? false?
+  +--> find open MergeRequest for run.job
   |      |
-  |      +--> log skip reason:
-  |            - rebase strategy none
-  |            - on-failed-pipeline enabled but pipeline did not fail
-  |            - auto rebase only and MR has no conflicts
-  |            - MR already up to date
+  |      +--> grouped change: dependency_group_name matches change.dependency_group_name
+  |      +--> ungrouped change: main_dependency matches change.main_dependency
   |
-  +--> recreate requested or MR has conflicts?
+  +--> Dependabot::PullRequestUpdater#update
   |      |
-  |      +--> yes: Dependabot::PullRequestUpdater#update with updated files
-  |      +--> no: gitlab.rebase_merge_request
+  |      +--> source from project/config entry
+  |      +--> base_commit from change.base_commit_sha
+  |      +--> old_commit from persisted merge_request.commit_message
+  |      +--> pull_request_number = merge_request.iid
+  |      +--> files from change.updated_dependency_files
+  |      +--> provider_metadata target_project_id from persisted MR
+  |
+  +--> update MergeRequest#commit_message
+  +--> update MergeRequest#dependency_changes when payload includes dependency list
+  +--> run.record_pull_request!(merge_request)
 ```
 
-### Approval And Auto-Merge
+### Existing GitLab Merge Request Close
 
 ```text
-approve_mr
+Gitlab::MergeRequest::Close.call(project:, change:, run:)
   |
-  +--> skip unless auto_approve enabled and MR exists
-  +--> skip when existing MR already approved by token user
-  +--> gitlab.approve_merge_request
-```
-
-```text
-accept_mr
-  |
-  +--> skip unless updated_dependency.auto_mergeable?
-  +--> optional auto_merge.delay sleep
-  +--> auto_merge.merge_train?
+  +--> find MergeRequest for run.job
   |      |
-  |      +--> yes: gitlab.add_merge_request_to_merge_train
-  |      +--> no: gitlab.accept_merge_request(merge_when_pipeline_succeeds: true, squash: ...)
+  |      +--> prefer opened MRs, fall back to any state
+  |      +--> grouped change: dependency_group_name matches
+  |      +--> dependency_names payload: sorted dependency_names match
+  |      +--> otherwise: main_dependency matches
+  |
+  +--> already closed?
+  |      |
+  |      +--> yes: return persisted MR
+  |
+  +--> gitlab.update_merge_request(state_event: "close")
+  +--> Gitlab::BranchRemover.call(project.name, merge_request.branch)
+  +--> merge_request.close
 ```
 
-In service mode, `accept_mr` runs only outside integrated mode. Integrated mode defers auto-merge behavior to pipeline
-and webhook handling.
+## Targeted Refresh And MR Recreation Variants
 
-## GitLab-Specific Post-Update Behavior
-
-When no MR is created or updated for a dependency, runner-level cleanup operations execute:
+Single-MR refreshes and MR recreation now enqueue the same upstream container flow with different run options. The old
+`Dependabot::MergeRequest::RecreateService` path is gone.
 
 ```text
-no update MR result
+Mr::UpdateJob.perform(project_name, mr_iid, ecosystem_update:)
   |
-  +--> Dependabot::Update::Operations::VulnerabilityIssueCreation
-  +--> Dependabot::Update::Operations::ObsoleteVulnerabilityIssueCleanup
-  +--> Dependabot::Update::Operations::ObsoleteMrCleanup
+  +--> skip when MR closed, assignee mismatch, or auto-rebase has no conflicts
+  |
+  +--> conflicts?
+  |      |
+  |      +--> no: gitlab.rebase_merge_request(project_name, mr_iid)
+  |      |
+  |      +--> yes: UpdateRunnerJob.perform_later(update_job.id, **refresh_args)
 ```
-
-When a new MR is created, GitLab-specific MR work executes immediately:
 
 ```text
-new GitLab MR created
+Mr::RecreateJob.perform(project_name, mr_iid, discussion_id)
   |
-  +--> persist local MergeRequest record
-  +--> link MR to current Update::Run and Update::Job
-  +--> add vulnerability severity labels when dependency is vulnerable
-  +--> close superseded MRs for same dependency/version context
-  +--> optionally approve MR
-  +--> optionally set auto-merge / merge train
+  +--> reply to discussion that recreation is queued
+  +--> UpdateRunnerJob.perform_later(update_job.id, **refresh_args)
+  +--> reply success/failure to discussion when discussion_id is present
 ```
+
+Refresh arguments:
+
+```text
+refresh_args
+  |
+  +--> dependency_names: mr.dependency_names
+  +--> ignore_rules: true
+  +--> dependency_group_to_refresh: mr.dependency_group_name when grouped MR
+```
+
+`JobJsonBuilder` turns these run options into upstream job fields:
+
+```text
+dependencies = dependency_names
+dependency-group-to-refresh = dependency_group_to_refresh
+updating-a-pull-request = true
+existing-pull-requests / existing-group-pull-requests = currently open persisted MRs
+```
+
+Upstream then selects refresh operations such as `RefreshVersionUpdatePullRequest` or
+`RefreshGroupUpdatePullRequest` instead of normal group/create operations.
+
+## Security Update Variant
+
+```text
+UpdateRunnerJob.perform_later(update_job.id, security_updates_only: true)
+  |
+  +--> run.security_updates_only = true
+  |
+  v
+JobJsonBuilder
+  |
+  +--> security-updates-only = true
+  +--> security-advisories = Github::Vulnerabilities::LocalStore.call(package_ecosystem)
+  |
+  v
+upstream update_files
+  |
+  +--> operation selected by core security-update rules
+  +--> create/update callbacks include vulnerability-fixing dependency changes
+  |
+  v
+Gitlab::MergeRequest::VulnerabilityContext
+  |
+  +--> finds active local vulnerability records for dependency names
+  +--> computes vulnerabilities_fixed for PullRequestCreator
+  +--> drives severity labels and auto-merge decision inputs
+```
+
+## Standalone Flow
+
+Standalone mode uses the same updater container and callback API contract, but the standalone Rails server mounts only
+the internal API and run persistence is in memory.
+
+```text
+rails server -e standalone
+  |
+  +--> routes mount API only at /
+  +--> Internal::API available at /api/internal
+  |
+  v
+standalone rake dependabot:update[project_name, package_ecosystem, directory, config_name]
+  |
+  +--> run_store = Updater::RunStore.instance
+  +--> context = Dependabot::Job::Context::Standalone.new(...)
+  +--> run = run_store.create_run!(update_job: context.update_job)
+  |      |
+  |      +--> creates unpersisted Update::Run
+  |      +--> calls Update::Run#generate_job_token
+  |
+  v
+Container::Orchestrator.call(
+  run: run,
+  project_name: project_name,
+  package_ecosystem: package_ecosystem,
+  directory: directory,
+  config_name: config_name,
+  command: "update_files"
+)
+  |
+  +--> env includes DEPENDABOT_API_URL from AppConfig.internal_api_url
+  +--> env includes DEPENDABOT_JOB_ID=current for the unpersisted run
+  +--> env includes STANDALONE_* fields for job-json context
+  |
+  v
+same container entrypoint -> same upstream update_files -> same callbacks
+  |
+  +--> callbacks mutate the in-memory Update::Run object
+  |
+  v
+on container exit
+  |
+  +--> exit(1) unless run.success?
+  +--> rescue: run.fail_with_error!(error) when not finished
+  +--> ensure: Updater::RunStore.reset!
+```
+
+Standalone single-dependency updates use the same pattern, but create the in-memory run with
+`dependency_names: [dependency_name]` and `ignore_rules` from the rake argument.
+
+Current branch note: `MarkAsProcessed` enqueues `PostUpdateHooksJob` only in service mode. The design document planned
+inline standalone post-hooks, but the current implementation does not run those hooks inline yet.
 
 ## Run Finalization And Failure Flow
 
-Service-mode update tasks always attempt to persist final execution details.
+Upstream is expected to send `mark_as_processed` exactly once after update operations complete.
 
 ```text
-ServiceMode::DependencyUpdate#call ensure save_execution_details
+PATCH /api/internal/update_jobs/:job_id/mark_as_processed
   |
-  +--> failures = UpdateFailures.update_failures
-  +--> impossible_updates = UpdateFailures.update_impossible_failures
+  v
+Updater::Callbacks::MarkAsProcessed.call(run:, payload:)
   |
-  +--> status:
+  +--> run.finished_at present?
   |      |
-  |      +--> failed  when failures exist
-  |      +--> warning when only impossible updates exist
-  |      +--> success otherwise
+  |      +--> yes: no-op
   |
-  +--> update_run.update!(finished_at:, status:)
-  +--> update_run.save_errors!(failures)
-  +--> update_run.save_log_entries!(UpdateLogs.fetch)
-  +--> project.update!(last_update_run_at:, last_run_status:)
+  +--> final_status = run.failures.any? ? failed : success
+  |
+  +--> run.finalize!(
+  |      base_commit_sha: payload.fetch("base_commit_sha"),
+  |      status: final_status
+  |    )
+  |      |
+  |      +--> persist base_commit_sha, status, finished_at
+  |      +--> clear job_token so later callbacks are unauthorized
+  |
+  +--> PostUpdateHooksJob.perform_later(run.id) when service mode
 ```
 
-If the outer Rails job detects that the container failed before the run finalized, it marks the run as failed from the
-worker side:
+Container-level failures are handled outside the callback flow:
+
+```text
+UpdateRunnerJob#run_update after Container::Orchestrator returns
+  |
+  +--> update_run.finished_at present?
+  |      |
+  |      +--> yes: return normally
+  |
+  +--> no final callback:
+         |
+         +--> run.fail_with_error!(Container::Failure("Updater exited without mark_as_processed"))
+         |      |
+         |      +--> record_failure!(error_type: "container_crash", error_details: ...)
+         |      +--> finalize!(status: system_failure, job_token: nil)
+         |
+         +--> raise Container::Failure
+```
 
 ```text
 UpdateRunnerJob#handle_failure(error)
   |
-  +--> update_run.finished_at present?
+  +--> run absent or already finished?
   |      |
   |      +--> yes: re-raise original error without overwriting completed run
   |
-  +--> capture_error(error)
-  +--> update_run_details(status: failed, errors: UpdateFailures.update_failures, logs: [])
-  +--> update_project_details(status: failed)
-  +--> raise Container::Failure
+  +--> run.fail_with_error!(error)
+  +--> raise Container::Failure("Update job failed")
+  |
+  +--> ensure save_worker_logs
+         |
+         +--> UpdateLogs.fetch
+         +--> filter container polling noise
+         +--> update_run.save_log_entries!(logs)
 ```
 
-Checker-level failures do not immediately raise out of the dependency loop. They are captured into the
-`UpdatedDependency` state and/or `UpdateFailures`, allowing the run to finish and persist a complete summary.
+Callback-reported failures do not crash the Rails job by themselves. They append `Update::Failure` rows; final status
+becomes `failed` when `mark_as_processed` sees any failures.
 
-## Current Grouping Note
+## Post-Update Hook Flow
 
-Configuration entries can expose `groups`, and `Dependabot::Update::Base#dependency_groups` can build
-`Dependabot::DependencyGroup` objects. The active current update path shown above still processes dependencies one at a
-time through `Update::Checker` and `MergeRequest::CreateService`; it does not run upstream-style group operations that
-compile multiple dependency updates into one grouped PR.
+In service mode, finalization schedules `PostUpdateHooksJob` after the upstream callback contract is complete.
+
+```text
+PostUpdateHooksJob.perform(run_id)
+  |
+  +--> run = Update::Run.find(run_id)
+  |
+  +--> Updater::PostUpdate::VulnerabilityIssueCreation.call(run: run)
+  +--> Updater::PostUpdate::ObsoleteVulnerabilityIssueCleanup.call(run: run)
+  +--> Updater::PostUpdate::ObsoleteMrCleanup.call(run: run)
+  |
+  +--> each service failure is logged and does not block siblings
+```
+
+Current branch pending work:
+
+```text
+Updater::PostUpdate::VulnerabilityIssueCreation#call
+  |
+  +--> TODO: create GitLab vulnerability issues for vulnerabilities reported by updater callbacks
+
+Updater::PostUpdate::ObsoleteVulnerabilityIssueCleanup#call
+  |
+  +--> TODO: close open vulnerability issues for packages no longer present in latest dependency list
+
+Updater::PostUpdate::ObsoleteMrCleanup#call
+  |
+  +--> TODO: close stale open merge requests superseded by updater create/update/close callbacks
+```
+
+## Callback Ordering Invariants
+
+| Callback                                                           | Expected order                                | Notes                                                                                |
+| ------------------------------------------------------------------ | --------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `record_ecosystem_versions`                                        | After file fetch                              | Stores package-manager/runtime versions when upstream emits them.                    |
+| `update_dependency_list`                                           | Before update operations                      | Persists dependency file inventory to `Update::Job#dependency_files`.                |
+| `record_ecosystem_meta`                                            | During update operation                       | Stores ecosystem metadata on `Update::Run`.                                          |
+| `record_cooldown_meta`                                             | During update operation when cooldown applies | Stores cooldown metadata on `Update::Run`.                                           |
+| `create_pull_request`, `update_pull_request`, `close_pull_request` | Zero or more during operation                 | Apply GitLab MR side effects and associate affected local MR rows with the run.      |
+| `record_update_job_error`, `record_update_job_warning`             | Zero or more, any time                        | Append failures/warnings. Failures affect final run status.                          |
+| `increment_metric`                                                 | Zero or more, any time                        | Metrics only; does not affect run status.                                            |
+| `mark_as_processed`                                                | Last, normally once                           | Finalizes status, stores base commit, clears token, and schedules post-update hooks. |
 
 ## Source Map
 
-| Topic | File |
-|---|---|
-| Scheduled update job | `app/jobs/update_runner_job.rb` |
-| Rake tasks and standalone branching | `lib/tasks/dependabot.rake` |
-| Container dispatch | `app/services/container/orchestrator.rb` |
-| Docker Compose updater execution | `app/services/container/compose/runner.rb` |
-| Test/local rake execution | `app/services/container/rake/runner.rb` |
-| Service-mode trigger/finalization | `app/services/job/triggers/service_mode/dependency_update.rb` |
-| Standalone/container update trigger | `app/services/job/triggers/dependency_update.rb` |
-| Single-dependency trigger | `app/services/job/triggers/single_dependency_update.rb` |
-| MR recreate trigger | `app/services/job/triggers/merge_request_recreate.rb` |
-| MR recreate implementation | `app/services/dependabot/merge_request/recreate_service.rb` |
-| Dependabot runtime setup | `app/services/dependabot/update/base.rb` |
-| Main dependency loop | `app/services/dependabot/update/runner.rb` |
-| Service-mode runner additions | `app/services/dependabot/update/service_mode/runner.rb` |
-| File fetching | `app/services/dependabot/files/fetcher.rb` |
-| File parsing | `app/services/dependabot/files/parser.rb` |
-| File updating | `app/services/dependabot/files/updater.rb` |
-| Allow/ignore rule evaluation | `app/services/dependabot/update/rule_handler.rb` |
-| Version checking and `UpdatedDependency` creation | `app/services/dependabot/update/checker.rb` |
-| Updated dependency state/value object | `app/value_objects/dependabot/updated_dependency.rb` |
-| MR create/update/rebase/approve/auto-merge | `app/services/dependabot/merge_request/create_service.rb` |
-| GitLab MR creation details | `app/services/gitlab/merge_request/creator.rb` |
-| Service-mode MR persistence | `app/services/gitlab/merge_request/service_mode/creator.rb` |
-| Update-run/MR association | `app/services/dependabot/merge_request/service_mode/create_service.rb` |
-| Run persistence helper | `app/helpers/update_run_helper.rb` |
-| Run model | `app/models/update/run.rb` |
-| Merge request model | `app/models/merge_request.rb` |
+| Topic                                        | File                                                                     |
+| -------------------------------------------- | ------------------------------------------------------------------------ |
+| Scheduler                                    | `app/jobs/dynamic_job_scheduler_job.rb`                                  |
+| Main update job                              | `app/jobs/update_runner_job.rb`                                          |
+| MR webhook rebase/recreate decision          | `app/jobs/mr/update_job.rb`                                              |
+| MR recreate command                          | `app/jobs/mr/recreate_job.rb`                                            |
+| Grouped refresh scheduling                   | `app/services/updater/grouped_refresh_scheduler.rb`                      |
+| Standalone run store                         | `app/services/updater/run_store.rb`                                      |
+| Container dispatch                           | `app/services/container/orchestrator.rb`                                 |
+| Runner base                                  | `app/services/container/runner_base.rb`                                  |
+| Compose execution                            | `app/services/container/compose/runner.rb`                               |
+| Kubernetes execution                         | `app/services/container/kubernetes/runner.rb`                            |
+| Container entrypoint                         | `kube/dependabot-entrypoint`                                             |
+| Rake tasks                                   | `lib/tasks/dependabot.rake`                                              |
+| Job-json task                                | `lib/dependabot/updater/job_json_task.rb`                                |
+| Job-json context selection                   | `lib/dependabot/updater/builder_context.rb`                              |
+| Service job-json context                     | `lib/dependabot/updater/builder_context/service_context.rb`              |
+| Standalone job-json context                  | `lib/dependabot/updater/builder_context/standalone_context.rb`           |
+| Updater API client for early job-json errors | `lib/dependabot/updater/api_client.rb`                                   |
+| Job-json builder                             | `app/services/updater/job_json_builder.rb`                               |
+| Internal API root                            | `app/api/internal/api.rb`                                                |
+| Callback API routes                          | `app/api/internal/update_jobs.rb`                                        |
+| Callback token auth                          | `app/api/internal/concerns/job_token_auth.rb`                            |
+| Payload normalization                        | `app/api/internal/helpers/payload_normalizer.rb`                         |
+| Callback handlers                            | `app/services/updater/callbacks/*.rb`                                    |
+| Dependency-change value object               | `app/value_objects/gitlab/merge_request/change.rb`                       |
+| MR creation from upstream change             | `app/services/gitlab/merge_request/create_from_change.rb`                |
+| MR update from upstream change               | `app/services/gitlab/merge_request/update_from_change.rb`                |
+| MR close from upstream change                | `app/services/gitlab/merge_request/close.rb`                             |
+| MR pull request context                      | `app/value_objects/gitlab/merge_request/pull_request_context.rb`         |
+| MR vulnerability context                     | `app/value_objects/gitlab/merge_request/vulnerability_context.rb`        |
+| Post-update job                              | `app/jobs/post_update_hooks_job.rb`                                      |
+| Post-update hook services                    | `app/services/updater/post_update/*.rb`                                  |
+| Upstream behavior reference                  | `docs/diagrams/upstream-updater-instrumentation.md`                      |
+| Legacy behavior reference                    | `docs/diagrams/legacy-updater-flow.md`                                   |
+| Architecture design                          | `docs/development/2026-05-27-upstream-compatible-architecture-design.md` |

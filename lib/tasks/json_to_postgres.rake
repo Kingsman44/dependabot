@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-# rubocop:disable Metrics/BlockLength
 namespace :migration do
   desc "Import JSON data into PostgreSQL (run AFTER upgrading to v4)"
   task :json_to_postgres, %i[input_dir clear_data] => :environment do |_task, args|
@@ -65,4 +64,3 @@ namespace :migration do
     ).import_all
   end
 end
-# rubocop:enable Metrics/BlockLength

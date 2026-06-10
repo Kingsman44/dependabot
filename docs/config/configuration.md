@@ -65,12 +65,6 @@ Following configuration options are currently supported based on deploy mode:
 | `groups`                            | :x:                | :x:                |
 | `multi-ecosystem-groups`            | :x:                | :x:                |
 
-## Ecosystems
-
-::: warning
-`nuget` ecosystem is not supported due to support being removed from `dependabot-omnibus` gem: <https://github.com/dependabot/dependabot-core/pull/12752>
-:::
-
 ## Defaults
 
 Some of the options have default values. Other options without a default value simply do not add additional desired effect.
