@@ -10,6 +10,7 @@
     body: |
       [
         {
-          "message": "test-commit"
+          "message": "test-commit",
+          "author_email": "test@example.com"
         }
       ]

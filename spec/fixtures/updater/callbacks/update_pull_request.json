@@ -1,0 +1,21 @@
+{
+  "data": {
+    "dependency-names": ["rails"],
+    "updated-dependency-files": [
+      {
+        "name": "Gemfile",
+        "content": "source 'https://rubygems.org'\ngem 'rails', '~> 7.1.1'\n",
+        "directory": "/",
+        "type": "file",
+        "support_file": false,
+        "content_encoding": "utf-8",
+        "deleted": false,
+        "operation": "update"
+      }
+    ],
+    "base-commit-sha": "base-sha",
+    "commit-message": "Bump rails",
+    "pr-title": "Bump rails",
+    "pr-body": "Updates rails."
+  }
+}

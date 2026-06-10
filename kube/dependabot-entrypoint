@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+bundle exec rake dependabot:setup_certificates
+bundle exec rake dependabot:build_job_json
+
+export DEPENDABOT_REPO_CONTENTS_PATH="/tmp/dependabot/repo-contents"
+
+cd $DEPENDABOT_HOME/dependabot-updater
+exec bin/run "$@"

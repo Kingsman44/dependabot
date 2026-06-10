@@ -1,0 +1,12 @@
+- name: raw_codeowners
+  request:
+    method: GET
+    url: "/api/v4/projects/{{project_name}}/repository/files/CODEOWNERS/raw?ref=main"
+
+  response:
+    status: 200
+    headers:
+      Content-Type: text/plain
+    body: |
+      Gemfile @codeowner_user
+      Gemfile.lock @codeowner_user
