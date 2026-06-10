@@ -24,11 +24,6 @@ BUNDLED WITH
    2.5.1
 `;
 
-export const codeownersFile = `
-Gemfile @codeowner_user
-Gemfile.lock @codeowner_user
-`;
-
 /*
 reusable dynamic mock definitions
   name: name of the file in spec/fixture/gitlab/mocks/dynamic
@@ -41,7 +36,9 @@ export const mocks = {
       { name: "set_hook" },
       { name: withCodeowners ? "raw_config_codeowners" : "raw_config" }
     ];
-    if (withCodeowners) definitions.push({ name: "user", params: { username: "codeowner_user" } });
+    if (withCodeowners) {
+      definitions.push({ name: "raw_codeowners" }, { name: "user", params: { username: "codeowner_user" } });
+    }
 
     return { projectName, definitions };
   },
