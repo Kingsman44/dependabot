@@ -32,7 +32,7 @@
 include:
   - local: .gitlab/ci/deploy/rules.gitlab-ci.yml
   - local: .gitlab/ci/deploy/jobs.gitlab-ci.yml
-  - component: gitlab.com/components/opentofu/validate-plan-apply@4.6.0
+  - component: gitlab.com/components/opentofu/validate-plan-apply@4.7.0
     inputs:
       root_dir: deploy
       state_name: production
