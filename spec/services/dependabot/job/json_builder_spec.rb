@@ -88,9 +88,9 @@ describe Dependabot::Job::JsonBuilder, :integration do
     { "dependency-name" => "rails", "dependency-version" => "test-0.2.0", "directory" => "/" }
   end
 
-  before do
-    create(:vulnerability, package: "rails")
+  let!(:rails_vulnerability) { create(:vulnerability, package: "rails") }
 
+  before do
     project.configuration.update!(updates: [config_entry], registries: registries)
   end
 
@@ -200,6 +200,17 @@ describe Dependabot::Job::JsonBuilder, :integration do
       "dependency-name" => "rails", "affected-versions" => ["< 1.13.4"],
       "patched-versions" => ["1.13.4"], "unaffected-versions" => []
     )
+  end
+
+  context "when advisory filtering returns a subset" do
+    before do
+      create(:vulnerability, package: "rack")
+      allow(Dependabot::Job::SecurityAdvisoryFilter).to receive(:call).and_return([rails_vulnerability])
+    end
+
+    it "serializes filtered security advisories" do
+      expect(job.fetch("security-advisories")).to contain_exactly(include("dependency-name" => "rails"))
+    end
   end
 
   context "with single pull request refresh" do
