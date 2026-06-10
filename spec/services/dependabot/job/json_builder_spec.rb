@@ -153,12 +153,12 @@ describe Dependabot::Job::JsonBuilder, :integration do
     end
   end
 
-  it "combines source credentials and selected registries at the top level" do
-    expect(payload.fetch("credentials")).to include(
+  it "combines source and selected registry credentials as job metadata" do
+    expect(job.fetch("credentials-metadata")).to include(
       include("type" => "git_source", "host" => URI(AppConfig.gitlab_url).host),
-      include("type" => "npm_registry", "token" => "registry-token")
+      include("type" => "npm_registry", "url" => "https://npm.pkg.github.com")
     )
-    expect(job).not_to have_key("credentials")
+    expect(payload).not_to have_key("credentials")
   end
 
   it "builds actual job JSON from test data that satisfies the updater job schema" do

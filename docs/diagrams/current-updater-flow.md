@@ -163,7 +163,7 @@ Dependabot::Job::JsonWriter.call
   |      |      Dependabot::Job::Context::Service.new(run_id: DEPENDABOT_JOB_ID)
   |      |        - loads Update::Run.includes(job: [:project, :merge_requests])
   |      |        - resolves project.configuration.entry(name, package_ecosystem, directory)
-  |      |        - fetches GitLab credentials with secrets
+  |      |        - fetches GitLab credential metadata
   |      |        - fetches vulnerability advisories from Github::Vulnerabilities::LocalStore
   |      |        - lists open existing ungrouped and grouped MergeRequest rows
   |      |
@@ -174,7 +174,7 @@ Dependabot::Job::JsonWriter.call
   |
   +--> Dependabot::Job::JsonBuilder.call(context: context)
   |
-  +--> write JSON.pretty_generate({ "credentials" => ..., "job" => ... }) to DEPENDABOT_JOB_PATH
+  +--> write JSON.pretty_generate({ "job" => ... }) to DEPENDABOT_JOB_PATH
 ```
 
 If job-json creation fails, `Dependabot::Job::JsonWriter` logs the error and re-raises so the container fails.

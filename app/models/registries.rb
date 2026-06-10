@@ -3,6 +3,7 @@
 class Registries
   # Fields that must use environment variable references
   AUTH_FIELDS = %w[token key password auth_key public_key_fingerprint].freeze
+  METADATA_EXCLUDED_FIELDS = [*AUTH_FIELDS, "username"].freeze
   # The registry field can be plain text (it's a URL)
   REGISTRY_FIELD = "registry"
   SECRET_PATTERN = /\${{([^{}]+)}}/
@@ -39,14 +40,14 @@ class Registries
   # Return registries matching filter
   #
   # @param [String] filter
-  # @param [Boolean] with_secrets include secret fields in returned credentials
+  # @param [Boolean] metadata strip secret fields and usernames from returned credentials
   # @return [Array<Dependabot::Credential>]
-  def select(filter, with_secrets: false)
+  def select(filter, metadata: true)
     registries
       .select { |name, _registry| name.match?(filter) }
       .map do |name, registry|
         cred = registry
-               .reject { |key, _| !with_secrets && [*AUTH_FIELDS, "username"].include?(key) }
+               .reject { |key, _| metadata && METADATA_EXCLUDED_FIELDS.include?(key) }
                .to_h { |key, value| [key, env_value(name, key, value)] }
 
         Dependabot::Credential.new(cred)
@@ -88,7 +89,7 @@ class Registries
   # @param [Object] value
   # @return [Object]
   def env_value(registry_name, key, value)
-    return value unless [*AUTH_FIELDS, "username"].include?(key) && value.match?(SECRET_PATTERN)
+    return value unless METADATA_EXCLUDED_FIELDS.include?(key) && value.match?(SECRET_PATTERN)
 
     env_val = value.scan(SECRET_PATTERN).flatten.reduce(value) do |val, env_key|
       val.gsub("${{#{env_key}}}", ENV[env_key] || "")
