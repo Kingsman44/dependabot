@@ -240,6 +240,9 @@
       changes: *e2e_test_changes
       variables:
         NO_ARM: "true"
+    - <<: *mr-dependabot-omnibus-update
+      variables:
+        NO_ARM: "true"
 
 .rules:build-ecosystem-images:
   rules:
@@ -263,6 +266,9 @@
       variables:
         NO_ARM: "true"
     - <<: *mr-run-all-tests
+      variables:
+        NO_ARM: "true"
+    - <<: *mr-dependabot-omnibus-update
       variables:
         NO_ARM: "true"
 
@@ -384,6 +390,7 @@
       when: never
     - !reference [.rules:build-images, rules]
     - *mr-run-all-tests
+    - *mr-dependabot-omnibus-update
 
 # ---------------------------------------------------------------------------------------------
 # Report stage rules

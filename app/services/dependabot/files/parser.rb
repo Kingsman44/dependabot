@@ -3,63 +3,64 @@
 module Dependabot
   module Files
     class Parser < ApplicationService
-      # @param [Dependabot::MultiDirFileFetcher] multi_dir_file_fetcher
-      # @param [String] repo_contents_path
-      # @param [Hash] config_entry
-      # @param [Array<Hash>] credentials
-      def initialize(multi_dir_file_fetcher:, repo_contents_path:, config_entry:, credentials:, dependency_name: nil)
+      # @param multi_dir_file_fetcher [Dependabot::MultiDirFileFetcher]
+      # @param repo_contents_path [String, nil]
+      # @param config_entry [Hash]
+      # @param credentials [Array<Dependabot::Credential>]
+      def initialize(multi_dir_file_fetcher:, repo_contents_path:, config_entry:, credentials:)
         @multi_dir_file_fetcher = multi_dir_file_fetcher
         @repo_contents_path = repo_contents_path
         @config_entry = config_entry
         @credentials = credentials
-        @dependency_name = dependency_name
       end
 
-      # Get parsed dependencies from files
-      #
-      # @return [Array<Hash>]
+      # @return [Dependabot::DependencySnapshot]
       def call
-        # Core file parsers always process single instance of specific dependency file
-        # If multiple directories are processed, each directory has to be processed separately
-        multi_dir_file_fetcher.files.map do |files|
-          log(:debug, "Fetching dependency information from files: [#{files.map(&:name).join(', ')}]")
-          deps = Dependabot::FileParsers.for_package_manager(config_entry[:package_manager]).new(
-            dependency_files: files,
-            source: multi_dir_file_fetcher.source,
-            credentials: credentials,
-            repo_contents_path: repo_contents_path,
-            reject_external_code: config_entry[:reject_external_code],
-            options: config_entry[:updater_options]
-          ).parse
-
-          {
-            name: files.first.directory,
-            files: files,
-            dependencies: filtered_deps(deps)
-          }
-        end
+        DependencySnapshot.new(entries: entries)
       end
 
       private
 
-      attr_reader :multi_dir_file_fetcher,
-                  :repo_contents_path,
-                  :config_entry,
-                  :credentials,
-                  :dependency_name
+      attr_reader :multi_dir_file_fetcher, :repo_contents_path, :config_entry, :credentials
 
-      def filtered_deps(dependencies)
-        return dependencies unless dependency_name
+      # @return [Array<Hash>]
+      def entries
+        multi_dir_file_fetcher.files.map { |files| entry_for(files) }
+      end
 
-        dependencies
-          .select { |dep| dep.name == dependency_name || dep.name.match?(/#{dependency_name}\[.*\]/) }
-          .tap do |deps|
-            next unless deps.empty?
+      # @param files [Array<Dependabot::DependencyFile>]
+      # @return [Hash]
+      def entry_for(files)
+        log(:debug, "Fetching dependency information from files: [#{files.map(&:name).join(', ')}]")
+        { name: files.first.directory, files: files, dependencies: parse(files) }
+      end
 
-            log :warn, "Tried to fetch dependency '#{dependency_name}' but it was not found in manifest files " \
-                       "of package ecosystem '#{config_entry[:package_ecosystem]}' " \
-                       "in directory '#{config_entry[:directory]}'"
-          end
+      # @param files [Array<Dependabot::DependencyFile>]
+      # @return [Array<Dependabot::Dependency>]
+      def parse(files)
+        parser_for(files).parse
+      end
+
+      # @param files [Array<Dependabot::DependencyFile>]
+      # @return [Dependabot::FileParsers::Base]
+      def parser_for(files)
+        Dependabot::FileParsers.for_package_manager(config_entry.fetch(:package_manager)).new(
+          dependency_files: files,
+          source: source_for(files),
+          credentials: credentials,
+          repo_contents_path: repo_contents_path,
+          reject_external_code: config_entry[:reject_external_code],
+          options: config_entry[:updater_options]
+        )
+      end
+
+      # @param files [Array<Dependabot::DependencyFile>]
+      # @return [Dependabot::Source]
+      def source_for(files)
+        multi_dir_file_fetcher.source.clone.tap do |source|
+          source.directory = files.first.directory
+          source.directories = nil
+        end
       end
     end
   end
