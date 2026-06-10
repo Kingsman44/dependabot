@@ -33,7 +33,7 @@ This means the host running the standalone process must provide a working Docker
 
 ### Recommended environment
 
-- `SETTINGS__CREDENTIAL_PROXY_ENABLED=true` — enables the credentials proxy sidecar. It will become the default in a future release.
+- `SETTINGS__CREDENTIAL_PROXY_ENABLED=true` — keeps the default credentials proxy sidecar enabled.
 - `SETTINGS__GITHUB_ACCESS_TOKEN` — avoids GitHub API rate limits when resolving release notes and vulnerability data.
 - `SETTINGS__COMPOSE_UPDATER_ALWAYS_PULL=true` — forces `--pull always` to keep updater images up to date between runs (ignored when the proxy is enabled).
 

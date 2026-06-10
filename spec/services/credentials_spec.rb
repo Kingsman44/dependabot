@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 describe Credentials, type: :config do
-  subject(:credentials) { described_class.call(project_gitlab_token, with_secrets: true) }
+  subject(:credentials) { described_class.call(project_gitlab_token, metadata: false) }
 
   let(:gitlab_token) { global_gitlab_token }
   let(:github_token) { nil }
@@ -33,6 +33,14 @@ describe Credentials, type: :config do
     }
   end
 
+  let(:gitlab_metadata) do
+    { "type" => "git_source", "host" => URI(AppConfig.gitlab_url).host }
+  end
+
+  let(:github_metadata) do
+    { "type" => "git_source", "host" => "github.com" }
+  end
+
   around do |example|
     with_env(env) { example.run }
   end
@@ -60,46 +68,30 @@ describe Credentials, type: :config do
     end
   end
 
-  context "with with_secrets" do
+  context "with metadata" do
     let(:github_token) { "token" }
 
-    context "when with_secrets is false" do
-      subject(:credentials) { described_class.call(project_gitlab_token, with_secrets: false) }
-
-      let(:stripped_gitlab_creds) do
-        { "type" => "git_source", "host" => URI(AppConfig.gitlab_url).host }
-      end
-
-      let(:stripped_github_creds) do
-        { "type" => "git_source", "host" => "github.com" }
-      end
+    context "when metadata is true" do
+      subject(:credentials) { described_class.call(project_gitlab_token, metadata: true) }
 
       it "removes username and password from credentials" do
-        expect(credentials.map(&:to_h)).to eq([stripped_github_creds, stripped_gitlab_creds])
+        expect(credentials.map(&:to_h)).to eq([github_metadata, gitlab_metadata])
       end
     end
 
-    context "when with_secrets is true" do
-      subject(:credentials) { described_class.call(project_gitlab_token, with_secrets: true) }
+    context "when metadata is false" do
+      subject(:credentials) { described_class.call(project_gitlab_token, metadata: false) }
 
       it "returns full credentials" do
         expect(credentials.map(&:to_h)).to eq([github_creds, gitlab_creds])
       end
     end
 
-    context "when with_secrets is not passed" do
+    context "when metadata is not passed" do
       subject(:credentials) { described_class.call(project_gitlab_token) }
 
-      let(:stripped_gitlab_creds) do
-        { "type" => "git_source", "host" => URI(AppConfig.gitlab_url).host }
-      end
-
-      let(:stripped_github_creds) do
-        { "type" => "git_source", "host" => "github.com" }
-      end
-
-      it "strips secrets by default" do
-        expect(credentials.map(&:to_h)).to eq([stripped_github_creds, stripped_gitlab_creds])
+      it "strips secrets and usernames by default" do
+        expect(credentials.map(&:to_h)).to eq([github_metadata, gitlab_metadata])
       end
     end
   end

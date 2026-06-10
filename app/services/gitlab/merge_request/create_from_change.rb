@@ -74,7 +74,7 @@ module Gitlab
           base_commit: change.base_commit_sha,
           dependencies: pull_request_context.dependencies,
           files: pull_request_context.dependency_files,
-          credentials: Credentials.call(project.gitlab_access_token, with_secrets: true),
+          credentials: Credentials.call(project.gitlab_access_token, metadata: false),
           github_redirection_service: "github.com",
           vulnerabilities_fixed: vulnerability_context.fixed_vulnerabilities,
           message: Dependabot::PullRequestCreator::Message.new(

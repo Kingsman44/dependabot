@@ -115,7 +115,7 @@ describe Configuration, :integration do
 
       it "returns registries credentials" do
         expect(
-          persisted_project.configuration.registries.select(".*", with_secrets: true).map(&:to_h)
+          persisted_project.configuration.registries.select(".*", metadata: false).map(&:to_h)
         ).to match_array(registries)
       end
     end
@@ -150,7 +150,7 @@ describe Configuration, :integration do
 
       it "returns registries credentials with correct password" do
         expect(
-          persisted_project.configuration.registries.select(".*", with_secrets: true).map(&:to_h)
+          persisted_project.configuration.registries.select(".*", metadata: false).map(&:to_h)
         ).to match_array(registries)
       end
     end

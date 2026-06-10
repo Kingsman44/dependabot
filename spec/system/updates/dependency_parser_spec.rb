@@ -7,7 +7,7 @@ RSpec.describe "dependency parser", :system, type: :request do
   let(:project_name) { project.name }
   let(:repo_contents_path) { Dir.mktmpdir }
   let(:config_entry) { project.configuration.entry(package_ecosystem: "bundler", directory: "/") }
-  let(:credentials) { Credentials.call(project.gitlab_access_token, with_secrets: true) }
+  let(:credentials) { Credentials.call(project.gitlab_access_token, metadata: false) }
   let(:config_yaml) do
     <<~YAML
       version: 2

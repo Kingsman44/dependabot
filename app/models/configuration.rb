@@ -60,13 +60,13 @@ class Configuration < ApplicationRecord
   # Allowed registries for config entry
   #
   # @param [String, Array<String>] allowed_pattern
-  # @param [Boolean] with_secrets whether to include secret fields
+  # @param [Boolean] metadata whether to strip secret fields and usernames
   # @return [Array<Hash>]
-  def allowed_registries(allowed_pattern, with_secrets: false)
+  def allowed_registries(allowed_pattern, metadata: true)
     return [] if allowed_pattern.blank?
 
     filter = allowed_pattern == "*" ? ".*" : allowed_pattern.join("|")
-    registries.select(filter, with_secrets: with_secrets)
+    registries.select(filter, metadata: metadata)
   end
 
   # Get single config entry
