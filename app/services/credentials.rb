@@ -4,10 +4,10 @@
 #
 class Credentials < ApplicationService
   # @param gitlab_access_token [String]
-  # @param with_secrets [Boolean] include secret fields in returned credentials
-  def initialize(gitlab_access_token, with_secrets: false)
+  # @param metadata [Boolean] strip secret fields and usernames from returned credentials
+  def initialize(gitlab_access_token, metadata: true)
     @gitlab_access_token = gitlab_access_token
-    @with_secrets = with_secrets
+    @metadata = metadata
   end
 
   # Get credentials
@@ -17,18 +17,18 @@ class Credentials < ApplicationService
     [
       github_credentials,
       gitlab_credentials
-    ].compact.then { |creds| with_secrets ? creds : strip(creds) }
+    ].compact.then { |creds| metadata ? metadata_credentials(creds) : creds }
   end
 
   private
 
-  attr_reader :with_secrets
+  attr_reader :metadata
 
   # Strip secret fields from credentials, keeping only metadata
   #
   # @param credentials [Array<Dependabot::Credential>]
   # @return [Array<Dependabot::Credential>]
-  def strip(credentials)
+  def metadata_credentials(credentials)
     credentials.map do |cred|
       Dependabot::Credential.new(cred.to_h.except("username", "password"))
     end

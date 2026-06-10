@@ -19,7 +19,7 @@ class UpdaterConfig < ApplicationConfig
               expire_run_data: 1.month.to_i,
               updater_container_startup_timeout: 180,
               # credential proxy configuration
-              credential_proxy_enabled: false,
+              credential_proxy_enabled: true,
               print_proxy_logs: false,
               github_access_token_configured: false
 
@@ -78,8 +78,7 @@ class UpdaterConfig < ApplicationConfig
     return super if super
 
     ApplicationHelper.log(:warn, <<~WARN.strip)
-      Credential proxy is not enabled. Consider setting 'SETTINGS__CREDENTIAL_PROXY_ENABLED' environment variable to 'true' to enable it for enhanced security.
-      This option will be removed and become default in future releases.
+      Credential proxy is disabled. Updater job JSON contains credential metadata only, so private repository or registry access requires proxy support.
     WARN
     @credential_proxy_enabled = false
   end

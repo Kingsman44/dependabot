@@ -12,29 +12,29 @@ describe UpdaterConfig do
   end
 
   describe "#credential_proxy_enabled" do
-    it "defaults to false" do
-      expect(config.credential_proxy_enabled).to be(false)
+    it "defaults to true" do
+      expect(config.credential_proxy_enabled).to be(true)
     end
 
-    context "when set via environment variable" do
-      let(:env) { super().merge("SETTINGS__CREDENTIAL_PROXY_ENABLED" => "true") }
+    context "when disabled via environment variable" do
+      let(:env) { super().merge("SETTINGS__CREDENTIAL_PROXY_ENABLED" => "false") }
 
-      it "returns true" do
-        expect(config.credential_proxy_enabled).to be(true)
+      it "returns false" do
+        expect(config.credential_proxy_enabled).to be(false)
       end
     end
   end
 
   describe "#credential_proxy_enabled?" do
-    it "returns false by default" do
-      expect(config.credential_proxy_enabled?).to be(false)
+    it "returns true by default" do
+      expect(config.credential_proxy_enabled?).to be(true)
     end
 
-    context "when credential proxy is enabled" do
-      let(:env) { super().merge("SETTINGS__CREDENTIAL_PROXY_ENABLED" => "true") }
+    context "when credential proxy is disabled" do
+      let(:env) { super().merge("SETTINGS__CREDENTIAL_PROXY_ENABLED" => "false") }
 
-      it "returns true" do
-        expect(config.credential_proxy_enabled?).to be(true)
+      it "returns false" do
+        expect(config.credential_proxy_enabled?).to be(false)
       end
     end
   end

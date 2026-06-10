@@ -95,8 +95,8 @@ module Container
     # @return [Dependabot::Proxy::Config]
     def proxy_config
       @proxy_config ||= Dependabot::Proxy::Context.call(
-        credentials: Credentials.call(gitlab_access_token, with_secrets: true),
-        registries: configuration.allowed_registries(allowed_registries_pattern, with_secrets: true)
+        credentials: Credentials.call(gitlab_access_token, metadata: false),
+        registries: configuration.allowed_registries(allowed_registries_pattern, metadata: false)
       )
     end
 

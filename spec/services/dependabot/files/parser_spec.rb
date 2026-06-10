@@ -14,7 +14,7 @@ RSpec.describe Dependabot::Files::Parser do
 
   let(:parser) { instance_double(Dependabot::Bundler::FileParser, parse: [dependency]) }
   let(:config_entry) { updates_config.first }
-  let(:credentials) { [*Credentials.call(nil, with_secrets: true), *registries.values] }
+  let(:credentials) { [*Credentials.call(nil, metadata: false), *registries.values] }
 
   before do
     allow(Dependabot::FileParsers).to receive(:for_package_manager)
