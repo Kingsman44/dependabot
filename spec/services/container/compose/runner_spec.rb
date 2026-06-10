@@ -135,6 +135,24 @@ describe Container::Compose::Runner do
     end
   end
 
+  context "with updater log output" do
+    before do
+      allow(out).to receive(:map).and_yield(
+        "2026/06/10 07:12:27 INFO <job_1> Starting job processing\n"
+      ).and_return(["command output\n"])
+      allow($stdout).to receive(:print)
+      allow($stdout).to receive(:puts)
+    end
+
+    it "formats streamed updater logs" do
+      create_container
+
+      expect($stdout).to have_received(:print).with(
+        satisfy { |message| message.include?("Starting job processing") && message.exclude?("<job_1>") }
+      )
+    end
+  end
+
   context "with failure" do
     let(:success) { false }
     let(:exitstatus) { 1 }
