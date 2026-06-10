@@ -34,18 +34,17 @@ describe Dependabot::Job::Context::Standalone do
 
   it "exposes multi-directory standalone context", :aggregate_failures do
     expect(context.config_entry).to include(name: "default", directory: "/app")
-    expect(context.directory).to be_nil
     expect(context.directories).to eq(["/app", "/frontend"])
-    expect(context.update_job).to have_attributes(name: "default", package_ecosystem: "bundler")
+    expect(context.update_job).to have_attributes(name: "default", package_ecosystem: "bundler", directory: "/app")
   end
 
   context "with explicit directory" do
     let(:directory) { "/app" }
 
-    it "does not return both directory and directories", :aggregate_failures do
+    it "returns the selected directory as a single directories entry", :aggregate_failures do
       expect(context.config_entry).to include(name: "default", directory: "/app")
-      expect(context.directory).to eq("/app")
-      expect(context.directories).to be_nil
+      expect(context.directories).to eq(["/app"])
+      expect(context.update_job).to have_attributes(directory: "/app")
     end
   end
 
@@ -55,8 +54,8 @@ describe Dependabot::Job::Context::Standalone do
 
     it "keeps directory-based standalone selection", :aggregate_failures do
       expect(context.config_entry).to include(directory: "/frontend")
-      expect(context.directory).to eq("/frontend")
-      expect(context.directories).to be_nil
+      expect(context.directories).to eq(["/frontend"])
+      expect(context.update_job).to have_attributes(directory: "/frontend")
     end
   end
 end

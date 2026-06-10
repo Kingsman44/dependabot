@@ -106,11 +106,12 @@ describe Dependabot::Job::JsonBuilder, :integration do
     )
   end
 
-  it "builds the GitLab source" do
+  it "builds the GitLab source", :aggregate_failures do
     expect(job.fetch("source")).to include(
-      "provider" => "gitlab", "repo" => project.name, "directory" => update_job.directory,
+      "provider" => "gitlab", "repo" => project.name, "directories" => [update_job.directory],
       "api-endpoint" => "#{AppConfig.gitlab_url}/api/v4", "hostname" => URI(AppConfig.gitlab_url).host
     )
+    expect(job.fetch("source")).not_to have_key("directory")
   end
 
   context "with standalone directories configuration" do

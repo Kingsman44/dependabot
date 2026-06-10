@@ -37,7 +37,7 @@ module Dependabot
             name: config_name,
             package_ecosystem: package_ecosystem,
             # non functional in standalone mode but required for model validation
-            directory: config_entry[:directory],
+            directory: directories.first || "/",
             cron: config_entry[:cron]
           )
         end
@@ -47,26 +47,11 @@ module Dependabot
           @config_entry ||= config_entries.first
         end
 
-        # Directory option to set in job json
-        #
-        # @return [String, nil]
-        def directory
-          return if directories.present? && directories.size > 1
-
-          config_entry[:directory]
-        end
-
         # All directories that belong to named config option for specific ecosystem
         #
-        # @return [Array, nil]
+        # @return [Array]
         def directories
-          return unless config_name
-
-          @directories ||= config_entries.pluck(:directory).uniq.then do |dirs|
-            next if dirs.size <= 1
-
-            dirs
-          end
+          @directories ||= config_entries.pluck(:directory).uniq
         end
 
         # @return [Array<Dependabot::Credential>]
