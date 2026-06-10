@@ -91,9 +91,9 @@ module Container
       def template_args
         args = {
           package_ecosystem: package_ecosystem,
-          rake_task: rake_task,
+          command: command,
           name_sha: unique_name_postfix
-        }
+        }.merge(env_template_args)
 
         return args unless proxy_config
 
@@ -105,11 +105,18 @@ module Container
         )
       end
 
+      # Env var template format arguments
+      #
+      # @return [Hash]
+      def env_template_args
+        env_vars.transform_keys { |key| key.delete_prefix("DEPENDABOT_").downcase.to_sym }
+      end
+
       # Updater pod template yml with sensitive values removed for safe logging
       #
       # @return [String]
       def sanitized_updater_template
-        vars = %w[PROXY_CONFIG PROXY_CA_CERT]
+        vars = %w[PROXY_CONFIG PROXY_CA_CERT DEPENDABOT_JOB_TOKEN]
         YAML.dump(resource_hash, stringify_names: true).gsub(
           /(name:\s+(?:#{vars.join('|')})\s*\n\s+value:\s+).*/i,
           '\1"[FILTERED]"'
