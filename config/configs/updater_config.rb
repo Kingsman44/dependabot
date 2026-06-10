@@ -5,8 +5,6 @@ class UpdaterConfig < ApplicationConfig
   COMPOSE_DEPLOYMENT = "compose"
   # @return [String] kubernetes deployment
   K8S_DEPLOYMENT = "k8s"
-  # @return [String] inline job execution mode used for testing
-  TEST_DEPLOYMENT = "test"
 
   env_prefix :settings_
 
@@ -21,7 +19,7 @@ class UpdaterConfig < ApplicationConfig
               expire_run_data: 1.month.to_i,
               updater_container_startup_timeout: 180,
               # credential proxy configuration
-              credential_proxy_enabled: false,
+              credential_proxy_enabled: true,
               print_proxy_logs: false,
               github_access_token_configured: false
 
@@ -56,7 +54,7 @@ class UpdaterConfig < ApplicationConfig
   def deploy_mode
     mode = super
     raise("Deploy mode must be set via 'SETTINGS__DEPLOY_MODE' env variable!") unless mode
-    raise(<<~ERR.strip) unless container_deployment?(mode) || test_deployment?(mode)
+    raise(<<~ERR.strip) unless container_deployment?(mode)
       Unsupported deploy mode: #{mode}, must be set to '#{COMPOSE_DEPLOYMENT}' or '#{K8S_DEPLOYMENT}' via 'SETTINGS__DEPLOY_MODE' environment variable
     ERR
 
@@ -80,8 +78,7 @@ class UpdaterConfig < ApplicationConfig
     return super if super
 
     ApplicationHelper.log(:warn, <<~WARN.strip)
-      Credential proxy is not enabled. Consider setting 'SETTINGS__CREDENTIAL_PROXY_ENABLED' environment variable to 'true' to enable it for enhanced security.
-      This option will be removed and become default in future releases.
+      Credential proxy is disabled. Updater job JSON contains credential metadata only, so private repository or registry access requires proxy support.
     WARN
     @credential_proxy_enabled = false
   end
@@ -106,15 +103,5 @@ class UpdaterConfig < ApplicationConfig
   # @return [Boolean]
   def container_deployment?(mode)
     [COMPOSE_DEPLOYMENT, K8S_DEPLOYMENT].include?(mode)
-  end
-
-  # :reek:ControlParameter
-
-  # Test deployment
-  #
-  # @param [String] mode
-  # @return [Boolean]
-  def test_deployment?(mode)
-    mode == TEST_DEPLOYMENT && Rails.env.test?
   end
 end
