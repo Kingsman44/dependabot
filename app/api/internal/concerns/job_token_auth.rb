@@ -11,7 +11,7 @@ module Internal
             @current_run ||= if Rails.env.standalone?
                                Updater::RunStore.instance.find(params[:job_id]) || error!("Run not found", 404)
                              else
-                               Update::Run.find_by(id: params[:job_id]) || error!("Run not found", 404)
+                               Update::Run.find(params[:job_id]) || error!("Run not found", 404)
                              end
           end
 

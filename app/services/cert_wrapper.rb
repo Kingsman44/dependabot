@@ -14,6 +14,9 @@ class CertWrapper < ApplicationService
     return setup_proxy_ca_cert if UpdaterConfig.credential_proxy_enabled?
 
     setup_self_signed_certs
+  rescue StandardError => e
+    log_error(e, message_prefix: "Certificate setup failed")
+    raise e
   end
 
   private

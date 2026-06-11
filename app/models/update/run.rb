@@ -30,14 +30,12 @@ module Update
     FAILED = "failed"
     WARNING = "warning"
     RUNNING = "running"
-    SYSTEM_FAILURE = "system_failure"
 
     STATUSES = {
       running: RUNNING,
       success: SUCCESS,
       failed: FAILED,
-      warning: WARNING,
-      system_failure: SYSTEM_FAILURE
+      warning: WARNING
     }.freeze
 
     encrypts :job_token, deterministic: false
@@ -68,19 +66,27 @@ module Update
       self.job_token = new_job_token
     end
 
+    # Update run has failed
+    #
+    # @return [Boolean]
+    def failed?
+      status == FAILED
+    end
+
     # @param [String] base_commit_sha
     # @param [String] status
     # @return [void]
-    def finalize!(base_commit_sha:, status:)
-      assign_attributes(base_commit_sha: base_commit_sha, status: status, finished_at: Time.zone.now, job_token: nil)
-      persist_record!
-    end
+    def finalize!
+      run_status = if failures.any?
+                     FAILED
+                   elsif warnings.any?
+                     WARNING
+                   else
+                     SUCCESS
+                   end
 
-    # @param [StandardError] error
-    # @return [void]
-    def fail_with_error!(error)
-      record_failure!(error_type: "container_crash", error_details: failure_details(error))
-      finalize!(base_commit_sha: base_commit_sha, status: SYSTEM_FAILURE)
+      assign_attributes(status: run_status, finished_at: Time.zone.now, job_token: nil)
+      persist_record!
     end
 
     # Persist log entries
@@ -91,14 +97,6 @@ module Update
       log_entries.create!(logs.map { |entry| { **entry, run: self } })
     end
 
-    # Persist job errors
-    #
-    # @param [Array<Hash>] errors
-    # @return [void]
-    def save_errors!(errors)
-      failures.create!(errors.map { |entry| { **entry, run: self } })
-    end
-
     # @return [Boolean]
     def verify_token(token)
       return false if job_token.blank? || token.blank?
@@ -107,14 +105,14 @@ module Update
     end
 
     # @param [String] error_type
-    # @param [Hash] error_details
+    # @param [Hash, StandardError] error_details
     # @return [Update::Failure]
     def record_failure!(error_type:, error_details:)
+      details = error_details.is_a?(StandardError) ? failure_details(error_details) : error_details
+
       failures
-        .build(klass: error_type, message: error_details.to_json, backtrace: error_details["backtrace"])
-        .tap do |failure|
-          persist_record!(failure)
-        end
+        .build(klass: error_type, message: details.to_json, backtrace: details["backtrace"])
+        .tap { |failure| persist_record!(failure) }
     end
 
     # @param [String] warn_type
@@ -122,9 +120,9 @@ module Update
     # @param [String] warn_description
     # @return [Update::Warning]
     def record_warning!(warn_type:, warn_title:, warn_description:)
-      warnings.build(warn_type: warn_type, warn_title: warn_title, warn_description: warn_description).tap do |warning|
-        persist_record!(warning)
-      end
+      warnings
+        .build(warn_type: warn_type, warn_title: warn_title, warn_description: warn_description)
+        .tap { |warning| persist_record!(warning) }
     end
 
     # @param [Hash] payload

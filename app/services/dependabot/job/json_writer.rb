@@ -16,8 +16,8 @@ module Dependabot
         decrypt_job_token!
         save_job_json_file!
       rescue StandardError => e
-        log(:error, e.message)
-        raise
+        log_error(e, message_prefix: "Failed to create job json file")
+        raise e
       end
 
       private

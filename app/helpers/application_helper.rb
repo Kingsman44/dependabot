@@ -153,6 +153,13 @@ module ApplicationHelper
     end
   end
 
+  # Update run
+  #
+  # @return [Update::Run]
+  def update_run
+    Update::Run.find(ENV.fetch("DEPENDABOT_JOB_ID").to_i)
+  end
+
   module_function :gitlab,
                   :log,
                   :log_error,

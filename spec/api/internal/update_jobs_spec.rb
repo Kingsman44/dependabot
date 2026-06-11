@@ -212,7 +212,8 @@ describe "Internal update jobs", :integration, type: :request do
     request = -> { mark_run_as_processed }
 
     expect(&request).to have_enqueued_job(PostUpdateHooksJob).with(run.id)
-    expect(run.reload).to be_success
+    expect(run.reload).to be_updater_finished
+    expect(run).to be_running
   end
 
   it "increments metric callbacks" do

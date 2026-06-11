@@ -9,10 +9,19 @@ module Updater
       end
 
       def call
-        return if run.finished_at.present?
+        return if run.updater_finished
 
-        run.finalize!(base_commit_sha: payload.fetch("base_commit_sha"), status: final_status)
-        PostUpdateHooksJob.perform_later(run.id) if AppConfig.service_mode? && defined?(PostUpdateHooksJob)
+        run.base_commit_sha = payload.fetch("base_commit_sha")
+        run.updater_finished = true
+        # In service mode run is finalized by job that triggered update execution
+        if AppConfig.standalone?
+          run.finished_at = Time.zone.now
+          run.status = final_status
+        elsif defined?(PostUpdateHooksJob)
+          PostUpdateHooksJob.perform_later(run.id)
+        end
+
+        run.save!
       end
 
       private
@@ -20,7 +29,10 @@ module Updater
       attr_reader :run, :payload
 
       def final_status
-        run.failures.any? ? Update::Run::FAILED : Update::Run::SUCCESS
+        return Update::Run::FAILED if run.failures.any?
+        return Update::Run::WARNING if run.warnings.any?
+
+        Update::Run::SUCCESS
       end
     end
   end

@@ -10,7 +10,7 @@ describe UpdateRunnerJob, :integration, type: :job do
   before do
     clear_enqueued_jobs
     allow(Container::Orchestrator).to receive(:call) do |run:, **|
-      run.finalize!(base_commit_sha: "test-sha", status: Update::Run::SUCCESS)
+      run.update!(base_commit_sha: "test-sha", updater_finished: true)
     end
   end
 
@@ -74,13 +74,13 @@ describe UpdateRunnerJob, :integration, type: :job do
       allow(Container::Orchestrator).to receive(:call).and_raise("premature error")
     end
 
-    it "marks run as system failure" do
+    it "marks run as failed" do
       job.perform_now(update_job.id)
 
       update_run = update_job.runs.last.reload
-      expect(update_run.status).to eq(Update::Run::SYSTEM_FAILURE)
+      expect(update_run).to be_failed
       expect(update_run.finished_at).to be_present
-      expect(update_run.failures.last.message).to include("premature error")
+      expect(update_run.failures.pluck(:klass)).to include("orchestration_failure", "unknown_updater_failures")
     end
   end
 
@@ -89,13 +89,13 @@ describe UpdateRunnerJob, :integration, type: :job do
       allow(Container::Orchestrator).to receive(:call)
     end
 
-    it "marks the run as system_failure" do
+    it "marks the run as failed" do
       job.perform_now(update_job.id)
 
       update_run = update_job.runs.order(:created_at).last
-      expect(update_run).to be_system_failure
+      expect(update_run).to be_failed
       expect(update_run.job_token).to be_nil
-      expect(update_run.failures.last.klass).to eq("container_crash")
+      expect(update_run.failures.last.klass).to eq("unknown_updater_failures")
     end
   end
 end
