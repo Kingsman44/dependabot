@@ -145,7 +145,7 @@ module Gitlab
         return unless auto_mergeable?
 
         delay_auto_merge
-        return add_to_merge_train(merge_request) if config_entry.dig(:auto_merge, :merge_train)
+        return add_to_merge_train if config_entry.dig(:auto_merge, :merge_train)
 
         log(:debug, "Accepting merge request !#{iid}")
         gitlab.accept_merge_request(

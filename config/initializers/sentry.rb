@@ -35,10 +35,3 @@ Sentry.init do |config|
     end
   end
 end
-Sentry.configure_scope do |scope|
-  scope.add_event_processor do |event, _hint|
-    ApplicationHelper.execution_context.each { |key, value| event.tags[key] = value }
-
-    event
-  end
-end
