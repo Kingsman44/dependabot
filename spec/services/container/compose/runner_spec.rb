@@ -137,20 +137,47 @@ describe Container::Compose::Runner do
   end
 
   context "with updater log output" do
+    let(:runner_out) do
+      [
+        "2026/06/10 07:12:27 INFO <job_1> Updater message\n",
+        "multiline message\n",
+        "[2026-06-11 14:46:45 UTC] INFO -- Worker message\n"
+      ]
+    end
+
+    let(:update_logs) do
+      [
+        {
+          timestamp: Time.new(2026, 6, 10, 7, 12, 27, "+00:00"),
+          level: "INFO",
+          message: "Updater message\nmultiline message\n",
+          app_component: "updater"
+        },
+        {
+          timestamp: Time.new(2026, 6, 11, 14, 46, 45, "+00:00"),
+          level: "INFO",
+          message: "Worker message\n",
+          app_component: "worker"
+        }
+      ]
+    end
+
     before do
-      allow(out).to receive(:map).and_yield(
-        "2026/06/10 07:12:27 INFO <job_1> Starting job processing\n"
-      ).and_return(["command output\n"])
-      allow($stdout).to receive(:print)
-      allow($stdout).to receive(:puts)
+      allow(AppConfig).to receive(:app_component).and_return("worker")
+      allow(Open3).to receive(:popen3).with(*compose_cmd).and_yield(stdin, runner_out, err, wait_thr)
+
+      UpdateLogs.fetch.clear
     end
 
     it "formats streamed updater logs" do
-      create_container
+      expect { create_container }.to output(<<~MSG).to_stdout
+        [2026-06-10 07:12:27 UTC] INFO  -- [updater] Updater message\n
+        multiline message
+        [2026-06-11 14:46:45 UTC] INFO  -- [worker] Worker message\n
+        command output
+      MSG
 
-      expect($stdout).to have_received(:print).with(
-        satisfy { |message| message.include?("Starting job processing") && message.exclude?("<job_1>") }
-      )
+      expect(UpdateLogs.fetch).to eq(update_logs)
     end
   end
 

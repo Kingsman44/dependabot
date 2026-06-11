@@ -16,11 +16,18 @@ module Container
       (?<timestamp>\d{4}/\d{2}/\d{2}\s\d{2}:\d{2}:\d{2})
       \s(?<severity>[A-Z]+)
       \s<job_[^>]+>
-      \s(?<message>.*)
-      \r?\n?\z
+      \s(?<message>.*\r?\n?\z)
     }x
-    UPDATER_LOG_TIMESTAMP_FORMAT = "%Y/%m/%d %H:%M:%S"
-    UPDATER_LOG_TIME_ZONE = "UTC"
+    WORKER_LOG_PATTERN = /
+      \A
+      \[
+      (?<timestamp>\d{4}-\d{2}-\d{2}\s\d{2}:\d{2}:\d{2}\s[A-Z]{2,5})
+      \]
+      \s(?<severity>[A-Z]+)
+      \s+--\s
+      (?<message>.*\r?\n?\z)
+    /x
+
     DEFAULT_JOB_PATH = "/tmp/dependabot/job.json"
 
     # Initialize container runner
@@ -87,8 +94,8 @@ module Container
     # Multiline log message
     #
     # @return [Array]
-    def multiline_log_message
-      @multiline_log_message ||= []
+    def multiline_message
+      @multiline_message ||= []
     end
 
     # @param value [String]
@@ -103,21 +110,23 @@ module Container
     # @return [Proc]
     def updater_log_processor
       lambda do |line|
-        log_message = parse_updater_log(line)
+        # remove ANSI color codes and parse log message into structured format, if possible
+        log_message = parse_log_message(line.gsub(/\e\[(\d+)(?:;\d+)*m/, ""))
         if log_message.is_a?(String)
-          multiline_log_message << log_message
+          multiline_message << UpdateLogs.fetch.pop if UpdateLogs.fetch.any? && multiline_message.empty?
+          multiline_message << { message: log_message }
           next $stdout.print(log_message)
         end
 
-        level = log_message[:severity]
-        message = log_message[:message]
-        timestamp = log_message[:time]
-        $stdout.print(log_formatter.call(level, timestamp, nil, "[updater] #{message}"))
+        print_structured_message(log_message)
 
-        multiline_message = multiline_log_message.join
-        UpdateLogs.add(level: level, message: multiline_message, timestamp: timestamp) unless multiline_message.empty?
-        multiline_log_message.clear
-        multiline_log_message << message
+        # parsed message with existing multiline message indicates end of previous multiline log message
+        if multiline_message.any?
+          UpdateLogs.add(message: multiline_message.pluck(:message).join, **multiline_message.first.except(:message))
+          multiline_message.clear
+        end
+
+        UpdateLogs.add(message: log_message[:message], **log_message.except(:message))
       end
     end
 
@@ -125,17 +134,57 @@ module Container
     #
     # @param line [String]
     # @return [Hash, nil]
-    def parse_updater_log(line)
+    def parse_log_message(line)
       match = line.match(UPDATER_LOG_PATTERN)
-      return line unless match
+      return updater_log(match) if match
 
-      {
-        time: Time.find_zone!(UPDATER_LOG_TIME_ZONE).strptime(match[:timestamp], UPDATER_LOG_TIMESTAMP_FORMAT),
-        severity: match[:severity],
-        message: match[:message]
-      }
+      match = line.match(WORKER_LOG_PATTERN)
+      return worker_log(match) if match
+
+      line
     rescue ArgumentError
       line
+    end
+
+    # Parse log message produced by core updater
+    #
+    # @param [Hash] match
+    # @return [Hash]
+    def updater_log(match)
+      {
+        timestamp: Time.find_zone!("UTC").strptime(match[:timestamp], "%Y/%m/%d %H:%M:%S"),
+        level: match[:severity],
+        message: match[:message],
+        app_component: "updater"
+      }
+    end
+
+    # Parse log message produced by worker
+    #
+    # @param [Hash] match
+    # @return [Hash]
+    def worker_log(match)
+      {
+        timestamp: Time.find_zone!("UTC").strptime(match[:timestamp], "%Y-%m-%d %H:%M:%S %Z"),
+        level: match[:severity],
+        message: match[:message],
+        app_component: AppConfig.app_component
+      }
+    end
+
+    # Print structure message
+    #
+    # @param [Hash] log_message
+    # @return [void]
+    def print_structured_message(log_message)
+      message = log_formatter.call(
+        log_message[:level],
+        log_message[:timestamp],
+        nil,
+        "[#{log_message[:app_component]}] #{log_message[:message]}"
+      )
+
+      $stdout.print(message)
     end
   end
 end
