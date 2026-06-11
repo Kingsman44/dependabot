@@ -241,10 +241,12 @@ describe Dependabot::Job::JsonBuilder, :integration do
   end
 
   context "with open ungrouped merge request" do
-    before { create(:merge_request, project: project, job: update_job, main_dependency: "rails") }
+    let!(:mr) { create(:merge_request, project: project, job: update_job, main_dependency: "rails") }
 
     it "builds existing pull request dependencies" do
-      expect(job.fetch("existing-pull-requests")).to contain_exactly([existing_dependency])
+      expect(job.fetch("existing-pull-requests")).to include({
+        "pr-number" => mr.iid, "dependencies" => [existing_dependency]
+      })
     end
   end
 

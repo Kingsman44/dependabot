@@ -159,7 +159,15 @@ module Dependabot
       end
 
       def existing_pull_requests
-        context.existing_pull_requests.map { |merge_request| pull_request_dependencies(merge_request) }
+        context.existing_pull_requests.filter_map do |merge_request|
+          dependencies = pull_request_dependencies(merge_request)
+          next if dependencies.empty?
+
+          {
+            "pr-number" => merge_request.iid,
+            "dependencies" => dependencies
+          }
+        end
       end
 
       def pull_request_dependencies(merge_request)
