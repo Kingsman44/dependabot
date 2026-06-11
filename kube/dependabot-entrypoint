@@ -5,6 +5,7 @@ bundle exec rake dependabot:setup_certificates
 
 export DEPENDABOT_REPO_CONTENTS_PATH="/tmp/dependabot/repo-contents"
 export DEPENDABOT_JOB_TOKEN_FILE="/tmp/dependabot/job-token"
+export DEPENDABOT_LOG_TIME_FORMAT="%Y/%m/%d %H:%M:%S.%L"
 
 # job json builder decrypts job token and stores it in tmp file
 bundle exec rake dependabot:build_job_json
