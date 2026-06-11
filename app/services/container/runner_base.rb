@@ -21,17 +21,17 @@ module Container
     }x
     UPDATER_LOG_TIMESTAMP_FORMAT = "%Y/%m/%d %H:%M:%S"
     UPDATER_LOG_TIME_ZONE = "UTC"
+    DEFAULT_JOB_PATH = "/tmp/dependabot/job.json"
 
     # Initialize container runner
     #
-    # @param [String] package_ecosystem
+    # @param [Update::Run] run
+    # @param [String] internal_api_url
     # @param [String] command
-    # @param [Hash] env_vars
-    def initialize(package_ecosystem:, command:, project_name:, env_vars: {})
-      @package_ecosystem = package_ecosystem
+    def initialize(run:, internal_api_url:, command:)
+      @run = run
+      @internal_api_url = internal_api_url
       @command = command
-      @env_vars = env_vars
-      @project_name = project_name
     end
 
     def call
@@ -40,7 +40,35 @@ module Container
 
     private
 
-    attr_reader :package_ecosystem, :command, :env_vars, :project_name
+    attr_reader :run, :internal_api_url, :command
+
+    # Package ecosystem of the run
+    #
+    # @return [String]
+    def package_ecosystem
+      update_job.package_ecosystem
+    end
+
+    # Current project
+    #
+    # @return [Project]
+    def project
+      update_job.project
+    end
+
+    # Project name of the run
+    #
+    # @return [String]
+    def project_name
+      project.name
+    end
+
+    # Update job of the run
+    #
+    # @return [Update::Job]
+    def update_job
+      run.job
+    end
 
     # Unique name postfix for updater
     #

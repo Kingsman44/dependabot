@@ -5,8 +5,6 @@ require "yaml"
 module Container
   module Compose
     class Runner < RunnerBase
-      include ServiceModeConcern
-
       prepend Proxy if UpdaterConfig.credential_proxy_enabled?
 
       SSL_CERT_FILE_VAR_NAME = "SSL_CERT_FILE"
@@ -54,13 +52,9 @@ module Container
         @compose_conf ||= { "services" => services }.to_yaml
       end
 
-      # Compose services for standalone updater execution
+      # Command base
       #
-      # @return [Hash]
-      def services
-        { "web" => web_service, "updater" => updater_service }
-      end
-
+      # @return [Array]
       def cmd_base
         @cmd_base ||= [
           "docker", "compose", "-f", "-",
@@ -69,14 +63,21 @@ module Container
         ]
       end
 
-      # Updater service configuration
+      # Compose services for service mode updater execution
+      #
+      # @return [Hash]
+      def services
+        { "updater" => updater_service }
+      end
+
+      # Updater service config
       #
       # @return [Hash]
       def updater_service
         {
           "image" => updater_image,
-          "depends_on" => updater_service_dependencies.presence || nil,
-          **compose_yml["x-updater"].except("network_mode").merge("environment" => updater_env)
+          "depends_on" => updater_service_dependencies,
+          **compose_yml["x-updater"].merge("environment" => updater_env)
         }.compact
       end
 
@@ -84,43 +85,30 @@ module Container
       #
       # @return [Hash]
       def updater_service_dependencies
-        { "web" => { "condition" => "service_healthy" } }
-      end
+        return unless credential_proxy_enabled?
 
-      # Web service configuration used as standalone callback API
-      #
-      # @return [Hash]
-      def web_service
-        compose_yml
-          .dig("services", "web")
-          .except("depends_on", "volumes")
-          .merge("environment" => web_env)
+        { "proxy" => { "condition" => "service_healthy" } }
       end
 
       # Updater container environment
       #
       # @return [Hash]
       def updater_env
-        env = compose_yml["x-updater"]["environment"]
-              .except(SSL_CERT_FILE_VAR_NAME)
-              .merge({ "SETTINGS__METRICS" => "false", "RAILS_ENV" => Rails.env.to_s, **cert_env_vars, **env_vars })
-        return env if credential_proxy_enabled?
-
-        # For standalone mode secrets are defined in ENV, not in the template
-        # CUSTOM_CA_CERT is added directly to updater only when proxy is not enabled
-        env.merge(secrets)
+        compose_yml["x-updater"]["environment"]
+          .except(SSL_CERT_FILE_VAR_NAME)
+          .merge({ "SETTINGS__METRICS" => "false", "RAILS_ENV" => Rails.env.to_s, **cert_env_vars, **env_vars })
       end
 
-      # Web container environment
+      # Updater environment variables
       #
       # @return [Hash]
-      def web_env
-        compose_yml.dig("services", "web", "environment").to_h.merge(
-          "SETTINGS__METRICS" => "false",
-          "RAILS_ENV" => Rails.env.to_s,
-          **env_vars,
-          **secrets
-        )
+      def env_vars
+        {
+          "ENCRYPTED_DEPENDABOT_JOB_TOKEN" => encrypt_deterministic(run.job_token),
+          "DEPENDABOT_JOB_ID" => run.id.to_s,
+          "DEPENDABOT_API_URL" => internal_api_url,
+          "DEPENDABOT_JOB_PATH" => DEFAULT_JOB_PATH
+        }.compact
       end
 
       # Cert related variables
@@ -130,20 +118,6 @@ module Container
         return {} unless encoded_custom_cert
 
         { "CUSTOM_CA_CERT" => encoded_custom_cert }
-      end
-
-      # Collect all secret related env vars
-      #
-      # @return [Hash]
-      def secrets
-        secret_env_vars.each_with_object({}) { |var, hash| hash[var] = ENV[var] if ENV[var].present? }
-      end
-
-      # Cache volume mount for sharing file cache with updater container
-      #
-      # @return [String]
-      def cache_volume
-        AppConfig.standalone_cache_path.then { |path| "#{path}:#{Rails.root.join('tmp/cache')}" }
       end
 
       # Updater docker image
@@ -207,7 +181,7 @@ module Container
           "SENTRY_DSN",
           "SECRET_KEY_BASE",
           "DB_PASSWORD",
-          "DEPENDABOT_JOB_TOKEN",
+          "ENCRYPTED_DEPENDABOT_JOB_TOKEN",
           *secret_env_vars
         ]
         compose_conf.gsub(/(#{secret_vars.join('|')})(: ?)\S+/i, '\1\2[FILTERED]')

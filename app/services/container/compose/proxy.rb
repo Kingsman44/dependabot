@@ -59,13 +59,6 @@ module Container
         super.merge({ "environment" => updater_env })
       end
 
-      # Updater service dependencies
-      #
-      # @return [Hash]
-      def updater_service_dependencies
-        super.merge("proxy" => { "condition" => "service_healthy" })
-      end
-
       # Updater container environment
       #
       # @return [Hash]
@@ -95,7 +88,7 @@ module Container
             "retries" => 10
           },
           "environment" => {
-            "PROXY_CONFIG" => encrypt_for_proxy(proxy_config.config_json),
+            "PROXY_CONFIG" => encrypt_deterministic(proxy_config.config_json),
             "PROXY_CUSTOM_CA_CERT" => encoded_custom_cert,
             "SECRET_KEY_BASE" => Rails.application.secret_key_base,
             **user_proxy_env
@@ -111,7 +104,7 @@ module Container
       #
       # @return [Hash]
       def cert_env_vars
-        { "PROXY_CA_CERT" => encrypt_for_proxy(proxy_config.ca_cert) }
+        { "PROXY_CA_CERT" => encrypt_deterministic(proxy_config.ca_cert) }
       end
 
       # Collect user-defined proxy env vars to forward to proxy container

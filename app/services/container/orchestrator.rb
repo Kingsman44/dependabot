@@ -3,34 +3,22 @@
 module Container
   # Container runner class responsible for executing updater commands.
   class Orchestrator < ApplicationService
-    include ServiceModeConcern
-
-    DEFAULT_JOB_PATH = "/tmp/dependabot/job.json"
-
-    def initialize(
-      run_id:,
-      package_ecosystem:,
-      project_name:,
-      directory: nil,
-      config_name: nil,
-      job_token: nil
-    )
-      @run_id = run_id
-      @project_name = project_name
-      @package_ecosystem = package_ecosystem
+    def initialize(run:)
+      @run = run
       @command = "update_files"
-      @directory = directory
-      @config_name = config_name
-      @job_token = job_token
     end
 
     def call
-      run_compose_task
+      case UpdaterConfig.deploy_mode
+      when UpdaterConfig::K8S_DEPLOYMENT then run_kubernetes_task
+      when UpdaterConfig::COMPOSE_DEPLOYMENT then run_compose_task
+      else raise("Unsupported deploy mode: #{UpdaterConfig.deploy_mode}")
+      end
     end
 
     private
 
-    attr_reader :run_id, :project_name, :package_ecosystem, :command, :directory, :config_name
+    attr_reader :run, :command
 
     delegate :credential_proxy_enabled?, to: UpdaterConfig
 
@@ -39,55 +27,37 @@ module Container
     # @return [Hash]
     def base_args
       @base_args ||= {
-        project_name: project_name,
-        package_ecosystem: package_ecosystem,
         command: command,
-        env_vars: env_vars
+        run: run,
+        internal_api_url: "#{AppConfig.internal_api_url}/api/internal"
       }
     end
 
-    # Standalone job-json environment variables
-    #
-    # @return [Hash]
-    def env_vars
-      {
-        "DEPENDABOT_JOB_ID" => run_id.to_s,
-        "DEPENDABOT_JOB_TOKEN" => job_token,
-        "DEPENDABOT_API_URL" => internal_api_url,
-        "DEPENDABOT_JOB_PATH" => DEFAULT_JOB_PATH,
-        "STANDALONE_PROJECT_NAME" => project_name,
-        "STANDALONE_PACKAGE_ECOSYSTEM" => package_ecosystem,
-        "STANDALONE_DIRECTORY" => directory,
-        "STANDALONE_CONFIG_NAME" => config_name
-      }.compact
+    def update_job
+      @update_job ||= run.job
     end
 
-    # Job token for callback authentication
-    #
-    # @return [String, nil]
-    def job_token
-      @job_token || run&.job_token
+    def project
+      @project ||= update_job.project
+    end
+
+    def package_ecosystem
+      update_job.package_ecosystem
+    end
+
+    def directory
+      update_job.directory
+    end
+
+    def config_name
+      update_job.name
     end
 
     # Project configuration
     #
     # @return [Configuration]
     def configuration
-      @configuration ||= Dependabot::Config::Fetcher.call(project_name)
-    end
-
-    # Gitlab access token
-    #
-    # @return [nil]
-    def gitlab_access_token
-      nil # project specific tokens are not supported in standalone mode
-    end
-
-    # In standalone a sidecar "web" service is always started alongside updater
-    #
-    # @return [String]
-    def internal_api_url
-      "http://web:3000/api/internal"
+      @configuration ||= project.configuration || raise("Missing project configuration for #{project.name}")
     end
 
     # Proxy config from project credentials and registries
@@ -95,7 +65,7 @@ module Container
     # @return [Dependabot::Proxy::Config]
     def proxy_config
       @proxy_config ||= Dependabot::Proxy::Context.call(
-        credentials: Credentials.call(gitlab_access_token, metadata: false),
+        credentials: Credentials.call(project.gitlab_access_token, metadata: false),
         registries: configuration.allowed_registries(allowed_registries_pattern, metadata: false)
       )
     end
@@ -139,6 +109,15 @@ module Container
       return Compose::Runner.call(**base_args, secret_env_vars: secret_env_vars) unless credential_proxy_enabled?
 
       Compose::Runner.call(**base_args, proxy_config: proxy_config, secret_env_vars: secret_env_vars)
+    end
+
+    # Run task in kubernetes environment
+    #
+    # @return [void]
+    def run_kubernetes_task
+      return Kubernetes::Runner.call(**base_args) unless credential_proxy_enabled?
+
+      Kubernetes::Runner.call(**base_args, proxy_config: proxy_config)
     end
   end
 end

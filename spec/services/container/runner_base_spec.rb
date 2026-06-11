@@ -5,11 +5,15 @@ describe Container::RunnerBase do
 
   let(:runner) do
     described_class.new(
-      package_ecosystem: "bundler",
-      command: "update_files",
-      project_name: "project"
+      run: run,
+      internal_api_url: "http://localhost:3000/api/internal",
+      command: "update_files"
     )
   end
+
+  let(:run) { instance_double(Update::Run, job: update_job) }
+  let(:update_job) { instance_double(Update::Job, package_ecosystem: "bundler", project: project) }
+  let(:project) { instance_double(Project, name: "project") }
 
   before do
     allow($stdout).to receive(:print)

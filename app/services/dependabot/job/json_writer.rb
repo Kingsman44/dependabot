@@ -7,11 +7,13 @@ module Dependabot
         DEPENDABOT_API_URL
         DEPENDABOT_JOB_ID
         DEPENDABOT_JOB_PATH
-        DEPENDABOT_JOB_TOKEN
+        DEPENDABOT_JOB_TOKEN_FILE
+        ENCRYPTED_DEPENDABOT_JOB_TOKEN
       ].freeze
 
       def call
         validate_environment!
+        decrypt_job_token!
         save_job_json_file!
       rescue StandardError => e
         log(:error, e.message)
@@ -31,6 +33,11 @@ module Dependabot
         raise "Missing required environment variables for job json creation: #{missing_variables.join(', ')}"
       end
 
+      def decrypt_job_token!
+        FileUtils.mkdir_p(File.dirname(token_path))
+        File.write(token_path, EncryptHelper.decrypt_deterministic(ENV.fetch("ENCRYPTED_DEPENDABOT_JOB_TOKEN")))
+      end
+
       def save_job_json_file!
         log(:info, "Creating job json file for job ID '#{job_id}' at '#{job_path}'")
         FileUtils.mkdir_p(File.dirname(job_path))
@@ -46,6 +53,10 @@ module Dependabot
           directory: ENV["STANDALONE_DIRECTORY"],
           config_name: ENV["STANDALONE_CONFIG_NAME"]
         )
+      end
+
+      def token_path
+        @token_path ||= ENV.fetch("DEPENDABOT_JOB_TOKEN_FILE")
       end
 
       def job_path

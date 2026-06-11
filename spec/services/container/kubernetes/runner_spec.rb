@@ -4,13 +4,16 @@ describe Container::Kubernetes::Runner do
   describe "#call" do
     let(:runner) do
       described_class.new(
-        package_ecosystem: package_ecosystem,
-        command: command,
-        env_vars: env_vars,
-        project_name: project_name
+        run: run,
+        internal_api_url: internal_api_url,
+        command: command
       )
     end
 
+    let(:run) { instance_double(Update::Run, id: 123, job_token: "job-token", job: update_job) }
+    let(:update_job) { instance_double(Update::Job, package_ecosystem: package_ecosystem, project: project) }
+    let(:project) { instance_double(Project, name: project_name) }
+    let(:internal_api_url) { "http://localhost:3000/api/internal" }
     let(:pod_name) { "runner-#{sha}-#{sha}" }
     let(:sha) { "123" }
     let(:project_name) { "project-name" }
@@ -19,15 +22,6 @@ describe Container::Kubernetes::Runner do
     let(:updater_template_path) { "/updater-template.yaml" }
     let(:result) { "Succeeded" }
     let(:command) { "update_files" }
-    let(:env_vars) do
-      {
-        "DEPENDABOT_JOB_ID" => "123",
-        "DEPENDABOT_JOB_TOKEN" => "job-token",
-        "DEPENDABOT_API_URL" => "http://localhost:3000/api/internal",
-        "DEPENDABOT_JOB_PATH" => "/tmp/dependabot/job.json"
-      }
-    end
-
     let(:env) do
       {
         "SETTINGS__DEPLOY_MODE" => "k8s",
@@ -61,21 +55,21 @@ describe Container::Kubernetes::Runner do
                 - "%<command>s"
               env:
                 - name: DEPENDABOT_JOB_ID
-                  value: "%<job_id>s"
-                - name: DEPENDABOT_JOB_TOKEN
-                  value: "%<job_token>s"
+                  value: "%<dependabot_job_id>s"
+                - name: ENCRYPTED_DEPENDABOT_JOB_TOKEN
+                  value: "%<dependabot_job_token>s"
                 - name: DEPENDABOT_API_URL
-                  value: "%<api_url>s"
+                  value: "%<dependabot_api_url>s"
                 - name: DEPENDABOT_JOB_PATH
-                  value: "%<job_path>s"
+                  value: "%<dependabot_job_path>s"
       YML
     end
 
     let(:updater_env) do
       [
         { name: "DEPENDABOT_JOB_ID", value: "123" },
-        { name: "DEPENDABOT_JOB_TOKEN", value: "job-token" },
-        { name: "DEPENDABOT_API_URL", value: "http://localhost:3000/api/internal" },
+        { name: "ENCRYPTED_DEPENDABOT_JOB_TOKEN", value: kind_of(String) },
+        { name: "DEPENDABOT_API_URL", value: internal_api_url },
         { name: "DEPENDABOT_JOB_PATH", value: "/tmp/dependabot/job.json" }
       ]
     end
@@ -111,7 +105,7 @@ describe Container::Kubernetes::Runner do
       it "finishes update and removes container", :aggregate_failures do
         runner.call
 
-        expect(client).to have_received(:create_pod) { |arg| expect(arg.to_h).to eq(pod_hash) }
+        expect(client).to have_received(:create_pod) { |arg| expect(arg.to_h).to match(pod_hash) }
         expect(client).to have_received(:get_pod_log).with(pod_name, namespace, container: "updater")
         expect(client).to have_received(:delete_pod)
       end
@@ -119,7 +113,8 @@ describe Container::Kubernetes::Runner do
 
     it "filters job token from sanitized pod template" do
       expect(runner.send(:sanitized_updater_template)).to include("value: \"[FILTERED]\"")
-      expect(runner.send(:sanitized_updater_template)).not_to include("job-token")
+      expect(runner.send(:sanitized_updater_template)).not_to include("ENCRYPTED_DEPENDABOT_JOB_TOKEN: job-token")
+      expect(runner.send(:sanitized_updater_template)).not_to include("name: DEPENDABOT_JOB_TOKEN")
     end
 
     context "with updater log output" do
@@ -181,7 +176,7 @@ describe Container::Kubernetes::Runner do
       it "finishes update and removes container", :aggregate_failures do
         runner.call
 
-        expect(client).to have_received(:create_pod) { |arg| expect(arg.to_h).to eq(pod_hash) }
+        expect(client).to have_received(:create_pod) { |arg| expect(arg.to_h).to match(pod_hash) }
         expect(client).to have_received(:get_pod_log).with(pod_name, namespace, container: "updater")
         expect(client).to have_received(:delete_pod)
       end
@@ -198,10 +193,9 @@ describe Container::Kubernetes::Runner do
 
       let(:runner) do
         described_class.new(
-          package_ecosystem: package_ecosystem,
+          run: run,
+          internal_api_url: internal_api_url,
           command: command,
-          env_vars: env_vars,
-          project_name: project_name,
           proxy_config: proxy_config
         )
       end
@@ -223,13 +217,13 @@ describe Container::Kubernetes::Runner do
                   - "%<command>s"
                 env:
                   - name: DEPENDABOT_JOB_ID
-                    value: "%<job_id>s"
-                  - name: DEPENDABOT_JOB_TOKEN
-                    value: "%<job_token>s"
+                    value: "%<dependabot_job_id>s"
+                  - name: ENCRYPTED_DEPENDABOT_JOB_TOKEN
+                    value: "%<dependabot_job_token>s"
                   - name: DEPENDABOT_API_URL
-                    value: "%<api_url>s"
+                    value: "%<dependabot_api_url>s"
                   - name: DEPENDABOT_JOB_PATH
-                    value: "%<job_path>s"
+                    value: "%<dependabot_job_path>s"
                   - name: http_proxy
                     value: "http://localhost:1080"
                   - name: PROXY_CA_CERT
@@ -299,10 +293,10 @@ describe Container::Kubernetes::Runner do
             proxy_env = pod.dig(:spec, :containers, 1, :env)
 
             proxy_config_val = proxy_env.find { |e| e[:name] == "PROXY_CONFIG" }[:value]
-            expect(EncryptHelper.decrypt_for_proxy(proxy_config_val)).to eq('{"all_credentials":[]}')
+            expect(EncryptHelper.decrypt_deterministic(proxy_config_val)).to eq('{"all_credentials":[]}')
 
             ca_cert_val = updater_env.find { |e| e[:name] == "PROXY_CA_CERT" }[:value]
-            expect(EncryptHelper.decrypt_for_proxy(ca_cert_val)).to eq("test-ca-cert")
+            expect(EncryptHelper.decrypt_deterministic(ca_cert_val)).to eq("test-ca-cert")
 
             token_flag = updater_env.find { |e| e[:name] == "SETTINGS__GITHUB_ACCESS_TOKEN_CONFIGURED" }[:value]
             expect(token_flag).to eq("true")

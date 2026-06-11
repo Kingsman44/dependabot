@@ -67,7 +67,7 @@ describe CertWrapper do
   end
 
   context "with proxy enabled" do
-    let(:ca_proxy_encrypted) { EncryptHelper.encrypt_for_proxy(ca_pem) }
+    let(:ca_proxy_encrypted) { EncryptHelper.encrypt_deterministic(ca_pem) }
 
     it_behaves_like "cert setup", true
   end
