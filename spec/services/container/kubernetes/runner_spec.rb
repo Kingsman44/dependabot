@@ -118,19 +118,44 @@ describe Container::Kubernetes::Runner do
     end
 
     context "with updater log output" do
+      let(:update_logs) do
+        [
+          {
+            timestamp: Time.new(2026, 6, 10, 7, 12, 27, "+00:00"),
+            level: "INFO",
+            message: "Updater message\nmultiline message\n",
+            app_component: "updater"
+          },
+          {
+            timestamp: Time.new(2026, 6, 11, 14, 46, 45, "+00:00"),
+            level: "INFO",
+            message: "Worker message\n",
+            app_component: "worker"
+          }
+        ]
+      end
+
       before do
+        allow(AppConfig).to receive(:app_component).and_return("worker")
         allow(client).to receive(:get_pod_log)
           .with(pod_name, namespace, container: "updater")
-          .and_return("2026/06/10 07:12:27 INFO <job_1> Starting job processing\n")
-        allow($stdout).to receive(:print)
+          .and_return(<<~OUTPUT)
+            2026/06/10 07:12:27 INFO <job_1> Updater message
+            multiline message
+            [2026-06-11 14:46:45 UTC] INFO -- Worker message
+          OUTPUT
+
+        UpdateLogs.fetch.clear
       end
 
       it "formats fetched updater logs" do
-        runner.call
+        expect { runner.call }.to output(<<~MSG).to_stdout
+          [2026-06-10 07:12:27 UTC] INFO  -- [updater] Updater message\n
+          multiline message
+          [2026-06-11 14:46:45 UTC] INFO  -- [worker] Worker message\n
+        MSG
 
-        expect($stdout).to have_received(:print).with(
-          satisfy { |message| message.include?("Starting job processing") && message.exclude?("<job_1>") }
-        )
+        expect(UpdateLogs.fetch).to eq(update_logs)
       end
     end
 

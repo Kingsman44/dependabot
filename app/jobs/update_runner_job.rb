@@ -110,8 +110,23 @@ class UpdateRunnerJob < ApplicationJob
   #
   # @return [void]
   def save_worker_logs
-    ignored_log_entries = ["Fetching updater container log", "waiting..."]
-    logs = UpdateLogs.fetch.reject { |log| ignored_log_entries.any? { |entry| log[:message].include?(entry) } }
+    ignored_log_entries = [
+      "Fetching updater container log", "waiting...",
+      "warning: parser/current",
+      "please see https://github.com/whitequark/parser#compatibility-with-ruby-mri"
+    ]
+    logs = UpdateLogs.fetch
+                     .reject { |log| ignored_log_entries.any? { |entry| log[:message].include?(entry) } }
+                     .map do |log|
+                       level = LogLevel.to_numeric(log[:level])
+                       message = log[:message]
+                                 .strip
+                                 .capitalize
+                                 .then { |msg| "[#{log[:app_component]}]: #{msg}" }
+
+                       { message: message, level: level, timestamp: log[:timestamp] }
+                     end
+
     update_run.save_log_entries!(logs)
   end
 
