@@ -31,12 +31,12 @@ module EncryptHelper
     crypt.decrypt_and_verify(data)
   end
 
-  # Encrypt value for proxy container using AES-256-GCM with deterministic key derivation.
-  # Proxy decrypts using the same key derived from SECRET_KEY_BASE.
+  # Encrypt value using AES-256-GCM with deterministic key derivation.
+  # Decrypt using the same key derived from SECRET_KEY_BASE.
   #
   # @param plaintext [String]
   # @return [String] Base64-encoded iv + ciphertext + auth_tag
-  def encrypt_for_proxy(plaintext)
+  def encrypt_deterministic(plaintext)
     key = ActiveSupport::KeyGenerator
           .new(Rails.application.secret_key_base)
           .generate_key("dependabot-proxy-config", 32)
@@ -52,11 +52,11 @@ module EncryptHelper
     Base64.strict_encode64(iv + ciphertext + tag)
   end
 
-  # Decrypt value encrypted by {encrypt_for_proxy}
+  # Decrypt value encrypted by {encrypt_deterministic}
   #
   # @param encoded [String] Base64-encoded iv + ciphertext + auth_tag
   # @return [String]
-  def decrypt_for_proxy(encoded)
+  def decrypt_deterministic(encoded)
     key = ActiveSupport::KeyGenerator
           .new(Rails.application.secret_key_base)
           .generate_key("dependabot-proxy-config", 32)
@@ -75,5 +75,5 @@ module EncryptHelper
     decipher.update(ciphertext) + decipher.final
   end
 
-  module_function :encrypt, :decrypt, :encrypt_for_proxy, :decrypt_for_proxy
+  module_function :encrypt, :decrypt, :encrypt_deterministic, :decrypt_deterministic
 end

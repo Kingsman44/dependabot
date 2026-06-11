@@ -3,10 +3,9 @@
 describe Container::Compose::Proxy, type: :service do
   subject(:create_container) do
     runner_class.call(
-      package_ecosystem: ecosystem,
+      run: run,
+      internal_api_url: internal_api_url,
       command: command,
-      env_vars: env_vars,
-      project_name: project_name,
       proxy_config: proxy_config,
       secret_env_vars: %w[SETTINGS__GITLAB_ACCESS_TOKEN]
     )
@@ -14,6 +13,10 @@ describe Container::Compose::Proxy, type: :service do
 
   let(:runner_class) { Class.new(Container::Compose::Runner) }
 
+  let(:run) { instance_double(Update::Run, id: 123, job_token: "job-token", job: update_job) }
+  let(:update_job) { instance_double(Update::Job, package_ecosystem: ecosystem, project: project) }
+  let(:project) { instance_double(Project, name: project_name) }
+  let(:internal_api_url) { "http://localhost:3000/api/internal" }
   let(:project_name) { "test-project" }
   let(:ecosystem) { "bundler" }
   let(:directory) { "/" }
@@ -22,8 +25,8 @@ describe Container::Compose::Proxy, type: :service do
   let(:env_vars) do
     {
       "DEPENDABOT_JOB_ID" => "123",
-      "DEPENDABOT_JOB_TOKEN" => "job-token",
-      "DEPENDABOT_API_URL" => "http://localhost:3000/api/internal",
+      "ENCRYPTED_DEPENDABOT_JOB_TOKEN" => kind_of(String),
+      "DEPENDABOT_API_URL" => internal_api_url,
       "DEPENDABOT_JOB_PATH" => "/tmp/dependabot/job.json"
     }
   end
@@ -121,7 +124,7 @@ describe Container::Compose::Proxy, type: :service do
       )
 
       proxy_config_val = proxy.dig("environment", "PROXY_CONFIG")
-      expect(EncryptHelper.decrypt_for_proxy(proxy_config_val)).to eq(proxy_config.config_json)
+      expect(EncryptHelper.decrypt_deterministic(proxy_config_val)).to eq(proxy_config.config_json)
 
       expect(proxy.dig("environment", "SECRET_KEY_BASE")).to eq(Rails.application.secret_key_base)
     end
@@ -148,34 +151,7 @@ describe Container::Compose::Proxy, type: :service do
         "https_proxy" => "http://localhost:#{allocated_port}",
         "HTTPS_PROXY" => "http://localhost:#{allocated_port}"
       )
-      expect(EncryptHelper.decrypt_for_proxy(updater_env["PROXY_CA_CERT"])).to eq(proxy_config.ca_cert)
-    end
-  end
-
-  context "with standalone mode", :standalone do
-    let(:compose_hash) do
-      super().merge(
-        "services" => {
-          "web" => {
-            "image" => "image:tag",
-            "environment" => {},
-            "ports" => ["3000:3000"],
-            "healthcheck" => { "test" => ["CMD", "curl", "-f", "localhost:3000/healthcheck"] }
-          }
-        }
-      )
-    end
-
-    it "uses compose networking for proxy sidecar", :aggregate_failures do
-      create_container
-
-      expect(stdin).to have_received(:write).with(kind_of(String)).at_least(:once) do |yaml|
-        services = YAML.safe_load(yaml).fetch("services")
-
-        expect(services.dig("proxy", "network_mode")).to be_nil
-        expect(services.dig("updater", "network_mode")).to be_nil
-        expect(services.dig("updater", "environment", "http_proxy")).to eq("http://proxy:#{allocated_port}")
-      end
+      expect(EncryptHelper.decrypt_deterministic(updater_env["PROXY_CA_CERT"])).to eq(proxy_config.ca_cert)
     end
   end
 

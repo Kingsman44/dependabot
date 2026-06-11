@@ -59,7 +59,7 @@ class CertWrapper < ApplicationService
     @proxy_ca_cert ||= ENV["PROXY_CA_CERT"].then do |cert|
       raise(CertSetupError, "Proxy CA certificates missing!") if cert.blank?
 
-      EncryptHelper.decrypt_for_proxy(cert)
+      EncryptHelper.decrypt_deterministic(cert)
     end
   end
 

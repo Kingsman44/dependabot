@@ -3,17 +3,20 @@
 describe Container::Compose::Runner do
   subject(:create_container) do
     described_class.call(
-      package_ecosystem: ecosystem,
+      run: run,
+      internal_api_url: internal_api_url,
       command: command,
-      env_vars: env_vars,
-      project_name: project_name,
       proxy_config: proxy_config,
       secret_env_vars: %w[SETTINGS__GITLAB_ACCESS_TOKEN REGISTRY_TOKEN EMPTY_TOKEN]
     )
   end
 
+  let(:run) { instance_double(Update::Run, id: 123, job_token: "job-token", job: update_job) }
+  let(:update_job) { instance_double(Update::Job, package_ecosystem: ecosystem, project: project) }
+  let(:project) { instance_double(Project, name: project_name) }
   let(:project_name) { "test-project" }
   let(:ecosystem) { "bundler" }
+  let(:internal_api_url) { "http://localhost:3000/api/internal" }
   let(:sha) { "123" }
   let(:command) { "update_files" }
   let(:always_pull) { false }
@@ -30,8 +33,8 @@ describe Container::Compose::Runner do
   let(:env_vars) do
     {
       "DEPENDABOT_JOB_ID" => "123",
-      "DEPENDABOT_JOB_TOKEN" => "job-token",
-      "DEPENDABOT_API_URL" => "http://localhost:3000/api/internal",
+      "ENCRYPTED_DEPENDABOT_JOB_TOKEN" => kind_of(String),
+      "DEPENDABOT_API_URL" => internal_api_url,
       "DEPENDABOT_JOB_PATH" => "/tmp/dependabot/job.json"
     }
   end
@@ -120,7 +123,9 @@ describe Container::Compose::Runner do
 
         expect(services.keys).to contain_exactly("updater", "proxy")
         expect(updater_env).to include("http_proxy" => kind_of(String), **env_vars)
-        expect(updater_env.keys).not_to include("SETTINGS__GITLAB_ACCESS_TOKEN", "REGISTRY_TOKEN")
+        expect(EncryptHelper.decrypt_deterministic(updater_env["ENCRYPTED_DEPENDABOT_JOB_TOKEN"])).to eq("job-token")
+        expect(updater_env.keys).not_to include("DEPENDABOT_JOB_TOKEN", "SETTINGS__GITLAB_ACCESS_TOKEN",
+                                                "REGISTRY_TOKEN")
       end
     end
 
@@ -175,15 +180,15 @@ describe Container::Compose::Runner do
   end
 
   it "filters job token from sanitized compose configuration" do
-    runner = described_class.new(
-      package_ecosystem: ecosystem,
-      command: command,
-      env_vars: env_vars,
-      project_name: project_name,
-      proxy_config: proxy_config
+    runner = described_class.new(run: run, internal_api_url: internal_api_url, command: command,
+                                 proxy_config: proxy_config)
+    encrypted_token = YAML.safe_load(runner.send(:compose_conf)).dig(
+      "services", "updater", "environment", "ENCRYPTED_DEPENDABOT_JOB_TOKEN"
     )
 
-    expect(runner.send(:sanitized_compose_conf)).to include("DEPENDABOT_JOB_TOKEN: [FILTERED]")
+    expect(EncryptHelper.decrypt_deterministic(encrypted_token)).to eq("job-token")
+    expect(runner.send(:sanitized_compose_conf)).to include("ENCRYPTED_DEPENDABOT_JOB_TOKEN: [FILTERED]")
+    expect(runner.send(:sanitized_compose_conf)).not_to include(encrypted_token)
     expect(runner.send(:sanitized_compose_conf)).not_to include("job-token")
   end
 
@@ -198,36 +203,6 @@ describe Container::Compose::Runner do
       expect(stdin).to have_received(:write).with(kind_of(String)).at_least(:once) do |yaml|
         proxy_custom_cert = YAML.safe_load(yaml).dig("services", "proxy", "environment", "PROXY_CUSTOM_CA_CERT")
         expect(Base64.strict_decode64(proxy_custom_cert)).to eq("cert content")
-      end
-    end
-  end
-
-  context "with standalone mode", :standalone do
-    let(:environment) do
-      {
-        "RAILS_ENV" => Rails.env.to_s,
-        "DEPENDABOT_JOB_ID" => "123",
-        "DEPENDABOT_JOB_TOKEN" => "job-token"
-      }
-    end
-
-    let(:depends) do
-      {
-        "proxy" => { "condition" => "service_healthy" },
-        "web" => { "condition" => "service_healthy" }
-      }
-    end
-
-    it "includes web callback service and standalone updater settings", :aggregate_failures do
-      expect { create_container }.to output(/command output/).to_stdout
-
-      expect(stdin).to have_received(:write).with(kind_of(String)).at_least(:once) do |yaml|
-        services = YAML.safe_load(yaml).fetch("services")
-        expect(services.keys).to contain_exactly("proxy", "web", "updater")
-        expect(services.dig("web", "depends_on")).to be_nil
-        expect(services.dig("web", "environment")).to include(environment)
-        expect(services.dig("updater", "depends_on")).to eq(depends)
-        expect(services.dig("updater", "environment", "RAILS_ENV")).to eq(Rails.env.to_s)
       end
     end
   end

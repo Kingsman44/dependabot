@@ -78,13 +78,7 @@ class UpdateRunnerJob < ApplicationJob
   #
   # @return [void]
   def run_via_container_runner
-    Container::Orchestrator.call(
-      run_id: update_run.id,
-      project_name: update_job.project.name,
-      package_ecosystem: update_job.package_ecosystem,
-      directory: update_job.directory,
-      config_name: update_job.name
-    )
+    Container::Orchestrator.call(run: update_run)
   end
 
   # Mark runs failed when updater exits without final callback

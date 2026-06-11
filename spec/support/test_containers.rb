@@ -28,7 +28,7 @@ class TestContainers
       return if skip_container_setup?
 
       # rubocop:disable RSpec/Output
-      puts "Starting test containers..."
+      print "Starting test containers..."
 
       postgres_container.start.tap do |postgres|
         ENV["DB_HOST"] = postgres.host
@@ -37,7 +37,7 @@ class TestContainers
         ENV["DB_PASSWORD"] = DB_PASSWORD
       end
 
-      puts "Test containers started."
+      puts "done"
       # rubocop:enable RSpec/Output
     end
 

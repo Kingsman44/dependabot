@@ -69,7 +69,7 @@ module Container
           metadata: {
             labels: {
               package_ecosystem: package_ecosystem,
-              project_name: self.class.normalize_label(project_name)
+              project_name: self.class.normalize_label(project.name)
             }
           }
         }.deep_merge(YAML.safe_load(pod_yml, symbolize_names: true))
@@ -79,10 +79,7 @@ module Container
       #
       # @return [String]
       def pod_yml
-        @pod_yml ||= format(
-          File.read(UpdaterConfig.updater_template_path),
-          **template_args
-        )
+        @pod_yml ||= format(File.read(UpdaterConfig.updater_template_path), **template_args)
       end
 
       # Template format arguments
@@ -98,8 +95,8 @@ module Container
         return args unless proxy_config
 
         args.merge(
-          proxy_config: encrypt_for_proxy(proxy_config.config_json),
-          proxy_ca_cert: encrypt_for_proxy(proxy_config.ca_cert),
+          proxy_config: encrypt_deterministic(proxy_config.config_json),
+          proxy_ca_cert: encrypt_deterministic(proxy_config.ca_cert),
           proxy_image: UpdaterConfig.proxy_image,
           github_access_token_configured: CredentialsConfig.github_access_token.present?.to_s
         )
@@ -109,14 +106,19 @@ module Container
       #
       # @return [Hash]
       def env_template_args
-        env_vars.transform_keys { |key| key.delete_prefix("DEPENDABOT_").downcase.to_sym }
+        {
+          dependabot_job_token: encrypt_deterministic(run.job_token),
+          dependabot_job_id: run.id.to_s,
+          dependabot_api_url: internal_api_url,
+          dependabot_job_path: DEFAULT_JOB_PATH
+        }
       end
 
       # Updater pod template yml with sensitive values removed for safe logging
       #
       # @return [String]
       def sanitized_updater_template
-        vars = %w[PROXY_CONFIG PROXY_CA_CERT DEPENDABOT_JOB_TOKEN]
+        vars = %w[PROXY_CONFIG PROXY_CA_CERT ENCRYPTED_DEPENDABOT_JOB_TOKEN]
         YAML.dump(resource_hash, stringify_names: true).gsub(
           /(name:\s+(?:#{vars.join('|')})\s*\n\s+value:\s+).*/i,
           '\1"[FILTERED]"'
