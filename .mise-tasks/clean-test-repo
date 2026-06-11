@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 #MISE description="Delete all merge requests and non-default branches from standalone test repository"
+#USAGE arg "<repo>" help="Repository to clean" {
+#USAGE choices "dependency-test" "standalone-test"
+#USAGE }
 
 set -euo pipefail
 
 source "${MISE_PROJECT_ROOT}/.mise-tasks/utils.sh"
 
-readonly PROJECT_PATH="dependabot-gitlab/testing/standalone-test"
+readonly PROJECT_PATH="dependabot-gitlab/testing/${usage_repo}"
 readonly API_URL="${GITLAB_API_URL:-https://gitlab.com/api/v4}"
 readonly PER_PAGE="100"
 
