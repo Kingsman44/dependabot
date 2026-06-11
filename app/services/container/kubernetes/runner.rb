@@ -169,7 +169,7 @@ module Container
       # @return [void]
       def print_log
         log(:debug, "Fetching updater container log")
-        client.get_pod_log(pod_name, namespace, container: "updater").to_s.each_line(&updater_log_processor)
+        client.get_pod_log(pod_name, namespace, container: "updater").each_line(&updater_log_processor)
       rescue StandardError => e
         log_error(e, message_prefix: "Failed to fetch updater container log")
       end
