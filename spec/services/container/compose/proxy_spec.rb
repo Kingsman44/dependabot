@@ -4,26 +4,29 @@ describe Container::Compose::Proxy, type: :service do
   subject(:create_container) do
     runner_class.call(
       package_ecosystem: ecosystem,
-      task_name: task_name,
-      task_args: task_args,
+      command: command,
+      env_vars: env_vars,
       project_name: project_name,
       proxy_config: proxy_config,
       secret_env_vars: %w[SETTINGS__GITLAB_ACCESS_TOKEN]
     )
   end
 
-  let(:runner_class) do
-    Class.new(Container::Compose::Runner).tap do |klass|
-      klass.prepend(described_class)
-    end
-  end
+  let(:runner_class) { Class.new(Container::Compose::Runner) }
 
   let(:project_name) { "test-project" }
   let(:ecosystem) { "bundler" }
   let(:directory) { "/" }
   let(:sha) { "123" }
-  let(:task_name) { "update" }
-  let(:task_args) { [project_name, ecosystem, directory] }
+  let(:command) { "update_files" }
+  let(:env_vars) do
+    {
+      "DEPENDABOT_JOB_ID" => "123",
+      "DEPENDABOT_JOB_TOKEN" => "job-token",
+      "DEPENDABOT_API_URL" => "http://localhost:3000/api/internal",
+      "DEPENDABOT_JOB_PATH" => "/tmp/dependabot/job.json"
+    }
+  end
   let(:allocated_port) { 54_321 }
   let(:cert_file) { nil }
 
@@ -146,6 +149,33 @@ describe Container::Compose::Proxy, type: :service do
         "HTTPS_PROXY" => "http://localhost:#{allocated_port}"
       )
       expect(EncryptHelper.decrypt_for_proxy(updater_env["PROXY_CA_CERT"])).to eq(proxy_config.ca_cert)
+    end
+  end
+
+  context "with standalone mode", :standalone do
+    let(:compose_hash) do
+      super().merge(
+        "services" => {
+          "web" => {
+            "image" => "image:tag",
+            "environment" => {},
+            "ports" => ["3000:3000"],
+            "healthcheck" => { "test" => ["CMD", "curl", "-f", "localhost:3000/healthcheck"] }
+          }
+        }
+      )
+    end
+
+    it "uses compose networking for proxy sidecar", :aggregate_failures do
+      create_container
+
+      expect(stdin).to have_received(:write).with(kind_of(String)).at_least(:once) do |yaml|
+        services = YAML.safe_load(yaml).fetch("services")
+
+        expect(services.dig("proxy", "network_mode")).to be_nil
+        expect(services.dig("updater", "network_mode")).to be_nil
+        expect(services.dig("updater", "environment", "http_proxy")).to eq("http://proxy:#{allocated_port}")
+      end
     end
   end
 
