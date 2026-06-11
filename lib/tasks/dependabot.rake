@@ -150,13 +150,21 @@ end
 namespace :dependabot do
   desc "Set up certificates"
   task(setup_certificates: :environment) do
+    include ApplicationHelper
+
     CertWrapper.call
+  rescue StandardError => e
+    update_run.record_failure!(error_type: "certificate_setup_failure", error_details: e)
+    exit(1)
   end
 
   desc "Build upstream dependabot job json"
   task(build_job_json: :environment) do
+    include ApplicationHelper
+
     Dependabot::Job::JsonWriter.call
-  rescue StandardError
+  rescue StandardError => e
+    update_run.record_failure!(error_type: "job_json_creation_failure", error_details: e)
     exit(1)
   end
 

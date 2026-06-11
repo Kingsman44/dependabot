@@ -40,10 +40,10 @@ describe Update::Run, :integration do
       expect(run.cooldown_meta).to eq({})
     end
 
-    it "supports system failure status" do
-      run.system_failure!
+    it "detects failed runs" do
+      run.failed!
 
-      expect(run).to be_system_failure
+      expect(run).to be_failed
     end
   end
 
@@ -69,19 +69,18 @@ describe Update::Run, :integration do
 
     it "finalizes and rejects the previous callback token", :aggregate_failures do
       token = run.job_token
-      run.finalize!(base_commit_sha: "abc123", status: Update::Run::SUCCESS)
+      run.finalize!
 
-      expect(run.reload).to be_success
-      expect(run.base_commit_sha).to eq("abc123")
+      expect(run.reload).to be_failed
       expect(run.job_token).to be_nil
       expect(run.verify_token(token)).to be(false)
     end
 
-    it "marks container failures as system failures", :aggregate_failures do
-      run.fail_with_error!(Container::Failure.new("updater crashed"))
+    it "records standard error failures", :aggregate_failures do
+      run.record_failure!(error_type: "container_crash", error_details: Container::Failure.new("updater crashed"))
 
-      expect(run.reload).to be_system_failure
-      expect(run.finished_at).to be_present
+      expect(run.reload).to be_running
+      expect(run.failures.last.klass).to eq("container_crash")
       expect(run.failures.last.message).to include("updater crashed")
     end
   end

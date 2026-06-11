@@ -9,10 +9,6 @@ FactoryBot.define do
       status { Update::Run::RUNNING }
     end
 
-    trait :system_failure do
-      status { Update::Run::SYSTEM_FAILURE }
-    end
-
     factory :update_run_with_failures do
       status { Update::Run::FAILED }
 

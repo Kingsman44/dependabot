@@ -165,7 +165,7 @@ describe V2::UpdateJobs, :integration, type: :request do
 
       context "with pagination" do
         before do
-          run.save_errors!([{ message: "error", backtrace: "backtrace" }])
+          create(:update_failure, run: run, message: "error", backtrace: "backtrace")
 
           api_get(path)
         end
