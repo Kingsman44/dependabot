@@ -8,6 +8,7 @@ module Internal
 
     helpers do
       def callback(service, payload = normalized_payload)
+        ApplicationHelper.log(:info, "Received callback for job #{params[:job_id]} with payload: #{payload}")
         service.call(run: current_run, payload: payload)
         status 204
       end
