@@ -13,7 +13,7 @@ module Gitlab
         return merge_request if merge_request.state == "closed"
 
         gitlab.update_merge_request(
-          merge_request.target_project_id || project.name,
+          project.name,
           merge_request.iid,
           state_event: "close"
         )

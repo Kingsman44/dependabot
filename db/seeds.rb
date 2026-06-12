@@ -26,13 +26,11 @@ parsed_config = Dependabot::Options::All.new(config_yaml, "test-project").transf
 project = Project.find_or_create_by!(name: "test-project") do |p|
   p.web_url = "https://gitlab.example.com/test-project"
   p.webhook_id = 1
-  p.forked_from_id = nil
 end
 
 if project.configuration.nil?
   Configuration.create!(
     project: project,
-    forked: parsed_config[:forked] || false,
     updates: parsed_config[:updates],
     registries: parsed_config[:registries]
   )
@@ -55,7 +53,6 @@ end
 project_no_config = Project.find_or_create_by!(name: "test-project-no-config") do |p|
   p.web_url = "https://gitlab.example.com/test-project-no-config"
   p.webhook_id = 2
-  p.forked_from_id = nil
 end
 
 Rails.logger.info("Project: #{project_no_config.name} (no configuration)")
