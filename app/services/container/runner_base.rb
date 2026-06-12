@@ -13,7 +13,7 @@ module Container
 
     UPDATER_LOG_PATTERN = %r{
       \A
-      (?<timestamp>\d{4}/\d{2}/\d{2}\s\d{2}:\d{2}:\d{2})
+      (?<timestamp>\d{4}/\d{2}/\d{2}\s\d{2}:\d{2}:\d{2}.\d{3})
       \s(?<severity>[A-Z]+)
       \s<job_[^>]+>
       \s(?<message>.*\r?\n?\z)
@@ -21,7 +21,7 @@ module Container
     WORKER_LOG_PATTERN = /
       \A
       \[
-      (?<timestamp>\d{4}-\d{2}-\d{2}\s\d{2}:\d{2}:\d{2}\s[A-Z]{2,5})
+      (?<timestamp>\d{4}-\d{2}-\d{2}\s\d{2}:\d{2}:\d{2}.\d{3}\s[A-Z]{2,5})
       \]
       \s(?<severity>[A-Z]+)
       \s+--\s
@@ -152,7 +152,7 @@ module Container
     # @return [Hash]
     def updater_log(match)
       {
-        timestamp: Time.find_zone!("UTC").strptime(match[:timestamp], "%Y/%m/%d %H:%M:%S"),
+        timestamp: Time.find_zone!("UTC").strptime(match[:timestamp], "%Y/%m/%d %H:%M:%S.%L"),
         level: match[:severity],
         message: match[:message],
         app_component: "updater"
@@ -165,7 +165,7 @@ module Container
     # @return [Hash]
     def worker_log(match)
       {
-        timestamp: Time.find_zone!("UTC").strptime(match[:timestamp], "%Y-%m-%d %H:%M:%S %Z"),
+        timestamp: Time.find_zone!("UTC").strptime(match[:timestamp], "%Y-%m-%d %H:%M:%S.%L %Z"),
         level: match[:severity],
         message: match[:message],
         app_component: AppConfig.app_component
