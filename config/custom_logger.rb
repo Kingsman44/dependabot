@@ -22,7 +22,7 @@ class CustomLogger
     def call(severity, time, _program_name, message)
       return if skip_message?(message)
 
-      timestamp = time.in_time_zone(Rails.application.config.time_zone)
+      timestamp = time.in_time_zone(Rails.application.config.time_zone).strftime("%Y-%m-%d %H:%M:%S.%L %Z")
       prefix = "[#{timestamp}] #{severity.ljust(5)} -- "
       Rainbow(prefix).send(LOG_COLORS.fetch(severity, :silver)) + "#{message}\n"
     end
