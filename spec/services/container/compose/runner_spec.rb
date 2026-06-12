@@ -139,9 +139,9 @@ describe Container::Compose::Runner do
   context "with updater log output" do
     let(:runner_out) do
       [
-        "2026/06/10 07:12:27 INFO <job_1> Updater message\n",
+        "2026/06/10 07:12:27.000 INFO <job_1> Updater message\n",
         "multiline message\n",
-        "[2026-06-11 14:46:45 UTC] INFO -- Worker message\n"
+        "[2026-06-11 14:46:45.000 UTC] INFO -- Worker message\n"
       ]
     end
 
@@ -171,9 +171,9 @@ describe Container::Compose::Runner do
 
     it "formats streamed updater logs" do
       expect { create_container }.to output(<<~MSG).to_stdout
-        [2026-06-10 07:12:27 UTC] INFO  -- [updater] Updater message\n
+        [2026-06-10 07:12:27.000 UTC] INFO  -- [updater] Updater message\n
         multiline message
-        [2026-06-11 14:46:45 UTC] INFO  -- [worker] Worker message\n
+        [2026-06-11 14:46:45.000 UTC] INFO  -- [worker] Worker message\n
         command output
       MSG
 

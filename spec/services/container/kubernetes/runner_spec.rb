@@ -140,9 +140,9 @@ describe Container::Kubernetes::Runner do
         allow(client).to receive(:get_pod_log)
           .with(pod_name, namespace, container: "updater")
           .and_return(<<~OUTPUT)
-            2026/06/10 07:12:27 INFO <job_1> Updater message
+            2026/06/10 07:12:27.000 INFO <job_1> Updater message
             multiline message
-            [2026-06-11 14:46:45 UTC] INFO -- Worker message
+            [2026-06-11 14:46:45.000 UTC] INFO -- Worker message
           OUTPUT
 
         UpdateLogs.fetch.clear
@@ -150,9 +150,9 @@ describe Container::Kubernetes::Runner do
 
       it "formats fetched updater logs" do
         expect { runner.call }.to output(<<~MSG).to_stdout
-          [2026-06-10 07:12:27 UTC] INFO  -- [updater] Updater message\n
+          [2026-06-10 07:12:27.000 UTC] INFO  -- [updater] Updater message\n
           multiline message
-          [2026-06-11 14:46:45 UTC] INFO  -- [worker] Worker message\n
+          [2026-06-11 14:46:45.000 UTC] INFO  -- [worker] Worker message\n
         MSG
 
         expect(UpdateLogs.fetch).to eq(update_logs)
