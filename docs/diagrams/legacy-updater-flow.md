@@ -339,7 +339,6 @@ Gitlab::MergeRequest::Creator#call
   |      +--> base_commit: fetcher.commit
   |      +--> dependencies: updated_dependency.updated_dependencies
   |      +--> files: updated_dependency.updated_files
-  |      +--> provider_metadata: target_project_id for fork updates
   |      +--> assignees, reviewers, approvers, milestone, labels, commit message options
   |      +--> vulnerability metadata and optional MR command footer
   |
