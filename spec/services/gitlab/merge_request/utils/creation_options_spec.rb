@@ -12,7 +12,7 @@ RSpec.describe Gitlab::MergeRequest::Utils::CreationOptions do
     )
   end
 
-  let(:project) { build(:project, forked_from_id: 123) }
+  let(:project) { build(:project) }
   let(:files) { [instance_double(Dependabot::DependencyFile)] }
   let(:vulnerable) { false }
   let(:production) { true }
@@ -28,8 +28,7 @@ RSpec.describe Gitlab::MergeRequest::Utils::CreationOptions do
       milestone: "0.0.1",
       commit_message_options: { prefix: "dep" },
       author_details: { name: "Dependabot", email: "dependabot@example.com" },
-      branch: "main",
-      fork: true
+      branch: "main"
     }
   end
 
@@ -52,7 +51,7 @@ RSpec.describe Gitlab::MergeRequest::Utils::CreationOptions do
       milestone: 4,
       commit_message_options: { prefix: "dep" },
       author_details: { name: "Dependabot", email: "dependabot@example.com" },
-      provider_metadata: { target_project_id: 123 }
+      provider_metadata: { target_project_id: project.id }
     )
   end
 

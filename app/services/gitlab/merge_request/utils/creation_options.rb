@@ -28,7 +28,7 @@ module Gitlab
             commit_message_options: commit_message_options,
             author_details: config_entry[:author_details],
             automerge_candidate: auto_mergeable,
-            provider_metadata: provider_metadata
+            provider_metadata: { target_project_id: project.id }
           }.compact
         end
 
@@ -77,14 +77,6 @@ module Gitlab
           return options.merge(trailers: trailers_development) if !production && trailers_development
 
           options
-        end
-
-        def provider_metadata
-          { target_project_id: target_project_id }
-        end
-
-        def target_project_id
-          project.forked_from_id if config_entry[:fork]
         end
 
         def codeowners?(value)

@@ -21,7 +21,8 @@ describe Gitlab::MergeRequest::UpdateFromChange, :integration do
       base_commit: change.base_commit_sha,
       old_commit: old_commit,
       pull_request_number: merge_request.iid,
-      files: all(be_a(Dependabot::DependencyFile))
+      files: all(be_a(Dependabot::DependencyFile)),
+      provider_metadata: { target_project_id: merge_request.project_id }
     }
   end
 

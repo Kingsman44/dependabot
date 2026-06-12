@@ -117,7 +117,6 @@ module Gitlab
           branch: gitlab_creator.branch_name,
           target_branch: pull_request_context.source.branch,
           commit_message: gitlab_creator.commit_message,
-          target_project_id: gitlab_mr.project_id,
           dependency_file_dir: change.directory,
           dependency_group_name: change.dependency_group_name,
           dependency_changes: change.dependencies
@@ -136,7 +135,7 @@ module Gitlab
         return unless config_entry[:auto_approve]
 
         log(:debug, "Approving merge request !#{iid}")
-        gitlab.approve_merge_request(merge_request.target_project_id || project.name, iid)
+        gitlab.approve_merge_request(project.name, iid)
       rescue Gitlab::Error::Error => e
         log_error(e, message_prefix: "Failed to approve merge request !#{iid}")
       end
@@ -149,7 +148,7 @@ module Gitlab
 
         log(:debug, "Accepting merge request !#{iid}")
         gitlab.accept_merge_request(
-          merge_request.target_project_id || project.name,
+          project.name,
           iid,
           merge_when_pipeline_succeeds: true,
           squash: auto_merge_squash
@@ -161,7 +160,7 @@ module Gitlab
       def add_to_merge_train
         log(:debug, "Adding merge request !#{iid} to merge train")
         gitlab.add_merge_request_to_merge_train(
-          merge_request.target_project_id || project.name,
+          project.name,
           iid,
           when_pipeline_succeeds: true,
           squash: auto_merge_squash
@@ -178,14 +177,14 @@ module Gitlab
       def unsubscribe
         return unless config_entry[:unsubscribe_from_mr]
 
-        gitlab.unsubscribe_from_merge_request(merge_request.target_project_id || project.name, iid)
+        gitlab.unsubscribe_from_merge_request(project.name, iid)
       rescue Gitlab::Error::Error => e
         log_error(e, message_prefix: "Failed to unsubscribe from merge request !#{iid}")
       end
 
       def closed_merge_request_exists?
         gitlab.merge_requests(
-          target_project_id || project.name,
+          project.name,
           source_branch: gitlab_creator.branch_name,
           target_branch: pull_request_context.source.branch,
           state: "closed"
@@ -193,10 +192,6 @@ module Gitlab
       rescue Gitlab::Error::Error => e
         log_error(e, message_prefix: "Failed to fetch closed merge requests for branch #{gitlab_creator.branch_name}")
         false
-      end
-
-      def target_project_id
-        project.forked_from_id if config_entry[:fork]
       end
 
       def message_footer; end

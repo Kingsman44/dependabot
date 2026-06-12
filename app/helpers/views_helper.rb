@@ -89,7 +89,7 @@ module ViewsHelper
     ecosystem, directory = config_entry.values_at(:package_ecosystem, :directory)
     labels = config_entry[:custom_labels] || (["dependencies"] << LANGUAGE_LABELS.fetch(ecosystem, ecosystem))
 
-    project_name = project.forked_from_name || project.name
+    project_name = project.name
     base_url = "#{AppConfig.gitlab_url}/#{project_name}/-/merge_requests"
     base_args = "scope=all&state=opened"
     label_args = "label_name[]=#{labels.join('&label_name[]=')}"

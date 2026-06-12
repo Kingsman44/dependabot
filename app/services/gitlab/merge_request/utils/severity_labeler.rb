@@ -44,7 +44,7 @@ module Gitlab
         end
 
         def project_id
-          merge_request.target_project_id || project.name
+          project.name
         end
       end
     end
