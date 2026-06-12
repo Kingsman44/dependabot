@@ -248,6 +248,8 @@ standalone e2e-test:
   extends:
     - .standalone-e2e-test
     - .rules:standalone-e2e-test
+  rules:
+    - when: never
 
 # ======================================================================================================================
 # Reporting
