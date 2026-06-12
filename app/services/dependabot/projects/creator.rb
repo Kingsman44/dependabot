@@ -95,8 +95,6 @@ module Dependabot
         project.web_url = gitlab_project.web_url
         update_configuration if config
         project.gitlab_access_token = access_token if access_token
-        project.forked_from_id = forked_from[:forked_from_id]
-        project.forked_from_name = forked_from[:forked_from_name]
         project.save!
 
         project
@@ -110,8 +108,7 @@ module Dependabot
 
         project.configuration.assign_attributes(
           updates: config.updates,
-          registries: config.registries,
-          forked: config.forked
+          registries: config.registries
         )
       end
 
@@ -152,17 +149,6 @@ module Dependabot
         @default_branch ||= gitlab_project.default_branch
       rescue NoMethodError
         raise "Project '#{project_name}' is missing default branch"
-      end
-
-      # Parent project id if exists
-      #
-      # @return [Hash]
-      def forked_from
-        return @forked_from if defined?(@forked_from)
-
-        id = gitlab_project.to_h.dig("forked_from_project", "id")
-        name = gitlab_project.to_h.dig("forked_from_project", "path_with_namespace")
-        @forked_from = { forked_from_id: id, forked_from_name: name }
       end
 
       # Webhook id from gitlab if exists

@@ -8,7 +8,6 @@ FactoryBot.define do
       config_yaml { Rails.root.join("spec/fixture/gitlab/responses/dependabot.yml").read }
     end
 
-    forked { parsed_config[:forked] || false }
     updates { parsed_config[:updates] }
     registries { parsed_config[:registries] }
   end

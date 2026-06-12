@@ -59,9 +59,7 @@ module V2
             status: params.dig(:object_attributes, :status),
             pipeline_id: params.dig(:object_attributes, :id),
             mr_iid: params.dig(:merge_request, :iid),
-            merge_status: params.dig(:merge_request, :merge_status),
-            source_project_id: params.dig(:merge_request, :source_project_id),
-            target_project_id: params.dig(:merge_request, :target_project_id)
+            merge_status: params.dig(:merge_request, :merge_status)
           )
         end
 
@@ -102,8 +100,6 @@ module V2
           requires :iid, type: Integer, desc: "Merge request iid"
           # only present in pipeline webhhoks
           optional :merge_status, type: String, desc: "Merge request merge status"
-          optional :source_project_id, type: Integer, desc: "Merge request source project id"
-          optional :target_project_id, type: Integer, desc: "Merge request target project id"
         end
         # Object attributes hash can contain different kinds of attributes depending on object kind
         optional :object_attributes, type: Hash do

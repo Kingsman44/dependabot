@@ -741,13 +741,6 @@
 				2
 			]
 		},
-		"fork": {
-			"type": "boolean",
-			"description": "Create dependency update merge requests in a forked repository.",
-			"examples": [
-				true
-			]
-		},
 		"registries": {
 			"type": "object",
 			"description": "Custom registries to use when updating dependencies.",

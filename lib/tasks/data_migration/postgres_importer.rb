@@ -97,12 +97,16 @@ module MongoToPostgresMigration
       puts "Importing Projects..."
 
       import_model("Project", "project.json") do |data|
+        if forked_project_data?(data)
+          legacy_project_id = data["_id"]
+          @errors << "Project #{legacy_project_id}: skipped because project is a fork"
+          next
+        end
+
         project = Project.new(
           id: data["id"], # Use GitLab project ID
           name: data["name"],
           web_url: data["web_url"],
-          forked_from_id: data["forked_from_id"],
-          forked_from_name: data["forked_from_name"],
           webhook_id: data["webhook_id"],
           last_run_status: data["last_run_status"],
           last_update_run_at: parse_time(data["last_update_run_at"]),
@@ -122,12 +126,15 @@ module MongoToPostgresMigration
       puts "  ℹ Projects will need gitlab_access_token re-configured if specific token was set\n"
     end
 
+    def forked_project_data?(data)
+      data["forked_from_id"].present? || data["forked_from_name"].present?
+    end
+
     def import_configuration(project, config_data)
       return unless config_data
 
       Configuration.create!(
         project: project,
-        forked: config_data["forked"] || false,
         updates: config_data["updates"] || [],
         registries: config_data["registries"] || {}
       )
@@ -155,7 +162,6 @@ module MongoToPostgresMigration
           dependency_file_dir: data["dependency_file_dir"],
           branch: data["branch"],
           target_branch: data["target_branch"],
-          target_project_id: data["target_project_id"],
           main_dependency: data["main_dependency"],
           update_from: data["update_from"],
           update_to: data["update_to"],

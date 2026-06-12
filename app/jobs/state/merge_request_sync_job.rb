@@ -38,14 +38,7 @@ module State
     #
     # @return [Number]
     def project_id
-      @project_id ||= @project.forked_from_id || @project.id
-    end
-
-    # Is project forked
-    #
-    # @return [Boolean]
-    def forked?
-      @project.forked_from_id.present?
+      @project_id ||= @project.id
     end
 
     # Process merge request
@@ -118,23 +111,11 @@ module State
       log(:warn, "  merge request '!#{iid}' is orphaned (no corresponding update job), closing it!")
 
       mr_instance.update!(state: "closed")
-      close_mr_in_fork(iid) if forked?
-      # Even in a forked workflow, branch needs to be deleted within configured project
       Gitlab::BranchRemover.call(@project.id, mr_instance.branch)
       Gitlab::MergeRequest::Commenter.call(project_id, iid, <<~MSG)
         This merge request has been closed by dependabot-gitlab because it is no longer associated with an active update job configuration that produced it initially.
         dependabot-gitlab will re-create this update if the following dependency is covered by another active update job configuration.
       MSG
-    end
-
-    # Close merge request in forked project
-    #
-    # @param [Integer] mr_iid
-    # @return [void]
-    def close_mr_in_fork(mr_iid)
-      gitlab.update_merge_request(@project.forked_from_id, mr_iid, state_event: "close")
-    rescue StandardError => e
-      log(:warn, " failed to close merge request '!#{mr_iid}' in forked project - #{e.message}")
     end
   end
 end
