@@ -117,7 +117,7 @@ module Gitlab
           branch: gitlab_creator.branch_name,
           target_branch: pull_request_context.source.branch,
           commit_message: gitlab_creator.commit_message,
-          target_project_id: gitlab_mr.project_id,
+          target_project_id: gitlab_mr.project_id.to_i,
           dependency_file_dir: change.directory,
           dependency_group_name: change.dependency_group_name,
           dependency_changes: change.dependencies

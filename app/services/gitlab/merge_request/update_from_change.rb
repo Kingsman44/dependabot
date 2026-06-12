@@ -30,7 +30,7 @@ module Gitlab
           old_commit: merge_request.commit_message,
           pull_request_number: merge_request.iid,
           files: files,
-          provider_metadata: { target_project_id: merge_request.target_project_id }
+          provider_metadata: { target_project_id: merge_request.target_project_id.to_i }
         )
       end
 
