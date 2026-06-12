@@ -11,7 +11,7 @@ gem "bootsnap", "~> 1.24", require: false
 gem "dependabot-omnibus", "0.381.0"
 gem "good_job", "~> 4.19.0"
 gem "grape", "~> 3.2"
-gem "grape-entity", "~> 1.0"
+gem "grape-entity", "~> 1.1"
 gem "grape-swagger", "~> 2.1"
 gem "graphql-client", "~> 0.26.0"
 gem "json_schemer", "~> 2.5"
