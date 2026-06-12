@@ -50,8 +50,7 @@ RSpec.describe Gitlab::MergeRequest::Utils::CreationOptions do
       reviewers: { reviewers: [2], approvers: [3] },
       milestone: 4,
       commit_message_options: { prefix: "dep" },
-      author_details: { name: "Dependabot", email: "dependabot@example.com" },
-      provider_metadata: { target_project_id: project.id }
+      author_details: { name: "Dependabot", email: "dependabot@example.com" }
     )
   end
 
