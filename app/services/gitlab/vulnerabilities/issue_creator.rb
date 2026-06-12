@@ -79,7 +79,7 @@ module Gitlab
       #
       # @return [String]
       def project_name
-        @project_name ||= project.forked_from_name || project.name
+        @project_name ||= project.name
       end
 
       # Assignee id's

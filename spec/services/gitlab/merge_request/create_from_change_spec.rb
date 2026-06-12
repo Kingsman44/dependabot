@@ -3,7 +3,7 @@
 describe Gitlab::MergeRequest::CreateFromChange, :integration do
   subject(:created_mr) { described_class.call(project: project, config_entry: config_entry, change: change, run: run) }
 
-  let(:project) { create(:project, jobs_enabled: false, forked_from_id: 123) }
+  let(:project) { create(:project, jobs_enabled: false) }
   let(:update_job) { create(:update_job, project: project, package_ecosystem: "bundler", directory: "/") }
   let(:run) { create(:update_run, :running, job: update_job) }
   let(:payload) { normalizer.deep_kebab_to_snake(JSON.parse(fixture_path.read).fetch("data")) }
@@ -16,7 +16,7 @@ describe Gitlab::MergeRequest::CreateFromChange, :integration do
       auto_approve: true, auto_merge: { squash: false }, unsubscribe_from_mr: true, custom_labels: ["dependency"],
       assignees: ["john_doe"], reviewers: ["john_smith"], approvers: ["jane_smith"], milestone: "0.0.1",
       branch_name_separator: "-", branch_name_prefix: "deps", branch_name_max_length: 50,
-      commit_message_options: { prefix: "dep" }, author_details: { name: "Dependabot" }, fork: true
+      commit_message_options: { prefix: "dep" }, author_details: { name: "Dependabot" }
     }
   end
   let(:pr_creator) { instance_double(Dependabot::PullRequestCreator, gitlab_creator: gitlab_creator) }
@@ -52,8 +52,7 @@ describe Gitlab::MergeRequest::CreateFromChange, :integration do
       custom_labels: ["dependency"], branch_name_separator: "-", branch_name_prefix: "deps",
       branch_name_max_length: 50, label_language: true, assignees: [1],
       reviewers: { reviewers: [2], approvers: [3] }, milestone: 4, automerge_candidate: true,
-      commit_message_options: { prefix: "dep" }, author_details: { name: "Dependabot" },
-      provider_metadata: { target_project_id: 123 }
+      commit_message_options: { prefix: "dep" }, author_details: { name: "Dependabot" }
     }
   end
 
@@ -80,7 +79,7 @@ describe Gitlab::MergeRequest::CreateFromChange, :integration do
     created_mr
 
     expect(gitlab).to have_received(:merge_requests).with(
-      123,
+      project.name,
       source_branch: branch_name,
       target_branch: "main",
       state: "closed"
@@ -150,16 +149,16 @@ describe Gitlab::MergeRequest::CreateFromChange, :integration do
   it "approves when configured" do
     created_mr
 
-    expect(gitlab).to have_received(:approve_merge_request).with(project.id.to_s, mr_iid)
+    expect(gitlab).to have_received(:approve_merge_request).with(project.name, mr_iid)
   end
 
   it "accepts and unsubscribes when configured", :aggregate_failures do
     created_mr
 
     expect(gitlab).to have_received(:accept_merge_request).with(
-      project.id.to_s, mr_iid, merge_when_pipeline_succeeds: true, squash: false
+      project.name, mr_iid, merge_when_pipeline_succeeds: true, squash: false
     )
-    expect(gitlab).to have_received(:unsubscribe_from_merge_request).with(project.id.to_s, mr_iid)
+    expect(gitlab).to have_received(:unsubscribe_from_merge_request).with(project.name, mr_iid)
   end
 
   context "with vulnerabilities fixed by the update" do
@@ -184,7 +183,7 @@ describe Gitlab::MergeRequest::CreateFromChange, :integration do
       expect(Dependabot::PullRequestCreator).to have_received(:new).with(
         hash_including(vulnerabilities_fixed: hash_including("rails" => [hash_including("severity" => "HIGH")]))
       )
-      expect(gitlab).to have_received(:update_merge_request).with(project.id.to_s, mr_iid, add_labels: "severity:high")
+      expect(gitlab).to have_received(:update_merge_request).with(project.name, mr_iid, add_labels: "severity:high")
     end
   end
 end

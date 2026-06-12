@@ -38,8 +38,7 @@ describe Webhooks::PipelineEventHandler, :integration do
     iid: mr_iid,
     source: "merge_request_event",
     status: "success",
-    merge: "can_be_merged",
-    target_project_id: 1
+    merge: "can_be_merged"
   )
     described_class.call(
       source: source,
@@ -47,8 +46,6 @@ describe Webhooks::PipelineEventHandler, :integration do
       project_name: name,
       mr_iid: iid,
       merge_status: merge,
-      source_project_id: 1,
-      target_project_id: target_project_id,
       pipeline_id: 1
     )
   end
@@ -118,10 +115,6 @@ describe Webhooks::PipelineEventHandler, :integration do
       expect(event_result(merge: "cannot_be_merged")).to eq({
         message: "Merge request cannot be merged", skipped: true
       })
-    end
-
-    it "skips merge if forked mr pipeline" do
-      expect(event_result(target_project_id: 2)).to eq({ message: "Project is a fork", skipped: true })
     end
   end
 
