@@ -115,8 +115,6 @@ class Project < ApplicationRecord
     {
       id: id,
       name: name,
-      forked_from_id: forked_from_id,
-      forked_from_name: forked_from_name,
       webhook_id: webhook_id,
       web_url: web_url,
       configuration: configuration&.updates

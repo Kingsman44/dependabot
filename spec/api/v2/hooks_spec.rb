@@ -102,9 +102,7 @@ describe V2::Hooks, :aggregate_failures, type: :request do
             project_name: body.dig(:project, :path_with_namespace),
             mr_iid: body.dig(:merge_request, :iid),
             pipeline_id: body.dig(:object_attributes, :id),
-            merge_status: body.dig(:merge_request, :merge_status),
-            source_project_id: body.dig(:merge_request, :source_project_id),
-            target_project_id: body.dig(:merge_request, :target_project_id)
+            merge_status: body.dig(:merge_request, :merge_status)
           )
         end
       end

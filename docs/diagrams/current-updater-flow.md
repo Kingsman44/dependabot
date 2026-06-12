@@ -364,7 +364,7 @@ Dependabot::PullRequestCreator
   +--> credentials from project GitLab token
   +--> vulnerabilities_fixed from Gitlab::MergeRequest::VulnerabilityContext
   +--> commit message, PR title, PR body from upstream payload
-  +--> assignees, reviewers, approvers, milestone, labels, fork options, squash/auto-merge options
+  +--> assignees, reviewers, approvers, milestone, labels, squash/auto-merge options
   |
   v
 gitlab_creator.create
@@ -402,7 +402,6 @@ Gitlab::MergeRequest::UpdateFromChange.call(project:, config_entry:, change:, ru
   |      +--> old_commit from persisted merge_request.commit_message
   |      +--> pull_request_number = merge_request.iid
   |      +--> files from change.updated_dependency_files
-  |      +--> provider_metadata target_project_id from persisted MR
   |
   +--> update MergeRequest#commit_message
   +--> update MergeRequest#dependency_changes when payload includes dependency list

@@ -12,6 +12,7 @@ module Gitlab
 
       def call
         pull_request_updater.update
+
         merge_request.tap do |mr|
           mr.update!(commit_message: change.commit_message, dependency_changes: dependency_changes(mr))
           run.record_pull_request!(mr)
@@ -29,8 +30,7 @@ module Gitlab
           base_commit: change.base_commit_sha,
           old_commit: merge_request.commit_message,
           pull_request_number: merge_request.iid,
-          files: files,
-          provider_metadata: { target_project_id: merge_request.target_project_id.to_i }
+          files: files
         )
       end
 
@@ -55,8 +55,12 @@ module Gitlab
 
       def source
         Dependabot::Source.new(
-          provider: "gitlab", hostname: AppConfig.gitlab_url.host, api_endpoint: "#{AppConfig.gitlab_url}/api/v4",
-          repo: project.name, directory: config_entry[:directory], branch: config_entry[:branch]
+          provider: "gitlab",
+          hostname: AppConfig.gitlab_url.host,
+          api_endpoint: "#{AppConfig.gitlab_url}/api/v4",
+          repo: project.name,
+          directory: config_entry[:directory],
+          branch: config_entry[:branch]
         )
       end
 
