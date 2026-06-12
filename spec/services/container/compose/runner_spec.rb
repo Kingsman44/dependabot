@@ -171,9 +171,9 @@ describe Container::Compose::Runner do
 
     it "formats streamed updater logs" do
       expect { create_container }.to output(<<~MSG).to_stdout
-        [2026-06-10 07:12:27 UTC] INFO  -- [updater] Updater message\n
+        [2026-06-10 07:12:27 UTC] INFO  -- [updater] Updater message
         multiline message
-        [2026-06-11 14:46:45 UTC] INFO  -- [worker] Worker message\n
+        [2026-06-11 14:46:45 UTC] INFO  -- [worker] Worker message
         command output
       MSG
 

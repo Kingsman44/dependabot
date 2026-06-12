@@ -150,9 +150,9 @@ describe Container::Kubernetes::Runner do
 
       it "formats fetched updater logs" do
         expect { runner.call }.to output(<<~MSG).to_stdout
-          [2026-06-10 07:12:27 UTC] INFO  -- [updater] Updater message\n
+          [2026-06-10 07:12:27 UTC] INFO  -- [updater] Updater message
           multiline message
-          [2026-06-11 14:46:45 UTC] INFO  -- [worker] Worker message\n
+          [2026-06-11 14:46:45 UTC] INFO  -- [worker] Worker message
         MSG
 
         expect(UpdateLogs.fetch).to eq(update_logs)

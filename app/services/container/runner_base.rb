@@ -115,7 +115,7 @@ module Container
         if log_message.is_a?(String)
           multiline_message << UpdateLogs.fetch.pop if UpdateLogs.fetch.any? && multiline_message.empty?
           multiline_message << { message: log_message }
-          next $stdout.print(log_message)
+          next $stdout.puts(log_message.strip)
         end
 
         print_structured_message(log_message)
@@ -182,9 +182,9 @@ module Container
         log_message[:timestamp],
         nil,
         "[#{log_message[:app_component]}] #{log_message[:message]}"
-      )
+      ).strip
 
-      $stdout.print(message)
+      $stdout.puts(message)
     end
   end
 end
