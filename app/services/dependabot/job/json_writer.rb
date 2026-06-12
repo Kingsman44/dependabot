@@ -41,7 +41,7 @@ module Dependabot
       def save_job_json_file!
         log(:info, "Creating job json file for job ID '#{job_id}' at '#{job_path}'")
         FileUtils.mkdir_p(File.dirname(job_path))
-        File.write(job_path, JSON.pretty_generate(JsonBuilder.call(context: context)))
+        File.write(job_path, JSON.generate(JsonBuilder.call(context: context)))
       end
 
       def context
