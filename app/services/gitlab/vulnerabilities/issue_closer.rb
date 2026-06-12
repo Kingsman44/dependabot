@@ -11,7 +11,7 @@ module Gitlab
       end
 
       def call
-        gitlab.close_issue(project.forked_from_name || project.name, iid)
+        gitlab.close_issue(project.name, iid)
         vulnerability_issue.close
       end
 
