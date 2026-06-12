@@ -67,8 +67,6 @@ module V2
         end
         params do
           optional :name, type: String, desc: "Project name"
-          optional :forked_from_id, type: Integer, desc: "Forked from project id"
-          optional :forked_from_name, type: String, desc: "Forked from project name"
           optional :webhook_id, type: Integer, desc: "Webhook id"
           optional :web_url, type: String, desc: "Web url"
           optional :configuration, type: Hash do
@@ -79,8 +77,6 @@ module V2
         put do
           project.update!(**params.slice(
             :name,
-            :forked_from_id,
-            :forked_from_name,
             :webhook_id,
             :web_url
           ))

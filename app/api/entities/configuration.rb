@@ -2,8 +2,6 @@
 
 module Entities
   class Configuration < Grape::Entity
-    expose :forked,
-           documentation: { type: "Boolean", desc: "Forked project" }
     expose :updates,
            documentation: { type: "Array", desc: "Array of configuration updates" },
            unless: ->(config, _options) { config.updates.empty? }
@@ -44,8 +42,7 @@ module Entities
             }
           }
         ],
-        registries: Entities::Registries.example_response,
-        forked: false
+        registries: Entities::Registries.example_response
       }
     end
   end

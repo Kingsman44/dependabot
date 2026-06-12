@@ -140,43 +140,5 @@ describe State::MergeRequestSyncJob, :integration, type: :job do
         expect { run_sync }.not_to(change { mr.reload.state })
       end
     end
-
-    context "when project is forked" do
-      let(:fork_id) { Faker::Number.number(digits: 7) }
-      let(:project) { create(:project, forked_from_id: fork_id) }
-
-      let!(:orphaned_mr) do
-        create(:merge_request, project: project, state: "opened",
-                               package_ecosystem: "npm_and_yarn", directory: "/frontend")
-      end
-
-      before do
-        allow(gitlab_client).to receive(:merge_request)
-          .and_return(Gitlab::ObjectifiedHash.new("state" => "opened"))
-        allow(gitlab_client).to receive(:update_merge_request)
-        allow(Gitlab::BranchRemover).to receive(:call)
-        allow(Gitlab::MergeRequest::Commenter).to receive(:call)
-      end
-
-      it "closes the mr in the upstream fork project" do
-        run_sync
-
-        expect(gitlab_client).to have_received(:update_merge_request)
-          .with(fork_id, orphaned_mr.iid, state_event: "close")
-      end
-
-      it "removes the branch from the configured project" do
-        run_sync
-
-        expect(Gitlab::BranchRemover).to have_received(:call).with(project.id, orphaned_mr.branch)
-      end
-
-      it "comments on the upstream fork project" do
-        run_sync
-
-        expect(Gitlab::MergeRequest::Commenter).to have_received(:call)
-          .with(fork_id, orphaned_mr.iid, a_string_including("no longer associated"))
-      end
-    end
   end
 end

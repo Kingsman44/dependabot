@@ -11,8 +11,6 @@ module Webhooks
     # @param [String] project_name
     # @param [Number] mr_iid
     # @param [Number] pipeline_id
-    # @param [Number] source_project_id
-    # @param [Number] target_project_id
     def initialize(**args)
       super(args[:project_name])
 
@@ -21,15 +19,12 @@ module Webhooks
       @mr_iid = args[:mr_iid]
       @pipeline_id = args[:pipeline_id]
       @merge_status = args[:merge_status]
-      @source_project_id = args[:source_project_id]
-      @target_project_id = args[:target_project_id]
     end
 
     def call
       return skip_response("Not a merge request pipeline") unless mr_event?
       return skip_response("Pipeline failed") unless success?
       return skip_response("Merge request cannot be merged") unless can_merge?
-      return skip_response("Project is a fork") if fork?
       return skip_response("Auto merge is not enabled") unless mr.auto_merge
 
       accept
@@ -43,8 +38,6 @@ module Webhooks
                 :source,
                 :status,
                 :merge_status,
-                :source_project_id,
-                :target_project_id,
                 :pipeline_id
 
     # Accept merge request
@@ -103,13 +96,6 @@ module Webhooks
     # @return [Boolean]
     def can_merge?
       merge_status != "cannot_be_merged"
-    end
-
-    # Is forked merge request pipeline
-    #
-    # @return [Boolean]
-    def fork?
-      source_project_id != target_project_id
     end
 
     # Pipeline event is from merge train

@@ -31,7 +31,6 @@ module Dependabot
         conf = validate_merged_config!
 
         {
-          forked: conf[:fork],
           registries: Registries.new(conf[:registries]).transform,
           updates: conf[:updates].flat_map { |configuration| config_entries(configuration) }
         }.compact
@@ -84,7 +83,6 @@ module Dependabot
 
         directories.map do |directory|
           {
-            fork: yml[:fork],
             **Main.new(project, configuration, yml[:registries], directory).transform,
             **Branch.new(configuration).transform,
             **CommitMessage.new(configuration).transform,

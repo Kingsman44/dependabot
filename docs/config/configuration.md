@@ -51,7 +51,6 @@ Following configuration options are currently supported based on deploy mode:
 | `vendor`                            | :white_check_mark: | :white_check_mark: |
 | `versioning-strategy`               | :white_check_mark: | :white_check_mark: |
 | `registries`                        | :white_check_mark: | :white_check_mark: |
-| `fork`                              | :white_check_mark: | :white_check_mark: |
 | `updater-options`                   | :white_check_mark: | :white_check_mark: |
 | `auto-merge`                        | :white_check_mark: | :white_check_mark: |
 | `auto-approve`                      | :white_check_mark: | :white_check_mark: |
@@ -72,7 +71,6 @@ Some of the options have default values. Other options without a default value s
 ```yaml
 version: 2
 registries: "default: none"
-fork: "default: false"
 update-options: "default: none"
 updates:
   - package-ecosystem: "required"
@@ -95,7 +93,6 @@ updates:
     rebase-strategy: 'default: "auto"'
     auto-merge: "default: false"
     auto-approve: "default: false"
-    fork: "default: false"
     vendor: "default: false"
     insecure-external-code-execution: "default: false"
     registries: 'default: "*"'
@@ -115,16 +112,6 @@ updates:
 ```
 
 ## Top level options
-
-### Fork
-
-It is possible to update dependencies from a forked project and create merge requests back to target project in order to not expose CI environment variables to updated dependencies right away.
-
-For this option to work, project must be a fork and option must be present on top level of configuration file:
-
-```yaml
-fork: true
-```
 
 ### Registries
 
