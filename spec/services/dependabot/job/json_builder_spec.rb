@@ -12,6 +12,7 @@ describe Dependabot::Job::JsonBuilder, :integration do
   let(:context) { Dependabot::Job::Context::Service.new(run_id: run.id) }
   let(:dependency_names) { [] }
   let(:dependency_group_to_refresh) { nil }
+  let(:updating_pull_request) { false }
   let(:security_updates_only) { false }
   let(:ignore_rules) { false }
   let(:run) do
@@ -21,6 +22,7 @@ describe Dependabot::Job::JsonBuilder, :integration do
       job: update_job,
       dependency_names: dependency_names,
       dependency_group_to_refresh: dependency_group_to_refresh,
+      updating_pull_request: updating_pull_request,
       ignore_rules: ignore_rules,
       security_updates_only: security_updates_only
     )
@@ -215,6 +217,7 @@ describe Dependabot::Job::JsonBuilder, :integration do
 
   context "with single pull request refresh" do
     let(:dependency_names) { ["rails"] }
+    let(:updating_pull_request) { true }
 
     it "sets refresh dependency fields" do
       expect(job).to include("dependencies" => ["rails"], "updating-a-pull-request" => true)
@@ -232,6 +235,7 @@ describe Dependabot::Job::JsonBuilder, :integration do
   context "with grouped pull request refresh" do
     let(:dependency_names) { %w[rails rack] }
     let(:dependency_group_to_refresh) { "production-minor-patch" }
+    let(:updating_pull_request) { true }
 
     it "sets group refresh fields" do
       expect(job).to include(
@@ -271,6 +275,16 @@ describe Dependabot::Job::JsonBuilder, :integration do
 
     it "sets the security update flag" do
       expect(job.fetch("security-updates-only")).to be(true)
+    end
+
+    context "with dependency targets for new security pull requests" do
+      let(:dependency_names) { ["rails"] }
+
+      it "does not mark the job as updating an existing pull request", :aggregate_failures do
+        expect(job).to include("dependencies" => ["rails"], "updating-a-pull-request" => false)
+        expect(job.fetch("allowed-updates")).to eq([{ "dependency-type" => "all" }])
+        expect(job.fetch("security-advisories").pluck("dependency-name").uniq).to eq(["rails"])
+      end
     end
   end
 end
