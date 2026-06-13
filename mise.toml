@@ -6,8 +6,8 @@ regctl = "0.11.5"
 "gitlab:gitlab-org/cli" = "1.97.0"
 
 # Deployment pipeline related tools
-helm = "4.2.0"
-kubectl = "1.36.1"
+helm = "4.2.1"
+kubectl = "1.36.2"
 opentofu = "latest" # managed by template on CI
 
 # Pre-commit hooks
