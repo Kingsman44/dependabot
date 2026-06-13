@@ -3,6 +3,7 @@
 FactoryBot.define do
   factory :update_run, class: "Update::Run" do
     job { create(:update_job) } # rubocop:disable FactoryBot/FactoryAssociationWithStrategy
+    name { Update::Run::VERSION_UPDATE }
     status { Update::Run::SUCCESS }
 
     trait :running do
