@@ -30,6 +30,7 @@ module Updater
 
     # @return [GoodJob::Batch]
     def enqueue_refresh_phase
+      log(:info, "Scheduling existing merge request update runs for update job #{update_job.id}")
       enqueue_phase_batch(
         phase: PHASE_REFRESH,
         next_phase: PHASE_VERSION_UPDATE,
@@ -39,6 +40,7 @@ module Updater
 
     # @return [GoodJob::Batch]
     def enqueue_version_update_phase
+      log(:info, "Scheduling version update runs for update job #{update_job.id}")
       enqueue_phase_batch(
         phase: PHASE_VERSION_UPDATE,
         next_phase: PHASE_SECURITY_BACKFILL,
@@ -48,6 +50,7 @@ module Updater
 
     # @return [GoodJob::Batch]
     def enqueue_security_backfill_phase
+      log(:info, "Scheduling security backfill runs for update job #{update_job.id}")
       enqueue_phase_batch(
         phase: PHASE_SECURITY_BACKFILL,
         on_finish: "PostUpdateHooksJob"

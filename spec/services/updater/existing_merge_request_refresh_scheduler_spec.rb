@@ -7,14 +7,13 @@ describe Updater::ExistingMergeRequestRefreshScheduler, type: :service do
 
   before { ActiveJob::Base.queue_adapter.enqueued_jobs.clear }
 
-  it "enqueues one refresh run per open ungrouped merge request" do
+  it "enqueues all ungrouped merge requests as single job" do
     create_mr(nil, ["rails"])
     create_mr(nil, ["rack"])
 
     schedule_refreshes
 
-    expect_ungrouped_refresh(["rails"])
-    expect_ungrouped_refresh(["rack"])
+    expect_ungrouped_refresh(%w[rails rack])
   end
 
   it "enqueues one refresh run per open dependency group" do
@@ -27,16 +26,6 @@ describe Updater::ExistingMergeRequestRefreshScheduler, type: :service do
     expect(UpdateRunnerJob).to have_been_enqueued.exactly(2).times
     expect_grouped_refresh(%w[rails rack sidekiq], "production")
     expect_grouped_refresh(["rspec"], "development")
-  end
-
-  it "marks refreshes for vulnerable merge requests as security-only" do
-    vulnerability = create(:vulnerability)
-    merge_request = create_mr(nil, ["nokogiri"])
-    merge_request.vulnerabilities << vulnerability
-
-    schedule_refreshes
-
-    expect_ungrouped_refresh(["nokogiri"], security_updates_only: true)
   end
 
   it "skips closed merge requests" do
@@ -58,13 +47,13 @@ describe Updater::ExistingMergeRequestRefreshScheduler, type: :service do
     )
   end
 
-  def expect_ungrouped_refresh(dependency_names, security_updates_only: false)
+  def expect_ungrouped_refresh(dependency_names)
     expect(UpdateRunnerJob).to have_been_enqueued.with(
       update_job.id,
       name: Update::Run::MERGE_REQUEST_REFRESH,
       dependency_names: dependency_names,
       updating_pull_request: true,
-      security_updates_only: security_updates_only
+      security_updates_only: false
     )
   end
 
