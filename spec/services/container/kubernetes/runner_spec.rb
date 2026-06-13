@@ -142,17 +142,23 @@ describe Container::Kubernetes::Runner do
           .and_return(<<~OUTPUT)
             2026/06/10 07:12:27.000 INFO <job_1> Updater message
             multiline message
-            [2026-06-11 14:46:45.000 UTC] INFO -- Worker message
+            [2026-06-11 14:46:45.000] INFO -- Worker message
           OUTPUT
 
         UpdateLogs.fetch.clear
       end
 
+      around do |example|
+        RequestStore.fetch(:context) { [] }.push({ job: "dep_update", app_component: "worker" })
+        example.run
+        RequestStore.fetch(:context) { [] }.clear
+      end
+
       it "formats fetched updater logs" do
         expect { runner.call }.to output(<<~MSG).to_stdout
-          [2026-06-10 07:12:27.000 UTC] INFO  -- [updater] Updater message
+          [2026-06-10 07:12:27.000] INFO  -- [dep_update] [updater] Updater message
           multiline message
-          [2026-06-11 14:46:45.000 UTC] INFO  -- [worker] Worker message
+          [2026-06-11 14:46:45.000] INFO  -- [dep_update] [worker] Worker message
         MSG
 
         expect(UpdateLogs.fetch).to eq(update_logs)

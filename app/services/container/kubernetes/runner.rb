@@ -172,6 +172,8 @@ module Container
         client.get_pod_log(pod_name, namespace, container: "updater").each_line(&updater_log_processor)
       rescue StandardError => e
         log_error(e, message_prefix: "Failed to fetch updater container log")
+      ensure
+        flush_updater_multiline_message
       end
 
       # Collect and parse proxy sidecar logs

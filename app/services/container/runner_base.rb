@@ -15,13 +15,13 @@ module Container
       \A
       (?<timestamp>\d{4}/\d{2}/\d{2}\s\d{2}:\d{2}:\d{2}.\d{3})
       \s(?<severity>[A-Z]+)
-      \s<job_[^>]+>
+      (?<optional_component>\s<job_[^>]+>)
       \s(?<message>.*\r?\n?\z)
     }x
     WORKER_LOG_PATTERN = /
       \A
       \[
-      (?<timestamp>\d{4}-\d{2}-\d{2}\s\d{2}:\d{2}:\d{2}.\d{3}\s[A-Z]{2,5})
+      (?<timestamp>\d{4}-\d{2}-\d{2}\s\d{2}:\d{2}:\d{2}.\d{3})
       \]
       \s(?<severity>[A-Z]+)
       \s+--\s
@@ -42,7 +42,7 @@ module Container
     end
 
     def call
-      log(:info, "Starting dependency updates using command")
+      log(:info, "Starting update run ##{run.id} for project #{project_name}")
     end
 
     private
@@ -94,14 +94,8 @@ module Container
     # Multiline log message
     #
     # @return [Array]
-    def multiline_message
-      @multiline_message ||= []
-    end
-
-    # @param value [String]
-    # @return [String]
-    def base_encode(value)
-      Base64.strict_encode64(value)
+    def updater_multiline_message
+      @updater_multiline_message ||= []
     end
 
     # Extract log information from updater logs and align format with main app format
@@ -109,22 +103,17 @@ module Container
     #
     # @return [Proc]
     def updater_log_processor
-      lambda do |line|
-        # remove ANSI color codes and parse log message into structured format, if possible
-        log_message = parse_log_message(line.gsub(/\e\[(\d+)(?:;\d+)*m/, ""))
+      @updater_log_processor ||= lambda do |line|
+        log_message = parse_log_message(strip_ansi(line))
         if log_message.is_a?(String)
-          multiline_message << UpdateLogs.fetch.pop if UpdateLogs.fetch.any? && multiline_message.empty?
-          multiline_message << { message: log_message }
+          updater_multiline_message << UpdateLogs.fetch.pop if UpdateLogs.fetch.any? && updater_multiline_message.empty?
+          updater_multiline_message << { message: log_message, level: "INFO" } # assume info level for multiline message
           next $stdout.puts(log_message.chomp)
         end
 
         print_structured_message(log_message)
-
         # parsed message with existing multiline message indicates end of previous multiline log message
-        if multiline_message.any?
-          UpdateLogs.add(message: multiline_message.pluck(:message).join, **multiline_message.first.except(:message))
-          multiline_message.clear
-        end
+        flush_updater_multiline_message
 
         UpdateLogs.add(message: log_message[:message], **log_message.except(:message))
       end
@@ -144,6 +133,19 @@ module Container
       line
     rescue ArgumentError
       line
+    end
+
+    # Persist multiline updater log message and flush multiline message tracker
+    #
+    # @return [void]
+    def flush_updater_multiline_message
+      return unless updater_multiline_message.any?
+
+      UpdateLogs.add(
+        message: updater_multiline_message.pluck(:message).join,
+        **updater_multiline_message.first.except(:message)
+      )
+      updater_multiline_message.clear
     end
 
     # Parse log message produced by core updater
@@ -177,14 +179,32 @@ module Container
     # @param [Hash] log_message
     # @return [void]
     def print_structured_message(log_message)
+      tags = (context_tags || {})
+             .merge(app_component: log_message[:app_component]).values
+             .map { |tag| "[#{tag}]" }.join(" ")
+
       message = log_formatter.call(
         log_message[:level],
         log_message[:timestamp],
         nil,
-        "[#{log_message[:app_component]}] #{log_message[:message]}"
+        "#{tags} #{log_message[:message]}"
       ).chomp
 
       $stdout.puts(message)
+    end
+
+    # Remove color coding from message
+    #
+    # @param [String] text
+    # @return [String]
+    def strip_ansi(text)
+      text.gsub(/\e\[(\d+)(?:;\d+)*m/, "")
+    end
+
+    # @param value [String]
+    # @return [String]
+    def base_encode(value)
+      Base64.strict_encode64(value)
     end
   end
 end

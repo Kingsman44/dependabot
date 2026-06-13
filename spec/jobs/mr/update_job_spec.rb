@@ -61,7 +61,9 @@ describe Mr::UpdateJob, :integration, type: :job do
     expect(gitlab).not_to have_received(:rebase_merge_request)
     expect(update_runner).to have_been_enqueued.with(
       mr.job.id,
+      name: Update::Run::MERGE_REQUEST_UPDATE,
       dependency_names: mr.dependency_names,
+      updating_pull_request: true,
       ignore_rules: true
     )
   end
@@ -70,7 +72,9 @@ describe Mr::UpdateJob, :integration, type: :job do
     expect(gitlab).not_to have_received(:rebase_merge_request)
     expect(update_runner).to have_been_enqueued.with(
       mr.job.id,
+      name: Update::Run::GROUPED_MERGE_REQUEST_UPDATE,
       dependency_names: mr.dependency_names,
+      updating_pull_request: true,
       ignore_rules: true,
       dependency_group_to_refresh: mr.dependency_group_name
     )

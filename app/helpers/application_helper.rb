@@ -64,7 +64,6 @@ module ApplicationHelper
   # @return [void]
   def capture_error(error)
     log_error(error)
-    UpdateFailures.add(error) if dependency_update_context?
   end
 
   # :reek:ControlParameter
@@ -75,19 +74,20 @@ module ApplicationHelper
   # @param [String] message
   # @param [Array] tags
   # @return [void]
-  def log(level, message, tags: [], persist: true)
-    context_tag = execution_context.then do |context|
-      next if context.blank?
+  def log(level, message, tags: [], persist: true, app_component: nil)
+    c_tags = app_component ? context_tags&.merge(app_component: app_component) : context_tags
 
-      job = context[:job]
-      details = context.except(:job, :dependency, :component).values.join("=>")
-      next job if details.blank?
-
-      "#{job}: #{details}"
-    end
-
-    Rails.logger.tagged([context_tag, *tags].compact).send(level, message)
+    Rails.logger.tagged([*c_tags&.values, *tags].compact).send(level, message)
     UpdateLogs.add(level: level.to_s, message: message) if persist && dependency_update_context?
+  end
+
+  # Context tags
+  #
+  # @return [Hash]
+  def context_tags
+    return if execution_context.blank?
+
+    execution_context.slice(:job, :app_component).compact
   end
 
   # Currently stored execution context
@@ -110,26 +110,13 @@ module ApplicationHelper
   # @param [Boolean] dependency_updates
   # @return [void]
   def run_within_context(context, dependency_updates: false)
-    RequestStore.fetch(:context) { [] }.push({ **context, component: AppConfig.app_component }.compact)
+    RequestStore.fetch(:context) { [] }.push({ **context, app_component: AppConfig.app_component }.compact)
     RequestStore[:dependency_updates] = dependency_updates
 
     yield
   ensure
     RequestStore[:dependency_updates] = false
     RequestStore.store[:context].pop
-  end
-
-  # Dependency update job details
-  #
-  # @param [String] job
-  # @param [String] project
-  # @param [String] ecosystem
-  # @param [String] directory
-  # @return [Hash]
-  def job_details(job:, project:, ecosystem:, directory:)
-    directory = nil if directory && (directory == "/")
-
-    { job: job, project: project, ecosystem: ecosystem, directory: directory }.compact
   end
 
   # Execute block without reporting errors to Sentry
@@ -164,5 +151,6 @@ module ApplicationHelper
                   :log,
                   :log_error,
                   :execution_context,
+                  :context_tags,
                   :dependency_update_context?
 end
