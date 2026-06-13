@@ -63,7 +63,7 @@ describe V2::UpdateJobs, :integration, type: :request do
 
     context "post" do
       before do
-        allow(UpdateRunnerJob).to receive(:perform_later)
+        allow(Updater::UpdateCycleScheduler).to receive(:call)
 
         api_post(path)
       end
@@ -73,7 +73,7 @@ describe V2::UpdateJobs, :integration, type: :request do
       it "triggers updates" do
         expect_status(201)
         expect_json({ message: "Triggered dependency update job" })
-        expect(UpdateRunnerJob).to have_received(:perform_later).with(update_job.id)
+        expect(Updater::UpdateCycleScheduler).to have_received(:call).with(update_job: update_job)
       end
     end
   end
