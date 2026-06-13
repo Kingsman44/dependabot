@@ -136,7 +136,7 @@ module Updater
     def enqueue_backfill
       UpdateRunnerJob.perform_later(
         update_job.id,
-        name: Update::Run::SECURITY_BACKFILL,
+        name: Update::Run::SECURITY_UPDATE,
         dependency_names: target_dependency_names,
         security_updates_only: true
       )

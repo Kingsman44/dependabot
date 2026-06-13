@@ -5,7 +5,7 @@ module Updater
   class UpdateCycleScheduler < ApplicationService
     PHASE_REFRESH = "refresh"
     PHASE_VERSION_UPDATE = "version_update"
-    PHASE_SECURITY_BACKFILL = "security_backfill"
+    PHASE_SECURITY_UPDATE = "security_backfill"
 
     # @param [Update::Job] update_job
     # @param [String] phase
@@ -19,7 +19,7 @@ module Updater
       case phase
       when PHASE_REFRESH then enqueue_refresh_phase
       when PHASE_VERSION_UPDATE then enqueue_version_update_phase
-      when PHASE_SECURITY_BACKFILL then enqueue_security_backfill_phase
+      when PHASE_SECURITY_UPDATE then enqueue_security_backfill_phase
       else raise ArgumentError, "Unknown update cycle phase: #{phase}"
       end
     end
@@ -43,7 +43,7 @@ module Updater
       log(:info, "Scheduling version update runs for update job #{update_job.id}")
       enqueue_phase_batch(
         phase: PHASE_VERSION_UPDATE,
-        next_phase: PHASE_SECURITY_BACKFILL,
+        next_phase: PHASE_SECURITY_UPDATE,
         on_success: "UpdateCyclePhaseJob"
       ) { VersionUpdateScheduler.call(update_job: update_job) }
     end
@@ -52,7 +52,7 @@ module Updater
     def enqueue_security_backfill_phase
       log(:info, "Scheduling security backfill runs for update job #{update_job.id}")
       enqueue_phase_batch(
-        phase: PHASE_SECURITY_BACKFILL,
+        phase: PHASE_SECURITY_UPDATE,
         on_finish: "PostUpdateHooksJob"
       ) { SecurityBackfillScheduler.call(update_job: update_job) }
     end

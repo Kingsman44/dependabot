@@ -32,7 +32,7 @@ describe UpdateRunnerJob, :integration, type: :job do
 
   def targeted_refresh_attrs
     {
-      name: Update::Run::GROUPED_MERGE_REQUEST_REFRESH,
+      name: Update::Run::GROUPED_MERGE_REQUEST_UPDATE,
       dependency_names: %w[rails rack],
       dependency_group_to_refresh: "production",
       updating_pull_request: true,

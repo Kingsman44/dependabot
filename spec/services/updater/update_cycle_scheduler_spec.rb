@@ -38,7 +38,7 @@ describe Updater::UpdateCycleScheduler, type: :service do
   end
 
   context "with security backfill phase" do
-    let(:phase) { described_class::PHASE_SECURITY_BACKFILL }
+    let(:phase) { described_class::PHASE_SECURITY_UPDATE }
 
     it "creates the terminal security phase batch" do
       schedule_cycle

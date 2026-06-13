@@ -40,7 +40,7 @@ describe Mr::RecreateJob, type: :job do
     expect(update_runner).to have_been_enqueued.with(
       mr.job.id,
       {
-        name: Update::Run::MERGE_REQUEST_REFRESH,
+        name: Update::Run::MERGE_REQUEST_UPDATE,
         dependency_names: mr.dependency_names,
         updating_pull_request: true,
         ignore_rules: true
@@ -67,7 +67,7 @@ describe Mr::RecreateJob, type: :job do
         perform_job
 
         expect_refresh_enqueued(
-          name: Update::Run::GROUPED_MERGE_REQUEST_REFRESH,
+          name: Update::Run::GROUPED_MERGE_REQUEST_UPDATE,
           dependency_group_to_refresh: "production"
         )
       end

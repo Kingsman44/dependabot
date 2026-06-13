@@ -40,7 +40,7 @@ class UpdateRunnerJob < ApplicationJob
       updating_pull_request:, security_updates_only:, ignore_rules:
     )
 
-    run_within_context(job_context, dependency_updates: true) { run_update }
+    run_within_context({ job: name }, dependency_updates: true) { run_update }
   rescue StandardError => e
     update_run&.record_failure!(error_type: "orchestration_failure", error_details: e)
   ensure
@@ -113,18 +113,6 @@ class UpdateRunnerJob < ApplicationJob
   # @return [void]
   def run_via_container_runner
     Container::Orchestrator.call(run: update_run)
-  end
-
-  # Job context used for logging and error tagging
-  #
-  # @return [Hash]
-  def job_context
-    job_details(
-      job: "dep-update",
-      project: update_job.project.name,
-      ecosystem: update_job.package_ecosystem,
-      directory: update_job.directory
-    )
   end
 
   # Save log entries created by worker service

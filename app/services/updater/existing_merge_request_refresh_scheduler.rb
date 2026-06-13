@@ -56,7 +56,7 @@ module Updater
     def enqueue_ungrouped_refresh
       UpdateRunnerJob.perform_later(
         update_job.id,
-        name: Update::Run::MERGE_REQUEST_REFRESH,
+        name: Update::Run::MERGE_REQUEST_UPDATE,
         dependency_names: ungrouped_merge_requests.flat_map(&:dependency_names).uniq,
         updating_pull_request: true,
         security_updates_only: false
@@ -68,7 +68,7 @@ module Updater
     def enqueue_grouped_refresh(refresh)
       UpdateRunnerJob.perform_later(
         update_job.id,
-        name: Update::Run::GROUPED_MERGE_REQUEST_REFRESH,
+        name: Update::Run::GROUPED_MERGE_REQUEST_UPDATE,
         dependency_names: refresh.fetch(:dependency_names),
         dependency_group_to_refresh: refresh.fetch(:dependency_group_name),
         updating_pull_request: true,

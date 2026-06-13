@@ -50,7 +50,7 @@ describe Updater::ExistingMergeRequestRefreshScheduler, type: :service do
   def expect_ungrouped_refresh(dependency_names)
     expect(UpdateRunnerJob).to have_been_enqueued.with(
       update_job.id,
-      name: Update::Run::MERGE_REQUEST_REFRESH,
+      name: Update::Run::MERGE_REQUEST_UPDATE,
       dependency_names: dependency_names,
       updating_pull_request: true,
       security_updates_only: false
@@ -60,7 +60,7 @@ describe Updater::ExistingMergeRequestRefreshScheduler, type: :service do
   def expect_grouped_refresh(dependency_names, group_name)
     expect(UpdateRunnerJob).to have_been_enqueued.with(
       update_job.id,
-      name: Update::Run::GROUPED_MERGE_REQUEST_REFRESH,
+      name: Update::Run::GROUPED_MERGE_REQUEST_UPDATE,
       dependency_names: dependency_names,
       dependency_group_to_refresh: group_name,
       updating_pull_request: true,

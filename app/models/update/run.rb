@@ -35,10 +35,10 @@ module Update
     WARNING = "warning"
     RUNNING = "running"
 
-    MERGE_REQUEST_REFRESH = "merge_request_refresh"
-    GROUPED_MERGE_REQUEST_REFRESH = "grouped_merge_request_refresh"
+    MERGE_REQUEST_UPDATE = "merge_request_update"
+    GROUPED_MERGE_REQUEST_UPDATE = "grouped_merge_request_update"
     VERSION_UPDATE = "version_update"
-    SECURITY_BACKFILL = "security_backfill"
+    SECURITY_UPDATE = "security_update"
 
     STATUSES = {
       running: RUNNING,

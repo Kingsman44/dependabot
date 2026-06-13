@@ -100,7 +100,7 @@ describe Updater::SecurityBackfillScheduler, type: :service do
   def expect_backfill_enqueued(dependency_names)
     expect(UpdateRunnerJob).to have_been_enqueued.with(
       update_job.id,
-      name: Update::Run::SECURITY_BACKFILL,
+      name: Update::Run::SECURITY_UPDATE,
       dependency_names: dependency_names,
       security_updates_only: true
     )

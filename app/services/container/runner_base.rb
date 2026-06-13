@@ -42,7 +42,7 @@ module Container
     end
 
     def call
-      log(:info, "Starting dependency updates using command")
+      log(:info, "Starting update run ##{run.id} for project #{project_name}")
     end
 
     private
@@ -177,11 +177,15 @@ module Container
     # @param [Hash] log_message
     # @return [void]
     def print_structured_message(log_message)
+      tags = (context_tags || {})
+             .merge(app_component: log_message[:app_component]).values
+             .map { |tag| "[#{tag}]" }.join(" ")
+
       message = log_formatter.call(
         log_message[:level],
         log_message[:timestamp],
         nil,
-        "[#{log_message[:app_component]}] #{log_message[:message]}"
+        "#{tags} #{log_message[:message]}"
       ).chomp
 
       $stdout.puts(message)
