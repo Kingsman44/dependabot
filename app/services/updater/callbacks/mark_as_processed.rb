@@ -13,12 +13,10 @@ module Updater
 
         run.base_commit_sha = payload.fetch("base_commit_sha")
         run.updater_finished = true
-        # In service mode run is finalized by job that triggered update execution
+        # In service mode run is finalized by the job that triggered update execution.
         if AppConfig.standalone?
           run.finished_at = Time.zone.now
           run.status = final_status
-        elsif defined?(PostUpdateHooksJob)
-          PostUpdateHooksJob.perform_later(run.id)
         end
 
         run.save!

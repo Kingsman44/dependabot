@@ -2,6 +2,7 @@
 
 module Dependabot
   module Job
+    # :reek:TooManyMethods
     class JsonBuilder < ApplicationService
       def initialize(context:)
         @context = context
@@ -23,6 +24,7 @@ module Dependabot
                :dependency_group_to_refresh,
                :ignore_rules?,
                :security_updates_only?,
+               :updating_pull_request?,
                to: :context
 
       def validate!(payload)
@@ -42,7 +44,7 @@ module Dependabot
 
       def config_fields
         {
-          "allowed-updates" => Array(config_entry[:allow]).map { |entry| kebab_hash(entry) },
+          "allowed-updates" => allowed_updates,
           "commit-message-options" => commit_message_options,
           "cooldown" => kebab_hash(config_entry[:cooldown]),
           "credentials-metadata" => job_credentials,
@@ -72,7 +74,7 @@ module Dependabot
           "security-advisories" => security_advisories,
           "security-updates-only" => security_updates_only?,
           "source" => source,
-          "updating-a-pull-request" => dependency_names.present? || dependency_group_to_refresh.present?
+          "updating-a-pull-request" => updating_pull_request?
         }
       end
 
@@ -110,7 +112,7 @@ module Dependabot
         log(:info, "Filtering relevant security advisories based on dependency files")
         advisories = SecurityAdvisoryFilter.call(
           context: context,
-          vulnerabilities: context.security_vulnerabilities.to_a
+          vulnerabilities: target_security_vulnerabilities
         ).map do |vulnerability|
           {
             "dependency-name" => vulnerability.package.downcase,
@@ -122,6 +124,41 @@ module Dependabot
         log(:info, "Found #{advisories.size} relevant security advisories")
 
         advisories
+      end
+
+      def allowed_updates
+        return [{ "dependency-type" => "all" }] if security_updates_only? && !updating_pull_request?
+
+        Array(config_entry[:allow]).map { |entry| kebab_hash(entry) }
+      end
+
+      def target_security_vulnerabilities
+        vulnerabilities = context.security_vulnerabilities.to_a
+        return vulnerabilities unless security_updates_only? && dependency_names.present?
+
+        requested_names = dependency_names.map { |name| normalized(name) }
+        vulnerabilities.select { |vulnerability| requested_names.include?(normalized(vulnerability.package)) }
+      end
+
+      # @param name [String]
+      # @return [String]
+      def normalized(name)
+        normalized_name = name.to_s.downcase
+        return normalized_name unless pip_advisory_ecosystem?
+
+        normalized_name.sub(/\[.*\]\z/, "")
+      end
+
+      # @return [Boolean]
+      def pip_advisory_ecosystem?
+        Github::Vulnerabilities::Fetcher::PACKAGE_ECOSYSTEMS[package_ecosystem] == "PIP"
+      end
+
+      # @return [String]
+      def package_ecosystem
+        package_manager = config_entry[:package_manager]
+        DependabotEcosystem::PACKAGE_MANAGER_MAPPING.fetch(package_manager,
+                                                           config_entry[:package_ecosystem] || package_manager)
       end
 
       def dependency_hash(dependency, merge_request)

@@ -12,14 +12,14 @@ RSpec.describe DynamicJobSchedulerJob, type: :job do
   end
 
   before do
-    allow(UpdateRunnerJob).to receive(:perform_later)
+    allow(Updater::UpdateCycleScheduler).to receive(:call)
   end
 
   context "when there are no jobs to schedule" do
     it "completes without scheduling anything" do
       run_scheduler
 
-      expect(UpdateRunnerJob).not_to have_received(:perform_later)
+      expect(Updater::UpdateCycleScheduler).not_to have_received(:call)
     end
   end
 
@@ -31,7 +31,7 @@ RSpec.describe DynamicJobSchedulerJob, type: :job do
     it "schedules all ready jobs" do
       run_scheduler
 
-      expect(UpdateRunnerJob).to have_received(:perform_later).twice
+      expect(Updater::UpdateCycleScheduler).to have_received(:call).twice
     end
 
     it "updates last_scheduled_at for scheduled jobs" do
@@ -59,30 +59,18 @@ RSpec.describe DynamicJobSchedulerJob, type: :job do
     it "passes correct parameters to UpdateRunnerJob" do
       run_scheduler
 
-      # Assert
-      expect(UpdateRunnerJob).to have_received(:perform_later).with(job_to_run.id)
+      expect(Updater::UpdateCycleScheduler).to have_received(:call).with(update_job: job_to_run)
     end
 
     context "with open grouped merge requests" do
       before do
-        create(
-          :merge_request,
-          job: job_to_run,
-          project: project,
-          dependency_group_name: "production",
-          dependency_changes: [{ "name" => "rails" }, { "name" => "rack" }]
-        )
+        create(:merge_request, job: job_to_run, project: project, dependency_group_name: "production")
       end
 
-      it "schedules grouped refresh jobs explicitly at scheduler time" do
+      it "delegates grouped refresh handling to the update cycle" do
         run_scheduler
 
-        expect(UpdateRunnerJob).to have_received(:perform_later).with(job_to_run.id)
-        expect(UpdateRunnerJob).to have_received(:perform_later).with(
-          job_to_run.id,
-          dependency_names: %w[rails rack],
-          dependency_group_to_refresh: "production"
-        )
+        expect(Updater::UpdateCycleScheduler).to have_received(:call).with(update_job: job_to_run)
       end
     end
   end
@@ -95,7 +83,7 @@ RSpec.describe DynamicJobSchedulerJob, type: :job do
     it "does not schedule disabled jobs" do
       run_scheduler
 
-      expect(UpdateRunnerJob).not_to have_received(:perform_later)
+      expect(Updater::UpdateCycleScheduler).not_to have_received(:call)
     end
   end
 
@@ -107,7 +95,7 @@ RSpec.describe DynamicJobSchedulerJob, type: :job do
     it "does not schedule future jobs" do
       run_scheduler
 
-      expect(UpdateRunnerJob).not_to have_received(:perform_later)
+      expect(Updater::UpdateCycleScheduler).not_to have_received(:call)
     end
   end
 
@@ -116,11 +104,12 @@ RSpec.describe DynamicJobSchedulerJob, type: :job do
     let!(:bad_job) { create(:update_job, project: project, enabled: true, next_run_at: 1.hour.ago) }
 
     it "continues scheduling other jobs" do
-      allow(UpdateRunnerJob).to receive(:perform_later).with(bad_job.id).and_raise(StandardError, "Test error")
+      allow(Updater::UpdateCycleScheduler).to receive(:call).with(update_job: bad_job).and_raise(StandardError,
+                                                                                                 "Test error")
 
       run_scheduler
 
-      expect(UpdateRunnerJob).to have_received(:perform_later).with(good_job.id)
+      expect(Updater::UpdateCycleScheduler).to have_received(:call).with(update_job: good_job)
     end
   end
 
@@ -135,7 +124,7 @@ RSpec.describe DynamicJobSchedulerJob, type: :job do
     it "does not schedule jobs for disabled projects" do
       job.perform_now(disabled_project.id)
 
-      expect(UpdateRunnerJob).not_to have_received(:perform_later)
+      expect(Updater::UpdateCycleScheduler).not_to have_received(:call)
     end
   end
 
@@ -149,7 +138,7 @@ RSpec.describe DynamicJobSchedulerJob, type: :job do
     it "schedules only ready jobs" do
       run_scheduler
 
-      expect(UpdateRunnerJob).to have_received(:perform_later).twice
+      expect(Updater::UpdateCycleScheduler).to have_received(:call).twice
     end
   end
 
@@ -174,7 +163,7 @@ RSpec.describe DynamicJobSchedulerJob, type: :job do
       job.perform_now
 
       expect(Update::Job).not_to have_received(:where).with(project_id: anything)
-      expect(UpdateRunnerJob).to have_received(:perform_later).once
+      expect(Updater::UpdateCycleScheduler).to have_received(:call).once
     end
   end
 end
