@@ -151,6 +151,8 @@ module Container
         cmd.push("--rm") if delete_updater_container?
         cmd.push("--pull", "always") if compose_updater_always_pull? && !credential_proxy_enabled?
         run_shell_cmd([*cmd, "updater", command], stdin_data: compose_conf, output_processor: updater_log_processor)
+      ensure
+        flush_updater_multiline_message
       end
 
       # Remove updater container after run completes

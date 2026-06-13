@@ -39,4 +39,22 @@ module MrJobConcern
 
     @mr = project.merge_requests.find_by(iid: mr_iid)
   end
+
+  # Upstream targeted refresh arguments
+  #
+  # @return [Hash]
+  def refresh_args
+    args = {
+      name: Update::Run::MERGE_REQUEST_UPDATE,
+      dependency_names: mr.dependency_names,
+      updating_pull_request: true,
+      ignore_rules: true
+    }
+    return args if mr.dependency_group_name.blank?
+
+    args.merge(
+      name: Update::Run::GROUPED_MERGE_REQUEST_UPDATE,
+      dependency_group_to_refresh: mr.dependency_group_name
+    )
+  end
 end

@@ -10,6 +10,13 @@ const STATUS_ICONS = {
   warning: { name: "status-alert", color: "var(--gl-status-warning-icon-color)" }
 };
 
+const RUN_LABELS = {
+  merge_request_update: "Existing MR update",
+  grouped_merge_request_update: "Existing grouped MR update",
+  version_update: "Dependency update",
+  security_update: "Security update"
+};
+
 defineProps({
   run: { type: Object, required: true },
   projectId: { type: [String, Number], required: true },
@@ -18,6 +25,10 @@ defineProps({
 
 function statusIcon(status) {
   return STATUS_ICONS[status] ?? STATUS_ICONS.running;
+}
+
+function runLabel(name) {
+  return RUN_LABELS[name] ?? name ?? "Update run";
 }
 
 function mergeRequestDropdownItems(mergeRequests) {
@@ -45,7 +56,9 @@ function mergeRequestDropdownItems(mergeRequests) {
 
     <!-- Run info -->
     <div class="min-w-0 flex-1">
-      <h3 class="text-sm font-semibold leading-snug text-[var(--gl-text-color-default)]">Update run #{{ run.id }}</h3>
+      <h3 class="text-sm font-semibold leading-snug text-[var(--gl-text-color-default)]">
+        {{ runLabel(run.name) }} #{{ run.id }}
+      </h3>
       <p class="text-xs text-[var(--gl-text-color-subtle)]">
         <!-- Affected merge requests -->
         <template v-if="run.mergeRequests.length > 0"

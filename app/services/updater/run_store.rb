@@ -34,26 +34,15 @@ module Updater
       )
     end
 
+    # @param update_job [Update::Job]
+    # @param attributes [Hash]
     # @return [Update::Run]
-    def create_run!(
-      update_job:,
-      dependency_names: [],
-      dependency_group_to_refresh: nil,
-      ignore_rules: false,
-      security_updates_only: false,
-      started_at: Time.zone.now,
-      id: nil,
-      job_token: nil
-    )
-      @run = build_run(
-        update_job: update_job,
-        dependency_names: dependency_names,
-        dependency_group_to_refresh: dependency_group_to_refresh,
-        ignore_rules: ignore_rules,
-        security_updates_only: security_updates_only,
-        started_at: started_at,
-        id: id
-      ).tap { |record| record.job_token = job_token.presence || record.generate_job_token }
+    def create_run!(update_job:, **attributes)
+      run_attributes = default_run_attributes.merge(attributes).merge(update_job: update_job)
+
+      @run = build_run(**run_attributes).tap do |record|
+        record.job_token = run_attributes[:job_token].presence || record.generate_job_token
+      end
     end
 
     # @param job_id [String, Integer]
@@ -66,6 +55,21 @@ module Updater
     end
 
     private
+
+    # @return [Hash]
+    def default_run_attributes
+      {
+        name: Update::Run::VERSION_UPDATE,
+        dependency_names: [],
+        dependency_group_to_refresh: nil,
+        updating_pull_request: false,
+        ignore_rules: false,
+        security_updates_only: false,
+        started_at: Time.zone.now,
+        id: nil,
+        job_token: nil
+      }
+    end
 
     # @return [Dependabot::Job::Context::Standalone]
     def standalone_context
@@ -82,10 +86,12 @@ module Updater
       Update::Run.new(
         id: attributes[:id],
         job: attributes[:update_job],
+        name: attributes[:name],
         status: Update::Run::RUNNING,
         created_at: attributes[:started_at],
         dependency_names: attributes[:dependency_names],
         dependency_group_to_refresh: attributes[:dependency_group_to_refresh],
+        updating_pull_request: attributes[:updating_pull_request],
         ignore_rules: attributes[:ignore_rules],
         security_updates_only: attributes[:security_updates_only]
       )
