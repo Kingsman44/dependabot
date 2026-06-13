@@ -20,11 +20,23 @@ describe UpdateRunnerJob, :integration, type: :job do
 
   def upstream_run_attrs
     {
+      name: Update::Run::VERSION_UPDATE,
       status: Update::Run::SUCCESS,
       dependency_names: [],
       dependency_group_to_refresh: nil,
+      updating_pull_request: false,
       ignore_rules: false,
       security_updates_only: false
+    }
+  end
+
+  def targeted_refresh_attrs
+    {
+      name: Update::Run::GROUPED_MERGE_REQUEST_UPDATE,
+      dependency_names: %w[rails rack],
+      dependency_group_to_refresh: "production",
+      updating_pull_request: true,
+      security_updates_only: true
     }
   end
 
@@ -48,19 +60,9 @@ describe UpdateRunnerJob, :integration, type: :job do
   end
 
   it "passes targeted refresh attributes into the run", :aggregate_failures do
-    perform_update(
-      dependency_names: %w[rails rack],
-      dependency_group_to_refresh: "production",
-      security_updates_only: true
-    )
+    perform_update(**targeted_refresh_attrs)
 
-    update_run = update_job.runs.last
-    expect(update_run).to have_attributes(
-      dependency_names: %w[rails rack],
-      dependency_group_to_refresh: "production",
-      ignore_rules: false,
-      security_updates_only: true
-    )
+    expect(update_job.runs.last).to have_attributes(targeted_refresh_attrs.merge(ignore_rules: false))
   end
 
   it "stores ignore rules flag" do
