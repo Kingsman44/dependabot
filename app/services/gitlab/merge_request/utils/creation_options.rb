@@ -6,13 +6,11 @@ module Gitlab
       class CreationOptions < ApplicationService
         CODEOWNERS = "codeowners"
 
-        def initialize(project:, config_entry:, files:, auto_mergeable: false, vulnerable: false, production: false)
+        def initialize(project:, config_entry:, files:, auto_mergeable: false)
           @project = project
           @config_entry = config_entry
           @files = files
           @auto_mergeable = auto_mergeable
-          @vulnerable = vulnerable
-          @production = production
         end
 
         def call
@@ -25,16 +23,14 @@ module Gitlab
             assignees: user_ids(config_entry[:assignees]),
             reviewers: reviewer_options,
             milestone: milestone_id,
-            commit_message_options: commit_message_options,
             author_details: config_entry[:author_details],
-            automerge_candidate: auto_mergeable,
-            provider_metadata: { target_project_id: project.id }
+            automerge_candidate: auto_mergeable
           }.compact
         end
 
         private
 
-        attr_reader :project, :config_entry, :files, :auto_mergeable, :vulnerable, :production
+        attr_reader :project, :config_entry, :files, :auto_mergeable
 
         def reviewer_options
           {
@@ -66,17 +62,6 @@ module Gitlab
 
         def milestone_id
           Gitlab::MilestoneFinder.find(project, config_entry[:milestone]) if config_entry[:milestone].present?
-        end
-
-        def commit_message_options
-          options = (config_entry[:commit_message_options] || {}).dup
-          trailers_security = options.delete(:trailers_security)
-          trailers_development = options.delete(:trailers_development)
-
-          return options.merge(trailers: trailers_security) if vulnerable && trailers_security
-          return options.merge(trailers: trailers_development) if !production && trailers_development
-
-          options
         end
 
         def codeowners?(value)

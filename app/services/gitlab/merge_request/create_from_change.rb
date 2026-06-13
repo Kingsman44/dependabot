@@ -12,6 +12,9 @@ module Gitlab
         @run = run
       end
 
+      # Create dependency update merge request
+      #
+      # @return [MergeRequest, nil] The created merge request or nil if not created
       def call
         return if DependabotConfig.dry_run?
         return if closed_merge_request_exists?
@@ -39,35 +42,72 @@ module Gitlab
 
       delegate :iid, to: :merge_request
 
+      # Persist merge request
+      #
+      # @param [Gitlab::ObjectifiedHash] gitlab_mr
+      # @return [MergeRequest]
+      def persist_merge_request!(gitlab_mr)
+        @merge_request = ::MergeRequest.new(merge_request_attributes(gitlab_mr))
+      end
+
+      # Pr context
+      #
+      # @return [PullRequestContext]
       def pull_request_context
-        @pull_request_context ||= Gitlab::MergeRequest::PullRequestContext.new(
+        @pull_request_context ||= PullRequestContext.new(
           project: project,
           config_entry: config_entry,
           change: change
         )
       end
 
+      # Vulnerability context
+      #
+      # @return [VulnerabilityContext]
       def vulnerability_context
-        @vulnerability_context ||= Gitlab::MergeRequest::VulnerabilityContext.new(
+        @vulnerability_context ||= VulnerabilityContext.new(
           config_entry: config_entry,
           dependencies: pull_request_context.dependencies
         )
       end
 
+      # Mr auto-mergeable?
+      #
+      # @return [Boolean]
       def auto_mergeable?
         return @auto_mergeable if defined?(@auto_mergeable)
 
-        @auto_mergeable = Gitlab::MergeRequest::Utils::AutoMergeResolver.call(
+        @auto_mergeable = Utils::AutoMergeResolver.call(
           config_entry: config_entry,
           dependencies: pull_request_context.dependencies,
           vulnerable: vulnerability_context.vulnerable?
         )
       end
 
+      # Gitlab creator
+      #
+      # @return [Gitlab::MergeRequest::Creator]
       def gitlab_creator
         @gitlab_creator ||= pull_request_creator.send(:gitlab_creator)
       end
 
+      # Squash?
+      #
+      # @return [Boolean]
+      def squash?
+        auto_mergeable? && !auto_merge_squash.nil?
+      end
+
+      # Auto merge squash
+      #
+      # @return [Boolean, nil]
+      def auto_merge_squash
+        config_entry.dig(:auto_merge, :squash)
+      end
+
+      # Pull request creator
+      #
+      # @return [Dependabot::PullRequestCreator]
       def pull_request_creator
         Dependabot::PullRequestCreator.new(
           source: pull_request_context.source,
@@ -77,26 +117,25 @@ module Gitlab
           credentials: Credentials.call(project.gitlab_access_token, metadata: false),
           github_redirection_service: "github.com",
           vulnerabilities_fixed: vulnerability_context.fixed_vulnerabilities,
-          message: Dependabot::PullRequestCreator::Message.new(
-            commit_message: change.commit_message,
-            pr_name: change.pr_title,
-            pr_message: [change.pr_body, message_footer].compact.join("\n\n")
+          message: Utils::PrMessage.call(
+            change,
+            config_entry[:commit_message_options],
+            vulnerable: vulnerability_context.vulnerable?,
+            production: pull_request_context.production?
           ),
-          **Gitlab::MergeRequest::Utils::CreationOptions.call(
+          **Utils::CreationOptions.call(
             project: project,
             config_entry: config_entry,
             files: pull_request_context.dependency_files,
-            auto_mergeable: auto_mergeable?,
-            vulnerable: vulnerability_context.vulnerable?,
-            production: pull_request_context.production?
+            auto_mergeable: auto_mergeable?
           )
         )
       end
 
-      def persist_merge_request!(gitlab_mr)
-        @merge_request = ::MergeRequest.new(merge_request_attributes(gitlab_mr))
-      end
-
+      # Merge request attributes
+      #
+      # @param [Gitlab::ObjectifiedHash] gitlab_mr
+      # @return [MergeRequest]
       def merge_request_attributes(gitlab_mr)
         {
           project: project,
@@ -123,14 +162,20 @@ module Gitlab
         }
       end
 
+      # Add severity labels to the merge request
+      #
+      # @return [void]
       def add_severity_labels
-        Gitlab::MergeRequest::Utils::SeverityLabeler.call(
+        Utils::SeverityLabeler.call(
           project: project,
           merge_request: merge_request,
           vulnerabilities: vulnerability_context.vulnerabilities
         )
       end
 
+      # Approve the merge request
+      #
+      # @return [void]
       def approve
         return unless config_entry[:auto_approve]
 
@@ -140,6 +185,9 @@ module Gitlab
         log_error(e, message_prefix: "Failed to approve merge request !#{iid}")
       end
 
+      # Accept the merge request
+      #
+      # @return [void]
       def accept
         return unless auto_mergeable?
 
@@ -157,6 +205,9 @@ module Gitlab
         log_error(e, message_prefix: "Failed to accept merge request !#{iid}")
       end
 
+      # Add merge request to merge train
+      #
+      # @return [void]
       def add_to_merge_train
         log(:debug, "Adding merge request !#{iid} to merge train")
         gitlab.add_merge_request_to_merge_train(
@@ -169,11 +220,17 @@ module Gitlab
         log_error(e, message_prefix: "Failed to add merge request !#{iid} to merge train")
       end
 
+      # Delay auto merge
+      #
+      # @return [void]
       def delay_auto_merge
         delay = config_entry.dig(:auto_merge, :delay)
         sleep(delay) if delay
       end
 
+      # Unsubscribe from merge request
+      #
+      # @return [void]
       def unsubscribe
         return unless config_entry[:unsubscribe_from_mr]
 
@@ -182,6 +239,9 @@ module Gitlab
         log_error(e, message_prefix: "Failed to unsubscribe from merge request !#{iid}")
       end
 
+      # Check if a closed merge request exists
+      #
+      # @return [Boolean]
       def closed_merge_request_exists?
         gitlab.merge_requests(
           project.name,
@@ -192,16 +252,6 @@ module Gitlab
       rescue Gitlab::Error::Error => e
         log_error(e, message_prefix: "Failed to fetch closed merge requests for branch #{gitlab_creator.branch_name}")
         false
-      end
-
-      def message_footer; end
-
-      def squash?
-        auto_mergeable? && !auto_merge_squash.nil?
-      end
-
-      def auto_merge_squash
-        config_entry.dig(:auto_merge, :squash)
       end
     end
   end

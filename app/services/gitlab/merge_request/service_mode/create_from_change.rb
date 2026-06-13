@@ -10,21 +10,13 @@ module Gitlab
           @merge_request = ::MergeRequest.create!(merge_request_attributes(gitlab_mr))
         end
 
-        def message_footer
-          return unless AppConfig.integrated?
+        # Do not execute delay if auto merge uses webhooks to automatically merge mrs
+        #
+        # @return [void]
+        def delay_auto_merge
+          return if AppConfig.integrated?
 
-          <<~MSG
-            ---
-
-            <details>
-            <summary>Dependabot commands</summary>
-            <br />
-            You can trigger Dependabot actions by commenting on this MR
-
-            - `#{AppConfig.commands_prefix} recreate` will recreate this MR rewriting all the manual changes and resolving conflicts
-
-            </details>
-          MSG
+          super
         end
       end
     end

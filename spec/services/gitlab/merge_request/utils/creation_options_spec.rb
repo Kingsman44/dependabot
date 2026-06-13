@@ -6,16 +6,12 @@ RSpec.describe Gitlab::MergeRequest::Utils::CreationOptions do
       project: project,
       config_entry: config_entry,
       files: files,
-      auto_mergeable: true,
-      vulnerable: vulnerable,
-      production: production
+      auto_mergeable: true
     )
   end
 
   let(:project) { build(:project) }
   let(:files) { [instance_double(Dependabot::DependencyFile)] }
-  let(:vulnerable) { false }
-  let(:production) { true }
   let(:config_entry) do
     {
       custom_labels: ["dependency"],
@@ -49,37 +45,13 @@ RSpec.describe Gitlab::MergeRequest::Utils::CreationOptions do
       assignees: [1],
       reviewers: { reviewers: [2], approvers: [3] },
       milestone: 4,
-      commit_message_options: { prefix: "dep" },
-      author_details: { name: "Dependabot", email: "dependabot@example.com" }
+      author_details: { name: "Dependabot", email: "dependabot@example.com" },
+      automerge_candidate: true
     )
   end
 
-  context "with security and development commit trailers" do
-    let(:config_entry) do
-      super().merge(
-        commit_message_options: {
-          prefix: "dep",
-          trailers_security: { "Security" => "true" },
-          trailers_development: { "Development" => "true" }
-        }
-      )
-    end
-
-    context "with a vulnerable update" do
-      let(:vulnerable) { true }
-
-      it "uses security trailers" do
-        expect(options[:commit_message_options]).to eq(prefix: "dep", trailers: { "Security" => "true" })
-      end
-    end
-
-    context "with a development update" do
-      let(:production) { false }
-
-      it "uses development trailers" do
-        expect(options[:commit_message_options]).to eq(prefix: "dep", trailers: { "Development" => "true" })
-      end
-    end
+  it "does not pass commit message options to upstream creator" do
+    expect(options).not_to have_key(:commit_message_options)
   end
 
   context "with CODEOWNERS reviewers and approvers" do
