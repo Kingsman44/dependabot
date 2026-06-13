@@ -141,7 +141,7 @@ describe Container::Compose::Runner do
       [
         "2026/06/10 07:12:27.000 INFO <job_1> Updater message\n",
         "multiline message\n",
-        "[2026-06-11 14:46:45.000 UTC] INFO -- Worker message\n"
+        "[2026-06-11 14:46:45.000] INFO -- Worker message\n"
       ]
     end
 

@@ -142,7 +142,7 @@ describe Container::Kubernetes::Runner do
           .and_return(<<~OUTPUT)
             2026/06/10 07:12:27.000 INFO <job_1> Updater message
             multiline message
-            [2026-06-11 14:46:45.000 UTC] INFO -- Worker message
+            [2026-06-11 14:46:45.000] INFO -- Worker message
           OUTPUT
 
         UpdateLogs.fetch.clear
