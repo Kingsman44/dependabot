@@ -9,8 +9,8 @@ describe UpdateCyclePhaseJob, type: :job do
     instance_double(
       GoodJob::Batch,
       properties: {
-        "update_job_id" => update_job.id,
-        "next_phase" => Updater::UpdateCycleScheduler::PHASE_VERSION_UPDATE
+        update_job_id: update_job.id,
+        next_phase: Updater::UpdateCycleScheduler::PHASE_VERSION_UPDATE
       }
     )
   end
@@ -29,7 +29,7 @@ describe UpdateCyclePhaseJob, type: :job do
   end
 
   context "with success callback event" do
-    let(:context) { { event: "success" } }
+    let(:context) { { event: :success } }
 
     it "advances the update cycle" do
       perform_job

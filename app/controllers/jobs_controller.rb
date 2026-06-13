@@ -11,7 +11,7 @@ class JobsController < ApplicationController
   #
   # @return [void]
   def execute
-    UpdateRunnerJob.perform_later(job.id)
+    Updater::UpdateCycleScheduler.call(update_job: job)
 
     render_alert("Dependency update job was successfully triggered!")
   rescue StandardError => e

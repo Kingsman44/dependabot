@@ -21,7 +21,7 @@ describe Updater::UpdateCycleScheduler, type: :service do
     schedule_cycle
 
     expect(batch).to have_received(:on_finish=).with("UpdateCyclePhaseJob")
-    expect(batch).to have_received(:properties=).with(hash_including("phase" => "refresh"))
+    expect(batch).to have_received(:properties=).with(hash_including(phase: "refresh"))
     expect(Updater::ExistingMergeRequestRefreshScheduler).to have_received(:call).with(update_job: update_job)
   end
 
@@ -32,7 +32,7 @@ describe Updater::UpdateCycleScheduler, type: :service do
       schedule_cycle
 
       expect(batch).to have_received(:on_success=).with("UpdateCyclePhaseJob")
-      expect(batch).to have_received(:properties=).with(hash_including("next_phase" => "security_backfill"))
+      expect(batch).to have_received(:properties=).with(hash_including(next_phase: "security_backfill"))
       expect(Updater::VersionUpdateScheduler).to have_received(:call).with(update_job: update_job)
     end
   end
@@ -44,7 +44,7 @@ describe Updater::UpdateCycleScheduler, type: :service do
       schedule_cycle
 
       expect(batch).to have_received(:on_finish=).with("PostUpdateHooksJob")
-      expect(batch).to have_received(:properties=).with(hash_including("phase" => "security_backfill"))
+      expect(batch).to have_received(:properties=).with(hash_including(phase: "security_backfill"))
       expect(Updater::SecurityBackfillScheduler).to have_received(:call).with(update_job: update_job)
     end
   end
@@ -52,7 +52,7 @@ describe Updater::UpdateCycleScheduler, type: :service do
   it "preserves scalar phase properties" do
     schedule_cycle
 
-    expect(batch).to have_received(:properties=).with(hash_including("update_job_id" => update_job.id))
+    expect(batch).to have_received(:properties=).with(hash_including(update_job_id: update_job.id))
   end
 
   def allow_batch_writers
