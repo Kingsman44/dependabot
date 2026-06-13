@@ -15,8 +15,8 @@ module Container
       \A
       (?<timestamp>\d{4}/\d{2}/\d{2}\s\d{2}:\d{2}:\d{2}.\d{3})
       \s(?<severity>[A-Z]+)
-      (?<optional_component>\s<job_[^>]+>)
-      \s(?<message>.*\r?\n?\z)
+      (?<optional_component>\s<job_[^>]+>\s|\s)
+      (?<message>.*\r?\n?\z)
     }x
     WORKER_LOG_PATTERN = /
       \A
