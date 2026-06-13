@@ -57,7 +57,7 @@ describe JobsController, "#runs", :anonymous_access, :integration, type: :reques
       body = JSON.parse(response.body, symbolize_names: true)
       first_run = body[:runs].first
 
-      expect(first_run).to include(:id, :status, :created_at, :merge_requests)
+      expect(first_run).to include(:id, :name, :status, :created_at, :merge_requests)
     end
 
     it "returns pagination with has_next_page and end_cursor", :aggregate_failures do
