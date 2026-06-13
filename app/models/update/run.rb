@@ -13,6 +13,10 @@ module Update
   #   @return [DateTime]
   # @!attribute status
   #   @return [String]
+  # @!attribute name
+  #   @return [String]
+  # @!attribute updating_pull_request
+  #   @return [Boolean]
   # @!attribute update_job_id
   #   @return [Integer]
   # @!attribute job
@@ -31,6 +35,11 @@ module Update
     WARNING = "warning"
     RUNNING = "running"
 
+    MERGE_REQUEST_REFRESH = "merge_request_refresh"
+    GROUPED_MERGE_REQUEST_REFRESH = "grouped_merge_request_refresh"
+    VERSION_UPDATE = "version_update"
+    SECURITY_BACKFILL = "security_backfill"
+
     STATUSES = {
       running: RUNNING,
       success: SUCCESS,
@@ -44,7 +53,9 @@ module Update
 
     # Explicit type lets the status enum resolve under the NullDB adapter (standalone mode),
     # where columns carry no backing SQL type.
+    attribute :name, :string, default: VERSION_UPDATE
     attribute :status, :string
+    attribute :updating_pull_request, :boolean, default: false
 
     has_many :log_entries, dependent: :destroy, foreign_key: :update_run_id, inverse_of: :run
     has_many :failures, dependent: :destroy, foreign_key: :update_run_id, inverse_of: :run

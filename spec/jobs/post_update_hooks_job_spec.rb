@@ -1,9 +1,13 @@
 # frozen_string_literal: true
 
 describe PostUpdateHooksJob, type: :job do
-  subject(:perform_job) { described_class.perform_now(run.id) }
+  subject(:perform_job) { described_class.perform_now(batch, context) }
 
-  let(:run) { create(:update_run) }
+  let(:update_job) { create(:update_job) }
+  let(:context) { { event: :finish } }
+  let(:batch) do
+    instance_double(GoodJob::Batch, properties: { "update_job_id" => update_job.id })
+  end
   let(:first_hook) { class_spy(Updater::PostUpdate::VulnerabilityIssueCreation) }
   let(:second_hook) { class_spy(Updater::PostUpdate::ObsoleteVulnerabilityIssueCleanup) }
   let(:third_hook) { class_spy(Updater::PostUpdate::ObsoleteMrCleanup) }
@@ -12,19 +16,29 @@ describe PostUpdateHooksJob, type: :job do
     stub_const("PostUpdateHooksJob::SERVICES", [first_hook, second_hook, third_hook])
   end
 
-  it "invokes post-update hooks with the run" do
+  it "invokes post-update hooks with the cycle job" do
     perform_job
 
-    expect(first_hook).to have_received(:call).with(run: run)
-    expect(second_hook).to have_received(:call).with(run: run)
-    expect(third_hook).to have_received(:call).with(run: run)
+    expect(first_hook).to have_received(:call).with(update_job: update_job)
+    expect(second_hook).to have_received(:call).with(update_job: update_job)
+    expect(third_hook).to have_received(:call).with(update_job: update_job)
   end
 
   it "continues running remaining hooks when one hook fails" do
     allow(first_hook).to receive(:call).and_raise(StandardError, "boom")
 
     expect { perform_job }.not_to raise_error
-    expect(second_hook).to have_received(:call).with(run: run)
-    expect(third_hook).to have_received(:call).with(run: run)
+    expect(second_hook).to have_received(:call).with(update_job: update_job)
+    expect(third_hook).to have_received(:call).with(update_job: update_job)
+  end
+
+  context "with a non-finish callback event" do
+    let(:context) { { event: :success } }
+
+    it "does not invoke hooks" do
+      perform_job
+
+      expect(first_hook).not_to have_received(:call)
+    end
   end
 end

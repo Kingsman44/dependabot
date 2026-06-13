@@ -39,7 +39,12 @@ describe Mr::RecreateJob, type: :job do
   def expect_refresh_enqueued(args = {})
     expect(update_runner).to have_been_enqueued.with(
       mr.job.id,
-      { dependency_names: mr.dependency_names, ignore_rules: true }.merge(args)
+      {
+        name: Update::Run::MERGE_REQUEST_REFRESH,
+        dependency_names: mr.dependency_names,
+        updating_pull_request: true,
+        ignore_rules: true
+      }.merge(args)
     )
   end
 
@@ -61,7 +66,10 @@ describe Mr::RecreateJob, type: :job do
       it "passes group refresh arguments" do
         perform_job
 
-        expect_refresh_enqueued(dependency_group_to_refresh: "production")
+        expect_refresh_enqueued(
+          name: Update::Run::GROUPED_MERGE_REQUEST_REFRESH,
+          dependency_group_to_refresh: "production"
+        )
       end
     end
   end

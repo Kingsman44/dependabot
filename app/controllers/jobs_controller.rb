@@ -79,6 +79,7 @@ class JobsController < ApplicationController
   def serialize_recent_run(run)
     {
       id: run.id,
+      name: run.name,
       status: run.status,
       created_at: relative_time(run.created_at),
       runtime: distance_in_time(run.created_at, run.finished_at),
