@@ -11,10 +11,10 @@ const STATUS_ICONS = {
 };
 
 const RUN_LABELS = {
-  merge_request_refresh: "Existing MR update",
-  grouped_merge_request_refresh: "Existing grouped MR update",
+  merge_request_update: "Existing MR update",
+  grouped_merge_request_update: "Existing grouped MR update",
   version_update: "Dependency update",
-  security_backfill: "Security update"
+  security_update: "Security update"
 };
 
 defineProps({
