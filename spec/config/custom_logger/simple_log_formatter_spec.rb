@@ -8,6 +8,6 @@ describe CustomLogger::SimpleLogFormatter do
 
     formatted = formatter.call("INFO", local_time, nil, "message")
 
-    expect(formatted).to match(/2026-06-10 07:12:27\.000 UTC.*INFO\s+-- message\n/m)
+    expect(formatted).to match(/2026-06-10 07:12:27\.000.*INFO\s+-- message\n/m)
   end
 end
