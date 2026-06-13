@@ -12,7 +12,7 @@ class CustomLogger
     "ERROR" => :red
   }.freeze
 
-  TIME_FORMAT = "%Y-%m-%d %H:%M:%S.%L %Z"
+  TIME_FORMAT = "%Y-%m-%d %H:%M:%S.%L"
 
   class SimpleLogFormatter < Logger::Formatter
     def initialize(exclude_patterns = [])

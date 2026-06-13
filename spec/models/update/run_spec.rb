@@ -33,6 +33,8 @@ describe Update::Run, :integration do
       expect(run.job_token).to be_present
       expect(run.dependency_names).to eq([])
       expect(run.dependency_group_to_refresh).to be_nil
+      expect(run.name).to eq(Update::Run::VERSION_UPDATE)
+      expect(run.updating_pull_request).to be(false)
       expect(run.ignore_rules).to be(false)
       expect(run.security_updates_only).to be(false)
       expect(run.ecosystem_versions).to eq({})
