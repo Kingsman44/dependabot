@@ -15,7 +15,7 @@ module Container
       \A
       (?<timestamp>\d{4}/\d{2}/\d{2}\s\d{2}:\d{2}:\d{2}.\d{3})
       \s(?<severity>[A-Z]+)
-      \s(?<optional_component><job_[^>]+>|Results:)
+      (?<optional_component>\s<job_[^>]+>)
       \s(?<message>.*\r?\n?\z)
     }x
     WORKER_LOG_PATTERN = /
@@ -118,12 +118,8 @@ module Container
         end
 
         print_structured_message(log_message)
-
         # parsed message with existing multiline message indicates end of previous multiline log message
-        if multiline_message.any?
-          UpdateLogs.add(message: multiline_message.pluck(:message).join, **multiline_message.first.except(:message))
-          multiline_message.clear
-        end
+        flush_multiline_message if multiline_message.any?
 
         UpdateLogs.add(message: log_message[:message], **log_message.except(:message))
       end
@@ -143,6 +139,11 @@ module Container
       line
     rescue ArgumentError
       line
+    end
+
+    def flush_multiline_message
+      UpdateLogs.add(message: multiline_message.pluck(:message).join, **multiline_message.first.except(:message))
+      multiline_message.clear
     end
 
     # Parse log message produced by core updater
