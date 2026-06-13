@@ -52,7 +52,7 @@ describe Gitlab::MergeRequest::CreateFromChange, :integration do
       custom_labels: ["dependency"], branch_name_separator: "-", branch_name_prefix: "deps",
       branch_name_max_length: 50, label_language: true, assignees: [1],
       reviewers: { reviewers: [2], approvers: [3] }, milestone: 4, automerge_candidate: true,
-      commit_message_options: { prefix: "dep" }, author_details: { name: "Dependabot" }
+      author_details: { name: "Dependabot" }
     }
   end
 
@@ -132,17 +132,20 @@ describe Gitlab::MergeRequest::CreateFromChange, :integration do
     expect(run.reload.merge_requests).to include(created_mr)
   end
 
+  it "passes generated message instead of commit message options to upstream creator" do
+    created_mr
+
+    expect(Dependabot::PullRequestCreator).to have_received(:new).with(hash_excluding(:commit_message_options))
+    expect(Dependabot::PullRequestCreator).to have_received(:new).with(
+      hash_including(message: have_attributes(commit_message: change.commit_message, pr_name: change.pr_title))
+    )
+  end
+
   it "uses the upstream callback message payload with the command footer" do
     created_mr
 
     expect(Dependabot::PullRequestCreator).to have_received(:new).with(
-      hash_including(
-        message: have_attributes(
-          commit_message: change.commit_message,
-          pr_name: change.pr_title,
-          pr_message: include(change.pr_body, "Dependabot commands")
-        )
-      )
+      hash_including(message: have_attributes(pr_message: include(change.pr_body, "Dependabot commands")))
     )
   end
 

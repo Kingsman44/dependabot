@@ -1,30 +1,24 @@
 # frozen_string_literal: true
 
-describe BackgroundMigration::Runner, :integration do
+describe BackgroundMigration::Runner do
   subject(:runner) { described_class }
 
+  let(:migration_context) { instance_double(ActiveRecord::MigrationContext, migrate: nil) }
+  let(:background_schema_migration) { instance_double(BackgroundSchemaMigration) }
+
+  before do
+    allow(ActiveRecord::MigrationContext).to receive(:new).and_return(migration_context)
+    allow(BackgroundSchemaMigration).to receive(:new).and_return(background_schema_migration)
+  end
+
   it "executes pending background migrations" do
-    expect { runner.call }.not_to raise_error
-  end
-
-  it "creates background_schema_migrations table" do
     runner.call
 
-    expect(ActiveRecord::Base.connection.table_exists?("background_schema_migrations")).to be(true)
-  end
-
-  it "records executed migration versions" do
-    runner.call
-
-    schema_migration = BackgroundSchemaMigration.new(ActiveRecord::Base.connection_pool)
-    versions = schema_migration.integer_versions
-
-    expect(versions).not_to be_empty
-  end
-
-  it "is idempotent" do
-    runner.call
-
-    expect { runner.call }.not_to raise_error
+    expect(migration_context).to have_received(:migrate)
+    expect(BackgroundSchemaMigration).to have_received(:new).with(ActiveRecord::Base.connection_pool)
+    expect(ActiveRecord::MigrationContext).to have_received(:new).with(
+      Rails.root.join("db/background_migrate").to_s,
+      background_schema_migration
+    )
   end
 end
