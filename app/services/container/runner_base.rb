@@ -110,11 +110,10 @@ module Container
     # @return [Proc]
     def updater_log_processor
       lambda do |line|
-        # remove ANSI color codes and parse log message into structured format, if possible
-        log_message = parse_log_message(line)
+        log_message = parse_log_message(strip_ansi(line))
         if log_message.is_a?(String)
           multiline_message << UpdateLogs.fetch.pop if UpdateLogs.fetch.any? && multiline_message.empty?
-          multiline_message << { message: strip_ansi(log_message) }
+          multiline_message << { message: log_message }
           next $stdout.puts(log_message.chomp)
         end
 
@@ -126,7 +125,7 @@ module Container
           multiline_message.clear
         end
 
-        UpdateLogs.add(message: strip_ansi(log_message[:message]), **log_message.except(:message))
+        UpdateLogs.add(message: log_message[:message], **log_message.except(:message))
       end
     end
 
