@@ -13,8 +13,10 @@ module Updater
       refreshes.each do |refresh|
         UpdateRunnerJob.perform_later(
           update_job.id,
+          name: Update::Run::GROUPED_MERGE_REQUEST_REFRESH,
           dependency_names: refresh.fetch("dependency_names"),
-          dependency_group_to_refresh: refresh.fetch("dependency_group_name")
+          dependency_group_to_refresh: refresh.fetch("dependency_group_name"),
+          updating_pull_request: true
         )
       end
     end

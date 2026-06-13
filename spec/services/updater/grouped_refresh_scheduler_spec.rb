@@ -29,15 +29,17 @@ describe Updater::GroupedRefreshScheduler, type: :service do
     schedule_refreshes
 
     expect(UpdateRunnerJob).to have_been_enqueued.exactly(2).times
+    expect_refresh(%w[rails rack], "production")
+    expect_refresh(["rspec"], "development")
+  end
+
+  def expect_refresh(dependency_names, dependency_group_name)
     expect(UpdateRunnerJob).to have_been_enqueued.with(
       update_job.id,
-      dependency_names: %w[rails rack],
-      dependency_group_to_refresh: "production"
-    )
-    expect(UpdateRunnerJob).to have_been_enqueued.with(
-      update_job.id,
-      dependency_names: ["rspec"],
-      dependency_group_to_refresh: "development"
+      name: Update::Run::GROUPED_MERGE_REQUEST_REFRESH,
+      dependency_names: dependency_names,
+      dependency_group_to_refresh: dependency_group_name,
+      updating_pull_request: true
     )
   end
 end

@@ -209,9 +209,8 @@ describe "Internal update jobs", :integration, type: :request do
   end
 
   it "marks runs as processed" do
-    request = -> { mark_run_as_processed }
+    mark_run_as_processed
 
-    expect(&request).to have_enqueued_job(PostUpdateHooksJob).with(run.id)
     expect(run.reload).to be_updater_finished
     expect(run).to be_running
   end

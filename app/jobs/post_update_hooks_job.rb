@@ -11,22 +11,36 @@ class PostUpdateHooksJob < ApplicationJob
 
   queue_as :default
 
-  # @param run_id [Integer]
+  # @param [GoodJob::Batch] batch
+  # @param [Hash] context
   # @return [void]
-  def perform(run_id)
-    run = Update::Run.find(run_id)
+  def perform(batch, context)
+    return unless callback_event(context) == :finish
 
-    SERVICES.each { |service| call_service(service, run) }
+    @batch = batch
+    SERVICES.each { |service| call_service(service) }
   end
 
   private
 
+  attr_reader :batch
+
+  # @param context [Hash]
+  # @return [Symbol]
+  def callback_event(context)
+    (context[:event] || context["event"]).to_sym
+  end
+
   # @param service [Class]
-  # @param run [Update::Run]
   # @return [void]
-  def call_service(service, run)
-    service.call(run: run)
+  def call_service(service)
+    service.call(update_job: update_job)
   rescue StandardError => e
     log_error(e, message_prefix: "Post-update hook #{service.name} failed")
+  end
+
+  # @return [Update::Job]
+  def update_job
+    @update_job ||= Update::Job.find(batch.properties.fetch("update_job_id"))
   end
 end

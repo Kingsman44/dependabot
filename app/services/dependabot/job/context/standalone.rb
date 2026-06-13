@@ -92,6 +92,11 @@ module Dependabot
           false
         end
 
+        # @return [Boolean]
+        def updating_pull_request?
+          false
+        end
+
         private
 
         # @return [Configuration]
