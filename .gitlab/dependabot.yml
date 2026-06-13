@@ -6,7 +6,8 @@ update-options:
     interval: daily
   rebase-strategy:
     on-failed-pipeline: true
-  auto-merge: false
+  auto-merge:
+    merge-train: true
   commit-message:
     trailers:
       - changelog: dependency
