@@ -8,14 +8,14 @@ describe JobsController, :anonymous_access, :integration, type: :request do
 
   context "with execute action" do
     before do
-      allow(UpdateRunnerJob).to receive(:perform_later)
+      allow(Updater::UpdateCycleScheduler).to receive(:call)
     end
 
     it "enqueues dependency update job", :aggregate_failures do
       put("/projects/jobs/#{update_job.id}/execute")
 
       expect_status(200)
-      expect(UpdateRunnerJob).to have_received(:perform_later).with(update_job.id)
+      expect(Updater::UpdateCycleScheduler).to have_received(:call).with(update_job: update_job)
     end
 
     context "with non-admin user", :with_auth do

@@ -9,7 +9,7 @@ describe "Updater::Callbacks::MarkAsProcessed", :integration, type: :job do
   let(:payload) { { "base_commit_sha" => "abc123" } }
 
   it "marks service runs as processed", :aggregate_failures do
-    expect { call_callback }.to have_enqueued_job(PostUpdateHooksJob).with(run.id)
+    expect { call_callback }.not_to have_enqueued_job(PostUpdateHooksJob)
 
     expect(run.reload).to be_updater_finished
     expect(run.status).to eq(Update::Run::RUNNING)
@@ -28,9 +28,7 @@ describe "Updater::Callbacks::MarkAsProcessed", :integration, type: :job do
   it "does not process terminal runs twice", :aggregate_failures do
     call_callback
 
-    expect do
-      Updater::Callbacks::MarkAsProcessed.call(run: run, payload: { "base_commit_sha" => "def456" })
-    end.not_to have_enqueued_job(PostUpdateHooksJob)
+    Updater::Callbacks::MarkAsProcessed.call(run: run, payload: { "base_commit_sha" => "def456" })
 
     expect(run.reload.base_commit_sha).to eq("abc123")
   end

@@ -19,27 +19,30 @@ class UpdateRunnerJob < ApplicationJob
   # Trigger update runner
   #
   # @param [Integer] job_id
+  # @param [String] name
   # @param [Array<String>, nil] dependency_names
   # @param [String, nil] dependency_group_to_refresh
+  # @param [Boolean] updating_pull_request
   # @param [Boolean] security_updates_only
   # @param [Boolean] ignore_rules
   # @return [void]
   def perform(
     job_id,
+    name: Update::Run::VERSION_UPDATE,
     dependency_names: nil,
     dependency_group_to_refresh: nil,
+    updating_pull_request: false,
     security_updates_only: false,
     ignore_rules: false
   )
-    @update_job_id = job_id
-    @dependency_names = Array(dependency_names)
-    @dependency_group_to_refresh = dependency_group_to_refresh
-    @security_updates_only = security_updates_only
-    @ignore_rules = ignore_rules
+    assign_run_attrs(
+      job_id:, name:, dependency_names:, dependency_group_to_refresh:,
+      updating_pull_request:, security_updates_only:, ignore_rules:
+    )
 
     run_within_context(job_context, dependency_updates: true) { run_update }
   rescue StandardError => e
-    update_run.record_failure!(error_type: "orchestration_failure", error_details: e)
+    update_run&.record_failure!(error_type: "orchestration_failure", error_details: e)
   ensure
     raise UnknownUpdaterFailure, "Update run not found for job_id: #{job_id}" unless update_run
 
@@ -53,11 +56,27 @@ class UpdateRunnerJob < ApplicationJob
   private
 
   attr_reader :update_job_id,
+              :name,
               :dependency_names,
               :dependency_group_to_refresh,
+              :updating_pull_request,
               :security_updates_only,
               :ignore_rules,
               :update_run
+
+  # Persist run options for later updater setup.
+  #
+  # @param [Hash] attrs
+  # @return [void]
+  def assign_run_attrs(**attrs)
+    @update_job_id = attrs.fetch(:job_id)
+    @name = attrs.fetch(:name)
+    @dependency_names = Array(attrs.fetch(:dependency_names))
+    @dependency_group_to_refresh = attrs.fetch(:dependency_group_to_refresh)
+    @updating_pull_request = attrs.fetch(:updating_pull_request)
+    @security_updates_only = attrs.fetch(:security_updates_only)
+    @ignore_rules = attrs.fetch(:ignore_rules)
+  end
 
   # Trigger update run via container runner
   #
@@ -72,9 +91,11 @@ class UpdateRunnerJob < ApplicationJob
   # @return [Update::Run]
   def create_run!
     @update_run = update_job.runs.create!(
+      name: name,
       status: Update::Run::RUNNING,
       dependency_names: dependency_names,
       dependency_group_to_refresh: dependency_group_to_refresh,
+      updating_pull_request: updating_pull_request,
       ignore_rules: ignore_rules,
       security_updates_only: security_updates_only
     )
