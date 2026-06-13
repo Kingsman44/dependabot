@@ -118,15 +118,17 @@ module Container
         end
 
         print_structured_message(log_message)
-
-        # parsed message with existing multiline message indicates end of previous multiline log message
-        if multiline_message.any?
-          UpdateLogs.add(message: multiline_message.pluck(:message).join, **multiline_message.first.except(:message))
-          multiline_message.clear
-        end
-
-        UpdateLogs.add(message: log_message[:message], **log_message.except(:message))
+        # successfully parsed message with existing multiline message indicates end of previous multiline log message
+        flush_multiline_message if multiline_message.any?
       end
+    end
+
+    # Flush multiline message
+    #
+    # @return [void]
+    def flush_multiline_message
+      UpdateLogs.add(message: multiline_message.pluck(:message).join, **multiline_message.first.except(:message))
+      multiline_message.clear
     end
 
     # Parse updater log line into formatter attributes
@@ -188,6 +190,7 @@ module Container
       ).chomp
 
       $stdout.puts(message)
+      UpdateLogs.add(message: log_message[:message], **log_message.except(:message))
     end
 
     # Remove color coding from message
