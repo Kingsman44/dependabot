@@ -23,11 +23,8 @@ module Mr
       @mr_iid = mr_iid
       @discussion_id = discussion_id
 
-      run_within_context({ job: "mr-update", project: project_name, mr: "!#{mr_iid}" }) do
-        init_gitlab
-
-        recreate_mr
-      end
+      init_gitlab
+      recreate_mr
     end
 
     private
@@ -59,16 +56,6 @@ module Mr
         directory: directory,
         name: config_name
       )
-    end
-
-    # Upstream targeted refresh arguments
-    #
-    # @return [Hash]
-    def refresh_args
-      args = { dependency_names: mr.dependency_names, ignore_rules: true }
-      return args if mr.dependency_group_name.blank?
-
-      args.merge(dependency_group_to_refresh: mr.dependency_group_name)
     end
 
     # Add reply when recreate performed via comment command
