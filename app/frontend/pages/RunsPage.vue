@@ -1,6 +1,7 @@
 <script setup>
 import { computed, inject, onMounted } from "vue";
 import { useRun } from "~/composables/useRun";
+import { runLabel } from "~/utils/runLabel";
 import PageShell from "~/components/PageShell.vue";
 import GlLoadingIcon from "~/components/gitlab/GlLoadingIcon.vue";
 import GlAlert from "~/components/gitlab/GlAlert.vue";
@@ -37,7 +38,9 @@ onMounted(fetchRun);
 
     <!-- Content -->
     <template v-else-if="run">
-      <h2 class="pb-4 text-lg font-semibold text-[var(--gl-text-color-heading)]">Update run #{{ runId }}</h2>
+      <h2 class="pb-4 text-lg font-semibold text-[var(--gl-text-color-heading)]">
+        {{ runLabel(run.name) }} #{{ runId }}
+      </h2>
       <RunLog :run-id="runId" :is-admin="isAdmin" />
     </template>
   </PageShell>

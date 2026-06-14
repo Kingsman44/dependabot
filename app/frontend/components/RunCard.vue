@@ -2,19 +2,13 @@
 import { RouterLink } from "vue-router";
 import GlDisclosureDropdown from "~/components/gitlab/GlDisclosureDropdown.vue";
 import GlIcon from "~/components/gitlab/GlIcon.vue";
+import { runLabel } from "~/utils/runLabel";
 
 const STATUS_ICONS = {
   success: { name: "status-success", color: "var(--gl-status-success-icon-color)" },
   failed: { name: "status-failed", color: "var(--gl-status-danger-icon-color)" },
   running: { name: "status-running", color: "var(--gl-status-info-icon-color)" },
   warning: { name: "status-alert", color: "var(--gl-status-warning-icon-color)" }
-};
-
-const RUN_LABELS = {
-  merge_request_update: "Existing MR update",
-  grouped_merge_request_update: "Existing grouped MR update",
-  version_update: "Dependency update",
-  security_update: "Security update"
 };
 
 defineProps({
@@ -25,10 +19,6 @@ defineProps({
 
 function statusIcon(status) {
   return STATUS_ICONS[status] ?? STATUS_ICONS.running;
-}
-
-function runLabel(name) {
-  return RUN_LABELS[name] ?? name ?? "Update run";
 }
 
 function mergeRequestDropdownItems(mergeRequests) {
