@@ -42,6 +42,7 @@ describe Mr::UpdateJob, :integration, type: :job do
   let(:ecosystem_update) { false }
   let(:dependency_group_name) { nil }
   let(:dependency_changes) { nil }
+  let(:security_update) { false }
 
   let(:gitlab_mr) do
     Gitlab::ObjectifiedHash.new({
@@ -64,6 +65,7 @@ describe Mr::UpdateJob, :integration, type: :job do
       name: Update::Run::MERGE_REQUEST_UPDATE,
       dependency_names: mr.dependency_names,
       updating_pull_request: true,
+      security_updates_only: mr.security_update,
       ignore_rules: true
     )
   end
@@ -75,6 +77,7 @@ describe Mr::UpdateJob, :integration, type: :job do
       name: Update::Run::GROUPED_MERGE_REQUEST_UPDATE,
       dependency_names: mr.dependency_names,
       updating_pull_request: true,
+      security_updates_only: mr.security_update,
       ignore_rules: true,
       dependency_group_to_refresh: mr.dependency_group_name
     )
@@ -96,7 +99,8 @@ describe Mr::UpdateJob, :integration, type: :job do
     mr.update!(
       job: project.update_jobs.first,
       dependency_group_name: dependency_group_name,
-      dependency_changes: dependency_changes || mr.dependency_changes
+      dependency_changes: dependency_changes || mr.dependency_changes,
+      security_update: security_update
     )
   end
 
@@ -112,6 +116,12 @@ describe Mr::UpdateJob, :integration, type: :job do
         let(:conflicts) { true }
 
         it("recreates mr") { expect_mr_recreated }
+
+        context "with security update merge request" do
+          let(:security_update) { true }
+
+          it("recreates mr with security flag") { expect_mr_recreated }
+        end
 
         context "with grouped merge request" do
           let(:dependency_group_name) { "production" }

@@ -11,6 +11,7 @@ FactoryBot.define do
     target_branch { "main" }
     auto_merge { false }
     squash { false }
+    security_update { false }
     update_to { "test-0.2.0" }
     update_from { "test-0.1.0" }
     commit_message { "commit-message" }

@@ -32,6 +32,33 @@ describe MergeRequest, :integration do
     end
   end
 
+  describe "validations" do
+    let(:group_name) { "production" }
+
+    before { create(:merge_request, project: project, job: update_job, dependency_group_name: group_name) }
+
+    it "prevents duplicate open grouped merge requests for the same update job" do
+      duplicate = build(:merge_request, project: project, job: update_job, dependency_group_name: group_name)
+
+      expect(duplicate).not_to be_valid
+      expect(duplicate.errors[:dependency_group_name]).to include("has already been taken")
+    end
+
+    it "allows closed grouped merge requests for the same update job" do
+      closed_mr = build(:merge_request, project: project, job: update_job, state: "closed",
+                                        dependency_group_name: group_name)
+
+      expect(closed_mr).to be_valid
+    end
+
+    it "allows the same group for a different update job" do
+      other_job = create(:update_job, project: project)
+      merge_request = build(:merge_request, project: project, job: other_job, dependency_group_name: group_name)
+
+      expect(merge_request).to be_valid
+    end
+  end
+
   describe "grouped update persistence" do
     let(:dependency_changes) do
       [

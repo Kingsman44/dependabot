@@ -30,6 +30,8 @@
 #   @return [Integer]
 # @!attribute squash
 #   @return [Boolean]
+# @!attribute security_update
+#   @return [Boolean]
 # @!attribute state
 #   @return [String]
 # @!attribute target_branch
@@ -64,6 +66,10 @@ class MergeRequest < ApplicationRecord
                           join_table: :update_runs_merge_requests,
                           association_foreign_key: :update_run_id
 
+  validates :dependency_group_name,
+            uniqueness: { scope: :update_job_id, conditions: -> { where(state: "opened") } },
+            if: :opened_grouped_update?
+
   before_save :update_metadata
 
   def source_branch
@@ -85,6 +91,10 @@ class MergeRequest < ApplicationRecord
   end
 
   private
+
+  def opened_grouped_update?
+    state == "opened" && dependency_group_name.present? && update_job_id.present?
+  end
 
   def update_metadata
     self.vulnerability_severities = vulnerabilities.distinct.pluck(:severity)
