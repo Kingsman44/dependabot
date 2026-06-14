@@ -192,8 +192,15 @@ module Gitlab
         return unless auto_mergeable?
 
         delay_auto_merge
-        return add_to_merge_train if config_entry.dig(:auto_merge, :merge_train)
+        config_entry.dig(:auto_merge, :merge_train) ? add_to_merge_train : merge
+      rescue Gitlab::Error::Error => e
+        log_error(e, message_prefix: "Failed to accept merge request !#{iid}")
+      end
 
+      # Merge mr immediately by accepting it
+      #
+      # @return [void]
+      def merge
         log(:debug, "Accepting merge request !#{iid}")
         gitlab.accept_merge_request(
           project.name,
@@ -201,8 +208,6 @@ module Gitlab
           merge_when_pipeline_succeeds: true,
           squash: auto_merge_squash
         )
-      rescue Gitlab::Error::Error => e
-        log_error(e, message_prefix: "Failed to accept merge request !#{iid}")
       end
 
       # Add merge request to merge train
@@ -225,7 +230,10 @@ module Gitlab
       # @return [void]
       def delay_auto_merge
         delay = config_entry.dig(:auto_merge, :delay)
-        sleep(delay) if delay
+        return unless delay
+
+        log(:info, "Delaying auto merge for !#{iid} by #{delay} seconds")
+        sleep(delay)
       end
 
       # Unsubscribe from merge request

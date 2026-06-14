@@ -10,13 +10,12 @@ module Gitlab
           @merge_request = ::MergeRequest.create!(merge_request_attributes(gitlab_mr))
         end
 
-        # Do not execute delay if auto merge uses webhooks to automatically merge mrs
+        # In deploy mode mr is accepted async based on status of pipeline run
+        # Revert to setting auto-merge if app is not integrated
         #
         # @return [void]
-        def delay_auto_merge
-          return if AppConfig.integrated?
-
-          super
+        def accept
+          super unless AppConfig.integrated?
         end
       end
     end
