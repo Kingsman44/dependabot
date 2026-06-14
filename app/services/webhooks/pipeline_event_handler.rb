@@ -102,7 +102,6 @@ module Webhooks
     #
     # @return [Boolean]
     def merge_train?
-      # TODO: Check if info if pipeline event is from merge train could be added upstream in GitLab
       gitlab.pipeline(project_name, pipeline_id).ref&.end_with?("train")
     end
 

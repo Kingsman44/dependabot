@@ -155,12 +155,10 @@ describe Gitlab::MergeRequest::CreateFromChange, :integration do
     expect(gitlab).to have_received(:approve_merge_request).with(project.name, mr_iid)
   end
 
-  it "accepts and unsubscribes when configured", :aggregate_failures do
+  it "unsubscribes when configured and skips accept in service mode", :aggregate_failures do
     created_mr
 
-    expect(gitlab).to have_received(:accept_merge_request).with(
-      project.name, mr_iid, merge_when_pipeline_succeeds: true, squash: false
-    )
+    expect(gitlab).not_to have_received(:accept_merge_request)
     expect(gitlab).to have_received(:unsubscribe_from_merge_request).with(project.name, mr_iid)
   end
 
