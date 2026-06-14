@@ -90,6 +90,7 @@ class UpdateRunnerJob < ApplicationJob
   #
   # @return [Update::Run]
   def create_run!
+    log(:debug, "Creating update run for instance job_id: #{update_job_id}, name: #{name}")
     @update_run = update_job.runs.create!(
       name: name,
       status: Update::Run::RUNNING,
@@ -112,6 +113,7 @@ class UpdateRunnerJob < ApplicationJob
   #
   # @return [void]
   def run_via_container_runner
+    log(:debug, "Triggering container orchestrator with run_id: #{update_run.id}")
     Container::Orchestrator.call(run: update_run)
   end
 

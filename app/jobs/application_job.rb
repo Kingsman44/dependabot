@@ -5,8 +5,11 @@ class ApplicationJob < ActiveJob::Base
   include GoodJob::ActiveJobExtensions::Concurrency
   include ApplicationHelper
 
-  after_perform do |_job|
-    # Clear RequestStore to avoid leaking data between jobs
+  around_perform do |_job, block|
+    # Clear RequestStore to ensure no retained data from previous requests is present in the job's execution context
+    RequestStore.clear!
+    block.call
+  ensure
     RequestStore.clear!
   end
 end
