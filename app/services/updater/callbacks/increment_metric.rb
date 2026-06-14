@@ -2,7 +2,7 @@
 
 module Updater
   module Callbacks
-    class IncrementMetric < ApplicationService
+    class IncrementMetric < CallbackService
       def initialize(payload:, **)
         @payload = payload
       end
@@ -13,10 +13,6 @@ module Updater
 
         metric.increment(payload.fetch("tags", {}))
       end
-
-      private
-
-      attr_reader :payload
     end
   end
 end

@@ -2,19 +2,10 @@
 
 module Updater
   module Callbacks
-    class RecordEcosystemMeta < ApplicationService
-      def initialize(run:, payload:)
-        @run = run
-        @payload = payload
-      end
-
+    class RecordEcosystemMeta < CallbackService
       def call
         run.record_ecosystem_meta!(payload)
       end
-
-      private
-
-      attr_reader :run, :payload
     end
   end
 end
