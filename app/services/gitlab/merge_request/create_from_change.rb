@@ -117,9 +117,9 @@ module Gitlab
           credentials: Credentials.call(project.gitlab_access_token, metadata: false),
           github_redirection_service: "github.com",
           vulnerabilities_fixed: vulnerability_context.fixed_vulnerabilities,
-          message: Utils::PrMessage.call(
-            change,
-            config_entry[:commit_message_options],
+          **Utils::PrMessageOptions.call(
+            change: change,
+            config_entry: config_entry,
             vulnerable: vulnerability_context.vulnerable?,
             production: pull_request_context.production?
           ),

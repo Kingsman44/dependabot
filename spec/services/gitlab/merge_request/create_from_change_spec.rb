@@ -34,6 +34,7 @@ describe Gitlab::MergeRequest::CreateFromChange, :integration do
   let(:mr_iid) { Faker::Number.unique.number(digits: 5) }
   let(:branch_name) { "dependabot-bundler-rails-7.1.0" }
   let(:closed_merge_requests) { [] }
+  let(:github_access_token) { "github-token" }
   let(:gitlab) do
     instance_double(
       Gitlab::Client, merge_requests: closed_merge_requests, approve_merge_request: true, accept_merge_request: true,
@@ -59,6 +60,7 @@ describe Gitlab::MergeRequest::CreateFromChange, :integration do
 
   before do
     allow(Vulnerability).to receive(:active_vulnerability).and_return([])
+    allow(CredentialsConfig).to receive(:github_access_token).and_return(github_access_token)
     allow(Dependabot::PullRequestCreator).to receive(:new).and_return(pr_creator)
     allow(Gitlab::ClientWithRetry).to receive(:current).and_return(gitlab)
     allow(Gitlab::UserFinder).to receive(:find).with(["john_doe"]).and_return([1])
@@ -147,21 +149,68 @@ describe Gitlab::MergeRequest::CreateFromChange, :integration do
     end
   end
 
-  it "passes generated message instead of commit message options to upstream creator" do
+  it "delegates message generation to upstream creator" do
     created_mr
 
-    expect(Dependabot::PullRequestCreator).to have_received(:new).with(hash_excluding(:commit_message_options))
+    expect(Dependabot::PullRequestCreator).to have_received(:new).with(hash_excluding(:message))
     expect(Dependabot::PullRequestCreator).to have_received(:new).with(
-      hash_including(message: have_attributes(commit_message: change.commit_message, pr_name: change.pr_title))
+      hash_including(commit_message_options: { prefix: "dep" }, pr_message_footer: include("Dependabot commands"))
     )
   end
 
-  it "uses the upstream callback message payload with the command footer" do
-    created_mr
+  context "without a configured GitHub token" do
+    let(:github_access_token) { nil }
 
-    expect(Dependabot::PullRequestCreator).to have_received(:new).with(
-      hash_including(message: have_attributes(pr_message: include(change.pr_body, "Dependabot commands")))
-    )
+    it "uses the static callback message" do
+      created_mr
+
+      expect(Dependabot::PullRequestCreator).to have_received(:new).with(
+        hash_including(message: have_attributes(commit_message: change.commit_message, pr_name: change.pr_title))
+      )
+      expect(Dependabot::PullRequestCreator).to have_received(:new).with(hash_excluding(:commit_message_options))
+    end
+  end
+
+  context "with security commit trailers" do
+    let(:config_entry) { super().merge(commit_message_options: security_commit_options) }
+    let(:security_commit_options) do
+      { trailers: { "Type" => "deps" }, trailers_security: { "Security" => "true" } }
+    end
+    let!(:vulnerability) do
+      create(:vulnerability, package: "rails", vulnerable_version_range: [">= 7.0.0, < 7.1.0"])
+    end
+
+    before do
+      allow(Vulnerability).to receive(:active_vulnerability)
+        .with(advisory_ecosystem: "RUBYGEMS", package: "rails")
+        .and_return([vulnerability])
+    end
+
+    it "passes security trailers to upstream creator" do
+      created_mr
+
+      expect(Dependabot::PullRequestCreator).to have_received(:new).with(
+        hash_including(commit_message_options: hash_including(trailers: { "Security" => "true" }))
+      )
+    end
+  end
+
+  context "with development commit trailers" do
+    let(:config_entry) { super().merge(commit_message_options: development_commit_options) }
+    let(:development_commit_options) { { trailers_development: { "Development" => "true" } } }
+    let(:payload) do
+      super().tap do |data|
+        data["dependencies"].first["requirements"].first["groups"] = ["development"]
+      end
+    end
+
+    it "passes development trailers to upstream creator" do
+      created_mr
+
+      expect(Dependabot::PullRequestCreator).to have_received(:new).with(
+        hash_including(commit_message_options: hash_including(trailers: { "Development" => "true" }))
+      )
+    end
   end
 
   it "approves when configured" do

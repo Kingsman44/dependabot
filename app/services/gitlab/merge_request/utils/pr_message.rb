@@ -33,7 +33,7 @@ module Gitlab
           trailers = commit_trailers
           return change.commit_message unless trailers
 
-          [change.commit_message, trailers.map { |k, v| "#{k}: #{v}" }.join("\n")].join("\n\n")
+          [change.commit_message, trailers.map { |key, value| "#{key}: #{value}" }.join("\n")].join("\n\n")
         end
 
         # Commit message trailers
