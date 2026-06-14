@@ -47,7 +47,8 @@ class RunsController < ApplicationController
   # @return [Hash]
   def serialize_run(run, project)
     {
-      run_id: run.id,
+      id: run.id,
+      name: run.name,
       project_id: project.id,
       project_name: project.name
     }

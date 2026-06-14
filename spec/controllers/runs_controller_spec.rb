@@ -8,8 +8,14 @@ describe RunsController, :anonymous_access, :integration, type: :request do
   let(:update_run) { create(:update_run_with_failures, job: update_job) }
 
   it "returns update run as JSON", :aggregate_failures do
-    api_get("/projects/runs/#{update_run.id}")
+    get("/projects/runs/#{update_run.id}", as: :json)
 
     expect_status(200)
+    expect_json({
+      id: update_run.id,
+      name: update_run.name,
+      project_id: project.id,
+      project_name: project.name
+    })
   end
 end
