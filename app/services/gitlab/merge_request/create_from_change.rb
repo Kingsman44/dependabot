@@ -148,6 +148,7 @@ module Gitlab
           state: "opened",
           auto_merge: auto_mergeable?,
           squash: squash?,
+          security_update: run.security_updates_only,
           config_name: config_entry[:name],
           vulnerabilities: vulnerability_context.vulnerabilities,
           update_from: change.previous_versions,

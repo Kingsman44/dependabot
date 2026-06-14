@@ -12,8 +12,8 @@ module Updater
     def call
       return log(:info, "No open merge requests to refresh") if open_merge_requests.empty?
 
-      enqueue_ungrouped_refresh if ungrouped_merge_requests.any?
-      grouped_refreshes.each { |refresh| enqueue_grouped_refresh(refresh) }
+      ungrouped_merge_requests.each { |mr| enqueue_ungrouped_mr_update(mr) }
+      grouped_merge_requests.each { |mr| enqueue_grouped_mr_update(mr) }
     end
 
     private
@@ -24,7 +24,6 @@ module Updater
     def open_merge_requests
       @open_merge_requests ||= update_job
                                .merge_requests
-                               .includes(:vulnerabilities)
                                .where(state: "opened")
                                .order(:created_at)
     end
@@ -34,45 +33,32 @@ module Updater
       @ungrouped_merge_requests ||= open_merge_requests.where(dependency_group_name: nil)
     end
 
-    # @return [Array<Hash>]
-    def grouped_refreshes
-      @grouped_refreshes ||= open_merge_requests.where.not(dependency_group_name: nil).to_a
-                                                .group_by(&:dependency_group_name)
-                                                .values
-                                                .map { |merge_requests| grouped_refresh_attrs(merge_requests) }
-    end
-
-    # @param merge_requests [Array<MergeRequest>]
-    # @return [Hash]
-    def grouped_refresh_attrs(merge_requests)
-      {
-        dependency_group_name: merge_requests.first.dependency_group_name,
-        dependency_names: merge_requests.flat_map(&:dependency_names).uniq,
-        security_updates_only: merge_requests.any? { |merge_request| merge_request.vulnerabilities.any? }
-      }
+    # @return [ActiveRecord::Relation<MergeRequest>]
+    def grouped_merge_requests
+      @grouped_merge_requests ||= open_merge_requests.where.not(dependency_group_name: nil)
     end
 
     # @return [void]
-    def enqueue_ungrouped_refresh
+    def enqueue_ungrouped_mr_update(merge_request)
       UpdateRunnerJob.perform_later(
         update_job.id,
         name: Update::Run::MERGE_REQUEST_UPDATE,
-        dependency_names: ungrouped_merge_requests.flat_map(&:dependency_names).uniq,
+        dependency_names: merge_request.dependency_names,
         updating_pull_request: true,
-        security_updates_only: false
+        security_updates_only: merge_request.security_update
       )
     end
 
-    # @param refresh [Hash]
+    # @param merge_request [MergeRequest]
     # @return [void]
-    def enqueue_grouped_refresh(refresh)
+    def enqueue_grouped_mr_update(merge_request)
       UpdateRunnerJob.perform_later(
         update_job.id,
         name: Update::Run::GROUPED_MERGE_REQUEST_UPDATE,
-        dependency_names: refresh.fetch(:dependency_names),
-        dependency_group_to_refresh: refresh.fetch(:dependency_group_name),
+        dependency_names: merge_request.dependency_names,
+        dependency_group_to_refresh: merge_request.dependency_group_name,
         updating_pull_request: true,
-        security_updates_only: false
+        security_updates_only: merge_request.security_update
       )
     end
   end

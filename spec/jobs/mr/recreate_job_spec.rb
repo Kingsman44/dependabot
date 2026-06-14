@@ -12,13 +12,15 @@ describe Mr::RecreateJob, type: :job do
   let(:discussion_id) { 123 }
   let(:dependency_group_name) { nil }
   let(:dependency_changes) { nil }
+  let(:security_update) { false }
 
   before do
     clear_enqueued_jobs
     mr.update!(
       job: project.update_jobs.first,
       dependency_group_name: dependency_group_name,
-      dependency_changes: dependency_changes || mr.dependency_changes
+      dependency_changes: dependency_changes || mr.dependency_changes,
+      security_update: security_update
     )
     allow(discussion_replier).to receive(:call)
   end
@@ -43,6 +45,7 @@ describe Mr::RecreateJob, type: :job do
         name: Update::Run::MERGE_REQUEST_UPDATE,
         dependency_names: mr.dependency_names,
         updating_pull_request: true,
+        security_updates_only: mr.security_update,
         ignore_rules: true
       }.merge(args)
     )
@@ -57,6 +60,16 @@ describe Mr::RecreateJob, type: :job do
       MSG
       expect_comment_reply(":white_check_mark: `dependabot-gitlab` queued merge request recreation.")
       expect_refresh_enqueued
+    end
+
+    context "with security update merge request" do
+      let(:security_update) { true }
+
+      it "passes security refresh arguments" do
+        perform_job
+
+        expect_refresh_enqueued(security_updates_only: true)
+      end
     end
 
     context "with grouped merge request" do

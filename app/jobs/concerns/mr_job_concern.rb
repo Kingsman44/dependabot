@@ -48,6 +48,7 @@ module MrJobConcern
       name: Update::Run::MERGE_REQUEST_UPDATE,
       dependency_names: mr.dependency_names,
       updating_pull_request: true,
+      security_updates_only: mr.security_update,
       ignore_rules: true
     }
     return args if mr.dependency_group_name.blank?

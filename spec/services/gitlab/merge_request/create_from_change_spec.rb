@@ -5,7 +5,8 @@ describe Gitlab::MergeRequest::CreateFromChange, :integration do
 
   let(:project) { create(:project, jobs_enabled: false) }
   let(:update_job) { create(:update_job, project: project, package_ecosystem: "bundler", directory: "/") }
-  let(:run) { create(:update_run, :running, job: update_job) }
+  let(:run) { create(:update_run, :running, job: update_job, security_updates_only: security_updates_only) }
+  let(:security_updates_only) { false }
   let(:payload) { normalizer.deep_kebab_to_snake(JSON.parse(fixture_path.read).fetch("data")) }
   let(:fixture_path) { Rails.root.join("spec/fixtures/updater/callbacks/create_pull_request.json") }
   let(:change) { Gitlab::MergeRequest::Change.new(payload: payload, run: run) }
@@ -126,10 +127,24 @@ describe Gitlab::MergeRequest::CreateFromChange, :integration do
 
   it "persists merge request metadata and records the run", :aggregate_failures do
     expect(created_mr).to have_attributes(
-      iid: mr_iid, main_dependency: "rails", branch: branch_name, auto_merge: true, squash: true, config_name: "main"
+      iid: mr_iid,
+      main_dependency: "rails",
+      branch: branch_name,
+      auto_merge: true,
+      squash: true,
+      security_update: false,
+      config_name: "main"
     )
     expect(created_mr.dependency_changes).to eq(change.dependencies)
     expect(run.reload.merge_requests).to include(created_mr)
+  end
+
+  context "with security update run" do
+    let(:security_updates_only) { true }
+
+    it "persists security update origin" do
+      expect(created_mr.security_update).to be(true)
+    end
   end
 
   it "passes generated message instead of commit message options to upstream creator" do
