@@ -122,7 +122,7 @@ module Update
       details = error_details.is_a?(StandardError) ? failure_details(error_details) : error_details
 
       failures
-        .build(klass: error_type, message: details.to_json, backtrace: details["backtrace"])
+        .build(klass: error_type, message: details[:error_message], backtrace: details[:error_backtrace])
         .tap { |failure| persist_record!(failure) }
     end
 
@@ -176,7 +176,11 @@ module Update
     end
 
     def failure_details(error)
-      { "class" => error.class.name, "message" => error.message, "backtrace" => error.backtrace }
+      {
+        error_class: error.class.name,
+        error_message: error.message,
+        error_backtrace: error.backtrace&.join("\n") || ""
+      }
     end
   end
 end
