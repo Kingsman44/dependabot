@@ -8,12 +8,6 @@ class UpdateRunnerJob < ApplicationJob
 
   queue_as :default
 
-  # Prevent concurrent execution of the same update job
-  good_job_control_concurrency_with(
-    total_limit: 1,
-    key: -> { "update_job:#{arguments.first}" }
-  )
-
   retry_on StandardError, UpdateRunFailure, wait: :polynomially_longer, attempts: UpdaterConfig.job_retries + 1
 
   # Trigger update runner
