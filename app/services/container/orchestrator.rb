@@ -106,6 +106,7 @@ module Container
     #
     # @return [void]
     def run_compose_task
+      log(:debug, "Running compose task for run_id: #{run.id}")
       return Compose::Runner.call(**base_args, secret_env_vars: secret_env_vars) unless credential_proxy_enabled?
 
       Compose::Runner.call(**base_args, proxy_config: proxy_config, secret_env_vars: secret_env_vars)
@@ -115,6 +116,7 @@ module Container
     #
     # @return [void]
     def run_kubernetes_task
+      log(:debug, "Running kubernetes task for run_id: #{run.id}")
       return Kubernetes::Runner.call(**base_args) unless credential_proxy_enabled?
 
       Kubernetes::Runner.call(**base_args, proxy_config: proxy_config)
