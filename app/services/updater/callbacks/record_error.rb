@@ -2,12 +2,7 @@
 
 module Updater
   module Callbacks
-    class RecordError < ApplicationService
-      def initialize(run:, payload:)
-        @run = run
-        @payload = payload
-      end
-
+    class RecordError < CallbackService
       def call
         run.record_failure!(
           error_type: payload.fetch("error_type"),

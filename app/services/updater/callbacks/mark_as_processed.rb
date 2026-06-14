@@ -2,12 +2,7 @@
 
 module Updater
   module Callbacks
-    class MarkAsProcessed < ApplicationService
-      def initialize(run:, payload:)
-        @run = run
-        @payload = payload
-      end
-
+    class MarkAsProcessed < CallbackService
       def call
         return if run.updater_finished
 

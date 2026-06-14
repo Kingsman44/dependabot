@@ -20,8 +20,6 @@ module Gitlab
         RequestStore.store[:gitlab_client] ||= client(access_token || CredentialsConfig.gitlab_access_token)
       end
 
-      private
-
       # :reek:ControlParameter
 
       # Gitlab client with retries
