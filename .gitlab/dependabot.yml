@@ -8,6 +8,9 @@ update-options:
     on-failed-pipeline: true
   auto-merge:
     merge-train: true
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
   commit-message:
     trailers:
       - changelog: dependency
@@ -27,13 +30,16 @@ update-options:
 updates:
   - package-ecosystem: bundler
     directory: /
-    auto-merge:
-      ignore:
-        - dependency-name: "*"
-          update-types: ["version-update:semver-major"]
     ignore:
       - dependency-name: dependabot-omnibus
-    open-pull-requests-limit: 10
+    groups:
+      development-dependencies:
+        dependency-type: development
+  - package-ecosystem: npm
+    directory: /
+    groups:
+      development-dependencies:
+        dependency-type: development
   - package-ecosystem: docker-compose
     directory: /
     ignore:
@@ -45,8 +51,6 @@ updates:
     commit-message:
       trailers:
         - changelog: dev-dependency
-  - package-ecosystem: npm
-    directory: /
   - package-ecosystem: opentofu
     directory: /deploy
     schedule:
