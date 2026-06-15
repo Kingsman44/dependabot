@@ -119,6 +119,7 @@ module Gitlab
           files: pull_request_context.dependency_files,
           credentials: Credentials.call(project.gitlab_access_token, metadata: false),
           github_redirection_service: "github.com",
+          dependency_group: Utils::DependencyGroup.call(change: change, config_entry: config_entry),
           vulnerabilities_fixed: vulnerability_context.fixed_vulnerabilities,
           **Utils::PrMessageOptions.call(
             change: change,

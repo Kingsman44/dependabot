@@ -66,10 +66,10 @@ describe Dependabot::Job::JsonBuilder, :integration do
   let(:dependency_groups) do
     [
       {
-        name: "production-minor-patch", applies_to: "version-updates",
+        name: "production-minor-patch", :"applies-to" => "version-updates",
         rules: {
-          patterns: ["*"], exclude_patterns: ["ignored-*"], dependency_type: "production",
-          update_types: %w[minor patch], group_by: "dependency-name"
+          patterns: ["*"], :"exclude-patterns" => ["ignored-*"], :"dependency-type" => "production",
+          :"update-types" => %w[minor patch], :"group-by" => "dependency-name"
         }
       }
     ]
