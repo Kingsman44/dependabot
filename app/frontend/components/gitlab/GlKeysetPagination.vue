@@ -2,13 +2,13 @@
 import GlIcon from "~/components/gitlab/GlIcon.vue";
 
 const props = defineProps({
-  hasPreviousPage: { type: Boolean, default: false },
-  hasNextPage: { type: Boolean, default: false },
-  startCursor: { type: String, default: null },
-  endCursor: { type: String, default: null },
-  prevText: { type: String, default: "Previous" },
-  nextText: { type: String, default: "Next" },
-  disabled: { type: Boolean, default: false }
+  disabled: { default: false, type: Boolean },
+  endCursor: { default: null, type: String },
+  hasNextPage: { default: false, type: Boolean },
+  hasPreviousPage: { default: false, type: Boolean },
+  nextText: { default: "Next", type: String },
+  prevText: { default: "Previous", type: String },
+  startCursor: { default: null, type: String }
 });
 
 const emit = defineEmits(["prev", "next"]);

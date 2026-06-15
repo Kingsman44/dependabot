@@ -6,18 +6,18 @@ import GlLoadingIcon from "~/components/gitlab/GlLoadingIcon.vue";
 import GlToggle from "~/components/gitlab/GlToggle.vue";
 
 const props = defineProps({
-  runId: { type: String, required: true },
-  isAdmin: { type: Boolean, default: false }
+  isAdmin: { default: false, type: Boolean },
+  runId: { required: true, type: String }
 });
 
 // Level → GitLab semantic color tokens (mirrors GitLab's own log viewer colors)
 const LEVEL_CLASSES = {
   DEBUG: "text-[var(--gl-text-color-disabled)]",
-  INFO: "text-[var(--gl-status-info-text-color)]",
-  WARN: "text-[var(--gl-text-color-warning)]",
   ERROR: "text-[var(--gl-text-color-danger)]",
   FATAL: "text-[var(--gl-text-color-danger)] font-bold",
-  UNKNOWN: "text-[var(--gl-text-color-disabled)]"
+  INFO: "text-[var(--gl-status-info-text-color)]",
+  UNKNOWN: "text-[var(--gl-text-color-disabled)]",
+  WARN: "text-[var(--gl-text-color-warning)]"
 };
 
 const showDebug = shallowRef(false);

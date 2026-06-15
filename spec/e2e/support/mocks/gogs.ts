@@ -2,7 +2,8 @@
 import { writeFileSync } from "fs";
 import path from "path";
 
-import { APIRequestContext, request } from "@playwright/test";
+import type { APIRequestContext} from "@playwright/test";
+import { request } from "@playwright/test";
 import simpleGit from "simple-git";
 import tmp from "tmp";
 
@@ -23,8 +24,8 @@ export class Gogs {
     this.baseUrl = process.env.MOCK_URL || "https://localhost";
     this.headers = {
       headers: {
-        "Content-Type": "application/json",
         Authorization: "token 149f5d3c282198a31d3e65a1fa4c1e19085d7930",
+        "Content-Type": "application/json",
         "X-Gogs-Event": "true"
       }
     };
@@ -49,8 +50,8 @@ export class Gogs {
     const response = await this.context.post("/api/v1/user/repos", {
       ...this.headers,
       data: JSON.stringify({
-        name: projectName.replace(`${defaultNamespace}/`, ""),
         auto_init: true,
+        name: projectName.replace(`${defaultNamespace}/`, ""),
         readme: "Default"
       })
     });

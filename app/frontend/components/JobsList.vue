@@ -8,11 +8,11 @@ import { useJobActions } from "~/composables/useJobActions";
 import { useProjectActions } from "~/composables/useProjectActions";
 
 const props = defineProps({
-  jobs: { type: Array, required: true },
-  isAdmin: { type: Boolean, default: false },
-  projectId: { type: [String, Number], default: null },
-  projectName: { type: String, default: null },
-  projectEnabled: { type: Boolean, default: true }
+  isAdmin: { default: false, type: Boolean },
+  jobs: { required: true, type: Array },
+  projectEnabled: { default: true, type: Boolean },
+  projectId: { default: null, type: [String, Number] },
+  projectName: { default: null, type: String }
 });
 
 const localJobs = shallowRef(props.jobs.map((j) => ({ ...j })));
@@ -23,8 +23,8 @@ function updateJob(id, patch) {
 }
 
 const { actionAlert, handleToggle, handleExecute } = useJobActions({
-  onToggle: (id, enabled) => updateJob(id, { enabled }),
-  onExecute: (id) => updateJob(id, { lastRunStatus: "running" })
+  onExecute: (id) => updateJob(id, { lastRunStatus: "running" }),
+  onToggle: (id, enabled) => updateJob(id, { enabled })
 });
 
 const { actionAlert: projectToggleAlert, handleToggle: handleProjectToggle } = useProjectActions({

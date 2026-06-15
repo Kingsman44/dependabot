@@ -12,7 +12,7 @@
  * A future swap to <GlModal v-model="show" modal-id="..." title="..." ...>
  * requires only changing the `from` path.
  */
-import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { iconHref } from "~/utils/icons.js";
 
 const BUTTON_VARIANT_CLASSES = {
@@ -37,36 +37,36 @@ const BUTTON_VARIANT_CLASSES = {
 };
 
 const SIZE_CLASSES = {
-  sm: "max-w-sm",
+  lg: "max-w-lg",
   md: "max-w-md",
-  lg: "max-w-lg"
+  sm: "max-w-sm"
 };
 
 const FOCUSABLE_SELECTOR = 'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
 
 const props = defineProps({
-  /** Unique modal identifier. */
-  modalId: { type: String, required: true },
-  /** Title text displayed in the header. */
-  title: { type: String, default: null },
-  /** Controls visibility (v-model via `change` event). */
-  visible: { type: Boolean, default: false },
-  /** Controls visibility via v-model. Takes precedence over `visible` when provided. */
-  modelValue: { type: Boolean, default: undefined },
-  /** Modal size: sm, md, or lg. */
-  size: { type: String, default: "md" },
-  /** aria-label for the close button. */
-  dismissLabel: { type: String, default: "Close" },
-  /**
-   * Primary action button config.
-   * Shape: { text: String, attributes?: { variant?, category?, disabled?, loading? } }
-   */
-  actionPrimary: { type: Object, default: null },
   /**
    * Cancel action button config.
    * Shape: { text: String, attributes?: Object }
    */
-  actionCancel: { type: Object, default: null }
+  actionCancel: { default: null, type: Object },
+  /**
+   * Primary action button config.
+   * Shape: { text: String, attributes?: { variant?, category?, disabled?, loading? } }
+   */
+  actionPrimary: { default: null, type: Object },
+  /** aria-label for the close button. */
+  dismissLabel: { default: "Close", type: String },
+  /** Unique modal identifier. */
+  modalId: { required: true, type: String },
+  /** Controls visibility via v-model. Takes precedence over `visible` when provided. */
+  modelValue: { default: undefined, type: Boolean },
+  /** Modal size: sm, md, or lg. */
+  size: { default: "md", type: String },
+  /** Title text displayed in the header. */
+  title: { default: null, type: String },
+  /** Controls visibility (v-model via `change` event). */
+  visible: { default: false, type: Boolean }
 });
 
 const emit = defineEmits(["change", "update:modelValue", "primary", "canceled"]);
@@ -200,7 +200,7 @@ onBeforeUnmount(() => {
   document.body.style.overflow = "";
 });
 
-defineExpose({ show: () => setVisibility(true), hide: close });
+defineExpose({ hide: close, show: () => setVisibility(true) });
 </script>
 
 <template>

@@ -2,10 +2,10 @@
 import { iconHref } from "~/utils/icons.js";
 
 defineProps({
-  placeholder: { type: String, default: "Search" }
+  placeholder: { default: "Search", type: String }
 });
 
-const model = defineModel({ type: String, default: "" });
+const model = defineModel({ default: "", type: String });
 const emit = defineEmits(["search"]);
 
 function onSubmit() {

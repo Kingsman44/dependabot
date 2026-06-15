@@ -1,5 +1,5 @@
 <script setup>
-import { shallowRef, computed } from "vue";
+import { computed, shallowRef } from "vue";
 
 import { projects as projectsApi } from "~/api";
 import GlAlert from "~/components/gitlab/GlAlert.vue";
@@ -8,12 +8,12 @@ import { fetch } from "~/utils/api";
 
 const props = defineProps({
   projectId: {
-    type: [String, Number],
-    required: true
+    required: true,
+    type: [String, Number]
   },
   projectName: {
-    type: String,
-    default: "this project"
+    default: "this project",
+    type: String
   }
 });
 
@@ -23,12 +23,12 @@ const submitting = shallowRef(false);
 const alert = shallowRef(null);
 
 const actionPrimary = computed(() => ({
-  text: submitting.value ? "Deleting…" : "Delete",
   attributes: {
-    variant: "danger",
     category: "primary",
-    disabled: submitting.value
-  }
+    disabled: submitting.value,
+    variant: "danger"
+  },
+  text: submitting.value ? "Deleting…" : "Delete"
 }));
 
 const actionCancel = { text: "Cancel" };
@@ -39,16 +39,16 @@ async function onPrimary(event) {
   alert.value = null;
 
   await fetch({
-    apiMethod: projectsApi.destroy,
-    requestArgs: { params: { id: props.projectId } },
     alert: alert,
+    apiMethod: projectsApi.destroy,
+    onError: () => {
+      submitting.value = false;
+    },
     onSuccess: (data) => {
       alert.value = { message: data.message, type: data.type };
       if (data.type === "success") emit("done");
     },
-    onError: () => {
-      submitting.value = false;
-    }
+    requestArgs: { params: { id: props.projectId } }
   });
 }
 </script>

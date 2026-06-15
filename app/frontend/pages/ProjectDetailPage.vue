@@ -8,8 +8,8 @@ import GlAlert from "~/components/gitlab/GlAlert.vue";
 
 const props = defineProps({
   projectId: {
-    type: String,
-    required: true
+    required: true,
+    type: String
   }
 });
 

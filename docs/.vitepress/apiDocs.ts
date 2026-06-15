@@ -40,11 +40,11 @@ const getParameters = (parameters: any[]) => {
       return parameter.schema
         ? Object.entries(parameter.schema.properties as Record<string, any>).map(([name, props]) => {
             return {
-              name,
+              description: props.description,
               in: parameter.in,
-              type: props.type,
+              name,
               required: parameter.schema.required?.includes(name),
-              description: props.description
+              type: props.type
             };
           })
         : [parameter];

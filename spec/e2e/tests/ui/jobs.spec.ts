@@ -1,8 +1,9 @@
 /* eslint-disable @typescript-eslint/naming-convention */
-import { expect, test as base, APIRequestContext } from "@playwright/test";
+import type { APIRequestContext } from "@playwright/test";
+import { expect, test as base } from "@playwright/test";
 import { SignInPage } from "@pages/signIn";
 import { ProjectPage } from "@pages/project";
-import { User } from "@support/types/user";
+import type { User } from "@support/types/user";
 import { UserFabricator } from "@support/fabricators/userFabricator";
 import { ProjectFabricator } from "@support/fabricators/projectFabricator";
 import { mocks } from "@support/mocks/mocks";
@@ -47,14 +48,14 @@ const test = base.extend<JobSetup>({
   },
   // eslint-disable-next-line no-empty-pattern
   projectName: async ({}, use) => {
-    const projectName = `root/${randomstring.generate({ length: 10, charset: "alphabetic" })}`;
+    const projectName = `root/${randomstring.generate({ charset: "alphabetic", length: 10 })}`;
     await allure.parameter("projectName", projectName, { excluded: true });
     await use(projectName);
   },
   projectFabricator: [
     async ({ withGitRepo, withCodeowners, projectName, request, user }, use, testInfo) => {
       const fabricator = new ProjectFabricator(request, user, testInfo.title);
-      projectId = (await fabricator.create(projectName, { withGitRepo, withCodeowners })).id;
+      projectId = (await fabricator.create(projectName, { withCodeowners, withGitRepo })).id;
       await use(fabricator);
     },
     { auto: true }
@@ -83,7 +84,7 @@ test("disables dependency update job", async ({ projectPage, request, projectNam
 });
 
 test.describe(() => {
-  test.use({ withGitRepo: true, withCodeowners: true });
+  test.use({ withCodeowners: true, withGitRepo: true });
 
   test("executes dependency update job", async ({
     projectName,
@@ -96,7 +97,7 @@ test.describe(() => {
     // this spec is executing dependency update job which also requires pulling docker image on the first run
     test.setTimeout(120_000);
 
-    const wiremock = projectFabricator.wiremock;
+    const {wiremock} = projectFabricator;
     await wiremock.add(mocks.updateDependencies(projectName));
     await projectPage.triggerUpdateJob("bundler", "/");
 
@@ -107,20 +108,20 @@ test.describe(() => {
           return (await projectPage.updateJobStatusIcon("bundler", "/", "success")).isVisible();
         },
         {
+          intervals: [5_000],
           message: "Expected update job to finish successfully",
-          timeout: 40_000,
-          intervals: [5_000]
+          timeout: 40_000
         }
       )
       .toBe(true);
 
     expect((await updateJob(projectName, request, user)).last_failures).toBe(null);
     expect(await mergeRequest(projectName, request, user)).toMatchObject({
-      package_ecosystem: "bundler",
       directory: "/",
+      main_dependency: "faker",
+      package_ecosystem: "bundler",
       state: "opened",
-      update_from: "3.1.1",
-      main_dependency: "faker"
+      update_from: "3.1.1"
     });
     await wiremock.verify();
   });

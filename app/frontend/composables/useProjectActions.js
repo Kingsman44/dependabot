@@ -19,13 +19,13 @@ export function useProjectActions({ onToggle }) {
   async function handleToggle(project, enabled) {
     actionAlert.value = null;
     await fetch({
-      apiMethod: projectsApi.toggle,
-      requestArgs: { params: { id: project.id }, data: { enabled } },
       alert: actionAlert,
+      apiMethod: projectsApi.toggle,
       onSuccess(data) {
         onToggle(project.id, enabled);
         actionAlert.value = data;
-      }
+      },
+      requestArgs: { data: { enabled }, params: { id: project.id } }
     });
   }
 

@@ -2,9 +2,9 @@
 import { iconHref } from "~/utils/icons.js";
 
 const props = defineProps({
-  name: { type: String, required: true },
-  size: { type: [String, Number], default: 16 },
-  ariaLabel: { type: String, default: null }
+  ariaLabel: { default: null, type: String },
+  name: { required: true, type: String },
+  size: { default: 16, type: [String, Number] }
 });
 </script>
 

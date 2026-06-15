@@ -4,7 +4,8 @@ import { readFileSync } from "fs";
 
 import Handlebars from "handlebars";
 import yaml from "js-yaml";
-import { APIRequestContext, request, expect } from "@playwright/test";
+import type { APIRequestContext} from "@playwright/test";
+import { request, expect } from "@playwright/test";
 
 import { expectResponseOk } from "../util";
 
@@ -86,9 +87,9 @@ export class Wiremock {
     if (!projectName) return {};
 
     return {
-      project_name: projectName.replace("/", "%2F"),
       id: randomInt(1000000),
-      iid: randomInt(1000000)
+      iid: randomInt(1000000),
+      project_name: projectName.replace("/", "%2F")
     };
   }
 

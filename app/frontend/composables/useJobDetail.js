@@ -1,4 +1,4 @@
-import { shallowRef, readonly } from "vue";
+import { readonly, shallowRef } from "vue";
 
 import { jobs as jobsApi } from "~/api";
 
@@ -37,10 +37,10 @@ export function useJobDetail(jobId) {
   }
 
   return {
-    job: readonly(_job),
-    loading: readonly(_loading),
+    clearError,
     error: readonly(_error),
     fetchJobDetail,
-    clearError
+    job: readonly(_job),
+    loading: readonly(_loading)
   };
 }

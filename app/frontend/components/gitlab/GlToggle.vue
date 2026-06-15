@@ -13,12 +13,12 @@
  * Emits `update:modelValue` with the new Boolean on click.
  */
 const props = defineProps({
-  modelValue: { type: Boolean, default: false },
-  label: { type: String, default: null },
-  disabled: { type: Boolean, default: false },
-  labelPosition: { type: String, default: "left" },
-  help: { type: String, default: null },
-  isLoading: { type: Boolean, default: false }
+  disabled: { default: false, type: Boolean },
+  help: { default: null, type: String },
+  isLoading: { default: false, type: Boolean },
+  label: { default: null, type: String },
+  labelPosition: { default: "left", type: String },
+  modelValue: { default: false, type: Boolean }
 });
 
 const emit = defineEmits(["update:modelValue"]);

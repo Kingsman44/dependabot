@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 import { readFileSync, writeFileSync } from "fs";
-import { resolve, join } from "path";
+import { join, resolve } from "path";
 
 import * as allure from "allure-js-commons";
 import * as compose from "docker-compose";
@@ -23,12 +23,12 @@ const composeYml = (() => {
     ports: ["443:443"]
   };
   yml.services.gogs = {
-    image: gogsImage,
     healthcheck: {
       interval: "1s",
-      timeout: "2s",
-      retries: 10
-    }
+      retries: 10,
+      timeout: "2s"
+    },
+    image: gogsImage
   };
 
   return yaml.dump(yml, {
@@ -40,31 +40,31 @@ const composeYml = (() => {
 
 const composeEnv = {
   BASE_IMAGE: baseImage,
-  UPDATER_IMAGE_PATTERN: updaterImagePattern,
-  SETTINGS__GITLAB_URL: "https://wiremock",
-  SETTINGS__DEPENDABOT_URL: "http://dependabot-gitlab.com",
-  SETTINGS__GITLAB_ACCESS_TOKEN: "e2e-test",
-  SETTINGS__GITHUB_ACCESS_TOKEN: process.env.GITHUB_ACCESS_TOKEN_TEST,
-  SETTINGS__LOG_LEVEL: process.env.SETTINGS__LOG_LEVEL || "info",
-  SETTINGS__LOG_COLOR: "true",
   SETTINGS__ANONYMOUS_ACCESS: "false",
+  SETTINGS__CREDENTIAL_PROXY_ENABLED: "true",
+  SETTINGS__DEPENDABOT_URL: "http://dependabot-gitlab.com",
+  SETTINGS__GITHUB_ACCESS_TOKEN: process.env.GITHUB_ACCESS_TOKEN_TEST,
+  SETTINGS__GITLAB_ACCESS_TOKEN: "e2e-test",
+  SETTINGS__GITLAB_URL: "https://wiremock",
+  SETTINGS__LOG_COLOR: "true",
+  SETTINGS__LOG_LEVEL: process.env.SETTINGS__LOG_LEVEL || "info",
   SETTINGS__METRICS: "true",
+  SETTINGS__PRINT_PROXY_LOGS: "true",
+  SETTINGS__PROXY_IMAGE: "registry.gitlab.com/dependabot-gitlab/proxy:latest",
   SETTINGS__UI_LOGIN_RATE_LIMIT: "100",
   SETTINGS__UPDATE_RETRY: "0",
-  SETTINGS__CREDENTIAL_PROXY_ENABLED: "true",
-  SETTINGS__PRINT_PROXY_LOGS: "true",
-  SETTINGS__PROXY_IMAGE: "registry.gitlab.com/dependabot-gitlab/proxy:latest"
+  UPDATER_IMAGE_PATTERN: updaterImagePattern
 };
 
 const composeOpts = async () => {
   return {
+    composeOptions: ["--project-name", composeProjectName],
+    configAsString: composeYml,
     env: {
       ...process.env,
       ...composeEnv,
       GITLAB_SSL_CERT_FILE: await certFilePath()
     },
-    composeOptions: ["--project-name", composeProjectName],
-    configAsString: composeYml,
     log: false
   };
 };

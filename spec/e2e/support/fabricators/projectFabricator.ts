@@ -1,7 +1,8 @@
 /* eslint-disable @typescript-eslint/naming-convention */
-import { APIRequestContext, APIResponse, expect } from "@playwright/test";
+import type { APIRequestContext, APIResponse} from "@playwright/test";
+import { expect } from "@playwright/test";
 
-import { User } from "../types/user";
+import type { User } from "../types/user";
 import { Wiremock } from "../mocks/wiremock";
 import { Gogs } from "../mocks/gogs";
 import { mocks } from "../mocks/mocks";
@@ -46,8 +47,8 @@ export class ProjectFabricator {
     }
 
     const response = await this._request.post("/api/v2/projects", {
-      headers: this._headers,
-      data: { name: projectName, gitlab_access_token: options?.token }
+      data: { gitlab_access_token: options?.token, name: projectName },
+      headers: this._headers
     });
     const responseJson = await response.json();
     this.errorIfNotOk(response);

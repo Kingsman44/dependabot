@@ -5,9 +5,9 @@
 import { shallowRef } from "vue";
 
 const props = defineProps({
-  formAction: { type: String, required: true },
-  csrfToken: { type: String, required: true },
-  csrfParam: { type: String, required: true }
+  csrfParam: { required: true, type: String },
+  csrfToken: { required: true, type: String },
+  formAction: { required: true, type: String }
 });
 
 const username = shallowRef("");

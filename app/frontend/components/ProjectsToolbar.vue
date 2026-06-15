@@ -4,15 +4,15 @@ import GlSearchBoxByClick from "~/components/gitlab/GlSearchBoxByClick.vue";
 import GlSorting from "~/components/gitlab/GlSorting.vue";
 
 defineProps({
-  tabs: { type: Array, required: true },
-  activeTabIndex: { type: Number, default: 0 },
-  isAdmin: { type: Boolean, default: false },
-  sortOptions: { type: Array, required: true },
-  sortBy: { type: [String, Number], default: null },
-  isAscending: { type: Boolean, default: false }
+  activeTabIndex: { default: 0, type: Number },
+  isAdmin: { default: false, type: Boolean },
+  isAscending: { default: false, type: Boolean },
+  sortBy: { default: null, type: [String, Number] },
+  sortOptions: { required: true, type: Array },
+  tabs: { required: true, type: Array }
 });
 
-const searchQuery = defineModel("searchQuery", { type: String, default: "" });
+const searchQuery = defineModel("searchQuery", { default: "", type: String });
 
 const emit = defineEmits(["tab-change", "search", "new-project", "sort-by-change", "sort-direction-change"]);
 </script>
