@@ -1,0 +1,30 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": [
+    "eslint",
+    "node",
+    "promise",
+    "import",
+    "typescript",
+    "vue"
+  ],
+  "categories": {
+    "correctness": "error",
+    "style": "error",
+    "restriction": "warn",
+    "suspicious": "warn",
+    "pedantic": "off",
+  },
+  "env": {
+    "commonjs": true,
+    "es2024": true
+  },
+  "ignorePatterns": [
+    "docs/.vitepress/cache/**",
+    "app/frontend/api/**",
+    "vitepress/**",
+    "reports/**",
+    ".mise/**/*",
+    "public/**",
+  ]
+}
