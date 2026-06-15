@@ -1,5 +1,5 @@
 <script setup>
-import { shallowRef, computed, watch, inject, onMounted } from "vue";
+import { computed, inject, onMounted, shallowRef, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useProjects } from "~/composables/useProjects";
 import PageShell from "~/components/PageShell.vue";
@@ -19,9 +19,9 @@ const TAB_DEFS = [
 ];
 
 const SORT_OPTIONS = [
-  { value: "name", text: "Name" },
-  { value: "created_at", text: "Created date" },
-  { value: "last_run_status", text: "Last status" }
+  { text: "Name", value: "name" },
+  { text: "Created date", value: "created_at" },
+  { text: "Last status", value: "last_run_status" }
 ];
 
 const isAdmin = inject("isAdmin", false);

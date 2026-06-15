@@ -20,30 +20,30 @@
  *
  * A future swap to the native @gitlab/ui GlPopover requires only changing the import path.
  */
-import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { iconHref } from "~/utils/icons.js";
 
 const ARROW_SIZE = 8;
 
 const props = defineProps({
-  target: { type: [String, Object], default: null },
-  triggers: { type: String, default: "hover focus" },
-  title: { type: String, default: "" },
-  content: { type: String, default: "" },
-  placement: { type: String, default: "top" },
-  showCloseButton: { type: Boolean, default: false },
-  cssClasses: { type: [Array, String, Object], default: "" },
-  disabled: { type: Boolean, default: false },
-  delay: { type: [Number, Object], default: () => ({ show: 200, hide: 100 }) },
-  boundary: { type: String, default: "scrollParent" },
-  boundaryPadding: { type: [Number, String], default: 5 }
+  boundary: { default: "scrollParent", type: String },
+  boundaryPadding: { default: 5, type: [Number, String] },
+  content: { default: "", type: String },
+  cssClasses: { default: "", type: [Array, String, Object] },
+  delay: { default: () => ({ show: 200, hide: 100 }), type: [Number, Object] },
+  disabled: { default: false, type: Boolean },
+  placement: { default: "top", type: String },
+  showCloseButton: { default: false, type: Boolean },
+  target: { default: null, type: [String, Object] },
+  title: { default: "", type: String },
+  triggers: { default: "hover focus", type: String }
 });
 
 const emit = defineEmits(["show", "shown", "hide", "hidden", "close-button-clicked"]);
 
 const isVisible = ref(false);
 const popoverRef = ref(null);
-const position = ref({ top: 0, left: 0 });
+const position = ref({ left: 0, top: 0 });
 
 let showTimeout = null;
 let hideTimeout = null;
@@ -54,7 +54,7 @@ const hideDelay = computed(() => (typeof props.delay === "number" ? props.delay 
 
 const triggerSet = computed(() => new Set(props.triggers.split(/\s+/).filter(Boolean)));
 
-const hasTitle = computed(() => !!props.title);
+const hasTitle = computed(() => Boolean(props.title));
 
 function resolveTarget() {
   if (!props.target) return null;
@@ -92,7 +92,7 @@ function updatePosition() {
       break;
   }
 
-  position.value = { top, left };
+  position.value = { left, top };
 }
 
 function scheduleShow() {
@@ -101,7 +101,7 @@ function scheduleShow() {
   showTimeout = setTimeout(() => {
     emit("show");
     isVisible.value = true;
-    nextTick(() => {
+    nextTick().then(() => {
       updatePosition();
       emit("shown");
     });
@@ -200,8 +200,8 @@ onBeforeUnmount(() => {
 });
 
 defineExpose({
-  show: scheduleShow,
-  hide: scheduleHide
+  hide: scheduleHide,
+  show: scheduleShow
 });
 </script>
 

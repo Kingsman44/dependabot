@@ -4,8 +4,8 @@ const setupEnv = process.env.SETUP_E2E_ENVIRONMENT === "true";
 const setup = [
   {
     name: "setup",
-    testMatch: "global-setup.ts",
-    teardown: "teardown"
+    teardown: "teardown",
+    testMatch: "global-setup.ts"
   },
   {
     name: "teardown",
@@ -13,20 +13,20 @@ const setup = [
   }
 ];
 const resetMocks = {
+  dependencies: setupEnv ? ["setup"] : [],
   name: "reset-mocks",
-  testMatch: "mock-reset.ts",
-  dependencies: setupEnv ? ["setup"] : []
+  testMatch: "mock-reset.ts"
 };
 const projects = [
   {
+    dependencies: setupEnv ? ["setup", "reset-mocks"] : ["reset-mocks"],
     name: "api",
-    testMatch: "api/**/*.spec.ts",
-    dependencies: setupEnv ? ["setup", "reset-mocks"] : ["reset-mocks"]
+    testMatch: "api/**/*.spec.ts"
   },
   {
+    dependencies: setupEnv ? ["setup", "reset-mocks"] : ["reset-mocks"],
     name: "ui",
-    testMatch: "ui/**/*.spec.ts",
-    dependencies: setupEnv ? ["setup", "reset-mocks"] : ["reset-mocks"]
+    testMatch: "ui/**/*.spec.ts"
   }
 ];
 
@@ -46,7 +46,7 @@ export default defineConfig({
   reporter: [
     ["list"],
     ["junit", { outputFile: "tmp/playwright.xml" }],
-    ["allure-playwright", { resultsDir: "tmp/allure-results", detail: false }]
+    ["allure-playwright", { detail: false, resultsDir: "tmp/allure-results" }]
   ],
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {

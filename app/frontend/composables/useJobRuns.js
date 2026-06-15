@@ -1,4 +1,4 @@
-import { computed, shallowRef, readonly } from "vue";
+import { computed, readonly, shallowRef } from "vue";
 
 import { jobs as jobsApi } from "~/api";
 
@@ -28,7 +28,7 @@ export function useJobRuns(jobId) {
   const _error = shallowRef(null);
   const _cursorStack = shallowRef([]);
   const _currentCursor = shallowRef(null);
-  const _pagination = shallowRef({ hasNextPage: false, endCursor: null });
+  const _pagination = shallowRef({ endCursor: null, hasNextPage: false });
 
   async function fetchRuns(cursor) {
     _loading.value = true;
@@ -40,8 +40,8 @@ export function useJobRuns(jobId) {
       _runs.value = result.runs;
       _currentCursor.value = cursor ?? null;
       _pagination.value = {
-        hasNextPage: result.pagination?.hasNextPage ?? false,
-        endCursor: result.pagination?.endCursor ?? null
+        endCursor: result.pagination?.endCursor ?? null,
+        hasNextPage: result.pagination?.hasNextPage ?? false
       };
     } catch (err) {
       _error.value = err.message || "Oops, something went wrong!";
@@ -76,15 +76,15 @@ export function useJobRuns(jobId) {
   const endCursor = computed(() => _pagination.value.endCursor);
 
   return {
-    runs: readonly(_runs),
-    loading: readonly(_loading),
-    error: readonly(_error),
-    hasPreviousPage,
-    hasNextPage,
+    clearError,
     endCursor,
+    error: readonly(_error),
     fetchRuns,
     goNext,
     goPrev,
-    clearError
+    hasNextPage,
+    hasPreviousPage,
+    loading: readonly(_loading),
+    runs: readonly(_runs)
   };
 }

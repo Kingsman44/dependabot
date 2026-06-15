@@ -1,12 +1,12 @@
 <script setup>
 defineProps({
+  inline: { default: false, type: Boolean },
+  label: { default: "Loading", type: String },
   size: {
-    type: String,
     default: "md",
+    type: String,
     validator: (v) => ["sm", "md", "lg", "xl"].includes(v)
-  },
-  label: { type: String, default: "Loading" },
-  inline: { type: Boolean, default: false }
+  }
 });
 </script>
 

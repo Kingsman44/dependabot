@@ -1,5 +1,5 @@
 <script setup>
-import { shallowRef, computed, useTemplateRef, onMounted, onUnmounted } from "vue";
+import { computed, onMounted, onUnmounted, shallowRef, useTemplateRef } from "vue";
 import { iconHref } from "~/utils/icons.js";
 
 /**
@@ -12,11 +12,11 @@ import { iconHref } from "~/utils/icons.js";
  * @see https://gitlab-org.gitlab.io/gitlab-ui/?path=/story/base-sorting--default
  */
 const props = defineProps({
-  text: { type: String, default: "" },
-  sortOptions: { type: Array, default: () => [] },
-  sortBy: { type: [String, Number], default: null },
-  isAscending: { type: Boolean, default: false },
-  sortDirectionToolTip: { type: String, default: null }
+  isAscending: { default: false, type: Boolean },
+  sortBy: { default: null, type: [String, Number] },
+  sortDirectionToolTip: { default: null, type: String },
+  sortOptions: { default: () => [], type: Array },
+  text: { default: "", type: String }
 });
 
 const emit = defineEmits(["sortByChange", "sortDirectionChange"]);

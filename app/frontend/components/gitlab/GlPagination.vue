@@ -11,26 +11,26 @@ import { computed } from "vue";
 import { iconHref } from "~/utils/icons.js";
 
 const props = defineProps({
+  /** aria-label for the nav element. */
+  labelNav: { default: "Pagination", type: String },
+  /** aria-label for next page button. */
+  labelNextPage: { default: "Go to next page", type: String },
+  /** aria-label for previous page button. */
+  labelPrevPage: { default: "Go to previous page", type: String },
   /** Current page number (v-model). */
-  modelValue: { type: Number, default: 1 },
+  modelValue: { default: 1, type: Number },
+  /** Total page count — used alongside series when totalItems is not provided. */
+  pages: { default: null, type: Number },
   /** Items per page — used with totalItems to compute pages. */
-  perPage: { type: Number, default: 20 },
-  /** Total number of items — used with perPage to compute pages. */
-  totalItems: { type: Number, default: 0 },
+  perPage: { default: 20, type: Number },
   /**
    * Pre-computed series array from Pagy.
    * Items are: Number (other page), String of digits (current page), or "gap".
    * When provided, totalItems/perPage are ignored for page computation.
    */
-  series: { type: Array, default: null },
-  /** Total page count — used alongside series when totalItems is not provided. */
-  pages: { type: Number, default: null },
-  /** aria-label for the nav element. */
-  labelNav: { type: String, default: "Pagination" },
-  /** aria-label for previous page button. */
-  labelPrevPage: { type: String, default: "Go to previous page" },
-  /** aria-label for next page button. */
-  labelNextPage: { type: String, default: "Go to next page" }
+  series: { default: null, type: Array },
+  /** Total number of items — used with perPage to compute pages. */
+  totalItems: { default: 0, type: Number }
 });
 
 const emit = defineEmits(["update:modelValue", "previous", "next"]);
@@ -51,8 +51,8 @@ const normalisedSeries = computed(() => {
   if (props.series) {
     return props.series.map((item) => {
       if (item === "gap") return { type: "gap" };
-      if (typeof item === "string") return { type: "current", page: Number(item), label: item };
-      return { type: "page", page: item, label: String(item) };
+      if (typeof item === "string") return { label: item, page: Number(item), type: "current" };
+      return { label: String(item), page: item, type: "page" };
     });
   }
 
@@ -61,9 +61,9 @@ const normalisedSeries = computed(() => {
   const items = [];
   for (let p = 1; p <= pages; p++) {
     if (p === current) {
-      items.push({ type: "current", page: p, label: String(p) });
+      items.push({ label: String(p), page: p, type: "current" });
     } else {
-      items.push({ type: "page", page: p, label: String(p) });
+      items.push({ label: String(p), page: p, type: "page" });
     }
   }
   return items;

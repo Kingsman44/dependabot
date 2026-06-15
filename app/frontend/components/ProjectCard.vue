@@ -6,11 +6,11 @@ import GlToggle from "~/components/gitlab/GlToggle.vue";
 import { iconHref } from "~/utils/icons.js";
 
 const STATUS_ICONS = {
-  success: { name: "status-success", color: "var(--gl-status-success-icon-color)" },
-  failed: { name: "status-failed", color: "var(--gl-status-danger-icon-color)" },
-  running: { name: "status-running", color: "var(--gl-status-info-icon-color)" },
-  warning: { name: "status-alert", color: "var(--gl-status-warning-icon-color)" },
-  never: { name: "status-neutral", color: "var(--gl-status-neutral-icon-color)" }
+  failed: { color: "var(--gl-status-danger-icon-color)", name: "status-failed" },
+  never: { color: "var(--gl-status-neutral-icon-color)", name: "status-neutral" },
+  running: { color: "var(--gl-status-info-icon-color)", name: "status-running" },
+  success: { color: "var(--gl-status-success-icon-color)", name: "status-success" },
+  warning: { color: "var(--gl-status-warning-icon-color)", name: "status-alert" }
 };
 
 function statusIcon(status) {
@@ -18,8 +18,8 @@ function statusIcon(status) {
 }
 
 defineProps({
-  project: { type: Object, required: true },
-  isAdmin: { type: Boolean, default: false }
+  isAdmin: { default: false, type: Boolean },
+  project: { required: true, type: Object }
 });
 
 const emit = defineEmits(["delete-request", "sync-request", "toggle"]);

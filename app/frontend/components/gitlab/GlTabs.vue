@@ -15,21 +15,21 @@
  * Emits `update:modelValue` with the new index on tab click.
  */
 const props = defineProps({
-  tabs: {
-    type: Array,
-    required: true
-  },
-  modelValue: {
-    type: Number,
-    default: 0
-  },
   contentClass: {
-    type: String,
-    default: null
+    default: null,
+    type: String
   },
   justified: {
-    type: Boolean,
-    default: false
+    default: false,
+    type: Boolean
+  },
+  modelValue: {
+    default: 0,
+    type: Number
+  },
+  tabs: {
+    required: true,
+    type: Array
   }
 });
 

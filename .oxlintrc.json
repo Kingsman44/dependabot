@@ -1,0 +1,68 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": [
+    "eslint",
+    "node",
+    "promise",
+    "import",
+    "typescript",
+    "vue"
+  ],
+  "categories": {
+    "correctness": "error",
+    "style": "error",
+    "restriction": "warn",
+    "suspicious": "warn",
+    "pedantic": "off",
+  },
+  "env": {
+    "commonjs": true,
+    "es2024": true
+  },
+  "ignorePatterns": [
+    "docs/.vitepress/cache/**",
+    "app/frontend/api/**",
+    "vitepress/**",
+    "reports/**",
+    ".mise/**/*",
+    "public/**",
+  ],
+  "rules": {
+    "sort-keys": "warn",
+    "sort-imports": "warn",
+    "arrow-body-style": "off",
+    "no-ternary": "off",
+    "curly": "off",
+    "no-magic-numbers": "off",
+    "capitalized-comments": "off",
+    "import/prefer-default-export": "off",
+    "import/no-named-export": "off",
+    "func-style": [
+      "error",
+      "declaration",
+      {
+        "allowArrowFunctions": true
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": [
+        "spec/e2e/**/*.ts"
+      ],
+      "rules": {
+        "import/no-named-export": "off",
+        "import/prefer-default-export": "off"
+      }
+    },
+    {
+      "files": [
+        "spec/e2e/**/*.ts",
+        "docs/.vitepress/*.ts"
+      ],
+      "rules": {
+        "import/no-nodejs-modules": "off"
+      }
+    }
+  ]
+}

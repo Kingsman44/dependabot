@@ -11,25 +11,25 @@ import { useProjectActions } from "~/composables/useProjectActions";
 import { fetch } from "~/utils/api.js";
 
 const props = defineProps({
-  projects: {
-    type: Array,
-    default: () => []
-  },
-  pagination: {
-    type: Object,
-    default: null
-  },
-  loading: {
-    type: Boolean,
-    default: false
-  },
   error: {
-    type: String,
-    default: null
+    default: null,
+    type: String
   },
   isAdmin: {
-    type: Boolean,
-    default: false
+    default: false,
+    type: Boolean
+  },
+  loading: {
+    default: false,
+    type: Boolean
+  },
+  pagination: {
+    default: null,
+    type: Object
+  },
+  projects: {
+    default: () => [],
+    type: Array
   }
 });
 
@@ -55,13 +55,13 @@ const { actionAlert: toggleAlert, handleToggle } = useProjectActions({
 async function onSyncRequest({ projectId }) {
   syncAlert.value = null;
   await fetch({
-    apiMethod: projectsApi.update,
-    requestArgs: { params: { id: projectId } },
     alert: syncAlert,
+    apiMethod: projectsApi.update,
     onSuccess: (data) => {
       syncAlert.value = { message: data.message, type: data.type };
       emit("sync-done");
-    }
+    },
+    requestArgs: { params: { id: projectId } }
   });
 }
 </script>
