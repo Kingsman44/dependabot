@@ -12,6 +12,6 @@ export default defineConfig({
     Vue(),
     svgLoader(),
     RubyPlugin(),
-    FullReload(["app/views/**/*", "config/routes.rb", "app/controllers/**/*"]),
-  ],
+    FullReload(["app/views/**/*", "config/routes.rb", "app/controllers/**/*"])
+  ]
 });
