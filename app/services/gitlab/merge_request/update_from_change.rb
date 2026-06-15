@@ -3,11 +3,13 @@
 module Gitlab
   module MergeRequest
     class UpdateFromChange < ApplicationService
-      def initialize(change:, run:, config_entry:, project:)
+      def initialize(change:, run:, config_entry:, project:, merge_request: nil, force_update: false)
         @change = change
         @run = run
         @config_entry = config_entry
         @project = project
+        @merge_request = merge_request
+        @force_update = force_update
       end
 
       # Run merge request update workflow
@@ -25,7 +27,7 @@ module Gitlab
 
       private
 
-      attr_reader :project, :change, :run, :config_entry
+      attr_reader :project, :change, :run, :config_entry, :force_update
 
       # Rebase gitlab merge request
       #
@@ -73,10 +75,7 @@ module Gitlab
       #
       # @return [MergeRequest, nil] Merge request instance or nil if not found
       def find_merge_request
-        relation = project.merge_requests.where(update_job_id: run.job.id, state: "opened")
-        return relation.find_by(dependency_group_name: change.dependency_group_name) if change.grouped?
-
-        relation.find_by(main_dependency: change.main_dependency)
+        Gitlab::MergeRequest::FindForChange.call(project: project, run: run, change: change)
       end
 
       # Updated dependency files
@@ -108,6 +107,7 @@ module Gitlab
       #
       # @return [Boolean] true if update is needed, false otherwise
       def update?
+        return true if force_update?
         return false if rebase_strategy == Dependabot::Options::Rebase::NONE
 
         full_update? || plain_rebase?
@@ -124,6 +124,8 @@ module Gitlab
       #
       # @return [Boolean] true if plain rebase is needed, false otherwise
       def plain_rebase?
+        return false if force_update?
+
         !conflicts? && (rebase_strategy == Dependabot::Options::Rebase::ALL || rebase_on_failed_pipeline?)
       end
 
@@ -146,6 +148,11 @@ module Gitlab
       # @return [Boolean] true if merge request has conflicts, false otherwise
       def conflicts?
         gitlab_merge_request["has_conflicts"]
+      end
+
+      # @return [Boolean]
+      def force_update?
+        force_update
       end
 
       # Update existing merge request attributes

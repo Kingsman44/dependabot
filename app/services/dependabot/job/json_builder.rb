@@ -100,11 +100,46 @@ module Dependabot
       end
 
       def existing_group_pull_requests
+        return [] unless updating_pull_request?
+
         context.existing_group_pull_requests.map do |merge_request|
           {
             "dependency-group-name" => merge_request.dependency_group_name,
             "dependencies" => pull_request_dependencies(merge_request)
           }
+        end
+      end
+
+      def existing_pull_requests
+        return [] unless updating_pull_request?
+
+        context.existing_pull_requests.filter_map do |merge_request|
+          dependencies = pull_request_dependencies(merge_request)
+          next if dependencies.empty?
+
+          {
+            "pr-number" => merge_request.iid,
+            "dependencies" => dependencies
+          }
+        end
+      end
+
+      def pull_request_dependencies(merge_request)
+        merge_request.dependency_changes.map do |dependency|
+          {
+            "dependency-name" => dependency["name"],
+            "dependency-version" => dependency["version"],
+            "dependency-removed" => dependency["removed"],
+            "directory" => dependency["directory"] || merge_request.directory
+          }.compact
+        end
+      end
+
+      def dependency_groups
+        config_entry[:groups]&.map do |name, rules|
+          rule_hash = kebab_hash(rules).except("applies-to")
+          applies_to = rules[:applies_to] || "version-updates"
+          { "name" => name.to_s, "rules" => rule_hash, "applies-to" => applies_to }
         end
       end
 
@@ -126,18 +161,18 @@ module Dependabot
         advisories
       end
 
-      def allowed_updates
-        return [{ "dependency-type" => "all" }] if security_updates_only? && !updating_pull_request?
-
-        Array(config_entry[:allow]).map { |entry| kebab_hash(entry) }
-      end
-
       def target_security_vulnerabilities
         vulnerabilities = context.security_vulnerabilities.to_a
         return vulnerabilities unless security_updates_only? && dependency_names.present?
 
         requested_names = dependency_names.map { |name| normalized(name) }
         vulnerabilities.select { |vulnerability| requested_names.include?(normalized(vulnerability.package)) }
+      end
+
+      def allowed_updates
+        return [{ "dependency-type" => "all" }] if security_updates_only? && !updating_pull_request?
+
+        Array(config_entry[:allow]).map { |entry| kebab_hash(entry) }
       end
 
       # @param name [String]
@@ -151,23 +186,7 @@ module Dependabot
 
       # @return [Boolean]
       def pip_advisory_ecosystem?
-        Github::Vulnerabilities::Fetcher::PACKAGE_ECOSYSTEMS[package_ecosystem] == "PIP"
-      end
-
-      # @return [String]
-      def package_ecosystem
-        package_manager = config_entry[:package_manager]
-        DependabotEcosystem::PACKAGE_MANAGER_MAPPING.fetch(package_manager,
-                                                           config_entry[:package_ecosystem] || package_manager)
-      end
-
-      def dependency_hash(dependency, merge_request)
-        {
-          "dependency-name" => dependency["name"],
-          "dependency-version" => dependency["version"],
-          "dependency-removed" => dependency["removed"],
-          "directory" => dependency["directory"] || merge_request.directory
-        }.compact
+        Github::Vulnerabilities::Fetcher::PACKAGE_ECOSYSTEMS[config_entry[:package_manager]] == "PIP"
       end
 
       def ignore_conditions
@@ -181,36 +200,10 @@ module Dependabot
         end
       end
 
-      def dependency_groups
-        config_entry[:groups]&.map do |name, rules|
-          rule_hash = kebab_hash(rules).except("applies-to")
-          applies_to = rules[:applies_to] || "version-updates"
-          { "name" => name.to_s, "rules" => rule_hash, "applies-to" => applies_to }
-        end
-      end
-
       def job_credentials
         registry_credentials = project.configuration.allowed_registries(config_entry[:registries], metadata: true)
 
         [*credentials, *registry_credentials].map(&:to_h)
-      end
-
-      def existing_pull_requests
-        context.existing_pull_requests.filter_map do |merge_request|
-          dependencies = pull_request_dependencies(merge_request)
-          next if dependencies.empty?
-
-          {
-            "pr-number" => merge_request.iid,
-            "dependencies" => dependencies
-          }
-        end
-      end
-
-      def pull_request_dependencies(merge_request)
-        merge_request.dependency_changes.map do |dependency|
-          dependency_hash(dependency, merge_request)
-        end
       end
 
       def kebab_hash(hash)

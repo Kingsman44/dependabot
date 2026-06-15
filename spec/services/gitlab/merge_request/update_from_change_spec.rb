@@ -1,12 +1,31 @@
 # frozen_string_literal: true
 
 describe Gitlab::MergeRequest::UpdateFromChange, :integration do
-  subject(:updated_mr) { described_class.call(project: project, config_entry: config_entry, change: change, run: run) }
+  subject(:updated_mr) do
+    described_class.call(
+      project: project,
+      config_entry: config_entry,
+      change: change,
+      run: run,
+      merge_request: target_merge_request,
+      force_update: force_update
+    )
+  end
 
   let(:project) { create(:project, jobs_enabled: false) }
   let(:update_job) { create(:update_job, project: project, package_ecosystem: "bundler", directory: "/") }
-  let(:run) { create(:update_run, :running, job: update_job, dependency_group_to_refresh: dependency_group_to_refresh) }
+  let(:run) do
+    create(
+      :update_run,
+      :running,
+      job: update_job,
+      dependency_group_to_refresh: dependency_group_to_refresh,
+      target_merge_request: target_merge_request
+    )
+  end
   let(:dependency_group_to_refresh) { nil }
+  let(:target_merge_request) { nil }
+  let(:force_update) { false }
   let(:payload) { normalized_payload(fixture_name) }
   let(:fixture_path) { Rails.root.join("spec/fixtures/updater/callbacks/#{fixture_name}.json") }
   let(:fixture_name) { "update_pull_request" }
@@ -71,6 +90,18 @@ describe Gitlab::MergeRequest::UpdateFromChange, :integration do
       expect(updated_mr).to eq(merge_request)
       expect_mr_skipped
     end
+
+    context "with force update" do
+      let(:force_update) { true }
+      let(:target_merge_request) { merge_request }
+
+      it "updates the merge request from a generated change" do
+        expected_args = upstream_updater_args
+
+        expect(updated_mr).to eq(merge_request)
+        expect(Dependabot::PullRequestUpdater).to have_received(:new).with(hash_including(expected_args))
+      end
+    end
   end
 
   context "with rebase strategy all and no conflicts" do
@@ -91,6 +122,26 @@ describe Gitlab::MergeRequest::UpdateFromChange, :integration do
     it "rebases merge request" do
       expect(updated_mr).to eq(merge_request)
       expect_mr_rebased
+    end
+  end
+
+  context "with target merge request" do
+    let(:target_merge_request) do
+      create(:merge_request, project: project, job: update_job, main_dependency: "rails",
+                             dependency_file_dir: "/java_1")
+    end
+    let(:gitlab_mr) do
+      Gitlab::ObjectifiedHash.new({
+        "iid" => target_merge_request.iid,
+        "has_conflicts" => conflicts,
+        "head_pipeline" => { "status" => pipeline_status }
+      })
+    end
+
+    it "finds the exact merge request stored on the run", :aggregate_failures do
+      expect(updated_mr).to eq(target_merge_request)
+      expect(Dependabot::PullRequestUpdater).to have_received(:new)
+        .with(hash_including(pull_request_number: target_merge_request.iid))
     end
   end
 

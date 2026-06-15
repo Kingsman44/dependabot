@@ -12,17 +12,19 @@ describe Dependabot::Job::JsonBuilder, :integration do
   let(:context) { Dependabot::Job::Context::Service.new(run_id: run.id) }
   let(:dependency_names) { [] }
   let(:dependency_group_to_refresh) { nil }
-  let(:updating_pull_request) { false }
+  let(:run_name) { Update::Run::VERSION_UPDATE }
   let(:security_updates_only) { false }
   let(:ignore_rules) { false }
+  let(:target_merge_request) { nil }
   let(:run) do
     create(
       :update_run,
       :running,
       job: update_job,
+      name: run_name,
       dependency_names: dependency_names,
       dependency_group_to_refresh: dependency_group_to_refresh,
-      updating_pull_request: updating_pull_request,
+      target_merge_request: target_merge_request,
       ignore_rules: ignore_rules,
       security_updates_only: security_updates_only
     )
@@ -217,7 +219,7 @@ describe Dependabot::Job::JsonBuilder, :integration do
 
   context "with single pull request refresh" do
     let(:dependency_names) { ["rails"] }
-    let(:updating_pull_request) { true }
+    let(:run_name) { Update::Run::MERGE_REQUEST_UPDATE }
 
     it "sets refresh dependency fields" do
       expect(job).to include("dependencies" => ["rails"], "updating-a-pull-request" => true)
@@ -232,10 +234,33 @@ describe Dependabot::Job::JsonBuilder, :integration do
     end
   end
 
+  context "with targeted pull request refresh for wildcard config" do
+    let!(:update_job) do
+      create(:update_job, project: project, name: "main", package_ecosystem: "bundler", directory: "/java_*")
+    end
+    let(:config_entry) { super().merge(directory: "/java_*") }
+    let(:dependency_names) { ["rails"] }
+    let(:target_existing_dependency) do
+      { "dependency-name" => "rails", "dependency-version" => "test-0.2.0", "directory" => "/java_1" }
+    end
+    let(:target_merge_request) { create_target_merge_request("/java_1", "test-0.2.0") }
+    let(:run_name) { Update::Run::MERGE_REQUEST_UPDATE }
+
+    before { create_target_merge_request("/java_2", "test-0.3.0") }
+
+    it "uses target merge request metadata only", :aggregate_failures do
+      expect(job.fetch("source")).to include("directories" => ["/java_1"])
+      expect(job.fetch("existing-pull-requests")).to contain_exactly(
+        "pr-number" => target_merge_request.iid,
+        "dependencies" => [target_existing_dependency]
+      )
+    end
+  end
+
   context "with grouped pull request refresh" do
     let(:dependency_names) { %w[rails rack] }
     let(:dependency_group_to_refresh) { "production-minor-patch" }
-    let(:updating_pull_request) { true }
+    let(:run_name) { Update::Run::GROUPED_MERGE_REQUEST_UPDATE }
 
     it "sets group refresh fields" do
       expect(job).to include(
@@ -246,11 +271,20 @@ describe Dependabot::Job::JsonBuilder, :integration do
 
   context "with open ungrouped merge request" do
     let!(:mr) { create(:merge_request, project: project, job: update_job, main_dependency: "rails") }
+    let(:dependency_names) { %w[rails] }
 
-    it "builds existing pull request dependencies" do
-      expect(job.fetch("existing-pull-requests")).to include({
-        "pr-number" => mr.iid, "dependencies" => [existing_dependency]
-      })
+    it "hides existing pull requests during normal update runs" do
+      expect(job.fetch("existing-pull-requests")).to be_empty
+    end
+
+    context "with targeted pull request refresh" do
+      let(:run_name) { Update::Run::MERGE_REQUEST_UPDATE }
+
+      it "builds existing pull request dependencies" do
+        expect(job.fetch("existing-pull-requests")).to include({
+          "pr-number" => mr.iid, "dependencies" => [existing_dependency]
+        })
+      end
     end
   end
 
@@ -263,11 +297,31 @@ describe Dependabot::Job::JsonBuilder, :integration do
 
     let(:group_name) { "production-minor-patch" }
 
-    it "builds existing group pull request dependencies" do
-      expect(job.fetch("existing-group-pull-requests")).to contain_exactly(
-        "dependency-group-name" => group_name, "dependencies" => [existing_dependency]
-      )
+    it "hides existing group pull requests during normal update runs" do
+      expect(job.fetch("existing-group-pull-requests")).to be_empty
     end
+
+    context "with targeted pull request refresh" do
+      let(:run_name) { Update::Run::GROUPED_MERGE_REQUEST_UPDATE }
+
+      it "builds existing group pull request dependencies" do
+        expect(job.fetch("existing-group-pull-requests")).to contain_exactly(
+          "dependency-group-name" => group_name, "dependencies" => [existing_dependency]
+        )
+      end
+    end
+  end
+
+  def create_target_merge_request(directory, version)
+    create(
+      :merge_request,
+      project: project,
+      job: update_job,
+      main_dependency: "rails",
+      directory: "/java_*",
+      dependency_file_dir: directory,
+      dependency_changes: [{ "name" => "rails", "version" => version, "directory" => directory }]
+    )
   end
 
   context "with security updates only" do

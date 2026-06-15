@@ -64,7 +64,7 @@ describe Mr::UpdateJob, :integration, type: :job do
       mr.job.id,
       name: Update::Run::MERGE_REQUEST_UPDATE,
       dependency_names: mr.dependency_names,
-      updating_pull_request: true,
+      target_merge_request_id: mr.id,
       security_updates_only: mr.security_update,
       ignore_rules: true
     )
@@ -76,7 +76,7 @@ describe Mr::UpdateJob, :integration, type: :job do
       mr.job.id,
       name: Update::Run::GROUPED_MERGE_REQUEST_UPDATE,
       dependency_names: mr.dependency_names,
-      updating_pull_request: true,
+      target_merge_request_id: mr.id,
       security_updates_only: mr.security_update,
       ignore_rules: true,
       dependency_group_to_refresh: mr.dependency_group_name

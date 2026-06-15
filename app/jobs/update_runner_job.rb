@@ -16,7 +16,7 @@ class UpdateRunnerJob < ApplicationJob
   # @param [String] name
   # @param [Array<String>, nil] dependency_names
   # @param [String, nil] dependency_group_to_refresh
-  # @param [Boolean] updating_pull_request
+  # @param [Integer, nil] target_merge_request_id
   # @param [Boolean] security_updates_only
   # @param [Boolean] ignore_rules
   # @return [void]
@@ -25,13 +25,18 @@ class UpdateRunnerJob < ApplicationJob
     name: Update::Run::VERSION_UPDATE,
     dependency_names: nil,
     dependency_group_to_refresh: nil,
-    updating_pull_request: false,
+    target_merge_request_id: nil,
     security_updates_only: false,
     ignore_rules: false
   )
     assign_run_attrs(
-      job_id:, name:, dependency_names:, dependency_group_to_refresh:,
-      updating_pull_request:, security_updates_only:, ignore_rules:
+      job_id:,
+      name:,
+      dependency_names:,
+      dependency_group_to_refresh:,
+      target_merge_request_id:,
+      security_updates_only:,
+      ignore_rules:
     )
 
     run_within_context({ job: name }, dependency_updates: true) { run_update }
@@ -53,7 +58,7 @@ class UpdateRunnerJob < ApplicationJob
               :name,
               :dependency_names,
               :dependency_group_to_refresh,
-              :updating_pull_request,
+              :target_merge_request_id,
               :security_updates_only,
               :ignore_rules,
               :update_run
@@ -67,7 +72,7 @@ class UpdateRunnerJob < ApplicationJob
     @name = attrs.fetch(:name)
     @dependency_names = Array(attrs.fetch(:dependency_names))
     @dependency_group_to_refresh = attrs.fetch(:dependency_group_to_refresh)
-    @updating_pull_request = attrs.fetch(:updating_pull_request)
+    @target_merge_request_id = attrs.fetch(:target_merge_request_id)
     @security_updates_only = attrs.fetch(:security_updates_only)
     @ignore_rules = attrs.fetch(:ignore_rules)
   end
@@ -90,7 +95,7 @@ class UpdateRunnerJob < ApplicationJob
       status: Update::Run::RUNNING,
       dependency_names: dependency_names,
       dependency_group_to_refresh: dependency_group_to_refresh,
-      updating_pull_request: updating_pull_request,
+      target_merge_request_id: target_merge_request_id,
       ignore_rules: ignore_rules,
       security_updates_only: security_updates_only
     )

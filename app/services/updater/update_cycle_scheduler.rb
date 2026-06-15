@@ -9,7 +9,7 @@ module Updater
 
     # @param [Update::Job] update_job
     # @param [String] phase
-    def initialize(update_job:, phase: PHASE_REFRESH)
+    def initialize(update_job:, phase: PHASE_VERSION_UPDATE)
       @update_job = update_job
       @phase = phase
     end
@@ -30,7 +30,7 @@ module Updater
 
     # @return [GoodJob::Batch]
     def enqueue_refresh_phase
-      log(:info, "Scheduling existing merge request update runs for update job #{update_job.id}")
+      log(:info, "Scheduling targeted existing merge request update runs for update job #{update_job.id}")
       enqueue_phase_batch(
         phase: PHASE_REFRESH,
         next_phase: PHASE_VERSION_UPDATE,

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_06_14_103000) do
+ActiveRecord::Schema[8.1].define(version: 2026_06_15_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -233,10 +233,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_14_103000) do
     t.string "name", default: "version_update", null: false
     t.boolean "security_updates_only", default: false, null: false
     t.string "status", null: false
+    t.bigint "target_merge_request_id"
     t.bigint "update_job_id", null: false
     t.datetime "updated_at", null: false
     t.boolean "updater_finished", default: false, null: false
-    t.boolean "updating_pull_request", default: false, null: false
+    t.index ["target_merge_request_id"], name: "index_update_runs_on_target_merge_request_id"
     t.index ["update_job_id", "created_at"], name: "index_update_runs_on_job_id_and_created_at_desc", order: { created_at: :desc }
     t.index ["update_job_id"], name: "index_update_runs_on_update_job_id"
   end
@@ -316,6 +317,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_14_103000) do
   add_foreign_key "update_failures", "update_runs"
   add_foreign_key "update_jobs", "projects"
   add_foreign_key "update_log_entries", "update_runs"
+  add_foreign_key "update_runs", "merge_requests", column: "target_merge_request_id"
   add_foreign_key "update_runs", "update_jobs"
   add_foreign_key "update_runs_merge_requests", "merge_requests"
   add_foreign_key "update_runs_merge_requests", "update_runs"
