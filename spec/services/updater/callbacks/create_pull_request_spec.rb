@@ -21,13 +21,22 @@ describe Updater::Callbacks::CreatePullRequest, :integration do
 
     expect(Gitlab::MergeRequest::CreateFromChange).to have_received(:call).with(
       project: project, config_entry: include(package_ecosystem: "bundler"), change: instance_of(Gitlab::MergeRequest::Change),
-      run: run
+      run: run, newer_version_update: false
     )
     expect(Gitlab::MergeRequest::UpdateFromChange).not_to have_received(:call)
   end
 
   context "with an existing merge request for the change" do
-    let(:existing_merge_request) { create(:merge_request, project: project, job: update_job, main_dependency: "rails") }
+    let(:existing_merge_request) do
+      create(
+        :merge_request,
+        project: project,
+        job: update_job,
+        main_dependency: "rails",
+        update_from: "7.0.0",
+        update_to: "7.1.0"
+      )
+    end
 
     it "updates the existing merge request from the create callback" do
       callback
@@ -41,6 +50,23 @@ describe Updater::Callbacks::CreatePullRequest, :integration do
         force_update: true
       )
       expect(Gitlab::MergeRequest::CreateFromChange).not_to have_received(:call)
+    end
+
+    context "with a newer generated update" do
+      before { existing_merge_request.update!(update_to: "7.0.1") }
+
+      it "creates a new merge request instead of retitling the old one" do
+        callback
+
+        expect(Gitlab::MergeRequest::CreateFromChange).to have_received(:call).with(
+          project: project,
+          config_entry: include(package_ecosystem: "bundler"),
+          change: instance_of(Gitlab::MergeRequest::Change),
+          run: run,
+          newer_version_update: true
+        )
+        expect(Gitlab::MergeRequest::UpdateFromChange).not_to have_received(:call)
+      end
     end
   end
 
