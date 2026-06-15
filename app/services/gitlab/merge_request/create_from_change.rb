@@ -2,14 +2,16 @@
 
 module Gitlab
   module MergeRequest
+    # rubocop:disable Metrics/ClassLength
     class CreateFromChange < ApplicationService
       include ServiceModeConcern
 
-      def initialize(project:, config_entry:, change:, run:)
+      def initialize(project:, config_entry:, change:, run:, newer_version_update: false)
         @project = project
         @config_entry = config_entry
         @change = change
         @run = run
+        @newer_version_update = newer_version_update
       end
 
       # Create dependency update merge request
@@ -26,6 +28,7 @@ module Gitlab
           Created merge request !#{gitlab_mr.iid} for #{change.main_dependency} (#{change.previous_versions} -> #{change.current_versions})
         MSG
 
+        close_superseded_merge_requests(gitlab_mr) if newer_version_update
         persist_merge_request!(gitlab_mr).tap do
           run.record_pull_request!(merge_request)
 
@@ -38,7 +41,7 @@ module Gitlab
 
       private
 
-      attr_reader :project, :config_entry, :change, :run, :merge_request
+      attr_reader :project, :config_entry, :change, :run, :merge_request, :newer_version_update
 
       delegate :iid, to: :merge_request
 
@@ -163,6 +166,18 @@ module Gitlab
         }
       end
 
+      # Close superseded merge request
+      #
+      # @return [void]
+      def close_superseded_merge_requests(gitlab_mr)
+        Gitlab::MergeRequest::CloseSuperseded.call(
+          project: project,
+          config_entry: config_entry,
+          change: change,
+          new_merge_request: gitlab_mr
+        )
+      end
+
       # Add severity labels to the merge request
       #
       # @return [void]
@@ -265,3 +280,4 @@ module Gitlab
     end
   end
 end
+# rubocop:enable Metrics/ClassLength

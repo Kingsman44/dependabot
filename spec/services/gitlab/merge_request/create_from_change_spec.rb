@@ -1,11 +1,20 @@
 # frozen_string_literal: true
 
 describe Gitlab::MergeRequest::CreateFromChange, :integration do
-  subject(:created_mr) { described_class.call(project: project, config_entry: config_entry, change: change, run: run) }
+  subject(:created_mr) do
+    described_class.call(
+      project: project,
+      config_entry: config_entry,
+      change: change,
+      run: run,
+      newer_version_update: newer_version_update
+    )
+  end
 
   let(:project) { create(:project, jobs_enabled: false) }
   let(:update_job) { create(:update_job, project: project, package_ecosystem: "bundler", directory: "/") }
   let(:run) { create(:update_run, :running, job: update_job, security_updates_only: security_updates_only) }
+  let(:newer_version_update) { false }
   let(:security_updates_only) { false }
   let(:payload) { normalizer.deep_kebab_to_snake(JSON.parse(fixture_path.read).fetch("data")) }
   let(:fixture_path) { Rails.root.join("spec/fixtures/updater/callbacks/create_pull_request.json") }
@@ -68,6 +77,7 @@ describe Gitlab::MergeRequest::CreateFromChange, :integration do
     allow(Gitlab::UserFinder).to receive(:find).with(["jane_smith"]).and_return([3])
     allow(Gitlab::MilestoneFinder).to receive(:find).with(project, "0.0.1").and_return(4)
     allow(Gitlab::LabelCreator).to receive(:call).and_return("severity:high")
+    allow(Gitlab::MergeRequest::CloseSuperseded).to receive(:call)
     allow(gitlab).to receive(:update_merge_request)
   end
 
@@ -87,6 +97,27 @@ describe Gitlab::MergeRequest::CreateFromChange, :integration do
       target_branch: "main",
       state: "closed"
     )
+  end
+
+  it "skips superseded merge request cleanup for brand new updates" do
+    created_mr
+
+    expect(Gitlab::MergeRequest::CloseSuperseded).not_to have_received(:call)
+  end
+
+  context "with a newer version update" do
+    let(:newer_version_update) { true }
+
+    it "closes superseded merge requests after GitLab creates the new merge request" do
+      created_mr
+
+      expect(Gitlab::MergeRequest::CloseSuperseded).to have_received(:call).with(
+        project: project,
+        config_entry: config_entry,
+        change: change,
+        new_merge_request: gitlab_mr
+      )
+    end
   end
 
   context "with a closed merge request in GitLab" do
