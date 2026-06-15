@@ -24,28 +24,47 @@ module Gitlab
 
         attr_reader :change, :config_entry, :vulnerable, :production
 
+        def configured_commit_message_options
+          @configured_commit_message_options ||= config_entry[:commit_message_options] || {}
+        end
+
         def github_token_configured?
           CredentialsConfig.github_access_token.present?
         end
 
         def static_message
-          PrMessage.call(
-            change,
-            config_entry[:commit_message_options],
-            vulnerable: vulnerable,
-            production: production
+          Dependabot::PullRequestCreator::Message.new(
+            commit_message: commit_message,
+            pr_name: change.pr_title,
+            pr_message: [change.pr_body, message_footer].compact.join("\n\n")
           )
         end
 
+        def commit_message
+          trailers = commit_trailers
+          return change.commit_message unless trailers
+
+          [change.commit_message, trailers.map { |key, value| "#{key}: #{value}" }.join("\n")].join("\n\n")
+        end
+
         def commit_message_options
-          options = (config_entry[:commit_message_options] || {}).dup
-          trailers_security = options.delete(:trailers_security)
-          trailers_development = options.delete(:trailers_development)
+          options = configured_commit_message_options.except(:trailers_security, :trailers_development)
+          trailers = commit_trailers
 
-          return options.merge(trailers: trailers_security) if trailers_security && vulnerable
-          return options.merge(trailers: trailers_development) if trailers_development && !production
+          return options unless trailers
 
-          options
+          options.merge(trailers: trailers)
+        end
+
+        def commit_trailers
+          trailers_security = configured_commit_message_options[:trailers_security]
+          trailers_development = configured_commit_message_options[:trailers_development]
+          trailers = configured_commit_message_options[:trailers]
+
+          return trailers_security if trailers_security && vulnerable
+          return trailers_development if trailers_development && !production
+
+          trailers.presence || nil
         end
 
         def message_footer
