@@ -1,4 +1,4 @@
-import path from "path";
+// oxlint-disable new-cap
 import { defineConfig } from "vite";
 import RubyPlugin from "vite-plugin-ruby";
 import FullReload from "vite-plugin-full-reload";

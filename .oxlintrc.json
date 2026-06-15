@@ -26,5 +26,43 @@
     "reports/**",
     ".mise/**/*",
     "public/**",
+  ],
+  "rules": {
+    "sort-keys": "warn",
+    "sort-imports": "warn",
+    "arrow-body-style": "off",
+    "no-ternary": "off",
+    "curly": "off",
+    "no-magic-numbers": "off",
+    "capitalized-comments": "off",
+    "import/prefer-default-export": "off",
+    "import/no-named-export": "off",
+    "func-style": [
+      "error",
+      "declaration",
+      {
+        "allowArrowFunctions": true
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": [
+        "spec/e2e/**/*.ts"
+      ],
+      "rules": {
+        "import/no-named-export": "off",
+        "import/prefer-default-export": "off"
+      }
+    },
+    {
+      "files": [
+        "spec/e2e/**/*.ts",
+        "docs/.vitepress/*.ts"
+      ],
+      "rules": {
+        "import/no-nodejs-modules": "off"
+      }
+    }
   ]
 }
