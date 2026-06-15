@@ -10,9 +10,11 @@ module Updater
 
     # @return [void]
     def call
-      return log(:warn, "Skipping security backfill because dependency snapshot is empty") if dependencies.empty?
+      return log(:warn, "Skipping security update run because dependency snapshot is empty") if dependencies.empty?
+      return log(:info, "No vulnerable dependencies found, skipping!") if target_dependency_names.empty?
 
-      enqueue_backfill if target_dependency_names.any?
+      enqueue_backfill
+      log(:info, "Enqueued security update run for #{target_dependency_names.count} vulnerable dependencies")
     end
 
     private
