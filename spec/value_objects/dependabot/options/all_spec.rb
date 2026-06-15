@@ -268,10 +268,14 @@ describe Dependabot::Options::All do
       let(:dependency_groups) do
         [
           {
-            name: "production-dependencies", applies_to: "security-updates",
+            name: "production-dependencies",
+            applies_to: "security-updates",
             rules: {
-              patterns: ["rails*", "rack"], exclude_patterns: ["rack-cache"], dependency_type: "production",
-              update_types: %w[minor patch], group_by: "dependency-name"
+              "patterns" => ["rails*", "rack"],
+              "exclude-patterns" => ["rack-cache"],
+              "dependency-type" => "production",
+              "update-types" => %w[minor patch],
+              "group-by" => "dependency-name"
             }
           }
         ]

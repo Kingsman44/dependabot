@@ -151,6 +151,34 @@ describe Gitlab::MergeRequest::CreateFromChange, :integration do
     end
   end
 
+  context "with grouped create payload" do
+    let(:fixture_path) { Rails.root.join("spec/fixtures/updater/callbacks/grouped_create_pull_request.json") }
+    let(:config_entry) { super().merge(groups: [dependency_group_config]) }
+    let(:dependency_group_config) do
+      {
+        name: "production-minor-patch",
+        applies_to: "version-updates",
+        rules: { "patterns" => ["*"], "update-types" => %w[minor patch], "group-by" => "dependency-name" }
+      }
+    end
+    let(:group_rules) do
+      { "patterns" => ["*"], "update-types" => %w[minor patch], "group-by" => "dependency-name" }
+    end
+
+    it "passes dependency group to upstream creation", :aggregate_failures do
+      created_mr
+
+      expect(Dependabot::PullRequestCreator).to have_received(:new).with(
+        hash_including(
+          dependency_group: have_attributes(
+            name: "production-minor-patch", rules: group_rules, applies_to: "version-updates"
+          )
+        )
+      )
+      expect(created_mr.dependency_group_name).to eq("production-minor-patch")
+    end
+  end
+
   it "passes supported merge request metadata to upstream creation", :aggregate_failures do
     created_mr
 

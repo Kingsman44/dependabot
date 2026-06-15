@@ -23,12 +23,10 @@ module Dependabot
       # @param [Hash] rules
       # @return [Hash]
       def dependency_group(name, rules)
-        transformed_rules = rules.transform_keys { |key| key.to_s.tr("-", "_").to_sym }
-
         {
           name: name.to_s,
-          rules: transformed_rules.except(:applies_to),
-          applies_to: transformed_rules[:applies_to] || "version-updates"
+          rules: rules.transform_keys(&:to_s).except("applies-to"),
+          applies_to: rules[:"applies-to"] || "version-updates"
         }
       end
     end

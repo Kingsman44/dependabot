@@ -2,6 +2,9 @@
 
 require "dependabot/pull_request_updater"
 
+# Enable experiment for PullRequestCreator to pick it up when building pr
+Dependabot::Experiments.register(:grouped_updates_experimental_rules, true)
+
 # Dependabot patches
 #
 module Dependabot
