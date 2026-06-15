@@ -35,7 +35,7 @@ describe Dependabot::Job::JsonBuilder, :integration do
       package_manager: "bundler", package_ecosystem: "bundler", name: "main", directory: "/", branch: "main",
       allow: [{ dependency_type: "direct" }],
       ignore: [ignore_rule, rack_ignore_rule],
-      groups: groups,
+      groups: dependency_groups,
       cooldown: cooldown,
       registries: ["npm"], reject_external_code: false, versioning_strategy: "widen", vendor: false,
       commit_message_options: commit_message_options
@@ -63,13 +63,16 @@ describe Dependabot::Job::JsonBuilder, :integration do
     }
   end
 
-  let(:groups) do
-    {
-      "production-minor-patch" => {
-        "patterns" => ["*"], "exclude-patterns" => ["ignored-*"], "dependency-type" => "production",
-        "update-types" => %w[minor patch], "group-by" => "dependency-name"
+  let(:dependency_groups) do
+    [
+      {
+        name: "production-minor-patch", applies_to: "version-updates",
+        rules: {
+          patterns: ["*"], exclude_patterns: ["ignored-*"], dependency_type: "production",
+          update_types: %w[minor patch], group_by: "dependency-name"
+        }
       }
-    }
+    ]
   end
 
   let(:group_rules) do
@@ -185,6 +188,14 @@ describe Dependabot::Job::JsonBuilder, :integration do
     expect(job.fetch("dependency-groups")).to contain_exactly(
       "name" => "production-minor-patch", "rules" => group_rules, "applies-to" => "version-updates"
     )
+  end
+
+  context "without dependency groups" do
+    let(:dependency_groups) { nil }
+
+    it "sets an empty dependency groups array" do
+      expect(job.fetch("dependency-groups")).to eq([])
+    end
   end
 
   it "builds cooldown options" do
