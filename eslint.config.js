@@ -4,9 +4,6 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import vuePlugin from "eslint-plugin-vue";
 import vueParser from "vue-eslint-parser";
 
-// eslint-disable-next-line import-x/extensions
-import prettierConfig from "./prettier.config.js";
-
 const commonRules = {
   "no-warning-comments": "off",
   "import-x/no-unresolved": "off",
@@ -72,12 +69,6 @@ export default defineConfig([
       "no-process-env": "off",
       "no-return-await": "off",
       ...commonRules
-    }
-  },
-  {
-    extends: [shopifyEslintPlugin.configs.prettier],
-    rules: {
-      "prettier/prettier": ["error", prettierConfig]
     }
   }
 ]);
