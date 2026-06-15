@@ -44,7 +44,7 @@ module Updater
         update_job.id,
         name: Update::Run::MERGE_REQUEST_UPDATE,
         dependency_names: merge_request.dependency_names,
-        updating_pull_request: true,
+        target_merge_request_id: merge_request.id,
         security_updates_only: merge_request.security_update
       )
     end
@@ -57,7 +57,7 @@ module Updater
         name: Update::Run::GROUPED_MERGE_REQUEST_UPDATE,
         dependency_names: merge_request.dependency_names,
         dependency_group_to_refresh: merge_request.dependency_group_name,
-        updating_pull_request: true,
+        target_merge_request_id: merge_request.id,
         security_updates_only: merge_request.security_update
       )
     end

@@ -62,7 +62,6 @@ module Updater
         name: Update::Run::VERSION_UPDATE,
         dependency_names: [],
         dependency_group_to_refresh: nil,
-        updating_pull_request: false,
         ignore_rules: false,
         security_updates_only: false,
         started_at: Time.zone.now,
@@ -91,7 +90,6 @@ module Updater
         created_at: attributes[:started_at],
         dependency_names: attributes[:dependency_names],
         dependency_group_to_refresh: attributes[:dependency_group_to_refresh],
-        updating_pull_request: attributes[:updating_pull_request],
         ignore_rules: attributes[:ignore_rules],
         security_updates_only: attributes[:security_updates_only]
       )

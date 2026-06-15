@@ -34,7 +34,7 @@ describe Update::Run, :integration do
       expect(run.dependency_names).to eq([])
       expect(run.dependency_group_to_refresh).to be_nil
       expect(run.name).to eq(Update::Run::VERSION_UPDATE)
-      expect(run.updating_pull_request).to be(false)
+      expect(run).not_to be_updating_pull_request
       expect(run.ignore_rules).to be(false)
       expect(run.security_updates_only).to be(false)
       expect(run.ecosystem_versions).to eq({})
@@ -46,6 +46,12 @@ describe Update::Run, :integration do
       run.failed!
 
       expect(run).to be_failed
+    end
+
+    it "detects merge request update runs from name" do
+      run.name = Update::Run::MERGE_REQUEST_UPDATE
+
+      expect(run).to be_updating_pull_request
     end
   end
 

@@ -1,10 +1,10 @@
 # frozen_string_literal: true
 
 describe Updater::UpdateCycleScheduler, type: :service do
-  subject(:schedule_cycle) { described_class.call(update_job: update_job, phase: phase) }
+  subject(:schedule_cycle) { described_class.call(update_job: update_job, **phase_options) }
 
   let(:update_job) { create(:update_job) }
-  let(:phase) { described_class::PHASE_REFRESH }
+  let(:phase_options) { {} }
   let(:batch) { instance_double(GoodJob::Batch) }
 
   before do
@@ -17,16 +17,29 @@ describe Updater::UpdateCycleScheduler, type: :service do
     allow(Updater::SecurityBackfillScheduler).to receive(:call)
   end
 
-  it "creates the refresh phase batch" do
+  it "starts scheduled cycles at the version update phase" do
     schedule_cycle
 
-    expect(batch).to have_received(:on_finish=).with("UpdateCyclePhaseJob")
-    expect(batch).to have_received(:properties=).with(hash_including(phase: "refresh"))
-    expect(Updater::ExistingMergeRequestRefreshScheduler).to have_received(:call).with(update_job: update_job)
+    expect(batch).to have_received(:on_success=).with("UpdateCyclePhaseJob")
+    expect(batch).to have_received(:properties=).with(hash_including(phase: "version_update"))
+    expect(Updater::VersionUpdateScheduler).to have_received(:call).with(update_job: update_job)
+    expect(Updater::ExistingMergeRequestRefreshScheduler).not_to have_received(:call)
+  end
+
+  context "with explicit refresh phase" do
+    let(:phase_options) { { phase: described_class::PHASE_REFRESH } }
+
+    it "keeps the targeted merge request refresh phase available" do
+      schedule_cycle
+
+      expect(batch).to have_received(:on_finish=).with("UpdateCyclePhaseJob")
+      expect(batch).to have_received(:properties=).with(hash_including(phase: "refresh"))
+      expect(Updater::ExistingMergeRequestRefreshScheduler).to have_received(:call).with(update_job: update_job)
+    end
   end
 
   context "with version update phase" do
-    let(:phase) { described_class::PHASE_VERSION_UPDATE }
+    let(:phase_options) { { phase: described_class::PHASE_VERSION_UPDATE } }
 
     it "creates the version phase batch" do
       schedule_cycle
@@ -38,7 +51,7 @@ describe Updater::UpdateCycleScheduler, type: :service do
   end
 
   context "with security backfill phase" do
-    let(:phase) { described_class::PHASE_SECURITY_UPDATE }
+    let(:phase_options) { { phase: described_class::PHASE_SECURITY_UPDATE } }
 
     it "creates the terminal security phase batch" do
       schedule_cycle

@@ -15,9 +15,9 @@ module Update
   #   @return [String]
   # @!attribute name
   #   @return [String]
-  # @!attribute updating_pull_request
-  #   @return [Boolean]
   # @!attribute update_job_id
+  #   @return [Integer]
+  # @!attribute target_merge_request_id
   #   @return [Integer]
   # @!attribute job
   #   @return [Update::Job]
@@ -40,6 +40,8 @@ module Update
     VERSION_UPDATE = "version_update"
     SECURITY_UPDATE = "security_update"
 
+    MERGE_REQUEST_UPDATE_NAMES = [MERGE_REQUEST_UPDATE, GROUPED_MERGE_REQUEST_UPDATE].freeze
+
     STATUSES = {
       running: RUNNING,
       success: SUCCESS,
@@ -55,12 +57,12 @@ module Update
     # where columns carry no backing SQL type.
     attribute :name, :string, default: VERSION_UPDATE
     attribute :status, :string
-    attribute :updating_pull_request, :boolean, default: false
 
     has_many :log_entries, dependent: :destroy, foreign_key: :update_run_id, inverse_of: :run
     has_many :failures, dependent: :destroy, foreign_key: :update_run_id, inverse_of: :run
     has_many :warnings, dependent: :destroy, foreign_key: :update_run_id, inverse_of: :run
     belongs_to :job, foreign_key: :update_job_id, inverse_of: :runs
+    belongs_to :target_merge_request, class_name: "MergeRequest", optional: true
 
     has_and_belongs_to_many :merge_requests,
                             join_table: :update_runs_merge_requests,
@@ -82,6 +84,13 @@ module Update
     # @return [Boolean]
     def failed?
       status == FAILED
+    end
+
+    # Update run targets an existing merge request
+    #
+    # @return [Boolean]
+    def updating_pull_request?
+      MERGE_REQUEST_UPDATE_NAMES.include?(name)
     end
 
     # @param [String] base_commit_sha

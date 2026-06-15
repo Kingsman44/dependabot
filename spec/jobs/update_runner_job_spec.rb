@@ -6,6 +6,7 @@ describe UpdateRunnerJob, :integration, type: :job do
   let(:project) { create(:project) }
   let(:package_ecosystem) { "bundler" }
   let(:update_job) { project.update_jobs.first }
+  let(:target_merge_request) { create(:merge_request, project: project, job: update_job) }
 
   before do
     clear_enqueued_jobs
@@ -24,7 +25,6 @@ describe UpdateRunnerJob, :integration, type: :job do
       status: Update::Run::SUCCESS,
       dependency_names: [],
       dependency_group_to_refresh: nil,
-      updating_pull_request: false,
       ignore_rules: false,
       security_updates_only: false
     }
@@ -35,7 +35,7 @@ describe UpdateRunnerJob, :integration, type: :job do
       name: Update::Run::GROUPED_MERGE_REQUEST_UPDATE,
       dependency_names: %w[rails rack],
       dependency_group_to_refresh: "production",
-      updating_pull_request: true,
+      target_merge_request_id: target_merge_request.id,
       security_updates_only: true
     }
   end
