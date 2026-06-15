@@ -5,6 +5,7 @@
   "semi": true,
   "ignorePatterns": [
     "app/frontend/api/**/*",
+    ".mise/**/*",
     "*.json",
     "*.md",
     "*.html",
