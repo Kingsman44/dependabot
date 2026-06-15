@@ -263,6 +263,48 @@ describe Dependabot::Options::All do
         expect(parsed_config[:updates].first[:cooldown]).to eq(cooldown_options)
       end
     end
+
+    context "with grouped updates" do
+      let(:dependency_groups) do
+        [
+          {
+            name: "production-dependencies", applies_to: "security-updates",
+            rules: {
+              patterns: ["rails*", "rack"], exclude_patterns: ["rack-cache"], dependency_type: "production",
+              update_types: %w[minor patch], group_by: "dependency-name"
+            }
+          }
+        ]
+      end
+
+      let(:config_yml) do
+        <<~YAML
+          version: 2
+          updates:
+            - package-ecosystem: bundler
+              directories:
+                - "/app"
+                - "/frontend"
+              groups:
+                production-dependencies:
+                  applies-to: security-updates
+                  patterns:
+                    - "rails*"
+                    - rack
+                  exclude-patterns:
+                    - rack-cache
+                  dependency-type: production
+                  update-types:
+                    - minor
+                    - patch
+                  group-by: dependency-name
+        YAML
+      end
+
+      it "sets dependency groups" do
+        expect(parsed_config[:updates].first[:groups]).to eq(dependency_groups)
+      end
+    end
   end
 
   context "with invalid configuration" do

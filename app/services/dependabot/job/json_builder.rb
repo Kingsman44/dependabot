@@ -136,11 +136,7 @@ module Dependabot
       end
 
       def dependency_groups
-        config_entry[:groups]&.map do |name, rules|
-          rule_hash = kebab_hash(rules).except("applies-to")
-          applies_to = rules[:applies_to] || "version-updates"
-          { "name" => name.to_s, "rules" => rule_hash, "applies-to" => applies_to }
-        end
+        config_entry[:groups]&.map { |group| kebab_hash(group) }
       end
 
       def security_advisories
