@@ -3,12 +3,15 @@
 module Dependabot
   module Job
     class SecurityAdvisoryFilter < ApplicationService
+      include ShellCommand
+      include DependencyNameNormalizer
+
       SKIPPED_ECOSYSTEMS = %w[nuget].freeze
 
       # @param context [Dependabot::Job::Context::Service, Dependabot::Job::Context::Standalone]
       # @param vulnerabilities [Array<Vulnerability>]
       # @param repo_contents_path [String, nil]
-      def initialize(context:, vulnerabilities:, repo_contents_path: ENV["DEPENDABOT_REPO_CONTENTS_PATH"])
+      def initialize(context:, vulnerabilities:, repo_contents_path:)
         @context = context
         @vulnerabilities = vulnerabilities
         @repo_contents_path = repo_contents_path
@@ -19,22 +22,25 @@ module Dependabot
         return vulnerabilities if vulnerabilities.empty?
         return vulnerabilities if skip_dependency_parse?
 
-        vulnerabilities.select { |vulnerability| relevant_vulnerability?(vulnerability) }
+        log(:info, "Performing vulnerable dependency lookup")
+        fetch_dependencies!
+        vulnerabilities
+          .select { |vulnerability| relevant_vulnerability?(vulnerability) }
+          .tap { |filtered| log(:info, "Found #{filtered.size} relevant security advisories") }
       rescue StandardError => e
-        log_error(e, message_prefix: "Failed to filter security advisories by dependency files, using all advisories")
+        log_error(e, message_prefix: "Failed to perform vulnerable dependency lookup, returning all advisories")
         vulnerabilities
       end
 
       private
 
-      attr_reader :context, :vulnerabilities, :repo_contents_path
+      attr_reader :context, :vulnerabilities, :repo_contents_path, :dependencies_by_name
 
       delegate :project, :config_entry, :credentials, :directories, to: :context
 
       # @return [Boolean]
       def skip_dependency_parse?
-        repo_contents_path.blank? || skipped_ecosystem?(config_entry[:package_ecosystem]) ||
-          skipped_ecosystem?(config_entry[:package_manager])
+        repo_contents_path.blank? || skipped_ecosystem?(config_entry[:package_ecosystem])
       end
 
       # @param ecosystem [String, nil]
@@ -58,9 +64,14 @@ module Dependabot
         dependencies_by_name.fetch(normalized(vulnerability.package), [])
       end
 
+      # Fetch dependencies and ensure no residual changes remain after parsing dependency files
+      #
       # @return [Hash<String, Array<Dependabot::Dependency>>]
-      def dependencies_by_name
-        @dependencies_by_name ||= snapshot.dependencies.group_by { |dependency| normalized(dependency.name) }
+      def fetch_dependencies!
+        @dependencies_by_name = snapshot.dependencies.group_by { |dependency| normalized(dependency.name) }
+      ensure
+        run_shell_cmd(["git", "-C", repo_contents_path, "reset", "--hard"])
+        run_shell_cmd(["git", "-C", repo_contents_path, "clean", "-fdx"])
       end
 
       # @param vulnerability [Vulnerability]
@@ -95,6 +106,7 @@ module Dependabot
 
       # @return [Dependabot::DependencySnapshot]
       def snapshot
+        log(:debug, "Fetching dependency list")
         Dependabot::Files::Parser.call(
           multi_dir_file_fetcher: file_fetcher,
           repo_contents_path: repo_contents_path,
@@ -117,27 +129,7 @@ module Dependabot
       # @param name [String]
       # @return [String]
       def normalized(name)
-        normalized_name = name.to_s.downcase
-        return normalized_name unless pip_advisory_ecosystem?
-
-        normalized_name.sub(/\[.*\]\z/, "")
-      end
-
-      # @return [Boolean]
-      def pip_advisory_ecosystem?
-        advisory_ecosystem == "PIP"
-      end
-
-      # @return [String, nil]
-      def advisory_ecosystem
-        @advisory_ecosystem ||= Github::Vulnerabilities::Fetcher::PACKAGE_ECOSYSTEMS[package_ecosystem]
-      end
-
-      # @return [String, nil]
-      def package_ecosystem
-        package_manager = config_entry[:package_manager]
-        DependabotEcosystem::PACKAGE_MANAGER_MAPPING.fetch(package_manager,
-                                                           config_entry[:package_ecosystem] || package_manager)
+        normalize(name, config_entry[:package_ecosystem])
       end
     end
   end

@@ -1,7 +1,9 @@
 # frozen_string_literal: true
 
 describe Dependabot::Job::JsonBuilder, :integration do
-  subject(:payload) { described_class.call(context: context) }
+  subject(:payload) do
+    described_class.call(context: context, repo_contents_path: repo_contents_path)
+  end
 
   let!(:project) { create(:project, jobs_enabled: false) }
   let!(:update_job) do
@@ -10,6 +12,7 @@ describe Dependabot::Job::JsonBuilder, :integration do
 
   let(:job) { payload.fetch("job") }
   let(:context) { Dependabot::Job::Context::Service.new(run_id: run.id) }
+  let(:repo_contents_path) { "/tmp/dependabot/repo-contents" }
   let(:dependency_names) { [] }
   let(:dependency_group_to_refresh) { nil }
   let(:run_name) { Update::Run::VERSION_UPDATE }
