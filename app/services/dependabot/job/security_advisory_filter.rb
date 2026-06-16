@@ -70,8 +70,10 @@ module Dependabot
       def fetch_dependencies!
         @dependencies_by_name = snapshot.dependencies.group_by { |dependency| normalized(dependency.name) }
       ensure
-        run_shell_cmd(["git", "-C", repo_contents_path, "reset", "--hard"])
-        run_shell_cmd(["git", "-C", repo_contents_path, "clean", "-fdx"])
+        log(:debug, "Resetting repository contents after dependency parse")
+        out = run_shell_cmd(["git", "-C", repo_contents_path, "reset", "--hard"])
+        out += run_shell_cmd(["git", "-C", repo_contents_path, "clean", "-fdx"])
+        log(:debug, out.join.strip) if out.any?
       end
 
       # @param vulnerability [Vulnerability]
