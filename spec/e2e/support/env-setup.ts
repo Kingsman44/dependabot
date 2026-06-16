@@ -58,7 +58,6 @@ const composeEnv = {
   SETTINGS__LOG_LEVEL: process.env.SETTINGS__LOG_LEVEL || "info",
   SETTINGS__METRICS: "true",
   SETTINGS__PRINT_PROXY_LOGS: "true",
-  SETTINGS__PROXY_IMAGE: proxyImage,
   SETTINGS__UI_LOGIN_RATE_LIMIT: "100",
   SETTINGS__UPDATE_RETRY: "0",
   UPDATER_IMAGE_PATTERN: updaterImagePattern
