@@ -26,7 +26,8 @@ module Gitlab
             name: dependency.fetch("name"), package_manager: config_entry.fetch(:package_manager),
             version: dependency["version"], previous_version: dependency["previous_version"],
             requirements: requirements(dependency, "requirements"),
-            previous_requirements: requirements(dependency, "previous_requirements")
+            previous_requirements: requirements(dependency, "previous_requirements"),
+            metadata: dependency_metadata(dependency)
           )
         end
       end
@@ -48,6 +49,25 @@ module Gitlab
 
       def requirements(dependency, key)
         Array(dependency[key]).map(&:deep_symbolize_keys)
+      end
+
+      def dependency_metadata(dependency)
+        {
+          directory: dependency["directory"],
+          updated_directories: updated_directories(dependency)
+        }.compact
+      end
+
+      def updated_directories(dependency)
+        directories = directories_by_dependency_name[dependency.fetch("name")]
+        directories if directories.many?
+      end
+
+      def directories_by_dependency_name
+        change.dependencies.each_with_object({}) do |dependency, collection|
+          collection[dependency.fetch("name")] ||= []
+          collection[dependency.fetch("name")] << dependency["directory"] if dependency["directory"]
+        end.transform_values(&:uniq)
       end
     end
   end

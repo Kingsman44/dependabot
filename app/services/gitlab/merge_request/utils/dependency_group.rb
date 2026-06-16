@@ -16,7 +16,7 @@ module Gitlab
 
           Dependabot::DependencyGroup.new(
             name: change.dependency_group_name,
-            rules: group_config[:rules],
+            rules: group_config[:rules].transform_keys(&:to_s),
             applies_to: group_config[:applies_to]
           )
         end

@@ -16,8 +16,8 @@ RSpec.describe BackgroundMigrationGenerator do
     FileUtils.rm_rf(tmp_dir)
   end
 
-  def run_generator(args)
-    described_class.start(args, destination_root: tmp_dir)
+  def run_generator
+    expect { described_class.start(["backfill_foo_bar"], destination_root: tmp_dir) }.to output.to_stdout
   end
 
   def migration_file(name)
@@ -26,20 +26,20 @@ RSpec.describe BackgroundMigrationGenerator do
 
   describe "generating a background migration" do
     it "creates a migration file in db/background_migrate" do
-      run_generator(["backfill_foo_bar"])
+      run_generator
 
       expect(migration_file("backfill_foo_bar")).not_to be_nil
     end
 
     it "generates a timestamped filename" do
-      run_generator(["backfill_foo_bar"])
+      run_generator
 
       filename = File.basename(migration_file("backfill_foo_bar"))
       expect(filename).to match(/\A\d{14}_backfill_foo_bar\.rb\z/)
     end
 
     it "generates a valid migration class" do
-      run_generator(["backfill_foo_bar"])
+      run_generator
 
       content = File.read(migration_file("backfill_foo_bar"))
       expect(content).to include("class BackfillFooBar < ActiveRecord::Migration")
@@ -47,7 +47,7 @@ RSpec.describe BackgroundMigrationGenerator do
     end
 
     it "does not create files in db/migrate" do
-      run_generator(["backfill_foo_bar"])
+      run_generator
 
       regular_migrations = Dir.glob(tmp_dir.join("db/migrate/*.rb"))
       expect(regular_migrations).to be_empty

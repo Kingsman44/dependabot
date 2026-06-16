@@ -9,6 +9,8 @@ module Internal
     helpers do
       def callback(service, payload = normalized_payload)
         ApplicationHelper.log(:info, "Received callback for job #{params[:job_id]} with payload: #{payload}")
+        # Ensure Gitlab client is initialized with the correct access token for the project
+        Gitlab::ClientWithRetry.client_access_token = current_run.job.project.gitlab_access_token
         service.call(run: current_run, payload: payload)
 
         status 204
