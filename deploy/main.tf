@@ -131,11 +131,6 @@ resource "helm_release" "dependabot" {
     yamlencode({
       credentialProxy = {
         enabled = true
-        image = {
-          repository = "registry.gitlab.com/dependabot-gitlab/proxy"
-          tag        = "latest"
-          pullPolicy = "Always"
-        }
       }
     }),
     yamlencode({

@@ -1,10 +1,12 @@
+/// <reference types="node" />
+
 /* eslint-disable @typescript-eslint/naming-convention */
 import { readFileSync, writeFileSync } from "fs";
 import { join, resolve } from "path";
 
 import * as allure from "allure-js-commons";
 import * as compose from "docker-compose";
-import yaml from "js-yaml";
+import { dump, load } from "js-yaml";
 
 import { adminUser } from "./adminUser";
 
@@ -17,7 +19,7 @@ const updaterImagePattern =
 const updaterBundlerImage = updaterImagePattern.replace("%<package_ecosystem>s", "bundler");
 
 const composeYml = (() => {
-  const yml = yaml.load(readFileSync("docker-compose.yml") as any) as any;
+  const yml = load(readFileSync("docker-compose.yml") as any) as any;
   yml.services.wiremock = {
     image: mockImage,
     ports: ["443:443"]
@@ -31,11 +33,17 @@ const composeYml = (() => {
     image: gogsImage
   };
 
-  return yaml.dump(yml, {
+  return dump(yml, {
     styles: {
       "!!null": "empty"
     }
   });
+})();
+
+const proxyImage = (() => {
+  const yml = load(readFileSync("config/configs/proxy/values.yaml") as any) as any;
+
+  return `${yml.image.repository}:${yml.image.tag}`;
 })();
 
 const composeEnv = {
@@ -50,10 +58,20 @@ const composeEnv = {
   SETTINGS__LOG_LEVEL: process.env.SETTINGS__LOG_LEVEL || "info",
   SETTINGS__METRICS: "true",
   SETTINGS__PRINT_PROXY_LOGS: "true",
-  SETTINGS__PROXY_IMAGE: "registry.gitlab.com/dependabot-gitlab/proxy:latest",
+  SETTINGS__PROXY_IMAGE: proxyImage,
   SETTINGS__UI_LOGIN_RATE_LIMIT: "100",
   SETTINGS__UPDATE_RETRY: "0",
   UPDATER_IMAGE_PATTERN: updaterImagePattern
+};
+
+const certFilePath = async () => {
+  if (process.env.GITLAB_SSL_CERT_FILE) return process.env.GITLAB_SSL_CERT_FILE;
+
+  const resp = await fetch("https://gitlab.com/dependabot-gitlab/ci-images/-/raw/main/lib/wiremock/certs/cert.pem");
+  const certPath = join(resolve(), "tmp", "wiremock-cert.pem");
+  writeFileSync(certPath, await resp.text());
+
+  return certPath;
 };
 
 const composeOpts = async () => {
@@ -67,16 +85,6 @@ const composeOpts = async () => {
     },
     log: false
   };
-};
-
-const certFilePath = async () => {
-  if (process.env.GITLAB_SSL_CERT_FILE) return process.env.GITLAB_SSL_CERT_FILE;
-
-  const resp = await fetch("https://gitlab.com/dependabot-gitlab/ci-images/-/raw/main/lib/wiremock/certs/cert.pem");
-  const certPath = join(resolve(), "tmp", "wiremock-cert.pem");
-  writeFileSync(certPath, await resp.text());
-
-  return certPath;
 };
 
 function userAlreadyExists(error: unknown) {
@@ -96,9 +104,10 @@ export const setupE2eEnvironment = async () => {
   await compose.upAll({ ...options, commandOptions: ["--wait"] });
   console.log("  successfully started test environment");
 
-  console.log("Pre-pull bundler updater image...");
+  console.log("Pre-pull docker images...");
   await compose.exec("docker", `docker pull ${updaterBundlerImage}`, options);
-  console.log(`  successfully pulled '${updaterBundlerImage}' image`);
+  await compose.exec("docker", `docker pull ${proxyImage}`, options);
+  console.log(`  successfully pulled '${updaterBundlerImage}' and '${proxyImage}' images`);
 
   try {
     console.log(`Creating admin user '${adminUser.name}'...`);
