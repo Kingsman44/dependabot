@@ -158,7 +158,7 @@ describe Gitlab::MergeRequest::CreateFromChange, :integration do
       {
         name: "production-minor-patch",
         applies_to: "version-updates",
-        rules: { "patterns" => ["*"], "update-types" => %w[minor patch], "group-by" => "dependency-name" }
+        rules: { patterns: ["*"], :"update-types" => %w[minor patch], :"group-by" => "dependency-name" }
       }
     end
     let(:group_rules) do

@@ -49,7 +49,6 @@ class TestContainers
     private
 
     def skip_container_setup?
-      return true if ARGV.join(" ").include?("~integration")
       return true if postgres_container_running?
 
       ENV["TESTCONTAINERS_DISABLED"] == "true" || ENV["SETTINGS__STANDALONE"] == "true" || ENV["CI"]

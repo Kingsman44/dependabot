@@ -5,6 +5,7 @@
 #USAGE flag "--current-tag <current_tag>" help="Image tag" default="local"
 #USAGE flag "--latest-tag <latest_tag>" help="Latest tag to use" default="latest"
 #USAGE flag "-f --force-build" help="Build even if image already exists upstream"
+#USAGE flag "-p --push" help="Push image to registry instead of loading locally"
 
 # Build script for image dependabot-gitlab image build
 
@@ -38,7 +39,7 @@ else
   image="${app_image_name}/${image_type}"
 fi
 
-[ -z "$CI" ] && action="--load" || action="--push"
+[[ "${usage_push:-false}" == "true" || -n "$CI" ]] && action="--push" || action="--load"
 
 current_image="${image}:${current_tag}"
 latest_image="${image}:${latest_tag}"
@@ -60,7 +61,6 @@ else
     fi
   fi
 fi
-
 
 title "Building image '$image:$current_tag'"
 docker buildx build \
