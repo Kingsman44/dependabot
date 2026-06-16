@@ -24,21 +24,25 @@ update-options:
     # gitlab container registry fails when trying to fetch image publish date for cooldown
     # disable cooldown option for docker images hosted in gitlab container registry
     exclude:
-        - dependabot-gitlab/*
-        - gitlab-org/*
-        - dependabot-omnibus
+      - dependabot-gitlab/*
+      - gitlab-org/*
+      - dependabot-omnibus
 updates:
   - package-ecosystem: bundler
     directory: /
     ignore:
       - dependency-name: dependabot-omnibus
     groups:
-      development-dependencies:
+      ruby-development-dependencies:
         dependency-type: development
+        exclude-patterns: ["rubocop*"]
+      rubocop-dependencies:
+        dependency-type: development
+        patterns: ["rubocop*"]
   - package-ecosystem: npm
     directory: /
     groups:
-      development-dependencies:
+      npm-development-dependencies:
         dependency-type: development
   - package-ecosystem: docker-compose
     directory: /
