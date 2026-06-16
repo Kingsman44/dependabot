@@ -3,8 +3,12 @@
     "esModuleInterop": true,
     "baseUrl": "../",
     "paths": {
-      "@pages/*": ["pages/*"],
-      "@support/*": ["support/*"],
+      "@pages/*": [
+        "pages/*"
+      ],
+      "@support/*": [
+        "support/*"
+      ],
     }
   }
 }

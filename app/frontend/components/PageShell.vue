@@ -1,5 +1,5 @@
 <script setup>
-import { shallowRef, inject, useTemplateRef, onMounted, onUnmounted } from "vue";
+import { inject, onMounted, onUnmounted, shallowRef, useTemplateRef } from "vue";
 import BreadcrumbBar from "~/components/BreadcrumbBar.vue";
 import { iconHref } from "~/utils/icons.js";
 
@@ -11,7 +11,7 @@ import { iconHref } from "~/utils/icons.js";
  * @slot default — page-specific content rendered inside the content box, below the breadcrumbs
  */
 defineProps({
-  breadcrumbs: { type: Array, default: () => [] }
+  breadcrumbs: { default: () => [], type: Array }
 });
 
 const isAdmin = inject("isAdmin", false);

@@ -2,7 +2,7 @@ import { test as base, expect } from "@playwright/test";
 import { Wiremock } from "@support/mocks/wiremock";
 import { SignInPage } from "@pages/signIn";
 import { ProjectsPage } from "@pages/projects";
-import { User } from "@support/types/user";
+import type { User } from "@support/types/user";
 import { UserFabricator } from "@support/fabricators/userFabricator";
 import { mocks } from "@support/mocks/mocks";
 import { expectResponseOk } from "@support/util";
@@ -17,7 +17,7 @@ const test = base.extend<{ user: User; projectName: string; wiremock: Wiremock; 
   },
   // eslint-disable-next-line no-empty-pattern
   projectName: async ({}, use) => {
-    const projectName = randomstring.generate({ length: 10, charset: "alphabetic" });
+    const projectName = randomstring.generate({ charset: "alphabetic", length: 10 });
     await allure.parameter("projectName", projectName, { excluded: true });
     await use(projectName);
   },
@@ -30,8 +30,8 @@ const test = base.extend<{ user: User; projectName: string; wiremock: Wiremock; 
       await wiremock.add(mocks.registerProject(projectName));
 
       const response = await request.post("/api/v2/projects", {
-        headers: user.authHeader,
-        data: { name: projectName }
+        data: { name: projectName },
+        headers: user.authHeader
       });
       expectResponseOk(response);
 
@@ -58,9 +58,9 @@ test("filters out only specific project", async ({ projectName, projectsPage }) 
 
   expect
     .poll(() => projectsPage.projectEntries.count(), {
+      intervals: [1000],
       message: "Project entries count",
-      timeout: 5000,
-      intervals: [1000]
+      timeout: 5000
     })
     .toBe(1);
 });

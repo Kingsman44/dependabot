@@ -2,8 +2,8 @@
 import emptyFolderImg from "~/images/empty-folder.png";
 
 defineProps({
-  title: { type: String, required: true },
-  description: { type: String, default: null }
+  description: { default: null, type: String },
+  title: { required: true, type: String }
 });
 </script>
 
