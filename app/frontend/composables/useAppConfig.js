@@ -9,5 +9,5 @@ export function useAppConfig() {
   const appVersion = document.querySelector('meta[name="app-version"]')?.content ?? "";
   const anonymousAccess = document.querySelector('meta[name="anonymous-access"]')?.content === "true";
 
-  return { isAdmin, appVersion, anonymousAccess };
+  return { anonymousAccess, appVersion, isAdmin };
 }

@@ -16,20 +16,20 @@
  *   - `variant`     (String)  — button variant ("default" | "confirm" | "danger")
  *   - `textSrOnly`  (Boolean) — visually hide toggle text
  */
-import { ref, onBeforeUnmount, useSlots } from "vue";
+import { onBeforeUnmount, ref, useSlots } from "vue";
 import { iconHref } from "~/utils/icons.js";
 
 defineProps({
-  items: { type: Array, default: () => [] },
-  toggleText: { type: String, default: "" },
-  icon: { type: String, default: "" },
-  noCaret: { type: Boolean, default: false },
-  placement: { type: String, default: "bottom-start" },
-  fluidWidth: { type: Boolean, default: false },
-  category: { type: String, default: "primary" },
-  variant: { type: String, default: "default" },
-  textSrOnly: { type: Boolean, default: false },
-  toggleClass: { type: [String, Array, Object], default: "" }
+  category: { default: "primary", type: String },
+  fluidWidth: { default: false, type: Boolean },
+  icon: { default: "", type: String },
+  items: { default: () => [], type: Array },
+  noCaret: { default: false, type: Boolean },
+  placement: { default: "bottom-start", type: String },
+  textSrOnly: { default: false, type: Boolean },
+  toggleClass: { default: "", type: [String, Array, Object] },
+  toggleText: { default: "", type: String },
+  variant: { default: "default", type: String }
 });
 
 const emit = defineEmits(["shown", "hidden", "action"]);
@@ -87,7 +87,7 @@ onBeforeUnmount(() => {
   document.removeEventListener("keydown", handleEscape);
 });
 
-defineExpose({ open, close });
+defineExpose({ close, open });
 </script>
 
 <template>

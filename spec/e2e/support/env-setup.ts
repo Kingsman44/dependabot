@@ -1,10 +1,12 @@
+/// <reference types="node" />
+
 /* eslint-disable @typescript-eslint/naming-convention */
 import { readFileSync, writeFileSync } from "fs";
-import { resolve, join } from "path";
+import { join, resolve } from "path";
 
 import * as allure from "allure-js-commons";
 import * as compose from "docker-compose";
-import yaml from "js-yaml";
+import { dump, load } from "js-yaml";
 
 import { adminUser } from "./adminUser";
 
@@ -17,56 +19,49 @@ const updaterImagePattern =
 const updaterBundlerImage = updaterImagePattern.replace("%<package_ecosystem>s", "bundler");
 
 const composeYml = (() => {
-  const yml = yaml.load(readFileSync("docker-compose.yml") as any) as any;
+  const yml = load(readFileSync("docker-compose.yml") as any) as any;
   yml.services.wiremock = {
     image: mockImage,
     ports: ["443:443"]
   };
   yml.services.gogs = {
-    image: gogsImage,
     healthcheck: {
       interval: "1s",
-      timeout: "2s",
-      retries: 10
-    }
+      retries: 10,
+      timeout: "2s"
+    },
+    image: gogsImage
   };
 
-  return yaml.dump(yml, {
+  return dump(yml, {
     styles: {
       "!!null": "empty"
     }
   });
 })();
 
+const proxyImage = (() => {
+  const yml = load(readFileSync("config/configs/proxy/values.yaml") as any) as any;
+
+  return `${yml.image.repository}:${yml.image.tag}`;
+})();
+
 const composeEnv = {
   BASE_IMAGE: baseImage,
-  UPDATER_IMAGE_PATTERN: updaterImagePattern,
-  SETTINGS__GITLAB_URL: "https://wiremock",
-  SETTINGS__DEPENDABOT_URL: "http://dependabot-gitlab.com",
-  SETTINGS__GITLAB_ACCESS_TOKEN: "e2e-test",
-  SETTINGS__GITHUB_ACCESS_TOKEN: process.env.GITHUB_ACCESS_TOKEN_TEST,
-  SETTINGS__LOG_LEVEL: process.env.SETTINGS__LOG_LEVEL || "info",
-  SETTINGS__LOG_COLOR: "true",
   SETTINGS__ANONYMOUS_ACCESS: "false",
+  SETTINGS__CREDENTIAL_PROXY_ENABLED: "true",
+  SETTINGS__DEPENDABOT_URL: "http://dependabot-gitlab.com",
+  SETTINGS__GITHUB_ACCESS_TOKEN: process.env.GITHUB_ACCESS_TOKEN_TEST,
+  SETTINGS__GITLAB_ACCESS_TOKEN: "e2e-test",
+  SETTINGS__GITLAB_URL: "https://wiremock",
+  SETTINGS__LOG_COLOR: "true",
+  SETTINGS__LOG_LEVEL: process.env.SETTINGS__LOG_LEVEL || "info",
   SETTINGS__METRICS: "true",
+  SETTINGS__PRINT_PROXY_LOGS: "true",
+  SETTINGS__PROXY_IMAGE: proxyImage,
   SETTINGS__UI_LOGIN_RATE_LIMIT: "100",
   SETTINGS__UPDATE_RETRY: "0",
-  SETTINGS__CREDENTIAL_PROXY_ENABLED: "true",
-  SETTINGS__PRINT_PROXY_LOGS: "true",
-  SETTINGS__PROXY_IMAGE: "registry.gitlab.com/dependabot-gitlab/proxy:latest"
-};
-
-const composeOpts = async () => {
-  return {
-    env: {
-      ...process.env,
-      ...composeEnv,
-      GITLAB_SSL_CERT_FILE: await certFilePath()
-    },
-    composeOptions: ["--project-name", composeProjectName],
-    configAsString: composeYml,
-    log: false
-  };
+  UPDATER_IMAGE_PATTERN: updaterImagePattern
 };
 
 const certFilePath = async () => {
@@ -78,6 +73,24 @@ const certFilePath = async () => {
 
   return certPath;
 };
+
+const composeOpts = async () => {
+  return {
+    composeOptions: ["--project-name", composeProjectName],
+    configAsString: composeYml,
+    env: {
+      ...process.env,
+      ...composeEnv,
+      GITLAB_SSL_CERT_FILE: await certFilePath()
+    },
+    log: false
+  };
+};
+
+function userAlreadyExists(error: unknown) {
+  const { err } = error as { err?: string };
+  return err?.includes(`Username '${adminUser.name}' has already been taken`) === true;
+}
 
 export const setupE2eEnvironment = async () => {
   const options = await composeOpts();
@@ -91,9 +104,10 @@ export const setupE2eEnvironment = async () => {
   await compose.upAll({ ...options, commandOptions: ["--wait"] });
   console.log("  successfully started test environment");
 
-  console.log("Pre-pull bundler updater image...");
+  console.log("Pre-pull docker images...");
   await compose.exec("docker", `docker pull ${updaterBundlerImage}`, options);
-  console.log(`  successfully pulled '${updaterBundlerImage}' image`);
+  await compose.exec("docker", `docker pull ${proxyImage}`, options);
+  console.log(`  successfully pulled '${updaterBundlerImage}' and '${proxyImage}' images`);
 
   try {
     console.log(`Creating admin user '${adminUser.name}'...`);
@@ -104,7 +118,7 @@ export const setupE2eEnvironment = async () => {
     );
     console.log("  successfully created test user");
   } catch (error) {
-    if (error.err.includes(`Username '${adminUser.name}' has already been taken`)) {
+    if (userAlreadyExists(error)) {
       console.log("  user already exists");
       return;
     }

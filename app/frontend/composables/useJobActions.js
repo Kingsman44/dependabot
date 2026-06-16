@@ -21,28 +21,28 @@ export function useJobActions({ onToggle, onExecute }) {
   async function handleToggle(job, enabled) {
     actionAlert.value = null;
     await fetch({
-      apiMethod: jobsApi.toggle,
-      requestArgs: { params: { id: job.id }, data: { enabled } },
       alert: actionAlert,
+      apiMethod: jobsApi.toggle,
       onSuccess(data) {
         onToggle(job.id, enabled);
         actionAlert.value = data;
-      }
+      },
+      requestArgs: { data: { enabled }, params: { id: job.id } }
     });
   }
 
   async function handleExecute(job) {
     actionAlert.value = null;
     await fetch({
-      apiMethod: jobsApi.execute,
-      requestArgs: { params: { id: job.id } },
       alert: actionAlert,
+      apiMethod: jobsApi.execute,
       onSuccess(data) {
         onExecute(job.id);
         actionAlert.value = data;
-      }
+      },
+      requestArgs: { params: { id: job.id } }
     });
   }
 
-  return { actionAlert, handleToggle, handleExecute };
+  return { actionAlert, handleExecute, handleToggle };
 }
