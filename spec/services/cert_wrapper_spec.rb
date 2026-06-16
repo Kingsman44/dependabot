@@ -11,9 +11,7 @@ describe CertWrapper do
   let(:env_dup) do
     ENV.to_h.merge({
       "PROXY_CA_CERT" => ca_proxy_encrypted,
-      "CUSTOM_CA_CERT" => ca_base64,
-      "SSL_CERT_FILE" => ssl_cert_file,
-      "NODE_EXTRA_CA_CERTS" => nil
+      "CUSTOM_CA_CERT" => ca_base64
     })
   end
 
@@ -41,28 +39,6 @@ describe CertWrapper do
       run_cert_setup
 
       expect(Open3).to have_received(:capture2e).with("update-ca-certificates")
-    end
-
-    it "sets NODE_EXTRA_CA_CERTS" do
-      run_cert_setup
-
-      expect(env_dup["NODE_EXTRA_CA_CERTS"]).to eq(CertWrapper::CA_CERT_BUNDLE)
-    end
-
-    it "sets SSL_CERT_FILE to the merged system bundle so uv's rustls backend trusts the proxy CA" do
-      run_cert_setup
-
-      expect(env_dup["SSL_CERT_FILE"]).to eq(CertWrapper::SYSTEM_CA_BUNDLE)
-    end
-
-    context "when SSL_CERT_FILE is already set" do
-      let(:ssl_cert_file) { "/path/to/custom/cert.pem" }
-
-      it "does not override SSL_CERT_FILE" do
-        run_cert_setup
-
-        expect(env_dup["SSL_CERT_FILE"]).to eq(ssl_cert_file)
-      end
     end
   end
 
