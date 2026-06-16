@@ -1,4 +1,8 @@
-import { Locator, Page, expect } from "@playwright/test";
+import * as playwright from "@playwright/test";
+
+const { expect } = playwright;
+type Locator = playwright.Locator;
+type Page = playwright.Page;
 
 export class SignInPage {
   private readonly page: Page;

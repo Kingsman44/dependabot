@@ -1,5 +1,5 @@
 <script setup>
-import { shallowRef, computed } from "vue";
+import { computed, shallowRef } from "vue";
 
 import { projects as projectsApi } from "~/api";
 import GlAlert from "~/components/gitlab/GlAlert.vue";
@@ -14,12 +14,12 @@ const submitting = shallowRef(false);
 const alert = shallowRef(null);
 
 const actionPrimary = computed(() => ({
-  text: submitting.value ? "Adding…" : "Add project",
   attributes: {
-    variant: "confirm",
     category: "primary",
-    disabled: submitting.value
-  }
+    disabled: submitting.value,
+    variant: "confirm"
+  },
+  text: submitting.value ? "Adding…" : "Add project"
 }));
 
 const actionCancel = { text: "Cancel" };
@@ -35,14 +35,11 @@ async function onPrimary(event) {
   alert.value = null;
 
   await fetch({
+    alert,
     apiMethod: projectsApi.create,
-    requestArgs: {
-      data: {
-        project_name: projectName.value.trim(),
-        access_token: accessToken.value.trim() || undefined
-      }
+    onError: () => {
+      submitting.value = false;
     },
-    alert: alert,
     onSuccess: (data) => {
       if (data.type === "success" || data.type === "warning") {
         emit("done", { message: data.message, type: data.type });
@@ -52,8 +49,11 @@ async function onPrimary(event) {
         submitting.value = false;
       }
     },
-    onError: () => {
-      submitting.value = false;
+    requestArgs: {
+      data: {
+        access_token: accessToken.value.trim() || undefined,
+        project_name: projectName.value.trim()
+      }
     }
   });
 }

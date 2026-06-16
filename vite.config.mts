@@ -1,4 +1,4 @@
-import path from "path";
+// oxlint-disable new-cap
 import { defineConfig } from "vite";
 import RubyPlugin from "vite-plugin-ruby";
 import FullReload from "vite-plugin-full-reload";
@@ -12,6 +12,6 @@ export default defineConfig({
     Vue(),
     svgLoader(),
     RubyPlugin(),
-    FullReload(["app/views/**/*", "config/routes.rb", "app/controllers/**/*"]),
-  ],
+    FullReload(["app/views/**/*", "config/routes.rb", "app/controllers/**/*"])
+  ]
 });
