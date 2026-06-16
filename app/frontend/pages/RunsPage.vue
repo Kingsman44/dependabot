@@ -7,7 +7,7 @@ import GlLoadingIcon from "~/components/gitlab/GlLoadingIcon.vue";
 import GlAlert from "~/components/gitlab/GlAlert.vue";
 import RunLog from "~/components/RunLog.vue";
 
-const props = defineProps({
+const { jobId, projectId, runId } = defineProps({
   jobId: { required: true, type: String },
   projectId: { required: true, type: String },
   runId: { required: true, type: String }
@@ -15,12 +15,12 @@ const props = defineProps({
 
 const isAdmin = inject("isAdmin", false);
 
-const { run, loading, error, fetchRun, clearError } = useRun(props.runId);
+const { run, loading, error, fetchRun, clearError } = useRun(runId);
 
 const breadcrumbs = computed(() => [
-  { href: `/projects/${props.projectId}`, text: run.value ? run.value.projectName : "…" },
-  { href: `/projects/${props.projectId}/jobs/${props.jobId}/runs`, text: `Job #${props.jobId}` },
-  { text: `Run #${props.runId}` }
+  { href: `/projects/${projectId}`, text: run.value ? run.value.projectName : "…" },
+  { href: `/projects/${projectId}/jobs/${jobId}/runs`, text: `Job #${jobId}` },
+  { text: `Run #${runId}` }
 ]);
 
 onMounted(fetchRun);

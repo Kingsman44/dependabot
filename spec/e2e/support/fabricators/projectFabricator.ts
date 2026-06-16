@@ -1,11 +1,14 @@
 /* eslint-disable @typescript-eslint/naming-convention */
-import type { APIRequestContext, APIResponse} from "@playwright/test";
-import { expect } from "@playwright/test";
+import * as playwright from "@playwright/test";
 
 import type { User } from "../types/user";
 import { Wiremock } from "../mocks/wiremock";
 import { Gogs } from "../mocks/gogs";
 import { mocks } from "../mocks/mocks";
+
+const { expect } = playwright;
+type APIRequestContext = playwright.APIRequestContext;
+type APIResponse = playwright.APIResponse;
 
 export class ProjectFabricator {
   private _initialized: boolean;

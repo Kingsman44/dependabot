@@ -4,7 +4,7 @@
  */
 import { shallowRef } from "vue";
 
-const props = defineProps({
+const { csrfParam, csrfToken, formAction } = defineProps({
   csrfParam: { required: true, type: String },
   csrfToken: { required: true, type: String },
   formAction: { required: true, type: String }

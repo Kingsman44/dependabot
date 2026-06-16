@@ -1,7 +1,7 @@
 <script setup>
 import { iconHref } from "~/utils/icons.js";
 
-const props = defineProps({
+const { ariaLabel, name, size } = defineProps({
   ariaLabel: { default: null, type: String },
   name: { required: true, type: String },
   size: { default: 16, type: [String, Number] }

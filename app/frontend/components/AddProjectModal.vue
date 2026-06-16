@@ -35,7 +35,7 @@ async function onPrimary(event) {
   alert.value = null;
 
   await fetch({
-    alert: alert,
+    alert,
     apiMethod: projectsApi.create,
     onError: () => {
       submitting.value = false;

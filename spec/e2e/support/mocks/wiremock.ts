@@ -4,14 +4,16 @@ import { readFileSync } from "fs";
 
 import Handlebars from "handlebars";
 import yaml from "js-yaml";
-import type { APIRequestContext} from "@playwright/test";
-import { request, expect } from "@playwright/test";
+import * as playwright from "@playwright/test";
 
 import { expectResponseOk } from "../util";
 
+const { expect, request } = playwright;
+type APIRequestContext = playwright.APIRequestContext;
+
 export class Wiremock {
-  readonly session: string;
-  context: APIRequestContext;
+  readonly session!: string;
+  context!: APIRequestContext;
 
   private readonly baseUrl: string;
   private readonly headers: { headers: Record<string, string> };

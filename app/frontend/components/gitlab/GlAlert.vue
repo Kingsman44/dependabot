@@ -40,7 +40,7 @@ const STYLES = {
   }
 };
 
-const props = defineProps({
+const { dismissLabel, dismissible, title, variant } = defineProps({
   dismissLabel: { default: "Dismiss", type: String },
   dismissible: { default: true, type: Boolean },
   title: { default: null, type: String },
@@ -53,7 +53,7 @@ const props = defineProps({
 
 const emit = defineEmits(["dismiss"]);
 
-const style = computed(() => STYLES[props.variant] ?? STYLES.info);
+const style = computed(() => STYLES[variant] ?? STYLES.info);
 </script>
 
 <template>

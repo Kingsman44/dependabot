@@ -5,7 +5,7 @@ import EmptyState from "~/components/EmptyState.vue";
 import GlLoadingIcon from "~/components/gitlab/GlLoadingIcon.vue";
 import GlToggle from "~/components/gitlab/GlToggle.vue";
 
-const props = defineProps({
+const { isAdmin, runId } = defineProps({
   isAdmin: { default: false, type: Boolean },
   runId: { required: true, type: String }
 });
@@ -25,7 +25,7 @@ const loading = shallowRef(true);
 const logs = shallowRef([]);
 
 async function fetchLogs(level = 1) {
-  const data = await runsApi.logs({ query: { id: props.runId, level } });
+  const data = await runsApi.logs({ query: { id: runId, level } });
   logs.value = data;
   loading.value = false;
 }

@@ -79,6 +79,11 @@ const certFilePath = async () => {
   return certPath;
 };
 
+function userAlreadyExists(error: unknown) {
+  const { err } = error as { err?: string };
+  return err?.includes(`Username '${adminUser.name}' has already been taken`) === true;
+}
+
 export const setupE2eEnvironment = async () => {
   const options = await composeOpts();
 
@@ -104,7 +109,7 @@ export const setupE2eEnvironment = async () => {
     );
     console.log("  successfully created test user");
   } catch (error) {
-    if (error.err.includes(`Username '${adminUser.name}' has already been taken`)) {
+    if (userAlreadyExists(error)) {
       console.log("  user already exists");
       return;
     }

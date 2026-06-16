@@ -1,7 +1,7 @@
 <script setup>
 import GlIcon from "~/components/gitlab/GlIcon.vue";
 
-const props = defineProps({
+const { disabled, endCursor, hasNextPage, hasPreviousPage, nextText, prevText, startCursor } = defineProps({
   disabled: { default: false, type: Boolean },
   endCursor: { default: null, type: String },
   hasNextPage: { default: false, type: Boolean },
@@ -14,14 +14,14 @@ const props = defineProps({
 const emit = defineEmits(["prev", "next"]);
 
 function handlePrev() {
-  if (!props.disabled && props.hasPreviousPage) {
-    emit("prev", props.startCursor);
+  if (!disabled && hasPreviousPage) {
+    emit("prev", startCursor);
   }
 }
 
 function handleNext() {
-  if (!props.disabled && props.hasNextPage) {
-    emit("next", props.endCursor);
+  if (!disabled && hasNextPage) {
+    emit("next", endCursor);
   }
 }
 </script>

@@ -7,7 +7,7 @@ import JobCard from "~/components/JobCard.vue";
 import { useJobActions } from "~/composables/useJobActions";
 import { useProjectActions } from "~/composables/useProjectActions";
 
-const props = defineProps({
+const { isAdmin, jobs, projectEnabled, projectId, projectName } = defineProps({
   isAdmin: { default: false, type: Boolean },
   jobs: { required: true, type: Array },
   projectEnabled: { default: true, type: Boolean },
@@ -15,8 +15,8 @@ const props = defineProps({
   projectName: { default: null, type: String }
 });
 
-const localJobs = shallowRef(props.jobs.map((j) => ({ ...j })));
-const localProjectEnabled = shallowRef(props.projectEnabled);
+const localJobs = shallowRef(jobs.map((j) => ({ ...j })));
+const localProjectEnabled = shallowRef(projectEnabled);
 
 function updateJob(id, patch) {
   localJobs.value = localJobs.value.map((j) => (j.id === id ? { ...j, ...patch } : j));
@@ -34,7 +34,7 @@ const { actionAlert: projectToggleAlert, handleToggle: handleProjectToggle } = u
 });
 
 function onProjectToggle(enabled) {
-  handleProjectToggle({ id: props.projectId }, enabled);
+  handleProjectToggle({ id: projectId }, enabled);
 }
 </script>
 

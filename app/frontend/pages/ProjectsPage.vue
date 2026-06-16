@@ -131,12 +131,15 @@ function fetchAndUpdateUrl(params = {}, { push = false } = {}) {
   }
 }
 
+async function fetchInactiveCount() {
+  const inactiveCount = await fetchCount({ active: false });
+  tabCounts.value = { ...tabCounts.value, inactive: inactiveCount };
+}
+
 // On mount, fetch only the inactive count — the active count comes from the
 // main fetchProjects call (via the pagination watcher above).
 onMounted(() => {
-  fetchCount({ active: false }).then((inactiveCount) => {
-    tabCounts.value = { ...tabCounts.value, inactive: inactiveCount };
-  });
+  fetchInactiveCount();
 
   // Initial fetch based on URL state
   fetchAndUpdateUrl({ page: Number(route.query.page) || 1 });

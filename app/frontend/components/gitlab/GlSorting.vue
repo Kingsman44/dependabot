@@ -11,7 +11,7 @@ import { iconHref } from "~/utils/icons.js";
  *
  * @see https://gitlab-org.gitlab.io/gitlab-ui/?path=/story/base-sorting--default
  */
-const props = defineProps({
+const { isAscending, sortBy, sortDirectionToolTip, sortOptions, text } = defineProps({
   isAscending: { default: false, type: Boolean },
   sortBy: { default: null, type: [String, Number] },
   sortDirectionToolTip: { default: null, type: String },
@@ -25,16 +25,16 @@ const open = shallowRef(false);
 const dropdownRef = useTemplateRef("dropdown");
 
 const toggleText = computed(() => {
-  if (props.text) return props.text;
-  const option = props.sortOptions.find((o) => o.value === props.sortBy);
+  if (text) return text;
+  const option = sortOptions.find((o) => o.value === sortBy);
   return option?.text ?? "";
 });
 
-const sortDirectionIcon = computed(() => (props.isAscending ? "sort-lowest" : "sort-highest"));
+const sortDirectionIcon = computed(() => (isAscending ? "sort-lowest" : "sort-highest"));
 
 const sortDirectionText = computed(() => {
-  if (props.sortDirectionToolTip) return props.sortDirectionToolTip;
-  return props.isAscending ? "Sort direction: ascending" : "Sort direction: descending";
+  if (sortDirectionToolTip) return sortDirectionToolTip;
+  return isAscending ? "Sort direction: ascending" : "Sort direction: descending";
 });
 
 function toggle() {
@@ -47,7 +47,7 @@ function selectOption(value) {
 }
 
 function toggleDirection() {
-  emit("sortDirectionChange", !props.isAscending);
+  emit("sortDirectionChange", !isAscending);
 }
 
 function onClickOutside(event) {

@@ -48,7 +48,7 @@ function statusIcon(status) {
   return STATUS_ICONS[status] ?? STATUS_ICONS.never;
 }
 
-const props = defineProps({
+const { compact, isAdmin, job, projectEnabled, projectId, projectName } = defineProps({
   compact: { default: false, type: Boolean },
   isAdmin: { default: false, type: Boolean },
   job: { required: true, type: Object },
@@ -73,7 +73,7 @@ function ecosystemIcon(ecosystem) {
 }
 
 function runsRoute(job) {
-  return { name: "jobRuns", params: { jobId: job.id, projectId: props.projectId } };
+  return { name: "jobRuns", params: { jobId: job.id, projectId } };
 }
 </script>
 

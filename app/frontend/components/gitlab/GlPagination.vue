@@ -10,7 +10,7 @@
 import { computed } from "vue";
 import { iconHref } from "~/utils/icons.js";
 
-const props = defineProps({
+const { labelNav, labelNextPage, labelPrevPage, modelValue, pages, perPage, are, series, totalItems } = defineProps({
   /** aria-label for the nav element. */
   labelNav: { default: "Pagination", type: String },
   /** aria-label for next page button. */
@@ -36,9 +36,9 @@ const props = defineProps({
 const emit = defineEmits(["update:modelValue", "previous", "next"]);
 
 const totalPages = computed(() => {
-  if (props.pages != null) return props.pages;
-  if (props.totalItems > 0 && props.perPage > 0) {
-    return Math.ceil(props.totalItems / props.perPage);
+  if (pages != null) return pages;
+  if (totalItems > 0 && perPage > 0) {
+    return Math.ceil(totalItems / perPage);
   }
   return 1;
 });
@@ -48,8 +48,8 @@ const totalPages = computed(() => {
  *   type: 'page' | 'current' | 'gap'
  */
 const normalisedSeries = computed(() => {
-  if (props.series) {
-    return props.series.map((item) => {
+  if (series) {
+    return series.map((item) => {
       if (item === "gap") return { type: "gap" };
       if (typeof item === "string") return { label: item, page: Number(item), type: "current" };
       return { label: String(item), page: item, type: "page" };
@@ -57,7 +57,7 @@ const normalisedSeries = computed(() => {
   }
 
   const pages = totalPages.value;
-  const current = props.modelValue;
+  const current = modelValue;
   const items = [];
   for (let p = 1; p <= pages; p++) {
     if (p === current) {
@@ -69,11 +69,11 @@ const normalisedSeries = computed(() => {
   return items;
 });
 
-const prevPage = computed(() => (props.modelValue > 1 ? props.modelValue - 1 : null));
-const nextPage = computed(() => (props.modelValue < totalPages.value ? props.modelValue + 1 : null));
+const prevPage = computed(() => (modelValue > 1 ? modelValue - 1 : null));
+const nextPage = computed(() => (modelValue < totalPages.value ? modelValue + 1 : null));
 
 function goTo(page) {
-  if (page !== props.modelValue) {
+  if (page !== modelValue) {
     emit("update:modelValue", page);
   }
 }

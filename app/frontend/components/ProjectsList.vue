@@ -10,7 +10,7 @@ import ProjectCard from "~/components/ProjectCard.vue";
 import { useProjectActions } from "~/composables/useProjectActions";
 import { fetch } from "~/utils/api.js";
 
-const props = defineProps({
+const { error, isAdmin, loading, pagination, projects } = defineProps({
   error: {
     default: null,
     type: String
@@ -35,10 +35,10 @@ const props = defineProps({
 
 const emit = defineEmits(["dismiss-error", "paginate", "delete-request", "sync-done"]);
 const syncAlert = shallowRef(null);
-const localProjects = shallowRef(props.projects.map((p) => ({ ...p })));
+const localProjects = shallowRef(projects.map((p) => ({ ...p })));
 
 watch(
-  () => props.projects,
+  () => projects,
   (newProjects) => {
     localProjects.value = newProjects.map((p) => ({ ...p }));
   }

@@ -44,7 +44,7 @@ const SIZE_CLASSES = {
 
 const FOCUSABLE_SELECTOR = 'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
 
-const props = defineProps({
+const { actionCancel, actionPrimary, dismissLabel, modalId, modelValue, size, title, visible } = defineProps({
   /**
    * Cancel action button config.
    * Shape: { text: String, attributes?: Object }
@@ -72,10 +72,10 @@ const props = defineProps({
 const emit = defineEmits(["change", "update:modelValue", "primary", "canceled"]);
 
 // modelValue takes precedence over visible when explicitly provided
-const isVisible = computed(() => (props.modelValue !== undefined ? props.modelValue : props.visible));
+const isVisible = computed(() => (modelValue !== undefined ? modelValue : visible));
 
-const sizeClass = computed(() => SIZE_CLASSES[props.size] ?? SIZE_CLASSES.md);
-const titleId = computed(() => `${props.modalId}-title`);
+const sizeClass = computed(() => SIZE_CLASSES[size] ?? SIZE_CLASSES.md);
+const titleId = computed(() => `${modalId}-title`);
 
 const dialogRef = ref(null);
 const previouslyFocusedElement = ref(null);
@@ -88,22 +88,22 @@ function resolveButtonClasses(action, fallbackVariant, fallbackCategory) {
   return variantMap[category] ?? variantMap.primary;
 }
 
-const primaryClasses = computed(() => resolveButtonClasses(props.actionPrimary, "confirm", "primary"));
-const cancelClasses = computed(() => resolveButtonClasses(props.actionCancel, "default", "primary"));
+const primaryClasses = computed(() => resolveButtonClasses(actionPrimary, "confirm", "primary"));
+const cancelClasses = computed(() => resolveButtonClasses(actionCancel, "default", "primary"));
 
-const primaryDisabled = computed(() => props.actionPrimary?.attributes?.disabled === true);
-const primaryLoading = computed(() => props.actionPrimary?.attributes?.loading === true);
+const primaryDisabled = computed(() => actionPrimary?.attributes?.disabled === true);
+const primaryLoading = computed(() => actionPrimary?.attributes?.loading === true);
 const primaryText = computed(() => {
-  if (primaryLoading.value && props.actionPrimary?.attributes?.loadingText) {
-    return props.actionPrimary.attributes.loadingText;
+  if (primaryLoading.value && actionPrimary?.attributes?.loadingText) {
+    return actionPrimary.attributes.loadingText;
   }
-  return props.actionPrimary?.text ?? "";
+  return actionPrimary?.text ?? "";
 });
 
 // Forward non-internal attributes (id, data-testid, etc.) to the primary button element
 const INTERNAL_ATTRS = new Set(["variant", "category", "disabled", "loading", "loadingText"]);
 const primaryPassthroughAttrs = computed(() => {
-  const attrs = props.actionPrimary?.attributes;
+  const attrs = actionPrimary?.attributes;
   if (!attrs) return {};
   const result = {};
   for (const [key, val] of Object.entries(attrs)) {
@@ -142,6 +142,28 @@ function onBackdropClick() {
   close();
 }
 
+function moveFocus(event, target) {
+  event.preventDefault();
+  target.focus();
+}
+
+function trapTabFocus(event) {
+  const focusable = getFocusableElements();
+  if (focusable.length === 0) {
+    event.preventDefault();
+    return;
+  }
+
+  const [first] = focusable;
+  const [last] = focusable.slice(-1);
+
+  if (event.shiftKey && document.activeElement === first) {
+    moveFocus(event, last);
+  } else if (!event.shiftKey && document.activeElement === last) {
+    moveFocus(event, first);
+  }
+}
+
 function onKeydown(event) {
   if (!isVisible.value) return;
 
@@ -150,24 +172,7 @@ function onKeydown(event) {
     return;
   }
 
-  if (event.key === "Tab") {
-    const focusable = getFocusableElements();
-    if (focusable.length === 0) {
-      event.preventDefault();
-      return;
-    }
-
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  }
+  if (event.key === "Tab") trapTabFocus(event);
 }
 
 watch(isVisible, async (nowVisible) => {

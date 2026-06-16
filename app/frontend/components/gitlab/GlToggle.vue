@@ -12,7 +12,7 @@
  *
  * Emits `update:modelValue` with the new Boolean on click.
  */
-const props = defineProps({
+const { disabled, help, isLoading, label, labelPosition, modelValue } = defineProps({
   disabled: { default: false, type: Boolean },
   help: { default: null, type: String },
   isLoading: { default: false, type: Boolean },
@@ -24,8 +24,8 @@ const props = defineProps({
 const emit = defineEmits(["update:modelValue"]);
 
 function toggle() {
-  if (!props.disabled && !props.isLoading) {
-    emit("update:modelValue", !props.modelValue);
+  if (!disabled && !isLoading) {
+    emit("update:modelValue", !modelValue);
   }
 }
 </script>

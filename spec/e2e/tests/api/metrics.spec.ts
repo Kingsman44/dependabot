@@ -11,19 +11,19 @@ import * as allure from "allure-js-commons";
 const test = base.extend<{ user: User; projectName: string; wiremock: Wiremock; metricsResponse: string }>({
   metricsResponse: async ({ request, projectName, user }, use) => {
     await request.post("/api/v2/projects", {
-      headers: user.authHeader,
-      data: { name: projectName }
+      data: { name: projectName },
+      headers: user.authHeader
     });
     const response = await request.get("/metrics", {
-      headers: user.authHeader,
-      data: { name: projectName }
+      data: { name: projectName },
+      headers: user.authHeader
     });
 
     expectResponseOk(response);
     await use(await response.text());
   },
   projectName: async ({}, use) => {
-    const projectName = randomstring.generate({ length: 10, charset: "alphabetic" });
+    const projectName = randomstring.generate({ charset: "alphabetic", length: 10 });
     await allure.parameter("projectName", projectName, { excluded: true });
     await use(projectName);
   },
@@ -50,19 +50,31 @@ const test = base.extend<{ user: User; projectName: string; wiremock: Wiremock; 
 });
 
 test("returns vulnerability metrics", async ({ projectName, metricsResponse }) => {
-  const gaugeRegexp = (type: string, severity: string, project: string, status = "opened") => {
+  const gaugeRegexp = ({
+    type,
+    severity,
+    project,
+    status = "opened"
+  }: {
+    project: string;
+    severity: string;
+    status?: string;
+    type: string;
+  }) => {
     return new RegExp(
       `vulnerabilities_${type}_count{severity="${severity}",project="${project}",status="${status}"} \\d+`
     );
   };
 
   ["low", "moderate", "high", "critical"].forEach((severity) => {
-    expect(metricsResponse).toMatch(gaugeRegexp("issue", severity, "all"));
-    expect(metricsResponse).toMatch(gaugeRegexp("issue", severity, projectName));
-    expect(metricsResponse).toMatch(gaugeRegexp("merge_request", severity, "all"));
-    expect(metricsResponse).toMatch(gaugeRegexp("merge_request", severity, projectName));
-    expect(metricsResponse).toMatch(gaugeRegexp("merge_request", severity, "all", "merged"));
-    expect(metricsResponse).toMatch(gaugeRegexp("merge_request", severity, projectName, "merged"));
+    expect(metricsResponse).toMatch(gaugeRegexp({ type: "issue", severity, project: "all" }));
+    expect(metricsResponse).toMatch(gaugeRegexp({ type: "issue", severity, project: projectName }));
+    expect(metricsResponse).toMatch(gaugeRegexp({ type: "merge_request", severity, project: "all" }));
+    expect(metricsResponse).toMatch(gaugeRegexp({ type: "merge_request", severity, project: projectName }));
+    expect(metricsResponse).toMatch(gaugeRegexp({ type: "merge_request", severity, project: "all", status: "merged" }));
+    expect(metricsResponse).toMatch(
+      gaugeRegexp({ type: "merge_request", severity, project: projectName, status: "merged" })
+    );
   });
 });
 

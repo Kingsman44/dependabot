@@ -22,69 +22,81 @@ import { jobs as jobsApi } from "~/api";
  *   clearError: Function
  * }}
  */
-export function useJobRuns(jobId) {
-  const _runs = shallowRef(null);
-  const _loading = shallowRef(false);
-  const _error = shallowRef(null);
-  const _cursorStack = shallowRef([]);
-  const _currentCursor = shallowRef(null);
-  const _pagination = shallowRef({ endCursor: null, hasNextPage: false });
+function useJobRuns(jobId) {
+  const state = createJobRunsState();
 
   async function fetchRuns(cursor) {
-    _loading.value = true;
-    _error.value = null;
+    state.loading.value = true;
+    state.error.value = null;
 
     try {
-      const params = cursor ? { id: jobId, query: { page: cursor } } : { id: jobId };
-      const result = await jobsApi.runs({ params });
-      _runs.value = result.runs;
-      _currentCursor.value = cursor ?? null;
-      _pagination.value = {
-        endCursor: result.pagination?.endCursor ?? null,
-        hasNextPage: result.pagination?.hasNextPage ?? false
-      };
+      const result = await jobsApi.runs({ params: buildFetchParams(jobId, cursor) });
+      updateRunsState(state, result, cursor);
     } catch (err) {
-      _error.value = err.message || "Oops, something went wrong!";
+      state.error.value = err.message || "Oops, something went wrong!";
     } finally {
-      _loading.value = false;
+      state.loading.value = false;
     }
   }
 
   async function goNext() {
-    const cursor = _pagination.value.endCursor;
+    const cursor = state.pagination.value.endCursor;
     if (!cursor) return;
 
-    _cursorStack.value = [..._cursorStack.value, _currentCursor.value];
+    state.cursorStack.value = [...state.cursorStack.value, state.currentCursor.value];
     await fetchRuns(cursor);
   }
 
   async function goPrev() {
-    if (_cursorStack.value.length === 0) return;
+    if (state.cursorStack.value.length === 0) return;
 
-    const stack = [..._cursorStack.value];
+    const stack = [...state.cursorStack.value];
     const previousCursor = stack.pop();
-    _cursorStack.value = stack;
+    state.cursorStack.value = stack;
     await fetchRuns(previousCursor);
   }
 
   function clearError() {
-    _error.value = null;
+    state.error.value = null;
   }
 
-  const hasPreviousPage = computed(() => _cursorStack.value.length > 0);
-  const hasNextPage = computed(() => _pagination.value.hasNextPage);
-  const endCursor = computed(() => _pagination.value.endCursor);
+  return readonlyJobRunsState(state, { clearError, fetchRuns, goNext, goPrev });
+}
 
+function createJobRunsState() {
   return {
-    clearError,
-    endCursor,
-    error: readonly(_error),
-    fetchRuns,
-    goNext,
-    goPrev,
-    hasNextPage,
-    hasPreviousPage,
-    loading: readonly(_loading),
-    runs: readonly(_runs)
+    currentCursor: shallowRef(null),
+    cursorStack: shallowRef([]),
+    error: shallowRef(null),
+    loading: shallowRef(false),
+    pagination: shallowRef({ endCursor: null, hasNextPage: false }),
+    runs: shallowRef(null)
   };
 }
+
+function buildFetchParams(jobId, cursor) {
+  return cursor ? { id: jobId, query: { page: cursor } } : { id: jobId };
+}
+
+function updateRunsState(state, result, cursor) {
+  state.runs.value = result.runs;
+  state.currentCursor.value = cursor ?? null;
+  state.pagination.value = {
+    endCursor: result.pagination?.endCursor ?? null,
+    hasNextPage: result.pagination?.hasNextPage ?? false
+  };
+}
+
+function readonlyJobRunsState(state, actions) {
+  return {
+    ...actions,
+    endCursor: computed(() => state.pagination.value.endCursor),
+    error: readonly(state.error),
+    hasNextPage: computed(() => state.pagination.value.hasNextPage),
+    hasPreviousPage: computed(() => state.cursorStack.value.length > 0),
+    loading: readonly(state.loading),
+    runs: readonly(state.runs)
+  };
+}
+
+export { useJobRuns };

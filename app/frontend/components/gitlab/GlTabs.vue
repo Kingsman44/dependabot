@@ -14,7 +14,7 @@
  *
  * Emits `update:modelValue` with the new index on tab click.
  */
-const props = defineProps({
+const { contentClass, justified, modelValue, tabs } = defineProps({
   contentClass: {
     default: null,
     type: String

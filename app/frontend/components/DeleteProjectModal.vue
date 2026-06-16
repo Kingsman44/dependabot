@@ -6,7 +6,7 @@ import GlAlert from "~/components/gitlab/GlAlert.vue";
 import GlModal from "~/components/gitlab/GlModal.vue";
 import { fetch } from "~/utils/api";
 
-const props = defineProps({
+const { projectId, projectName } = defineProps({
   projectId: {
     required: true,
     type: [String, Number]
@@ -39,7 +39,7 @@ async function onPrimary(event) {
   alert.value = null;
 
   await fetch({
-    alert: alert,
+    alert,
     apiMethod: projectsApi.destroy,
     onError: () => {
       submitting.value = false;
@@ -48,7 +48,7 @@ async function onPrimary(event) {
       alert.value = { message: data.message, type: data.type };
       if (data.type === "success") emit("done");
     },
-    requestArgs: { params: { id: props.projectId } }
+    requestArgs: { params: { id: projectId } }
   });
 }
 </script>
