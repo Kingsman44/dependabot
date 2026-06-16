@@ -3,57 +3,57 @@ import { computed } from "vue";
 import { iconHref } from "~/utils/icons.js";
 
 const STYLES = {
-  success: {
-    container:
-      "border-[var(--gl-feedback-success-border-color)] bg-[var(--gl-feedback-success-background-color)] text-[var(--gl-feedback-success-text-color)]",
-    icon: "check-circle",
-    iconClass: "text-[var(--gl-feedback-success-icon-color)]",
-    button: "text-[var(--gl-feedback-success-icon-color)] hover:text-[var(--gl-feedback-success-text-color)]"
-  },
   danger: {
+    button: "text-[var(--gl-feedback-danger-icon-color)] hover:text-[var(--gl-feedback-danger-text-color)]",
     container:
       "border-[var(--gl-feedback-danger-border-color)] bg-[var(--gl-feedback-danger-background-color)] text-[var(--gl-feedback-danger-text-color)]",
     icon: "error",
-    iconClass: "text-[var(--gl-feedback-danger-icon-color)]",
-    button: "text-[var(--gl-feedback-danger-icon-color)] hover:text-[var(--gl-feedback-danger-text-color)]"
-  },
-  warning: {
-    container:
-      "border-[var(--gl-feedback-warning-border-color)] bg-[var(--gl-feedback-warning-background-color)] text-[var(--gl-feedback-warning-text-color)]",
-    icon: "warning",
-    iconClass: "text-[var(--gl-feedback-warning-icon-color)]",
-    button: "text-[var(--gl-feedback-warning-icon-color)] hover:text-[var(--gl-feedback-warning-text-color)]"
+    iconClass: "text-[var(--gl-feedback-danger-icon-color)]"
   },
   info: {
+    button: "text-[var(--gl-feedback-info-icon-color)] hover:text-[var(--gl-feedback-info-text-color)]",
     container:
       "border-[var(--gl-feedback-info-border-color)] bg-[var(--gl-feedback-info-background-color)] text-[var(--gl-feedback-info-text-color)]",
     icon: "information-o",
-    iconClass: "text-[var(--gl-feedback-info-icon-color)]",
-    button: "text-[var(--gl-feedback-info-icon-color)] hover:text-[var(--gl-feedback-info-text-color)]"
+    iconClass: "text-[var(--gl-feedback-info-icon-color)]"
+  },
+  success: {
+    button: "text-[var(--gl-feedback-success-icon-color)] hover:text-[var(--gl-feedback-success-text-color)]",
+    container:
+      "border-[var(--gl-feedback-success-border-color)] bg-[var(--gl-feedback-success-background-color)] text-[var(--gl-feedback-success-text-color)]",
+    icon: "check-circle",
+    iconClass: "text-[var(--gl-feedback-success-icon-color)]"
   },
   tip: {
+    button: "text-[var(--gl-feedback-neutral-icon-color)] hover:text-[var(--gl-feedback-neutral-text-color)]",
     container:
       "border-[var(--gl-feedback-neutral-border-color)] bg-[var(--gl-feedback-neutral-background-color)] text-[var(--gl-feedback-neutral-text-color)]",
     icon: "bulb",
-    iconClass: "text-[var(--gl-feedback-neutral-icon-color)]",
-    button: "text-[var(--gl-feedback-neutral-icon-color)] hover:text-[var(--gl-feedback-neutral-text-color)]"
+    iconClass: "text-[var(--gl-feedback-neutral-icon-color)]"
+  },
+  warning: {
+    button: "text-[var(--gl-feedback-warning-icon-color)] hover:text-[var(--gl-feedback-warning-text-color)]",
+    container:
+      "border-[var(--gl-feedback-warning-border-color)] bg-[var(--gl-feedback-warning-background-color)] text-[var(--gl-feedback-warning-text-color)]",
+    icon: "warning",
+    iconClass: "text-[var(--gl-feedback-warning-icon-color)]"
   }
 };
 
-const props = defineProps({
+const { dismissLabel, dismissible, title, variant } = defineProps({
+  dismissLabel: { default: "Dismiss", type: String },
+  dismissible: { default: true, type: Boolean },
+  title: { default: null, type: String },
   variant: {
-    type: String,
     default: "info",
+    type: String,
     validator: (v) => ["info", "warning", "danger", "success", "tip"].includes(v)
-  },
-  title: { type: String, default: null },
-  dismissible: { type: Boolean, default: true },
-  dismissLabel: { type: String, default: "Dismiss" }
+  }
 });
 
 const emit = defineEmits(["dismiss"]);
 
-const style = computed(() => STYLES[props.variant] ?? STYLES.info);
+const style = computed(() => STYLES[variant] ?? STYLES.info);
 </script>
 
 <template>

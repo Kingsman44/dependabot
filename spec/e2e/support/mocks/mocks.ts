@@ -40,11 +40,10 @@ export const mocks = {
       definitions.push({ name: "raw_codeowners" }, { name: "user", params: { username: "codeowner_user" } });
     }
 
-    return { projectName, definitions };
+    return { definitions, projectName };
   },
   updateDependencies: (projectName: string) => {
     return {
-      projectName,
       definitions: [
         { name: "create_branch" },
         { name: "commits" },
@@ -53,7 +52,8 @@ export const mocks = {
         { name: "no_branch", params: { dependency: "faker" } },
         { name: "create_commits", params: { dependency: "faker" } },
         { name: "create_mr", params: { dependency: "faker", iid: 1 } }
-      ]
+      ],
+      projectName
     };
   }
 };

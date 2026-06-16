@@ -1,3 +1,4 @@
+/// <reference types="node" />
 import { readFileSync, writeFileSync } from "fs";
 
 import { dereference } from "@readme/openapi-parser";
@@ -35,37 +36,50 @@ const collapsedSection = (title: string, content: string) => {
 };
 
 const getParameters = (parameters: any[]) => {
-  return parameters
-    .map((parameter) => {
-      return parameter.schema
-        ? Object.entries(parameter.schema.properties as Record<string, any>).map(([name, props]) => {
-            return {
-              name,
-              in: parameter.in,
-              type: props.type,
-              required: parameter.schema.required?.includes(name),
-              description: props.description
-            };
-          })
-        : [parameter];
-    })
-    .flat();
+  return parameters.flatMap((parameter) => {
+    return parameter.schema
+      ? Object.entries(parameter.schema.properties as Record<string, any>).map(([name, props]) => {
+          return {
+            description: props.description,
+            in: parameter.in,
+            name,
+            required: parameter.schema.required?.includes(name),
+            type: props.type
+          };
+        })
+      : [parameter];
+  });
 };
+
+interface Operation {
+  description?: string;
+  parameters?: any[];
+  requestBody?: any;
+  responses: Record<string, any>;
+  summary: string;
+  tags: string[];
+}
 
 const apiMethods = ["get", "post", "put", "delete", "patch"];
 const docsFile = "tmp/api_swagger_doc.json";
-const api = await dereference(JSON.parse(readFileSync(docsFile, "utf-8")));
+const api = (await dereference(JSON.parse(readFileSync(docsFile, "utf-8")))) as {
+  paths: Record<string, Record<string, Operation>>;
+};
 
-const v2Paths = Object.entries(api.paths as object).reduce((acc, [path, entry]) => {
-  if (!path.includes("/v2/")) return acc;
+const v2Paths = Object.entries(api.paths).reduce<Record<string, Record<string, Record<string, Operation>>>>(
+  (acc, [path, entry]) => {
+    if (!path.includes("/v2/")) return acc;
 
-  const tag = entry[Object.keys(entry)[0]].tags[0];
+    const [method] = Object.keys(entry);
+    const [tag] = entry[method].tags;
 
-  if (!acc[tag]) acc[tag] = {};
-  acc[tag][path] = entry;
+    if (!acc[tag]) acc[tag] = {};
+    acc[tag][path] = entry;
 
-  return acc;
-}, {});
+    return acc;
+  },
+  {}
+);
 
 const apiDocMarkdown = Object.entries(v2Paths)
   .reduce((acc, [type, paths]) => {

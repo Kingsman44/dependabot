@@ -320,6 +320,7 @@ include:
   stage: static analysis
   extends: .node_runner
   script:
+    - npm run fmt:check
     - npm run lint --color .
 
 .gitlab_sast:

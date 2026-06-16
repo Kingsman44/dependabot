@@ -5,16 +5,16 @@ import GlIcon from "~/components/gitlab/GlIcon.vue";
 import { runLabel } from "~/utils/runLabel";
 
 const STATUS_ICONS = {
-  success: { name: "status-success", color: "var(--gl-status-success-icon-color)" },
-  failed: { name: "status-failed", color: "var(--gl-status-danger-icon-color)" },
-  running: { name: "status-running", color: "var(--gl-status-info-icon-color)" },
-  warning: { name: "status-alert", color: "var(--gl-status-warning-icon-color)" }
+  failed: { color: "var(--gl-status-danger-icon-color)", name: "status-failed" },
+  running: { color: "var(--gl-status-info-icon-color)", name: "status-running" },
+  success: { color: "var(--gl-status-success-icon-color)", name: "status-success" },
+  warning: { color: "var(--gl-status-warning-icon-color)", name: "status-alert" }
 };
 
 defineProps({
-  run: { type: Object, required: true },
-  projectId: { type: [String, Number], required: true },
-  jobId: { type: [String, Number], required: true }
+  jobId: { required: true, type: [String, Number] },
+  projectId: { required: true, type: [String, Number] },
+  run: { required: true, type: Object }
 });
 
 function statusIcon(status) {
@@ -24,8 +24,8 @@ function statusIcon(status) {
 function mergeRequestDropdownItems(mergeRequests) {
   return [
     {
-      name: "Affected merge requests",
-      items: mergeRequests.map((mr) => ({ text: `#${mr.iid}`, href: mr.webUrl }))
+      items: mergeRequests.map((mr) => ({ text: `#${mr.iid}`, href: mr.webUrl })),
+      name: "Affected merge requests"
     }
   ];
 }
