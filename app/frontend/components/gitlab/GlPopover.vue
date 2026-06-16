@@ -20,48 +20,60 @@
  *
  * A future swap to the native @gitlab/ui GlPopover requires only changing the import path.
  */
-import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { iconHref } from "~/utils/icons.js";
 
 const ARROW_SIZE = 8;
 
-const props = defineProps({
-  target: { type: [String, Object], default: null },
-  triggers: { type: String, default: "hover focus" },
-  title: { type: String, default: "" },
-  content: { type: String, default: "" },
-  placement: { type: String, default: "top" },
-  showCloseButton: { type: Boolean, default: false },
-  cssClasses: { type: [Array, String, Object], default: "" },
-  disabled: { type: Boolean, default: false },
-  delay: { type: [Number, Object], default: () => ({ show: 200, hide: 100 }) },
-  boundary: { type: String, default: "scrollParent" },
-  boundaryPadding: { type: [Number, String], default: 5 }
+const {
+  boundary,
+  boundaryPadding,
+  content,
+  cssClasses,
+  delay,
+  disabled,
+  placement,
+  showCloseButton,
+  target,
+  title,
+  triggers
+} = defineProps({
+  boundary: { default: "scrollParent", type: String },
+  boundaryPadding: { default: 5, type: [Number, String] },
+  content: { default: "", type: String },
+  cssClasses: { default: "", type: [Array, String, Object] },
+  delay: { default: () => ({ hide: 100, show: 200 }), type: [Number, Object] },
+  disabled: { default: false, type: Boolean },
+  placement: { default: "top", type: String },
+  showCloseButton: { default: false, type: Boolean },
+  target: { default: null, type: [String, Object] },
+  title: { default: "", type: String },
+  triggers: { default: "hover focus", type: String }
 });
 
 const emit = defineEmits(["show", "shown", "hide", "hidden", "close-button-clicked"]);
 
 const isVisible = ref(false);
 const popoverRef = ref(null);
-const position = ref({ top: 0, left: 0 });
+const position = ref({ left: 0, top: 0 });
 
 let showTimeout = null;
 let hideTimeout = null;
 let targetEl = null;
 
-const showDelay = computed(() => (typeof props.delay === "number" ? props.delay : (props.delay?.show ?? 200)));
-const hideDelay = computed(() => (typeof props.delay === "number" ? props.delay : (props.delay?.hide ?? 100)));
+const showDelay = computed(() => (typeof delay === "number" ? delay : (delay?.show ?? 200)));
+const hideDelay = computed(() => (typeof delay === "number" ? delay : (delay?.hide ?? 100)));
 
-const triggerSet = computed(() => new Set(props.triggers.split(/\s+/).filter(Boolean)));
+const triggerSet = computed(() => new Set(triggers.split(/\s+/).filter(Boolean)));
 
-const hasTitle = computed(() => !!props.title);
+const hasTitle = computed(() => Boolean(title));
 
 function resolveTarget() {
-  if (!props.target) return null;
-  if (typeof props.target === "string") {
-    return document.getElementById(props.target);
+  if (!target) return null;
+  if (typeof target === "string") {
+    return document.getElementById(target);
   }
-  return props.target.$el ?? props.target;
+  return target.$el ?? target;
 }
 
 function updatePosition() {
@@ -73,7 +85,7 @@ function updatePosition() {
   let top = 0;
   let left = 0;
 
-  switch (props.placement) {
+  switch (placement) {
     case "bottom":
       top = targetRect.bottom + window.scrollY + ARROW_SIZE;
       left = targetRect.left + window.scrollX + targetRect.width / 2 - popoverRect.width / 2;
@@ -92,19 +104,18 @@ function updatePosition() {
       break;
   }
 
-  position.value = { top, left };
+  position.value = { left, top };
 }
 
 function scheduleShow() {
-  if (props.disabled) return;
+  if (disabled) return;
   clearTimeout(hideTimeout);
-  showTimeout = setTimeout(() => {
+  showTimeout = setTimeout(async () => {
     emit("show");
     isVisible.value = true;
-    nextTick(() => {
-      updatePosition();
-      emit("shown");
-    });
+    await nextTick();
+    updatePosition();
+    emit("shown");
   }, showDelay.value);
 }
 
@@ -170,7 +181,7 @@ function toggleOnClick() {
 }
 
 watch(
-  () => props.target,
+  () => target,
   () => {
     unbindTargetListeners();
     targetEl = resolveTarget();
@@ -179,7 +190,7 @@ watch(
 );
 
 watch(
-  () => props.disabled,
+  () => disabled,
   (disabled) => {
     if (disabled && isVisible.value) {
       isVisible.value = false;
@@ -200,8 +211,8 @@ onBeforeUnmount(() => {
 });
 
 defineExpose({
-  show: scheduleShow,
-  hide: scheduleHide
+  hide: scheduleHide,
+  show: scheduleShow
 });
 </script>
 

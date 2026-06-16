@@ -1,6 +1,10 @@
-import { Locator, Page, expect } from "@playwright/test";
+import * as playwright from "@playwright/test";
 
 import { defaultNamespace } from "../support/mocks/gogs";
+
+const { expect } = playwright;
+type Locator = playwright.Locator;
+type Page = playwright.Page;
 
 export class ProjectsPage {
   public readonly projectEntries: Locator;

@@ -1,14 +1,18 @@
 /* eslint-disable @typescript-eslint/naming-convention */
+/// <reference types="node" />
 import { writeFileSync } from "fs";
 import path from "path";
 
-import { APIRequestContext, request } from "@playwright/test";
+import * as playwright from "@playwright/test";
 import simpleGit from "simple-git";
 import tmp from "tmp";
 
 import { expectResponseOk } from "../util";
 
 import { gemFile, lockFile } from "./mocks";
+
+const { request } = playwright;
+type APIRequestContext = playwright.APIRequestContext;
 
 export const defaultNamespace = "root";
 
@@ -17,14 +21,14 @@ export class Gogs {
   readonly headers: { headers: Record<string, string> };
   readonly ci: boolean = process.env.CI === "true";
 
-  context: APIRequestContext;
+  context!: APIRequestContext;
 
   constructor() {
     this.baseUrl = process.env.MOCK_URL || "https://localhost";
     this.headers = {
       headers: {
-        "Content-Type": "application/json",
         Authorization: "token 149f5d3c282198a31d3e65a1fa4c1e19085d7930",
+        "Content-Type": "application/json",
         "X-Gogs-Event": "true"
       }
     };
@@ -49,8 +53,8 @@ export class Gogs {
     const response = await this.context.post("/api/v1/user/repos", {
       ...this.headers,
       data: JSON.stringify({
-        name: projectName.replace(`${defaultNamespace}/`, ""),
         auto_init: true,
+        name: projectName.replace(`${defaultNamespace}/`, ""),
         readme: "Default"
       })
     });
@@ -59,7 +63,10 @@ export class Gogs {
   }
 
   private async prepareGitRepo(projectName: string) {
-    const gitUrl = `https://root:root@${URL.parse(this.baseUrl).host}/${projectName}.git`;
+    const { host } = new URL(this.baseUrl);
+    if (!host) throw new Error(`Invalid Gogs base URL: ${this.baseUrl}`);
+
+    const gitUrl = `https://root:root@${host}/${projectName}.git`;
     const tmpDir = tmp.dirSync({ unsafeCleanup: true });
     const repoPath = path.join(tmpDir.name, projectName.replace(`${defaultNamespace}/`, ""));
 
