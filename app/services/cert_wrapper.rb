@@ -51,7 +51,6 @@ class CertWrapper < ApplicationService
     out, status = Open3.capture2e("update-ca-certificates")
     raise(CertSetupError, "Failed to install CA certificate: #{out}") unless status.success?
 
-    set_tool_cert_vars!
     log(:info, "  successfully installed CA certificate")
   end
 
@@ -71,16 +70,5 @@ class CertWrapper < ApplicationService
   # @return [String]
   def custom_ca_cert
     @custom_ca_cert ||= ENV["CUSTOM_CA_CERT"]
-  end
-
-  # Set tool specific ssl related variables
-  #
-  # @return [void]
-  def set_tool_cert_vars!
-    # Point node to custom CA bundle
-    ENV["NODE_EXTRA_CA_CERTS"] = CA_CERT_BUNDLE
-    # Set system CA bundle for tools that may rely on it and don't read system certs by default (like uv)
-    # Only set if not already set to avoid overwriting any custom path set by the user
-    ENV["SSL_CERT_FILE"] ||= SYSTEM_CA_BUNDLE
   end
 end
