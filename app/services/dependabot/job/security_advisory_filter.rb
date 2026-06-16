@@ -71,8 +71,8 @@ module Dependabot
         @dependencies_by_name = snapshot.dependencies.group_by { |dependency| normalized(dependency.name) }
       ensure
         log(:debug, "Resetting repository contents after dependency parse")
-        out = run_shell_cmd(["git", "-C", repo_contents_path, "reset", "--hard"])
-        out += run_shell_cmd(["git", "-C", repo_contents_path, "clean", "-fdx"])
+        out = run_shell_cmd(["git", "-C", repo_contents_path, "reset", "--hard"], stream_output: false)
+        out += run_shell_cmd(["git", "-C", repo_contents_path, "clean", "-fdx"], stream_output: false)
         log(:debug, out.join.strip) if out.any?
       end
 
