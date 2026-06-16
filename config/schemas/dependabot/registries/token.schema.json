@@ -13,6 +13,9 @@
     },
     "replaces-base": {
       "type": "boolean"
+    },
+    "scope": {
+      "type": "string"
     }
   },
   "required": [
