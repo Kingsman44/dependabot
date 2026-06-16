@@ -3,6 +3,8 @@
 module Updater
   # Enqueue a security-only run for vulnerable dependencies skipped by normal allow rules.
   class SecurityBackfillScheduler < ApplicationService
+    include DependencyNameNormalizer
+
     # @param [Update::Job] update_job
     def initialize(update_job:)
       @update_job = update_job
@@ -11,6 +13,7 @@ module Updater
     # @return [void]
     def call
       return log(:warn, "Skipping security update run because dependency snapshot is empty") if dependencies.empty?
+      return log(:info, "Ecosystem does not support security updates, skipping!") if advisory_ecosystem.blank?
       return log(:info, "No vulnerable dependencies found, skipping!") if target_dependency_names.empty?
 
       enqueue_backfill
@@ -147,10 +150,7 @@ module Updater
     # @param name [String]
     # @return [String]
     def normalized(name)
-      normalized_name = name.to_s.downcase
-      return normalized_name unless advisory_ecosystem == "PIP"
-
-      normalized_name.sub(/\[.*\]\z/, "")
+      normalize(name, update_job.package_ecosystem)
     end
   end
 end
