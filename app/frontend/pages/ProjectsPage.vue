@@ -1,5 +1,5 @@
 <script setup>
-import { shallowRef, computed, watch, inject, onMounted } from "vue";
+import { computed, inject, onMounted, shallowRef, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useProjects } from "~/composables/useProjects";
 import PageShell from "~/components/PageShell.vue";
@@ -19,9 +19,9 @@ const TAB_DEFS = [
 ];
 
 const SORT_OPTIONS = [
-  { value: "name", text: "Name" },
-  { value: "created_at", text: "Created date" },
-  { value: "last_run_status", text: "Last status" }
+  { text: "Name", value: "name" },
+  { text: "Created date", value: "created_at" },
+  { text: "Last status", value: "last_run_status" }
 ];
 
 const isAdmin = inject("isAdmin", false);
@@ -131,12 +131,15 @@ function fetchAndUpdateUrl(params = {}, { push = false } = {}) {
   }
 }
 
+async function fetchInactiveCount() {
+  const inactiveCount = await fetchCount({ active: false });
+  tabCounts.value = { ...tabCounts.value, inactive: inactiveCount };
+}
+
 // On mount, fetch only the inactive count — the active count comes from the
 // main fetchProjects call (via the pagination watcher above).
 onMounted(() => {
-  fetchCount({ active: false }).then((inactiveCount) => {
-    tabCounts.value = { ...tabCounts.value, inactive: inactiveCount };
-  });
+  fetchInactiveCount();
 
   // Initial fetch based on URL state
   fetchAndUpdateUrl({ page: Number(route.query.page) || 1 });

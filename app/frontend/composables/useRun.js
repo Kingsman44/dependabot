@@ -1,4 +1,4 @@
-import { shallowRef, readonly } from "vue";
+import { readonly, shallowRef } from "vue";
 
 import { runs as runsApi } from "~/api";
 
@@ -37,10 +37,10 @@ export function useRun(runId) {
   }
 
   return {
-    run: readonly(_run),
-    loading: readonly(_loading),
+    clearError,
     error: readonly(_error),
     fetchRun,
-    clearError
+    loading: readonly(_loading),
+    run: readonly(_run)
   };
 }
