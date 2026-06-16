@@ -3,44 +3,44 @@ import { RouterLink } from "vue-router";
 import GlDisclosureDropdown from "~/components/gitlab/GlDisclosureDropdown.vue";
 import GlIcon from "~/components/gitlab/GlIcon.vue";
 import GlToggle from "~/components/gitlab/GlToggle.vue";
-import { iconHref, fileIconHref } from "~/utils/icons.js";
+import { fileIconHref, iconHref } from "~/utils/icons.js";
 
 const STATUS_ICONS = {
-  success: { name: "status-success", color: "var(--gl-status-success-icon-color)" },
-  failed: { name: "status-failed", color: "var(--gl-status-danger-icon-color)" },
-  running: { name: "status-running", color: "var(--gl-status-info-icon-color)" },
-  warning: { name: "status-alert", color: "var(--gl-status-warning-icon-color)" },
-  never: { name: "status-neutral", color: "var(--gl-status-neutral-icon-color)" }
+  failed: { color: "var(--gl-status-danger-icon-color)", name: "status-failed" },
+  never: { color: "var(--gl-status-neutral-icon-color)", name: "status-neutral" },
+  running: { color: "var(--gl-status-info-icon-color)", name: "status-running" },
+  success: { color: "var(--gl-status-success-icon-color)", name: "status-success" },
+  warning: { color: "var(--gl-status-warning-icon-color)", name: "status-alert" }
 };
 
 const ECOSYSTEM_ICONS = {
-  bundler: "ruby",
-  npm: "npm",
+  bazel: "file",
   bun: "javascript",
-  gomod: "go",
-  gradle: "gradle",
-  maven: "java",
-  nuget: "csharp",
-  pip: "python",
-  conda: "python",
-  uv: "python",
+  bundler: "ruby",
   cargo: "rust",
-  mix: "elixir",
-  swift: "swift",
+  composer: "json",
+  conda: "python",
+  devcontainers: "docker",
   docker: "docker",
   "docker-compose": "docker",
-  devcontainers: "docker",
-  terraform: "terraform",
+  "dotnet-sdk": "csharp",
   elm: "elm",
   gitsubmodule: "git",
-  "dotnet-sdk": "csharp",
-  composer: "json",
+  gomod: "go",
+  gradle: "gradle",
+  julia: "julia",
+  maven: "java",
+  mix: "elixir",
+  nix: "nix",
+  npm: "npm",
+  nuget: "csharp",
   opentofu: "terraform",
+  pip: "python",
   "pre-commit": "file",
   "rust-toolchain": "rust",
-  bazel: "file",
-  julia: "julia",
-  nix: "nix",
+  swift: "swift",
+  terraform: "terraform",
+  uv: "python",
   vcpkg: "cpp"
 };
 
@@ -48,13 +48,13 @@ function statusIcon(status) {
   return STATUS_ICONS[status] ?? STATUS_ICONS.never;
 }
 
-const props = defineProps({
-  job: { type: Object, required: true },
-  isAdmin: { type: Boolean, default: false },
-  compact: { type: Boolean, default: false },
-  projectId: { type: [String, Number], default: null },
-  projectName: { type: String, default: null },
-  projectEnabled: { type: Boolean, default: true }
+const { compact, isAdmin, job, projectEnabled, projectId, projectName } = defineProps({
+  compact: { default: false, type: Boolean },
+  isAdmin: { default: false, type: Boolean },
+  job: { required: true, type: Object },
+  projectEnabled: { default: true, type: Boolean },
+  projectId: { default: null, type: [String, Number] },
+  projectName: { default: null, type: String }
 });
 
 const emit = defineEmits(["toggle", "execute"]);
@@ -62,8 +62,8 @@ const emit = defineEmits(["toggle", "execute"]);
 function dependencyFilesDropdownItems(job) {
   return [
     {
-      name: "Monitored dependency files",
-      items: (job.dependencyFiles ?? []).map((file) => ({ text: file }))
+      items: (job.dependencyFiles ?? []).map((file) => ({ text: file })),
+      name: "Monitored dependency files"
     }
   ];
 }
@@ -73,7 +73,7 @@ function ecosystemIcon(ecosystem) {
 }
 
 function runsRoute(job) {
-  return { name: "jobRuns", params: { projectId: props.projectId, jobId: job.id } };
+  return { name: "jobRuns", params: { jobId: job.id, projectId } };
 }
 </script>
 

@@ -7,10 +7,10 @@ import RunsPage from "~/pages/RunsPage.vue";
 
 const routes = [
   { path: "/", redirect: "/projects" },
-  { path: "/projects", name: "projects", component: ProjectsPage },
-  { path: "/projects/:projectId", name: "project", component: ProjectDetailPage, props: true },
-  { path: "/projects/:projectId/jobs/:jobId/runs", name: "jobRuns", component: JobRunsPage, props: true },
-  { path: "/projects/:projectId/jobs/:jobId/runs/:runId", name: "run", component: RunsPage, props: true }
+  { component: ProjectsPage, name: "projects", path: "/projects" },
+  { component: ProjectDetailPage, name: "project", path: "/projects/:projectId", props: true },
+  { component: JobRunsPage, name: "jobRuns", path: "/projects/:projectId/jobs/:jobId/runs", props: true },
+  { component: RunsPage, name: "run", path: "/projects/:projectId/jobs/:jobId/runs/:runId", props: true }
 ];
 
 export const router = createRouter({

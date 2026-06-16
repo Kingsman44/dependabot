@@ -1,8 +1,8 @@
 /* eslint-disable @typescript-eslint/naming-convention */
-import { APIRequestContext, APIResponse } from "@playwright/test";
+import type { APIRequestContext, APIResponse } from "@playwright/test";
 import randomstring from "randomstring";
 
-import { User } from "../types/user";
+import type { User } from "../types/user";
 import { adminUser } from "../adminUser";
 
 export class UserFabricator {
@@ -12,8 +12,8 @@ export class UserFabricator {
   constructor(request: APIRequestContext) {
     this._request = request;
     this._headers = {
-      "Content-Type": "application/json",
-      Authorization: `Basic ${btoa(`${adminUser.name}:${adminUser.password}`)}`
+      Authorization: `Basic ${btoa(`${adminUser.name}:${adminUser.password}`)}`,
+      "Content-Type": "application/json"
     };
   }
 
@@ -22,21 +22,21 @@ export class UserFabricator {
   }
 
   async create(role: "viewer" | "admin" = "admin"): Promise<User> {
-    const username = randomstring.generate({ length: 10, charset: "alphabetic" });
-    const password = randomstring.generate({ length: 10, charset: "alphabetic" });
+    const username = randomstring.generate({ charset: "alphabetic", length: 10 });
+    const password = randomstring.generate({ charset: "alphabetic", length: 10 });
 
     const response = await this._request.post("/api/v2/users", {
-      headers: this._headers,
-      data: { username, password, role }
+      data: { password, role, username },
+      headers: this._headers
     });
 
     this.errorIfNotOk(response);
 
     return {
+      authHeader: { Authorization: `Basic ${btoa(`${username}:${password}`)}` },
       name: username,
       password,
-      role,
-      authHeader: { Authorization: `Basic ${btoa(`${username}:${password}`)}` }
+      role
     };
   }
 

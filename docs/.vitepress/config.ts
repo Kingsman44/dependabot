@@ -9,11 +9,15 @@ import { imageDocs } from "./imageDocs";
 const ref = process.env.CI_COMMIT_TAG || "main";
 
 export default defineConfig({
-  title: "dependabot-gitlab",
-  description: "dependabot dependency updates with gitlab integration",
-  outDir: "../vitepress",
   base: process.env.DOCS_URL_BASE || "/dependabot/",
+  buildEnd: () => {
+    const source = resolve(__dirname, "../../config/schemas/dependabot/configuration.schema.json");
+    const target = resolve(__dirname, "../../vitepress/dependabot-gitlab-schema.json");
+    copyFileSync(source, target);
+  },
+  description: "dependabot dependency updates with gitlab integration",
   ignoreDeadLinks: "localhostLinks",
+  outDir: "../vitepress",
   themeConfig: {
     lastUpdated: {},
     // @ts-expect-error custom theme property used in markdown templates
@@ -124,9 +128,5 @@ export default defineConfig({
       }
     ]
   },
-  buildEnd: () => {
-    const source = resolve(__dirname, "../../config/schemas/dependabot/configuration.schema.json");
-    const target = resolve(__dirname, "../../vitepress/dependabot-gitlab-schema.json");
-    copyFileSync(source, target);
-  }
+  title: "dependabot-gitlab"
 });

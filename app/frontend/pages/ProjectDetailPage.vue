@@ -6,16 +6,16 @@ import JobsList from "~/components/JobsList.vue";
 import GlLoadingIcon from "~/components/gitlab/GlLoadingIcon.vue";
 import GlAlert from "~/components/gitlab/GlAlert.vue";
 
-const props = defineProps({
+const { projectId } = defineProps({
   projectId: {
-    type: String,
-    required: true
+    required: true,
+    type: String
   }
 });
 
 const isAdmin = inject("isAdmin", false);
 
-const { project, loading, error, fetchProject, clearError } = useProject(props.projectId);
+const { project, loading, error, fetchProject, clearError } = useProject(projectId);
 
 onMounted(fetchProject);
 </script>
