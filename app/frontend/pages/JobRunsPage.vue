@@ -10,20 +10,14 @@ import { useJobActions } from "~/composables/useJobActions";
 import { useJobDetail } from "~/composables/useJobDetail";
 import { useJobRuns } from "~/composables/useJobRuns";
 
-const props = defineProps({
-  projectId: { type: String, required: true },
-  jobId: { type: String, required: true }
+const { jobId, projectId } = defineProps({
+  jobId: { required: true, type: String },
+  projectId: { required: true, type: String }
 });
 
 const isAdmin = inject("isAdmin", false);
 
-const {
-  job,
-  loading: jobLoading,
-  error: jobError,
-  fetchJobDetail,
-  clearError: clearJobError
-} = useJobDetail(props.jobId);
+const { job, loading: jobLoading, error: jobError, fetchJobDetail, clearError: clearJobError } = useJobDetail(jobId);
 
 const {
   runs,
@@ -36,16 +30,16 @@ const {
   goNext,
   goPrev,
   clearError: clearRunsError
-} = useJobRuns(props.jobId);
+} = useJobRuns(jobId);
 
 const localJob = shallowRef(null);
 
 const { actionAlert, handleToggle, handleExecute } = useJobActions({
-  onToggle: (_, enabled) => {
-    localJob.value = { ...localJob.value, enabled };
-  },
   onExecute: () => {
     localJob.value = { ...localJob.value, lastRunStatus: "running" };
+  },
+  onToggle: (_, enabled) => {
+    localJob.value = { ...localJob.value, enabled };
   }
 });
 

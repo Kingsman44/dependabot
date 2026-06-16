@@ -12,7 +12,7 @@
  * A future swap to <GlModal v-model="show" modal-id="..." title="..." ...>
  * requires only changing the `from` path.
  */
-import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { iconHref } from "~/utils/icons.js";
 
 const BUTTON_VARIANT_CLASSES = {
@@ -37,45 +37,45 @@ const BUTTON_VARIANT_CLASSES = {
 };
 
 const SIZE_CLASSES = {
-  sm: "max-w-sm",
+  lg: "max-w-lg",
   md: "max-w-md",
-  lg: "max-w-lg"
+  sm: "max-w-sm"
 };
 
 const FOCUSABLE_SELECTOR = 'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
 
-const props = defineProps({
-  /** Unique modal identifier. */
-  modalId: { type: String, required: true },
-  /** Title text displayed in the header. */
-  title: { type: String, default: null },
-  /** Controls visibility (v-model via `change` event). */
-  visible: { type: Boolean, default: false },
-  /** Controls visibility via v-model. Takes precedence over `visible` when provided. */
-  modelValue: { type: Boolean, default: undefined },
-  /** Modal size: sm, md, or lg. */
-  size: { type: String, default: "md" },
-  /** aria-label for the close button. */
-  dismissLabel: { type: String, default: "Close" },
-  /**
-   * Primary action button config.
-   * Shape: { text: String, attributes?: { variant?, category?, disabled?, loading? } }
-   */
-  actionPrimary: { type: Object, default: null },
+const { actionCancel, actionPrimary, dismissLabel, modalId, modelValue, size, title, visible } = defineProps({
   /**
    * Cancel action button config.
    * Shape: { text: String, attributes?: Object }
    */
-  actionCancel: { type: Object, default: null }
+  actionCancel: { default: null, type: Object },
+  /**
+   * Primary action button config.
+   * Shape: { text: String, attributes?: { variant?, category?, disabled?, loading? } }
+   */
+  actionPrimary: { default: null, type: Object },
+  /** aria-label for the close button. */
+  dismissLabel: { default: "Close", type: String },
+  /** Unique modal identifier. */
+  modalId: { required: true, type: String },
+  /** Controls visibility via v-model. Takes precedence over `visible` when provided. */
+  modelValue: { default: undefined, type: Boolean },
+  /** Modal size: sm, md, or lg. */
+  size: { default: "md", type: String },
+  /** Title text displayed in the header. */
+  title: { default: null, type: String },
+  /** Controls visibility (v-model via `change` event). */
+  visible: { default: false, type: Boolean }
 });
 
 const emit = defineEmits(["change", "update:modelValue", "primary", "canceled"]);
 
 // modelValue takes precedence over visible when explicitly provided
-const isVisible = computed(() => (props.modelValue !== undefined ? props.modelValue : props.visible));
+const isVisible = computed(() => (modelValue !== undefined ? modelValue : visible));
 
-const sizeClass = computed(() => SIZE_CLASSES[props.size] ?? SIZE_CLASSES.md);
-const titleId = computed(() => `${props.modalId}-title`);
+const sizeClass = computed(() => SIZE_CLASSES[size] ?? SIZE_CLASSES.md);
+const titleId = computed(() => `${modalId}-title`);
 
 const dialogRef = ref(null);
 const previouslyFocusedElement = ref(null);
@@ -88,22 +88,22 @@ function resolveButtonClasses(action, fallbackVariant, fallbackCategory) {
   return variantMap[category] ?? variantMap.primary;
 }
 
-const primaryClasses = computed(() => resolveButtonClasses(props.actionPrimary, "confirm", "primary"));
-const cancelClasses = computed(() => resolveButtonClasses(props.actionCancel, "default", "primary"));
+const primaryClasses = computed(() => resolveButtonClasses(actionPrimary, "confirm", "primary"));
+const cancelClasses = computed(() => resolveButtonClasses(actionCancel, "default", "primary"));
 
-const primaryDisabled = computed(() => props.actionPrimary?.attributes?.disabled === true);
-const primaryLoading = computed(() => props.actionPrimary?.attributes?.loading === true);
+const primaryDisabled = computed(() => actionPrimary?.attributes?.disabled === true);
+const primaryLoading = computed(() => actionPrimary?.attributes?.loading === true);
 const primaryText = computed(() => {
-  if (primaryLoading.value && props.actionPrimary?.attributes?.loadingText) {
-    return props.actionPrimary.attributes.loadingText;
+  if (primaryLoading.value && actionPrimary?.attributes?.loadingText) {
+    return actionPrimary.attributes.loadingText;
   }
-  return props.actionPrimary?.text ?? "";
+  return actionPrimary?.text ?? "";
 });
 
 // Forward non-internal attributes (id, data-testid, etc.) to the primary button element
 const INTERNAL_ATTRS = new Set(["variant", "category", "disabled", "loading", "loadingText"]);
 const primaryPassthroughAttrs = computed(() => {
-  const attrs = props.actionPrimary?.attributes;
+  const attrs = actionPrimary?.attributes;
   if (!attrs) return {};
   const result = {};
   for (const [key, val] of Object.entries(attrs)) {
@@ -142,6 +142,28 @@ function onBackdropClick() {
   close();
 }
 
+function moveFocus(event, target) {
+  event.preventDefault();
+  target.focus();
+}
+
+function trapTabFocus(event) {
+  const focusable = getFocusableElements();
+  if (focusable.length === 0) {
+    event.preventDefault();
+    return;
+  }
+
+  const [first] = focusable;
+  const [last] = focusable.slice(-1);
+
+  if (event.shiftKey && document.activeElement === first) {
+    moveFocus(event, last);
+  } else if (!event.shiftKey && document.activeElement === last) {
+    moveFocus(event, first);
+  }
+}
+
 function onKeydown(event) {
   if (!isVisible.value) return;
 
@@ -150,24 +172,7 @@ function onKeydown(event) {
     return;
   }
 
-  if (event.key === "Tab") {
-    const focusable = getFocusableElements();
-    if (focusable.length === 0) {
-      event.preventDefault();
-      return;
-    }
-
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  }
+  if (event.key === "Tab") trapTabFocus(event);
 }
 
 watch(isVisible, async (nowVisible) => {
@@ -200,7 +205,7 @@ onBeforeUnmount(() => {
   document.body.style.overflow = "";
 });
 
-defineExpose({ show: () => setVisibility(true), hide: close });
+defineExpose({ hide: close, show: () => setVisibility(true) });
 </script>
 
 <template>

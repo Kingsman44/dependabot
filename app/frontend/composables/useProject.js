@@ -1,4 +1,4 @@
-import { shallowRef, readonly } from "vue";
+import { readonly, shallowRef } from "vue";
 
 import { projects as projectsApi } from "~/api";
 
@@ -37,10 +37,10 @@ export function useProject(projectId) {
   }
 
   return {
-    project: readonly(_project),
-    loading: readonly(_loading),
+    clearError,
     error: readonly(_error),
     fetchProject,
-    clearError
+    loading: readonly(_loading),
+    project: readonly(_project)
   };
 }
