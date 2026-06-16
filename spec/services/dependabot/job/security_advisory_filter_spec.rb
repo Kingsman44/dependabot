@@ -1,8 +1,14 @@
 # frozen_string_literal: true
 
 RSpec.describe Dependabot::Job::SecurityAdvisoryFilter do
-  subject(:filtered_vulnerabilities) do
-    described_class.call(context: context, vulnerabilities: vulnerabilities, repo_contents_path: repo_contents_path)
+  subject(:filtered_vulnerabilities) { filter.call }
+
+  let(:filter) do
+    described_class.new(
+      context: context,
+      vulnerabilities: vulnerabilities,
+      repo_contents_path: repo_contents_path
+    )
   end
 
   let(:context) do
@@ -29,14 +35,25 @@ RSpec.describe Dependabot::Job::SecurityAdvisoryFilter do
   let(:file_fetcher) { instance_double(Dependabot::MultiDirFileFetcher) }
   let(:snapshot) { Dependabot::DependencySnapshot.new(entries: [{ name: "/", files: [], dependencies: dependencies }]) }
   let(:dependencies) { [dependency("rails", "1.0.0")] }
+  let(:process_status) { instance_double(Process::Status, success?: true) }
+  let(:wait_thread) { instance_double(Thread, value: process_status) }
 
   before do
     allow(Dependabot::Files::Fetcher).to receive(:call).and_return(file_fetcher)
     allow(Dependabot::Files::Parser).to receive(:call).and_return(snapshot)
+    allow(Open3).to receive(:popen3) do |*_cmd, &block|
+      block.call(StringIO.new, StringIO.new, StringIO.new, wait_thread)
+    end
   end
 
   it "keeps only advisories for affected parsed dependencies" do
     expect(filtered_vulnerabilities).to contain_exactly(rails_vulnerability)
+  end
+
+  it "cleans repo contents after fetching dependencies" do
+    filtered_vulnerabilities
+
+    expect_cleanup
   end
 
   context "with the same dependency name in affected and unaffected ranges" do
@@ -114,6 +131,12 @@ RSpec.describe Dependabot::Job::SecurityAdvisoryFilter do
     it "returns unfiltered advisories" do
       expect(filtered_vulnerabilities).to contain_exactly(rails_vulnerability, rack_vulnerability)
     end
+
+    it "cleans repo contents after failed parsing" do
+      filtered_vulnerabilities
+
+      expect_cleanup
+    end
   end
 
   context "with nuget" do
@@ -124,6 +147,29 @@ RSpec.describe Dependabot::Job::SecurityAdvisoryFilter do
       expect(filtered_vulnerabilities).to contain_exactly(rails_vulnerability, rack_vulnerability)
       expect(Dependabot::Files::Fetcher).not_to have_received(:call)
       expect(Dependabot::Files::Parser).not_to have_received(:call)
+      expect_no_cleanup
+    end
+  end
+
+  context "with no repo contents path" do
+    let(:repo_contents_path) { nil }
+
+    it "returns unfiltered advisories", :aggregate_failures do
+      expect(filtered_vulnerabilities).to contain_exactly(rails_vulnerability, rack_vulnerability)
+      expect(Dependabot::Files::Fetcher).not_to have_received(:call)
+      expect(Dependabot::Files::Parser).not_to have_received(:call)
+      expect_no_cleanup
+    end
+  end
+
+  context "with no vulnerabilities" do
+    let(:vulnerabilities) { [] }
+
+    it "does not fetch dependencies", :aggregate_failures do
+      expect(filtered_vulnerabilities).to be_empty
+      expect(Dependabot::Files::Fetcher).not_to have_received(:call)
+      expect(Dependabot::Files::Parser).not_to have_received(:call)
+      expect_no_cleanup
     end
   end
 
@@ -134,5 +180,18 @@ RSpec.describe Dependabot::Job::SecurityAdvisoryFilter do
       version: version,
       requirements: []
     )
+  end
+
+  def expect_cleanup
+    expect(Open3).to have_received(:popen3).with(*cleanup_command("reset", "--hard"))
+    expect(Open3).to have_received(:popen3).with(*cleanup_command("clean", "-fdx"))
+  end
+
+  def cleanup_command(*args)
+    ["git", "-C", repo_contents_path, *args]
+  end
+
+  def expect_no_cleanup
+    expect(Open3).not_to have_received(:popen3)
   end
 end

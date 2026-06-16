@@ -4,8 +4,11 @@ module Dependabot
   module Job
     # :reek:TooManyMethods
     class JsonBuilder < ApplicationService
-      def initialize(context:)
+      include DependencyNameNormalizer
+
+      def initialize(context:, repo_contents_path:)
         @context = context
+        @repo_contents_path = repo_contents_path
       end
 
       def call
@@ -14,7 +17,7 @@ module Dependabot
 
       private
 
-      attr_reader :context
+      attr_reader :context, :repo_contents_path
 
       delegate :project,
                :update_job,
@@ -140,10 +143,10 @@ module Dependabot
       end
 
       def security_advisories
-        log(:info, "Filtering relevant security advisories based on dependency files")
-        advisories = SecurityAdvisoryFilter.call(
+        SecurityAdvisoryFilter.call(
           context: context,
-          vulnerabilities: target_security_vulnerabilities
+          vulnerabilities: target_security_vulnerabilities,
+          repo_contents_path: repo_contents_path
         ).map do |vulnerability|
           {
             "dependency-name" => vulnerability.package.downcase,
@@ -152,17 +155,16 @@ module Dependabot
             "unaffected-versions" => []
           }
         end
-        log(:info, "Found #{advisories.size} relevant security advisories")
-
-        advisories
       end
 
       def target_security_vulnerabilities
         vulnerabilities = context.security_vulnerabilities.to_a
         return vulnerabilities unless security_updates_only? && dependency_names.present?
 
-        requested_names = dependency_names.map { |name| normalized(name) }
-        vulnerabilities.select { |vulnerability| requested_names.include?(normalized(vulnerability.package)) }
+        requested_names = dependency_names.map { |name| normalize(name, package_ecosystem) }
+        vulnerabilities.select do |vulnerability|
+          requested_names.include?(normalize(vulnerability.package, package_ecosystem))
+        end
       end
 
       def allowed_updates
@@ -171,18 +173,8 @@ module Dependabot
         Array(config_entry[:allow]).map { |entry| kebab_hash(entry) }
       end
 
-      # @param name [String]
-      # @return [String]
-      def normalized(name)
-        normalized_name = name.to_s.downcase
-        return normalized_name unless pip_advisory_ecosystem?
-
-        normalized_name.sub(/\[.*\]\z/, "")
-      end
-
-      # @return [Boolean]
-      def pip_advisory_ecosystem?
-        Github::Vulnerabilities::Fetcher::PACKAGE_ECOSYSTEMS[config_entry[:package_manager]] == "PIP"
+      def package_ecosystem
+        config_entry[:package_ecosystem]
       end
 
       def ignore_conditions
