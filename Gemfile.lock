@@ -411,6 +411,8 @@ GEM
       simpleidn (~> 0.2)
     jsonpath (1.1.5)
       multi_json
+    kanayago (0.9.0)
+      language_server-protocol (~> 3.17.0)
     kramdown (2.5.2)
       rexml (>= 3.4.4)
     kramdown-parser-gfm (1.1.0)
@@ -661,6 +663,10 @@ GEM
       lint_roller (~> 1.1)
       rubocop (~> 1.72, >= 1.72.1)
       rubocop-rspec (~> 3.5)
+    ruby-lsp (0.26.9)
+      language_server-protocol (~> 3.17.0)
+      prism (>= 1.2, < 2.0)
+      rbs (>= 3, < 5)
     ruby-next-core (1.2.0)
     ruby-progressbar (1.13.0)
     sawyer (0.9.3)
@@ -801,6 +807,7 @@ DEPENDENCIES
   httparty (~> 0.24.2)
   js_from_routes (~> 4.0)
   json_schemer (~> 2.5)
+  kanayago (~> 0.9.0)
   kubeclient (~> 4.13)
   lograge (~> 0.14.0)
   mustache (~> 1.1)
@@ -824,6 +831,7 @@ DEPENDENCIES
   rubocop-rails (~> 2.35)
   rubocop-rspec (~> 3.10)
   rubocop-rspec_rails (~> 2.32)
+  ruby-lsp (~> 0.26.9)
   semver2 (~> 3.4)
   sentry-rails (~> 6.6.2)
   simplecov (~> 0.22.0)
@@ -978,6 +986,7 @@ CHECKSUMS
   json (2.19.9) sha256=9b9025b7cdddafa38d316eca0b2358488e42d417045c1b90d216a9fefe46b79a
   json_schemer (2.5.0) sha256=2f01fb4cce721a4e08dd068fc2030cffd0702a7f333f1ea2be6e8991f00ae396
   jsonpath (1.1.5) sha256=29f70467193a2dc93ab864ec3d3326d54267961acc623f487340eb9c34931dbe
+  kanayago (0.9.0) sha256=9a7ea8a3e589771cdd3c50db415438720ef3203c1427ba79e7cd0402f921fbdb
   kramdown (2.5.2) sha256=1ba542204c66b6f9111ff00dcc26075b95b220b07f2905d8261740c82f7f02fa
   kramdown-parser-gfm (1.1.0) sha256=fb39745516427d2988543bf01fc4cf0ab1149476382393e0e9c48592f6581729
   kubeclient (4.13.0) sha256=51f666b14461e1933328670c5b21114d52518b420562728792e1579a9dde0693
@@ -1075,6 +1084,7 @@ CHECKSUMS
   rubocop-rails (2.35.4) sha256=3aeaa325439c89950e8327565682ea794065d08e2ecbbfe95032bfa295a35df5
   rubocop-rspec (3.10.2) sha256=0b3e2ecc592cd10ecbf0095bb58d1e357905276e069643523cc19eb7495f65e2
   rubocop-rspec_rails (2.32.0) sha256=4a0d641c72f6ebb957534f539d9d0a62c47abd8ce0d0aeee1ef4701e892a9100
+  ruby-lsp (0.26.9) sha256=33a01c001c00a76b4e821efc04ed7572983430f31ca5d6f3e343d0b6ccab4129
   ruby-next-core (1.2.0) sha256=f6a7d00bb5186cecbb02f7f1845a0f3a2c9788d35b6ccff5c9be3f0d46799b86
   ruby-progressbar (1.13.0) sha256=80fc9c47a9b640d6834e0dc7b3c94c9df37f08cb072b7761e4a71e22cff29b33
   sawyer (0.9.3) sha256=0d0f19298408047037638639fe62f4794483fb04320269169bd41af2bdcf5e41
