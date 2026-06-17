@@ -6,14 +6,14 @@ class ChartReleaseHelper
   CHART = "charts/dependabot-gitlab/Chart.yaml"
   README = "README.md"
 
-  def initialize(version)
-    @new_version = SemVer.parse(version)
+  def initialize
+    @new_version = SemVer.parse(File.read("VERSION").strip)
     @chart_repo = "dependabot-gitlab/chart"
     @merge_attempts = 0
   end
 
-  def self.call(version)
-    new(version).update
+  def self.call
+    new.update
   end
 
   # Update app version in helm chart
