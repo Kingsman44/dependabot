@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "release/version_helper"
+
 module Util
   VERSION_FORMAT_PATTERN = "%M.%m.%p%s"
   CLEAN_SEMVER_PATTERN = "%M.%m.%p"
@@ -35,5 +37,9 @@ module Util
   # @param [Exception] error
   def log_error(error)
     logger.error("Error: #{error.message}")
+  end
+
+  def semver_component(version_from, version_to)
+    Release::VersionHelper.diff(version_from: version_from, version_to: version_to)
   end
 end

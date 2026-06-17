@@ -21,13 +21,13 @@ namespace :release do
   end
 
   desc "Update helm chart version"
-  task(:chart, [:version]) do |_task, args|
-    ChartReleaseHelper.call(args[:version])
+  task(:chart) do
+    ChartReleaseHelper.call
   end
 
   desc "Update standalone version"
-  task(:standalone, [:version]) do |_task, args|
-    StandaloneReleaseHelper.call(args[:version])
+  task(:standalone) do
+    StandaloneReleaseHelper.call
   end
 
   desc "Update changelog and closed issues"
