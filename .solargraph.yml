@@ -2,9 +2,9 @@
 include:
   - "**/*.rb"
 exclude:
- - spec/**/*
- - vendor/bundle/**/*
- - tmp/worktrees/**/*
+  - spec/**/*
+  - tmp/**/*
+  - vendor/bundle/**/*
 require:
   - dependabot/omnibus
 domains: []
