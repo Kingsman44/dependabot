@@ -227,7 +227,7 @@ module Dependabot
             }
           end
 
-          cron_jobs.sort_by { |job| job[:cron] } == configured_jobs.sort_by { |job| job[:cron] }
+          cron_jobs.sort_by { |job| job_sort_key(job) } == configured_jobs.sort_by { |job| job_sort_key(job) }
         end
 
         # All project cron jobs
@@ -251,6 +251,14 @@ module Dependabot
           end
 
           log_error(error)
+        end
+
+        # Sort key for job comparison
+        #
+        # @param [Update::Job] job
+        # @return [String]
+        def job_sort_key(job)
+          job.values_at(:cron, :package_ecosystem, :directory)
         end
       end
     end
