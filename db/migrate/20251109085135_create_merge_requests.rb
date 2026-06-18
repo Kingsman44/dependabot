@@ -22,7 +22,7 @@ class CreateMergeRequests < ActiveRecord::Migration[8.1]
       t.string :target_project_id
       t.text :commit_message
       t.string :web_url, default: ""
-      t.text :vulnerability_severities, array: true, default: []
+      array_data_column(t, :vulnerability_severities, default: [])
 
       t.timestamps
     end
