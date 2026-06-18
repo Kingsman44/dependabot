@@ -15,6 +15,7 @@ AllCops:
     - .mise/**/*
     - helpers/**/*
     - db/schema.rb
+    - db/standalone_schema.rb
     - db/cache_schema.rb
 
 Metrics/AbcSize:

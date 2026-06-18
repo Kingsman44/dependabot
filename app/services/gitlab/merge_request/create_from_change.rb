@@ -50,7 +50,7 @@ module Gitlab
       # @param [Gitlab::ObjectifiedHash] gitlab_mr
       # @return [MergeRequest]
       def persist_merge_request!(gitlab_mr)
-        @merge_request = ::MergeRequest.new(merge_request_attributes(gitlab_mr))
+        @merge_request = ::MergeRequest.create!(merge_request_attributes(gitlab_mr))
       end
 
       # Pr context
