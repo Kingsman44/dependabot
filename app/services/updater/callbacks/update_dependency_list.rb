@@ -4,9 +4,8 @@ module Updater
   module Callbacks
     class UpdateDependencyList < CallbackService
       def call
-        run.job.assign_attributes(dependencies: payload.fetch("dependencies"),
-                                  dependency_files: payload.fetch("dependency_files"))
-        run.job.save! unless Rails.env.standalone?
+        run.job.update!(dependencies: payload.fetch("dependencies"),
+                        dependency_files: payload.fetch("dependency_files"))
       end
     end
   end
