@@ -54,7 +54,7 @@ group :test do
   gem "rubocop-rspec", "~> 3.10", require: false
   gem "rubocop-rspec_rails", "~> 2.32", require: false
   gem "simplecov", "~> 0.22.0", require: false
-  gem "simplecov-cobertura", "~> 3.1.0", require: false
+  gem "simplecov-cobertura", "~> 3.2.0", require: false
   gem "simplecov-console", "~> 0.9.5", require: false
   gem "testcontainers-postgres", "~> 0.2.0"
 end
