@@ -5,7 +5,7 @@
 Rails.application.configure do
   # Skip encryption setup during assets precompilation (doesn't need DB access)
   # Check ARGV for rake task name as initializers run before Rake.application.top_level_tasks is populated
-  next if ARGV.any? { |arg| arg.include?("assets:precompile") } || AppConfig.standalone?
+  next if ARGV.any? { |arg| arg.include?("assets:precompile") }
 
   # Derive encryption keys from Rails master key using SHA256
   master_key = Rails.application.secret_key_base

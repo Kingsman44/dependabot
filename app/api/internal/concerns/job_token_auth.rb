@@ -8,11 +8,7 @@ module Internal
       included do
         helpers do
           def current_run
-            @current_run ||= if Rails.env.standalone?
-                               Updater::RunStore.instance.find(params[:job_id]) || error!("Run not found", 404)
-                             else
-                               Update::Run.find(params[:job_id]) || error!("Run not found", 404)
-                             end
+            @current_run ||= Update::Run.find(params[:job_id])
           end
 
           def authenticate_job_token!
