@@ -5,7 +5,7 @@ return unless AppConfig.standalone?
 namespace :standalone do
   desc "Prepare ephemeral standalone database"
   task prepare: :environment do
-    Standalone::Database.reset!
+    Sqlite::Database.reset!
     Standalone::RunPreparer.call(
       id: ENV.fetch("DEPENDABOT_JOB_ID"),
       project_name: ENV.fetch("STANDALONE_PROJECT_NAME"),
@@ -21,13 +21,13 @@ namespace :db do
   namespace :standalone do
     desc "Clean up ephemeral standalone database"
     task cleanup: :environment do
-      Standalone::Database.cleanup!
+      Sqlite::Database.cleanup!
     end
 
     namespace :schema do
       desc "Generate SQLite standalone schema from Rails migrations"
       task dump: :environment do
-        Standalone::Database.cleanup!
+        Sqlite::Database.cleanup!
 
         ActiveRecord::Base.establish_connection
         ActiveRecord::MigrationContext.new("db/migrate", ActiveRecord::Base.connection_pool.schema_migration).migrate
@@ -36,7 +36,7 @@ namespace :db do
           ActiveRecord::SchemaDumper.dump(ActiveRecord::Base.connection_pool, file)
         end
       ensure
-        Standalone::Database.cleanup!
+        Sqlite::Database.cleanup!
       end
     end
   end

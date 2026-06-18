@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
-module Standalone
-  class Database < ApplicationService
+module Sqlite
+  # SQLite database setup helpers
+  class Database
     PATH = "/tmp/dependabot-standalone.sqlite3"
 
     class << self

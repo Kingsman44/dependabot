@@ -14,7 +14,6 @@ require "action_view/railtie"
 Bundler.require(*(Rails.env.production? ? Rails.groups : Rails.groups + %w[assets]))
 
 require_relative "custom_logger"
-require_relative "sqlite_compatibility_helpers"
 
 module DependabotGitlab
   class Application < Rails::Application
@@ -29,6 +28,8 @@ module DependabotGitlab
     config.active_job.queue_adapter = :good_job
     config.solid_cache.expiry_method = :job
     config.solid_cache.expiry_queue = :low
+
+    config.autoload_lib(ignore: %w[tasks task_helpers generators dependabot])
 
     config.log_level = AppConfig.log_level
     config.logger = logger

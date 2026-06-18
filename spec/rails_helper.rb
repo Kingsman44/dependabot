@@ -23,11 +23,7 @@ require "rspec/rails"
 abort("The Rails environment is running in production mode!") if Rails.env.production?
 
 begin
-  if AppConfig.standalone?
-    Standalone::Database.reset!
-  else
-    ActiveRecord::Migration.maintain_test_schema!
-  end
+  AppConfig.standalone? ? Sqlite::Database.reset! : ActiveRecord::Migration.maintain_test_schema!
 rescue ActiveRecord::PendingMigrationError => e
   abort e.to_s.strip
 end
