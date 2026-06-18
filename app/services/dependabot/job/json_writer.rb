@@ -45,14 +45,7 @@ module Dependabot
       end
 
       def context
-        return Context::Service.new(run_id: run_id) unless Rails.env.standalone?
-
-        Context::Standalone.new(
-          project_name: ENV.fetch("STANDALONE_PROJECT_NAME"),
-          package_ecosystem: ENV.fetch("STANDALONE_PACKAGE_ECOSYSTEM"),
-          directory: ENV["STANDALONE_DIRECTORY"],
-          config_name: ENV["STANDALONE_CONFIG_NAME"]
-        )
+        Context::Service.new(run_id: run_id)
       end
 
       def token_path

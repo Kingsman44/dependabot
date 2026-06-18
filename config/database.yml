@@ -6,20 +6,37 @@ default: &default
   timeout: 5000
 
 development:
-  <<: *default
-  database: <%= ENV.fetch("DB_NAME", "dependabot_development") %>
+  adapter: '<%= ENV["SETTINGS__STANDALONE"] == "true" ? "sqlite3" : "postgresql" %>'
+  encoding: unicode
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS", 5) %>
+  timeout: 5000
+  database: '<%= ENV["SETTINGS__STANDALONE"] == "true" ? "/tmp/dependabot-standalone.sqlite3" : ENV.fetch("DB_NAME", "dependabot_development") %>'
   host: <%= ENV.fetch("DB_HOST", "localhost") %>
   port: <%= ENV.fetch("DB_PORT", 5432) %>
   username: <%= ENV.fetch("DB_USERNAME", "postgres") %>
   password: <%= ENV.fetch("DB_PASSWORD", "default") %>
+  schema_dump: <%= ENV["SETTINGS__STANDALONE"] == "true" && "false" || "schema.rb" %>
+  pragmas:
+    journal_mode: wal
+    synchronous: normal
+    temp_store: memory
 
 test:
-  <<: *default
-  database: <%= ENV.fetch("DB_NAME", "dependabot_test") %>
+  adapter: '<%= ENV["SETTINGS__STANDALONE"] == "true" ? "sqlite3" : "postgresql" %>'
+  encoding: unicode
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS", 5) %>
+  timeout: 5000
+  database: '<%= ENV["SETTINGS__STANDALONE"] == "true" ? "/tmp/dependabot-standalone.sqlite3" : ENV.fetch("DB_NAME", "dependabot_test") %>'
   host: <%= ENV.fetch("DB_HOST", "localhost") %>
   port: <%= ENV.fetch("DB_PORT", 5432) %>
   username: <%= ENV.fetch("DB_USERNAME", "postgres") %>
   password: <%= ENV.fetch("DB_PASSWORD", "default") %>
+  database_tasks: <%= ENV["SETTINGS__STANDALONE"] != "true" %>
+  schema_dump: <%= ENV["SETTINGS__STANDALONE"] == "true" && "false" || "schema.rb" %>
+  pragmas:
+    journal_mode: wal
+    synchronous: normal
+    temp_store: memory
 
 production:
   primary: &primary_production
@@ -36,4 +53,12 @@ production:
     migrations_paths: db/cache_migrate
 
 standalone:
-  adapter: nulldb
+  adapter: sqlite3
+  database: /tmp/dependabot-standalone.sqlite3
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS", 5) %>
+  timeout: 5000
+  schema_dump: false
+  pragmas:
+    journal_mode: wal
+    synchronous: normal
+    temp_store: memory

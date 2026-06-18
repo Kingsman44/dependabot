@@ -3,14 +3,13 @@ set -euo pipefail
 
 bundle exec rake dependabot:setup_certificates
 
-export DEPENDABOT_REPO_CONTENTS_PATH="/tmp/dependabot/repo-contents"
-export DEPENDABOT_JOB_TOKEN_FILE="/tmp/dependabot/job-token"
+export DEPENDABOT_REPO_CONTENTS_PATH="${DEPENDABOT_REPO_CONTENTS_PATH:-/tmp/dependabot/repo-contents}"
+export DEPENDABOT_JOB_TOKEN_FILE="${DEPENDABOT_JOB_TOKEN_FILE:-/tmp/dependabot/job-token}"
 export DEPENDABOT_LOG_TIME_FORMAT="%Y/%m/%d %H:%M:%S.%L"
 export SSL_CERT_FILE="${SSL_CERT_FILE:-/etc/ssl/certs/ca-certificates.crt}"
 
-# job json builder decrypts job token and stores it in tmp file
 bundle exec rake dependabot:build_job_json
 
 export DEPENDABOT_JOB_TOKEN="$(cat "$DEPENDABOT_JOB_TOKEN_FILE")"
-cd $DEPENDABOT_HOME/dependabot-updater
+cd "$DEPENDABOT_HOME/dependabot-updater"
 exec bin/run "$@"

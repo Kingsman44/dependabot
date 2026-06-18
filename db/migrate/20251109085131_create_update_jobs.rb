@@ -9,7 +9,7 @@ class CreateUpdateJobs < ActiveRecord::Migration[8.1]
       t.string :directory, null: false
       t.string :cron, null: false
       t.boolean :enabled, default: true, null: false
-      t.text :dependency_files, array: true, default: []
+      array_data_column(t, :dependency_files, default: [])
       t.datetime :next_run_at
       t.datetime :last_scheduled_at
 
