@@ -4,11 +4,6 @@
 !app/
 !public/
 !bin/rails
-!lib/tasks/dependabot.rake
-!lib/tasks/json_to_postgres.rake
-!lib/tasks/mongo_to_json.rake
-!lib/tasks/data_migration/
-!lib/dependabot/updater/
 !vendor/bundle
 !config.ru
 !Gemfile
@@ -28,6 +23,13 @@ db/seeds.rb
 config/environments/
 !config/environments/production.rb
 !config/environments/standalone.rb
+
+!lib/sqlite/
+!lib/tasks/data_migration/
+!lib/tasks/dependabot.rake
+!lib/tasks/standalone.rake
+!lib/tasks/json_to_postgres.rake
+!lib/tasks/mongo_to_json.rake
 
 !kube/
 !tmp/
