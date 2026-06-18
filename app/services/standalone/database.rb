@@ -19,20 +19,24 @@ module Standalone
     def reset!
       validate_path!
       ActiveRecord::Base.connection_pool.disconnect!
-      FileUtils.rm_f(database_files)
+      remove_database_files!
       ActiveRecord::Base.establish_connection
       load_schema!
     end
 
     # @return [void]
     def load_schema!
+      previous_verbose = ActiveRecord::Schema.verbose
+      ActiveRecord::Schema.verbose = false
       load Rails.root.join("db/standalone_schema.rb")
+    ensure
+      ActiveRecord::Schema.verbose = previous_verbose
     end
 
     # @return [void]
     def cleanup!
       ActiveRecord::Base.connection_pool.disconnect!
-      FileUtils.rm_f(database_files)
+      remove_database_files!
     end
 
     private
@@ -47,6 +51,10 @@ module Standalone
     # @return [Array<String>]
     def database_files
       [PATH, "#{PATH}-wal", "#{PATH}-shm"]
+    end
+
+    def remove_database_files!
+      FileUtils.rm_f(database_files)
     end
   end
 end

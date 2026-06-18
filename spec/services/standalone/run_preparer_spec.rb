@@ -11,9 +11,9 @@ describe Standalone::RunPreparer, :standalone do
     )
   end
 
-  let(:run_id) { 12_345 }
-  let(:project_name) { "group/project" }
-  let(:job_token) { "standalone-token" }
+  let(:run_id) { Faker::Number.unique.number(digits: 10) }
+  let(:project_name) { build(:project, namespace: "group").name }
+  let(:job_token) { "standalone-token-#{run_id}" }
   let(:encrypted_token) { EncryptHelper.encrypt_deterministic(job_token) }
   let(:configuration) { build(:configuration, project_name: project_name, config_yaml: config_yaml) }
   let(:config_yaml) do
@@ -33,11 +33,8 @@ describe Standalone::RunPreparer, :standalone do
   end
 
   before do
-    Standalone::Database.reset!
     allow(Dependabot::Config::Fetcher).to receive(:call).with(project_name).and_return(configuration)
   end
-
-  after { Standalone::Database.cleanup! }
 
   it "creates a persisted running run", :aggregate_failures do
     prepared_run = run

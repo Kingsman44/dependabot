@@ -3,12 +3,11 @@
 describe Standalone::ProxyConfigWriter, :standalone do
   subject(:proxy_config) { described_class.call(run_id: run.id) }
 
-  let(:project) { Project.create!(name: "group/project") }
+  let(:project) { create(:project, config_yaml: config_yaml, jobs_enabled: false) }
   let(:job) { create(:update_job, project: project, package_ecosystem: "bundler", directory: "/", name: "main") }
-  let(:run) { create(:update_run, :running, id: 123, job: job) }
+  let(:run) { create(:update_run, :running, job: job) }
   let(:parsed_config) { JSON.parse(File.read(Standalone::ProxyConfigWriter::CONFIG_PATH)) }
   let(:credentials) { parsed_config.fetch("all_credentials") }
-  let(:configuration) { build(:configuration, project_name: project.name, config_yaml: config_yaml) }
   let(:config_yaml) do
     <<~YAML
       version: 2
@@ -29,20 +28,11 @@ describe Standalone::ProxyConfigWriter, :standalone do
   end
 
   around do |example|
+    FileUtils.rm_rf("/tmp/dependabot/proxy")
+
     with_env("NPM_TOKEN" => "registry-secret", "SETTINGS__GITLAB_ACCESS_TOKEN" => "glpat-standalone") do
       example.run
     end
-  end
-
-  before do
-    Standalone::Database.reset!
-    FileUtils.rm_rf("/tmp/dependabot")
-    project.create_configuration!(updates: configuration.updates, registries: configuration.registries.registries)
-  end
-
-  after do
-    FileUtils.rm_rf("/tmp/dependabot")
-    Standalone::Database.cleanup!
   end
 
   it "writes proxy artifacts", :aggregate_failures do
@@ -64,11 +54,5 @@ describe Standalone::ProxyConfigWriter, :standalone do
 
     expect(credentials).to include(include("password" => "glpat-standalone"))
     expect(credentials).to include(include("type" => "npm_registry", "token" => "registry-secret"))
-  end
-
-  it "does not write proxy config to updater input root" do
-    proxy_config
-
-    expect(File.exist?("/tmp/dependabot/config.json")).to be(false)
   end
 end

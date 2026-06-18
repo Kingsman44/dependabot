@@ -74,7 +74,6 @@ RSpec.configure do |config|
       if (!standalone_mode && standalone_spec) || (standalone_mode && !standalone_spec)
         example.skip
       else
-        Standalone::Database.reset! if standalone_mode && standalone_spec
         example.run
       end
     end
