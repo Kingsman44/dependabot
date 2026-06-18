@@ -3,6 +3,8 @@
 class CreateGoodJobs < ActiveRecord::Migration[8.1]
   # :reek:DuplicateMethodCall
   def change
+    return if skip_for_sqlite_database?
+
     # Uncomment for Postgres v12 or earlier to enable gen_random_uuid() support
     # enable_extension 'pgcrypto'
 

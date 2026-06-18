@@ -16,6 +16,6 @@ class API < Grape::API
 
   use GrapeLogging
 
-  mount V2::API unless Rails.env.standalone?
+  mount V2::API unless AppConfig.standalone?
   mount Internal::API
 end
