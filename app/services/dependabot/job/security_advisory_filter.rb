@@ -8,7 +8,7 @@ module Dependabot
 
       SKIPPED_ECOSYSTEMS = %w[nuget].freeze
 
-      # @param context [Dependabot::Job::Context::Service, Dependabot::Job::Context::Standalone]
+      # @param context [Dependabot::Job::Context::Service]
       # @param vulnerabilities [Array<Vulnerability>]
       # @param repo_contents_path [String, nil]
       def initialize(context:, vulnerabilities:, repo_contents_path:)

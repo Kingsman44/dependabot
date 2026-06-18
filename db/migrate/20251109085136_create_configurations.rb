@@ -5,8 +5,8 @@ class CreateConfigurations < ActiveRecord::Migration[8.1]
     create_table :configurations do |t|
       t.references :project, null: false, foreign_key: true, index: { unique: true }
       t.boolean :forked, default: false, null: false
-      t.jsonb :updates, default: [], null: false
-      t.jsonb :registries, default: {}, null: false
+      json_data_column(t, :updates, default: [], null: false)
+      json_data_column(t, :registries, default: {}, null: false)
 
       t.timestamps
     end

@@ -38,3 +38,13 @@ This means the host running the standalone process must provide a working Docker
 - `SETTINGS__COMPOSE_UPDATER_ALWAYS_PULL=true` — forces `--pull always` to keep updater images up to date between runs (ignored when the proxy is enabled).
 
 For the full list of supported options see [environment variables](../config/environment.md).
+
+## SQLite scratch state
+
+Standalone mode uses `/tmp/dependabot-standalone.sqlite3` as run-duration scratch state. The file is deleted and recreated for each run. It is not a cache and must not be persisted between runs.
+
+## CLI orchestration contract
+
+Standalone CLI orchestration uses separate trust boundaries: web is trusted and performs full boot-time setup before serving callbacks; updater is untrusted and receives only DB/job input artifacts plus proxy/API environment; proxy receives generated credential config and mediates updater outbound network access.
+
+The expected phase order is: CLI generates one callback token and passes it as `ENCRYPTED_DEPENDABOT_JOB_TOKEN` to web and updater containers, CLI starts web container, web boot prepares SQLite and proxy config then starts Rails, CLI waits for web healthcheck, CLI starts proxy, CLI starts updater, updater decrypts the token while building `job.json` and runs `update_files`, then CLI removes all containers and temporary state.
