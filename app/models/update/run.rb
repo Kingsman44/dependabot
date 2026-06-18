@@ -53,8 +53,7 @@ module Update
 
     array_attribute :dependency_names, :string, default: []
 
-    # Explicit type lets the status enum resolve under the NullDB adapter (standalone mode),
-    # where columns carry no backing SQL type.
+    # Explicit type keeps enum behavior stable when standalone uses SQLite JSON-backed attributes.
     attribute :name, :string, default: VERSION_UPDATE
     attribute :status, :string
 
@@ -76,7 +75,7 @@ module Update
     #
     # @return [String]
     def generate_job_token
-      self.job_token = new_job_token
+      self.job_token ||= new_job_token
     end
 
     # Update run has failed

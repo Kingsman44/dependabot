@@ -4,7 +4,6 @@ source "https://rubygems.org"
 
 ruby "~> 3.4"
 
-gem "activerecord-nulldb-adapter", "~> 1.2", require: false # nulldb adapter for standalone mode
 gem "anyway_config", "~> 2.8"
 gem "bcrypt", "~> 3.1"
 gem "bootsnap", "~> 1.24", require: false
@@ -27,6 +26,7 @@ gem "request_store", "~> 1.7"
 gem "rexml", "~> 3.4", require: false # required at runtime by some transitive dependencies
 gem "sentry-rails", "~> 6.6.2", require: false
 gem "solid_cache", "~> 1.0"
+gem "sqlite3", "~> 2.4", require: false # sqlite adapter for ephemeral standalone mode
 gem "stackprof", "~> 0.2.28", require: false
 gem "terminal-table", "~> 4.0"
 gem "tzinfo-data", "~> 1.2026"

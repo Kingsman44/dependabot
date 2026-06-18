@@ -15,11 +15,10 @@ class CreateVulnerabilities < ActiveRecord::Migration[8.1]
       t.datetime :published_at
       t.datetime :withdrawn_at
 
-      # Array columns for PostgreSQL
-      t.text :identifiers, array: true, default: []
-      t.text :first_patched_version, array: true, default: []
-      t.text :vulnerable_version_range, array: true, default: []
-      t.text :references, array: true, default: []
+      array_data_column(t, :identifiers, default: [])
+      array_data_column(t, :first_patched_version, default: [])
+      array_data_column(t, :vulnerable_version_range, default: [])
+      array_data_column(t, :references, default: [])
 
       t.timestamps
     end

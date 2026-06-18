@@ -3,9 +3,9 @@
 RSpec.describe Gitlab::MergeRequest::CreateFromChange, :standalone do
   subject(:created_mr) { described_class.call(project: project, config_entry: config_entry, change: change, run: run) }
 
-  let(:project) { Project.new(name: "test-repo") }
-  let(:job) { Update::Job.new(project: project, package_ecosystem: "bundler", directory: "/", name: "main") }
-  let(:run) { Update::Run.new(id: 1, job: job, status: Update::Run::RUNNING) }
+  let(:project) { Project.create!(name: "test-repo") }
+  let(:job) { create(:update_job, project: project, package_ecosystem: "bundler", directory: "/", name: "main") }
+  let(:run) { create(:update_run, :running, id: 1, job: job) }
   let(:payload) { normalizer.deep_kebab_to_snake(JSON.parse(fixture_path.read).fetch("data")) }
   let(:fixture_path) { Rails.root.join("spec/fixtures/updater/callbacks/create_pull_request.json") }
   let(:change) { Gitlab::MergeRequest::Change.new(payload: payload, run: run) }
@@ -30,12 +30,13 @@ RSpec.describe Gitlab::MergeRequest::CreateFromChange, :standalone do
   let(:gitlab) { instance_double(Gitlab::Client, merge_requests: closed_merge_requests) }
 
   before do
+    Standalone::Database.reset!
     allow(Vulnerability).to receive(:active_vulnerability).and_return([])
     allow(Dependabot::PullRequestCreator).to receive(:new).and_return(pr_creator)
     allow(Gitlab::ClientWithRetry).to receive(:current).and_return(gitlab)
   end
 
-  after { Updater::RunStore.reset! }
+  after { Standalone::Database.cleanup! }
 
   it "checks GitLab for closed merge requests and skips creation" do
     expect(created_mr).to be_nil
@@ -51,10 +52,10 @@ RSpec.describe Gitlab::MergeRequest::CreateFromChange, :standalone do
   context "without a closed merge request" do
     let(:closed_merge_requests) { [] }
 
-    it "records an in-memory merge request without persistence", :aggregate_failures do
+    it "persists the merge request in SQLite", :aggregate_failures do
       expect(created_mr).to have_attributes(iid: 1, web_url: "mr-url", branch: branch_name)
-      expect(created_mr).to be_new_record
-      expect(run.merge_requests).to include(created_mr)
+      expect(created_mr).to be_persisted
+      expect(run.merge_requests.reload).to include(created_mr)
     end
   end
 end
