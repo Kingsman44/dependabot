@@ -10,12 +10,11 @@ require "active_job/railtie"
 require "action_controller/railtie"
 require "action_view/railtie"
 
-require "nulldb" if Rails.env.standalone?
-
 # Do not require assets group gems in production
 Bundler.require(*(Rails.env.production? ? Rails.groups : Rails.groups + %w[assets]))
 
 require_relative "custom_logger"
+require_relative "sqlite_compatibility_helpers"
 
 module DependabotGitlab
   class Application < Rails::Application
