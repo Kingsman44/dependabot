@@ -180,29 +180,4 @@ namespace :dependabot do
     log(:error, "Configuration not valid: #{e}")
     exit(1)
   end
-
-  if AppConfig.standalone?
-    desc "Run dependency update"
-    task(:update, %i[project_name package_ecosystem directory config_name] => :environment) do |_task, args|
-      include ApplicationHelper
-
-      required_args = args.values_at(:project_name, :package_ecosystem)
-      raise("project_name and package_ecosystem arguments required") unless required_args.all?(&:present?)
-
-      optional_args = args.values_at(:directory, :config_name)
-      raise("directory or config_name must be provided") if optional_args.none?(&:present?)
-
-      Container::Orchestrator.call(
-        run_id: 1,
-        job_token: SecureRandom.urlsafe_base64(48),
-        project_name: args[:project_name],
-        package_ecosystem: args[:package_ecosystem],
-        directory: args[:directory],
-        config_name: args[:config_name]
-      )
-    rescue StandardError => e
-      log(:error, "Failed to run dependency update: #{e.message}")
-      exit(1)
-    end
-  end
 end

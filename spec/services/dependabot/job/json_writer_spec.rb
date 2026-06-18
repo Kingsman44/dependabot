@@ -42,4 +42,18 @@ describe Dependabot::Job::JsonWriter do
       repo_contents_path: repo_contents_path
     )
   end
+
+  context "with standalone mode" do
+    before do
+      allow(AppConfig).to receive(:standalone?).and_return(true)
+    end
+
+    it "writes job json and decrypted token with the service context", :aggregate_failures do
+      write_json
+
+      expect(File.read(token_path)).to eq("job-token")
+      expect(JSON.parse(File.read(job_path))).to eq("job" => { "id" => "123" })
+      expect(Dependabot::Job::Context::Service).to have_received(:new).with(run_id: "123")
+    end
+  end
 end
