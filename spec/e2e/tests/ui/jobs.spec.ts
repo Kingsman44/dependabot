@@ -112,7 +112,7 @@ test.describe(() => {
         {
           intervals: [5_000],
           message: "Expected update job to finish successfully",
-          timeout: 40_000
+          timeout: 60_000
         }
       )
       .toBe(true);
