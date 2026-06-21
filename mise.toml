@@ -16,8 +16,9 @@ pre-commit = { version = "4.6.0", postinstall = "mise exec pre-commit -- pre-com
 [task_config]
 includes = [".mise-tasks/tasks.toml", ".mise-tasks"]
 
+# Compile ruby from source for yaml gem support on macos
 [settings.ruby]
-compile = false
+compile = true
 
 [settings.node]
 compile = false
