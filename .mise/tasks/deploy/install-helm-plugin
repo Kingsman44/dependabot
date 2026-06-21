@@ -4,7 +4,7 @@
 
 set -u
 
-source "${MISE_PROJECT_ROOT}/.mise-tasks/utils.sh"
+source "${MISE_PROJECT_ROOT}/.mise/tasks/utils.sh"
 
 plugin_url=$1
 

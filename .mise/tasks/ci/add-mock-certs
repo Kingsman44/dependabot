@@ -5,7 +5,7 @@
 
 set -e
 
-source "${MISE_PROJECT_ROOT}/.mise-tasks/utils.sh"
+source "${MISE_PROJECT_ROOT}/.mise/tasks/utils.sh"
 
 cert="${usage_cert}"
 system_cert="/usr/local/share/ca-certificates/wiremock.crt"

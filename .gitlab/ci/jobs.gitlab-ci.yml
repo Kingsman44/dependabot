@@ -83,7 +83,7 @@ include:
 .tools_cache: &tools_cache
   key:
     prefix: mise
-    files: [mise.toml]
+    files: [.mise/config.toml]
   paths:
     - $MISE_DATA_DIR
   policy: pull

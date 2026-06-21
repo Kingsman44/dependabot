@@ -3,7 +3,7 @@
 
 set -e
 
-source "${MISE_PROJECT_ROOT}/.mise-tasks/utils.sh"
+source "${MISE_PROJECT_ROOT}/.mise/tasks/utils.sh"
 
 mkdir -p ${MISE_PROJECT_ROOT}/log
 rm -rf ${MISE_PROJECT_ROOT}/tmp/pids/server.pid

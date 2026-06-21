@@ -8,7 +8,7 @@
 
 set -e
 
-source "${MISE_PROJECT_ROOT}/.mise-tasks/utils.sh"
+source "${MISE_PROJECT_ROOT}/.mise/tasks/utils.sh"
 
 export PGPASSWORD="${DB_PASSWORD:-default}"
 

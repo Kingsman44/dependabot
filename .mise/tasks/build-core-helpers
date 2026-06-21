@@ -4,7 +4,7 @@
 
 set -e
 
-source "${MISE_PROJECT_ROOT}/.mise-tasks/utils.sh"
+source "${MISE_PROJECT_ROOT}/.mise/tasks/utils.sh"
 
 core_version="$(dependabot_version)"
 core_tgz="tmp/dependabot.tar.gz"
