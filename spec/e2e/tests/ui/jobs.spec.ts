@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/naming-convention */
 import * as playwright from "@playwright/test";
 import { SignInPage } from "@pages/signIn";
 import { ProjectPage } from "@pages/project";

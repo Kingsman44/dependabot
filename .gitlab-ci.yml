@@ -172,9 +172,9 @@ schema-validation:
     - bundle exec rake dependabot:schemas:update
     - git diff --exit-code -- config/schemas/dependabot/updater
 
-eslint:
+oxlint:
   extends:
-    - .eslint
+    - .oxlint
     - .rules:static-js
   needs:
     - job: cache-tools-node

@@ -316,12 +316,12 @@ include:
   script:
     - bundle exec reek --color --progress --force-exclusion --sort-by smelliness .
 
-.eslint:
+.oxlint:
   stage: static analysis
   extends: .node_runner
   script:
     - npm run fmt:check
-    - npm run lint --color .
+    - npm run lint . -- --quiet
 
 .gitlab_sast:
   stage: static analysis
