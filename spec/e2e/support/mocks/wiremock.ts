@@ -2,7 +2,7 @@ import { randomInt } from "crypto";
 import { readFileSync } from "fs";
 
 import Handlebars from "handlebars";
-import { load } from "js-yaml";
+import { loadAll } from "js-yaml";
 import * as playwright from "@playwright/test";
 
 import { expectResponseOk } from "../util";
@@ -39,7 +39,7 @@ export class Wiremock {
 
   async add(params: { projectName?: string; definitions: { name: string; type?: string; params?: object }[] }) {
     const stubDefinitions = this.definitionYml(params.projectName, params.definitions);
-    const stubs = load(stubDefinitions) as any[];
+    const stubs = loadAll(stubDefinitions) as any[];
 
     await Promise.all(
       stubs.map(async (stub) => {
