@@ -8,7 +8,7 @@
 
 set -e
 
-source "${MISE_PROJECT_ROOT}/.mise-tasks/utils.sh"
+source "${MISE_PROJECT_ROOT}/.mise/tasks/utils.sh"
 
 release="${usage_helm_release_name}"
 namespace="${usage_namespace}"

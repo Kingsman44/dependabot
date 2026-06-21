@@ -6,7 +6,7 @@
 
 set -euo pipefail
 
-source "${MISE_PROJECT_ROOT}/.mise-tasks/utils.sh"
+source "${MISE_PROJECT_ROOT}/.mise/tasks/utils.sh"
 
 readonly PROJECT_PATH="dependabot-gitlab/testing/${usage_repo}"
 readonly API_URL="${GITLAB_API_URL:-https://gitlab.com/api/v4}"

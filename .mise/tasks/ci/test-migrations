@@ -4,7 +4,7 @@
 
 set -eu
 
-source "${MISE_PROJECT_ROOT}/.mise-tasks/utils.sh"
+source "${MISE_PROJECT_ROOT}/.mise/tasks/utils.sh"
 
 release_version=$(cat VERSION)
 

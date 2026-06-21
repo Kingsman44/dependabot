@@ -4,7 +4,7 @@
 
 set -e
 
-source "${MISE_PROJECT_ROOT}/.mise-tasks/utils.sh"
+source "${MISE_PROJECT_ROOT}/.mise/tasks/utils.sh"
 export ROOT_DIR="${MISE_PROJECT_ROOT}"
 
 services_file="${MISE_PROJECT_ROOT}/.devcontainer/docker-compose.yml"

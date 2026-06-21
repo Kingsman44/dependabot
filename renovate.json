@@ -1,94 +1,55 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "enabledManagers": [
-    "gitlabci",
-    "dockerfile",
-    "regex",
-    "mise"
-  ],
-  "labels": [
-    "dependencies"
-  ],
+  "enabledManagers": ["gitlabci", "dockerfile", "regex", "mise"],
+  "labels": ["dependencies"],
   "regexManagers": [
     {
-      "fileMatch": [
-        "\\.gitlab-ci\\.yml"
-      ],
-      "matchStrings": [
-        "MOCK_IMAGE: (?<depName>.*?):(?<currentValue>.*?)\\n"
-      ],
+      "fileMatch": ["\\.gitlab-ci\\.yml"],
+      "matchStrings": ["MOCK_IMAGE: (?<depName>.*?):(?<currentValue>.*?)\\n"],
       "datasourceTemplate": "docker"
     },
     {
-      "fileMatch": [
-        "\\.gitlab-ci\\.yml"
-      ],
-      "matchStrings": [
-        "GOGS_IMAGE: (?<depName>.*?):(?<currentValue>.*?)\\n"
-      ],
+      "fileMatch": ["\\.gitlab-ci\\.yml"],
+      "matchStrings": ["GOGS_IMAGE: (?<depName>.*?):(?<currentValue>.*?)\\n"],
       "datasourceTemplate": "docker"
     },
     {
-      "fileMatch": [
-        "\\.gitlab-ci\\.yml"
-      ],
-      "matchStrings": [
-        "DOCKER_VERSION: \"(?<currentValue>.*?)\"\\n"
-      ],
+      "fileMatch": ["\\.gitlab-ci\\.yml"],
+      "matchStrings": ["DOCKER_VERSION: \"(?<currentValue>.*?)\"\\n"],
       "depNameTemplate": "docker",
       "datasourceTemplate": "docker"
     },
     {
-      "fileMatch": [
-        "Dockerfile\\.core"
-      ],
-      "matchStrings": [
-        "ARG DOCKER_VERSION=(?<currentValue>.*?)\\n"
-      ],
+      "fileMatch": ["Dockerfile\\.core"],
+      "matchStrings": ["ARG DOCKER_VERSION=(?<currentValue>.*?)\\n"],
       "depNameTemplate": "docker",
       "datasourceTemplate": "docker"
     },
     {
-      "fileMatch": [
-        "Dockerfile\\.core"
-      ],
-      "matchStrings": [
-        "ARG JEMALLOC_VERSION=(?<currentValue>.*?)\\n"
-      ],
+      "fileMatch": ["Dockerfile\\.core"],
+      "matchStrings": ["ARG JEMALLOC_VERSION=(?<currentValue>.*?)\\n"],
       "depNameTemplate": "jemalloc/jemalloc",
       "datasourceTemplate": "github-releases"
     }
   ],
   "packageRules": [
     {
-      "matchFiles": [
-        "Dockerfile\\.core"
-      ],
-      "labels": [
-        "dependencies",
-        "docker"
-      ],
+      "matchFiles": ["Dockerfile\\.core"],
+      "labels": ["dependencies", "docker"],
       "commitBody": "changelog: dependency"
     },
     {
-      "matchFiles": [
-        "\\.gitlab-ci\\.yml"
-      ],
+      "matchFiles": ["\\.gitlab-ci\\.yml"],
       "groupName": "gitlab-ci",
       "commitBody": "changelog: ci"
     },
     {
-      "matchFiles": [
-        "\\.mise\\.toml"
-      ],
+      "matchFiles": ["config\\.toml"],
       "groupName": "mise-tools",
       "commitBody": "changelog: ci"
     },
     {
-      "matchDepNames": [
-        "helm",
-        "kubectl"
-      ],
+      "matchDepNames": ["helm", "kubectl"],
       "groupName": "k8s-tools",
       "commitBody": "changelog: deploy"
     }

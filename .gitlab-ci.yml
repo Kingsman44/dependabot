@@ -66,6 +66,7 @@ variables:
   MISE_DATA_DIR: $CI_PROJECT_DIR/.mise/mise-data
   MISE_AUTO_INSTALL: "false"
   MISE_TOOLS: "ruby node regctl github:codacy/codacy-coverage-reporter gitlab:gitlab-org/cli"
+  MISE_ENV: ci
   # Manual web triggers
   VERSION_COMPONENT: $[[ inputs.semver_component ]]
   MANUAL_DEPLOY: $[[ inputs.manual_deploy ]]
