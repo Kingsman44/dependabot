@@ -1,12 +1,11 @@
 /// <reference types="node" />
 
-/* eslint-disable @typescript-eslint/naming-convention */
 import { readFileSync, writeFileSync } from "fs";
 import { join, resolve } from "path";
 
 import * as allure from "allure-js-commons";
 import * as compose from "docker-compose";
-import { dump, load } from "js-yaml";
+import { CORE_SCHEMA, dump, load, nullCoreTag } from "js-yaml";
 
 import { adminUser } from "./adminUser";
 
@@ -33,11 +32,7 @@ const composeYml = (() => {
     image: gogsImage
   };
 
-  return dump(yml, {
-    styles: {
-      "!!null": "empty"
-    }
-  });
+  return dump(yml, { schema: CORE_SCHEMA.withTags({ ...nullCoreTag, represent: () => "" }) });
 })();
 
 const proxyImage = (() => {
