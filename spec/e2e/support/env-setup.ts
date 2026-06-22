@@ -87,7 +87,6 @@ function userAlreadyExists(error: unknown) {
 }
 
 export const setupE2eEnvironment = async () => {
-  console.log(composeYml);
   const options = await composeOpts();
 
   console.log("*** Setting up E2E environment ***");
