@@ -6,7 +6,7 @@ services:
     environment:
       DEPENDABOT_NATIVE_HELPERS_PATH: /home/dependabot/app/tmp/helpers
       DB_HOST: postgres
-    command: bash /home/dependabot/app/.mise-tasks/e2e/support/setup.sh
+    command: bash /home/dependabot/app/.mise/tasks/e2e/support/setup.sh
 
   shell:
     extends:

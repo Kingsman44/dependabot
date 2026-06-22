@@ -3,7 +3,7 @@ services:
     extends:
       file: base.yml
       service: base
-    command: bash /home/dependabot/app/.mise-tasks/e2e/support/setup.sh
+    command: bash /home/dependabot/app/.mise/tasks/e2e/support/setup.sh
 
   web:
     extends:
@@ -26,7 +26,7 @@ services:
       - npm:/home/dependabot/app/node_modules
       - bundle:/home/dependabot/app/vendor/bundle
       - bundle_config:/home/dependabot/app/.bundle
-    command: bash /home/dependabot/app/.mise-tasks/e2e/support/entrypoint.sh
+    command: bash /home/dependabot/app/.mise/tasks/e2e/support/entrypoint.sh
     healthcheck:
       test: ["CMD", "curl", "-f", "localhost:3000/healthcheck"]
       interval: 2s
@@ -48,7 +48,7 @@ services:
       - ${ROOT_DIR}:/home/dependabot/app
       - bundle:/home/dependabot/app/vendor/bundle
       - bundle_config:/home/dependabot/app/.bundle
-    command: bash /home/dependabot/app/.mise-tasks/e2e/support/entrypoint.sh
+    command: bash /home/dependabot/app/.mise/tasks/e2e/support/entrypoint.sh
     healthcheck:
       test: ["CMD", "curl", "-f", "localhost:7001/status/connected"]
       interval: 2s

@@ -19,7 +19,7 @@ export PROXY_ENABLED="${usage_proxy}"
 export STANDALONE="${usage_standalone}"
 
 services_file="${MISE_PROJECT_ROOT}/.devcontainer/docker-compose.yml"
-shell_file="${MISE_PROJECT_ROOT}/.mise-tasks/e2e/support/docker-compose-ecosystem-shell.yml"
+shell_file="${MISE_PROJECT_ROOT}/.mise/tasks/e2e/support/docker-compose-ecosystem-shell.yml"
 compose_files="-f ${shell_file} -f ${services_file}"
 
 if [[ "${STANDALONE}" == "true" ]]; then
@@ -29,7 +29,7 @@ else
 fi
 
 if [[ "${PROXY_ENABLED}" == "true" ]]; then
-  proxy_file="${MISE_PROJECT_ROOT}/.mise-tasks/e2e/support/docker-compose-ecosystem-shell-proxy.yml"
+  proxy_file="${MISE_PROJECT_ROOT}/.mise/tasks/e2e/support/docker-compose-ecosystem-shell-proxy.yml"
   compose_files="${compose_files} -f ${proxy_file}"
 
   export PROXY_IMAGE="$(proxy_image)"

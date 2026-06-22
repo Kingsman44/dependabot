@@ -1,15 +1,15 @@
 .mr: &mr
-  if: '$CI_MERGE_REQUEST_IID'
+  if: "$CI_MERGE_REQUEST_IID"
 
 .main: &main
-  if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  if: "$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH"
 
 .ci_changes: &ci_changes
   - .gitlab/ci/deploy/*
 
 .agent_changes: &agent_changes
   - deploy/agent/values.yaml
-  - .mise-tasks/deploy/update-agent
+  - .mise/tasks/deploy/update-agent
 
 .rules:update-agent:
   rules:

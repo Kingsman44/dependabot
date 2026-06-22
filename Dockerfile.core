@@ -46,7 +46,7 @@ RUN set -eux; \
     update-ca-certificates
 
 # Install mise tools
-COPY --chown=dependabot:dependabot mise.toml ./
+COPY --chown=dependabot:dependabot .mise/config.toml .mise/config.toml
 RUN mise trust && mise install node
 
 # Install playwright browser and dependencies with cache independent from the state of package-lock.json
@@ -58,8 +58,8 @@ RUN npx playwright install-deps chromium
 
 USER dependabot
 
-COPY --chown=dependabot:dependabot Gemfile.lock mise.toml ./
-COPY --chown=dependabot:dependabot .mise-tasks/build-core-helpers .mise-tasks/utils.sh .mise-tasks/
+COPY --chown=dependabot:dependabot Gemfile.lock Gemfile.lock
+COPY --chown=dependabot:dependabot .mise/tasks/build-core-helpers .mise/tasks/utils.sh .mise/tasks/
 RUN mise build-core-helpers bundler
 
 FROM core AS production
@@ -124,8 +124,7 @@ COPY --chown=dependabot:dependabot \
     --exclude=vendor/bundle \
     --exclude=package.json \
     --exclude=package-lock.json \
-    --exclude=mise.toml \
-    --exclude=.mise-tasks \
+    --exclude=.mise \
     ./ ./
 
 # Precompile bootsnap code for faster boot times

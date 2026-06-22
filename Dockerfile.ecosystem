@@ -27,8 +27,8 @@ RUN set -eux; \
     curl -sSL curl -sSL https://gitlab.com/dependabot-gitlab/ci-images/-/raw/main/lib/wiremock/certs/cert.pem >/usr/local/share/ca-certificates/wiremock.crt; \
     update-ca-certificates
 
-# Trust mise.toml
-COPY --chown=dependabot:dependabot mise.toml ./
+# Trust .mise/config.toml
+COPY --chown=dependabot:dependabot .mise/config.toml .mise/config.toml
 RUN mise trust
 
 FROM ${BASE_IMAGE} AS production
@@ -51,8 +51,7 @@ COPY --chown=dependabot:dependabot \
     --exclude=vendor/bundle \
     --exclude=package.json \
     --exclude=package-lock.json \
-    --exclude=mise.toml \
-    --exclude=.mise-tasks \
+    --exclude=.mise \
     ./ ./
 
 # Precompile bootsnap code for faster boot times

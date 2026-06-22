@@ -1,6 +1,6 @@
 # Reusable rules
 .mr: &mr
-  if: '$CI_MERGE_REQUEST_IID'
+  if: "$CI_MERGE_REQUEST_IID"
 .web: &web
   if: '$CI_PIPELINE_SOURCE == "web"'
 .merge_train: &merge_train
@@ -16,15 +16,15 @@
   variables:
     NIGHTLY_BUILD: "true"
 .mr-build-all-images: &mr-build-all-images
-  if: '$CI_MERGE_REQUEST_IID && $CI_MERGE_REQUEST_LABELS =~ /pipeline:build-all-images/'
+  if: "$CI_MERGE_REQUEST_IID && $CI_MERGE_REQUEST_LABELS =~ /pipeline:build-all-images/"
 .mr-build-arm-images: &mr-build-arm-images
-  if: '$CI_MERGE_REQUEST_IID && $CI_MERGE_REQUEST_LABELS =~ /pipeline:build-arm-images/'
+  if: "$CI_MERGE_REQUEST_IID && $CI_MERGE_REQUEST_LABELS =~ /pipeline:build-arm-images/"
 .mr-run-all-tests: &mr-run-all-tests
-  if: '$CI_MERGE_REQUEST_IID && $CI_MERGE_REQUEST_LABELS =~ /pipeline:run-all-tests/'
+  if: "$CI_MERGE_REQUEST_IID && $CI_MERGE_REQUEST_LABELS =~ /pipeline:run-all-tests/"
 .mr-regenerate-cache: &mr-regenerate-cache
-  if: '$CI_MERGE_REQUEST_IID && $CI_MERGE_REQUEST_LABELS =~ /pipeline:regenerate-cache/'
+  if: "$CI_MERGE_REQUEST_IID && $CI_MERGE_REQUEST_LABELS =~ /pipeline:regenerate-cache/"
 .mr-dependabot-omnibus-update: &mr-dependabot-omnibus-update
-  if: '$CI_MERGE_REQUEST_IID && $CI_COMMIT_REF_NAME =~ /^dependabot-bundler-dependabot-omnibus/'
+  if: "$CI_MERGE_REQUEST_IID && $CI_COMMIT_REF_NAME =~ /^dependabot-bundler-dependabot-omnibus/"
 .arm-never: &arm-never
   if: '$ARCH == "arm64"'
   when: never
@@ -72,7 +72,7 @@
   - package-lock.json
 
 .mise_tools_changes: &mise_tools_changes
-  - mise.toml
+  - .mise/config.toml
 
 .db_changes: &db_changes
   - db/**/*.rb
@@ -125,7 +125,7 @@
       changes: *gem_changes
     - <<: *mr
       changes:
-        - '**/*.rb'
+        - "**/*.rb"
         - Gemfile.lock
     - *mr-regenerate-cache
 
@@ -292,7 +292,7 @@
     - *release
     - <<: *mr
       changes:
-        - '**/*.rb'
+        - "**/*.rb"
         - Gemfile
         - Gemfile.lock
 
@@ -302,9 +302,9 @@
     - *release
     - <<: *mr
       changes:
-        - '**/*.js'
-        - '**/*.ts'
-        - '**/*.mjs'
+        - "**/*.js"
+        - "**/*.ts"
+        - "**/*.mjs"
         - package.json
         - package-lock.json
 
@@ -318,9 +318,9 @@
     - *release
     - <<: *mr
       changes:
-        - '**/*.rb'
-        - '**/*.js'
-        - '**/*.ts'
+        - "**/*.rb"
+        - "**/*.js"
+        - "**/*.ts"
 
 .rules:dependency-scan:
   rules:
@@ -444,8 +444,8 @@
     - <<: *mr
       changes:
         - .gitlab/ci/deploy/*
-        - .mise-tasks/deploy/*
-        - .mise-tasks/utils.sh
+        - .mise/tasks/deploy/*
+        - .mise/tasks/utils.sh
         - deploy/agent/values.yaml
     - <<: *main
       changes: *deploy_changes

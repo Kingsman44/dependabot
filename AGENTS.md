@@ -229,7 +229,7 @@ Fall back to `"file"` if no suitable icon exists.
 - This single anchor drives three CI jobs automatically: `build-ecosystem-images`,
   `build-ecosystem-multiarch-images`, and `container-scan`.
 
-**`.mise-tasks/ci/publish-images`**
+**`.mise/tasks/ci/publish-images`**
 
 - Add the config-file name to the `ecosystems` `%w[...]` array.
 - This controls which built images are copied to the release registries (DockerHub, GitHub Container Registry).
