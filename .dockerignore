@@ -1,6 +1,6 @@
 **
 
-!.mise-tasks/
+!.mise/
 !app/
 !public/
 !bin/rails
@@ -10,7 +10,6 @@
 !Gemfile.lock
 !package.json
 !package-lock.json
-!mise.toml
 !Rakefile
 !docker-compose.yml
 !VERSION

@@ -10,7 +10,7 @@ source "${MISE_PROJECT_ROOT}/.mise/tasks/utils.sh"
 
 ecosystem="${usage_ecosystem}"
 services_file="${MISE_PROJECT_ROOT}/.devcontainer/docker-compose.yml"
-updater_file="${MISE_PROJECT_ROOT}/.mise-tasks/dev/docker-compose.yml"
+updater_file="${MISE_PROJECT_ROOT}/.mise/tasks/dev/docker-compose.yml"
 compose_cmd="docker compose -f ${updater_file} -f ${services_file} --project-name updater"
 
 export COMPOSE_BAKE=true

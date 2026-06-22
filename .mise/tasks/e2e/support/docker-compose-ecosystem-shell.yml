@@ -5,7 +5,7 @@ services:
       service: ecosystem_base
     environment:
       ENV_TYPE: ecosystem-shell
-    command: bash /home/dependabot/app/.mise-tasks/e2e/support/setup.sh
+    command: bash /home/dependabot/app/.mise/tasks/e2e/support/setup.sh
 
   ecosystem-shell:
     extends:

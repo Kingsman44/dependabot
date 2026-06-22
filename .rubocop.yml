@@ -54,7 +54,7 @@ Layout/LineLength:
   Enabled: true
   Max: 120
   Exclude:
-    - .mise-tasks/**/*
+    - .mise/tasks/**/*
     - db/migrate/**/*
 
 Layout/SpaceAroundMethodCallOperator:
@@ -67,7 +67,7 @@ Layout/FirstHashElementIndentation:
 Layout/LeadingCommentSpace:
   Enabled: true
   Exclude:
-    - .mise-tasks/**/*
+    - .mise/tasks/**/*
 
 Lint/RaiseException:
   Enabled: true
