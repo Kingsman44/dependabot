@@ -247,14 +247,14 @@ SSL_CERT_FILE=<bundle including proxy CA cert>
 Fixed runtime path:
 
 ```text
-/tmp/dependabot-standalone.sqlite3
+/tmp/sqlite/dependabot-standalone.sqlite3
 ```
 
 Sidecar files:
 
 ```text
-/tmp/dependabot-standalone.sqlite3-wal
-/tmp/dependabot-standalone.sqlite3-shm
+/tmp/sqlite/dependabot-standalone.sqlite3-wal
+/tmp/sqlite/dependabot-standalone.sqlite3-shm
 ```
 
 No public `SETTINGS__STANDALONE_DATABASE_PATH` option. The future CLI runs ephemeral containers and should not rely on persistent DB mounts.
@@ -398,7 +398,7 @@ with:
 ```yaml
 standalone:
   adapter: sqlite3
-  database: /tmp/dependabot-standalone.sqlite3
+  database: /tmp/sqlite/dependabot-standalone.sqlite3
   pool: <%= ENV.fetch("RAILS_MAX_THREADS", 5) %>
   timeout: 5000
   pragmas:
@@ -609,9 +609,9 @@ namespace :standalone do
       abort("standalone:schema:dump requires SETTINGS__STANDALONE=true") unless AppConfig.standalone?
 
       database_files = [
-        "/tmp/dependabot-standalone.sqlite3",
-        "/tmp/dependabot-standalone.sqlite3-wal",
-        "/tmp/dependabot-standalone.sqlite3-shm"
+        "/tmp/sqlite/dependabot-standalone.sqlite3",
+        "/tmp/sqlite/dependabot-standalone.sqlite3-wal",
+        "/tmp/sqlite/dependabot-standalone.sqlite3-shm"
       ]
       ActiveRecord::Base.connection_pool.disconnect!
       FileUtils.rm_f(database_files)
@@ -662,7 +662,7 @@ Create `app/services/standalone/database.rb`:
 
 module Standalone
   class Database < ApplicationService
-    PATH = "/tmp/dependabot-standalone.sqlite3"
+    PATH = "/tmp/sqlite/dependabot-standalone.sqlite3"
 
     class << self
       # @return [void]
@@ -727,7 +727,7 @@ describe Standalone::Database, :standalone do
   after { described_class.cleanup! }
 
   it "uses the fixed tmp database path" do
-    expect(ActiveRecord::Base.connection_db_config.database).to eq("/tmp/dependabot-standalone.sqlite3")
+    expect(ActiveRecord::Base.connection_db_config.database).to eq("/tmp/sqlite/dependabot-standalone.sqlite3")
   end
 
   it "loads generated schema", :aggregate_failures do
@@ -1292,7 +1292,7 @@ Expected: pass.
 Add:
 
 ```markdown
-Standalone mode uses `/tmp/dependabot-standalone.sqlite3` as run-duration scratch state. The file is deleted and recreated for each run. It is not a cache and must not be persisted between runs.
+Standalone mode uses `/tmp/sqlite/dependabot-standalone.sqlite3` as run-duration scratch state. The file is deleted and recreated for each run. It is not a cache and must not be persisted between runs.
 ```
 
 - [ ] **Step 2: Document trust boundaries**
@@ -1406,7 +1406,7 @@ HTTPS_PROXY=http://proxy:1080
 
 | Risk                                            | Mitigation                                                                                                                                                                                    |
 | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Runtime accidentally reuses old SQLite state.   | `Standalone::Database.reset!` deletes `/tmp/dependabot-standalone.sqlite3*` during web container boot.                                                                                        |
+| Runtime accidentally reuses old SQLite state.   | `Standalone::Database.reset!` deletes `/tmp/sqlite/dependabot-standalone.sqlite3*` during web container boot.                                                                                        |
 | Updater gains access to credentials through DB. | Do not persist raw GitLab token in standalone DB; keep registry secrets as env-var references; do not mount proxy config into updater.                                                        |
 | Updater gains access to proxy private key.      | Mount only public CA cert into updater; keep proxy `config.json` on web/proxy-only mount.                                                                                                     |
 | Job token mismatch between DB and updater env.  | CLI generates one token and passes it as `ENCRYPTED_DEPENDABOT_JOB_TOKEN`; web stores the decrypted value in SQLite and updater writes the same decrypted value to `DEPENDABOT_JOB_TOKEN_FILE`. |
@@ -1419,7 +1419,7 @@ HTTPS_PROXY=http://proxy:1080
 
 ## Acceptance criteria
 
-- SQLite database path is fixed at `/tmp/dependabot-standalone.sqlite3`.
+- SQLite database path is fixed at `/tmp/sqlite/dependabot-standalone.sqlite3`.
 - Web container boot deletes old SQLite files and starts fresh before Rails serves traffic.
 - Web container boot creates project, configuration, update job, and update run before healthcheck succeeds.
 - Web container boot stores the decrypted `ENCRYPTED_DEPENDABOT_JOB_TOKEN` value on the prepared run.
