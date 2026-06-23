@@ -3,7 +3,7 @@
 module Sqlite
   # SQLite database setup helpers
   class Database
-    PATH = "/tmp/dependabot-standalone.sqlite3"
+    PATH = "/tmp/sqlite/dependabot-standalone.sqlite3"
 
     class << self
       # @return [void]

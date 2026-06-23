@@ -41,7 +41,7 @@ For the full list of supported options see [environment variables](../config/env
 
 ## SQLite scratch state
 
-Standalone mode uses `/tmp/dependabot-standalone.sqlite3` as run-duration scratch state. The file is deleted and recreated for each run. It is not a cache and must not be persisted between runs.
+Standalone mode uses `/tmp/sqlite/dependabot-standalone.sqlite3` as run-duration scratch state. The file is deleted and recreated for each run. It is not a cache and must not be persisted between runs.
 
 ## CLI orchestration contract
 
