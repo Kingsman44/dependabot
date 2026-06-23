@@ -10,7 +10,7 @@ development:
   encoding: unicode
   pool: <%= ENV.fetch("RAILS_MAX_THREADS", 5) %>
   timeout: 5000
-  database: '<%= ENV["SETTINGS__STANDALONE"] == "true" ? "/tmp/dependabot-standalone.sqlite3" : ENV.fetch("DB_NAME", "dependabot_development") %>'
+  database: '<%= ENV["SETTINGS__STANDALONE"] == "true" ? "/tmp/sqlite/dependabot-standalone.sqlite3" : ENV.fetch("DB_NAME", "dependabot_development") %>'
   host: <%= ENV.fetch("DB_HOST", "localhost") %>
   port: <%= ENV.fetch("DB_PORT", 5432) %>
   username: <%= ENV.fetch("DB_USERNAME", "postgres") %>
@@ -26,7 +26,7 @@ test:
   encoding: unicode
   pool: <%= ENV.fetch("RAILS_MAX_THREADS", 5) %>
   timeout: 5000
-  database: '<%= ENV["SETTINGS__STANDALONE"] == "true" ? "/tmp/dependabot-standalone.sqlite3" : ENV.fetch("DB_NAME", "dependabot_test") %>'
+  database: '<%= ENV["SETTINGS__STANDALONE"] == "true" ? "/tmp/sqlite/dependabot-standalone.sqlite3" : ENV.fetch("DB_NAME", "dependabot_test") %>'
   host: <%= ENV.fetch("DB_HOST", "localhost") %>
   port: <%= ENV.fetch("DB_PORT", 5432) %>
   username: <%= ENV.fetch("DB_USERNAME", "postgres") %>
@@ -54,7 +54,7 @@ production:
 
 standalone:
   adapter: sqlite3
-  database: /tmp/dependabot-standalone.sqlite3
+  database: /tmp/sqlite/dependabot-standalone.sqlite3
   pool: <%= ENV.fetch("RAILS_MAX_THREADS", 5) %>
   timeout: 5000
   schema_dump: false
