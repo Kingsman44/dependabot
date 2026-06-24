@@ -29,7 +29,7 @@
     "vue": "$vue"
   },
   "dependencies": {
-    "@gitlab/svgs": "^3.162.0",
+    "@gitlab/svgs": "^3.162.1",
     "@gitlab/ui": "^134.4.0",
     "@js-from-routes/client": "^1.0.4",
     "@tailwindcss/vite": "^4.3.1",
