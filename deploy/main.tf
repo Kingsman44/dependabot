@@ -245,8 +245,13 @@ resource "helm_release" "dependabot" {
     }),
     yamlencode({
       postgresql = {
-        enabled      = true
-        storageClass = "local-path"
+        // Disable local postgresql installation
+        enabled = false
+      }
+      postgres = {
+        host     = var.postgresql_host
+        user     = var.postgresql_user
+        database = "postgres"
       }
     })
   ]
@@ -280,7 +285,7 @@ resource "helm_release" "dependabot" {
       value = var.secret_key_base
     },
     {
-      name  = "postgresql.postgres.password"
+      name  = "postgres.password"
       value = var.postgresql_password
     },
     {
