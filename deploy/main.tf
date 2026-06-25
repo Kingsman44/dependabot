@@ -250,6 +250,7 @@ resource "helm_release" "dependabot" {
       }
       postgres = {
         host     = var.postgresql_host
+        port     = var.postgresql_port
         user     = var.postgresql_user
         database = "postgres"
       }

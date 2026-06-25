@@ -21,6 +21,12 @@ variable "postgresql_password" {
   sensitive   = true
 }
 
+variable "postgresql_port" {
+  description = "Postgresql port"
+  type        = number
+  default     = 5432
+}
+
 variable "domain_email" {
   description = "Email for dependabot-gitlab certificate generation"
   type        = string
