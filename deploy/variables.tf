@@ -5,13 +5,14 @@ variable "gitlab_access_token" {
   sensitive   = true
 }
 
-variable "postgresql_host" {
-  description = "Postgresql host"
+variable "image_registry" {
+  default     = "registry.gitlab.com/dependabot-gitlab/dependabot"
+  description = "Application docker image registry"
   type        = string
 }
 
-variable "postgresql_user" {
-  description = "Postgresql username"
+variable "domain_email" {
+  description = "Email for dependabot-gitlab certificate generation"
   type        = string
 }
 
@@ -21,21 +22,10 @@ variable "postgresql_password" {
   sensitive   = true
 }
 
-variable "postgresql_port" {
-  description = "Postgresql port"
-  type        = number
-  default     = 5432
-}
-
-variable "domain_email" {
-  description = "Email for dependabot-gitlab certificate generation"
+variable "secret_key_base" {
+  description = "Application base key"
   type        = string
-}
-
-variable "image_registry" {
-  default     = "registry.gitlab.com/dependabot-gitlab/dependabot"
-  description = "Application docker image registry"
-  type        = string
+  sensitive   = true
 }
 
 variable "github_access_token" {
@@ -48,12 +38,6 @@ variable "github_access_token" {
 variable "gitlab_hooks_auth_token" {
   default     = ""
   description = "Gitlab webhook token"
-  type        = string
-  sensitive   = true
-}
-
-variable "secret_key_base" {
-  description = "Application base key"
   type        = string
   sensitive   = true
 }
