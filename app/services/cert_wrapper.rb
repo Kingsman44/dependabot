@@ -21,6 +21,8 @@ class CertWrapper < ApplicationService
 
   private
 
+  delegate :proxy_ca_cert_path, to: AppConfig
+
   # Install proxy CA certificate from Base64-encoded env var
   #
   # @return [void]
@@ -59,6 +61,7 @@ class CertWrapper < ApplicationService
   # @return [String, nil]
   def proxy_ca_cert
     @proxy_ca_cert ||= ENV["PROXY_CA_CERT"].then do |cert|
+      next File.read(proxy_ca_cert_path) if proxy_ca_cert_path && File.read(proxy_ca_cert_path)
       raise(CertSetupError, "Proxy CA certificates missing!") if cert.blank?
 
       EncryptHelper.decrypt_deterministic(cert)

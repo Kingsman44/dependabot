@@ -2,22 +2,23 @@
 
 module Standalone
   class ProxyConfigWriter < ApplicationService
-    CONFIG_PATH = "/tmp/dependabot/proxy/config.json"
-    CA_CERT_PATH = "/tmp/dependabot/proxy/ca.crt"
-
     def initialize(run_id: ENV.fetch("DEPENDABOT_JOB_ID"))
       @run_id = run_id
     end
 
     # @return [Dependabot::Proxy::Config]
     def call
-      FileUtils.mkdir_p(File.dirname(CONFIG_PATH))
-      File.write(CONFIG_PATH, proxy_config.config_json)
-      File.write(CA_CERT_PATH, proxy_config.ca_cert)
+      FileUtils.mkdir_p(File.dirname(proxy_config_path))
+      File.write(proxy_config_path, proxy_config.config_json)
+      # Write proxy CA cert if path is configured
+      File.write(proxy_ca_cert_path, proxy_config.ca_cert) if proxy_ca_cert_path
+
       proxy_config
     end
 
     private
+
+    delegate :proxy_config_path, :proxy_ca_cert_path, to: AppConfig
 
     attr_reader :run_id
 

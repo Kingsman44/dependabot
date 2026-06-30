@@ -21,6 +21,8 @@ module Standalone
 
     # @return [Update::Run]
     def create_run!
+      raise("Either directory or config_name is required") if directory.nil? && config_name.nil?
+
       update_job.runs.create!(
         id: id,
         name: Update::Run::VERSION_UPDATE,
@@ -43,7 +45,7 @@ module Standalone
         name: config_entry[:name],
         package_ecosystem: package_ecosystem,
         directory: directories.first || "/",
-        cron: config_entry.fetch(:cron)
+        cron: "1 * * * *"
       )
     end
 

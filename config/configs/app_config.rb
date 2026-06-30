@@ -37,8 +37,9 @@ class AppConfig < ApplicationConfig
               # ui configs
               ui_login_rate_limit: 10,
               ui_projects_per_page: 10,
-              # standalone
-              standalone_cache_path: Rails.root.join("tmp/cache")
+              # proxy
+              proxy_ca_cert_path: nil,
+              proxy_config_path: "/tmp/dependabot/proxy/config.json"
 
   # Gitlab url with removed trailing slash
   #
