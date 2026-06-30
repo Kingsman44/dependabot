@@ -27,11 +27,7 @@ Application consists of 2 image types:
 
 ### Core
 
-::: warning
-Not applicable for standalone mode
-:::
-
-Core image contains code for running `web` and `worker` containers. This image does not contain any package managers or language runtimes.
+Core image contains code for running `web` and `worker` containers as well as rake tasks for orchestrating dependency updates in `standalone` mode. This image does not contain any package managers or language runtimes.
 
 Images are available from the following registries:
 
@@ -39,7 +35,7 @@ Images are available from the following registries:
 
 ### Updater
 
-Updater image contains all package managers and language runtimes supported by dependabot-core. This image is used to run `updater` containers. These images are also used when running application in standalone mode.
+Updater image contains all package managers and language runtimes supported by dependabot-core. This image is used to run `updater` containers.
 
 Images are available from the following registries.
 
