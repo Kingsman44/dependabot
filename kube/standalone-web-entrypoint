@@ -3,7 +3,6 @@ set -euo pipefail
 
 export DEPENDABOT_JOB_ID="${DEPENDABOT_JOB_ID:-1}"
 
-bundle exec rake dependabot:setup_certificates
 bundle exec rake standalone:prepare
 
 exec bundle exec rails server -b 0.0.0.0 -p "${PORT:-3000}"

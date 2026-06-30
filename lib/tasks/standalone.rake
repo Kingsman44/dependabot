@@ -5,15 +5,24 @@ return unless AppConfig.standalone?
 namespace :standalone do
   desc "Prepare ephemeral standalone database"
   task prepare: :environment do
+    include ApplicationHelper
+
+    ApplicationHelper.log(:info, "Setting up sqlite database")
     Sqlite::Database.reset!
+    ApplicationHelper.log(:info, "Preparing updater environment")
     Standalone::RunPreparer.call(
-      id: ENV.fetch("DEPENDABOT_JOB_ID"),
-      project_name: ENV.fetch("STANDALONE_PROJECT_NAME"),
-      package_ecosystem: ENV.fetch("STANDALONE_PACKAGE_ECOSYSTEM"),
-      directory: ENV["STANDALONE_DIRECTORY"],
-      config_name: ENV["STANDALONE_CONFIG_NAME"]
+      id: ENV.fetch("DEPENDABOT_JOB_ID") || raise("DEPENDABOT_JOB_ID is not set!"),
+      project_name: StandaloneConfig.project_name,
+      package_ecosystem: StandaloneConfig.package_ecosystem,
+      directory: StandaloneConfig.directory,
+      config_name: StandaloneConfig.configuration_entry_name
     )
+
+    ApplicationHelper.log(:info, "Writing proxy config")
     Standalone::ProxyConfigWriter.call
+  rescue StandardError => e
+    ApplicationHelper.log_error(e)
+    exit(1)
   end
 end
 

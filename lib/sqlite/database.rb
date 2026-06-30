@@ -3,8 +3,6 @@
 module Sqlite
   # SQLite database setup helpers
   class Database
-    PATH = "/tmp/sqlite/dependabot-standalone.sqlite3"
-
     class << self
       # @return [void]
       delegate :reset!, to: :new
@@ -42,18 +40,24 @@ module Sqlite
 
     private
 
-    # @return [void]
-    def validate_path!
-      return if ActiveRecord::Base.connection_db_config.database == PATH
-
-      raise "Standalone SQLite database must be #{PATH}"
+    # @return [String]
+    def db_path
+      StandaloneConfig.sqlite_db_path
     end
 
     # @return [Array<String>]
     def database_files
-      [PATH, "#{PATH}-wal", "#{PATH}-shm"]
+      @database_files ||= [db_path, "#{db_path}-wal", "#{db_path}-shm"]
     end
 
+    # @return [void]
+    def validate_path!
+      return if ActiveRecord::Base.connection_db_config.database == db_path
+
+      raise "Standalone SQLite database must be #{db_path}"
+    end
+
+    # @return [void]
     def remove_database_files!
       FileUtils.rm_f(database_files)
     end

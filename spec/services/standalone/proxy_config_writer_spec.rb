@@ -6,8 +6,16 @@ describe Standalone::ProxyConfigWriter, :standalone do
   let(:project) { create(:project, config_yaml: config_yaml, jobs_enabled: false) }
   let(:job) { create(:update_job, project: project, package_ecosystem: "bundler", directory: "/", name: "main") }
   let(:run) { create(:update_run, :running, job: job) }
-  let(:parsed_config) { JSON.parse(File.read(Standalone::ProxyConfigWriter::CONFIG_PATH)) }
+  let(:parsed_config) { JSON.parse(File.read(AppConfig.proxy_config_path)) }
   let(:credentials) { parsed_config.fetch("all_credentials") }
+
+  let(:env) do
+    {
+      "NPM_TOKEN" => "registry-secret",
+      "SETTINGS__GITLAB_ACCESS_TOKEN" => "glpat-standalone",
+      "SETTINGS__PROXY_CA_CERT_PATH" => "/tmp/dependabot/proxy/ca.crt"
+    }
+  end
   let(:config_yaml) do
     <<~YAML
       version: 2
@@ -30,7 +38,7 @@ describe Standalone::ProxyConfigWriter, :standalone do
   around do |example|
     FileUtils.rm_rf("/tmp/dependabot/proxy")
 
-    with_env("NPM_TOKEN" => "registry-secret", "SETTINGS__GITLAB_ACCESS_TOKEN" => "glpat-standalone") do
+    with_env(env) do
       example.run
     end
   end
@@ -38,8 +46,8 @@ describe Standalone::ProxyConfigWriter, :standalone do
   it "writes proxy artifacts", :aggregate_failures do
     proxy_config
 
-    expect(File.file?(Standalone::ProxyConfigWriter::CONFIG_PATH)).to be(true)
-    expect(File.file?(Standalone::ProxyConfigWriter::CA_CERT_PATH)).to be(true)
+    expect(File.file?(AppConfig.proxy_config_path)).to be(true)
+    expect(File.file?(AppConfig.proxy_ca_cert_path)).to be(true)
   end
 
   it "writes credentials and CA config", :aggregate_failures do

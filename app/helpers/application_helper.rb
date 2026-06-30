@@ -53,7 +53,7 @@ module ApplicationHelper
     log(:error, msg, tags: tags)
     return unless backtrace
 
-    app_trace = backtrace.grep_v(%r{/vendor/|/gems/|/ruby/})
+    app_trace = backtrace.grep_v(%r{/vendor/|/gems/|/ruby/|Kernel#tap})
     log(:error, "App stacktrace:\n#{app_trace.join("\n")}", tags: tags) if app_trace.any? && with_stacktrace
     log(:debug, "Full stacktrace:\n#{backtrace.join("\n")}", tags: tags)
   end
