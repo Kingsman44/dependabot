@@ -34,7 +34,8 @@ Rails.application.configure do
   # Send deprecation notices to registered listeners.
   config.active_support.deprecation = :notify
 
-  config.silence_healthcheck_path = nil
+  # Prevent health checks from clogging up the logs.
+  config.silence_healthcheck_path = "/healthcheck"
 
   # No background job processing
   config.active_job.queue_adapter = :inline
