@@ -168,6 +168,21 @@ describe "Internal update jobs", :integration, type: :request do
     expect_json({ data: [] })
   end
 
+  it "returns update job errors" do
+    create(:update_failure, run: run, klass: "unknown_error", message: "boom", backtrace: "line 1")
+    create(:update_failure, run: run, klass: "api_error", message: "bad", backtrace: "line 2")
+
+    internal_api_get(endpoint_path("update_job_errors"), token: token)
+
+    expected_errors = [
+      { klass: "unknown_error", message: "boom", backtrace: "line 1" },
+      { klass: "api_error", message: "bad", backtrace: "line 2" }
+    ]
+
+    expect_status(200)
+    expect_json(expected_errors)
+  end
+
   it "persists warning callbacks" do
     payload = {
       "data" => { "warn-type" => "deprecated", "warn-title" => "Deprecated", "warn-description" => "Use another" }
