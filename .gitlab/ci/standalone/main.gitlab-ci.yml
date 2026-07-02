@@ -1,25 +1,29 @@
 # This child pipeline executes a set of jobs against testing repo to validate full flow of dependency updates in standalone mode
 
 include:
-  component: gitlab.com/dependabot-gitlab/dependabot-standalone/template@main
+  component: gitlab.com/dependabot-gitlab/dependabot-standalone/template@breaking-migrate-to-cli
   inputs:
     gitlab_access_token: ${GITLAB_ACCESS_TOKEN_TEST}
     github_access_token: ${GITHUB_ACCESS_TOKEN_TEST}
-    log_level: debug
-    dependabot_gitlab_image: ${CI_REGISTRY_IMAGE}
     dependabot_gitlab_version: ${CI_COMMIT_REF_SLUG}-${CI_COMMIT_SHORT_SHA}
-    image_registry_separator: "/"
-    credentials_proxy: "true"
+    dependabot_gitlab_image: ${CI_REGISTRY_IMAGE}
     proxy_image: registry.gitlab.com/dependabot-gitlab/proxy:latest
+    image_registry_separator: "/"
 
 default:
   interruptible: true
 
 .dependabot-gitlab:
+  image: node:26-bookworm
   variables:
     PROJECT_PATH: $CI_PROJECT_NAMESPACE/testing/standalone-test
     GITLAB_DOCKER_REGISTRY_TOKEN: ${GITLAB_ACCESS_TOKEN_TEST}
     GITLAB_TF_REGISTRY_TOKEN: ${GITLAB_ACCESS_TOKEN_TEST}
+  before_script:
+    - git clone https://gitlab.com/dependabot-gitlab/dbot-cli.git && cd dbot-cli && git checkout ${DBOT_CLI_BRANCH:-main}
+    - npm install && npm run build && npm pack
+    - npm install -g dbot-gitlab-*.tgz
+    - cd ../
 
 bundler:
   variables:

@@ -4,6 +4,10 @@ ARG BASE_IMAGE=registry.gitlab.com/dependabot-gitlab/core-images/bundler:latest
 
 FROM ${BASE_IMAGE} AS development
 
+USER root
+RUN chown dependabot:dependabot /usr/local/share/ca-certificates
+USER dependabot
+
 ARG HOME=/home/dependabot
 ARG CODE_DIR=${HOME}/app
 ENV MISE_AUTO_INSTALL=false \
@@ -32,6 +36,10 @@ COPY --chown=dependabot:dependabot .mise/config.toml .mise/config.toml
 RUN mise trust
 
 FROM ${BASE_IMAGE} AS production
+
+USER root
+RUN chown dependabot:dependabot /usr/local/share/ca-certificates
+USER dependabot
 
 WORKDIR /home/dependabot/app
 

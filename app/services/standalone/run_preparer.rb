@@ -21,7 +21,7 @@ module Standalone
 
     # @return [Update::Run]
     def create_run!
-      raise("Either directory or config_name is required") if directory.nil? && config_name.nil?
+      raise("Either directory or config_name is required") if directory.blank? && config_name.blank?
 
       update_job.runs.create!(
         id: id,
@@ -78,7 +78,7 @@ module Standalone
 
     # @return [Hash]
     def selection
-      { name: config_name, package_ecosystem: package_ecosystem, directory: directory }.compact
+      { name: config_name, package_ecosystem: package_ecosystem, directory: directory }.compact_blank
     end
   end
 end
