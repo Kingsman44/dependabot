@@ -62,6 +62,16 @@ module Internal
         get :blocked_versions do
           { data: [] }
         end
+
+        get :update_job_errors do
+          current_run.failures.map do |failure|
+            {
+              "klass" => failure.klass,
+              "message" => failure.message,
+              "backtrace" => failure.backtrace
+            }
+          end
+        end
       end
     end
   end
