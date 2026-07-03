@@ -3,6 +3,7 @@
 !.mise/
 !app/
 !public/
+!entrypoints/
 !bin/rails
 !vendor/bundle
 !config.ru
@@ -30,7 +31,6 @@ config/environments/
 !lib/tasks/json_to_postgres.rake
 !lib/tasks/mongo_to_json.rake
 
-!kube/
 !tmp/
 tmp/*
 !log/
