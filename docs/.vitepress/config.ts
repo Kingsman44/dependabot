@@ -1,3 +1,4 @@
+// oxlint-disable node/no-sync import/no-default-export
 import { resolve } from "path";
 import { copyFileSync } from "fs";
 
@@ -118,13 +119,9 @@ export default defineConfig({
         collapsed: false,
         items: [
           { text: "Current updater flow", link: "/diagrams/current-updater-flow.html" },
+          { text: "Legacy updater flow", link: "/diagrams/legacy-updater-flow.html" },
           { text: "Upstream updater instrumentation", link: "/diagrams/upstream-updater-instrumentation.html" }
         ]
-      },
-      {
-        text: "Development",
-        collapsed: false,
-        items: [{ text: "Group updates", link: "/development/group-updates.html" }]
       }
     ]
   },

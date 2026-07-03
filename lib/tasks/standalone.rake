@@ -19,8 +19,10 @@ namespace :standalone do
       dependency_names: StandaloneConfig.dependency_names.presence&.split(",") || []
     )
 
-    ApplicationHelper.log(:info, "Writing proxy config")
-    Standalone::ProxyConfigWriter.call
+    if UpdaterConfig.credential_proxy_enabled?
+      ApplicationHelper.log(:info, "Writing proxy config")
+      Standalone::ProxyConfigWriter.call
+    end
 
     if StandaloneConfig.ssl_cert
       ApplicationHelper.log(:info, "Writing custom SSL cert")
