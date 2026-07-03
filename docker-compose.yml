@@ -157,7 +157,7 @@ services:
       - cache:/home/dependabot/app/tmp/cache
     environment:
       <<: *environment_variables
-    entrypoint: kube/compose-entrypoint.sh
+    entrypoint: entrypoints/compose
     command: rake db:prepare
 
   web:
@@ -172,7 +172,7 @@ services:
       SETTINGS__APP_COMPONENT: web
     ports:
       - 3000:3000
-    entrypoint: kube/compose-entrypoint.sh
+    entrypoint: entrypoints/compose
     command: rails server
     healthcheck:
       test: ["CMD", "curl", "-f", "localhost:3000/healthcheck"]
@@ -198,7 +198,7 @@ services:
       SETTINGS__APP_COMPONENT: worker
       SETTINGS__UPDATER_TEMPLATE_PATH: ${UPDATER_TEMPLATE_PATH:-docker-compose.yml}
       SETTINGS__INTERNAL_API_URL: http://web:3000
-    entrypoint: kube/compose-entrypoint.sh
+    entrypoint: entrypoints/compose
     command: good_job start
     healthcheck:
       test: ["CMD", "curl", "-f", "localhost:7001/status/connected"]
@@ -219,7 +219,7 @@ services:
       - ${GITLAB_SSL_CERT_FILE:-custom-certs}:/etc/ssl/custom/tls-ca-bundle.pem:ro
     environment:
       <<: *environment_variables
-    entrypoint: kube/compose-entrypoint.sh
+    entrypoint: entrypoints/compose
     command: rails background_tasks:run_post_deploy_tasks
 
 volumes:
