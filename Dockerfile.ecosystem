@@ -80,5 +80,5 @@ LABEL org.opencontainers.image.authors="andrejs" \
     org.opencontainers.image.version=$VERSION \
     org.opencontainers.image.base.name=$BASE_IMAGE
 
-ENTRYPOINT ["/home/dependabot/app/kube/dependabot-entrypoint"]
+ENTRYPOINT ["/home/dependabot/app/entrypoints/updater"]
 CMD ["update_files"]
