@@ -13,6 +13,7 @@ class CustomLogger
   }.freeze
 
   TIME_FORMAT = "%Y-%m-%d %H:%M:%S.%L"
+  STANDALONE_MODE_TIME_FORMAT = "%Y/%m/%d %H:%M:%S.%L"
 
   class SimpleLogFormatter < Logger::Formatter
     def initialize(exclude_patterns = [])
@@ -23,6 +24,7 @@ class CustomLogger
 
     def call(severity, time, _program_name, message)
       return if skip_message?(message)
+      return standalone_mode_message(severity, time, message) if AppConfig.standalone?
 
       timestamp = time.in_time_zone(Rails.application.config.time_zone).strftime(TIME_FORMAT)
       prefix = "[#{timestamp}] #{severity.ljust(5)} -- "
@@ -33,6 +35,11 @@ class CustomLogger
 
     def skip_message?(message)
       @exclude_patterns.any? { |pattern| message.match?(pattern) }
+    end
+
+    def standalone_mode_message(severity, time, message)
+      timestamp = time.in_time_zone(Rails.application.config.time_zone).strftime(STANDALONE_MODE_TIME_FORMAT)
+      "#{timestamp} #{severity} <job_#{ENV['DEPENDABOT_JOB_ID']}> #{message}\n"
     end
   end
 
