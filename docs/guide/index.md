@@ -37,7 +37,9 @@ Images are available from the following registries:
 
 Updater image contains all package managers and language runtimes supported by dependabot-core. This image is used to run `updater` containers.
 
-These images are used by orchestration code within `core` image in service mode or by [dbot-cli](https://gitlab.com/dependabot-gitlab/dbot-cli) in standalone mode and are not intended to be used directly. For advanced use cases, dependency update run can be triggered directly from within this image using `scripts/run.sh` script.
+These images are used by orchestration code within `core` image in service mode or by [dbot-cli](https://gitlab.com/dependabot-gitlab/dbot-cli) in standalone mode and are not intended to be used directly. 
+
+For advanced use cases, dependency update run can be triggered directly from within this image using `scripts/run.sh` script, see: [advanced usage](./standalone-mode.md#advanced-usage)
 
 Images are available from the following registries.
 
