@@ -7,8 +7,6 @@ module Dependabot
         DEPENDABOT_API_URL
         DEPENDABOT_JOB_ID
         DEPENDABOT_JOB_PATH
-        DEPENDABOT_JOB_TOKEN_FILE
-        ENCRYPTED_DEPENDABOT_JOB_TOKEN
       ].freeze
 
       def call
@@ -30,6 +28,8 @@ module Dependabot
       end
 
       def decrypt_job_token!
+        return if ENV["DEPENDABOT_JOB_TOKEN"].present?
+
         FileUtils.mkdir_p(File.dirname(token_path))
         File.write(token_path, EncryptHelper.decrypt_deterministic(ENV.fetch("ENCRYPTED_DEPENDABOT_JOB_TOKEN")))
       end
