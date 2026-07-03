@@ -21,6 +21,11 @@ namespace :standalone do
 
     ApplicationHelper.log(:info, "Writing proxy config")
     Standalone::ProxyConfigWriter.call
+
+    if StandaloneConfig.ssl_cert
+      ApplicationHelper.log(:info, "Writing custom SSL cert")
+      File.write(ENV.fetch(CertWrapper::SSL_CERT_FILE_VAR_NAME), Base64.strict_decode64(StandaloneConfig.ssl_cert))
+    end
   rescue StandardError => e
     ApplicationHelper.log_error(e)
     exit(1)
