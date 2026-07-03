@@ -4,6 +4,7 @@
 !app/
 !public/
 !entrypoints/
+!scripts/
 !bin/rails
 !vendor/bundle
 !config.ru
