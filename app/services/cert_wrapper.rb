@@ -9,11 +9,12 @@ class CertWrapper < ApplicationService
 
   CA_CERT_BUNDLE = "/usr/local/share/ca-certificates/custom-ca-bundle.crt"
   SYSTEM_CA_BUNDLE = "/etc/ssl/certs/ca-certificates.crt"
+  SSL_CERT_FILE_VAR_NAME = "SSL_CERT_FILE"
 
   def call
-    return setup_proxy_ca_cert if UpdaterConfig.credential_proxy_enabled?
+    return unless UpdaterConfig.credential_proxy_enabled?
 
-    setup_self_signed_certs
+    setup_proxy_ca_cert
   rescue StandardError => e
     log_error(e, message_prefix: "Certificate setup failed")
     raise e
@@ -29,16 +30,6 @@ class CertWrapper < ApplicationService
   def setup_proxy_ca_cert
     log(:info, "Setting up temporary CA bundle with proxy CA certificate")
     setup_cert(proxy_ca_cert)
-  end
-
-  # Create a local cert bundle file with the system CA certs and the custom cert
-  #
-  # @return [void]
-  def setup_self_signed_certs
-    return unless custom_ca_cert
-
-    log(:info, "Custom certificates set, installing custom CA certificate")
-    setup_cert(Base64.strict_decode64(custom_ca_cert))
   end
 
   # Setup the custom cert file
@@ -66,12 +57,5 @@ class CertWrapper < ApplicationService
 
       EncryptHelper.decrypt_deterministic(cert)
     end
-  end
-
-  # Custom ssl cert file
-  #
-  # @return [String]
-  def custom_ca_cert
-    @custom_ca_cert ||= ENV["CUSTOM_CA_CERT"]
   end
 end

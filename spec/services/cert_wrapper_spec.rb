@@ -4,15 +4,10 @@ describe CertWrapper do
   subject(:run_cert_setup) { described_class.call }
 
   let(:ca_pem) { "-----BEGIN CERTIFICATE-----\nproxy-ca-cert\n-----END CERTIFICATE-----\n" }
-  let(:ca_base64) { nil }
   let(:ca_proxy_encrypted) { nil }
-  let(:ssl_cert_file) { nil }
 
   let(:env_dup) do
-    ENV.to_h.merge({
-      "PROXY_CA_CERT" => ca_proxy_encrypted,
-      "CUSTOM_CA_CERT" => ca_base64
-    })
+    ENV.to_h.merge({ "PROXY_CA_CERT" => ca_proxy_encrypted })
   end
 
   before do
@@ -29,16 +24,20 @@ describe CertWrapper do
       allow(UpdaterConfig).to receive(:credential_proxy_enabled?).and_return(proxy_enabled)
     end
 
-    it "writes decoded cert to proxy CA path" do
-      run_cert_setup
+    if proxy_enabled
+      it "runs cert setup" do
+        run_cert_setup
 
-      expect(File).to have_received(:write).with(CertWrapper::CA_CERT_BUNDLE, ca_pem)
-    end
+        expect(File).to have_received(:write).with(CertWrapper::CA_CERT_BUNDLE, ca_pem)
+        expect(Open3).to have_received(:capture2e).with("update-ca-certificates")
+      end
+    else
+      it "runs update-ca-certificates" do
+        run_cert_setup
 
-    it "runs update-ca-certificates" do
-      run_cert_setup
-
-      expect(Open3).to have_received(:capture2e).with("update-ca-certificates")
+        expect(File).not_to have_received(:write)
+        expect(Open3).not_to have_received(:capture2e)
+      end
     end
   end
 
@@ -48,22 +47,7 @@ describe CertWrapper do
     it_behaves_like "cert setup", true
   end
 
-  context "with proxy disabled and custom cert present" do
-    let(:ca_base64) { Base64.strict_encode64(ca_pem) }
-
+  context "with proxy disabled" do
     it_behaves_like "cert setup", false
-  end
-
-  context "with proxy disabled and no custom cert" do
-    before do
-      allow(UpdaterConfig).to receive(:credential_proxy_enabled?).and_return(false)
-    end
-
-    it "does not setup certs" do
-      run_cert_setup
-
-      expect(File).not_to have_received(:write)
-      expect(Open3).not_to have_received(:capture2e).with("update-ca-certificates")
-    end
   end
 end

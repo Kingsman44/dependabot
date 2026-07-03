@@ -7,8 +7,6 @@ module Container
     class Runner < RunnerBase
       prepend Proxy if UpdaterConfig.credential_proxy_enabled?
 
-      SSL_CERT_FILE_VAR_NAME = "SSL_CERT_FILE"
-
       def initialize(secret_env_vars: [], **args)
         @secret_env_vars = secret_env_vars
 
@@ -95,7 +93,7 @@ module Container
       # @return [Hash]
       def updater_env
         compose_yml["x-updater"]["environment"]
-          .except(SSL_CERT_FILE_VAR_NAME)
+          .except(CertWrapper::SSL_CERT_FILE_VAR_NAME)
           .merge({ "SETTINGS__METRICS" => "false", "RAILS_ENV" => Rails.env.to_s, **cert_env_vars, **env_vars })
       end
 
@@ -133,7 +131,7 @@ module Container
       def encoded_custom_cert
         return @encoded_custom_cert if defined?(@encoded_custom_cert)
 
-        cert_file = ENV[SSL_CERT_FILE_VAR_NAME]
+        cert_file = ENV[CertWrapper::SSL_CERT_FILE_VAR_NAME]
         return @encoded_custom_cert = nil unless cert_file.present? && File.file?(cert_file) && !File.empty?(cert_file)
 
         @encoded_custom_cert = base_encode(File.read(cert_file))
