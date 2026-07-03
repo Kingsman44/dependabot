@@ -14,12 +14,12 @@ Simple stateless setup does not support many of the more advanced features like:
 
 Manual execution in `standalone` stateless mode is supported via [dbot-gitlab](https://gitlab.com/dependabot-gitlab/dbot-cli) cli tool. `dbot-gitlab` requires either local or remote access to the Docker daemon to run dependency updates.
 
-`dbot-gitlab` uses [credentials-proxy](../features/credentials-proxy.md) by default without an option to disable it.
+`dbot-gitlab` uses [credentials-proxy](../features/credential-proxy.md) by default without an option to disable it.
 
 ## Advanced usage
 
 ::: warning
-This mode is not recommended because it does not support [credentials-proxy](../features/credentials-proxy.md), so all credentials are exposed to update process.
+This mode is not recommended because it does not support [credentials-proxy](../features/credential-proxy.md), so all credentials are exposed to update process.
 :::
 
 It is possible to trigger dependency update run manually from within a particular ecosystem docker image. This can be useful for CI/CD setups that are not allowed to run Docker commands directly.
