@@ -27,7 +27,7 @@ Application consists of 2 image types:
 
 ### Core
 
-Core image contains code for running `web` and `worker` containers as well as rake tasks for orchestrating dependency updates in `standalone` mode. This image does not contain any package managers or language runtimes.
+Core image contains code for running `web` and `worker` containers. This image does not contain any package managers or language runtimes.
 
 Images are available from the following registries:
 
@@ -36,6 +36,10 @@ Images are available from the following registries:
 ### Updater
 
 Updater image contains all package managers and language runtimes supported by dependabot-core. This image is used to run `updater` containers.
+
+These images are used by orchestration code within `core` image in service mode or by [dbot-cli](https://gitlab.com/dependabot-gitlab/dbot-cli) in standalone mode and are not intended to be used directly. 
+
+For advanced use cases, dependency update run can be triggered directly from within this image using `scripts/run.sh` script, see: [advanced usage](./standalone-mode.md#advanced-usage)
 
 Images are available from the following registries.
 

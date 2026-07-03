@@ -37,7 +37,9 @@ module Standalone
 
     # @return [String]
     def job_token
-      @job_token ||= EncryptHelper.decrypt_deterministic(ENV.fetch("ENCRYPTED_DEPENDABOT_JOB_TOKEN"))
+      @job_token ||= ENV.fetch("DEPENDABOT_JOB_TOKEN") do
+        EncryptHelper.decrypt_deterministic(ENV.fetch("ENCRYPTED_DEPENDABOT_JOB_TOKEN"))
+      end
     end
 
     # @return [Update::Job]
