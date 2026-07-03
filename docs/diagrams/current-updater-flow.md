@@ -140,7 +140,7 @@ The ecosystem image entrypoint runs repository-owned code first, writes upstream
 upstream updater command.
 
 ```text
-kube/dependabot-entrypoint
+entrypoints/updater
   |
   +--> bundle exec rake dependabot:build_job_json
   |
