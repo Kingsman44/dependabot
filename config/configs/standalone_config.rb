@@ -7,6 +7,7 @@ class StandaloneConfig < ApplicationConfig
               :package_ecosystem,
               :directory,
               :configuration_entry_name,
+              :dependency_names,
               sqlite_db_path: "tmp/sqlite/dependabot.sqlite3",
               cache_path: Rails.root.join("tmp/cache")
 
