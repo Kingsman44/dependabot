@@ -14,16 +14,10 @@ default:
   interruptible: true
 
 .dependabot-gitlab:
-  image: node:26-bookworm
   variables:
     PROJECT_PATH: $CI_PROJECT_NAMESPACE/testing/standalone-test
     GITLAB_DOCKER_REGISTRY_TOKEN: ${GITLAB_ACCESS_TOKEN_TEST}
     GITLAB_TF_REGISTRY_TOKEN: ${GITLAB_ACCESS_TOKEN_TEST}
-  before_script:
-    - git clone https://gitlab.com/dependabot-gitlab/dbot-cli.git && cd dbot-cli && git checkout ${DBOT_CLI_BRANCH:-main}
-    - npm install && npm run build && npm pack
-    - npm install -g dbot-gitlab-*.tgz
-    - cd ../
 
 bundler:
   variables:
