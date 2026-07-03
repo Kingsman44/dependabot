@@ -15,7 +15,8 @@ namespace :standalone do
       project_name: StandaloneConfig.project_name,
       package_ecosystem: StandaloneConfig.package_ecosystem,
       directory: StandaloneConfig.directory,
-      config_name: StandaloneConfig.configuration_entry_name
+      config_name: StandaloneConfig.configuration_entry_name,
+      dependency_names: StandaloneConfig.dependency_names.presence&.split(",") || []
     )
 
     ApplicationHelper.log(:info, "Writing proxy config")

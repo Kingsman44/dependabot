@@ -7,7 +7,8 @@ describe Standalone::RunPreparer, :standalone do
       project_name: project_name,
       package_ecosystem: "bundler",
       directory: "/",
-      config_name: "default"
+      config_name: "default",
+      dependency_names: %w[foo bar]
     )
   end
 
@@ -41,6 +42,7 @@ describe Standalone::RunPreparer, :standalone do
 
     expect(Update::Run.find(run_id)).to eq(prepared_run)
     expect(prepared_run.job).to have_attributes(name: "default", package_ecosystem: "bundler", directory: "/")
+    expect(prepared_run.dependency_names).to eq(%w[foo bar])
   end
 
   it "stores the decrypted callback token" do

@@ -2,12 +2,13 @@
 
 module Standalone
   class RunPreparer < ApplicationService
-    def initialize(project_name:, package_ecosystem:, directory:, config_name:, id:)
+    def initialize(project_name:, package_ecosystem:, directory:, config_name:, id:, dependency_names:)
       @project_name = project_name
       @package_ecosystem = package_ecosystem
       @directory = directory
       @config_name = config_name
       @id = id
+      @dependency_names = dependency_names
     end
 
     # @return [Update::Run]
@@ -17,7 +18,7 @@ module Standalone
 
     private
 
-    attr_reader :project_name, :package_ecosystem, :directory, :config_name, :id
+    attr_reader :project_name, :package_ecosystem, :directory, :config_name, :id, :dependency_names
 
     # @return [Update::Run]
     def create_run!
@@ -28,7 +29,7 @@ module Standalone
         name: Update::Run::VERSION_UPDATE,
         status: Update::Run::RUNNING,
         job_token: job_token,
-        dependency_names: [],
+        dependency_names: dependency_names,
         ignore_rules: false,
         security_updates_only: false
       )
