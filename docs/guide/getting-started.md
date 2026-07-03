@@ -34,7 +34,7 @@ Setting up github access token is optional but due to very low rate limit for an
 
 ### Stateless mode
 
-Check out [standalone-mode](./standalone-mode.md) guide for details on how to add simple GitLab CI job to run dependency updates.
+Check out [standalone-mode](./standalone-mode.md) guide for details on how to add simple GitLab CI job to run dependency updates in GitLab CI or how to run it manually via `dbot-gitlab` cli tool.
 
 ### Service mode
 
