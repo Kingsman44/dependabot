@@ -48,3 +48,36 @@ Either --directory or --config-name must be present.
 GitLab access token can be passed via `SETTINGS__GITLAB_ACCESS_TOKEN` environment variable.
 Other applicable [environment variables](../config/environment.md) are also supported.
 :::
+
+### CI/CD job
+
+Minimal example of CI/CD job that triggers dependency update directly from within a particular ecosystem docker image:
+
+```yaml
+.dependabot-gitlab:
+  image:
+    name: andrcuns/dependabot-gitlab:latest
+    entrypoint: [""]
+  variables:
+    GIT_STRATEGY: none
+    PACKAGE_MANAGER: $CI_JOB_NAME
+    SETTINGS__GITLAB_URL: $CI_SERVER_URL
+    SETTINGS__GITLAB_ACCESS_TOKEN: $GITLAB_ACCESS_TOKEN
+    SETTINGS__GITHUB_ACCESS_TOKEN: $GITHUB_ACCESS_TOKEN
+    SETTINGS__STANDALONE_CACHE_PATH: $CI_PROJECT_DIR/.dependabot/cache
+  script:
+    - cd /home/dependabot/app
+    - ./scripts/run.sh --project-name "$CI_PROJECT_PATH" --package-ecosystem "$PACKAGE_MANAGER" --directory "${DIRECTORY:-/}" --dependency-names "rails"
+  cache:
+    - key: dependabot
+      policy: pull-push
+      paths:
+        - $CI_PROJECT_DIR/.dependabot/cache
+
+bundler:
+  extends: .dependabot-gitlab
+  rules:
+    - if: $DEPENDENCY_UPDATES_DISABLED
+      when: never
+    - if: '$CI_PIPELINE_SOURCE =~ /schedule|api|web/ && $PACKAGE_MANAGER_SET =~ /\bbundler\b/'
+```
