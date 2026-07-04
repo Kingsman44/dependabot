@@ -3,6 +3,8 @@ set -euo pipefail
 
 bundle exec rake dependabot:setup_certificates
 
+# Add millisecond precision for upstream log timestamps
+export DEPENDABOT_LOG_TIME_FORMAT="%Y/%m/%d %H:%M:%S.%L"
 export DEPENDABOT_REPO_CONTENTS_PATH="${DEPENDABOT_REPO_CONTENTS_PATH:-/tmp/dependabot/repo-contents}"
 export DEPENDABOT_JOB_TOKEN_FILE="${DEPENDABOT_JOB_TOKEN_FILE:-/tmp/dependabot/job-token}"
 export SSL_CERT_FILE="${SSL_CERT_FILE:-/etc/ssl/certs/ca-certificates.crt}"
