@@ -12,7 +12,13 @@ module Dependabot
       end
 
       def call
-        { "job" => job }.tap { |payload| validate!(payload) }
+        payload = if credential_proxy_enabled
+                    { "job" => job }.deep_merge({ "job" => { "credentials-metadata" => job_credentials } })
+                  else
+                    { "job" => job, "credentials" => job_credentials }
+                  end
+
+        payload.tap { |json| validate!(json) }
       end
 
       private
@@ -29,6 +35,8 @@ module Dependabot
                :security_updates_only?,
                :updating_pull_request?,
                to: :context
+
+      delegate :credential_proxy_enabled, to: UpdaterConfig
 
       def validate!(payload)
         log(:info, "Validating generated job JSON against schema")
@@ -189,7 +197,10 @@ module Dependabot
       end
 
       def job_credentials
-        registry_credentials = project.configuration.allowed_registries(config_entry[:registries], metadata: true)
+        registry_credentials = project.configuration.allowed_registries(
+          config_entry[:registries],
+          metadata: credential_proxy_enabled
+        )
 
         [*credentials, *registry_credentials].map(&:to_h)
       end

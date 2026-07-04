@@ -18,7 +18,7 @@ module Standalone
 
     private
 
-    delegate :proxy_config_path, :proxy_ca_cert_path, to: AppConfig
+    delegate :proxy_config_path, :proxy_ca_cert_path, to: UpdaterConfig
 
     attr_reader :run_id
 

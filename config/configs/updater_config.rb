@@ -21,7 +21,9 @@ class UpdaterConfig < ApplicationConfig
               # credential proxy configuration
               credential_proxy_enabled: true,
               print_proxy_logs: false,
-              github_access_token_configured: false
+              github_access_token_configured: false,
+              proxy_ca_cert_path: nil,
+              proxy_config_path: "/tmp/dependabot/proxy/config.json"
 
   # Deployed via docker compose
   #

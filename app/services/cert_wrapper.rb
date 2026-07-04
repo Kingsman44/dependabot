@@ -22,7 +22,7 @@ class CertWrapper < ApplicationService
 
   private
 
-  delegate :proxy_ca_cert_path, to: AppConfig
+  delegate :proxy_ca_cert_path, to: UpdaterConfig
 
   # Install proxy CA certificate from Base64-encoded env var
   #

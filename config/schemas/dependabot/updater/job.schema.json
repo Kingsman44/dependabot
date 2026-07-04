@@ -9,6 +9,13 @@
   "properties": {
     "job": {
       "$ref": "#/$defs/job"
+    },
+    "credentials": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true
+      }
     }
   },
   "$defs": {

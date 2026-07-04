@@ -36,10 +36,7 @@ class AppConfig < ApplicationConfig
               app_component: nil,
               # ui configs
               ui_login_rate_limit: 10,
-              ui_projects_per_page: 10,
-              # proxy
-              proxy_ca_cert_path: nil,
-              proxy_config_path: "/tmp/dependabot/proxy/config.json"
+              ui_projects_per_page: 10
 
   # Gitlab url with removed trailing slash
   #

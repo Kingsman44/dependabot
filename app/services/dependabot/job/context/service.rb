@@ -45,7 +45,7 @@ module Dependabot
 
         # @return [Array<Dependabot::Credential>]
         def credentials
-          Credentials.call(project.gitlab_access_token, metadata: true)
+          Credentials.call(project.gitlab_access_token, metadata: UpdaterConfig.credential_proxy_enabled)
         end
 
         # @return [ActiveRecord::Relation<Vulnerability>]

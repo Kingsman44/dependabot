@@ -75,7 +75,14 @@ module Dependabot
           "required" => ["job"],
           "additionalProperties" => false,
           "properties" => {
-            "job" => { "$ref" => "#/$defs/job" }
+            "job" => { "$ref" => "#/$defs/job" },
+            "credentials" => {
+              "type" => "array",
+              "items" => {
+                "type" => "object",
+                "additionalProperties" => true
+              }
+            }
           },
           "$defs" => { "job" => generated_job_definition }
         }
