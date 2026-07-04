@@ -29,14 +29,6 @@ run = 'echo "$CI_REGISTRY_PASSWORD" | docker login -u $CI_REGISTRY_USER --passwo
 # ======================================================================
 # docker-compose
 # ======================================================================
-["c:up"]
-description = "Start dev containers"
-run = "docker compose -f .devcontainer/docker-compose.yml up -d"
-
-["c:down"]
-description = "Stop dev containers"
-run = "docker compose -f .devcontainer/docker-compose.yml down"
-
 # ======================================================================
 # database
 # ======================================================================
@@ -46,11 +38,11 @@ run = "kubectl port-forward -n dependabot svc/dependabot-gitlab-postgresql 5432:
 
 ["db:up"]
 description = "Start local instance of postgresql"
-run = "docker compose -f .devcontainer/docker-compose.yml up postgres --wait"
+run = "docker compose -f .mise/compose/docker-compose.yml up postgres --wait"
 
 ["db:down"]
 description = "Stop local instance of postgresql"
-run = "docker compose -f .devcontainer/docker-compose.yml down postgres"
+run = "docker compose -f .mise/compose/docker-compose.yml down postgres"
 
 ["db:update-schema"]
 description = "Update database schema"

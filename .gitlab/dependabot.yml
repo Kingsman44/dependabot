@@ -45,16 +45,14 @@ updates:
       npm-development-dependencies:
         dependency-type: development
   - package-ecosystem: docker-compose
-    directory: /
+    directory: "/{,/.mise/compose}"
+    groups:
+      postgres:
+        patterns: ["postgres"]
     ignore:
       - dependency-name: andrcuns/dependabot-gitlab
   - package-ecosystem: docker
     directory: /config/configs/proxy
-  - package-ecosystem: docker-compose
-    directory: /.devcontainer
-    commit-message:
-      trailers:
-        - changelog: dev-dependency
   - package-ecosystem: opentofu
     directory: /deploy
     schedule:

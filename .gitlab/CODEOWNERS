@@ -5,7 +5,6 @@ Gemfile.lock @dependabot
 package.json @dependabot
 package-lock.json @dependabot
 docker-compose.yml @dependabot
-.devcontainer/docker-compose.yml @dependabot
 deploy/*.tf @dependabot
 deploy/.terraform.lock.hcl @dependabot
 deploy/agent/ @dependabot

@@ -59,15 +59,6 @@ mise run npm ::: gem
 mise run e2e:shell
 ```
 
-### Devcontainer
-
-[Remote development](https://code.visualstudio.com/docs/devcontainers/containers) is supported via [devcontainer](.devcontainer). It contains all required dependencies to run fully set up environment. To start development, open this repository in VSCode and click on `Reopen in Container` button.
-
-- `core` container builds and starts applications "core" container which is capable of running web and background jobs processes
-- `updater` container builds and starts applications "updater" container which contains ecosystem specific dependencies
-
-To build specific ecosystem container, `.env` file needs to be created in `.devcontainer` directory with ecosystem name like `ECOSYSTEM=ecosystem_name`.
-
 ## Running tests
 
 ### Unit tests
@@ -82,7 +73,7 @@ This command will automatically start database containers and run all tests.
 
 ### System tests
 
-System tests require additional `mock` server setup. These tests should be executed in [development shell](#docker-container) or [devcontainer](#devcontainer) environment. To run system tests, run following command:
+System tests require additional `mock` server setup. These tests should be executed in [development shell](#docker-container) environment. To run system tests, run following command:
 
 ```bash
 bundle exec rspec --tag system
@@ -112,20 +103,6 @@ To get logs for various components, run:
 
 ```bash
 docker logs e2e-$(web|jobs|postgres|wiremock|gogs)
-```
-
-#### Devcontainer
-
-E2E tests can be run in a [devcontainer](#devcontainer) environment. Prior to running tests, instance of application and mock server needs to be running. To start application, run:
-
-```bash
-mise devcontainer:start
-```
-
-Application logs are available in `logs` directory. To quickly display logs, run:
-
-```bash
-mise devcontainer:logs
 ```
 
 ## References

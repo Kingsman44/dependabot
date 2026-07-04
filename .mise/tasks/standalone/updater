@@ -10,7 +10,7 @@ source "${MISE_PROJECT_ROOT}/.mise/tasks/utils.sh"
 
 ecosystem="${usage_ecosystem}"
 ecosystem_image="registry.gitlab.com/dependabot-gitlab/core-images/${ecosystem}:$(dependabot_version)"
-compose_cmd="docker compose -f ${MISE_PROJECT_ROOT}/.mise/tasks/standalone/docker-compose.yml --project-name standalone-updater"
+compose_cmd="docker compose -f ${MISE_PROJECT_ROOT}/.mise/tasks/standalone/docker-compose-standalone.yml --project-name standalone-updater"
 
 export COMPOSE_BAKE=true
 export ECOSYSTEM_IMAGE="${ecosystem_image}"

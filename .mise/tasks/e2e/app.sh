@@ -11,7 +11,7 @@ export ROOT_DIR="${MISE_PROJECT_ROOT}"
 export DEPENDABOT_VERSION="$(dependabot_version)"
 export COMPOSE_BAKE="true"
 
-services_file="${MISE_PROJECT_ROOT}/.devcontainer/docker-compose.yml"
+services_file="${MISE_PROJECT_ROOT}/.mise/compose/docker-compose.yml"
 app_file="${MISE_PROJECT_ROOT}/.mise/tasks/e2e/support/docker-compose-app.yml"
 compose_cmd="SETTINGS__ANONYMOUS_ACCESS="$usage_no_auth" docker-compose -f ${app_file} -f ${services_file} --project-name e2e"
 detached=$([ "${usage_detached}" == "true" ] && echo "-d --wait" || echo "")
