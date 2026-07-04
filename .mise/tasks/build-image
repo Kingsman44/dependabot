@@ -4,10 +4,9 @@
 #USAGE flag "--image-type <image_type>" help="Image type, core or ecosystem specific type, example: bundler" default="core"
 #USAGE flag "--current-tag <current_tag>" help="Image tag" default="local"
 #USAGE flag "--latest-tag <latest_tag>" help="Latest tag to use" default="latest"
+#USAGE flag "--arch <arch>" help="Architecture to build for"
 #USAGE flag "-f --force-build" help="Build even if image already exists upstream"
 #USAGE flag "-p --push" help="Push image to registry instead of loading locally"
-
-# Build script for image dependabot-gitlab image build
 
 set -e
 
@@ -17,7 +16,7 @@ source "${MISE_PROJECT_ROOT}/.mise/tasks/utils.sh"
 if [ "$NO_ARM" == "true" ]; then
   arch_postfix=""
 else
-  [ "${ARCH:=$(uname -m)}" = "x86_64" ] && arch="amd64" || arch="${ARCH}"
+  [ "${usage_arch:=${ARCH:=$(uname -m)}}" = "x86_64" ] && arch="amd64" || arch="${usage_arch}"
   arch_postfix="-${arch}"
 fi
 
@@ -46,7 +45,7 @@ latest_image="${image}:${latest_tag}"
 
 if [ "${usage_force_build:-false}" = "true" ]; then
   warn "Force-build flag enabled, skipping upstream image existence check"
-else
+elif [ "${usage_push:-false}" = "true" ]; then
   info "Checking if image '${current_image}' already exists upstream"
   if command -v regctl >/dev/null 2>&1; then
     if regctl manifest head "${current_image}" >/dev/null 2>&1; then

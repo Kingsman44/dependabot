@@ -2,12 +2,12 @@
 
 source "https://rubygems.org"
 
-ruby "~> 3.4"
+ruby "~> 4.0"
 
 gem "anyway_config", "~> 2.8"
 gem "bcrypt", "~> 3.1"
 gem "bootsnap", "~> 1.24", require: false
-gem "dependabot-omnibus", "0.383.0"
+gem "dependabot-omnibus", "0.384.0"
 gem "good_job", "~> 4.19.1"
 gem "grape", "~> 3.3"
 gem "grape-entity", "~> 1.1"
@@ -63,7 +63,6 @@ group :development do
   gem "grape-swagger-entity", "~> 0.7.0"
   gem "grape-swagger-representable", "~> 0.2.2"
   gem "js_from_routes", "~> 4.0"
-  gem "kanayago", "~> 0.9.0", require: false
   gem "pry-rails", "~> 0.3.11"
   gem "ruby-lsp", "~> 0.26.9", require: false
   gem "semver2", "~> 3.4", require: false
