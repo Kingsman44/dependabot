@@ -72,20 +72,6 @@ class UpdaterConfig < ApplicationConfig
     raise("Updater template must be set via 'SETTINGS__UPDATER_TEMPLATE_PATH'") if k8s_deployment?
   end
 
-  # Is credential proxy enabled
-  #
-  # @return [Boolean]
-  def credential_proxy_enabled
-    return @credential_proxy_enabled if defined?(@credential_proxy_enabled)
-    return super if super
-
-    ApplicationHelper.log(:warn, <<~WARN.strip)
-      Credential proxy is disabled. Updater job JSON contains credential metadata only, so private repository or registry access requires proxy support.
-    WARN
-    @credential_proxy_enabled = false
-  end
-  alias_method :credential_proxy_enabled?, :credential_proxy_enabled
-
   # Proxy image
   #
   # @return [String] proxy image
@@ -96,6 +82,8 @@ class UpdaterConfig < ApplicationConfig
     image = YAML.load_file(Rails.root.join("config/configs/proxy/values.yaml"))["image"]
     @proxy_image = "#{image['repository']}:#{image['tag']}"
   end
+
+  alias_method :credential_proxy_enabled?, :credential_proxy_enabled
 
   private
 
