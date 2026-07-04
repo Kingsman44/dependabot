@@ -1,17 +1,12 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": [
-    "eslint",
-    "node",
-    "promise",
-    "import"
-  ],
+  "plugins": ["eslint", "node", "promise", "import"],
   "categories": {
     "correctness": "error",
     "style": "error",
     "restriction": "warn",
     "suspicious": "warn",
-    "pedantic": "off",
+    "pedantic": "off"
   },
   "env": {
     "commonjs": true,
@@ -23,7 +18,7 @@
     "vitepress/**",
     "reports/**",
     ".mise/**/*",
-    "public/**",
+    "public/**"
   ],
   "rules": {
     "sort-keys": "off",
@@ -48,33 +43,26 @@
   },
   "overrides": [
     {
-      "files": [
-        "*.ts"
-      ],
-      "plugins": [
-        "typescript",
-      ],
+      "files": ["*.ts"],
+      "plugins": ["typescript"],
       "rules": {
         "import/no-named-export": "off",
         "import/prefer-default-export": "off",
         "import/no-namespace": "off",
         "node/no-process-env": "off",
+        "node/no-sync": "off",
         "import/no-nodejs-modules": "off",
         "typescript/explicit-module-boundary-types": "off",
         "typescript/explicit-function-return-type": "off",
         "typescript/no-explicit-any": "off",
         "init-declarations": "off",
         "max-statements": "off",
-        "no-console": "off",
+        "no-console": "off"
       }
     },
     {
-      "files": [
-        "*.vue"
-      ],
-      "plugins": [
-        "vue",
-      ],
+      "files": ["*.vue"],
+      "plugins": ["vue"],
       "rules": {
         "vue/max-props": [
           "warn",
