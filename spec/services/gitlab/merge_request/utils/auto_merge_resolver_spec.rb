@@ -12,13 +12,15 @@ RSpec.describe Gitlab::MergeRequest::Utils::AutoMergeResolver do
       auto_merge: { squash: false, allow: [{ dependency_name: "actionpack" }] }
     }
   end
+  let(:version) { "7.1.0" }
+  let(:previous_version) { "7.0.0" }
   let(:dependencies) do
     [
       Dependabot::Dependency.new(
         name: "actionpack",
         package_manager: "bundler",
-        version: "7.1.0",
-        previous_version: "7.0.0",
+        version: version,
+        previous_version: previous_version,
         requirements: [],
         previous_requirements: []
       )
@@ -27,6 +29,30 @@ RSpec.describe Gitlab::MergeRequest::Utils::AutoMergeResolver do
 
   it "evaluates auto-merge rules against changed dependencies" do
     expect(auto_mergeable).to be(true)
+  end
+
+  context "with update-type ignore rule" do
+    let(:config_entry) do
+      {
+        package_manager: "bundler",
+        auto_merge: {
+          squash: false,
+          ignore: [{ dependency_name: "*", update_types: ["version-update:semver-major"] }]
+        }
+      }
+    end
+
+    it "allows updates that do not match the ignored update type" do
+      expect(auto_mergeable).to be(true)
+    end
+
+    context "when update type matches" do
+      let(:version) { "8.0.0" }
+
+      it "ignores the update" do
+        expect(auto_mergeable).to be(false)
+      end
+    end
   end
 
   context "with security dependency-type rule" do

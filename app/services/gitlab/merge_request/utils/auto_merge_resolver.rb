@@ -1,5 +1,8 @@
 # frozen_string_literal: true
 
+require "dependabot/config/ignore_condition"
+require "dependabot/config/update_config"
+
 module Gitlab
   module MergeRequest
     module Utils
@@ -19,6 +22,17 @@ module Gitlab
         private
 
         attr_reader :config_entry, :dependencies, :vulnerable
+
+        def type_matchers
+          @type_matchers ||= {
+            "all" => ->(_) { true },
+            "direct" => ->(dependency) { dependency.top_level? },
+            "indirect" => ->(dependency) { !dependency.top_level? },
+            "production" => ->(dependency) { dependency.production? },
+            "development" => ->(dependency) { !dependency.production? },
+            "security" => ->(_) { vulnerable }
+          }
+        end
 
         def auto_merge_rules
           config_entry[:auto_merge]
@@ -45,7 +59,7 @@ module Gitlab
         def rule_satisfied?(dependency, rule)
           name_matches?(dependency.name, rule[:dependency_name] || "*") &&
             type_matches?(dependency, rule[:dependency_type] || "all") &&
-            version_matches?(dependency.version, rule[:versions])
+            update_matches?(dependency, rule)
         end
 
         def name_matches?(dependency_name, rule_name)
@@ -57,21 +71,23 @@ module Gitlab
           matcher ? matcher.call(dependency) : false
         end
 
-        def type_matchers
-          {
-            "all" => ->(_) { true },
-            "direct" => ->(dependency) { dependency.top_level? },
-            "indirect" => ->(dependency) { !dependency.top_level? },
-            "production" => ->(dependency) { dependency.production? },
-            "development" => ->(dependency) { !dependency.production? },
-            "security" => ->(_) { vulnerable }
-          }
+        def update_matches?(dependency, rule)
+          condition_rule = rule.merge(dependency_name: rule[:dependency_name] || "*").except(:dependency_type)
+          Dependabot::Config::UpdateConfig
+            .new(ignore_conditions: [Dependabot::Config::IgnoreCondition.new(**condition_rule)])
+            .ignored_versions_for(previous(dependency))
+            .any? do |condition|
+              requirement_class.new(condition).satisfied_by?(version_class.new(dependency.version))
+            end
         end
 
-        def version_matches?(dependency_version, rule_versions)
-          return true if rule_versions.blank?
-
-          requirement_class.new(rule_versions).satisfied_by?(version_class.new(dependency_version))
+        def previous(dependency)
+          Dependabot::Dependency.new(
+            name: dependency.name,
+            package_manager: package_manager,
+            version: dependency.previous_version,
+            requirements: dependency.previous_requirements
+          )
         end
 
         def requirement_class
