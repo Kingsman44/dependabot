@@ -30,6 +30,7 @@ update-options:
 updates:
   - package-ecosystem: bundler
     directory: /
+    target-branch: test-automerge
     ignore:
       - dependency-name: dependabot-omnibus
     groups:
