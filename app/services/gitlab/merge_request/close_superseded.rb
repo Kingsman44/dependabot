@@ -23,35 +23,22 @@ module Gitlab
 
       attr_reader :project, :config_entry, :change, :new_merge_request
 
-      # Superseded open merge requests persisted for the same dependency update source
+      # Superseded open merge requests persisted for the same dependency or group
       #
       # @return [Array<MergeRequest>]
       def superseded_merge_requests
-        matching_merge_requests(superseded_scope)
-          .select { |mr| mr.state == "opened" }
-          .uniq(&:id)
-      end
+        extra_args = if change.dependency_group_name
+                       { dependency_group_name: change.dependency_group_name }
+                     else
+                       { update_from: change.previous_versions, main_dependency: change.main_dependency }
+                     end
 
-      # Superseded merge request candidates from persisted update metadata
-      #
-      # @return [ActiveRecord::Relation<MergeRequest>]
-      def superseded_scope
         project.superseded_mrs(
           package_ecosystem: config_entry[:package_ecosystem],
           directory: dependency_file_directory,
-          update_from: change.previous_versions,
-          mr_iid: new_merge_request.iid
+          mr_iid: new_merge_request.iid,
+          **extra_args
         )
-      end
-
-      # Scope superseded candidates to the dependency or dependency group in the new update
-      #
-      # @param scope [ActiveRecord::Relation<MergeRequest>]
-      # @return [ActiveRecord::Relation<MergeRequest>]
-      def matching_merge_requests(scope)
-        return scope.where(dependency_group_name: change.dependency_group_name) if change.grouped?
-
-        scope.where(dependency_group_name: nil, main_dependency: change.main_dependency)
       end
 
       # Dependency file directory used by persisted merge request records

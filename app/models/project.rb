@@ -12,8 +12,6 @@
 #   @return [DateTime]
 # @!attribute forked_from_id
 #   @return [Integer]
-# @!attribute forked_from_name
-#   @return [String]
 # @!attribute gitlab_access_token
 #   @return [String]
 # @!attribute last_run_status
@@ -71,16 +69,15 @@ class Project < ApplicationRecord
   #
   # @param [String] package_ecosystem
   # @param [String] directory
-  # @param [String] update_from
   # @param [Integer] mr_iid
   # @return [Array<MergeRequest>]
-  def superseded_mrs(package_ecosystem:, directory:, update_from:, mr_iid:)
+  def superseded_mrs(package_ecosystem:, directory:, mr_iid:, **args)
     merge_requests
       .where(
-        update_from: update_from,
         package_ecosystem: package_ecosystem,
         dependency_file_dir: directory,
-        state: "opened"
+        state: "opened",
+        **args
       )
       .where.not(iid: mr_iid)
   end
