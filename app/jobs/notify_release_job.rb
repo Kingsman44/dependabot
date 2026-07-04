@@ -15,7 +15,7 @@ class NotifyReleaseJob < ApplicationJob
   # @param [String, nil] directory
   # @param [Boolean] ignore_rules
   # @return [void]
-  def perform(dependency_name:, package_ecosystem:, project_name:, directory: nil, ignore_rules: false)
+  def perform(dependency_name:, package_ecosystem:, project_name: nil, directory: nil, ignore_rules: false)
     @dependency_name = dependency_name
     @package_ecosystem = package_ecosystem
     @project_name = project_name
@@ -34,12 +34,10 @@ class NotifyReleaseJob < ApplicationJob
 
   # @return [ActiveRecord::Relation<Update::Job>]
   def update_jobs
-    project.update_jobs.where({ package_ecosystem: package_ecosystem, directory: directory }.compact)
-  end
+    search_args = { package_ecosystem: package_ecosystem, directory: directory }.compact
+    return Update::Job.where(search_args) if project_name.blank?
 
-  # @return [Project]
-  def project
-    @project ||= Project.find_by!(name: project_name)
+    Project.find_by!(name: project_name).update_jobs.where(search_args)
   end
 
   # @param update_job [Update::Job]
