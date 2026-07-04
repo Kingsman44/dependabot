@@ -23,6 +23,7 @@ module Webhooks
 
     def call
       return skip_response("Not a merge request pipeline") unless mr_event?
+      return skip_response("Non finished pipeline status") unless %w[success failed].include?(status)
       return skip_response("Pipeline failed") unless success?
       return skip_response("Merge request cannot be merged") unless can_merge?
       return skip_response("Auto merge is not enabled") unless mr.auto_merge
