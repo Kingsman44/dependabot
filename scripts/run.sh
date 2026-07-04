@@ -34,50 +34,50 @@ require_value() {
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --project-name)
-      require_value "$1" "$2"
-      export STANDALONE__PROJECT_NAME="$2"
-      shift 2
-      ;;
-    --package-ecosystem)
-      require_value "$1" "$2"
-      export STANDALONE__PACKAGE_ECOSYSTEM="$2"
-      shift 2
-      ;;
-    --directory)
-      require_value "$1" "$2"
-      export STANDALONE__DIRECTORY="$2"
-      shift 2
-      ;;
-    --config-name|--configuration-entry-name)
-      require_value "$1" "$2"
-      export STANDALONE__CONFIGURATION_ENTRY_NAME="$2"
-      shift 2
-      ;;
-    --dependency-names)
-      require_value "$1" "$2"
-      export STANDALONE__DEPENDENCY_NAMES="$2"
-      shift 2
-      ;;
-    --port)
-      require_value "$1" "$2"
-      export PORT="$2"
-      shift 2
-      ;;
-    --gitlab-token)
-      require_value "$1" "$2"
-      export SETTINGS__GITLAB_ACCESS_TOKEN="$2"
-      shift 2
-      ;;
-    -h|--help)
-      usage
-      exit 0
-      ;;
-    *)
-      echo "Unknown argument: $1" >&2
-      usage >&2
-      exit 1
-      ;;
+  --project-name)
+    require_value "$1" "$2"
+    export STANDALONE__PROJECT_NAME="$2"
+    shift 2
+    ;;
+  --package-ecosystem)
+    require_value "$1" "$2"
+    export STANDALONE__PACKAGE_ECOSYSTEM="$2"
+    shift 2
+    ;;
+  --directory)
+    require_value "$1" "$2"
+    export STANDALONE__DIRECTORY="$2"
+    shift 2
+    ;;
+  --config-name | --configuration-entry-name)
+    require_value "$1" "$2"
+    export STANDALONE__CONFIGURATION_ENTRY_NAME="$2"
+    shift 2
+    ;;
+  --dependency-names)
+    require_value "$1" "$2"
+    export STANDALONE__DEPENDENCY_NAMES="$2"
+    shift 2
+    ;;
+  --port)
+    require_value "$1" "$2"
+    export PORT="$2"
+    shift 2
+    ;;
+  --gitlab-token)
+    require_value "$1" "$2"
+    export SETTINGS__GITLAB_ACCESS_TOKEN="$2"
+    shift 2
+    ;;
+  -h | --help)
+    usage
+    exit 0
+    ;;
+  *)
+    echo "Unknown argument: $1" >&2
+    usage >&2
+    exit 1
+    ;;
   esac
 done
 
@@ -99,11 +99,11 @@ if [[ -z "$STANDALONE__DIRECTORY" && -z "$STANDALONE__CONFIGURATION_ENTRY_NAME" 
   exit 1
 fi
 
-export DEPENDABOT_JOB_ID=1
+export DEPENDABOT_JOB_ID=$(((RANDOM << 1) | 1))
 export DEPENDABOT_JOB_TOKEN="local-run"
 export DEPENDABOT_API_URL="http://localhost:${PORT:=3000}/api/internal"
-export DEPENDABOT_REPO_CONTENTS_PATH="/home/dependabot/app/tmp/dependabot/repo-contents"
-export DEPENDABOT_JOB_PATH="/home/dependabot/app/tmp/dependabot/job.json"
+export DEPENDABOT_REPO_CONTENTS_PATH="/home/dependabot/app/tmp/dependabot/${DEPENDABOT_JOB_ID}/repo-contents"
+export DEPENDABOT_JOB_PATH="/home/dependabot/app/tmp/dependabot/${DEPENDABOT_JOB_ID}/job.json"
 export SETTINGS__CREDENTIAL_PROXY_ENABLED="false"
 export RAILS_ENV="standalone"
 export SECRET_KEY_BASE="local-run"
@@ -126,7 +126,7 @@ trap cleanup_server EXIT
 trap terminate INT TERM
 
 export SETTINGS__APP_COMPONENT="web"
-bundle exec rails server -p "$PORT" > log/web.log 2>&1 &
+bundle exec rails server -p "$PORT" >log/web.log 2>&1 &
 server_pid=$!
 
 export SETTINGS__APP_COMPONENT="updater"

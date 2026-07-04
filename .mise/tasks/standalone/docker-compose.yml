@@ -7,11 +7,12 @@ services:
       args:
         - ECOSYSTEM_IMAGE=${ECOSYSTEM_IMAGE}
     environment:
+      RAILS_ENV: standalone
       SETTINGS__APP_COMPONENT: "updater"
-      RAILS_ENV: test
-      DB_HOST: postgres
-      SETTINGS__GITLAB_ACCESS_TOKEN: ${SETTINGS__GITLAB_ACCESS_TOKEN}
-      SETTINGS__GITHUB_ACCESS_TOKEN: ${SETTINGS__GITHUB_ACCESS_TOKEN}
+      SETTINGS__GITLAB_ACCESS_TOKEN: ${GITLAB_TOKEN}
+      SETTINGS__GITHUB_ACCESS_TOKEN: ${GITHUB_TOKEN}
+      STANDALONE__PROJECT_NAME: "${STANDALONE__PROJECT_NAME}"
+      STANDALONE__PACKAGE_ECOSYSTEM: "${STANDALONE__PACKAGE_ECOSYSTEM}"
     volumes:
       - ${PWD}:/home/dependabot/app
       - bundle:/home/dependabot/app/vendor/bundle
