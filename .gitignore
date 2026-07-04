@@ -62,7 +62,6 @@ tmp/*
 log/*.log
 
 # Ignore local compose .env file
-.devcontainer/.env
 /test-results/
 /blob-report/
 

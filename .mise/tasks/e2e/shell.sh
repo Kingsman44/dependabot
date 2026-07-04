@@ -9,7 +9,7 @@ export ROOT_DIR="${MISE_PROJECT_ROOT}"
 export DEPENDABOT_VERSION="$(dependabot_version)"
 export COMPOSE_BAKE="true"
 
-services_file="${MISE_PROJECT_ROOT}/.devcontainer/docker-compose.yml"
+services_file="${MISE_PROJECT_ROOT}/.mise/compose/docker-compose.yml"
 shell_file="${MISE_PROJECT_ROOT}/.mise/tasks/e2e/support/docker-compose-shell.yml"
 compose_cmd="docker-compose -f ${shell_file} -f ${services_file} --project-name e2e"
 

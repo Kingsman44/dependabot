@@ -7,7 +7,7 @@ set -e
 source "${MISE_PROJECT_ROOT}/.mise/tasks/utils.sh"
 export ROOT_DIR="${MISE_PROJECT_ROOT}"
 
-services_file="${MISE_PROJECT_ROOT}/.devcontainer/docker-compose.yml"
+services_file="${MISE_PROJECT_ROOT}/.mise/compose/docker-compose.yml"
 compose_cmd="docker-compose -f ${services_file} --project-name e2e"
 
 cleanup() {
