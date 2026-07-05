@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Dependabot::Job::Context::Service, :integration do
+describe Dependabot::Job::Context, :integration do
   subject(:context) { described_class.new(run_id: run.id) }
 
   let(:config_yaml) do
