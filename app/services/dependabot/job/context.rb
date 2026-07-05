@@ -3,6 +3,8 @@
 module Dependabot
   module Job
     class Context
+      include ServiceModeConcern
+
       attr_reader :run
 
       delegate :project, to: :update_job
@@ -47,11 +49,13 @@ module Dependabot
         Credentials.call(project.gitlab_access_token, metadata: UpdaterConfig.credential_proxy_enabled)
       end
 
-      # @return [ActiveRecord::Relation<Vulnerability>]
+      # @return [Array<Vulnerability>]
       def security_vulnerabilities
-        return Vulnerability.none unless advisory_ecosystem
+        return [] unless UpdaterConfig.github_access_token_configured && advisory_ecosystem
 
-        Vulnerability.where(advisory_ecosystem: advisory_ecosystem, withdrawn_at: nil)
+        Rails.cache.fetch("advisories:#{advisory_ecosystem}", expires_in: 1.day) do
+          Github::Vulnerabilities::Fetcher.call(advisory_ecosystem).reject(&:withdrawn_at)
+        end
       end
 
       # @return [ActiveRecord::Relation<MergeRequest>]
