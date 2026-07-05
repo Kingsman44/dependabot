@@ -9,6 +9,7 @@ include:
     dependabot_gitlab_image: ${CI_REGISTRY_IMAGE}
     proxy_image: registry.gitlab.com/dependabot-gitlab/proxy:latest
     image_registry_separator: "/"
+    log_level: debug
 
 default:
   interruptible: true
