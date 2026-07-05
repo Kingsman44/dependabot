@@ -45,7 +45,7 @@ module Dependabot
       end
 
       def context
-        Context::Service.new(run_id: run_id)
+        Context.new(run_id: run_id)
       end
 
       def token_path

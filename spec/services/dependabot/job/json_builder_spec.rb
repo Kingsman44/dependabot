@@ -11,7 +11,7 @@ describe Dependabot::Job::JsonBuilder, :integration do
   end
 
   let(:job) { payload.fetch("job") }
-  let(:context) { Dependabot::Job::Context::Service.new(run_id: run.id) }
+  let(:context) { Dependabot::Job::Context.new(run_id: run.id) }
   let(:repo_contents_path) { "/tmp/dependabot/repo-contents" }
   let(:dependency_names) { [] }
   let(:dependency_group_to_refresh) { nil }

@@ -55,7 +55,7 @@ describe Standalone::RunPreparer, :standalone do
   end
 
   it "supports service context loading", :aggregate_failures do
-    context = Dependabot::Job::Context::Service.new(run_id: run.id)
+    context = Dependabot::Job::Context.new(run_id: run.id)
 
     expect(context.update_job).to eq(run.job)
     expect(context.config_entry).to include(name: "default", directory: "/")
