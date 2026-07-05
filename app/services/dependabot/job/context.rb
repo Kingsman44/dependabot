@@ -49,9 +49,13 @@ module Dependabot
         Credentials.call(project.gitlab_access_token, metadata: UpdaterConfig.credential_proxy_enabled)
       end
 
+      def github_token?
+        UpdaterConfig.github_access_token_configured || CredentialsConfig.github_access_token
+      end
+
       # @return [Array<Vulnerability>]
       def security_vulnerabilities
-        return [] unless security_updates? && UpdaterConfig.github_access_token_configured && advisory_ecosystem
+        return [] unless security_updates? && github_token? && advisory_ecosystem
 
         Rails.cache.fetch("advisories:#{advisory_ecosystem}", expires_in: StandaloneConfig.advisory_cache_ttl) do
           Github::Vulnerabilities::Fetcher.call(advisory_ecosystem).reject(&:withdrawn_at)

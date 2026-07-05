@@ -3,16 +3,31 @@
 module Updater
   module Callbacks
     class RecordError < CallbackService
+      SECURITY_UPDATE_NOT_POSSIBLE = "security_update_not_possible"
+
       def call
-        run.record_failure!(
-          error_type: payload.fetch("error_type"),
-          error_details: error_details
-        )
+        details = error_details
+        run.record_failure!(error_type: error_type, error_details: details)
+        enqueue_vulnerability_issue_creation(details) if security_update_not_possible?
       end
 
       private
 
       attr_reader :run, :payload
+
+      def error_type
+        payload.fetch("error_type")
+      end
+
+      def security_update_not_possible?
+        error_type == SECURITY_UPDATE_NOT_POSSIBLE
+      end
+
+      def enqueue_vulnerability_issue_creation(details)
+        VulnerabilityIssueCreationJob.perform_later(run.id, details)
+      rescue StandardError => e
+        log_error(e, message_prefix: "Failed to enqueue vulnerability issue creation")
+      end
 
       def error_details
         details = (payload.fetch("error_details").presence || {}).deep_symbolize_keys

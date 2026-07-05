@@ -48,9 +48,11 @@ module Dependabot
       end
 
       def job
-        config_fields.merge(dependency_fields).tap do |payload|
-          payload["dependencies"] = dependency_names.presence
-        end
+        {
+          **config_fields,
+          **update_behavior_fields,
+          **dependency_fields
+        }
       end
 
       def config_fields
@@ -64,7 +66,7 @@ module Dependabot
           "ignore-conditions" => ignore_conditions,
           "max-updater-run-time" => 2700,
           "package-manager" => config_entry.fetch(:package_manager)
-        }.merge(update_behavior_fields)
+        }
       end
 
       def update_behavior_fields
@@ -85,7 +87,8 @@ module Dependabot
           "security-advisories" => security_advisories,
           "security-updates-only" => security_updates_only?,
           "source" => source,
-          "updating-a-pull-request" => updating_pull_request?
+          "updating-a-pull-request" => updating_pull_request?,
+          "dependencies" => dependency_names.presence
         }
       end
 

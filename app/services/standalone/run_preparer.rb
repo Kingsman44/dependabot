@@ -31,7 +31,7 @@ module Standalone
         job_token: job_token,
         dependency_names: dependency_names,
         ignore_rules: false,
-        security_updates_only: false
+        security_updates_only: StandaloneConfig.security_updates_only
       )
     end
 

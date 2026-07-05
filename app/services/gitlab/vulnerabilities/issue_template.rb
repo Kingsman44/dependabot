@@ -8,8 +8,8 @@ module Gitlab
       # Issue template
       #
       # @param [Vulnerability] vulnerability
-      # @param [String] manifest_file
-      def initialize(vulnerability, dependency_file)
+      # @param [Gitlab::Vulnerabilities::DependencyContext] dependency_context
+      def initialize(vulnerability, dependency_context)
         @description = vulnerability.description
         @package = vulnerability.package
         @permalink = vulnerability.permalink
@@ -19,7 +19,7 @@ module Gitlab
         @advisory_ecosystem = vulnerability.advisory_ecosystem
         @identifiers = vulnerability.identifiers
         @references = vulnerability.references
-        @dependency_file = dependency_file
+        @dependency_context = dependency_context
       end
 
       attr_reader :description,
@@ -31,9 +31,9 @@ module Gitlab
                   :advisory_ecosystem,
                   :identifiers,
                   :references,
-                  :dependency_file
+                  :dependency_context
 
-      delegate :directory, :path, to: :dependency_file
+      delegate :directory, to: :dependency_context
 
       def call
         heading_table = Terminal::Table.new(style: { border: :markdown }) do |table|
@@ -48,12 +48,12 @@ module Gitlab
         end
 
         <<~MARKDOWN
-          ⚠️ `dependabot-gitlab` has detected security vulnerability for `#{package}` in path: `#{directory}`, manifest_file: `#{path}` but was unable to update it! ⚠️
+          ⚠️ `dependabot-gitlab` has detected security vulnerability for `#{package}` in #{location} but was unable to update it! ⚠️
 
           * #{permalink}
 
           #{heading_table}
-
+          #{failure_details_section}
           # Description
 
           #{description}
@@ -62,6 +62,44 @@ module Gitlab
 
           * #{references.join("\n* ")}
         MARKDOWN
+      end
+
+      private
+
+      def location
+        @location ||= "path: `#{directory}`"
+      end
+
+      def failure_details_section
+        return "" if dependency_context.latest_resolvable_version.blank? &&
+                     dependency_context.lowest_non_vulnerable_version.blank?
+
+        <<~MARKDOWN
+
+          # Failed security update
+
+          #{failure_table}
+        MARKDOWN
+      end
+
+      def failure_table
+        Terminal::Table.new(style: { border: :markdown }) do |table|
+          table.headings = failure_table_headings
+          table << failure_row
+        end
+      end
+
+      def failure_table_headings
+        ["Dependency", "Latest resolvable", "Lowest non-vulnerable", "Explanation"]
+      end
+
+      def failure_row
+        [
+          dependency_context.dependency_name,
+          dependency_context.latest_resolvable_version || "—",
+          dependency_context.lowest_non_vulnerable_version || "—",
+          dependency_context.explanation
+        ]
       end
     end
   end

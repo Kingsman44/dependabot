@@ -5,7 +5,7 @@ describe Gitlab::Vulnerabilities::IssueCreator, :integration do
     described_class.new(
       project: project,
       vulnerability: vulnerability,
-      dependency_file: dependency_file,
+      dependency_context: dependency_context,
       assignees: assignees,
       confidential: true,
       custom_labels: custom_labels,
@@ -26,11 +26,11 @@ describe Gitlab::Vulnerabilities::IssueCreator, :integration do
   let(:issue_create_labels) { [*labels.keys, *custom_labels].join(",") }
   let(:package_ecosystem) { "bundler" }
 
-  let(:dependency_file) do
-    Dependabot::DependencyFile.new(
-      name: "Gemfile",
+  let(:dependency_context) do
+    Gitlab::Vulnerabilities::DependencyContext.new(
       directory: "./",
-      content: ""
+      dependency_name: vulnerability.package,
+      error_details: {}
     )
   end
 
@@ -38,7 +38,7 @@ describe Gitlab::Vulnerabilities::IssueCreator, :integration do
     allow(Gitlab::ClientWithRetry).to receive(:current) { gitlab }
     allow(Gitlab::UserFinder).to receive(:find).with(assignees).and_return(assignee_ids)
     allow(Gitlab::Vulnerabilities::IssueTemplate).to receive(:call)
-      .with(vulnerability, dependency_file)
+      .with(vulnerability, dependency_context)
       .and_return(issue_body)
     allow(gitlab).to receive(:create_issue)
       .with(
@@ -80,7 +80,7 @@ describe Gitlab::Vulnerabilities::IssueCreator, :integration do
 
       expect(created_issue.attributes).to include({
         "iid" => gitlab_vulnerability_issue.iid,
-        "directory" => dependency_file.directory,
+        "directory" => dependency_context.directory,
         "package" => vulnerability.package,
         "package_ecosystem" => package_ecosystem,
         "web_url" => gitlab_vulnerability_issue.web_url,
@@ -109,7 +109,7 @@ describe Gitlab::Vulnerabilities::IssueCreator, :integration do
       VulnerabilityIssue.create(
         iid: gitlab_vulnerability_issue.iid,
         project: project,
-        directory: dependency_file.directory,
+        directory: dependency_context.directory,
         package: vulnerability.package,
         package_ecosystem: package_ecosystem,
         vulnerability: vulnerability,
