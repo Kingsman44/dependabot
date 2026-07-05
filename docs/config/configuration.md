@@ -513,8 +513,7 @@ updater-options:
 Security updates are enabled by default. It is possible to disable security update merge requests via `security-updates` key.
 
 ```yaml
-security-updates:
-  enabled: false
+security-updates: false
 ```
 
 This will disable lookup of security vulnerabilities in the database and treat any update as a regular update.
