@@ -51,7 +51,7 @@ module Dependabot
 
       # @return [Array<Vulnerability>]
       def security_vulnerabilities
-        return [] unless UpdaterConfig.github_access_token_configured && advisory_ecosystem
+        return [] unless security_updates? && UpdaterConfig.github_access_token_configured && advisory_ecosystem
 
         Rails.cache.fetch("advisories:#{advisory_ecosystem}", expires_in: 1.day) do
           Github::Vulnerabilities::Fetcher.call(advisory_ecosystem).reject(&:withdrawn_at)
@@ -78,6 +78,11 @@ module Dependabot
       end
 
       private
+
+      # @return [Boolean]
+      def security_updates?
+        config_entry[:security_updates]
+      end
 
       # @return [String, nil]
       def advisory_ecosystem

@@ -41,7 +41,8 @@ describe Dependabot::Job::JsonBuilder, :integration do
       groups: dependency_groups,
       cooldown: cooldown,
       registries: ["npm"], reject_external_code: false, versioning_strategy: "widen", vendor: false,
-      commit_message_options: commit_message_options
+      commit_message_options: commit_message_options,
+      security_updates: true
     }
   end
 
