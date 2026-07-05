@@ -10,7 +10,8 @@ class StandaloneConfig < ApplicationConfig
               :dependency_names,
               :ssl_cert,
               sqlite_db_path: "tmp/sqlite/dependabot.sqlite3",
-              cache_path: Rails.root.join("tmp/cache")
+              cache_path: Rails.root.join("tmp/cache"),
+              advisory_cache_ttl: 24.hours
 
   def project_name
     super.presence || raise("standalone_project_name is required")
