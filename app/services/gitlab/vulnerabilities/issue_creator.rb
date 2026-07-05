@@ -3,6 +3,8 @@
 module Gitlab
   module Vulnerabilities
     class IssueCreator < ApplicationService
+      include ServiceModeConcern
+
       using Rainbow
 
       include Helpers
@@ -13,7 +15,7 @@ module Gitlab
       #
       # @param [Project] project
       # @param [Vulnerability] vulnerability
-      # @param [Dependabot::DependencyFile] dependency_file
+      # @param [Gitlab::Vulnerabilities::DependencyContext] dependency_context
       # @param [Array] assignees
       # @param [Boolean] confidential
       # @param [Array] custom_labels
@@ -21,7 +23,7 @@ module Gitlab
       def initialize(
         project:,
         vulnerability:,
-        dependency_file:,
+        dependency_context:,
         assignees:,
         confidential:,
         custom_labels:,
@@ -29,7 +31,7 @@ module Gitlab
       )
         @project = project
         @vulnerability = vulnerability
-        @dependency_file = dependency_file
+        @dependency_context = dependency_context
         @assignees = assignees
         @confidential = confidential
         @custom_labels = custom_labels || []
@@ -37,42 +39,22 @@ module Gitlab
       end
 
       def call
-        return log(:info, "  vulnerability issue already exists: #{issue.web_url.bright}") if issue
+        return if issue
 
-        gitlab_issue = gitlab.create_issue(
-          project_name,
-          vulnerability.summary,
-          description: issue_body,
-          labels: issue_labels,
-          confidential: confidential,
-          **assignees_option
-        )
-        log(:info, "  created issue for vulnerabilities #{vulnerability.identifiers}: #{gitlab_issue.web_url.bright}")
-        return gitlab_issue if standalone?
-
-        VulnerabilityIssue.create(
-          iid: gitlab_issue.iid,
-          project: project,
-          directory: directory,
-          package: vulnerability.package,
-          package_ecosystem: package_ecosystem,
-          vulnerability: vulnerability,
-          web_url: gitlab_issue.web_url,
-          severity: severity
-        )
+        create_gitlab_issue
       end
 
       private
 
       attr_reader :project,
                   :vulnerability,
-                  :dependency_file,
+                  :dependency_context,
                   :assignees,
                   :confidential,
                   :custom_labels,
                   :package_ecosystem
 
-      delegate :directory, to: :dependency_file
+      delegate :directory, to: :dependency_context
       delegate :standalone?, to: AppConfig
 
       # Project name for issue creation
@@ -100,29 +82,19 @@ module Gitlab
       #
       # @return [String]
       def issue_body
-        IssueTemplate.call(vulnerability, dependency_file)
+        IssueTemplate.call(vulnerability, dependency_context)
       end
 
       # Existing vulnerability issue
       #
-      # @return [<VulnerabilityIssue, Gitlab::ObjectifiedHash>]
+      # @return [Gitlab::ObjectifiedHash>, nil]
       def issue
-        @issue ||= if standalone?
-                     gitlab.issues(
-                       project_name,
-                       labels: issue_labels,
-                       search: vulnerability.summary,
-                       state: "opened"
-                     ).first
-                   else
-                     project.vulnerability_issues.find_by(
-                       directory: directory,
-                       vulnerability: vulnerability,
-                       status: "opened"
-                     )
-                   end
-      rescue ActiveRecord::RecordNotFound
-        nil
+        gitlab.issues(
+          project_name,
+          labels: issue_labels,
+          search: vulnerability.summary,
+          state: "opened"
+        ).first
       end
 
       # Assignees option
@@ -143,6 +115,20 @@ module Gitlab
                           .then { |labels| labels + custom_labels }
                           .uniq
                           .join(",")
+      end
+
+      # Create a new vulnerability issue
+      #
+      # @return [Gitlab::ObjectifiedHash]
+      def create_gitlab_issue
+        gitlab.create_issue(
+          project_name,
+          vulnerability.summary,
+          description: issue_body,
+          labels: issue_labels,
+          confidential: confidential,
+          **assignees_option
+        )
       end
     end
   end

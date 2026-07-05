@@ -1,17 +1,24 @@
 # frozen_string_literal: true
 
 describe Gitlab::Vulnerabilities::IssueTemplate do
-  subject(:actual_template) do
-    described_class.call(vulnerability, instance_double(Dependabot::DependencyFile, path: "Gemfile", directory: "/"))
-  end
+  subject(:actual_template) { described_class.call(vulnerability, dependency_context) }
 
   include_context "with dependabot helper"
 
   let(:vulnerability) { build(:vulnerability) }
+  let(:dependency_context) do
+    Gitlab::Vulnerabilities::DependencyContext.new(
+      directory: "/",
+      dependency_name: dependency_name,
+      error_details: error_details
+    )
+  end
+  let(:dependency_name) { vulnerability.package }
+  let(:error_details) { {} }
 
   let(:expected_template) do
     <<~MARKDOWN
-      ⚠️ `dependabot-gitlab` has detected security vulnerability for `nokogiri` in path: `/`, manifest_file: `Gemfile` but was unable to update it! ⚠️
+      ⚠️ `dependabot-gitlab` has detected security vulnerability for `nokogiri` in path: `/` but was unable to update it! ⚠️
 
       * https://github.com/advisories/#{vulnerability.ghsa_id}
 
@@ -52,5 +59,23 @@ describe Gitlab::Vulnerabilities::IssueTemplate do
 
   it "renders vulnerability issue template" do
     expect(actual_template).to eq(expected_template)
+  end
+
+  context "with failed security update details" do
+    let(:dependency_name) { "httparty" }
+    let(:error_details) do
+      {
+        latest_resolvable_version: "0.20.0",
+        lowest_non_vulnerable_version: "0.24.0",
+        conflicting_dependencies: [{ explanation: "gitlab-triage requires httparty (~> 0.20.0)" }]
+      }
+    end
+    let(:vulnerability) { build(:vulnerability, package: "httparty") }
+
+    it "renders failed security update table" do
+      expect(actual_template).to match(
+        /\| httparty\s+\| 0\.20\.0\s+\| 0\.24\.0\s+\| gitlab-triage requires httparty/
+      )
+    end
   end
 end
