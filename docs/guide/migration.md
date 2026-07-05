@@ -1,6 +1,6 @@
 # MongoDB to PostgreSQL Data Migration
 
-This directory contains tools to migrate data from MongoDB to PostgreSQL when upgrading to v4.
+This document describes the process of migrating data from MongoDB to PostgreSQL when upgrading to v4.
 
 ## Overview
 
@@ -10,6 +10,10 @@ The migration is split into two phases:
 
 1. **Export Phase** - Run **BEFORE** upgrading to v4 to export MongoDB data to JSON files
 2. **Import Phase** - Run **AFTER** deploying v4 to import JSON data into PostgreSQL
+
+::: warning
+In order to update from application version v3 to v7, you must first migrate to v4, v5 or v6 and then upgrade to v7 due to migration tool code being removed in v7.
+:::
 
 ## Models Migrated
 
