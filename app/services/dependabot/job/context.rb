@@ -49,14 +49,32 @@ module Dependabot
         Credentials.call(project.gitlab_access_token, metadata: UpdaterConfig.credential_proxy_enabled)
       end
 
+      # rubocop:disable Metrics/MethodLength, Rails/Output
+
       # @return [Array<Vulnerability>]
       def security_vulnerabilities
         return [] unless security_updates? && UpdaterConfig.github_access_token_configured && advisory_ecosystem
+
+        key = "advisories:#{advisory_ecosystem}"
+        store = Rails.cache
+        options = store.send(:merged_options, nil)
+        path = store.send(:normalize_key, key, options)
+
+        puts store.inspect
+        puts path
+        puts "exists=#{File.exist?(path)} readable=#{File.readable?(path)} size=#{begin
+          File.size?(path)
+        rescue StandardError
+          nil
+        end}"
+        puts "hit=#{store.exist?(key)}"
 
         Rails.cache.fetch("advisories:#{advisory_ecosystem}", expires_in: 1.day) do
           Github::Vulnerabilities::Fetcher.call(advisory_ecosystem).reject(&:withdrawn_at)
         end
       end
+
+      # rubocop:enable Metrics/MethodLength, Rails/Output
 
       # @return [ActiveRecord::Relation<MergeRequest>]
       def existing_pull_requests
