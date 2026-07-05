@@ -20,6 +20,22 @@ module Dependabot
 
       private
 
+      def token_path
+        @token_path ||= ENV.fetch("DEPENDABOT_JOB_TOKEN_FILE")
+      end
+
+      def job_path
+        @job_path ||= ENV.fetch("DEPENDABOT_JOB_PATH")
+      end
+
+      def repo_contents_path
+        @repo_contents_path ||= ENV.fetch("DEPENDABOT_REPO_CONTENTS_PATH")
+      end
+
+      def run_id
+        @run_id ||= ENV.fetch("DEPENDABOT_JOB_ID")
+      end
+
       def validate_environment!
         missing_variables = REQUIRED_ENVIRONMENT_VARIABLES.select { |variable| ENV[variable].blank? }
         return if missing_variables.empty?
@@ -41,27 +57,7 @@ module Dependabot
       end
 
       def job_json
-        JsonBuilder.call(context: context, repo_contents_path: repo_contents_path)
-      end
-
-      def context
-        Context.new(run_id: run_id)
-      end
-
-      def token_path
-        @token_path ||= ENV.fetch("DEPENDABOT_JOB_TOKEN_FILE")
-      end
-
-      def job_path
-        @job_path ||= ENV.fetch("DEPENDABOT_JOB_PATH")
-      end
-
-      def repo_contents_path
-        @repo_contents_path ||= ENV.fetch("DEPENDABOT_REPO_CONTENTS_PATH")
-      end
-
-      def run_id
-        @run_id ||= ENV.fetch("DEPENDABOT_JOB_ID")
+        JsonBuilder.call(context: Context.new(run_id: run_id), repo_contents_path: repo_contents_path)
       end
     end
   end

@@ -166,7 +166,7 @@ module Dependabot
       end
 
       def target_security_vulnerabilities
-        vulnerabilities = context.security_vulnerabilities.to_a
+        vulnerabilities = context.security_vulnerabilities
         return vulnerabilities unless security_updates_only? && dependency_names.present?
 
         requested_names = dependency_names.map { |name| normalize(name, package_ecosystem) }
