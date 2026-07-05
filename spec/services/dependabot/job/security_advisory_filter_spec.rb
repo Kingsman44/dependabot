@@ -13,7 +13,7 @@ RSpec.describe Dependabot::Job::SecurityAdvisoryFilter do
 
   let(:context) do
     instance_double(
-      Dependabot::Job::Context::Service,
+      Dependabot::Job::Context,
       project: project,
       config_entry: config_entry,
       credentials: credentials,

@@ -7,7 +7,7 @@ describe Dependabot::Job::JsonWriter do
   let(:job_path) { directory.join("job.json").to_s }
   let(:token_path) { directory.join("job-token").to_s }
   let(:encrypted_token) { EncryptHelper.encrypt_deterministic("job-token") }
-  let(:context) { instance_double(Dependabot::Job::Context::Service) }
+  let(:context) { instance_double(Dependabot::Job::Context) }
   let(:repo_contents_path) { "/tmp/dependabot/repo-contents" }
   let(:env) do
     {
@@ -22,7 +22,7 @@ describe Dependabot::Job::JsonWriter do
 
   before do
     FileUtils.rm_rf(directory)
-    allow(Dependabot::Job::Context::Service).to receive(:new).with(run_id: "123").and_return(context)
+    allow(Dependabot::Job::Context).to receive(:new).with(run_id: "123").and_return(context)
     allow(Dependabot::Job::JsonBuilder).to receive(:call).and_return({ "job" => { "id" => "123" } })
   end
 
@@ -53,7 +53,7 @@ describe Dependabot::Job::JsonWriter do
 
       expect(File.read(token_path)).to eq("job-token")
       expect(JSON.parse(File.read(job_path))).to eq("job" => { "id" => "123" })
-      expect(Dependabot::Job::Context::Service).to have_received(:new).with(run_id: "123")
+      expect(Dependabot::Job::Context).to have_received(:new).with(run_id: "123")
     end
   end
 end
