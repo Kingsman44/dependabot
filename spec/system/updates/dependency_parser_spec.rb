@@ -67,7 +67,7 @@ RSpec.describe "dependency parser", :system, type: :request do
 
   def filter_context
     instance_double(
-      Dependabot::Job::Context::Service,
+      Dependabot::Job::Context,
       project: project,
       config_entry: config_entry,
       credentials: credentials,
