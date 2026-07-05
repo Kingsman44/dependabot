@@ -55,7 +55,7 @@ class TestContainers
     end
 
     def postgres_container_running?
-      result = `docker ps --filter "name=devcontainer-postgres" --format "{{.Names}}" 2>/dev/null`.strip
+      result = `docker ps --filter "name=compose-postgres" --format "{{.Names}}" 2>/dev/null`.strip
 
       !result.empty?
     end
