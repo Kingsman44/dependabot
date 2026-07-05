@@ -66,7 +66,8 @@ export default defineConfig({
           { text: "Standalone mode", link: "/guide/standalone-mode.html" },
           { text: "Service mode", link: "/guide/service-mode.html" },
           { text: "UI", link: "/guide/ui.html" },
-          { text: "Authentication", link: "/guide/authentication.md" }
+          { text: "Authentication", link: "/guide/authentication.html" },
+          { text: "Migration to v4+", link: "/guide/migration.html" }
         ]
       },
       {
