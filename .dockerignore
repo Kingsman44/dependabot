@@ -26,11 +26,8 @@ config/environments/
 !config/environments/standalone.rb
 
 !lib/sqlite/
-!lib/tasks/data_migration/
 !lib/tasks/dependabot.rake
 !lib/tasks/standalone.rake
-!lib/tasks/json_to_postgres.rake
-!lib/tasks/mongo_to_json.rake
 
 !tmp/
 tmp/*
