@@ -53,7 +53,7 @@ module Dependabot
       def security_vulnerabilities
         return [] unless security_updates? && UpdaterConfig.github_access_token_configured && advisory_ecosystem
 
-        Rails.cache.fetch("advisories:#{advisory_ecosystem}", expires_in: 1.day) do
+        Rails.cache.fetch("advisories:#{advisory_ecosystem}", expires_in: StandaloneConfig.advisory_cache_ttl) do
           Github::Vulnerabilities::Fetcher.call(advisory_ecosystem).reject(&:withdrawn_at)
         end
       end
