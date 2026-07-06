@@ -14,13 +14,13 @@ using upstream `dependabot-core` commands and job-json shape.
 | Layer                        | Main components                                                                                                                                         | Purpose                                                                                                                                        |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | Triggering                   | `DynamicJobSchedulerJob`, `UpdateRunnerJob`, `Mr::UpdateJob`, `Mr::RecreateJob`, rake tasks                                                             | Start scheduled, targeted refresh, standalone, and MR recreation runs.                                                                         |
-| Run identity and persistence | `Update::Run`, `Update::Job`, `Updater::RunStore`                                                                                                       | Create runs, persist run-scoped callback tokens, verify callbacks, store failures, warnings, metadata, dependency list data, and final status. |
+| Run identity and persistence | `Update::Run`, `Update::Job`, `Update::RunStore`                                                                                                       | Create runs, persist run-scoped callback tokens, verify callbacks, store failures, warnings, metadata, dependency list data, and final status. |
 | Container orchestration      | `Container::Orchestrator`, `Container::Compose::Runner`, `Container::Kubernetes::Runner`                                                                | Launch the selected ecosystem updater with upstream environment variables and the `update_files` command.                                      |
 | Job JSON bridge              | `kube/dependabot-entrypoint`, `dependabot:build_job_json`, `Dependabot::Job::JsonWriter`, `Dependabot::Job::Context::*`, `Dependabot::Job::JsonBuilder` | Build upstream-shaped `job.json` inside the updater container from Rails DB state or standalone env state.                                     |
-| Upstream updater             | `bin/run update_files`, `FileFetcherCommand`, `UpdateFilesCommand`, `Dependabot::Updater::Operations::*`                                                | Fetch dependency files, build dependency snapshot, select update operation, create/update/close dependency pull requests, and emit callbacks.  |
-| Internal callback API        | `Internal::API`, `Internal::UpdateJobs`, `Internal::Concerns::JobTokenAuth`, `Updater::Callbacks::*`                                                    | Receive upstream callbacks, authenticate them with per-run bearer token, and translate payloads into app persistence or GitLab actions.        |
+| Upstream updater             | `bin/run update_files`, `FileFetcherCommand`, `UpdateFilesCommand`, `Dependabot::Update::Operations::*`                                                | Fetch dependency files, build dependency snapshot, select update operation, create/update/close dependency pull requests, and emit callbacks.  |
+| Internal callback API        | `Internal::API`, `Internal::UpdateJobs`, `Internal::Concerns::JobTokenAuth`, `Update::Callbacks::*`                                                    | Receive upstream callbacks, authenticate them with per-run bearer token, and translate payloads into app persistence or GitLab actions.        |
 | GitLab integration           | `Gitlab::MergeRequest::CreateFromChange`, `UpdateFromChange`, `Close`, `PullRequestContext`, `VulnerabilityContext`                                     | Create, update, close, approve, auto-merge, unsubscribe, label, and persist GitLab merge requests from upstream dependency-change payloads.    |
-| Post-update hooks            | `PostUpdateHooksJob`, `Updater::PostUpdate::*`                                                                                                          | Run GitLab-only cleanup/issue hooks after final callback. Current branch has service classes present but hook bodies are still TODO stubs.     |
+| Post-update hooks            | `PostUpdateHooksJob`, `Update::PostUpdate::*`                                                                                                          | Run GitLab-only cleanup/issue hooks after final callback. Current branch has service classes present but hook bodies are still TODO stubs.     |
 
 ## Scheduled Service-Mode Flow
 
@@ -38,7 +38,7 @@ DynamicJobSchedulerJob.perform(project_id = nil)
 schedule_job(update_job)
   |
   +--> UpdateRunnerJob.perform_later(update_job.id)
-  +--> Updater::GroupedRefreshScheduler.call(update_job: update_job)
+  +--> Update::GroupedRefreshScheduler.call(update_job: update_job)
   |      |
   |      +--> for each open grouped MR:
   |             UpdateRunnerJob.perform_later(
@@ -285,7 +285,7 @@ Internal::Concerns::JobTokenAuth
   +--> current_run
   |      |
   |      +--> service mode: Update::Run.find_by(id: params[:job_id])
-  |      +--> standalone: Updater::RunStore.instance.find(params[:job_id])
+  |      +--> standalone: Update::RunStore.instance.find(params[:job_id])
   |      +--> not found -> 404 Run not found
   |
   +--> bearer_token = Authorization header
@@ -298,18 +298,18 @@ Authenticated callback routes:
 
 | Endpoint                           | Method     | Handler                                       | Effect                                                                |
 | ---------------------------------- | ---------- | --------------------------------------------- | --------------------------------------------------------------------- |
-| `/create_pull_request`             | POST       | `Updater::Callbacks::CreatePullRequest`       | Create and persist a GitLab MR from an upstream dependency change.    |
-| `/update_pull_request`             | POST/PATCH | `Updater::Callbacks::UpdatePullRequest`       | Update an existing GitLab MR from an upstream dependency change.      |
-| `/close_pull_request`              | POST/PATCH | `Updater::Callbacks::ClosePullRequest`        | Close a matching GitLab MR and remove its branch.                     |
-| `/record_update_job_error`         | POST       | `Updater::Callbacks::RecordError`             | Append an `Update::Failure`.                                          |
-| `/record_update_job_unknown_error` | POST       | `Updater::Callbacks::RecordError`             | Append an unknown-error `Update::Failure`.                            |
-| `/record_update_job_warning`       | POST       | `Updater::Callbacks::RecordWarning`           | Append an `Update::Warning`.                                          |
-| `/record_ecosystem_versions`       | POST       | `Updater::Callbacks::RecordEcosystemVersions` | Store ecosystem version metadata on the run.                          |
-| `/record_ecosystem_meta`           | POST       | `Updater::Callbacks::RecordEcosystemMeta`     | Store ecosystem metadata on the run.                                  |
-| `/record_cooldown_meta`            | POST       | `Updater::Callbacks::RecordCooldownMeta`      | Store cooldown metadata on the run.                                   |
-| `/update_dependency_list`          | POST       | `Updater::Callbacks::UpdateDependencyList`    | Store dependency and dependency-file inventory on the update job.     |
-| `/increment_metric`                | POST       | `Updater::Callbacks::IncrementMetric`         | Route upstream metric callback to Yabeda.                             |
-| `/mark_as_processed`               | PATCH      | `Updater::Callbacks::MarkAsProcessed`         | Finalize run, clear token, enqueue post-update hooks in service mode. |
+| `/create_pull_request`             | POST       | `Update::Callbacks::CreatePullRequest`       | Create and persist a GitLab MR from an upstream dependency change.    |
+| `/update_pull_request`             | POST/PATCH | `Update::Callbacks::UpdatePullRequest`       | Update an existing GitLab MR from an upstream dependency change.      |
+| `/close_pull_request`              | POST/PATCH | `Update::Callbacks::ClosePullRequest`        | Close a matching GitLab MR and remove its branch.                     |
+| `/record_update_job_error`         | POST       | `Update::Callbacks::RecordError`             | Append an `Update::Failure`.                                          |
+| `/record_update_job_unknown_error` | POST       | `Update::Callbacks::RecordError`             | Append an unknown-error `Update::Failure`.                            |
+| `/record_update_job_warning`       | POST       | `Update::Callbacks::RecordWarning`           | Append an `Update::Warning`.                                          |
+| `/record_ecosystem_versions`       | POST       | `Update::Callbacks::RecordEcosystemVersions` | Store ecosystem version metadata on the run.                          |
+| `/record_ecosystem_meta`           | POST       | `Update::Callbacks::RecordEcosystemMeta`     | Store ecosystem metadata on the run.                                  |
+| `/record_cooldown_meta`            | POST       | `Update::Callbacks::RecordCooldownMeta`      | Store cooldown metadata on the run.                                   |
+| `/update_dependency_list`          | POST       | `Update::Callbacks::UpdateDependencyList`    | Store dependency and dependency-file inventory on the update job.     |
+| `/increment_metric`                | POST       | `Update::Callbacks::IncrementMetric`         | Route upstream metric callback to Yabeda.                             |
+| `/mark_as_processed`               | PATCH      | `Update::Callbacks::MarkAsProcessed`         | Finalize run, clear token, enqueue post-update hooks in service mode. |
 | `/blocked_versions`                | GET        | inline handler                                | Return an empty blocked-versions set.                                 |
 | `/create_dependency_submission`    | POST       | inline handler                                | Current branch returns `501 Not implemented`.                         |
 
@@ -324,7 +324,7 @@ Pull request callbacks convert upstream `DependencyChange` payloads into GitLab-
 create_pull_request / update_pull_request / close_pull_request callback
   |
   v
-Updater::Callbacks::*
+Update::Callbacks::*
   |
   +--> change = Gitlab::MergeRequest::Change.new(payload:, run:)
   |      |
@@ -517,7 +517,7 @@ rails server -e standalone
   v
 standalone rake dependabot:update[project_name, package_ecosystem, directory, config_name]
   |
-  +--> run_store = Updater::RunStore.instance
+  +--> run_store = Update::RunStore.instance
   +--> context = Dependabot::Job::Context::Standalone.new(...)
   +--> run = run_store.create_run!(update_job: context.update_job)
   |      |
@@ -548,7 +548,7 @@ on container exit
   |
   +--> exit(1) unless run.success?
   +--> rescue: run.fail_with_error!(error) when not finished
-  +--> ensure: Updater::RunStore.reset!
+  +--> ensure: Update::RunStore.reset!
 ```
 
 Standalone single-dependency updates use the same pattern, but create the in-memory run with
@@ -565,7 +565,7 @@ Upstream is expected to send `mark_as_processed` exactly once after update opera
 PATCH /api/internal/update_jobs/:job_id/mark_as_processed
   |
   v
-Updater::Callbacks::MarkAsProcessed.call(run:, payload:)
+Update::Callbacks::MarkAsProcessed.call(run:, payload:)
   |
   +--> run.finished_at present?
   |      |
@@ -632,9 +632,9 @@ PostUpdateHooksJob.perform(run_id)
   |
   +--> run = Update::Run.find(run_id)
   |
-  +--> Updater::PostUpdate::VulnerabilityIssueCreation.call(run: run)
-  +--> Updater::PostUpdate::ObsoleteVulnerabilityIssueCleanup.call(run: run)
-  +--> Updater::PostUpdate::ObsoleteMrCleanup.call(run: run)
+  +--> Update::PostUpdate::VulnerabilityIssueCreation.call(run: run)
+  +--> Update::PostUpdate::ObsoleteVulnerabilityIssueCleanup.call(run: run)
+  +--> Update::PostUpdate::ObsoleteMrCleanup.call(run: run)
   |
   +--> each service failure is logged and does not block siblings
 ```
@@ -642,15 +642,15 @@ PostUpdateHooksJob.perform(run_id)
 Current branch pending work:
 
 ```text
-Updater::PostUpdate::VulnerabilityIssueCreation#call
+Update::PostUpdate::VulnerabilityIssueCreation#call
   |
   +--> TODO: create GitLab vulnerability issues for vulnerabilities reported by updater callbacks
 
-Updater::PostUpdate::ObsoleteVulnerabilityIssueCleanup#call
+Update::PostUpdate::ObsoleteVulnerabilityIssueCleanup#call
   |
   +--> TODO: close open vulnerability issues for packages no longer present in latest dependency list
 
-Updater::PostUpdate::ObsoleteMrCleanup#call
+Update::PostUpdate::ObsoleteMrCleanup#call
   |
   +--> TODO: close stale open merge requests superseded by updater create/update/close callbacks
 ```

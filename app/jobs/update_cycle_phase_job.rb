@@ -12,7 +12,7 @@ class UpdateCyclePhaseJob < ApplicationJob
   def perform(batch, context)
     return unless advance_event?(context)
 
-    Updater::UpdateCycleScheduler.call(
+    Update::Schedulers::UpdateCycleScheduler.call(
       update_job: Update::Job.find(batch.properties.fetch(:update_job_id)),
       phase: batch.properties.fetch(:next_phase)
     )
