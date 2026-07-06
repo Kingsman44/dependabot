@@ -13,6 +13,10 @@ opentofu = "latest" # managed by template on CI
 # Pre-commit hooks
 pre-commit = { version = "4.6.0", postinstall = "mise exec pre-commit -- pre-commit install --install-hooks || true" }
 
+# graphify
+python = "latest"
+uv = "latest"
+
 [task_config]
 includes = [".mise/tasks/tasks.toml", ".mise/tasks"]
 
