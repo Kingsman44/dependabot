@@ -7,7 +7,7 @@ Unlike the current implementation that uses update flows from core images, the l
 
 | Layer | Main components | Purpose |
 |---|---|---|
-| Triggering | `UpdateRunnerJob`, rake tasks, `Job::Triggers::*` | Start scheduled, standalone, ad hoc, and MR-recreate update runs. |
+| Triggering | `Dependencies::UpdateRunnerJob`, rake tasks, `Job::Triggers::*` | Start scheduled, standalone, ad hoc, and MR-recreate update runs. |
 | Container orchestration | `Container::Orchestrator`, `Container::Compose::Runner`, `Container::Rake::Runner` | Run update tasks inside ecosystem-specific updater environments. |
 | Dependabot adapter | `Dependabot::Update::Runner`, `Files::*`, `Update::Checker` | Fetch files, parse dependencies, evaluate rules, check versions, update files. |
 | GitLab integration | `Dependabot::MergeRequest::CreateService`, `Gitlab::MergeRequest::Creator` | Create, update, rebase, approve, auto-merge, and persist GitLab merge requests. |
@@ -22,7 +22,7 @@ application through a rake task and executes one configured update job.
 Scheduler / API / JobsController
   |
   v
-UpdateRunnerJob.perform(update_job_id)
+Dependencies::UpdateRunnerJob.perform(update_job_id)
   |
   +--> good_job concurrency key: update_job:<id>
   +--> create Update::Run(status: running)
@@ -463,7 +463,7 @@ If the outer Rails job detects that the container failed before the run finalize
 worker side:
 
 ```text
-UpdateRunnerJob#handle_failure(error)
+Dependencies::UpdateRunnerJob#handle_failure(error)
   |
   +--> update_run.finished_at present?
   |      |
@@ -489,7 +489,7 @@ compile multiple dependency updates into one grouped PR.
 
 | Topic | File |
 |---|---|
-| Scheduled update job | `app/jobs/update_runner_job.rb` |
+| Scheduled update job | `app/jobs/dependencies/update_runner_job.rb` |
 | Rake tasks and standalone branching | `lib/tasks/dependabot.rake` |
 | Container dispatch | `app/services/container/orchestrator.rb` |
 | Docker Compose updater execution | `app/services/container/compose/runner.rb` |
