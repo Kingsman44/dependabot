@@ -243,6 +243,8 @@ include:
 .build_docs:
   stage: compile
   extends: .node_ruby_runner
+  variables:
+    GENERATE_SWAGGER_DOCS: "true"
   environment:
     name: docs/$CI_COMMIT_REF_NAME
     url: https://${CI_PROJECT_NAMESPACE}.gitlab.io/-/${CI_PROJECT_NAME}/-/jobs/${CI_JOB_ID}/artifacts/vitepress/index.html
