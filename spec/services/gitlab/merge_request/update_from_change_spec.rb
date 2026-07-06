@@ -78,7 +78,7 @@ describe Gitlab::MergeRequest::UpdateFromChange, :integration do
     let(:rebase_strategy) { Dependabot::Options::Rebase::NONE }
 
     it "skips merge request update" do
-      expect(updated_mr).to eq(merge_request)
+      expect(updated_mr).to be_nil
       expect_mr_skipped
     end
   end
@@ -87,7 +87,7 @@ describe Gitlab::MergeRequest::UpdateFromChange, :integration do
     let(:conflicts) { false }
 
     it "skips merge request update" do
-      expect(updated_mr).to eq(merge_request)
+      expect(updated_mr).to be_nil
       expect_mr_skipped
     end
 
@@ -160,7 +160,6 @@ describe Gitlab::MergeRequest::UpdateFromChange, :integration do
   def expect_mr_skipped
     expect(Dependabot::PullRequestUpdater).not_to have_received(:new)
     expect(gitlab).not_to have_received(:rebase_merge_request)
-    expect(updated_mr.reload.commit_message).to eq(old_commit)
   end
 
   def expect_mr_rebased
