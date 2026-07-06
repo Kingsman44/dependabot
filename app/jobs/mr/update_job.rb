@@ -129,7 +129,7 @@ module Mr
     #
     # @return [void]
     def recreate_mr
-      UpdateRunnerJob.perform_later(update_job.id, **refresh_args)
+      Dependencies::UpdateRunnerJob.perform_later(update_job.id, **refresh_args)
     end
 
     # Update job owning the merge request

@@ -38,7 +38,7 @@ Rails.application.configure do
     },
     dynamic_job_scheduler: {
       cron: "every 30 seconds",
-      class: "DynamicJobSchedulerJob",
+      class: "Dependencies::UpdateJobSchedulerJob",
       description: "Schedule dependency update jobs based on their cron expressions"
     },
     log_entry_cleanup: {

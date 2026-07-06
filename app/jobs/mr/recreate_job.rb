@@ -40,7 +40,7 @@ module Mr
         :warning: `dependabot-gitlab` is recreating merge request. All changes will be overwritten! :warning:
       MSG
 
-      UpdateRunnerJob.perform_later(update_job.id, **refresh_args)
+      Dependencies::UpdateRunnerJob.perform_later(update_job.id, **refresh_args)
       reply_status(":white_check_mark: `dependabot-gitlab` queued merge request recreation.")
     rescue StandardError => e
       reply_status(":x: `dependabot-gitlab` failed to recreate merge request. :x:\n\n```\n#{e}\n```")
