@@ -12,14 +12,14 @@ RSpec.describe DynamicJobSchedulerJob, type: :job do
   end
 
   before do
-    allow(Updater::UpdateCycleScheduler).to receive(:call)
+    allow(Update::UpdateCycleScheduler).to receive(:call)
   end
 
   context "when there are no jobs to schedule" do
     it "completes without scheduling anything" do
       run_scheduler
 
-      expect(Updater::UpdateCycleScheduler).not_to have_received(:call)
+      expect(Update::UpdateCycleScheduler).not_to have_received(:call)
     end
   end
 
@@ -31,7 +31,7 @@ RSpec.describe DynamicJobSchedulerJob, type: :job do
     it "schedules all ready jobs" do
       run_scheduler
 
-      expect(Updater::UpdateCycleScheduler).to have_received(:call).twice
+      expect(Update::UpdateCycleScheduler).to have_received(:call).twice
     end
 
     it "updates last_scheduled_at for scheduled jobs" do
@@ -59,7 +59,7 @@ RSpec.describe DynamicJobSchedulerJob, type: :job do
     it "passes correct parameters to UpdateRunnerJob" do
       run_scheduler
 
-      expect(Updater::UpdateCycleScheduler).to have_received(:call).with(update_job: job_to_run)
+      expect(Update::UpdateCycleScheduler).to have_received(:call).with(update_job: job_to_run)
     end
 
     context "with open grouped merge requests" do
@@ -70,7 +70,7 @@ RSpec.describe DynamicJobSchedulerJob, type: :job do
       it "delegates grouped refresh handling to the update cycle" do
         run_scheduler
 
-        expect(Updater::UpdateCycleScheduler).to have_received(:call).with(update_job: job_to_run)
+        expect(Update::UpdateCycleScheduler).to have_received(:call).with(update_job: job_to_run)
       end
     end
   end
@@ -83,7 +83,7 @@ RSpec.describe DynamicJobSchedulerJob, type: :job do
     it "does not schedule disabled jobs" do
       run_scheduler
 
-      expect(Updater::UpdateCycleScheduler).not_to have_received(:call)
+      expect(Update::UpdateCycleScheduler).not_to have_received(:call)
     end
   end
 
@@ -95,7 +95,7 @@ RSpec.describe DynamicJobSchedulerJob, type: :job do
     it "does not schedule future jobs" do
       run_scheduler
 
-      expect(Updater::UpdateCycleScheduler).not_to have_received(:call)
+      expect(Update::UpdateCycleScheduler).not_to have_received(:call)
     end
   end
 
@@ -104,12 +104,12 @@ RSpec.describe DynamicJobSchedulerJob, type: :job do
     let!(:bad_job) { create(:update_job, project: project, enabled: true, next_run_at: 1.hour.ago) }
 
     it "continues scheduling other jobs" do
-      allow(Updater::UpdateCycleScheduler).to receive(:call).with(update_job: bad_job).and_raise(StandardError,
-                                                                                                 "Test error")
+      allow(Update::UpdateCycleScheduler).to receive(:call).with(update_job: bad_job).and_raise(StandardError,
+                                                                                                "Test error")
 
       run_scheduler
 
-      expect(Updater::UpdateCycleScheduler).to have_received(:call).with(update_job: good_job)
+      expect(Update::UpdateCycleScheduler).to have_received(:call).with(update_job: good_job)
     end
   end
 
@@ -124,7 +124,7 @@ RSpec.describe DynamicJobSchedulerJob, type: :job do
     it "does not schedule jobs for disabled projects" do
       job.perform_now(disabled_project.id)
 
-      expect(Updater::UpdateCycleScheduler).not_to have_received(:call)
+      expect(Update::UpdateCycleScheduler).not_to have_received(:call)
     end
   end
 
@@ -138,7 +138,7 @@ RSpec.describe DynamicJobSchedulerJob, type: :job do
     it "schedules only ready jobs" do
       run_scheduler
 
-      expect(Updater::UpdateCycleScheduler).to have_received(:call).twice
+      expect(Update::UpdateCycleScheduler).to have_received(:call).twice
     end
   end
 
@@ -163,7 +163,7 @@ RSpec.describe DynamicJobSchedulerJob, type: :job do
       job.perform_now
 
       expect(Update::Job).not_to have_received(:where).with(project_id: anything)
-      expect(Updater::UpdateCycleScheduler).to have_received(:call).once
+      expect(Update::UpdateCycleScheduler).to have_received(:call).once
     end
   end
 end
