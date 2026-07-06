@@ -16,7 +16,7 @@ module V2
       optional :ignore_rules, type: Boolean, desc: "Skip allow/ignore rules check when triggering update"
     end
     post :notify_release do
-      NotifyReleaseJob.perform_later(
+      Dependencies::PackageUpdateJob.perform_later(
         dependency_name: params[:dependency_name],
         package_ecosystem: params[:package_ecosystem],
         project_name: params[:project_name],

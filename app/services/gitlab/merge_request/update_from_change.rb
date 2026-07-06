@@ -10,16 +10,19 @@ module Gitlab
         @project = project
         @merge_request = merge_request
         @force_update = force_update
+        @skip_reason = nil
       end
 
       # Run merge request update workflow
       #
       # @return [MergeRequest]
       def call
-        return merge_request unless update?
-        return merge_request.tap { rebase_merge_request } if plain_rebase?
+        return log(:info, @skip_reason) unless update?
+        return merge_request.tap { rebase_merge_request && log(:info, "Performed mr rebase") } if plain_rebase?
 
         pull_request_updater.update
+        log(:info, "Perfmed full merge request recreate!")
+
         update_mr_attributes!
         record_affected_mr!
         merge_request
@@ -108,16 +111,18 @@ module Gitlab
       # @return [Boolean] true if update is needed, false otherwise
       def update?
         return true if force_update?
-        return false if rebase_strategy == Dependabot::Options::Rebase::NONE
 
-        full_update? || plain_rebase?
-      end
+        if rebase_strategy == Dependabot::Options::Rebase::NONE
+          @skip_reason = "Skipping mr update, rebase strategy set to none"
+          return false
+        end
 
-      # Determine if full update is needed
-      #
-      # @return [Boolean] true if full update is needed, false otherwise
-      def full_update?
-        conflicts?
+        if !conflicts? && !(rebase_strategy == Dependabot::Options::Rebase::ALL || rebase_on_failed_pipeline?)
+          @skip_reason = "Skipping mr update, no conflicts present and rebase on failed pipeline not enabled"
+          return false
+        end
+
+        true
       end
 
       # Determine if plain rebase is needed

@@ -71,14 +71,17 @@ module ApplicationHelper
   # Log tagged message with execution context
   #
   # @param [Symbol] level
-  # @param [String] message
+  # @param [String, nil] message
   # @param [Array] tags
-  # @return [void]
+  # @return [nil]
   def log(level, message, tags: [], persist: true, app_component: nil)
+    return unless message
+
     c_tags = app_component ? context_tags&.merge(app_component: app_component) : context_tags
 
     Rails.logger.tagged([*c_tags&.values, *tags].compact).send(level, message)
     UpdateLogs.add(level: level.to_s, message: message) if persist && dependency_update_context?
+    nil
   end
 
   # Context tags
