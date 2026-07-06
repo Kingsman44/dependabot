@@ -5,7 +5,7 @@ describe Mr::RecreateJob, type: :job do
 
   include_context "with dependabot helper"
 
-  let(:update_runner) { UpdateRunnerJob }
+  let(:update_runner) { Dependencies::UpdateRunnerJob }
   let(:discussion_replier) { Gitlab::MergeRequest::DiscussionReplier }
   let(:project) { create(:project_with_mr) }
   let(:mr) { project.merge_requests.first }

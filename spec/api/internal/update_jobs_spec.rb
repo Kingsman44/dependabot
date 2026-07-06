@@ -12,14 +12,14 @@ describe "Internal update jobs", :integration, type: :request do
   let(:create_payload) { callback_fixture("create_pull_request") }
   let(:create_pull_request_callback_error) { nil }
   let(:mr_callback_services) do
-    [Updater::Callbacks::UpdatePullRequest, Updater::Callbacks::ClosePullRequest]
+    [Update::Callbacks::UpdatePullRequest, Update::Callbacks::ClosePullRequest]
   end
 
   before do
     clear_enqueued_jobs
     mr_callback_services.each { |service| allow(service).to receive(:call) }
 
-    allow(Updater::Callbacks::CreatePullRequest).to receive(:call) do
+    allow(Update::Callbacks::CreatePullRequest).to receive(:call) do
       raise create_pull_request_callback_error if create_pull_request_callback_error
     end
   end
@@ -50,7 +50,7 @@ describe "Internal update jobs", :integration, type: :request do
     internal_api_post(path, token: token)
 
     expect_status(204)
-    expect(Updater::Callbacks::CreatePullRequest).to have_received(:call)
+    expect(Update::Callbacks::CreatePullRequest).to have_received(:call)
   end
 
   it "routes update and close pull request callbacks", :aggregate_failures do
@@ -60,8 +60,8 @@ describe "Internal update jobs", :integration, type: :request do
     internal_api_patch(endpoint_path("close_pull_request"), token: token)
     expect_status(204)
 
-    expect(Updater::Callbacks::UpdatePullRequest).to have_received(:call)
-    expect(Updater::Callbacks::ClosePullRequest).to have_received(:call)
+    expect(Update::Callbacks::UpdatePullRequest).to have_received(:call)
+    expect(Update::Callbacks::ClosePullRequest).to have_received(:call)
   end
 
   it "routes update and close pull request post aliases", :aggregate_failures do
@@ -71,8 +71,8 @@ describe "Internal update jobs", :integration, type: :request do
     internal_api_post(endpoint_path("close_pull_request"), token: token)
     expect_status(204)
 
-    expect(Updater::Callbacks::UpdatePullRequest).to have_received(:call)
-    expect(Updater::Callbacks::ClosePullRequest).to have_received(:call)
+    expect(Update::Callbacks::UpdatePullRequest).to have_received(:call)
+    expect(Update::Callbacks::ClosePullRequest).to have_received(:call)
   end
 
   describe "callback request schemas" do
