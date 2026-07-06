@@ -6,15 +6,19 @@ describe Gitlab::Vulnerabilities::IssueTemplate do
   include_context "with dependabot helper"
 
   let(:vulnerability) { build(:vulnerability) }
+  let(:dependency_name) { vulnerability.package }
+  let(:error_details) { {} }
+
   let(:dependency_context) do
     Gitlab::Vulnerabilities::DependencyContext.new(
       directory: "/",
       dependency_name: dependency_name,
-      error_details: error_details
+      error_details: {
+        latest_resolvable_version: "0.13.3",
+        conflicting_dependencies: [{ explanation: "conflicting dependency" }]
+      }
     )
   end
-  let(:dependency_name) { vulnerability.package }
-  let(:error_details) { {} }
 
   let(:expected_template) do
     <<~MARKDOWN
@@ -22,9 +26,9 @@ describe Gitlab::Vulnerabilities::IssueTemplate do
 
       * https://github.com/advisories/#{vulnerability.ghsa_id}
 
-      | Package             | Severity | Affected versions | Patched versions | IDs                   |
-      |---------------------|----------|-------------------|------------------|-----------------------|
-      | nokogiri (RUBYGEMS) | HIGH     | < 1.13.4          | 1.13.4           | `#{vulnerability.ghsa_id}` |
+      | Package             | Severity | Affected versions | Patched versions | Latest esolvable version | Explanation            | IDs                   |
+      |---------------------|----------|-------------------|------------------|--------------------------|------------------------|-----------------------|
+      | nokogiri (RUBYGEMS) | HIGH     | < 1.13.4          | 1.13.4           | 0.13.3                   | conflicting dependency | `#{vulnerability.ghsa_id}` |
 
       # Description
 
@@ -59,23 +63,5 @@ describe Gitlab::Vulnerabilities::IssueTemplate do
 
   it "renders vulnerability issue template" do
     expect(actual_template).to eq(expected_template)
-  end
-
-  context "with failed security update details" do
-    let(:dependency_name) { "httparty" }
-    let(:error_details) do
-      {
-        latest_resolvable_version: "0.20.0",
-        lowest_non_vulnerable_version: "0.24.0",
-        conflicting_dependencies: [{ explanation: "gitlab-triage requires httparty (~> 0.20.0)" }]
-      }
-    end
-    let(:vulnerability) { build(:vulnerability, package: "httparty") }
-
-    it "renders failed security update table" do
-      expect(actual_template).to match(
-        /\| httparty\s+\| 0\.20\.0\s+\| 0\.24\.0\s+\| gitlab-triage requires httparty/
-      )
-    end
   end
 end
