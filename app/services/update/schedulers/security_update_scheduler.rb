@@ -140,7 +140,7 @@ module Update
 
       # @return [void]
       def enqueue_backfill
-        UpdateRunnerJob.perform_later(
+        Dependencies::UpdateRunnerJob.perform_later(
           update_job.id,
           name: Update::Run::SECURITY_UPDATE,
           dependency_names: target_dependency_names,

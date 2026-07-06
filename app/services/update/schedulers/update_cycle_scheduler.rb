@@ -33,7 +33,7 @@ module Update
         enqueue_phase_batch(
           phase: PHASE_VERSION_UPDATE,
           next_phase: PHASE_SECURITY_UPDATE,
-          on_success: "UpdateCyclePhaseJob"
+          on_success: "Dependencies::UpdatePhaseRunnerJob"
         ) { VersionUpdateScheduler.call(update_job: update_job) }
       end
 
@@ -42,7 +42,7 @@ module Update
         log(:info, "Scheduling security update runs for update job #{update_job.id}")
         enqueue_phase_batch(
           phase: PHASE_SECURITY_UPDATE,
-          on_finish: "PostUpdateHooksJob"
+          on_finish: "Dependencies::PostUpdateHooksJob"
         ) { SecurityUpdateScheduler.call(update_job: update_job) }
       end
 

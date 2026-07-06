@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe UpdateCyclePhaseJob, type: :job do
+describe Dependencies::UpdatePhaseRunnerJob, type: :job do
   subject(:perform_job) { described_class.perform_now(batch, context) }
 
   let(:update_job) { create(:update_job) }

@@ -2,7 +2,7 @@
 
 require "rails_helper"
 
-RSpec.describe DynamicJobSchedulerJob, type: :job do
+RSpec.describe Dependencies::UpdateJobSchedulerJob, type: :job do
   subject(:job) { described_class }
 
   let(:project) { create(:project, jobs_enabled: false) }
@@ -56,7 +56,7 @@ RSpec.describe DynamicJobSchedulerJob, type: :job do
       end
     end
 
-    it "passes correct parameters to UpdateRunnerJob" do
+    it "passes correct parameters to update cycle scheduler" do
       run_scheduler
 
       expect(Update::Schedulers::UpdateCycleScheduler).to have_received(:call).with(update_job: job_to_run)

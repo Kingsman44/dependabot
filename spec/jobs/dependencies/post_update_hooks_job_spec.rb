@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe PostUpdateHooksJob, type: :job do
+describe Dependencies::PostUpdateHooksJob, type: :job do
   subject(:perform_job) { described_class.perform_now(batch, context) }
 
   let(:update_job) { create(:update_job) }
@@ -11,7 +11,7 @@ describe PostUpdateHooksJob, type: :job do
   let(:third_hook) { class_spy(Update::PostUpdate::ObsoleteMrCleanup) }
 
   before do
-    stub_const("PostUpdateHooksJob::SERVICES", [first_hook, second_hook, third_hook])
+    stub_const("Dependencies::PostUpdateHooksJob::SERVICES", [first_hook, second_hook, third_hook])
   end
 
   it "invokes post-update hooks with the cycle job" do

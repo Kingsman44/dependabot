@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe UpdateRunnerJob, :integration, type: :job do
+describe Dependencies::UpdateRunnerJob, :integration, type: :job do
   subject(:job) { described_class }
 
   let(:project) { create(:project) }

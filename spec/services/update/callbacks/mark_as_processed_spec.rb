@@ -9,7 +9,7 @@ describe "Update::Callbacks::MarkAsProcessed", :integration, type: :job do
   let(:payload) { { "base_commit_sha" => "abc123" } }
 
   it "marks service runs as processed", :aggregate_failures do
-    expect { call_callback }.not_to have_enqueued_job(PostUpdateHooksJob)
+    expect { call_callback }.not_to have_enqueued_job(Dependencies::PostUpdateHooksJob)
 
     expect(run.reload).to be_updater_finished
     expect(run.status).to eq(Update::Run::RUNNING)

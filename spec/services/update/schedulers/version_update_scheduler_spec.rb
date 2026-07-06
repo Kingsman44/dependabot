@@ -10,6 +10,6 @@ describe Update::Schedulers::VersionUpdateScheduler, type: :service do
   it "enqueues the standard version update run" do
     schedule_update
 
-    expect(UpdateRunnerJob).to have_been_enqueued.with(update_job.id, name: Update::Run::VERSION_UPDATE)
+    expect(Dependencies::UpdateRunnerJob).to have_been_enqueued.with(update_job.id, name: Update::Run::VERSION_UPDATE)
   end
 end

@@ -19,7 +19,7 @@ describe V2::NotifyRelease, type: :request do
   let(:api_path) { "/api/v2/notify_release" }
 
   before do
-    allow(NotifyReleaseJob).to receive(:perform_later)
+    allow(Dependencies::PackageUpdateJob).to receive(:perform_later)
 
     trigger_update
   end
@@ -35,7 +35,7 @@ describe V2::NotifyRelease, type: :request do
       it "triggers updates" do
         expect_status(201)
         expect_json(dependency_update_triggered: true)
-        expect(NotifyReleaseJob).to have_received(:perform_later).with(
+        expect(Dependencies::PackageUpdateJob).to have_received(:perform_later).with(
           dependency_name: dependency_name,
           package_ecosystem: package_ecosystem,
           project_name: project_name,

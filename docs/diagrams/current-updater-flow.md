@@ -13,14 +13,14 @@ using upstream `dependabot-core` commands and job-json shape.
 
 | Layer                        | Main components                                                                                                                                         | Purpose                                                                                                                                        |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Triggering                   | `DynamicJobSchedulerJob`, `UpdateRunnerJob`, `Mr::UpdateJob`, `Mr::RecreateJob`, rake tasks                                                             | Start scheduled, targeted refresh, standalone, and MR recreation runs.                                                                         |
+| Triggering                   | `Dependencies::UpdateJobSchedulerJob`, `Dependencies::UpdateRunnerJob`, `Mr::UpdateJob`, `Mr::RecreateJob`, rake tasks                                                             | Start scheduled, targeted refresh, standalone, and MR recreation runs.                                                                         |
 | Run identity and persistence | `Update::Run`, `Update::Job`, `Update::RunStore`                                                                                                       | Create runs, persist run-scoped callback tokens, verify callbacks, store failures, warnings, metadata, dependency list data, and final status. |
 | Container orchestration      | `Container::Orchestrator`, `Container::Compose::Runner`, `Container::Kubernetes::Runner`                                                                | Launch the selected ecosystem updater with upstream environment variables and the `update_files` command.                                      |
 | Job JSON bridge              | `kube/dependabot-entrypoint`, `dependabot:build_job_json`, `Dependabot::Job::JsonWriter`, `Dependabot::Job::Context::*`, `Dependabot::Job::JsonBuilder` | Build upstream-shaped `job.json` inside the updater container from Rails DB state or standalone env state.                                     |
 | Upstream updater             | `bin/run update_files`, `FileFetcherCommand`, `UpdateFilesCommand`, `Dependabot::Update::Operations::*`                                                | Fetch dependency files, build dependency snapshot, select update operation, create/update/close dependency pull requests, and emit callbacks.  |
 | Internal callback API        | `Internal::API`, `Internal::UpdateJobs`, `Internal::Concerns::JobTokenAuth`, `Update::Callbacks::*`                                                    | Receive upstream callbacks, authenticate them with per-run bearer token, and translate payloads into app persistence or GitLab actions.        |
 | GitLab integration           | `Gitlab::MergeRequest::CreateFromChange`, `UpdateFromChange`, `Close`, `PullRequestContext`, `VulnerabilityContext`                                     | Create, update, close, approve, auto-merge, unsubscribe, label, and persist GitLab merge requests from upstream dependency-change payloads.    |
-| Post-update hooks            | `PostUpdateHooksJob`, `Update::PostUpdate::*`                                                                                                          | Run GitLab-only cleanup/issue hooks after final callback. Current branch has service classes present but hook bodies are still TODO stubs.     |
+| Post-update hooks            | `Dependencies::PostUpdateHooksJob`, `Update::PostUpdate::*`                                                                                                          | Run GitLab-only cleanup/issue hooks after final callback. Current branch has service classes present but hook bodies are still TODO stubs.     |
 
 ## Scheduled Service-Mode Flow
 
@@ -28,7 +28,7 @@ Scheduled service-mode updates start in Rails, create a persisted `Update::Run`,
 upstream updater container. The container calls back to the Rails internal API while it runs.
 
 ```text
-DynamicJobSchedulerJob.perform(project_id = nil)
+Dependencies::UpdateJobSchedulerJob.perform(project_id = nil)
   |
   +--> schedulable Update::Job rows:
   |      enabled project + enabled job + next_run_at <= now
@@ -37,11 +37,11 @@ DynamicJobSchedulerJob.perform(project_id = nil)
   v
 schedule_job(update_job)
   |
-  +--> UpdateRunnerJob.perform_later(update_job.id)
+  +--> Dependencies::UpdateRunnerJob.perform_later(update_job.id)
   +--> Update::GroupedRefreshScheduler.call(update_job: update_job)
   |      |
   |      +--> for each open grouped MR:
-  |             UpdateRunnerJob.perform_later(
+  |             Dependencies::UpdateRunnerJob.perform_later(
   |               update_job.id,
   |               dependency_names: mr.dependency_names,
   |               dependency_group_to_refresh: mr.dependency_group_name
@@ -50,10 +50,10 @@ schedule_job(update_job)
   +--> update last_scheduled_at and next_run_at
 ```
 
-`UpdateRunnerJob` owns the run lifecycle around the container call:
+`Dependencies::UpdateRunnerJob` owns the run lifecycle around the container call:
 
 ```text
-UpdateRunnerJob.perform(update_job_id, dependency_names:, dependency_group_to_refresh:, security_updates_only:, ignore_rules:)
+Dependencies::UpdateRunnerJob.perform(update_job_id, dependency_names:, dependency_group_to_refresh:, security_updates_only:, ignore_rules:)
   |
   +--> good_job concurrency key: update_job:<id>
   +--> run_within_context(job: dep-update, project, ecosystem, directory)
@@ -83,7 +83,7 @@ Container::Orchestrator.call(
 )
 ```
 
-`UpdateRunnerJob` blocks until the container backend returns. If the updater exits without a final
+`Dependencies::UpdateRunnerJob` blocks until the container backend returns. If the updater exits without a final
 `mark_as_processed` callback, the job records a `system_failure` through `Update::Run#fail_with_error!` and raises
 `Container::Failure`.
 
@@ -443,14 +443,14 @@ Mr::UpdateJob.perform(project_name, mr_iid, ecosystem_update:)
   |      |
   |      +--> no: gitlab.rebase_merge_request(project_name, mr_iid)
   |      |
-  |      +--> yes: UpdateRunnerJob.perform_later(update_job.id, **refresh_args)
+  |      +--> yes: Dependencies::UpdateRunnerJob.perform_later(update_job.id, **refresh_args)
 ```
 
 ```text
 Mr::RecreateJob.perform(project_name, mr_iid, discussion_id)
   |
   +--> reply to discussion that recreation is queued
-  +--> UpdateRunnerJob.perform_later(update_job.id, **refresh_args)
+  +--> Dependencies::UpdateRunnerJob.perform_later(update_job.id, **refresh_args)
   +--> reply success/failure to discussion when discussion_id is present
 ```
 
@@ -479,7 +479,7 @@ Upstream then selects refresh operations such as `RefreshVersionUpdatePullReques
 ## Security Update Variant
 
 ```text
-UpdateRunnerJob.perform_later(update_job.id, security_updates_only: true)
+Dependencies::UpdateRunnerJob.perform_later(update_job.id, security_updates_only: true)
   |
   +--> run.security_updates_only = true
   |
@@ -554,7 +554,7 @@ on container exit
 Standalone single-dependency updates use the same pattern, but create the in-memory run with
 `dependency_names: [dependency_name]` and `ignore_rules` from the rake argument.
 
-Current branch note: `MarkAsProcessed` enqueues `PostUpdateHooksJob` only in service mode. The design document planned
+Current branch note: `MarkAsProcessed` enqueues `Dependencies::PostUpdateHooksJob` only in service mode. The design document planned
 inline standalone post-hooks, but the current implementation does not run those hooks inline yet.
 
 ## Run Finalization And Failure Flow
@@ -581,13 +581,13 @@ Update::Callbacks::MarkAsProcessed.call(run:, payload:)
   |      +--> persist base_commit_sha, status, finished_at
   |      +--> clear job_token so later callbacks are unauthorized
   |
-  +--> PostUpdateHooksJob.perform_later(run.id) when service mode
+  +--> Dependencies::PostUpdateHooksJob.perform_later(run.id) when service mode
 ```
 
 Container-level failures are handled outside the callback flow:
 
 ```text
-UpdateRunnerJob#run_update after Container::Orchestrator returns
+Dependencies::UpdateRunnerJob#run_update after Container::Orchestrator returns
   |
   +--> update_run.finished_at present?
   |      |
@@ -604,7 +604,7 @@ UpdateRunnerJob#run_update after Container::Orchestrator returns
 ```
 
 ```text
-UpdateRunnerJob#handle_failure(error)
+Dependencies::UpdateRunnerJob#handle_failure(error)
   |
   +--> run absent or already finished?
   |      |
@@ -625,10 +625,10 @@ becomes `failed` when `mark_as_processed` sees any failures.
 
 ## Post-Update Hook Flow
 
-In service mode, finalization schedules `PostUpdateHooksJob` after the upstream callback contract is complete.
+In service mode, finalization schedules `Dependencies::PostUpdateHooksJob` after the upstream callback contract is complete.
 
 ```text
-PostUpdateHooksJob.perform(run_id)
+Dependencies::PostUpdateHooksJob.perform(run_id)
   |
   +--> run = Update::Run.find(run_id)
   |
@@ -672,8 +672,8 @@ Update::PostUpdate::ObsoleteMrCleanup#call
 
 | Topic                                        | File                                                                     |
 | -------------------------------------------- | ------------------------------------------------------------------------ |
-| Scheduler                                    | `app/jobs/dynamic_job_scheduler_job.rb`                                  |
-| Main update job                              | `app/jobs/update_runner_job.rb`                                          |
+| Scheduler                                    | `app/jobs/dependencies/update_job_scheduler_job.rb`                                  |
+| Main update job                              | `app/jobs/dependencies/update_runner_job.rb`                                          |
 | MR webhook rebase/recreate decision          | `app/jobs/mr/update_job.rb`                                              |
 | MR recreate command                          | `app/jobs/mr/recreate_job.rb`                                            |
 | Grouped refresh scheduling                   | `app/services/updater/grouped_refresh_scheduler.rb`                      |
@@ -701,7 +701,7 @@ Update::PostUpdate::ObsoleteMrCleanup#call
 | MR close from upstream change                | `app/services/gitlab/merge_request/close.rb`                             |
 | MR pull request context                      | `app/value_objects/gitlab/merge_request/pull_request_context.rb`         |
 | MR vulnerability context                     | `app/value_objects/gitlab/merge_request/vulnerability_context.rb`        |
-| Post-update job                              | `app/jobs/post_update_hooks_job.rb`                                      |
+| Post-update job                              | `app/jobs/dependencies/post_update_hooks_job.rb`                                      |
 | Post-update hook services                    | `app/services/updater/post_update/*.rb`                                  |
 | Upstream behavior reference                  | `docs/diagrams/upstream-updater-instrumentation.md`                      |
 | Legacy behavior reference                    | `docs/diagrams/legacy-updater-flow.md`                                   |

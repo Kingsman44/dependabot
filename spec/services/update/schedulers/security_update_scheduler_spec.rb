@@ -35,7 +35,7 @@ describe Update::Schedulers::SecurityUpdateScheduler, type: :service do
 
     schedule_backfill
 
-    expect(UpdateRunnerJob).not_to have_been_enqueued
+    expect(Dependencies::UpdateRunnerJob).not_to have_been_enqueued
   end
 
   it "skips backfill when direct and indirect allow rules cover dependencies" do
@@ -43,7 +43,7 @@ describe Update::Schedulers::SecurityUpdateScheduler, type: :service do
 
     schedule_backfill
 
-    expect(UpdateRunnerJob).not_to have_been_enqueued
+    expect(Dependencies::UpdateRunnerJob).not_to have_been_enqueued
   end
 
   it "honors disabled security updates" do
@@ -51,7 +51,7 @@ describe Update::Schedulers::SecurityUpdateScheduler, type: :service do
 
     schedule_backfill
 
-    expect(UpdateRunnerJob).not_to have_been_enqueued
+    expect(Dependencies::UpdateRunnerJob).not_to have_been_enqueued
   end
 
   it "treats update-type restricted allow rules as not guaranteed coverage" do
@@ -68,7 +68,7 @@ describe Update::Schedulers::SecurityUpdateScheduler, type: :service do
     it "does not enqueue a backfill run" do
       schedule_backfill
 
-      expect(UpdateRunnerJob).not_to have_been_enqueued
+      expect(Dependencies::UpdateRunnerJob).not_to have_been_enqueued
     end
   end
 
@@ -98,7 +98,7 @@ describe Update::Schedulers::SecurityUpdateScheduler, type: :service do
   end
 
   def expect_backfill_enqueued(dependency_names)
-    expect(UpdateRunnerJob).to have_been_enqueued.with(
+    expect(Dependencies::UpdateRunnerJob).to have_been_enqueued.with(
       update_job.id,
       name: Update::Run::SECURITY_UPDATE,
       dependency_names: dependency_names,

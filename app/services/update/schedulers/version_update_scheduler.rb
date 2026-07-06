@@ -11,7 +11,7 @@ module Update
 
       # @return [void]
       def call
-        UpdateRunnerJob.perform_later(update_job.id, name: Update::Run::VERSION_UPDATE)
+        Dependencies::UpdateRunnerJob.perform_later(update_job.id, name: Update::Run::VERSION_UPDATE)
         log(:info, "Enqueued version update run for update job #{update_job.id}")
       end
 

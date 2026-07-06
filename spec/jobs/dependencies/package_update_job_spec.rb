@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe NotifyReleaseJob, type: :job do
+describe Dependencies::PackageUpdateJob, type: :job do
   subject(:job) { described_class }
 
   let(:dependency_name) { "rspec" }
@@ -29,7 +29,7 @@ describe NotifyReleaseJob, type: :job do
   it "triggers a targeted upstream update" do
     job.perform_now(**args)
 
-    expect(UpdateRunnerJob).to have_been_enqueued.with(
+    expect(Dependencies::UpdateRunnerJob).to have_been_enqueued.with(
       update_job.id,
       dependency_names: [dependency_name],
       ignore_rules: false
@@ -42,7 +42,7 @@ describe NotifyReleaseJob, type: :job do
     it "forwards the bypass flag to the upstream update" do
       job.perform_now(**args)
 
-      expect(UpdateRunnerJob).to have_been_enqueued.with(
+      expect(Dependencies::UpdateRunnerJob).to have_been_enqueued.with(
         update_job.id,
         dependency_names: [dependency_name],
         ignore_rules: true
