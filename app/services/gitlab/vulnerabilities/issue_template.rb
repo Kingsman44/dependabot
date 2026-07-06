@@ -36,15 +36,27 @@ module Gitlab
       delegate :directory, to: :dependency_context
 
       def call
-        heading_table = Terminal::Table.new(style: { border: :markdown }) do |table|
-          table.headings = ["Package", "Severity", "Affected versions", "Patched versions", "IDs"]
-          table << [
+        heading_table = Terminal::Table.new(style: { border: :markdown }) do |terminal_table|
+          headings = ["Package", "Severity", "Affected versions", "Patched versions"]
+          table = [
             "#{package} (#{advisory_ecosystem})",
             severity,
             affected_versions.join(","),
-            patched_versions.join(","),
-            identifiers.map { |identifier| "`#{identifier}`" }.join(",")
+            patched_versions.join(",")
           ]
+
+          if dependency_context.latest_resolvable_version
+            headings.push("Latest esolvable version")
+            table.push(dependency_context.latest_resolvable_version)
+          end
+
+          if dependency_context.explanation
+            headings.push("Explanation")
+            table.push(dependency_context.explanation)
+          end
+
+          terminal_table.headings = [*headings, "IDs"]
+          terminal_table << [*table, identifiers.map { |identifier| "`#{identifier}`" }.join(",")]
         end
 
         <<~MARKDOWN
@@ -53,7 +65,7 @@ module Gitlab
           * #{permalink}
 
           #{heading_table}
-          #{failure_details_section}
+
           # Description
 
           #{description}
@@ -68,38 +80,6 @@ module Gitlab
 
       def location
         @location ||= "path: `#{directory}`"
-      end
-
-      def failure_details_section
-        return "" if dependency_context.latest_resolvable_version.blank? &&
-                     dependency_context.lowest_non_vulnerable_version.blank?
-
-        <<~MARKDOWN
-
-          # Failed security update
-
-          #{failure_table}
-        MARKDOWN
-      end
-
-      def failure_table
-        Terminal::Table.new(style: { border: :markdown }) do |table|
-          table.headings = failure_table_headings
-          table << failure_row
-        end
-      end
-
-      def failure_table_headings
-        ["Dependency", "Latest resolvable", "Lowest non-vulnerable", "Explanation"]
-      end
-
-      def failure_row
-        [
-          dependency_context.dependency_name,
-          dependency_context.latest_resolvable_version || "—",
-          dependency_context.lowest_non_vulnerable_version || "—",
-          dependency_context.explanation
-        ]
       end
     end
   end
