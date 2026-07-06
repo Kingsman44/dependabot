@@ -3,7 +3,7 @@
 module Gitlab
   module Vulnerabilities
     class IssueCreator < ApplicationService
-      include ServiceModeConcern
+      include StandaloneModeConcern
 
       using Rainbow
 
@@ -41,7 +41,10 @@ module Gitlab
       def call
         return if issue
 
-        create_gitlab_issue
+        gitlab_issue = create_gitlab_issue
+        return unless gitlab_issue
+
+        persist_vulnerability_issue(gitlab_issue)
       end
 
       private
@@ -55,7 +58,6 @@ module Gitlab
                   :package_ecosystem
 
       delegate :directory, to: :dependency_context
-      delegate :standalone?, to: AppConfig
 
       # Project name for issue creation
       #
@@ -87,14 +89,13 @@ module Gitlab
 
       # Existing vulnerability issue
       #
-      # @return [Gitlab::ObjectifiedHash>, nil]
+      # @return [VulnerabilityIssue, nil]
       def issue
-        gitlab.issues(
-          project_name,
-          labels: issue_labels,
-          search: vulnerability.summary,
-          state: "opened"
-        ).first
+        project.vulnerability_issues.find_by(
+          directory: directory,
+          vulnerability: vulnerability,
+          status: "opened"
+        )
       end
 
       # Assignees option
@@ -128,6 +129,23 @@ module Gitlab
           labels: issue_labels,
           confidential: confidential,
           **assignees_option
+        )
+      end
+
+      # Persist vulnerability issue
+      #
+      # @param gitlab_issue [Gitlab::ObjectifiedHash]
+      # @return [VulnerabilityIssue]
+      def persist_vulnerability_issue(gitlab_issue)
+        VulnerabilityIssue.create(
+          iid: gitlab_issue.iid,
+          project: project,
+          directory: directory,
+          package: vulnerability.package,
+          package_ecosystem: package_ecosystem,
+          vulnerability: vulnerability,
+          web_url: gitlab_issue.web_url,
+          severity: severity
         )
       end
     end

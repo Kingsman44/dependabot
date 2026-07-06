@@ -15,14 +15,16 @@ module V2
     mount MergeRequests
     mount UpdateJobs
 
-    add_swagger_documentation(
-      models: [
-        Entities::Project,
-        Entities::Configuration,
-        Entities::Registries,
-        Entities::User,
-        Entities::MergeRequest
-      ]
-    )
+    if ENV["GENERATE_SWAGGER_DOCS"]
+      add_swagger_documentation(
+        models: [
+          Entities::Project,
+          Entities::Configuration,
+          Entities::Registries,
+          Entities::User,
+          Entities::MergeRequest
+        ]
+      )
+    end
   end
 end
