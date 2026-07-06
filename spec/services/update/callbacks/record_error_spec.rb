@@ -10,11 +10,11 @@ describe Update::Callbacks::RecordError, :integration, type: :job do
 
   it "enqueues vulnerability issue creation for failed security updates" do
     expect { call_callback }
-      .to have_enqueued_job(VulnerabilityIssueCreationJob).with(run.id, hash_including(dependency_name: "httparty"))
+      .to have_enqueued_job(Vulnerabilities::IssueCreationJob).with(run.id, hash_including(dependency_name: "httparty"))
   end
 
   it "keeps recording failures when vulnerability issue enqueue fails", :aggregate_failures do
-    allow(VulnerabilityIssueCreationJob).to receive(:perform_later).and_raise(StandardError, "boom")
+    allow(Vulnerabilities::IssueCreationJob).to receive(:perform_later).and_raise(StandardError, "boom")
 
     expect { call_callback }.not_to raise_error
     expect(run.reload.failures.first.klass).to eq("security_update_not_possible")
@@ -24,7 +24,7 @@ describe Update::Callbacks::RecordError, :integration, type: :job do
     let(:error_type) { "git_dependency_file_not_found" }
 
     it "does not enqueue vulnerability issue creation" do
-      expect { call_callback }.not_to have_enqueued_job(VulnerabilityIssueCreationJob)
+      expect { call_callback }.not_to have_enqueued_job(Vulnerabilities::IssueCreationJob)
     end
   end
 end

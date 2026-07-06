@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe VulnerabilityIssueCreationJob, :integration, type: :job do
+describe Vulnerabilities::IssueCreationJob, :integration, type: :job do
   subject(:create_issues) { described_class.perform_now(run.id, error_details) }
 
   let(:config_yaml) do
@@ -18,7 +18,7 @@ describe VulnerabilityIssueCreationJob, :integration, type: :job do
     YAML
   end
 
-  let(:project) { create(:project, config_yaml: config_yaml) }
+  let(:project) { create(:project, config_yaml: config_yaml, gitlab_access_token: "project-token") }
   let(:update_job) { project.update_jobs.first }
   let(:run) { create(:update_run, :running, job: update_job, security_updates_only: true) }
   let(:dependency_name) { Faker::Alphanumeric.unique.alpha(number: 12).downcase }
@@ -69,6 +69,12 @@ describe VulnerabilityIssueCreationJob, :integration, type: :job do
     create_issues
 
     expect(project.vulnerability_issues.pluck(:directory)).to contain_exactly("/")
+  end
+
+  it "initializes project GitLab token" do
+    create_issues
+
+    expect(Gitlab::ClientWithRetry).to have_received(:client_access_token=).with("project-token")
   end
 
   context "with multiple vulnerabilities affecting the failed dependency" do

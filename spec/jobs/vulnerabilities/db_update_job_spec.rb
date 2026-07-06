@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe VulnerabilityUpdateJob, type: :job do
+describe Vulnerabilities::DbUpdateJob, type: :job do
   subject(:job) { described_class }
 
   before do

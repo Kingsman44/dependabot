@@ -24,7 +24,7 @@ module Update
       end
 
       def enqueue_vulnerability_issue_creation(details)
-        VulnerabilityIssueCreationJob.perform_later(run.id, details)
+        Vulnerabilities::IssueCreationJob.perform_later(run.id, details)
       rescue StandardError => e
         log_error(e, message_prefix: "Failed to enqueue vulnerability issue creation")
       end
