@@ -10,7 +10,7 @@ module Update
 
       def call
         if existing_merge_request.nil? || newer_version_update?
-          log(:info, "Creating merge request for '#{change.dependencies}'")
+          log(:info, "Creating merge request for '#{change.dependency_names}'")
           return create_merge_request
         end
 

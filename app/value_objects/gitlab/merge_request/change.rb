@@ -12,6 +12,12 @@ module Gitlab
         @run = run
       end
 
+      def dependency_names
+        @dependency_names ||= dependencies
+                              .map { |dependency| dependency.fetch("name") }
+                              .presence || Array(payload["dependency_names"])
+      end
+
       def dependencies
         payload["dependencies"] || []
       end
@@ -46,11 +52,6 @@ module Gitlab
 
       def grouped?
         dependency_group_name.present?
-      end
-
-      def dependency_names
-        names = dependencies.map { |dependency| dependency.fetch("name") }
-        names.presence || Array(payload["dependency_names"])
       end
 
       def main_dependency
