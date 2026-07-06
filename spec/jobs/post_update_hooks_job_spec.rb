@@ -6,9 +6,9 @@ describe PostUpdateHooksJob, type: :job do
   let(:update_job) { create(:update_job) }
   let(:context) { { event: :finish } }
   let(:batch) { instance_double(GoodJob::Batch, properties: { update_job_id: update_job.id }) }
-  let(:first_hook) { class_spy(Updater::PostUpdate::VulnerabilityIssueCreation) }
-  let(:second_hook) { class_spy(Updater::PostUpdate::ObsoleteVulnerabilityIssueCleanup) }
-  let(:third_hook) { class_spy(Updater::PostUpdate::ObsoleteMrCleanup) }
+  let(:first_hook) { class_spy(Update::PostUpdate::VulnerabilityIssueCreation) }
+  let(:second_hook) { class_spy(Update::PostUpdate::ObsoleteVulnerabilityIssueCleanup) }
+  let(:third_hook) { class_spy(Update::PostUpdate::ObsoleteMrCleanup) }
 
   before do
     stub_const("PostUpdateHooksJob::SERVICES", [first_hook, second_hook, third_hook])
