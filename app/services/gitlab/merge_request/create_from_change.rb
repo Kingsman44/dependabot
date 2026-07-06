@@ -4,7 +4,7 @@ module Gitlab
   module MergeRequest
     # rubocop:disable Metrics/ClassLength
     class CreateFromChange < ApplicationService
-      include ServiceModeConcern
+      include StandaloneModeConcern
 
       def initialize(project:, config_entry:, change:, run:, newer_version_update: false)
         @project = project
@@ -202,10 +202,12 @@ module Gitlab
         log_error(e, message_prefix: "Failed to approve merge request !#{iid}")
       end
 
-      # Accept the merge request
+      # In deploy mode mr is accepted async based on status of pipeline run
+      # Revert to setting auto-merge if app is not integrated
       #
       # @return [void]
       def accept
+        return if AppConfig.integrated?
         return unless auto_mergeable?
 
         delay_auto_merge
