@@ -18,8 +18,8 @@ module Gitlab
       #
       # @return [MergeRequest, nil] The created merge request or nil if not created
       def call
-        return if DependabotConfig.dry_run?
-        return if closed_merge_request_exists?
+        return log(:info, "Dry run: skipping merge request creation") if DependabotConfig.dry_run?
+        return log(:info, "Closed merge request exists: skipping merge request creation") if closed_merge_request
 
         gitlab_mr = gitlab_creator.create
         return unless gitlab_mr
@@ -264,19 +264,19 @@ module Gitlab
         log_error(e, message_prefix: "Failed to unsubscribe from merge request !#{iid}")
       end
 
-      # Check if a closed merge request exists
+      # Find closed merge request
       #
       # @return [Boolean]
-      def closed_merge_request_exists?
-        gitlab.merge_requests(
+      def closed_merge_request
+        @closed_merge_request ||= gitlab.merge_requests(
           project.name,
           source_branch: gitlab_creator.branch_name,
           target_branch: pull_request_context.source.branch,
           state: "closed"
-        ).any?
+        ).last
       rescue Gitlab::Error::Error => e
         log_error(e, message_prefix: "Failed to fetch closed merge requests for branch #{gitlab_creator.branch_name}")
-        false
+        nil
       end
     end
   end

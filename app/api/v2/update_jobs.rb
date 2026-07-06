@@ -55,7 +55,7 @@ module V2
           success message: "Successful response", examples: [{ message: "Triggered dependency update job" }]
         end
         post do
-          Updater::UpdateCycleScheduler.call(update_job: update_job)
+          Update::Schedulers::UpdateCycleScheduler.call(update_job: update_job)
 
           present({ message: "Triggered dependency update job" })
         end
