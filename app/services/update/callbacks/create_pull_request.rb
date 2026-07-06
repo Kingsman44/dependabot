@@ -9,8 +9,12 @@ module Update
       end
 
       def call
-        return create_merge_request if existing_merge_request.nil? || newer_version_update?
+        if existing_merge_request.nil? || newer_version_update?
+          log(:info, "Creating merge request for '#{change.dependencies}'")
+          return create_merge_request
+        end
 
+        log(:info, "Updating merge request !#{existing_merge_request.iid}")
         update_existing_merge_request
       end
 
