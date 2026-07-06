@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Update::SecurityBackfillScheduler, type: :service do
+describe Update::Schedulers::SecurityUpdateScheduler, type: :service do
   subject(:schedule_backfill) { described_class.call(update_job: update_job) }
 
   let(:project) { create(:project) }

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Update::UpdateCycleScheduler, type: :service do
+describe Update::Schedulers::UpdateCycleScheduler, type: :service do
   subject(:schedule_cycle) { described_class.call(update_job: update_job, **phase_options) }
 
   let(:update_job) { create(:update_job) }
@@ -12,9 +12,8 @@ describe Update::UpdateCycleScheduler, type: :service do
     allow(batch).to receive_messages(add: nil, enqueue: nil)
     allow(batch).to receive(:add).and_yield
     allow_batch_writers
-    allow(Update::ExistingMergeRequestRefreshScheduler).to receive(:call)
-    allow(Update::VersionUpdateScheduler).to receive(:call)
-    allow(Update::SecurityBackfillScheduler).to receive(:call)
+    allow(Update::Schedulers::VersionUpdateScheduler).to receive(:call)
+    allow(Update::Schedulers::SecurityUpdateScheduler).to receive(:call)
   end
 
   it "starts scheduled cycles at the version update phase" do
@@ -22,20 +21,7 @@ describe Update::UpdateCycleScheduler, type: :service do
 
     expect(batch).to have_received(:on_success=).with("UpdateCyclePhaseJob")
     expect(batch).to have_received(:properties=).with(hash_including(phase: "version_update"))
-    expect(Update::VersionUpdateScheduler).to have_received(:call).with(update_job: update_job)
-    expect(Update::ExistingMergeRequestRefreshScheduler).not_to have_received(:call)
-  end
-
-  context "with explicit refresh phase" do
-    let(:phase_options) { { phase: described_class::PHASE_REFRESH } }
-
-    it "keeps the targeted merge request refresh phase available" do
-      schedule_cycle
-
-      expect(batch).to have_received(:on_finish=).with("UpdateCyclePhaseJob")
-      expect(batch).to have_received(:properties=).with(hash_including(phase: "refresh"))
-      expect(Update::ExistingMergeRequestRefreshScheduler).to have_received(:call).with(update_job: update_job)
-    end
+    expect(Update::Schedulers::VersionUpdateScheduler).to have_received(:call).with(update_job: update_job)
   end
 
   context "with version update phase" do
@@ -45,20 +31,20 @@ describe Update::UpdateCycleScheduler, type: :service do
       schedule_cycle
 
       expect(batch).to have_received(:on_success=).with("UpdateCyclePhaseJob")
-      expect(batch).to have_received(:properties=).with(hash_including(next_phase: "security_backfill"))
-      expect(Update::VersionUpdateScheduler).to have_received(:call).with(update_job: update_job)
+      expect(batch).to have_received(:properties=).with(hash_including(next_phase: "security_update"))
+      expect(Update::Schedulers::VersionUpdateScheduler).to have_received(:call).with(update_job: update_job)
     end
   end
 
-  context "with security backfill phase" do
+  context "with security update phase" do
     let(:phase_options) { { phase: described_class::PHASE_SECURITY_UPDATE } }
 
     it "creates the terminal security phase batch" do
       schedule_cycle
 
       expect(batch).to have_received(:on_finish=).with("PostUpdateHooksJob")
-      expect(batch).to have_received(:properties=).with(hash_including(phase: "security_backfill"))
-      expect(Update::SecurityBackfillScheduler).to have_received(:call).with(update_job: update_job)
+      expect(batch).to have_received(:properties=).with(hash_including(phase: "security_update"))
+      expect(Update::Schedulers::SecurityUpdateScheduler).to have_received(:call).with(update_job: update_job)
     end
   end
 

@@ -11,7 +11,7 @@ class JobsController < ApplicationController
   #
   # @return [void]
   def execute
-    Update::UpdateCycleScheduler.call(update_job: job)
+    Update::Schedulers::UpdateCycleScheduler.call(update_job: job)
 
     render_alert("Dependency update job was successfully triggered!")
   rescue StandardError => e

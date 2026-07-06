@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Update::VersionUpdateScheduler, type: :service do
+describe Update::Schedulers::VersionUpdateScheduler, type: :service do
   subject(:schedule_update) { described_class.call(update_job: update_job) }
 
   let(:update_job) { create(:update_job) }

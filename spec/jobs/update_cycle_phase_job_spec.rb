@@ -10,21 +10,21 @@ describe UpdateCyclePhaseJob, type: :job do
       GoodJob::Batch,
       properties: {
         update_job_id: update_job.id,
-        next_phase: Update::UpdateCycleScheduler::PHASE_VERSION_UPDATE
+        next_phase: Update::Schedulers::UpdateCycleScheduler::PHASE_VERSION_UPDATE
       }
     )
   end
 
   before do
-    allow(Update::UpdateCycleScheduler).to receive(:call)
+    allow(Update::Schedulers::UpdateCycleScheduler).to receive(:call)
   end
 
   it "advances the update cycle to the next phase" do
     perform_job
 
-    expect(Update::UpdateCycleScheduler).to have_received(:call).with(
+    expect(Update::Schedulers::UpdateCycleScheduler).to have_received(:call).with(
       update_job: update_job,
-      phase: Update::UpdateCycleScheduler::PHASE_VERSION_UPDATE
+      phase: Update::Schedulers::UpdateCycleScheduler::PHASE_VERSION_UPDATE
     )
   end
 
@@ -34,7 +34,7 @@ describe UpdateCyclePhaseJob, type: :job do
     it "advances the update cycle" do
       perform_job
 
-      expect(Update::UpdateCycleScheduler).to have_received(:call)
+      expect(Update::Schedulers::UpdateCycleScheduler).to have_received(:call)
     end
   end
 
@@ -44,7 +44,7 @@ describe UpdateCyclePhaseJob, type: :job do
     it "does not advance the update cycle" do
       perform_job
 
-      expect(Update::UpdateCycleScheduler).not_to have_received(:call)
+      expect(Update::Schedulers::UpdateCycleScheduler).not_to have_received(:call)
     end
   end
 end
