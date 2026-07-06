@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Vulnerabilities
-  class Vulnerabilities::DbUpdateJob < ApplicationJob
+  class DbUpdateJob < ApplicationJob
     self.good_job_labels = ["cve_db_update"]
 
     using Rainbow
