@@ -5,8 +5,7 @@ describe Gitlab::MergeRequest::Finder, :integration do
     described_class.call(
       project: project,
       run: run,
-      mr_context: mr_context,
-      vulnerability_context: vulnerability_context
+      mr_context: mr_context
     )
   end
 
@@ -31,9 +30,6 @@ describe Gitlab::MergeRequest::Finder, :integration do
     { package_ecosystem: "bundler", package_manager: "bundler", directory: "/java_*", branch: "main" }
   end
   let(:mr_context) { Gitlab::MergeRequest::Context.new(project: project, config_entry: config_entry, change: change) }
-  let(:vulnerability_context) do
-    Gitlab::Vulnerabilities::DependenciesContext.new(config_entry: config_entry, dependencies: mr_context.dependencies)
-  end
 
   before do
     create_merge_request("/java_2")

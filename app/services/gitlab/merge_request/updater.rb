@@ -5,10 +5,9 @@ module Gitlab
     class Updater < ApplicationService
       include StandaloneModeConcern
 
-      def initialize(merge_request:, mr_context:, vulnerability_context:, run:, force_update: false)
+      def initialize(merge_request:, mr_context:, run:, force_update: false)
         @merge_request = merge_request
         @mr_context = mr_context
-        @vulnerability_context = vulnerability_context
         @run = run
         @force_update = force_update
         @skip_reason = nil
@@ -29,7 +28,7 @@ module Gitlab
 
       private
 
-      attr_reader :vulnerability_context, :run, :force_update
+      attr_reader :run, :force_update
 
       # The merge request context
       #

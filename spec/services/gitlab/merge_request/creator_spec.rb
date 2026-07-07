@@ -4,7 +4,6 @@ describe Gitlab::MergeRequest::Creator, :integration do
   subject(:created_mr) do
     described_class.call(
       mr_context: mr_context,
-      vulnerability_context: vulnerability_context,
       run: run
     )
   end
@@ -18,9 +17,6 @@ describe Gitlab::MergeRequest::Creator, :integration do
   let(:change) { Gitlab::MergeRequest::Change.new(payload: payload, run: run) }
   let(:normalizer) { Object.new.extend(Internal::Helpers::PayloadNormalizer) }
   let(:mr_context) { Gitlab::MergeRequest::Context.new(project: project, config_entry: config_entry, change: change) }
-  let(:vulnerability_context) do
-    Gitlab::Vulnerabilities::DependenciesContext.new(config_entry: config_entry, dependencies: mr_context.dependencies)
-  end
   let(:config_entry) do
     {
       package_ecosystem: "bundler", package_manager: "bundler", name: "main", directory: "/", branch: "main",

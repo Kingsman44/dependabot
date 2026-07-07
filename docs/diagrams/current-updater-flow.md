@@ -699,8 +699,7 @@ Update::PostUpdate::ObsoleteMrCleanup#call
 | MR creation from upstream change             | `app/services/gitlab/merge_request/create_from_change.rb`                |
 | MR update from upstream change               | `app/services/gitlab/merge_request/update_from_change.rb`                |
 | MR close from upstream change                | `app/services/gitlab/merge_request/close.rb`                             |
-| MR pull request context                      | `app/value_objects/gitlab/merge_request/pull_request_context.rb`         |
-| MR vulnerability context                     | `app/value_objects/gitlab/merge_request/vulnerability_context.rb`        |
+| MR dependency and vulnerability context      | `app/value_objects/gitlab/merge_request/context.rb`                      |
 | Post-update job                              | `app/jobs/dependencies/post_update_hooks_job.rb`                                      |
 | Post-update hook services                    | `app/services/updater/post_update/*.rb`                                  |
 | Upstream behavior reference                  | `docs/diagrams/upstream-updater-instrumentation.md`                      |

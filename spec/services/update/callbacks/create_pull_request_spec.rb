@@ -32,7 +32,6 @@ describe Update::Callbacks::CreatePullRequest, :integration do
 
     expect(Gitlab::MergeRequest::Creator).to have_received(:call).with(
       mr_context: instance_of(Gitlab::MergeRequest::Context),
-      vulnerability_context: instance_of(Gitlab::Vulnerabilities::DependenciesContext),
       run: run
     )
     expect(Gitlab::MergeRequest::Updater).not_to have_received(:call)
@@ -57,7 +56,6 @@ describe Update::Callbacks::CreatePullRequest, :integration do
       expect(gitlab).to have_received(:merge_request).with(project.name, existing_merge_request.iid)
       expect(Gitlab::MergeRequest::Updater).to have_received(:call).with(
         mr_context: instance_of(Gitlab::MergeRequest::Context),
-        vulnerability_context: instance_of(Gitlab::Vulnerabilities::DependenciesContext),
         run: run,
         merge_request: gitlab_mr,
         force_update: true
@@ -84,7 +82,6 @@ describe Update::Callbacks::CreatePullRequest, :integration do
 
       expect(Gitlab::MergeRequest::Creator).to have_received(:call).with(
         mr_context: instance_of(Gitlab::MergeRequest::Context),
-        vulnerability_context: instance_of(Gitlab::Vulnerabilities::DependenciesContext),
         run: run
       )
       expect(Gitlab::MergeRequest::Updater).not_to have_received(:call)
