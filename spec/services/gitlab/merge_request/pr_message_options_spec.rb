@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
-RSpec.describe Gitlab::MergeRequest::Utils::PrMessageOptions do
+RSpec.describe Gitlab::MergeRequest::PrMessageOptions do
   subject(:options) do
-    described_class.call(
+    described_class.build(
       change: change,
       config_entry: config_entry,
       vulnerable: vulnerable,

@@ -1,11 +1,12 @@
 # frozen_string_literal: true
 
-describe Gitlab::MergeRequest::CloseSuperseded, :integration do
+describe Gitlab::MergeRequest::SupersededCloser, :integration do
   subject(:close_superseded) do
     described_class.call(
       project: project,
       config_entry: config_entry,
       change: change,
+      job: update_job,
       new_merge_request: new_merge_request
     )
   end
@@ -23,6 +24,48 @@ describe Gitlab::MergeRequest::CloseSuperseded, :integration do
   before do
     allow(Gitlab::BranchRemover).to receive(:call)
     allow(Gitlab::MergeRequest::Commenter).to receive(:call)
+  end
+
+  context "with standalone mode", :standalone do
+    let(:new_merge_request) do
+      Gitlab::ObjectifiedHash.new(iid: 99, web_url: "new-mr-url", created_at: Time.current)
+    end
+    let(:superseded_gitlab_mr) do
+      Gitlab::ObjectifiedHash.new(
+        iid: 10, source_branch: "superseded-branch", title: "Bump rails from 7.0.0 to 7.0.1",
+        web_url: "superseded-mr-url"
+      )
+    end
+    let(:similar_gitlab_mr) do
+      Gitlab::ObjectifiedHash.new(
+        iid: 11, source_branch: "other-branch", title: "Bump rails-extra from 1.0.0 to 2.0.0",
+        web_url: "other-mr-url"
+      )
+    end
+    let(:gitlab) { instance_double(Gitlab::Client, merge_requests: [superseded_gitlab_mr, similar_gitlab_mr]) }
+
+    before do
+      allow(Gitlab::ClientWithRetry).to receive(:current).and_return(gitlab)
+    end
+
+    it "fetches open GitLab merge requests by dependency title" do
+      close_superseded
+
+      expect(gitlab).to have_received(:merge_requests).with(
+        project.name, state: "opened", scope: "created_by_me", in: "title", search: "rails",
+                      created_before: new_merge_request.created_at
+      )
+    end
+
+    it "closes matching obsolete GitLab merge requests only", :aggregate_failures do
+      close_superseded
+
+      expect(Gitlab::BranchRemover).to have_received(:call).with(project.name, "superseded-branch")
+      expect(Gitlab::MergeRequest::Commenter).to have_received(:call).with(
+        project.name, superseded_gitlab_mr.iid, "This merge request has been superseded by new-mr-url"
+      )
+      expect(Gitlab::BranchRemover).not_to have_received(:call).with(project.name, "other-branch")
+    end
   end
 
   context "with an older open merge request for the same dependency update" do

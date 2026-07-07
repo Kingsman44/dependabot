@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Gitlab::Vulnerabilities::DependencyContext do
+describe Gitlab::Vulnerabilities::ErrorContext do
   subject(:context) do
     described_class.new(
       directory: "/",

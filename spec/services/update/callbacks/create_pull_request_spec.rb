@@ -8,31 +8,44 @@ describe Update::Callbacks::CreatePullRequest, :integration do
   let(:run) { create(:update_run, :running, job: update_job) }
   let(:payload) { normalized_payload("create_pull_request") }
   let(:normalizer) { Object.new.extend(Internal::Helpers::PayloadNormalizer) }
-  let(:existing_merge_request) { nil }
+  let(:branch_name) { "dependabot-bundler-rails-7.1.0" }
+  let(:branch_namer) { instance_double(Dependabot::PullRequestCreator::BranchNamer, new_branch_name: branch_name) }
+  let(:gitlab) { instance_double(Gitlab::Client, merge_request: gitlab_mr) }
+  let(:gitlab_mr) do
+    Gitlab::ObjectifiedHash.new(
+      iid: existing_merge_request.iid,
+      commit_message: existing_merge_request.commit_message,
+      has_conflicts: true,
+      head_pipeline: { status: "success" }
+    )
+  end
 
   before do
-    allow(Gitlab::MergeRequest::FindForChange).to receive(:call).and_return(existing_merge_request)
-    allow(Gitlab::MergeRequest::CreateFromChange).to receive(:call)
-    allow(Gitlab::MergeRequest::UpdateFromChange).to receive(:call)
+    allow(Dependabot::PullRequestCreator::BranchNamer).to receive(:new).and_return(branch_namer)
+    allow(Gitlab::ClientWithRetry).to receive(:client) { gitlab }
+    allow(Gitlab::MergeRequest::Creator).to receive(:call)
+    allow(Gitlab::MergeRequest::Updater).to receive(:call)
   end
 
   it "builds a change and delegates merge request creation" do
     callback
 
-    expect(Gitlab::MergeRequest::CreateFromChange).to have_received(:call).with(
-      project: project, config_entry: include(package_ecosystem: "bundler"), change: instance_of(Gitlab::MergeRequest::Change),
-      run: run, newer_version_update: false
+    expect(Gitlab::MergeRequest::Creator).to have_received(:call).with(
+      mr_context: instance_of(Gitlab::MergeRequest::Context),
+      vulnerability_context: instance_of(Gitlab::Vulnerabilities::DependenciesContext),
+      run: run
     )
-    expect(Gitlab::MergeRequest::UpdateFromChange).not_to have_received(:call)
+    expect(Gitlab::MergeRequest::Updater).not_to have_received(:call)
   end
 
-  context "with an existing merge request for the change" do
-    let(:existing_merge_request) do
+  context "with an existing merge request for the generated branch" do
+    let!(:existing_merge_request) do
       create(
         :merge_request,
         project: project,
         job: update_job,
         main_dependency: "rails",
+        branch: branch_name,
         update_from: "7.0.0",
         update_to: "7.1.0"
       )
@@ -41,32 +54,40 @@ describe Update::Callbacks::CreatePullRequest, :integration do
     it "updates the existing merge request from the create callback" do
       callback
 
-      expect(Gitlab::MergeRequest::UpdateFromChange).to have_received(:call).with(
-        project: project,
-        config_entry: include(package_ecosystem: "bundler"),
-        change: instance_of(Gitlab::MergeRequest::Change),
+      expect(gitlab).to have_received(:merge_request).with(project.name, existing_merge_request.iid)
+      expect(Gitlab::MergeRequest::Updater).to have_received(:call).with(
+        mr_context: instance_of(Gitlab::MergeRequest::Context),
+        vulnerability_context: instance_of(Gitlab::Vulnerabilities::DependenciesContext),
         run: run,
-        merge_request: existing_merge_request,
+        merge_request: gitlab_mr,
         force_update: true
       )
-      expect(Gitlab::MergeRequest::CreateFromChange).not_to have_received(:call)
+      expect(Gitlab::MergeRequest::Creator).not_to have_received(:call)
+    end
+  end
+
+  context "with an existing merge request on another branch" do
+    before do
+      create(
+        :merge_request,
+        project: project,
+        job: update_job,
+        main_dependency: "rails",
+        branch: "dependabot-bundler-rails-7.0.1",
+        update_from: "7.0.0",
+        update_to: "7.0.1"
+      )
     end
 
-    context "with a newer generated update" do
-      before { existing_merge_request.update!(update_to: "7.0.1") }
+    it "creates a new merge request for the generated branch" do
+      callback
 
-      it "creates a new merge request instead of retitling the old one" do
-        callback
-
-        expect(Gitlab::MergeRequest::CreateFromChange).to have_received(:call).with(
-          project: project,
-          config_entry: include(package_ecosystem: "bundler"),
-          change: instance_of(Gitlab::MergeRequest::Change),
-          run: run,
-          newer_version_update: true
-        )
-        expect(Gitlab::MergeRequest::UpdateFromChange).not_to have_received(:call)
-      end
+      expect(Gitlab::MergeRequest::Creator).to have_received(:call).with(
+        mr_context: instance_of(Gitlab::MergeRequest::Context),
+        vulnerability_context: instance_of(Gitlab::Vulnerabilities::DependenciesContext),
+        run: run
+      )
+      expect(Gitlab::MergeRequest::Updater).not_to have_received(:call)
     end
   end
 

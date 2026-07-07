@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Gitlab::MergeRequest::PullRequestContext do
+describe Gitlab::MergeRequest::Context do
   subject(:context) { described_class.new(project: project, config_entry: config_entry, change: change) }
 
   let(:project) { build(:project, name: "group/project") }

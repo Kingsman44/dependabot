@@ -9,7 +9,12 @@ module Update
       end
 
       def call
-        Gitlab::MergeRequest::Close.call(project: project, config_entry: config_entry, change: change, run: run)
+        Gitlab::MergeRequest::Closer.call(
+          project: project,
+          config_entry: config_entry,
+          run: run,
+          change: Gitlab::MergeRequest::Change.new(payload: payload, run: run)
+        )
       end
     end
   end

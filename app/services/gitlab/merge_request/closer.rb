@@ -2,7 +2,7 @@
 
 module Gitlab
   module MergeRequest
-    class Close < ApplicationService
+    class Closer < ApplicationService
       def initialize(project:, change:, run:, **)
         @project = project
         @change = change

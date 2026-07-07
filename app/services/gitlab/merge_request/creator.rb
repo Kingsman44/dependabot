@@ -2,16 +2,13 @@
 
 module Gitlab
   module MergeRequest
-    # rubocop:disable Metrics/ClassLength
-    class CreateFromChange < ApplicationService
+    class Creator < ApplicationService
       include StandaloneModeConcern
 
-      def initialize(project:, config_entry:, change:, run:, newer_version_update: false)
-        @project = project
-        @config_entry = config_entry
-        @change = change
+      def initialize(mr_context:, vulnerability_context:, run:)
+        @mr_context = mr_context
+        @vulnerability_context = vulnerability_context
         @run = run
-        @newer_version_update = newer_version_update
       end
 
       # Create dependency update merge request
@@ -19,16 +16,14 @@ module Gitlab
       # @return [MergeRequest, nil] The created merge request or nil if not created
       def call
         return log(:info, "Dry run: skipping merge request creation") if DependabotConfig.dry_run?
-        return log(:info, "Closed merge request exists: skipping merge request creation") if closed_merge_request
 
-        gitlab_mr = gitlab_creator.create
-        return unless gitlab_mr
+        gitlab_mr = gitlab_creator.create || raise("Failed to create merge request")
 
         log(:info, <<~MSG)
           Created merge request !#{gitlab_mr.iid} for #{change.main_dependency} (#{change.previous_versions} -> #{change.current_versions})
         MSG
 
-        close_superseded_merge_requests(gitlab_mr) if newer_version_update
+        close_superseded_merge_requests(gitlab_mr)
         persist_merge_request!(gitlab_mr).tap do
           run.record_pull_request!(merge_request)
 
@@ -41,9 +36,20 @@ module Gitlab
 
       private
 
-      attr_reader :project, :config_entry, :change, :run, :merge_request, :newer_version_update
+      attr_reader :run, :merge_request
+
+      # Merge request context
+      #
+      # @return [Gitlab::MergeRequest::Context]
+      attr_reader :mr_context
+
+      # Vulnerability context
+      #
+      # @return [Gitlab::Vulnerabilities::DependenciesContext]
+      attr_reader :vulnerability_context
 
       delegate :iid, to: :merge_request
+      delegate :project, :config_entry, :change, to: :mr_context
 
       # Persist merge request
       #
@@ -51,27 +57,6 @@ module Gitlab
       # @return [MergeRequest]
       def persist_merge_request!(gitlab_mr)
         @merge_request = ::MergeRequest.create!(merge_request_attributes(gitlab_mr))
-      end
-
-      # Pr context
-      #
-      # @return [PullRequestContext]
-      def pull_request_context
-        @pull_request_context ||= PullRequestContext.new(
-          project: project,
-          config_entry: config_entry,
-          change: change
-        )
-      end
-
-      # Vulnerability context
-      #
-      # @return [VulnerabilityContext]
-      def vulnerability_context
-        @vulnerability_context ||= VulnerabilityContext.new(
-          config_entry: config_entry,
-          dependencies: pull_request_context.dependencies
-        )
       end
 
       # Mr auto-mergeable?
@@ -82,7 +67,7 @@ module Gitlab
 
         @auto_mergeable = Utils::AutoMergeResolver.call(
           config_entry: config_entry,
-          dependencies: pull_request_context.dependencies,
+          dependencies: mr_context.dependencies,
           vulnerable: vulnerability_context.vulnerable?
         )
       end
@@ -113,24 +98,24 @@ module Gitlab
       # @return [Dependabot::PullRequestCreator]
       def pull_request_creator
         Dependabot::PullRequestCreator.new(
-          source: pull_request_context.source,
+          source: mr_context.source,
           base_commit: change.base_commit_sha,
-          dependencies: pull_request_context.dependencies,
-          files: pull_request_context.dependency_files,
+          dependencies: mr_context.dependencies,
+          files: mr_context.dependency_files,
           credentials: Credentials.call(project.gitlab_access_token, metadata: false),
           github_redirection_service: "github.com",
-          dependency_group: Utils::DependencyGroup.call(change: change, config_entry: config_entry),
+          dependency_group: DependencyGroup.build(change: change, config_entry: config_entry),
           vulnerabilities_fixed: vulnerability_context.fixed_vulnerabilities,
-          **Utils::PrMessageOptions.call(
+          **PrMessageOptions.build(
             change: change,
             config_entry: config_entry,
             vulnerable: vulnerability_context.vulnerable?,
-            production: pull_request_context.production?
+            production: mr_context.production?
           ),
-          **Utils::CreationOptions.call(
+          **Utils::CreationOptionsFetcher.call(
             project: project,
             config_entry: config_entry,
-            files: pull_request_context.dependency_files,
+            files: mr_context.dependency_files,
             auto_mergeable: auto_mergeable?
           )
         )
@@ -159,7 +144,7 @@ module Gitlab
           update_to: change.current_versions,
           main_dependency: change.main_dependency,
           branch: gitlab_creator.branch_name,
-          target_branch: pull_request_context.source.branch,
+          target_branch: mr_context.source.branch,
           commit_message: gitlab_creator.commit_message,
           dependency_file_dir: change.directory,
           dependency_group_name: change.dependency_group_name,
@@ -171,10 +156,11 @@ module Gitlab
       #
       # @return [void]
       def close_superseded_merge_requests(gitlab_mr)
-        Gitlab::MergeRequest::CloseSuperseded.call(
+        Gitlab::MergeRequest::SupersededCloser.call(
           project: project,
           config_entry: config_entry,
           change: change,
+          job: run.job,
           new_merge_request: gitlab_mr
         )
       end
@@ -265,22 +251,6 @@ module Gitlab
       rescue Gitlab::Error::Error => e
         log_error(e, message_prefix: "Failed to unsubscribe from merge request !#{iid}")
       end
-
-      # Find closed merge request
-      #
-      # @return [Boolean]
-      def closed_merge_request
-        @closed_merge_request ||= gitlab.merge_requests(
-          project.name,
-          source_branch: gitlab_creator.branch_name,
-          target_branch: pull_request_context.source.branch,
-          state: "closed"
-        ).last
-      rescue Gitlab::Error::Error => e
-        log_error(e, message_prefix: "Failed to fetch closed merge requests for branch #{gitlab_creator.branch_name}")
-        nil
-      end
     end
   end
 end
-# rubocop:enable Metrics/ClassLength

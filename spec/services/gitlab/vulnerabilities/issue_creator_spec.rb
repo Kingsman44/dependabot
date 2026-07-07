@@ -27,7 +27,7 @@ describe Gitlab::Vulnerabilities::IssueCreator, :integration do
   let(:package_ecosystem) { "bundler" }
 
   let(:dependency_context) do
-    Gitlab::Vulnerabilities::DependencyContext.new(
+    Gitlab::Vulnerabilities::ErrorContext.new(
       directory: "./",
       dependency_name: vulnerability.package,
       error_details: {}

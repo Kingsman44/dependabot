@@ -14,17 +14,6 @@ module Dependabot
     end
   end
 
-  class PullRequestUpdater
-    class Gitlab
-      # Hacky method override to be able to pass old commit message directly to pr updater
-      #
-      # @return [String]
-      def commit_being_updated
-        Struct.new(:title).new(old_commit)
-      end
-    end
-  end
-
   module Clients
     # Add additional logging and retry-able errors
     #

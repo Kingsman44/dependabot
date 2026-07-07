@@ -15,7 +15,7 @@ module Gitlab
       #
       # @param [Project] project
       # @param [Vulnerability] vulnerability
-      # @param [Gitlab::Vulnerabilities::DependencyContext] dependency_context
+      # @param [Gitlab::Vulnerabilities::ErrorContext] dependency_context
       # @param [Array] assignees
       # @param [Boolean] confidential
       # @param [Array] custom_labels

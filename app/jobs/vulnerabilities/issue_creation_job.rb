@@ -48,7 +48,7 @@ module Vulnerabilities
     end
 
     def dependency_context
-      @dependency_context ||= Gitlab::Vulnerabilities::DependencyContext.new(
+      @dependency_context ||= Gitlab::Vulnerabilities::ErrorContext.new(
         directory: directory,
         dependency_name: dependency_name,
         error_details: error_details

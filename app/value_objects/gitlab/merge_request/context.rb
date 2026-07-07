@@ -2,19 +2,25 @@
 
 module Gitlab
   module MergeRequest
-    class PullRequestContext
+    class Context
       def initialize(project:, config_entry:, change:)
         @project = project
         @config_entry = config_entry
         @change = change
       end
 
+      attr_reader :project, :config_entry, :change
+
       def dependency_files
         @dependency_files ||= change.updated_dependency_files.map do |file|
           Dependabot::DependencyFile.new(
-            name: file.fetch("name"), content: file["content"], directory: file.fetch("directory", "/"),
-            type: file.fetch("type", "file"), support_file: file.fetch("support_file", false),
-            content_encoding: file.fetch("content_encoding", "utf-8"), deleted: file.fetch("deleted", false),
+            name: file.fetch("name"),
+            content: file["content"],
+            directory: file.fetch("directory", "/"),
+            type: file.fetch("type", "file"),
+            support_file: file.fetch("support_file", false),
+            content_encoding: file.fetch("content_encoding", "utf-8"),
+            deleted: file.fetch("deleted", false),
             operation: file.fetch("operation", "update")
           )
         end
@@ -34,8 +40,12 @@ module Gitlab
 
       def source
         Dependabot::Source.new(
-          provider: "gitlab", hostname: AppConfig.gitlab_url.host, api_endpoint: "#{AppConfig.gitlab_url}/api/v4",
-          repo: project.name, directory: config_entry[:directory], branch: config_entry[:branch]
+          provider: "gitlab",
+          hostname: AppConfig.gitlab_url.host,
+          api_endpoint: "#{AppConfig.gitlab_url}/api/v4",
+          repo: project.name,
+          directory: config_entry[:directory],
+          branch: config_entry[:branch]
         )
       end
 
@@ -44,8 +54,6 @@ module Gitlab
       end
 
       private
-
-      attr_reader :project, :config_entry, :change
 
       def requirements(dependency, key)
         Array(dependency[key]).map(&:deep_symbolize_keys)

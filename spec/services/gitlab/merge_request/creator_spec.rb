@@ -1,25 +1,26 @@
 # frozen_string_literal: true
 
-describe Gitlab::MergeRequest::CreateFromChange, :integration do
+describe Gitlab::MergeRequest::Creator, :integration do
   subject(:created_mr) do
     described_class.call(
-      project: project,
-      config_entry: config_entry,
-      change: change,
-      run: run,
-      newer_version_update: newer_version_update
+      mr_context: mr_context,
+      vulnerability_context: vulnerability_context,
+      run: run
     )
   end
 
   let(:project) { create(:project, jobs_enabled: false) }
   let(:update_job) { create(:update_job, project: project, package_ecosystem: "bundler", directory: "/") }
   let(:run) { create(:update_run, :running, job: update_job, security_updates_only: security_updates_only) }
-  let(:newer_version_update) { false }
   let(:security_updates_only) { false }
   let(:payload) { normalizer.deep_kebab_to_snake(JSON.parse(fixture_path.read).fetch("data")) }
   let(:fixture_path) { Rails.root.join("spec/fixtures/updater/callbacks/create_pull_request.json") }
   let(:change) { Gitlab::MergeRequest::Change.new(payload: payload, run: run) }
   let(:normalizer) { Object.new.extend(Internal::Helpers::PayloadNormalizer) }
+  let(:mr_context) { Gitlab::MergeRequest::Context.new(project: project, config_entry: config_entry, change: change) }
+  let(:vulnerability_context) do
+    Gitlab::Vulnerabilities::DependenciesContext.new(config_entry: config_entry, dependencies: mr_context.dependencies)
+  end
   let(:config_entry) do
     {
       package_ecosystem: "bundler", package_manager: "bundler", name: "main", directory: "/", branch: "main",
@@ -77,7 +78,7 @@ describe Gitlab::MergeRequest::CreateFromChange, :integration do
     allow(Gitlab::UserFinder).to receive(:find).with(["jane_smith"]).and_return([3])
     allow(Gitlab::MilestoneFinder).to receive(:find).with(project, "0.0.1").and_return(4)
     allow(Gitlab::LabelCreator).to receive(:call).and_return("severity:high")
-    allow(Gitlab::MergeRequest::CloseSuperseded).to receive(:call)
+    allow(Gitlab::MergeRequest::SupersededCloser).to receive(:call)
     allow(gitlab).to receive(:update_merge_request)
   end
 
@@ -88,44 +89,35 @@ describe Gitlab::MergeRequest::CreateFromChange, :integration do
     expect(gitlab_creator).to have_received(:create)
   end
 
-  it "checks GitLab for closed merge requests" do
+  it "closes superseded merge requests after GitLab creates the new merge request" do
     created_mr
 
-    expect(gitlab).to have_received(:merge_requests).with(
-      project.name,
-      source_branch: branch_name,
-      target_branch: "main",
-      state: "closed"
+    expect(Gitlab::MergeRequest::SupersededCloser).to have_received(:call).with(
+      project: project,
+      config_entry: config_entry,
+      change: change,
+      job: run.job,
+      new_merge_request: gitlab_mr
     )
   end
 
-  it "skips superseded merge request cleanup for brand new updates" do
-    created_mr
-
-    expect(Gitlab::MergeRequest::CloseSuperseded).not_to have_received(:call)
-  end
-
-  context "with a newer version update" do
-    let(:newer_version_update) { true }
-
-    it "closes superseded merge requests after GitLab creates the new merge request" do
+  context "with standalone mode", :standalone do
+    it "runs superseded cleanup for every created merge request" do
       created_mr
 
-      expect(Gitlab::MergeRequest::CloseSuperseded).to have_received(:call).with(
+      expect(Gitlab::MergeRequest::SupersededCloser).to have_received(:call).with(
         project: project,
         config_entry: config_entry,
         change: change,
+        job: run.job,
         new_merge_request: gitlab_mr
       )
     end
-  end
 
-  context "with a closed merge request in GitLab" do
-    let(:closed_merge_requests) { [Gitlab::ObjectifiedHash.new(iid: mr_iid)] }
-
-    it "skips merge request creation" do
-      expect(created_mr).to be_nil
-      expect(gitlab_creator).not_to have_received(:create)
+    it "creates a merge request for the change" do
+      expect(created_mr).to have_attributes(iid: mr_iid, web_url: "mr-url", branch: branch_name)
+      expect(created_mr).to be_persisted
+      expect(run.merge_requests.reload).to include(created_mr)
     end
   end
 
