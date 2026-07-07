@@ -46,16 +46,6 @@ module Update
         )
       end
 
-      # Dependency vulnerabilities context
-      #
-      # @return [Gitlab::Vulnerabilities::DependenciesContext]
-      def vulnerability_context
-        @vulnerability_context ||= Gitlab::Vulnerabilities::DependenciesContext.new(
-          config_entry: config_entry,
-          dependencies: mr_context.dependencies
-        )
-      end
-
       # Branch name for current dependency change
       #
       # @return [String]
@@ -68,7 +58,7 @@ module Update
           separator: config_entry[:branch_name_separator] || "/",
           prefix: config_entry[:branch_name_prefix] || "dependabot",
           max_length: config_entry[:branch_name_max_length] || 100,
-          includes_security_fixes: vulnerability_context.fixed_vulnerabilities.values.flatten.any?
+          includes_security_fixes: mr_context.fixed_vulnerabilities.values.flatten.any?
         ).new_branch_name
       end
 
@@ -102,7 +92,6 @@ module Update
       def create_merge_request
         Gitlab::MergeRequest::Creator.call(
           mr_context: mr_context,
-          vulnerability_context: vulnerability_context,
           run: run
         )
       end
@@ -119,7 +108,6 @@ module Update
 
         Gitlab::MergeRequest::Updater.call(
           mr_context: mr_context,
-          vulnerability_context: vulnerability_context,
           run: run,
           merge_request: merge_request,
           force_update: true
