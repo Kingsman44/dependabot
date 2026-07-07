@@ -48,7 +48,6 @@ export const mocks = {
         { name: "create_branch" },
         { name: "commits" },
         { name: "labels" },
-        { name: "find_closed_mr" },
         { name: "no_branch", params: { dependency: "faker" } },
         { name: "create_commits", params: { dependency: "faker" } },
         { name: "create_mr", params: { dependency: "faker", iid: 1 } }

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-RSpec.describe Gitlab::MergeRequest::VulnerabilityContext do
+RSpec.describe Gitlab::Vulnerabilities::DependenciesContext do
   subject(:context) { described_class.new(config_entry: config_entry, dependencies: dependencies) }
 
   let(:config_entry) do

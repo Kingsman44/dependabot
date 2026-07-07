@@ -10,7 +10,7 @@ describe Gitlab::Vulnerabilities::IssueTemplate do
   let(:error_details) { {} }
 
   let(:dependency_context) do
-    Gitlab::Vulnerabilities::DependencyContext.new(
+    Gitlab::Vulnerabilities::ErrorContext.new(
       directory: "/",
       dependency_name: dependency_name,
       error_details: {

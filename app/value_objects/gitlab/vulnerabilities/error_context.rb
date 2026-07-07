@@ -2,7 +2,7 @@
 
 module Gitlab
   module Vulnerabilities
-    class DependencyContext
+    class ErrorContext
       # @param [String] directory
       # @param [String] dependency_name
       # @param [Hash] error_details

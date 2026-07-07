@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 module Gitlab
-  module MergeRequest
-    class VulnerabilityContext
+  module Vulnerabilities
+    class DependenciesContext
       def initialize(config_entry:, dependencies:)
         @config_entry = config_entry
         @dependencies = dependencies

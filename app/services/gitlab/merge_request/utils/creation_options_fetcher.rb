@@ -3,7 +3,7 @@
 module Gitlab
   module MergeRequest
     module Utils
-      class CreationOptions < ApplicationService
+      class CreationOptionsFetcher < ApplicationService
         CODEOWNERS = "codeowners"
 
         def initialize(project:, config_entry:, files:, auto_mergeable: false)

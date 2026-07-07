@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-RSpec.describe Gitlab::MergeRequest::Utils::CreationOptions do
+RSpec.describe Gitlab::MergeRequest::Utils::CreationOptionsFetcher do
   subject(:options) do
     described_class.call(
       project: project,

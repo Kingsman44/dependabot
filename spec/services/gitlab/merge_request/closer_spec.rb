@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Gitlab::MergeRequest::Close, :integration do
+describe Gitlab::MergeRequest::Closer, :integration do
   subject(:closed_mr) { described_class.call(project: project, config_entry: config_entry, change: change, run: run) }
 
   let(:project) { create(:project, jobs_enabled: false) }

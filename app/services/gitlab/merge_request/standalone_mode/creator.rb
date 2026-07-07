@@ -3,7 +3,7 @@
 module Gitlab
   module MergeRequest
     module StandaloneMode
-      module CreateFromChange
+      module Creator
         private
 
         # @return [void]

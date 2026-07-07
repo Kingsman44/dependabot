@@ -14,13 +14,6 @@ module Update
 
       delegate :project, to: :update_job
 
-      # Change object
-      #
-      # @return [Gitlab::MergeRequest::Change]
-      def change
-        @change ||= Gitlab::MergeRequest::Change.new(payload: payload, run: run)
-      end
-
       # Gitlab client with project local token if configured
       #
       # @return [Gitlab::ClientWithRetry] Gitlab client instance

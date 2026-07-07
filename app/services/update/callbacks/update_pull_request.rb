@@ -9,12 +9,7 @@ module Update
       end
 
       def call
-        Gitlab::MergeRequest::UpdateFromChange.call(
-          project: project,
-          config_entry: config_entry,
-          change: change,
-          run: run
-        )
+        raise("not implemented!")
       end
     end
   end

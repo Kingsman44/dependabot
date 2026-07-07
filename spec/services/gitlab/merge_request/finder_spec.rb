@@ -1,7 +1,14 @@
 # frozen_string_literal: true
 
-describe Gitlab::MergeRequest::FindForChange, :integration do
-  subject(:merge_request) { described_class.call(project: project, run: run, change: change) }
+describe Gitlab::MergeRequest::Finder, :integration do
+  subject(:merge_request) do
+    described_class.call(
+      project: project,
+      run: run,
+      mr_context: mr_context,
+      vulnerability_context: vulnerability_context
+    )
+  end
 
   let(:project) { create(:project, jobs_enabled: false) }
   let(:update_job) { create(:update_job, project: project, package_ecosystem: "bundler", directory: "/java_*") }
@@ -20,6 +27,13 @@ describe Gitlab::MergeRequest::FindForChange, :integration do
   let(:fixture_name) { "create_pull_request" }
   let(:change) { Gitlab::MergeRequest::Change.new(payload: payload, run: run) }
   let(:normalizer) { Object.new.extend(Internal::Helpers::PayloadNormalizer) }
+  let(:config_entry) do
+    { package_ecosystem: "bundler", package_manager: "bundler", directory: "/java_*", branch: "main" }
+  end
+  let(:mr_context) { Gitlab::MergeRequest::Context.new(project: project, config_entry: config_entry, change: change) }
+  let(:vulnerability_context) do
+    Gitlab::Vulnerabilities::DependenciesContext.new(config_entry: config_entry, dependencies: mr_context.dependencies)
+  end
 
   before do
     create_merge_request("/java_2")

@@ -3,11 +3,12 @@
 module Gitlab
   module MergeRequest
     # Finds the open merge request that represents an updater dependency change.
-    class FindForChange < ApplicationService
-      def initialize(project:, run:, change:)
+    class Finder < ApplicationService
+      def initialize(project:, run:, mr_context:, vulnerability_context:)
         @project = project
         @run = run
-        @change = change
+        @mr_context = mr_context
+        @vulnerability_context = vulnerability_context
       end
 
       # @return [MergeRequest, nil]
@@ -20,7 +21,9 @@ module Gitlab
 
       private
 
-      attr_reader :project, :run, :change
+      attr_reader :project, :run, :mr_context, :vulnerability_context
+
+      delegate :change, to: :mr_context
 
       # @return [ActiveRecord::Relation<MergeRequest>]
       def merge_requests

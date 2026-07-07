@@ -14,13 +14,13 @@ describe Update::Callbacks::ClosePullRequest, :integration do
   let(:normalizer) { Object.new.extend(Internal::Helpers::PayloadNormalizer) }
 
   before do
-    allow(Gitlab::MergeRequest::Close).to receive(:call)
+    allow(Gitlab::MergeRequest::Closer).to receive(:call)
   end
 
   it "delegates merge request close" do
     callback
 
-    expect(Gitlab::MergeRequest::Close).to have_received(:call).with(
+    expect(Gitlab::MergeRequest::Closer).to have_received(:call).with(
       project: project, config_entry: include(package_ecosystem: "bundler"), change: instance_of(Gitlab::MergeRequest::Change),
       run: run
     )
@@ -33,7 +33,7 @@ describe Update::Callbacks::ClosePullRequest, :integration do
     it "accepts dependency_group_empty" do
       callback
 
-      expect(Gitlab::MergeRequest::Close).to have_received(:call).with(
+      expect(Gitlab::MergeRequest::Closer).to have_received(:call).with(
         hash_including(change: have_attributes(reason: "dependency_group_empty"))
       )
     end
@@ -44,7 +44,7 @@ describe Update::Callbacks::ClosePullRequest, :integration do
       it "accepts the reason" do
         callback
 
-        expect(Gitlab::MergeRequest::Close).to have_received(:call).with(
+        expect(Gitlab::MergeRequest::Closer).to have_received(:call).with(
           hash_including(change: have_attributes(reason: "dependencies_changed"))
         )
       end
@@ -56,7 +56,7 @@ describe Update::Callbacks::ClosePullRequest, :integration do
       it "accepts the reason" do
         callback
 
-        expect(Gitlab::MergeRequest::Close).to have_received(:call).with(
+        expect(Gitlab::MergeRequest::Closer).to have_received(:call).with(
           hash_including(change: have_attributes(reason: "dependencies_removed"))
         )
       end

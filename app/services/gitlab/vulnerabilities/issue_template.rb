@@ -8,7 +8,7 @@ module Gitlab
       # Issue template
       #
       # @param [Vulnerability] vulnerability
-      # @param [Gitlab::Vulnerabilities::DependencyContext] dependency_context
+      # @param [Gitlab::Vulnerabilities::ErrorContext] dependency_context
       def initialize(vulnerability, dependency_context)
         @description = vulnerability.description
         @package = vulnerability.package

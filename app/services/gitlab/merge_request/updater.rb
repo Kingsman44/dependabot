@@ -2,13 +2,14 @@
 
 module Gitlab
   module MergeRequest
-    class UpdateFromChange < ApplicationService
-      def initialize(change:, run:, config_entry:, project:, merge_request: nil, force_update: false)
-        @change = change
-        @run = run
-        @config_entry = config_entry
-        @project = project
+    class Updater < ApplicationService
+      include StandaloneModeConcern
+
+      def initialize(merge_request:, mr_context:, vulnerability_context:, run:, force_update: false)
         @merge_request = merge_request
+        @mr_context = mr_context
+        @vulnerability_context = vulnerability_context
+        @run = run
         @force_update = force_update
         @skip_reason = nil
       end
@@ -23,14 +24,24 @@ module Gitlab
         pull_request_updater.update
         log(:info, "Perfmed full merge request recreate!")
 
-        update_mr_attributes!
         record_affected_mr!
-        merge_request
       end
 
       private
 
-      attr_reader :project, :change, :run, :config_entry, :force_update
+      attr_reader :vulnerability_context, :run, :force_update
+
+      # The merge request context
+      #
+      # @return [Gitlab::MergeRequest::Context]
+      attr_reader :mr_context
+
+      # The Gitlab merge request to update
+      #
+      # @return [Gitlab::ObjectifiedHash]
+      attr_reader :merge_request
+
+      delegate :project, :change, :config_entry, to: :mr_context
 
       # Rebase gitlab merge request
       #
@@ -45,26 +56,12 @@ module Gitlab
       def pull_request_updater
         Dependabot::PullRequestUpdater.new(
           credentials: Credentials.call(project.gitlab_access_token, metadata: false),
-          source: source,
+          source: mr_context.source,
           base_commit: change.base_commit_sha,
-          old_commit: merge_request.commit_message,
+          old_commit: merge_request.sha,
           pull_request_number: merge_request.iid,
-          files: files
+          files: mr_context.dependency_files
         )
-      end
-
-      # Gitlab merge request
-      #
-      # @return [Gitlab::ObjectifiedHash] Gitlab merge request instance
-      def gitlab_merge_request
-        @gitlab_merge_request ||= gitlab.merge_request(project.name, merge_request.iid)
-      end
-
-      # Merge request model instance
-      #
-      # @return [MergeRequest]
-      def merge_request
-        @merge_request ||= find_merge_request || raise(ApiError, "Merge request not found")
       end
 
       # Rebase strategy option
@@ -72,38 +69,6 @@ module Gitlab
       # @return [Hash] Rebase strategy configuration
       def rebase_strategy
         @rebase_strategy ||= config_entry.dig(:rebase_strategy, :strategy)
-      end
-
-      # Find merge request
-      #
-      # @return [MergeRequest, nil] Merge request instance or nil if not found
-      def find_merge_request
-        Gitlab::MergeRequest::FindForChange.call(project: project, run: run, change: change)
-      end
-
-      # Updated dependency files
-      #
-      # @return [Array<Dependabot::DependencyFile>] Array of updated dependency files
-      def files
-        change.updated_dependency_files.map do |file|
-          Dependabot::DependencyFile.new(
-            name: file.fetch("name"), content: file["content"], directory: file.fetch("directory", "/")
-          )
-        end
-      end
-
-      # Dependabot source
-      #
-      # @return [Dependabot::Source] Dependabot source instance
-      def source
-        Dependabot::Source.new(
-          provider: "gitlab",
-          hostname: AppConfig.gitlab_url.host,
-          api_endpoint: "#{AppConfig.gitlab_url}/api/v4",
-          repo: project.name,
-          directory: config_entry[:directory],
-          branch: config_entry[:branch]
-        )
       end
 
       # Determine if update is needed
@@ -145,14 +110,14 @@ module Gitlab
       #
       # @return [Boolean] true if pipeline has failed, false otherwise
       def pipeline_failed?
-        gitlab_merge_request.to_h.dig("head_pipeline", "status") == "failed"
+        merge_request.to_h.dig("head_pipeline", "status") == "failed"
       end
 
       # Determine if merge request has conflicts
       #
       # @return [Boolean] true if merge request has conflicts, false otherwise
       def conflicts?
-        gitlab_merge_request["has_conflicts"]
+        merge_request.has_conflicts
       end
 
       # @return [Boolean]
@@ -160,25 +125,13 @@ module Gitlab
         force_update
       end
 
-      # Update existing merge request attributes
+      # Record affected MR and return it
       #
-      # @return [void]
-      def update_mr_attributes!
-        if merge_request.commit_message == change.commit_message && merge_request.dependency_changes == change.dependencies # rubocop:disable Layout/LineLength
-          return
-        end
-
-        merge_request.update!({
-          commit_message: change.commit_message,
-          dependency_changes: change.dependencies
-        }.compact)
-      end
-
-      # Record affected merge request
-      #
-      # @return [void]
+      # @return [MergeRequest]
       def record_affected_mr!
-        run.record_pull_request!(merge_request)
+        run.job.merge_requests.find_by!(iid: merge_request.iid).tap do |mr|
+          run.record_pull_request!(mr)
+        end
       end
     end
   end
