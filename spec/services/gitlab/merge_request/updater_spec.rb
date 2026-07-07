@@ -4,7 +4,6 @@ describe Gitlab::MergeRequest::Updater, :integration do
   subject(:updated_mr) do
     described_class.call(
       mr_context: mr_context,
-      vulnerability_context: vulnerability_context,
       run: run,
       merge_request: gitlab_mr,
       force_update: force_update
@@ -30,9 +29,6 @@ describe Gitlab::MergeRequest::Updater, :integration do
     }
   end
   let(:mr_context) { Gitlab::MergeRequest::Context.new(project: project, config_entry: config_entry, change: change) }
-  let(:vulnerability_context) do
-    Gitlab::Vulnerabilities::DependenciesContext.new(config_entry: config_entry, dependencies: mr_context.dependencies)
-  end
   let!(:merge_request) do
     create(:merge_request, project: project, job: update_job, main_dependency: "rails")
   end

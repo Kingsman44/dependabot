@@ -4,7 +4,9 @@ describe Gitlab::MergeRequest::Context do
   subject(:context) { described_class.new(project: project, config_entry: config_entry, change: change) }
 
   let(:project) { build(:project, name: "group/project") }
-  let(:config_entry) { { package_manager: "bundler", directory: "/", branch: "main" } }
+  let(:config_entry) do
+    { package_ecosystem: "bundler", package_manager: "bundler", directory: "/", branch: "main" }
+  end
   let(:change) do
     instance_double(
       Gitlab::MergeRequest::Change,
@@ -28,6 +30,26 @@ describe Gitlab::MergeRequest::Context do
     expect(rails.metadata[:updated_directories]).to contain_exactly("/api", "/web")
     expect(rack.metadata[:directory]).to eq("/api")
     expect(rack.metadata[:updated_directories]).to be_nil
+  end
+
+  context "with vulnerabilities fixed by the update" do
+    let!(:vulnerability) do
+      create(
+        :vulnerability,
+        package: "rails",
+        advisory_ecosystem: "RUBYGEMS",
+        vulnerable_version_range: [">= 1.0.0, < 2.0.0"],
+        first_patched_version: [">= 2.0.0"]
+      )
+    end
+
+    it "detects vulnerabilities fixed by updated dependencies", :aggregate_failures do
+      expect(context).to be_vulnerable
+      expect(context.vulnerabilities).to include(vulnerability)
+      fixed_vulnerabilities = context.fixed_vulnerabilities.fetch("rails")
+
+      expect(fixed_vulnerabilities).to include(hash_including("severity" => vulnerability.severity))
+    end
   end
 
   def dependency(name, directory)

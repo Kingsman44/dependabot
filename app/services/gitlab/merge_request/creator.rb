@@ -5,9 +5,8 @@ module Gitlab
     class Creator < ApplicationService
       include StandaloneModeConcern
 
-      def initialize(mr_context:, vulnerability_context:, run:)
+      def initialize(mr_context:, run:)
         @mr_context = mr_context
-        @vulnerability_context = vulnerability_context
         @run = run
       end
 
@@ -43,11 +42,6 @@ module Gitlab
       # @return [Gitlab::MergeRequest::Context]
       attr_reader :mr_context
 
-      # Vulnerability context
-      #
-      # @return [Gitlab::Vulnerabilities::DependenciesContext]
-      attr_reader :vulnerability_context
-
       delegate :iid, to: :merge_request
       delegate :project, :config_entry, :change, to: :mr_context
 
@@ -68,7 +62,7 @@ module Gitlab
         @auto_mergeable = Utils::AutoMergeResolver.call(
           config_entry: config_entry,
           dependencies: mr_context.dependencies,
-          vulnerable: vulnerability_context.vulnerable?
+          vulnerable: mr_context.vulnerable?
         )
       end
 
@@ -105,11 +99,11 @@ module Gitlab
           credentials: Credentials.call(project.gitlab_access_token, metadata: false),
           github_redirection_service: "github.com",
           dependency_group: DependencyGroup.build(change: change, config_entry: config_entry),
-          vulnerabilities_fixed: vulnerability_context.fixed_vulnerabilities,
+          vulnerabilities_fixed: mr_context.fixed_vulnerabilities,
           **PrMessageOptions.build(
             change: change,
             config_entry: config_entry,
-            vulnerable: vulnerability_context.vulnerable?,
+            vulnerable: mr_context.vulnerable?,
             production: mr_context.production?
           ),
           **Utils::CreationOptionsFetcher.call(
@@ -139,7 +133,7 @@ module Gitlab
           squash: squash?,
           security_update: run.security_updates_only,
           config_name: config_entry[:name],
-          vulnerabilities: vulnerability_context.vulnerabilities,
+          vulnerabilities: mr_context.vulnerabilities,
           update_from: change.previous_versions,
           update_to: change.current_versions,
           main_dependency: change.main_dependency,
@@ -172,7 +166,7 @@ module Gitlab
         Utils::SeverityLabeler.call(
           project: project,
           merge_request: merge_request,
-          vulnerabilities: vulnerability_context.vulnerabilities
+          vulnerabilities: mr_context.vulnerabilities
         )
       end
 
