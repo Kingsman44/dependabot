@@ -8,7 +8,6 @@ module Internal
 
     helpers do
       def callback(service, payload = normalized_payload)
-        ApplicationHelper.log(:info, "Received callback for job #{params[:job_id]} with payload: #{payload}")
         # Ensure Gitlab client is initialized with the correct access token for the project
         Gitlab::ClientWithRetry.client_access_token = current_run.job.project.gitlab_access_token
         service.call(run: current_run, payload: payload)
@@ -18,8 +17,8 @@ module Internal
 
       def mr_callback(service)
         callback(service)
-      rescue Gitlab::MergeRequest::DependencyFileNotSupported, Dependabot::DependencyFileNotSupported
-        error!(unsupported_dependency_file_error, 400)
+      rescue Gitlab::MergeRequest::LimitReached
+        error!("open_pull_request_limit_reached", 409)
       rescue Gitlab::MergeRequest::ApiError => e
         error!(e.message, 500)
       rescue StandardError => e
@@ -27,13 +26,10 @@ module Internal
         error!(e.message, 500)
       end
 
-      def unsupported_dependency_file_error
+      def open_pull_request_limit_reached_error
         {
-          errors: [{
-            status: 400,
-            title: "Bad Request",
-            detail: "The request contains invalid or unauthorized changes"
-          }]
+          error_type: "open_pull_request_limit_reached",
+          message: "Open pull request limit reached"
         }
       end
     end

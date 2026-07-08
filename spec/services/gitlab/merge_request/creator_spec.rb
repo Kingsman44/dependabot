@@ -188,6 +188,40 @@ describe Gitlab::MergeRequest::Creator, :integration do
     expect(run.reload.merge_requests).to include(created_mr)
   end
 
+  it "keeps the default unlimited merge request budget" do
+    created_mr
+
+    expect(run.reload.merge_request_budget).to eq(-1)
+  end
+
+  context "with merge request creation budget" do
+    let(:run) { create(:update_run, :running, job: update_job, merge_request_budget: 1) }
+
+    it "decrements budget before creating the merge request" do
+      created_mr
+
+      expect(run.reload.merge_request_budget).to eq(0)
+    end
+
+    context "when upstream creation fails" do
+      let(:gitlab_mr) { nil }
+
+      it "releases the reserved budget" do
+        expect { created_mr }.to raise_error(Gitlab::MergeRequest::ApiError, "Failed to create merge request")
+        expect(run.reload.merge_request_budget).to eq(1)
+      end
+    end
+  end
+
+  context "when merge request creation budget is exhausted" do
+    let(:run) { create(:update_run, :running, job: update_job, merge_request_budget: 0) }
+
+    it "raises a limit error without calling upstream creation" do
+      expect { created_mr }.to raise_error(Gitlab::MergeRequest::LimitReached)
+      expect(gitlab_creator).not_to have_received(:create)
+    end
+  end
+
   context "with security update run" do
     let(:security_updates_only) { true }
 

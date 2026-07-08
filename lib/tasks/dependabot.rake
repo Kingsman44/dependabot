@@ -15,7 +15,7 @@ namespace :dependabot do
   task(build_job_json: :environment) do
     include ApplicationHelper
 
-    Dependabot::Job::JsonWriter.call
+    Dependabot::Job::Creator.call
   rescue StandardError => e
     update_run.record_failure!(error_type: "job_json_creation_failure", error_details: e)
     exit(1)

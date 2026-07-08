@@ -3,8 +3,6 @@
 module Dependabot
   module Projects
     class Remover < ApplicationService
-      include ServiceHelpersConcern
-
       def initialize(project)
         if project.is_a?(Project)
           @project = project

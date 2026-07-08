@@ -4,6 +4,7 @@
 #USAGE flag "--image-type <image_type>" help="Image type, core or ecosystem specific type, example: bundler" default="core"
 #USAGE flag "--current-tag <current_tag>" help="Image tag" default="local"
 #USAGE flag "--latest-tag <latest_tag>" help="Latest tag to use" default="latest"
+#USAGE flag "--base-image-tag <base_image_tag>" help="Base image tag to use"
 #USAGE flag "--arch <arch>" help="Architecture to build for"
 #USAGE flag "-f --force-build" help="Build even if image already exists upstream"
 #USAGE flag "-p --push" help="Push image to registry instead of loading locally"
@@ -24,11 +25,13 @@ app_image_name="${usage_image_name}"
 current_tag="${usage_current_tag}${arch_postfix}"
 latest_tag="${usage_latest_tag}${arch_postfix}"
 image_type="${usage_image_type}"
+base_image_tag="${usage_base_image_tag:-$(dependabot_version)}"
+
 project_url="${CI_PROJECT_URL:-https://gitlab.com/dependabot-gitlab/dependabot-gitlab}"
 commit_sha=${CI_COMMIT_SHA:-local}
 version=${CI_COMMIT_TAG:-$current_tag}
 
-base_image="registry.gitlab.com/dependabot-gitlab/core-images/$image_type:$(dependabot_version)"
+base_image="registry.gitlab.com/dependabot-gitlab/core-images/$image_type:${base_image_tag}"
 
 if [ "$image_type" == "core" ]; then
   dockerfile="Dockerfile.core"

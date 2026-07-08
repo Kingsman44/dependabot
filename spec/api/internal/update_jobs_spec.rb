@@ -98,29 +98,16 @@ describe "Internal update jobs", :integration, type: :request do
     end
   end
 
-  context "with unsupported dependency files" do
-    let(:create_pull_request_callback_error) { Gitlab::MergeRequest::DependencyFileNotSupported }
-
-    it "returns bad request" do
-      schema_validated_post("create_pull_request", create_payload)
-
-      expect_status(400)
-      expect(JSON.parse(response.body).dig("errors", 0, "detail")).to eq(
-        "The request contains invalid or unauthorized changes"
-      )
+  context "with open pull request limit reached" do
+    let(:create_pull_request_callback_error) do
+      Gitlab::MergeRequest::LimitReached
     end
-  end
 
-  context "with upstream unsupported dependency files" do
-    let(:create_pull_request_callback_error) { Dependabot::DependencyFileNotSupported }
-
-    it "returns bad request" do
+    it "returns the updater limit response" do
       schema_validated_post("create_pull_request", create_payload)
 
-      expect_status(400)
-      expect(JSON.parse(response.body).dig("errors", 0, "detail")).to eq(
-        "The request contains invalid or unauthorized changes"
-      )
+      expect_status(409)
+      expect(JSON.parse(response.body)).to eq("error" => "open_pull_request_limit_reached")
     end
   end
 

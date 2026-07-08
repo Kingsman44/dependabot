@@ -37,6 +37,7 @@ describe Update::Run, :integration do
       expect(run).not_to be_updating_pull_request
       expect(run.ignore_rules).to be(false)
       expect(run.security_updates_only).to be(false)
+      expect(run.merge_request_budget).to eq(-1)
       expect(run.ecosystem_versions).to eq({})
       expect(run.ecosystem_meta).to eq({})
       expect(run.cooldown_meta).to eq({})

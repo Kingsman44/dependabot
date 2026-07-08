@@ -5,7 +5,7 @@ services:
       target: development
       dockerfile: ${PWD}/Dockerfile.ecosystem
       args:
-        - ECOSYSTEM_IMAGE=${ECOSYSTEM_IMAGE}
+        - BASE_IMAGE=${ECOSYSTEM_IMAGE}
     environment:
       RAILS_ENV: standalone
       SETTINGS__APP_COMPONENT: "updater"

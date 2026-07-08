@@ -16,7 +16,7 @@ module Gitlab
       def call
         return log(:info, "Dry run: skipping merge request creation") if DependabotConfig.dry_run?
 
-        gitlab_mr = gitlab_creator.create || raise("Failed to create merge request")
+        gitlab_mr = create_gitlab_merge_request
 
         log(:info, <<~MSG)
           Created merge request !#{gitlab_mr.iid} for #{change.main_dependency} (#{change.previous_versions} -> #{change.current_versions})
@@ -72,6 +72,32 @@ module Gitlab
       def gitlab_creator
         @gitlab_creator ||= pull_request_creator.send(:gitlab_creator)
       end
+
+      # rubocop:disable Rails/SkipsModelValidations
+
+      # Create a GitLab merge request
+      #
+      # @return [MergeRequest]
+      def create_gitlab_merge_request
+        updated = update_mr_budget!
+
+        gitlab_creator.create || raise(ApiError, "Failed to create merge request")
+      rescue StandardError
+        run.increment!(:merge_request_budget, touch: true) if updated
+        raise
+      end
+
+      # Update the merge request budget
+      #
+      # @return [Boolean, nil]
+      def update_mr_budget!
+        return if run.merge_request_budget.negative?
+        raise LimitReached if run.merge_request_budget.zero?
+
+        run.decrement!(:merge_request_budget, touch: true)
+        true
+      end
+      # rubocop:enable Rails/SkipsModelValidations
 
       # Squash?
       #
