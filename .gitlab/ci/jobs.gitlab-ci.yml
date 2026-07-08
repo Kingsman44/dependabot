@@ -18,7 +18,7 @@ include:
   - cargo
   - maven
   - gradle
-  - nuget
+  # - nuget
   - mix
   - terraform
   - elm
