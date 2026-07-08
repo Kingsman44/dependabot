@@ -42,6 +42,8 @@ describe Dependabot::Job::JsonBuilder, :integration do
       cooldown: cooldown,
       registries: ["npm"], reject_external_code: false, versioning_strategy: "widen", vendor: false,
       commit_message_options: commit_message_options,
+      open_merge_requests_limit: 2,
+      open_security_merge_requests_limit: 3,
       security_updates: true
     }
   end
@@ -139,6 +141,14 @@ describe Dependabot::Job::JsonBuilder, :integration do
     expect(result).to be_success, result.error_message
   end
 
+  context "with merge request budget" do
+    before { run.update!(merge_request_budget: 7) }
+
+    it "leaves budget initialization to the JSON writer" do
+      expect { payload }.not_to(change { run.reload.merge_request_budget })
+    end
+  end
+
   context "when built job JSON does not match the updater job schema" do
     before do
       allow(context).to receive(:config_entry).and_return(config_entry.merge(package_manager: nil))
@@ -199,6 +209,12 @@ describe Dependabot::Job::JsonBuilder, :integration do
 
     it "sets refresh dependency fields" do
       expect(job).to include("dependencies" => ["rails"], "updating-a-pull-request" => true)
+    end
+
+    it "sets an unlimited merge request creation budget" do
+      payload
+
+      expect(run.reload.merge_request_budget).to eq(-1)
     end
 
     context "with ignore rules bypass" do

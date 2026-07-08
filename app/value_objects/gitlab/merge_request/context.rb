@@ -38,8 +38,18 @@ module Gitlab
         end
       end
 
+      def dependency_names
+        @dependency_names ||= dependencies.map(&:name).uniq
+      end
+
+      def vulnerabilities
+        @vulnerabilities ||= candidate_vulnerabilities.select do |vulnerability|
+          dependencies.any? { |dependency| affects_previous_version?(vulnerability, dependency) }
+        end
+      end
+
       def source
-        Dependabot::Source.new(
+        @source ||= Dependabot::Source.new(
           provider: "gitlab",
           hostname: AppConfig.gitlab_url.host,
           api_endpoint: "#{AppConfig.gitlab_url}/api/v4",
@@ -49,18 +59,16 @@ module Gitlab
         )
       end
 
+      def package_manager
+        config_entry.fetch(:package_manager)
+      end
+
       def production?
         dependencies.first&.production? || false
       end
 
       def vulnerable?
         vulnerabilities.any?
-      end
-
-      def vulnerabilities
-        @vulnerabilities ||= candidate_vulnerabilities.select do |vulnerability|
-          dependencies.any? { |dependency| affects_previous_version?(vulnerability, dependency) }
-        end
       end
 
       def fixed_vulnerabilities
@@ -124,16 +132,8 @@ module Gitlab
         previous_version && vulnerability.advisory(package_manager).affects_version?(previous_version)
       end
 
-      def dependency_names
-        dependencies.map(&:name).uniq
-      end
-
       def advisory_ecosystem
         Github::Vulnerabilities::Fetcher::PACKAGE_ECOSYSTEMS[config_entry[:package_ecosystem]]
-      end
-
-      def package_manager
-        config_entry.fetch(:package_manager)
       end
     end
   end

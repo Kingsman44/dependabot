@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_06_15_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_07_07_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -145,6 +145,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_15_130000) do
     t.index ["project_id"], name: "index_merge_requests_on_project_id"
     t.index ["state", "package_ecosystem", "directory", "iid"], name: "idx_on_state_package_ecosystem_directory_iid_5eeb018a82"
     t.index ["update_job_id", "dependency_group_name"], name: "idx_mrs_unique_open_group_per_job", unique: true, where: "(((state)::text = 'opened'::text) AND (dependency_group_name IS NOT NULL) AND (update_job_id IS NOT NULL))"
+    t.index ["update_job_id", "state", "security_update"], name: "idx_mrs_on_job_state_security"
     t.index ["update_job_id"], name: "index_merge_requests_on_update_job_id"
   end
 
@@ -230,6 +231,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_15_130000) do
     t.datetime "finished_at"
     t.boolean "ignore_rules", default: false, null: false
     t.string "job_token"
+    t.integer "merge_request_budget", default: -1, null: false
     t.string "name", default: "version_update", null: false
     t.boolean "security_updates_only", default: false, null: false
     t.string "status", null: false

@@ -34,9 +34,14 @@ module Dependabot
                :ignore_rules?,
                :security_updates_only?,
                :updating_pull_request?,
+               :package_ecosystem,
                to: :context
 
       delegate :credential_proxy_enabled, to: UpdaterConfig
+
+      def dependency_groups
+        @dependency_groups ||= config_entry[:groups]&.map { |group| kebab_hash(group) }
+      end
 
       def validate!(payload)
         log(:info, "Validating generated job JSON against schema")
@@ -149,10 +154,6 @@ module Dependabot
         end
       end
 
-      def dependency_groups
-        config_entry[:groups]&.map { |group| kebab_hash(group) }
-      end
-
       def security_advisories
         SecurityAdvisoryFilter.call(
           context: context,
@@ -182,10 +183,6 @@ module Dependabot
         return [{ "dependency-type" => "all" }] if security_updates_only? && !updating_pull_request?
 
         Array(config_entry[:allow]).map { |entry| kebab_hash(entry) }
-      end
-
-      def package_ecosystem
-        config_entry[:package_ecosystem]
       end
 
       def ignore_conditions

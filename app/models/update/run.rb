@@ -15,6 +15,8 @@ module Update
   #   @return [String]
   # @!attribute name
   #   @return [String]
+  # @!attribute merge_request_budget
+  #   @return [Integer]
   # @!attribute update_job_id
   #   @return [Integer]
   # @!attribute target_merge_request_id

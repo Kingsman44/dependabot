@@ -7,7 +7,7 @@ module Dependabot
 
       attr_reader :run
 
-      delegate :project, to: :update_job
+      delegate :project, :package_ecosystem, to: :update_job
       delegate :dependency_names,
                :dependency_group_to_refresh,
                :ignore_rules?,
