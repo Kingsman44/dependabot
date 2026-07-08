@@ -61,7 +61,6 @@
     "simple-git": "^3.36.0",
     "tmp": "^0.2.5",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.62.1",
     "vite-plugin-full-reload": "^1.2.0",
     "vite-svg-loader": "^5.1.1",
     "vitepress": "^1.6.4"
