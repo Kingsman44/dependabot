@@ -6,6 +6,6 @@ class ApplicationJob < ActiveJob::Base
   include ApplicationHelper
 
   before_perform do |_job|
-    Current.job_labels = self.class.good_job_labels
+    Current.job_labels = Array(self.class.good_job_labels).dup
   end
 end
