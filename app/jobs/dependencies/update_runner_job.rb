@@ -90,7 +90,6 @@ module Dependencies
     #
     # @return [Update::Run]
     def create_run!
-      log(:debug, "Creating update run for instance job_id: #{update_job_id}, name: #{name}")
       @update_run = update_job.runs.create!(
         name: name,
         status: Update::Run::RUNNING,
@@ -100,6 +99,7 @@ module Dependencies
         ignore_rules: ignore_rules,
         security_updates_only: security_updates_only
       ).tap { |run| Current.update_run = run }
+      log(:debug, "Created update run for instance job_id: #{update_job_id}, name: #{name}")
     end
 
     # Update job
