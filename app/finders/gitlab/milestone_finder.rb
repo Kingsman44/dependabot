@@ -29,7 +29,7 @@ module Gitlab
     #
     # @return [Hash]
     def milestone_cache
-      RequestStore.fetch(:milestones) { {} }
+      Current.milestones
     end
   end
 end

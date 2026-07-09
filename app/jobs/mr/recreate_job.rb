@@ -8,6 +8,8 @@ module Mr
 
     using Rainbow
 
+    self.good_job_labels = ["mr_recreate"]
+
     queue_as :high
 
     discard_on StandardError

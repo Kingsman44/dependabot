@@ -66,6 +66,8 @@ RSpec.configure do |config|
     standalone_mode = (ENV["SETTINGS__STANDALONE"] == "true")
     standalone_spec = example.metadata[:standalone]
 
+    Current.reset
+
     with_env(env) do
       if (!standalone_mode && standalone_spec) || (standalone_mode && !standalone_spec)
         example.skip
