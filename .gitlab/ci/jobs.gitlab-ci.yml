@@ -355,6 +355,15 @@ include:
         export CS_IMAGE="${APP_IMAGE_NAME}/${IMAGE_TYPE}:${CURRENT_TAG}"
       fi
 
+.schema-validation:
+  stage: static analysis
+  extends: .ruby_runner
+  variables:
+    GITHUB_TOKEN: $GITHUB_ACCESS_TOKEN_TEST
+  script:
+    - bundle exec rake dependabot:schemas:update
+    - git diff --exit-code -- config/schemas/dependabot/updater
+
 # ----------------------------------------------------------------------------------------------------------------------
 # test stage
 #

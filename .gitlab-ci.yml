@@ -164,14 +164,11 @@ reek:
 schema-validation:
   stage: static analysis
   extends:
-    - .ruby_runner
-    - .rules:main
+    - .schema-validation
+    - .rules:schema-validation
   needs:
     - job: cache-ruby
       optional: true
-  script:
-    - bundle exec rake dependabot:schemas:update
-    - git diff --exit-code -- config/schemas/dependabot/updater
 
 oxlint:
   extends:
