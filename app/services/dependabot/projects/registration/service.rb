@@ -62,18 +62,16 @@ module Dependabot
         # @return [void]
         def call
           gitlab.projects(min_access_level: 30, per_page: 50).auto_paginate do |project|
-            run_within_context({ job: "project-registration", project: project.name }) do
-              log(:info, "Processing project #{project.path_with_namespace.bold}")
-              next unless sync?(project)
+            log(:info, "Processing project #{project.path_with_namespace.bold}")
+            next unless sync?(project)
 
-              project_data = ProjectData.new(project, saved_project(id: project.id), configuration(project))
-              next if skip(project_data)
-              next if remove(project_data)
-              next if rename(project_data)
-              next if add_or_update(project_data)
+            project_data = ProjectData.new(project, saved_project(id: project.id), configuration(project))
+            next if skip(project_data)
+            next if remove(project_data)
+            next if rename(project_data)
+            next if add_or_update(project_data)
 
-              log(:info, "Project is up to date, skipping")
-            end
+            log(:info, "Project is up to date, skipping")
           rescue StandardError => e
             handle_registration_error(e)
           end

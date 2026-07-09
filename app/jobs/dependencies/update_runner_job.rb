@@ -41,7 +41,7 @@ module Dependencies
         ignore_rules:
       )
 
-      run_within_context({ job: name }, dependency_updates: true) { run_update }
+      run_update
     rescue StandardError => e
       update_run&.record_failure!(error_type: "orchestration_failure", error_details: e)
     ensure

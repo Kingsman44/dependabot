@@ -16,7 +16,7 @@ class LogLevel
     # @param [String] level
     # @return [Integer]
     def to_numeric(level)
-      levels[level.upcase]
+      levels[level.to_s.upcase]
     end
 
     # Transform log level to string

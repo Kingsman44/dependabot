@@ -9,10 +9,8 @@ class BackgroundMigrationJob < ApplicationJob
   #
   # @return [void]
   def perform
-    run_within_context({ job: "background-migrations" }) do
-      log(:info, "Running background migrations")
-      BackgroundMigration::Runner.call
-      log(:info, "Background migrations completed")
-    end
+    log(:info, "Running background migrations")
+    BackgroundMigration::Runner.call
+    log(:info, "Background migrations completed")
   end
 end

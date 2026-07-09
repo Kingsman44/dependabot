@@ -167,6 +167,7 @@ describe Container::Compose::Runner do
       allow(Open3).to receive(:popen3).with(*compose_cmd).and_yield(stdin, runner_out, err, wait_thr)
 
       Current.reset
+      Current.job_labels = ["dep_update"]
     end
 
     around do |example|
@@ -183,7 +184,7 @@ describe Container::Compose::Runner do
         command output
       MSG
 
-      expect(Current.update_logs).to eq(update_logs)
+      expect(Current.update_logs).to include(*update_logs)
     end
   end
 

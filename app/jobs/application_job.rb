@@ -5,11 +5,7 @@ class ApplicationJob < ActiveJob::Base
   include GoodJob::ActiveJobExtensions::Concurrency
   include ApplicationHelper
 
-  around_perform do |_job, block|
-    # Clear RequestStore to ensure no retained data from previous requests is present in the job's execution context
-    RequestStore.clear!
-    block.call
-  ensure
-    RequestStore.clear!
+  before_perform do |_job|
+    Current.job_labels = self.class.good_job_labels
   end
 end
