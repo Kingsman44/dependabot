@@ -824,6 +824,7 @@ DEPENDENCIES
   kubeclient (~> 4.13)
   lograge (~> 0.14.0)
   mustache (~> 1.1)
+  octokit (~> 10.0)
   pagy (~> 43.5)
   parallel (~> 1.28)
   pg (~> 1.6)
