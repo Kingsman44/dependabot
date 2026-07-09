@@ -23,10 +23,8 @@ module Dependencies
       @directory = directory
       @ignore_rules = ignore_rules
 
-      run_within_context({ job: "notify-release", ecosystem: package_ecosystem, dependency: dependency_name }) do
-        log(:info, "Triggering updates for #{package_ecosystem.bright}, package #{dependency_name.bright}")
-        update_jobs.find_each { |update_job| enqueue_update(update_job) }
-      end
+      log(:info, "Triggering updates for #{package_ecosystem.bright}, package #{dependency_name.bright}")
+      update_jobs.find_each { |update_job| enqueue_update(update_job) }
     end
 
     private

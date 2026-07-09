@@ -13,10 +13,8 @@ module State
     def perform(project_id)
       project = find_project(id: project_id)
 
-      run_within_context({ job: "project-sync", project: project.name }) do
-        updated_project = Dependabot::Projects::Creator.call(project.name, access_token: project.gitlab_access_token)
-        Cron::JobSync.call(updated_project)
-      end
+      updated_project = Dependabot::Projects::Creator.call(project.name, access_token: project.gitlab_access_token)
+      Cron::JobSync.call(updated_project)
     end
   end
 end

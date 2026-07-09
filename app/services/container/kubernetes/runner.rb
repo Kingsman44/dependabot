@@ -186,7 +186,7 @@ module Container
         out = client.get_pod_log(pod_name, namespace, container: "proxy")
 
         Dependabot::Proxy::LogParser.call(out.split("\n")).each do |entry|
-          log(UpdaterConfig.print_proxy_logs ? :info : :debug, entry[:message], tags: ["proxy"], persist: false)
+          log(UpdaterConfig.print_proxy_logs ? :info : :debug, entry[:message], persist: false)
           add_log_entry(**entry, app_component: "proxy")
         end
       rescue StandardError => e

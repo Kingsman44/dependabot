@@ -15,21 +15,19 @@ module State
     def perform(project_id, job_id = nil)
       @project = find_project(id: project_id, raise_on_missing: true)
 
-      run_within_context({ job: "mr_sync", project: @project.name, job_id: job_id }) do
-        log(:info, "Triggering merge request synchronization#{" for job ##{job_id}" if job_id}...")
+      log(:info, "Triggering merge request synchronization#{" for job ##{job_id}" if job_id}...")
 
-        job = @project.update_jobs.find_by(id: job_id) if job_id
-        mr_search_params = { state: "opened",
-                             package_ecosystem: job&.package_ecosystem,
-                             directory: job&.directory }.compact
+      job = @project.update_jobs.find_by(id: job_id) if job_id
+      mr_search_params = { state: "opened",
+                           package_ecosystem: job&.package_ecosystem,
+                           directory: job&.directory }.compact
 
-        mrs = @project.merge_requests.where(mr_search_params)
-        return log(:info, "No open merge requests found for synchronization") if mrs.empty?
+      mrs = @project.merge_requests.where(mr_search_params)
+      return log(:info, "No open merge requests found for synchronization") if mrs.empty?
 
-        log(:info, "Found #{mrs.size} open merge request(s) for synchronization")
-        mrs.each { |mr_instance| process_mr(mr_instance) }
-        log(:info, "Merge request synchronization completed#{" for job ##{job_id}" if job_id}")
-      end
+      log(:info, "Found #{mrs.size} open merge request(s) for synchronization")
+      mrs.each { |mr_instance| process_mr(mr_instance) }
+      log(:info, "Merge request synchronization completed#{" for job ##{job_id}" if job_id}")
     end
 
     private

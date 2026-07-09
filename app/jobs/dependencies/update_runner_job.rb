@@ -12,6 +12,12 @@ module Dependencies
 
     retry_on StandardError, UpdateRunFailure, wait: :polynomially_longer, attempts: UpdaterConfig.job_retries + 1
 
+    before_perform do |job|
+      id = job.arguments.first
+      name = job.arguments[1]&.fetch(:name, Update::Run::VERSION_UPDATE) || Update::Run::VERSION_UPDATE
+      Current.job_labels.push(id, name)
+    end
+
     # Trigger update runner
     #
     # @param [Integer] job_id
@@ -41,7 +47,7 @@ module Dependencies
         ignore_rules:
       )
 
-      run_within_context({ job: name }, dependency_updates: true) { run_update }
+      run_update
     rescue StandardError => e
       update_run&.record_failure!(error_type: "orchestration_failure", error_details: e)
     ensure
