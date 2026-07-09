@@ -18,7 +18,7 @@ module Gitlab
 
         gitlab_mr = create_gitlab_merge_request
 
-        log(:info, <<~MSG)
+        log(:info, <<~MSG.strip)
           Created merge request !#{gitlab_mr.iid} for #{change.main_dependency} (#{change.previous_versions} -> #{change.current_versions})
         MSG
 

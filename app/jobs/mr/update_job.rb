@@ -8,6 +8,8 @@ module Mr
 
     using Rainbow
 
+    self.good_job_labels = ["mr_update"]
+
     SKIP_DETAILS = {
       closed: { level: :warn, reason: "Merge request is not in opened state!" },
       assignee_not_matched: { level: :warn, reason: "Merge request assignee doesn't match configured one!" },

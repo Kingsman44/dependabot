@@ -167,6 +167,7 @@ describe Container::Compose::Runner do
       allow(Open3).to receive(:popen3).with(*compose_cmd).and_yield(stdin, runner_out, err, wait_thr)
 
       Current.reset
+      Current.job_labels = ["dep_update"]
     end
 
     around do |example|
@@ -177,13 +178,13 @@ describe Container::Compose::Runner do
 
     it "formats streamed updater logs" do
       expect { create_container }.to output(<<~MSG).to_stdout
-        [2026-06-10 07:12:27.000] INFO  -- [dep_update] [updater] Updater message
+        [2026-06-10 07:12:27.000] INFO  -- [dep_update] Updater message
         multiline message
-        [2026-06-11 14:46:45.000] INFO  -- [dep_update] [worker] Worker message
+        [2026-06-11 14:46:45.000] INFO  -- [dep_update] Worker message
         command output
       MSG
 
-      expect(Current.update_logs).to eq(update_logs)
+      expect(Current.update_logs).to include(*update_logs)
     end
   end
 

@@ -181,9 +181,7 @@ module Container
     # @param [Hash] log_message
     # @return [void]
     def print_structured_message(log_message)
-      tags = (context_tags || {})
-             .merge(app_component: log_message[:app_component]).values
-             .map { |tag| "[#{tag}]" }.join(" ")
+      tags = [*Array(Current.job_labels)].compact.map { |tag| "[#{tag}]" }.join(" ")
 
       message = log_formatter.call(
         log_message[:level],

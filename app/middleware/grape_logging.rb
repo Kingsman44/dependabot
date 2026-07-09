@@ -16,6 +16,6 @@ class GrapeLogging < Grape::Middleware::Base
       duration: (Time.zone.now - @start_time) * 1000
     }
 
-    log(:info, ::Lograge.formatter.call(attributes))
+    log(:info, ::Lograge.formatter.call(attributes), persist: false)
   end
 end
