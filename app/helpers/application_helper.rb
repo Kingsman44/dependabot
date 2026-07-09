@@ -86,13 +86,11 @@ module ApplicationHelper
   # @param [String, nil] message
   # @param [Array] tags
   # @return [nil]
-  def log(level, message, tags: [], persist: true, app_component: nil)
+  def log(level, message, tags: [], persist: true)
     return unless message
 
-    c_tags = app_component ? context_tags&.merge(app_component: app_component) : context_tags
-
-    Rails.logger.tagged([*c_tags&.values, *tags].compact).send(level, message)
-    add_log_entry(level: level.to_s, message: message) if persist && dependency_update_context?
+    Rails.logger.tagged([*Array(Current.job_labels), *tags].compact).send(level, message)
+    add_log_entry(level: level.to_s, message: message) if persist
     nil
   end
 
@@ -110,44 +108,6 @@ module ApplicationHelper
       message: message,
       app_component: app_component
     })
-  end
-
-  # Context tags
-  #
-  # @return [Hash]
-  def context_tags
-    return if execution_context.blank?
-
-    execution_context.slice(:job, :app_component).compact
-  end
-
-  # Currently stored execution context
-  #
-  # @return [Hash]
-  def execution_context
-    RequestStore.fetch(:context) { [] }.last || {}
-  end
-
-  # Process is running within dependency update job context
-  #
-  # @return [Boolean]
-  def dependency_update_context?
-    RequestStore[:dependency_updates]
-  end
-
-  # Run block within execution context
-  #
-  # @param [Hash] context
-  # @param [Boolean] dependency_updates
-  # @return [void]
-  def run_within_context(context, dependency_updates: false)
-    RequestStore.fetch(:context) { [] }.push({ **context, app_component: AppConfig.app_component }.compact)
-    RequestStore[:dependency_updates] = dependency_updates
-
-    yield
-  ensure
-    RequestStore[:dependency_updates] = false
-    RequestStore.store[:context].pop
   end
 
   # Execute block without reporting errors to Sentry
@@ -178,11 +138,5 @@ module ApplicationHelper
     Update::Run.find(ENV.fetch("DEPENDABOT_JOB_ID").to_i)
   end
 
-  module_function :gitlab,
-                  :log,
-                  :log_error,
-                  :add_log_entry,
-                  :execution_context,
-                  :context_tags,
-                  :dependency_update_context?
+  module_function :gitlab, :log, :log_error, :add_log_entry
 end

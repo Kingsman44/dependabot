@@ -7,10 +7,17 @@ class Current < ActiveSupport::CurrentAttributes
     "please see https://github.com/whitequark/parser#compatibility-with-ruby-mri"
   ].freeze
 
-  attribute :session, :project_options, :update_run
+  attribute :session, :project_options, :update_run, :job_labels, :gitlab_client
   attribute :update_logs, default: -> { [] }
+  attribute :milestones, default: -> { {} }
 
   delegate :user, to: :session, allow_nil: true
+
+  def gitlab_client=(client)
+    return unless client.nil?
+
+    super
+  end
 
   before_reset(:update_logs) do
     next if update_run.nil?
@@ -18,7 +25,7 @@ class Current < ActiveSupport::CurrentAttributes
     logs = update_logs
            .reject { |log| IGNORE_LOG_ENTRIES.any? { |entry| log[:message].include?(entry) } }
            .map do |log|
-             level = LogLevel.to_numeric(log[:level])
+             level = log[:level]
              message = log[:message]
                        .strip
                        .capitalize
