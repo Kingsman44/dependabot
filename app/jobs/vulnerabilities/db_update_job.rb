@@ -36,11 +36,9 @@ module Vulnerabilities
     #
     # @return [void]
     def perform
-      run_within_context({ job: "vulnerability-db-update" }) do
-        log("Syncing local security vulnerability database with GitHub advisory database")
-        Github::Vulnerabilities::Fetcher::PACKAGE_ECOSYSTEMS.values.uniq.each do |advisory_ecosystem|
-          update_ecosystem(advisory_ecosystem)
-        end
+      log("Syncing local security vulnerability database with GitHub advisory database")
+      Github::Vulnerabilities::Fetcher::PACKAGE_ECOSYSTEMS.values.uniq.each do |advisory_ecosystem|
+        update_ecosystem(advisory_ecosystem)
       end
     end
 

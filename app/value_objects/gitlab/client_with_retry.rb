@@ -7,7 +7,7 @@ module Gitlab
       #
       # @return [Gitlab::Client]
       def current
-        RequestStore.fetch(:gitlab_client) { client(CredentialsConfig.gitlab_access_token) }
+        Current.gitlab_client.presence || client(CredentialsConfig.gitlab_access_token)
       end
 
       # :reek:ControlParameter
@@ -17,7 +17,7 @@ module Gitlab
       # @param [String] access_token
       # @return [Gitlab::Client]
       def client_access_token=(access_token)
-        RequestStore.store[:gitlab_client] ||= client(access_token || CredentialsConfig.gitlab_access_token)
+        Current.gitlab_client = client(access_token || CredentialsConfig.gitlab_access_token)
       end
 
       # :reek:ControlParameter
