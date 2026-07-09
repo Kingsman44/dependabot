@@ -42,6 +42,7 @@ group :test do
   gem "git", "~> 4.3", require: false
   gem "httparty", "~> 0.24.2"
   gem "mustache", "~> 1.1", require: false
+  gem "octokit", "~> 10.0", require: false
   gem "pry-byebug", "~> 3.12", require: false
   gem "reek", "~> 6.5", require: false
   gem "rspec", "~> 3.13"

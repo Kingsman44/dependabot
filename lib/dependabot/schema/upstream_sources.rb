@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
-require "open-uri"
+require "base64"
+require "octokit"
 
 module Dependabot
   module Schema
@@ -30,18 +31,39 @@ module Dependabot
       end
 
       def fetch(name)
-        URI.parse(url(name)).open(&:read)
-      end
+        repo, source_ref, path = source(name)
 
-      def url(name)
-        repo, ref_name, path = SOURCES.fetch(name)
-        source_ref = { core: core_ref, cli: cli_ref }.fetch(ref_name)
-        "https://raw.githubusercontent.com/#{repo}/#{source_ref}/#{path}"
+        Base64.decode64(client.contents(repo, path: path, ref: source_ref).content)
       end
 
       private
 
       attr_reader :core_ref, :cli_ref
+
+      def client
+        @client ||= Octokit::Client.new(**client_options)
+      end
+
+      def client_options
+        token = github_token
+        return {} unless token
+
+        { access_token: token }
+      end
+
+      def github_token
+        ENV.values_at("GITHUB_TOKEN", "GH_TOKEN").find { |token| token.to_s.strip != "" }
+      end
+
+      def source(name)
+        repo, ref_name, path = SOURCES.fetch(name)
+
+        [repo, source_ref(ref_name), path]
+      end
+
+      def source_ref(ref_name)
+        { core: core_ref, cli: cli_ref }.fetch(ref_name)
+      end
     end
   end
 end

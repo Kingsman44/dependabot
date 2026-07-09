@@ -339,6 +339,16 @@
       when: never
     - *main
 
+.rules:schema-validation:
+  rules:
+    - *main
+    - *release
+    - *mr-dependabot-omnibus-update
+    - <<: *mr
+      changes:
+        - lib/dependabot/schema/**/*
+        - lib/tasks/schemas.rake
+
 # ---------------------------------------------------------------------------------------------
 # Test stage rules
 # ---------------------------------------------------------------------------------------------
