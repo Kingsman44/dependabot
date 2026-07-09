@@ -12,6 +12,12 @@ module Dependencies
 
     retry_on StandardError, UpdateRunFailure, wait: :polynomially_longer, attempts: UpdaterConfig.job_retries + 1
 
+    before_enqueue do |job|
+      id = job.arguments.first
+      name = job.arguments[1]&.fetch(:name, Update::Run::VERSION_UPDATE) || Update::Run::VERSION_UPDATE
+      Current.job_labels.push(id, name)
+    end
+
     # Trigger update runner
     #
     # @param [Integer] job_id
