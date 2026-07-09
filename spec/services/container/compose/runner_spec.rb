@@ -166,7 +166,7 @@ describe Container::Compose::Runner do
       allow(AppConfig).to receive(:app_component).and_return("worker")
       allow(Open3).to receive(:popen3).with(*compose_cmd).and_yield(stdin, runner_out, err, wait_thr)
 
-      UpdateLogs.fetch.clear
+      Current.reset
     end
 
     around do |example|
@@ -183,7 +183,7 @@ describe Container::Compose::Runner do
         command output
       MSG
 
-      expect(UpdateLogs.fetch).to eq(update_logs)
+      expect(Current.update_logs).to eq(update_logs)
     end
   end
 

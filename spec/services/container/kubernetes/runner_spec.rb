@@ -145,7 +145,7 @@ describe Container::Kubernetes::Runner do
             [2026-06-11 14:46:45.000] INFO -- Worker message
           OUTPUT
 
-        UpdateLogs.fetch.clear
+        Current.reset
       end
 
       around do |example|
@@ -161,7 +161,7 @@ describe Container::Kubernetes::Runner do
           [2026-06-11 14:46:45.000] INFO  -- [dep_update] [worker] Worker message
         MSG
 
-        expect(UpdateLogs.fetch).to eq(update_logs)
+        expect(Current.update_logs).to eq(update_logs)
       end
     end
 

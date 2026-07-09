@@ -92,8 +92,24 @@ module ApplicationHelper
     c_tags = app_component ? context_tags&.merge(app_component: app_component) : context_tags
 
     Rails.logger.tagged([*c_tags&.values, *tags].compact).send(level, message)
-    UpdateLogs.add(level: level.to_s, message: message) if persist && dependency_update_context?
+    add_log_entry(level: level.to_s, message: message) if persist && dependency_update_context?
     nil
+  end
+
+  # Add log entry to current request context
+  #
+  # @param [String] level
+  # @param [String] message
+  # @param [Time] timestamp
+  # @param [String] app_component
+  # @return [void]
+  def add_log_entry(level:, message:, timestamp: Time.zone.now, app_component: AppConfig.app_component)
+    Current.update_logs.push({
+      timestamp: timestamp,
+      level: level,
+      message: message,
+      app_component: app_component
+    })
   end
 
   # Context tags
@@ -165,6 +181,7 @@ module ApplicationHelper
   module_function :gitlab,
                   :log,
                   :log_error,
+                  :add_log_entry,
                   :execution_context,
                   :context_tags,
                   :dependency_update_context?

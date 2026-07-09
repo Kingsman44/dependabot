@@ -49,6 +49,8 @@ module Container
 
     attr_reader :run, :internal_api_url, :command
 
+    delegate :update_logs, to: Current
+
     # Package ecosystem of the run
     #
     # @return [String]
@@ -106,7 +108,7 @@ module Container
       @updater_log_processor ||= lambda do |line|
         log_message = parse_log_message(strip_ansi(line))
         if log_message.is_a?(String)
-          updater_multiline_message << UpdateLogs.fetch.pop if UpdateLogs.fetch.any? && updater_multiline_message.empty?
+          updater_multiline_message << update_logs.pop if update_logs.any? && updater_multiline_message.empty?
           updater_multiline_message << { message: log_message, level: "INFO" } # assume info level for multiline message
           next $stdout.puts(log_message.chomp)
         end
@@ -115,7 +117,7 @@ module Container
         # parsed message with existing multiline message indicates end of previous multiline log message
         flush_updater_multiline_message
 
-        UpdateLogs.add(message: log_message[:message], **log_message.except(:message))
+        add_log_entry(message: log_message[:message], **log_message.except(:message))
       end
     end
 
@@ -141,7 +143,7 @@ module Container
     def flush_updater_multiline_message
       return unless updater_multiline_message.any?
 
-      UpdateLogs.add(
+      add_log_entry(
         message: updater_multiline_message.pluck(:message).join,
         **updater_multiline_message.first.except(:message)
       )

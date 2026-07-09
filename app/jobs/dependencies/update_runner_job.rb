@@ -47,7 +47,6 @@ module Dependencies
     ensure
       raise UnknownUpdaterFailure, "Update run not found for job_id: #{job_id}" unless update_run
 
-      save_worker_logs
       finalize_update_run
       update_project_details
 
@@ -100,7 +99,7 @@ module Dependencies
         target_merge_request_id: target_merge_request_id,
         ignore_rules: ignore_rules,
         security_updates_only: security_updates_only
-      )
+      ).tap { |run| Current.update_run = run }
     end
 
     # Update job
@@ -116,30 +115,6 @@ module Dependencies
     def run_via_container_runner
       log(:debug, "Triggering container orchestrator with run_id: #{update_run.id}")
       Container::Orchestrator.call(run: update_run)
-    end
-
-    # Save log entries created by worker service
-    #
-    # @return [void]
-    def save_worker_logs
-      ignored_log_entries = [
-        "Fetching updater container log", "waiting...",
-        "warning: parser/current",
-        "please see https://github.com/whitequark/parser#compatibility-with-ruby-mri"
-      ]
-      logs = UpdateLogs.fetch
-                       .reject { |log| ignored_log_entries.any? { |entry| log[:message].include?(entry) } }
-                       .map do |log|
-                         level = LogLevel.to_numeric(log[:level])
-                         message = log[:message]
-                                   .strip
-                                   .capitalize
-                                   .then { |msg| "[#{log[:app_component]}]: #{msg}" }
-
-                         { message: message, level: level, timestamp: log[:timestamp] }
-                       end
-
-      update_run.save_log_entries!(logs)
     end
 
     def finalize_update_run
