@@ -65,6 +65,7 @@ describe Gitlab::MergeRequest::Updater, :integration do
     expect(updated_mr).to eq(merge_request)
     expect(Dependabot::PullRequestUpdater).to have_received(:new).with(hash_including(upstream_updater_args))
     expect(run.reload.merge_requests).to include(merge_request)
+    expect(run.merge_request_results.reload.sole).to be_updated
   end
 
   context "with rebase strategy none" do
@@ -135,6 +136,7 @@ describe Gitlab::MergeRequest::Updater, :integration do
   def expect_mr_rebased
     expect(gitlab).to have_received(:rebase_merge_request).with(project.name, merge_request.iid)
     expect(Dependabot::PullRequestUpdater).not_to have_received(:new)
+    expect(run.merge_request_results.reload.sole).to be_updated
   end
 
   def normalized_payload(fixture_name)

@@ -85,6 +85,12 @@ describe Gitlab::MergeRequest::Creator, :integration do
     expect(gitlab_creator).to have_received(:create)
   end
 
+  it "records the created merge request action" do
+    created_mr
+
+    expect(run.merge_request_results.reload.sole).to be_created
+  end
+
   it "closes superseded merge requests after GitLab creates the new merge request" do
     created_mr
 

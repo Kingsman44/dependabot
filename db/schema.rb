@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_07_07_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_07_10_150000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -245,6 +245,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_07_140000) do
   end
 
   create_table "update_runs_merge_requests", id: false, force: :cascade do |t|
+    t.string "action", default: "unknown", null: false
     t.bigint "merge_request_id", null: false
     t.bigint "update_run_id", null: false
     t.index ["merge_request_id"], name: "index_update_runs_merge_requests_on_merge_request_id"

@@ -136,6 +136,49 @@ describe "Internal update jobs", :integration, type: :request do
     end
   end
 
+  context "with update job results" do
+    let(:merge_request) { create(:merge_request) }
+    let(:errors) do
+      [
+        {
+          type: "update_failure",
+          message: "boom"
+        },
+        {
+          type: "unknown_error",
+          message: "bad"
+        }
+      ]
+    end
+
+    before do
+      errors.each do |err|
+        run.record_failure!(error_type: err[:type], error_details: StandardError.new(err[:message]))
+      end
+
+      run.record_pull_request!(merge_request, action: "created")
+    end
+
+    it "returns update job result summary" do
+      internal_api_get(endpoint_path("update_job_results"), token: token)
+
+      expect_status(200)
+      expect_json({
+        status: run.status,
+        merge_requests: [
+          {
+            action: "created",
+            dependency: merge_request.main_dependency,
+            from: merge_request.update_from,
+            to: merge_request.update_to
+          }
+        ],
+        errors: errors,
+        warnings: []
+      })
+    end
+  end
+
   it "rejects dependency submissions until implemented" do
     internal_api_post(endpoint_path("create_dependency_submission"), token: token)
 
@@ -153,21 +196,6 @@ describe "Internal update jobs", :integration, type: :request do
     internal_api_get(endpoint_path("blocked_versions"), token: token)
 
     expect_json({ data: [] })
-  end
-
-  it "returns update job errors" do
-    create(:update_failure, run: run, klass: "unknown_error", message: "boom", backtrace: "line 1")
-    create(:update_failure, run: run, klass: "api_error", message: "bad", backtrace: "line 2")
-
-    internal_api_get(endpoint_path("update_job_errors"), token: token)
-
-    expected_errors = [
-      { klass: "unknown_error", message: "boom", backtrace: "line 1" },
-      { klass: "api_error", message: "bad", backtrace: "line 2" }
-    ]
-
-    expect_status(200)
-    expect_json(expected_errors)
   end
 
   it "persists warning callbacks" do

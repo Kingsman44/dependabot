@@ -61,10 +61,11 @@ class MergeRequest < ApplicationRecord
   belongs_to :job, class_name: "Update::Job", foreign_key: :update_job_id, optional: true, inverse_of: :merge_requests
 
   has_and_belongs_to_many :vulnerabilities, join_table: :merge_requests_vulnerabilities
-  has_and_belongs_to_many :update_runs,
-                          class_name: "Update::Run",
-                          join_table: :update_runs_merge_requests,
-                          association_foreign_key: :update_run_id
+  has_many :update_run_results,
+           class_name: "Update::MergeRequestResult",
+           dependent: :delete_all,
+           inverse_of: :merge_request
+  has_many :update_runs, through: :update_run_results, source: :run
 
   validates :dependency_group_name,
             uniqueness: { scope: :update_job_id, conditions: -> { where(state: "opened") } },

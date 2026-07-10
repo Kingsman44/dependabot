@@ -7,17 +7,18 @@ describe Update::Run, :integration do
   describe "associations" do
     let(:warning) { create(:update_warning, run: update_run) }
 
-    it "has many merge requests through join table" do
-      update_run.merge_requests << merge_request
+    it "records merge requests with their result action" do
+      result = update_run.record_pull_request!(merge_request, action: "created")
 
-      expect(update_run.merge_requests).to include(merge_request)
+      expect(result).to be_created
+      expect(update_run.merge_requests.reload).to contain_exactly(merge_request)
     end
 
-    it "does not duplicate merge request associations" do
-      update_run.merge_requests << merge_request
+    it "records the same merge request idempotently" do
+      2.times { update_run.record_pull_request!(merge_request, action: "updated") }
 
-      expect { update_run.merge_requests << merge_request }.to raise_error(ActiveRecord::RecordNotUnique)
-      expect(update_run.merge_requests.count).to eq(1)
+      expect(update_run.merge_request_results.count).to eq(1)
+      expect(update_run.merge_request_results.sole).to be_updated
     end
 
     it "owns warning rows" do
@@ -100,6 +101,6 @@ describe Update::Run, :integration do
     run.record_ecosystem_versions!({ "package-manager" => "bundler" })
     run.record_ecosystem_meta!({ "manager" => "bundler" })
     run.record_cooldown_meta!({ "dependencies" => [] })
-    run.record_pull_request!(merge_request)
+    run.record_pull_request!(merge_request, action: "created")
   end
 end

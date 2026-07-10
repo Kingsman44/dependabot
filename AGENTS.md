@@ -255,4 +255,4 @@ Fall back to `"file"` if no suitable icon exists.
   - If it exists, it will contain other links to the documentation for the LLMs used in this project
 - ALWAYS follow existing links in table of contents or documentation indices
 - Verify examples and patterns from documentation before using
-- Never create written design docs unless specifically requested to do so, proceed with implementation after confirmation directly from planning phase. If prompted to create a design doc, it should be created in `docs/development` directory.
+- Only create a written implementation plan if it is requested by the user, otherwise proceed with implementation directly from design doc if one was created

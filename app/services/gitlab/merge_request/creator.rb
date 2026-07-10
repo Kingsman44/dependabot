@@ -24,7 +24,7 @@ module Gitlab
 
         close_superseded_merge_requests(gitlab_mr)
         persist_merge_request!(gitlab_mr).tap do
-          run.record_pull_request!(merge_request)
+          run.record_pull_request!(merge_request, action: Update::MergeRequestResult::CREATED)
 
           add_severity_labels
           approve

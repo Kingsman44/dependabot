@@ -142,6 +142,18 @@ describe Container::Kubernetes::Runner do
           .and_return(<<~OUTPUT)
             2026/06/10 07:12:27.000 INFO <job_1> Updater message
             multiline message
+            2026/06/10 07:12:28.000 INFO Results:
+            +---------------------------------------------+
+            |     Changes to Dependabot Pull Requests     |
+            +---------+-----------------------------------+
+            | created | rails ( from 7.0.0 to 7.1.0 )     |
+            +---------+-----------------------------------+
+            Dependabot encountered '1' error(s) during execution.
+            +-----------------+
+            |      Errors     |
+            +-----------------+
+            | unknown_error   |
+            +-----------------+
             [2026-06-11 14:46:45.000] INFO -- Worker message
           OUTPUT
 
@@ -157,6 +169,8 @@ describe Container::Kubernetes::Runner do
         MSG
 
         expect(Current.update_logs).to include(*update_logs)
+        messages = Current.update_logs.pluck(:message).join
+        expect(messages).not_to include("Results:", "Changes to Dependabot Pull Requests", "unknown_error")
       end
     end
 
