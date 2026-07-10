@@ -141,6 +141,18 @@ describe Container::Compose::Runner do
       [
         "2026/06/10 07:12:27.000 INFO <job_1> Updater message\n",
         "multiline message\n",
+        "2026/06/10 07:12:28.000 INFO Results:\n",
+        "+---------------------------------------------+\n",
+        "|     Changes to Dependabot Pull Requests     |\n",
+        "+---------+-----------------------------------+\n",
+        "| created | rails ( from 7.0.0 to 7.1.0 )     |\n",
+        "+---------+-----------------------------------+\n",
+        "Dependabot encountered '1' error(s) during execution.\n",
+        "+-----------------+\n",
+        "|      Errors     |\n",
+        "+-----------------+\n",
+        "| unknown_error   |\n",
+        "+-----------------+\n",
         "[2026-06-11 14:46:45.000] INFO -- Worker message\n"
       ]
     end
@@ -185,6 +197,8 @@ describe Container::Compose::Runner do
       MSG
 
       expect(Current.update_logs).to include(*update_logs)
+      messages = Current.update_logs.pluck(:message).join
+      expect(messages).not_to include("Results:", "Changes to Dependabot Pull Requests", "unknown_error")
     end
   end
 

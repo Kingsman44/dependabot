@@ -18,7 +18,7 @@ module Gitlab
       # @return [MergeRequest]
       def call
         return log(:info, @skip_reason) unless update?
-        return merge_request.tap { rebase_merge_request && log(:info, "Performed mr rebase") } if plain_rebase?
+        return rebase_and_record if plain_rebase?
 
         pull_request_updater.update
         log(:info, "Perfmed full merge request recreate!")
@@ -41,6 +41,15 @@ module Gitlab
       attr_reader :merge_request
 
       delegate :project, :change, :config_entry, to: :mr_context
+
+      # @return [Gitlab::ObjectifiedHash]
+      def rebase_and_record
+        merge_request.tap do
+          rebase_merge_request
+          log(:info, "Performed mr rebase")
+          record_affected_mr!
+        end
+      end
 
       # Rebase gitlab merge request
       #
@@ -129,7 +138,7 @@ module Gitlab
       # @return [MergeRequest]
       def record_affected_mr!
         run.job.merge_requests.find_by!(iid: merge_request.iid).tap do |mr|
-          run.record_pull_request!(mr)
+          run.record_pull_request!(mr, action: Update::MergeRequestResult::UPDATED)
         end
       end
     end

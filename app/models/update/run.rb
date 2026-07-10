@@ -65,9 +65,12 @@ module Update
     belongs_to :job, foreign_key: :update_job_id, inverse_of: :runs
     belongs_to :target_merge_request, class_name: "MergeRequest", optional: true
 
-    has_and_belongs_to_many :merge_requests,
-                            join_table: :update_runs_merge_requests,
-                            foreign_key: :update_run_id
+    has_many :merge_request_results,
+             class_name: "Update::MergeRequestResult",
+             dependent: :delete_all,
+             foreign_key: :update_run_id,
+             inverse_of: :run
+    has_many :merge_requests, through: :merge_request_results
 
     enum :status, STATUSES, validate: true
 
@@ -165,9 +168,12 @@ module Update
     end
 
     # @param [MergeRequest] merge_request
-    # @return [void]
-    def record_pull_request!(merge_request)
-      merge_requests << merge_request unless merge_requests.include?(merge_request)
+    # @param [String] action
+    # @return [Update::MergeRequestResult]
+    def record_pull_request!(merge_request, action:)
+      result = merge_request_results.find_or_initialize_by(merge_request: merge_request)
+      result.update!(action: action)
+      result
     end
 
     private

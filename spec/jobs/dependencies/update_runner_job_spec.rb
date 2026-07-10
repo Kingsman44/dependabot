@@ -71,6 +71,54 @@ describe Dependencies::UpdateRunnerJob, :integration, type: :job do
     expect(update_job.runs.last.ignore_rules).to be(true)
   end
 
+  context "with custom result output" do
+    let(:summary) { { status: "success", merge_requests: [], warnings: [], errors: [] } }
+
+    before do
+      allow(Update::ResultSummary).to receive(:call).and_return(summary)
+      allow(Update::ResultTable).to receive(:call).with(summary: summary).and_return("Results:\nNo changes.")
+    end
+
+    it "builds output from the finalized run" do
+      perform_update
+
+      expect(Update::ResultSummary).to have_received(:call).with(
+        run: have_attributes(status: "success", finished_at: be_present)
+      )
+      expect(Update::ResultTable).to have_received(:call).with(summary: summary)
+      messages = update_job.runs.last.log_entries.pluck(:message)
+      messages.concat(Current.update_logs.pluck(:message))
+      expect(messages).to include(a_string_including("Results:"))
+    end
+
+    it "builds output for warning runs" do
+      allow(Container::Orchestrator).to receive(:call) do |run:, **|
+        run.record_warning!(warn_type: "deprecated", warn_title: "Deprecated", warn_description: "Replace it")
+        run.update!(base_commit_sha: "test-sha", updater_finished: true)
+      end
+
+      perform_update
+
+      expect(Update::ResultSummary).to have_received(:call).with(run: be_warning)
+    end
+
+    it "builds output for failed runs" do
+      allow(Container::Orchestrator).to receive(:call).and_raise("premature error")
+
+      job.perform_now(update_job.id)
+
+      expect(Update::ResultSummary).to have_received(:call).with(run: be_failed)
+    end
+
+    it "keeps result rendering failures nonfatal" do
+      allow(Update::ResultSummary).to receive(:call).and_raise(ArgumentError, "summary failed")
+
+      expect { perform_update }.not_to raise_error
+      expect(update_job.runs.last.reload).to be_success
+      expect(project.reload.last_run_status).to eq(Update::Run::SUCCESS)
+    end
+  end
+
   context "when job fails before finishing" do
     before do
       allow(Container::Orchestrator).to receive(:call).and_raise("premature error")

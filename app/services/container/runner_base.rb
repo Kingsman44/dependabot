@@ -39,6 +39,7 @@ module Container
       @run = run
       @internal_api_url = internal_api_url
       @command = command
+      @filtering_native_results = false
     end
 
     def call
@@ -107,18 +108,43 @@ module Container
     def updater_log_processor
       @updater_log_processor ||= lambda do |line|
         log_message = parse_log_message(strip_ansi(line))
-        if log_message.is_a?(String)
-          updater_multiline_message << update_logs.pop if update_logs.any? && updater_multiline_message.empty?
-          updater_multiline_message << { message: log_message, level: "INFO" } # assume info level for multiline message
-          next $stdout.puts(log_message.chomp)
-        end
+        next if native_result_output?(log_message)
 
-        print_structured_message(log_message)
-        # parsed message with existing multiline message indicates end of previous multiline log message
-        flush_updater_multiline_message
-
-        add_log_entry(message: log_message[:message], **log_message.except(:message))
+        process_log_message(log_message)
       end
+    end
+
+    # @param [Hash, String] log_message
+    # @return [void]
+    def process_log_message(log_message)
+      if log_message.is_a?(String)
+        updater_multiline_message << update_logs.pop if update_logs.any? && updater_multiline_message.empty?
+        updater_multiline_message << { message: log_message, level: "INFO" }
+        return $stdout.puts(log_message.chomp)
+      end
+
+      print_structured_message(log_message)
+      flush_updater_multiline_message
+      add_log_entry(message: log_message[:message], **log_message.except(:message))
+    end
+
+    # @param [Hash, String] log_message
+    # @return [Boolean]
+    def native_result_output?(log_message)
+      if native_result_start?(log_message)
+        flush_updater_multiline_message
+        @filtering_native_results = true
+      elsif log_message.is_a?(Hash)
+        @filtering_native_results = false
+      end
+
+      @filtering_native_results
+    end
+
+    def native_result_start?(log_message)
+      log_message.is_a?(Hash) &&
+        log_message[:app_component] == "updater" &&
+        log_message[:message].strip == "Results:"
     end
 
     # Parse updater log line into formatter attributes

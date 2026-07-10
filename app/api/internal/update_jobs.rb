@@ -60,14 +60,8 @@ module Internal
           { data: [] }
         end
 
-        get :update_job_errors do
-          current_run.failures.map do |failure|
-            {
-              "klass" => failure.klass,
-              "message" => failure.message,
-              "backtrace" => failure.backtrace
-            }
-          end
+        get :update_job_results do
+          Update::ResultSummary.call(run: current_run)
         end
       end
     end
