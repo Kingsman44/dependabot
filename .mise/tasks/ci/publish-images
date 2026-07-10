@@ -38,7 +38,6 @@ ecosystems = %w[
   cargo
   maven
   gradle
-  nuget
   mix
   terraform
   elm
