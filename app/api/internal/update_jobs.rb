@@ -10,6 +10,7 @@ module Internal
       def callback(service, payload = normalized_payload)
         # Ensure Gitlab client is initialized with the correct access token for the project
         Gitlab::ClientWithRetry.client_access_token = current_run.job.project.gitlab_access_token
+        ApplicationHelper.log(:debug, "internal api received request: service=#{service}, payload=#{payload}")
         service.call(run: current_run, payload: payload)
 
         status 204
