@@ -35,3 +35,5 @@ Sentry.init do |config|
     end
   end
 end
+
+Sentry.set_tags(app_component: AppConfig.app_component)

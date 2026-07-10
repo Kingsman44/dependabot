@@ -19,6 +19,18 @@ class Current < ActiveSupport::CurrentAttributes
     super
   end
 
+  def update_run=(run)
+    job = run.job
+    Sentry.set_context("run", { run_id: run.id, directory: job.directory })
+    Sentry.set_tags(
+      job_id: job.id,
+      project: job.project.name,
+      package_ecosystem: job.package_ecosystem
+    )
+
+    super
+  end
+
   before_reset(:update_logs) do
     next if update_run.nil?
 
