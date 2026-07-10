@@ -13,26 +13,4 @@ services:
       dockerfile: ${ROOT_DIR}/Dockerfile.core
       args:
         BASE_IMAGE: registry.gitlab.com/dependabot-gitlab/core-images/core:${DEPENDABOT_VERSION}
-    environment:
-      RAILS_ENV: test
-      DB_HOST: postgres
-      SETTINGS__GITLAB_URL: https://wiremock
-      SETTINGS__DEPENDABOT_URL: http://dependabot-gitlab.com
-      SETTINGS__GITLAB_ACCESS_TOKEN: ${SETTINGS__GITLAB_ACCESS_TOKEN:-dev}
-      SETTINGS__GITHUB_ACCESS_TOKEN: ${SETTINGS__GITHUB_ACCESS_TOKEN}
-      SETTINGS__METRICS: "true"
-    volumes: *volumes
-  ecosystem_base:
-    build:
-      context: ${ROOT_DIR}
-      target: development
-      dockerfile: ${ROOT_DIR}/Dockerfile.ecosystem
-      args:
-        BASE_IMAGE: registry.gitlab.com/dependabot-gitlab/core-images/${ECOSYSTEM:-bundler}:${DEPENDABOT_VERSION}
-    environment:
-      RAILS_ENV: test
-      DB_HOST: postgres
-      SECRET_KEY_BASE: dummy
-      SETTINGS__GITLAB_ACCESS_TOKEN: ${SETTINGS__GITLAB_ACCESS_TOKEN:-dev}
-      SETTINGS__GITHUB_ACCESS_TOKEN: ${SETTINGS__GITHUB_ACCESS_TOKEN}
     volumes: *volumes

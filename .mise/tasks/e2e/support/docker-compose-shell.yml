@@ -1,9 +1,17 @@
+x-environment: &environment
+  RAILS_ENV: test
+  DB_HOST: postgres
+  SETTINGS__GITLAB_URL: https://wiremock
+  SETTINGS__DEPENDABOT_URL: http://dependabot-gitlab.com
+  SECRET_KEY_BASE: test-key
+
 services:
   setup:
     extends:
       file: base.yml
       service: base
     environment:
+      <<: *environment
       DEPENDABOT_NATIVE_HELPERS_PATH: /home/dependabot/app/tmp/helpers
       DB_HOST: postgres
     command: bash /home/dependabot/app/.mise/tasks/e2e/support/setup.sh
@@ -17,9 +25,9 @@ services:
         condition: service_completed_successfully
     tty: true
     environment:
+      <<: *environment
       MOCK_URL: https://wiremock
       TESTCONTAINERS_DISABLED: "true"
-      DB_HOST: postgres
 
 volumes:
   tmp:

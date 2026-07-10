@@ -15,6 +15,17 @@ RUN jq -r '.devDependencies["@playwright/test"]' package.json > /playwright_vers
 
 FROM core AS development
 
+ARG DOCKER_VERSION
+RUN set -eux; \
+    mkdir -m 0755 -p /etc/apt/keyrings \
+    && curl -fsSL https://download.docker.com/linux/ubuntu/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg \
+    && echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu \
+    $(lsb_release -cs) stable" | tee /etc/apt/sources.list.d/docker.list > /dev/null; \
+    apt-get update && apt-get install -y --no-install-recommends autoconf docker-ce-cli=5:${DOCKER_VERSION}* \
+    && mkdir -p /usr/libexec/docker/cli-plugins
+COPY --from=docker /usr/local/libexec/docker/cli-plugins/docker-compose /usr/libexec/docker/cli-plugins/docker-compose
+COPY --from=docker /usr/local/libexec/docker/cli-plugins/docker-buildx /usr/libexec/docker/cli-plugins/docker-buildx
+
 ARG HOME=/home/dependabot
 ARG CODE_DIR=${HOME}/app
 ENV MISE_AUTO_INSTALL=false \
@@ -28,9 +39,7 @@ ENV PATH=${HOME}/.local/share/mise/shims:${PATH} \
     DEPENDABOT_NATIVE_HELPERS_PATH=/home/dependabot/native_helpers
 
 # Install mise
-RUN curl https://mise.run | MISE_INSTALL_PATH=/usr/local/bin/mise sh \
-    && mise --version \
-    && mise settings add idiomatic_version_file_enable_tools "[]"
+RUN curl https://mise.run | MISE_INSTALL_PATH=/usr/local/bin/mise sh && mise --version
 
 # Create folders so these are mounted with correct user permissions
 RUN mkdir -p ${CODE_DIR}/tmp \

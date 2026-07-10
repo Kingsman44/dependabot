@@ -1,23 +1,71 @@
+x-environment: &environment
+  DOCKER_HOST: tcp://docker:2376
+  DOCKER_CERT_PATH: "/certs/client"
+  DOCKER_TLS_VERIFY: 1
+  RAILS_ENV: test
+  DB_HOST: postgres
+  DB_USERNAME: postgres
+  DB_PASSWORD: default
+  SETTINGS__GITLAB_URL: https://wiremock
+  SETTINGS__DEPENDABOT_URL: http://dependabot-gitlab.com
+  SETTINGS__GITLAB_ACCESS_TOKEN: ${SETTINGS__GITLAB_ACCESS_TOKEN:-dev}
+  SETTINGS__GITHUB_ACCESS_TOKEN: ${GITHUB_TOKEN}
+  SETTINGS__DEPLOY_MODE: "compose"
+  SETTINGS__LOG_LEVEL: debug
+  RAILS_AR_LOG_LEVEL: info
+  SECRET_KEY_BASE: test-key
+
+x-updater:
+  network_mode: "host"
+  environment:
+    <<: *environment
+    SETTINGS__APP_COMPONENT: updater
+
 services:
+  docker:
+    image: ${DOCKER_DIND_IMAGE:-docker:29.6.1-dind}
+    privileged: true
+    volumes:
+      - docker-images:/var/lib/docker
+      - docker-certs-ca:/certs/ca
+      - docker-certs-client:/certs/client
+    healthcheck:
+      test: ["CMD-SHELL", "docker info || exit 1"]
+      interval: 2s
+      timeout: 2s
+      retries: 20
+
   setup:
     extends:
       file: base.yml
       service: base
+    depends_on:
+      docker:
+        condition: service_healthy
+    environment:
+      <<: *environment
+      BUILD_UPDATER_IMAGE: "true"
+      SKIP_ENV_SETUP: ${SKIP_ENV_SETUP:-false}
+    volumes:
+      - ${ROOT_DIR}:/home/dependabot/app
+      - tmp:/home/dependabot/app/tmp
+      - npm:/home/dependabot/app/node_modules
+      - bundle:/home/dependabot/app/vendor/bundle
+      - bundle_config:/home/dependabot/app/.bundle
+      - docker-certs-client:/certs/client
     command: bash /home/dependabot/app/.mise/tasks/e2e/support/setup.sh
 
   web:
     extends:
       file: base.yml
       service: base
-    depends_on:
-      setup:
-        condition: service_completed_successfully
     environment:
+      <<: *environment
       VITE_RUBY_HOST: "0.0.0.0"
       SETTINGS__APP_COMPONENT: "web"
-      SETTINGS__DEPLOY_MODE: "test"
       SETTINGS__ANONYMOUS_ACCESS: "$SETTINGS__ANONYMOUS_ACCESS"
       GOOD_JOB_EXECUTION_MODE: "external"
+      SSL_CERT_FILE: /usr/local/share/ca-certificates/wiremock.crt
     ports:
       - 3000:3000
       - 3037:3037
@@ -37,17 +85,19 @@ services:
     extends:
       file: base.yml
       service: base
-    depends_on:
-      setup:
-        condition: service_completed_successfully
     environment:
+      <<: *environment
       SETTINGS__APP_COMPONENT: "worker"
-      SETTINGS__DEPLOY_MODE: "test"
       SETTINGS__UPDATE_RETRY: "0"
+      SETTINGS__UPDATER_IMAGE_PATTERN: registry.gitlab.com/dependabot-gitlab/dependabot/%<package_ecosystem>s:local-aarch64
+      SETTINGS__UPDATER_TEMPLATE_PATH: /home/dependabot/app/.mise/tasks/e2e/support/docker-compose-app.yml
+      SETTINGS__INTERNAL_API_URL: http://web:3000
+      SSL_CERT_FILE: /usr/local/share/ca-certificates/wiremock.crt
     volumes:
       - ${ROOT_DIR}:/home/dependabot/app
       - bundle:/home/dependabot/app/vendor/bundle
       - bundle_config:/home/dependabot/app/.bundle
+      - docker-certs-client:/certs/client:ro
     command: bash /home/dependabot/app/.mise/tasks/e2e/support/entrypoint.sh
     healthcheck:
       test: ["CMD", "curl", "-f", "localhost:7001/status/connected"]
@@ -60,3 +110,6 @@ volumes:
   npm:
   bundle:
   bundle_config:
+  docker-images:
+  docker-certs-ca:
+  docker-certs-client:
