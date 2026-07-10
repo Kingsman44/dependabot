@@ -15,8 +15,9 @@ module Update
     # @return [String]
     def call
       tables = [merge_request_table, warning_table, error_table].compact
-      details = tables.empty? ? NO_RESULTS : tables.join("\n\n")
-      "Results:\n#{details}"
+      return "Results: #{NO_RESULTS}" if tables.empty?
+
+      "Results:\n#{tables.join("\n\n")}"
     end
 
     private

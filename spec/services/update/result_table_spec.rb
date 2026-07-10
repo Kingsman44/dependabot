@@ -30,7 +30,7 @@ describe Update::ResultTable do
   it "renders an explicit no-op result" do
     summary = { status: "success", merge_requests: [], warnings: [], errors: [] }
 
-    expect(described_class.call(summary: summary)).to eq("Results:\nNo changes, warnings, or errors.")
+    expect(described_class.call(summary: summary)).to eq("Results: No changes, warnings, or errors.")
   end
 
   it "normalizes and truncates display cells" do
