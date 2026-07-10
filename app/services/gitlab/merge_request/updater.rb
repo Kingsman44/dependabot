@@ -21,7 +21,7 @@ module Gitlab
         return rebase_and_record if plain_rebase?
 
         pull_request_updater.update
-        log(:info, "Perfmed full merge request recreate!")
+        log(:info, "Performed full merge request recreate!")
 
         record_affected_mr!
       end
