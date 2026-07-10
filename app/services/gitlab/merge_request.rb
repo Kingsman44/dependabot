@@ -2,8 +2,10 @@
 
 module Gitlab
   module MergeRequest
-    class ApiError < StandardError; end
-    class DependencyFileNotSupported < StandardError; end
-    class LimitReached < StandardError; end
+    class UpdateError < StandardError; end
+
+    class NotFoundError < UpdateError; end
+    class CreationFailedError < UpdateError; end
+    class LimitReached < UpdateError; end
   end
 end

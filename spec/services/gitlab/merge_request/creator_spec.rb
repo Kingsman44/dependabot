@@ -207,7 +207,9 @@ describe Gitlab::MergeRequest::Creator, :integration do
       let(:gitlab_mr) { nil }
 
       it "releases the reserved budget" do
-        expect { created_mr }.to raise_error(Gitlab::MergeRequest::ApiError, "Failed to create merge request")
+        expect { created_mr }.to raise_error(
+          Gitlab::MergeRequest::CreationFailedError, "Unknown error occurred while creating merge request"
+        )
         expect(run.reload.merge_request_budget).to eq(1)
       end
     end

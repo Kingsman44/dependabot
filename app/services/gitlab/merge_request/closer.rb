@@ -27,7 +27,7 @@ module Gitlab
       attr_reader :project, :change, :run
 
       def merge_request
-        @merge_request ||= find_merge_request || raise(ApiError, "Merge request not found")
+        @merge_request ||= find_merge_request || raise(NotFoundError, "Merge request not found")
       end
 
       def find_merge_request

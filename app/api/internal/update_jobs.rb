@@ -19,8 +19,9 @@ module Internal
         callback(service)
       rescue Gitlab::MergeRequest::LimitReached
         error!("open_pull_request_limit_reached", 409)
-      rescue Gitlab::MergeRequest::ApiError => e
-        error!(e.message, 500)
+      rescue Gitlab::MergeRequest::UpdateError => e
+        ApplicationHelper.log_error(e)
+        error!(e.message, 400)
       rescue StandardError => e
         ApplicationHelper.log_error(e)
         error!(e.message, 500)

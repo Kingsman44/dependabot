@@ -112,12 +112,12 @@ describe "Internal update jobs", :integration, type: :request do
   end
 
   context "with GitLab MR API errors" do
-    let(:create_pull_request_callback_error) { Gitlab::MergeRequest::ApiError }
+    let(:create_pull_request_callback_error) { Gitlab::MergeRequest::CreationFailedError }
 
     it "returns server error" do
       schema_validated_post("create_pull_request", create_payload)
 
-      expect_status(500)
+      expect_status(400)
     end
   end
 
