@@ -140,21 +140,28 @@ describe "Internal update jobs", :integration, type: :request do
     let(:merge_request) { create(:merge_request) }
     let(:errors) do
       [
+        { type: "update_failure", klass: "StandardError", message: "boom" },
         {
-          type: "update_failure",
-          details: "boom"
-        },
-        {
-          type: "unknown_error",
-          details: "bad"
+          type: Update::Failure::UNKNOWN_FAILURE_TYPE,
+          klass: Update::Failure::UNKNOWN_ERROR_KLASS,
+          message: "bad"
         }
       ]
+    end
+    let(:expected_errors) do
+      errors.map do |error|
+        {
+          type: error[:type],
+          details: JSON.pretty_generate(error_class: error[:klass], error_message: error[:message])
+        }
+      end
     end
 
     before do
       errors.each do |error|
         run.record_failure!(
-          error_details: { klass: error[:type], message: error[:details], backtrace: "" }
+          error[:type],
+          error_details: { klass: error[:klass], message: error[:message], backtrace: "" }
         )
       end
 
@@ -175,7 +182,7 @@ describe "Internal update jobs", :integration, type: :request do
             to: merge_request.update_to
           }
         ],
-        errors: errors,
+        errors: expected_errors,
         warnings: []
       })
     end
@@ -216,7 +223,8 @@ describe "Internal update jobs", :integration, type: :request do
 
     schema_validated_post("record_update_job_error", payload)
     expect(run.reload.failures.first).to have_attributes(
-      klass: "git_dependency_file_not_found",
+      error_type: "git_dependency_file_not_found",
+      klass: Update::Failure::UNKNOWN_ERROR_KLASS,
       raw_details: JSON.pretty_generate(message: "missing")
     )
   end
@@ -225,7 +233,10 @@ describe "Internal update jobs", :integration, type: :request do
     payload = { "data" => { "error-type" => "unknown_error", "error-details" => { "message" => "unknown" } } }
 
     schema_validated_post("record_update_job_unknown_error", payload)
-    expect(run.reload.failures.first.klass).to eq("unknown_error")
+    expect(run.reload.failures.first).to have_attributes(
+      error_type: Update::Failure::UNKNOWN_FAILURE_TYPE,
+      klass: Update::Failure::UNKNOWN_ERROR_KLASS
+    )
   end
 
   it "persists metadata callbacks" do

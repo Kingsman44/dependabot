@@ -27,7 +27,7 @@ describe Update::ResultSummary, :integration do
           description: "A dependency is deprecated.\nUse its replacement."
         }
       ],
-      errors: [{ type: "unknown_error", details: raw_details }]
+      errors: [{ type: Update::Failure::UNKNOWN_FAILURE_TYPE, details: raw_details }]
     }
   end
 
@@ -38,7 +38,8 @@ describe Update::ResultSummary, :integration do
     create(
       :update_failure,
       run: run,
-      klass: "unknown_error",
+      error_type: Update::Failure::UNKNOWN_FAILURE_TYPE,
+      klass: Update::Failure::UNKNOWN_ERROR_KLASS,
       message: "Updater failed",
       backtrace: "trace",
       raw_details: raw_details
@@ -49,10 +50,11 @@ describe Update::ResultSummary, :integration do
     expect(summary).to eq(expected_summary)
   end
 
-  it "falls back to the failure message without raw details" do
+  it "returns structured error details when raw details are unavailable" do
     run.failures.sole.update!(raw_details: nil)
+    details = JSON.pretty_generate(error_class: Update::Failure::UNKNOWN_ERROR_KLASS, error_message: "Updater failed")
 
-    expect(summary[:errors]).to contain_exactly(type: "unknown_error", details: "Updater failed")
+    expect(summary[:errors]).to contain_exactly(type: Update::Failure::UNKNOWN_FAILURE_TYPE, details: details)
   end
 
   it "returns stable empty collections" do

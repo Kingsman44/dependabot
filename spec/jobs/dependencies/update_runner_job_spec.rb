@@ -72,20 +72,16 @@ describe Dependencies::UpdateRunnerJob, :integration, type: :job do
   end
 
   context "with custom result output" do
-    let(:summary) { { status: "success", merge_requests: [], warnings: [], errors: [] } }
-
     before do
-      allow(Update::ResultSummary).to receive(:call).and_return(summary)
-      allow(Update::ResultTable).to receive(:call).with(summary: summary).and_return("Results:\nNo changes.")
+      allow(Update::ResultTable).to receive(:call).and_return("Results:\nNo changes.")
     end
 
     it "builds output from the finalized run" do
       perform_update
 
-      expect(Update::ResultSummary).to have_received(:call).with(
-        run: have_attributes(status: "success", finished_at: be_present)
+      expect(Update::ResultTable).to have_received(:call).with(
+        have_attributes(status: "success", finished_at: be_present)
       )
-      expect(Update::ResultTable).to have_received(:call).with(summary: summary)
       messages = update_job.runs.last.log_entries.pluck(:message)
       messages.concat(Current.update_logs.pluck(:message))
       expect(messages).to include(a_string_including("Results:"))
@@ -99,7 +95,7 @@ describe Dependencies::UpdateRunnerJob, :integration, type: :job do
 
       perform_update
 
-      expect(Update::ResultSummary).to have_received(:call).with(run: be_warning)
+      expect(Update::ResultTable).to have_received(:call).with(be_warning)
     end
 
     it "builds output for failed runs" do
@@ -107,11 +103,11 @@ describe Dependencies::UpdateRunnerJob, :integration, type: :job do
 
       job.perform_now(update_job.id)
 
-      expect(Update::ResultSummary).to have_received(:call).with(run: be_failed)
+      expect(Update::ResultTable).to have_received(:call).with(be_failed)
     end
 
     it "keeps result rendering failures nonfatal" do
-      allow(Update::ResultSummary).to receive(:call).and_raise(ArgumentError, "summary failed")
+      allow(Update::ResultTable).to receive(:call).and_raise(ArgumentError, "table failed")
 
       expect { perform_update }.not_to raise_error
       expect(update_job.runs.last.reload).to be_success
@@ -133,6 +129,7 @@ describe Dependencies::UpdateRunnerJob, :integration, type: :job do
       expect(update_run.failures.pluck(:klass)).to include(
         RuntimeError.name, Dependencies::UpdateRunnerJob::UnknownUpdaterFailure.name
       )
+      expect(update_run.failures.pluck(:error_type)).to all(eq(Update::Failure::UNKNOWN_FAILURE_TYPE))
     end
   end
 
@@ -147,7 +144,10 @@ describe Dependencies::UpdateRunnerJob, :integration, type: :job do
       update_run = update_job.runs.order(:created_at).last
       expect(update_run).to be_failed
       expect(update_run.job_token).to be_nil
-      expect(update_run.failures.last.klass).to eq(Dependencies::UpdateRunnerJob::UnknownUpdaterFailure.name)
+      expect(update_run.failures.last).to have_attributes(
+        error_type: Update::Failure::UNKNOWN_FAILURE_TYPE,
+        klass: Dependencies::UpdateRunnerJob::UnknownUpdaterFailure.name
+      )
     end
   end
 end

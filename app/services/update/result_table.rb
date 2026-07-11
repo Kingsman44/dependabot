@@ -7,9 +7,9 @@ module Update
     WARNING_FIELDS = %i[type title description].freeze
     ERROR_FIELDS = %i[type details].freeze
 
-    # @param [Hash] summary
-    def initialize(summary:)
-      @summary = summary
+    # @param [Update::Run] run
+    def initialize(run)
+      @summary = ResultSummary.call(run: run)
     end
 
     # @return [String]

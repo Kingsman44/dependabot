@@ -48,7 +48,7 @@ module Dependencies
       run_update
     rescue StandardError => e
       log_error(e)
-      update_run&.record_failure!(error_details: e)
+      update_run&.record_failure!(Update::Failure::UNKNOWN_FAILURE_TYPE, error_details: e)
     ensure
       raise UnknownUpdaterFailure, "Update run not found for job_id: #{job_id}" unless update_run
 
@@ -128,6 +128,7 @@ module Dependencies
       return update_run.finalize! if updater_finished
 
       update_run.record_failure!(
+        Update::Failure::UNKNOWN_FAILURE_TYPE,
         error_details: UnknownUpdaterFailure.new("Updater did not mark run as finished")
       )
       update_run.finalize!
@@ -135,8 +136,7 @@ module Dependencies
 
     # Render failures must not retry a dependency update that already completed.
     def log_update_results
-      summary = Update::ResultSummary.call(run: update_run)
-      log(:info, Update::ResultTable.call(summary: summary))
+      log(:info, Update::ResultTable.call(update_run))
     rescue ActiveRecord::ActiveRecordError, ArgumentError, KeyError => e
       log_error(e, message_prefix: "Failed to render update run results")
     end

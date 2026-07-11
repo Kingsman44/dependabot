@@ -18,6 +18,10 @@ module Update
   # @!attribute run
   #   @return [Update::Run]
   class Failure < ApplicationRecord
+    UNKNOWN_FAILURE_TYPE = "unknown_error"
+    UNKNOWN_ERROR_KLASS = "UnknownError"
+    UNKNOWN_ERROR_MESSAGE = "An unknown error occurred"
+
     belongs_to :run, foreign_key: :update_run_id, inverse_of: :failures
   end
 end

@@ -2,6 +2,8 @@
 
 module Update
   class ResultSummary < ApplicationService
+    MAX_CELL_LENGTH = 120
+
     ACTION_ORDER = {
       MergeRequestResult::CREATED => 0,
       MergeRequestResult::UPDATED => 1,
@@ -54,8 +56,17 @@ module Update
 
     def error_rows
       run.failures.order(:created_at, :id).map do |failure|
-        { type: failure.klass, details: failure.raw_details || failure.message }
+        { type: failure.error_type, details: error_details(failure) }
       end
+    end
+
+    def error_details(failure)
+      return failure.raw_details if failure.raw_details.present? && failure.klass == Failure::UNKNOWN_ERROR_KLASS
+
+      JSON.pretty_generate({
+        error_class: failure.klass,
+        error_message: failure.message.squish.truncate(MAX_CELL_LENGTH)
+      })
     end
   end
 end

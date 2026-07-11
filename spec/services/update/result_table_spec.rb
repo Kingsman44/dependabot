@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
 describe Update::ResultTable do
-  subject(:result_table) { described_class.call(summary: summary) }
+  subject(:result_table) { described_class.call(run) }
 
-  let(:errors) { [{ type: "unknown_error", details: "Updater failed" }] }
+  let(:run) { instance_double(Update::Run) }
   let(:summary) do
     {
       status: "failed",
@@ -11,6 +11,10 @@ describe Update::ResultTable do
       warnings: [{ type: "deprecated", title: "Deprecated", description: "Use another dependency" }],
       errors: [{ type: "unknown_error", details: "Updater failed" }]
     }
+  end
+
+  before do
+    allow(Update::ResultSummary).to receive(:call).with(run: run).and_return(summary)
   end
 
   it "renders each nonempty result section" do
@@ -29,9 +33,9 @@ describe Update::ResultTable do
   end
 
   it "renders an explicit no-op result" do
-    summary = { status: "success", merge_requests: [], warnings: [], errors: [] }
+    summary.replace(status: "success", merge_requests: [], warnings: [], errors: [])
 
-    expect(described_class.call(summary: summary)).to eq("Results: No changes, warnings, or errors.")
+    expect(described_class.call(run)).to eq("Results: No changes, warnings, or errors.")
   end
 
   context "with expanded error details" do
