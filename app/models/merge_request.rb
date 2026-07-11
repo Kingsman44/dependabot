@@ -14,7 +14,11 @@
 #   @return [DateTime]
 # @!attribute updated_at
 #   @return [DateTime]
+# @!attribute dependency_changes
+#   @return [Array<Hash>]
 # @!attribute dependency_file_dir
+#   @return [String]
+# @!attribute dependency_group_name
 #   @return [String]
 # @!attribute directory
 #   @return [String]
@@ -40,6 +44,8 @@
 #   @return [String]
 # @!attribute update_from
 #   @return [String]
+# @!attribute update_job_id
+#   @return [Integer]
 # @!attribute update_to
 #   @return [String]
 # @!attribute vulnerability_severities

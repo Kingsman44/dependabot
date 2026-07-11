@@ -5,6 +5,10 @@ module Update
   #
   # @!attribute id
   #   @return [Integer]
+  # @!attribute created_at
+  #   @return [DateTime]
+  # @!attribute updated_at
+  #   @return [DateTime]
   # @!attribute warn_type
   #   @return [String]
   # @!attribute warn_title

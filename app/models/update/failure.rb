@@ -15,6 +15,10 @@ module Update
   #   @return [String]
   # @!attribute message
   #   @return [String]
+  # @!attribute raw_details
+  #   @return [String]
+  # @!attribute update_run_id
+  #   @return [Integer]
   # @!attribute run
   #   @return [Update::Run]
   class Failure < ApplicationRecord

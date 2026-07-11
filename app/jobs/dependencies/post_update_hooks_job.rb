@@ -4,11 +4,7 @@ module Dependencies
   class PostUpdateHooksJob < ApplicationJob
     self.good_job_labels = ["post_update_hooks"]
 
-    SERVICES = [
-      Update::PostUpdate::VulnerabilityIssueCreation,
-      Update::PostUpdate::ObsoleteVulnerabilityIssueCleanup,
-      Update::PostUpdate::ObsoleteMrCleanup
-    ].freeze
+    SERVICES = [Update::PostUpdate::ObsoleteVulnerabilityIssueCleanup].freeze
 
     queue_as :default
 

@@ -3,6 +3,8 @@
 #MISE description="Restore postgresql database from pg_dump file"
 #USAGE flag "-h --host <host>" help="Database host" default="localhost"
 #USAGE flag "-U --user <user>" help="Database user" default="postgres"
+#USAGE flag "-P --password <password>" help="Database password" default="default"
+#USAGE flag "-d --database <database>" help="Database name" default="dependabot_gitlab"
 #USAGE flag "-p --port <port>" help="Database port" default="5432"
 #USAGE flag "-i --input <input>" help="Input directory containing dump files" default="tmp/db_dump"
 
@@ -10,14 +12,12 @@ set -e
 
 source "${MISE_PROJECT_ROOT}/.mise/tasks/utils.sh"
 
-export PGPASSWORD="${DB_PASSWORD:-default}"
-
 host="${usage_host}"
 user="${usage_user}"
+password="${usage_password}"
+database="${usage_database}"
 port="${usage_port}"
 input_dir="${usage_input}"
-
-dump_file="${input_dir}/db.dump"
 
 if ! pg_isready -h "${host}" -p "${port}" -q; then
   error "PostgreSQL is not running on ${host}:${port}"
@@ -27,15 +27,18 @@ if ! pg_isready -h "${host}" -p "${port}" -q; then
   exit 1
 fi
 
-if [ ! -f "${dump_file}" ]; then
-  error "Dump file not found: ${dump_file}"
+if [ ! -d "${input_dir}" ]; then
+  error "Dump file not found: ${input_dir}"
   exit 1
 fi
 
-title "Restoring database from '${dump_file}'"
-info "Host: ${host}:${port}"
-info "User: ${user}"
-
-pg_restore -h "${host}" -p "${port}" -U "${user}" -d postgres --clean --if-exists --create --no-owner -v "${dump_file}"
-
-success "Database restored from '${dump_file}'"
+title "Restoring database from '${input_dir}'"
+pg_restore \
+  --dbname="postgresql://${user}:${password}@${host}:${port}/${database}" \
+  --format=directory \
+  --no-owner \
+  --no-privileges \
+  --verbose \
+  --clean \
+  "$input_dir"
+success "Database restored from '${input_dir}'"

@@ -12,6 +12,8 @@
 #   @return [DateTime]
 # @!attribute forked_from_id
 #   @return [Integer]
+# @!attribute forked_from_name
+#   @return [String]
 # @!attribute gitlab_access_token
 #   @return [String]
 # @!attribute last_run_status
@@ -86,13 +88,11 @@ class Project < ApplicationRecord
   #
   # @param [String] package_ecosystem
   # @param [String] directory
-  # @param [String] package
   # @return [Array<VulnerabilityIssue>]
-  def open_vulnerability_issues(package_ecosystem:, directory:, package:)
+  def open_vulnerability_issues(package_ecosystem:, directory:)
     vulnerability_issues
       .where(
         directory: directory,
-        package: package,
         package_ecosystem: package_ecosystem,
         status: "opened"
       )
