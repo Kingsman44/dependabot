@@ -1,6 +1,18 @@
 # frozen_string_literal: true
 
 module Update
+  # Merge request result for an update run
+  #
+  # @!attribute action
+  #   @return [String]
+  # @!attribute merge_request_id
+  #   @return [Integer]
+  # @!attribute update_run_id
+  #   @return [Integer]
+  # @!attribute run
+  #   @return [Update::Run]
+  # @!attribute merge_request
+  #   @return [MergeRequest]
   class MergeRequestResult < ApplicationRecord
     UNKNOWN = "unknown"
     CREATED = "created"

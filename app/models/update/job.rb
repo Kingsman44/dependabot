@@ -19,8 +19,16 @@ module Update
   #   @return [String]
   # @!attribute enabled
   #   @return [Boolean]
+  # @!attribute last_scheduled_at
+  #   @return [DateTime]
+  # @!attribute name
+  #   @return [String]
+  # @!attribute next_run_at
+  #   @return [DateTime]
   # @!attribute package_ecosystem
   #   @return [String]
+  # @!attribute project_id
+  #   @return [Integer]
   # @!attribute project
   #   @return [Project]
   # @!attribute runs

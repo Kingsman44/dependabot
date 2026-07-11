@@ -3,6 +3,7 @@
 #MISE description="Dump postgresql database using pg_dump"
 #USAGE flag "-h --host <host>" help="Database host" default="localhost"
 #USAGE flag "-U --user <user>" help="Database user"
+#USAGE flag "-P --password <password>" help="Database password"
 #USAGE flag "-d --database <database>" help="Database name" default="dependabot_gitlab"
 #USAGE flag "-p --port <port>" help="Database port" default="5432"
 #USAGE flag "-o --output <output>" help="Output directory for dump files" default="tmp/db_dump"
@@ -13,12 +14,12 @@ source "${MISE_PROJECT_ROOT}/.mise/tasks/utils.sh"
 
 host="${usage_host}"
 user="${usage_user}"
+password="${usage_password}"
 database="${usage_database}"
 port="${usage_port}"
 output_dir="${usage_output}"
 
 mkdir -p "${output_dir}"
-dump_file="${output_dir}/db.dump"
 
 if ! pg_isready -h "${host}" -p "${port}" -q; then
   error "PostgreSQL is not running on ${host}:${port}"
@@ -28,11 +29,16 @@ if ! pg_isready -h "${host}" -p "${port}" -q; then
   exit 1
 fi
 
+# Create dump with progress logging
 title "Dumping database '${database}'"
-info "Host: ${host}:${port}"
-info "User: ${user}"
-info "Output: ${dump_file}"
+pg_dump \
+  --dbname="postgresql://${user}:${password}@${host}:${port}/${database}" \
+  --file="${output_dir}" \
+  --format=directory \
+  --schema=public \
+  --no-owner \
+  --no-privileges \
+  --no-subscriptions \
+  --verbose
 
-pg_dump -h "${host}" -p "${port}" -U "${user}" -d "${database}" -Fc -v -f "${dump_file}"
-
-success "Database dumped to '${dump_file}'"
+success "Database dumped to '${output_dir}'"

@@ -5,22 +5,42 @@ module Update
   #
   # @!attribute id
   #   @return [Integer]
+  # @!attribute base_commit_sha
+  #   @return [String]
+  # @!attribute cooldown_meta
+  #   @return [Hash]
   # @!attribute created_at
   #   @return [DateTime]
   # @!attribute updated_at
   #   @return [DateTime]
+  # @!attribute dependency_group_to_refresh
+  #   @return [String]
+  # @!attribute dependency_names
+  #   @return [Array<String>]
+  # @!attribute ecosystem_meta
+  #   @return [Hash]
+  # @!attribute ecosystem_versions
+  #   @return [Hash]
   # @!attribute finished_at
   #   @return [DateTime]
+  # @!attribute ignore_rules
+  #   @return [Boolean]
+  # @!attribute job_token
+  #   @return [String]
   # @!attribute status
   #   @return [String]
   # @!attribute name
   #   @return [String]
   # @!attribute merge_request_budget
   #   @return [Integer]
+  # @!attribute security_updates_only
+  #   @return [Boolean]
   # @!attribute update_job_id
   #   @return [Integer]
   # @!attribute target_merge_request_id
   #   @return [Integer]
+  # @!attribute updater_finished
+  #   @return [Boolean]
   # @!attribute job
   #   @return [Update::Job]
   # @!attribute log_entries
