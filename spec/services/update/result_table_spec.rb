@@ -3,6 +3,7 @@
 describe Update::ResultTable do
   subject(:result_table) { described_class.call(summary: summary) }
 
+  let(:errors) { [{ type: "unknown_error", details: "Updater failed" }] }
   let(:summary) do
     {
       status: "failed",
@@ -33,12 +34,47 @@ describe Update::ResultTable do
     expect(described_class.call(summary: summary)).to eq("Results: No changes, warnings, or errors.")
   end
 
-  it "normalizes and truncates display cells" do
-    long_text = "x" * 150
-    expected_text = "x" * 111
-    summary[:errors] = [{ type: "unknown_error", details: "first\n#{long_text}" }]
+  context "with expanded error details" do
+    let(:summary) do
+      {
+        status: "failed",
+        merge_requests: [],
+        warnings: [],
+        errors: [{
+          type: "unknown_error",
+          details: JSON.pretty_generate({
+            dependencies: [{ name: "rails", version: "7.0.0" }],
+            explanation: { conflicting: true }
+          })
+        }]
+      }
+    end
 
-    expect(result_table).to include("first #{expected_text}...")
-    expect(result_table).not_to include("first\n")
+    let(:expected_results) do
+      <<~TEXT
+        Results:
+        +------------------------------------------+
+        |                  Errors                  |
+        +---------------+--------------------------+
+        | Type          | Details                  |
+        +---------------+--------------------------+
+        | unknown_error | {                        |
+        |               |   "dependencies": [      |
+        |               |     {                    |
+        |               |       "name": "rails",   |
+        |               |       "version": "7.0.0" |
+        |               |     }                    |
+        |               |   ],                     |
+        |               |   "explanation": {       |
+        |               |     "conflicting": true  |
+        |               |   }                      |
+        |               | }                        |
+        +---------------+--------------------------+
+      TEXT
+    end
+
+    it "includes expanded error details" do
+      expect(result_table).to eq(expected_results.strip)
+    end
   end
 end

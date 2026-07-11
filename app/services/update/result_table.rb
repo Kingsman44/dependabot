@@ -56,14 +56,18 @@ module Update
     end
 
     def result_row(row, fields)
-      fields.map { |field| cell(row.fetch(field)) }
+      fields.map { |field| cell(row.fetch(field), truncate: field != :details) }
     end
 
     def change_details(row)
       "#{row.fetch(:dependency)} ( from #{row.fetch(:from)} to #{row.fetch(:to)} )"
     end
 
-    def cell(value)
+    # :reek:ControlParameter
+
+    def cell(value, truncate: true)
+      return value unless truncate
+
       value.to_s.squish.truncate(MAX_CELL_LENGTH)
     end
   end
