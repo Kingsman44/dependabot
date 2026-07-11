@@ -23,7 +23,10 @@ describe Update::Callbacks::RecordError, :integration, type: :job do
     allow(Vulnerabilities::IssueCreationJob).to receive(:perform_later).and_raise(StandardError, "boom")
 
     expect { call_callback }.not_to raise_error
-    expect(run.reload.failures.first.klass).to eq("security_update_not_possible")
+    expect(run.reload.failures.first).to have_attributes(
+      error_type: "security_update_not_possible",
+      klass: Update::Failure::UNKNOWN_ERROR_KLASS
+    )
   end
 
   context "with a non-security-update error" do

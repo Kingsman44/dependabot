@@ -11,7 +11,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_07_11_082549) do
+ActiveRecord::Schema[8.1].define(version: 2026_07_11_160804) do
   create_table "configurations", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.boolean "forked", default: false, null: false
@@ -93,6 +93,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_11_082549) do
   create_table "update_failures", force: :cascade do |t|
     t.text "backtrace"
     t.datetime "created_at", null: false
+    t.string "error_type"
     t.string "klass"
     t.text "message"
     t.string "raw_details"

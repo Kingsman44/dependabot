@@ -18,7 +18,7 @@ describe "Update::Callbacks::MarkAsProcessed", :integration, type: :job do
   end
 
   it "leaves status finalization to update runner job" do
-    run.record_failure!(error_details: { klass: "error", message: "failure", backtrace: "" })
+    run.record_failure!("error", error_details: { klass: "StandardError", message: "failure", backtrace: "" })
 
     call_callback
 

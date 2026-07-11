@@ -13,7 +13,8 @@ describe "updater persistence callbacks", :integration do
       call_callback
 
       expect(run.reload.failures.first).to have_attributes(
-        klass: "git_dependency_file_not_found",
+        error_type: "git_dependency_file_not_found",
+        klass: Update::Failure::UNKNOWN_ERROR_KLASS,
         raw_details: JSON.pretty_generate(message: "missing")
       )
     end

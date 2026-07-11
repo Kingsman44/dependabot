@@ -66,7 +66,8 @@ describe Update::Run, :integration do
       failure = run.reload.failures.first
 
       expect(failure).to have_attributes(
-        klass: "git_dependency_file_not_found",
+        error_type: "git_dependency_file_not_found",
+        klass: Update::Failure::UNKNOWN_ERROR_KLASS,
         message: "missing",
         raw_details: JSON.pretty_generate(message: "missing")
       )
@@ -93,19 +94,24 @@ describe Update::Run, :integration do
     end
 
     it "records standard error failures", :aggregate_failures do
-      run.record_failure!(error_details: Container::Failure.new("updater crashed"))
+      run.record_failure!("container_failure", error_details: Container::Failure.new("updater crashed"))
       failure = run.reload.failures.last
 
       expect(run).to be_running
       expect(failure).to have_attributes(
-        klass: Container::Failure.name, message: "updater crashed", backtrace: "", raw_details: nil
+        error_type: "container_failure",
+        klass: Container::Failure.name,
+        message: "updater crashed",
+        backtrace: "",
+        raw_details: nil
       )
     end
   end
 
   def record_callback_data
     run.record_failure!(
-      error_details: { klass: "git_dependency_file_not_found", message: "missing", backtrace: "" },
+      "git_dependency_file_not_found",
+      error_details: { klass: Update::Failure::UNKNOWN_ERROR_KLASS, message: "missing", backtrace: "" },
       raw_details: JSON.pretty_generate(message: "missing")
     )
     run.record_warning!(warn_type: "deprecated", warn_title: "Deprecated", warn_description: "Use another")

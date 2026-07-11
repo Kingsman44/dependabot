@@ -9,7 +9,7 @@ module Update
         details = error_details
         raw_details_json = raw_details.empty? ? nil : JSON.pretty_generate(raw_details)
 
-        run.record_failure!(error_details: details, raw_details: raw_details_json)
+        run.record_failure!(error_type, error_details: details, raw_details: raw_details_json)
         enqueue_vulnerability_issue_creation(raw_details) if security_update_not_possible?
       end
 
@@ -37,8 +37,8 @@ module Update
 
       def error_details
         {
-          klass: error_type || raw_details[:error_class].presence || "UnknownError",
-          message: raw_details[:error_message].presence || "An unknown error occurred",
+          klass: raw_details[:error_class].presence || Failure::UNKNOWN_ERROR_KLASS,
+          message: raw_details[:error_message].presence || Failure::UNKNOWN_ERROR_MESSAGE,
           backtrace: raw_details[:error_backtrace].presence || ""
         }
       end

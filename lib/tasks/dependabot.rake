@@ -7,7 +7,7 @@ namespace :dependabot do
 
     CertWrapper.call
   rescue StandardError => e
-    update_run.record_failure!(error_type: "certificate_setup_failure", error_details: e)
+    update_run.record_failure!("certificate_setup_failure", error_details: e)
     exit(1)
   end
 
@@ -17,7 +17,7 @@ namespace :dependabot do
 
     Dependabot::Job::Creator.call
   rescue StandardError => e
-    update_run.record_failure!(error_type: "job_json_creation_failure", error_details: e)
+    update_run.record_failure!("job_json_creation_failure", error_details: e)
     exit(1)
   end
 

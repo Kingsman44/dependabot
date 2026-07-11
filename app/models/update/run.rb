@@ -152,11 +152,11 @@ module Update
     # @param [Hash, StandardError] error_details
     # @param [String] raw_details
     # @return [Update::Failure]
-    def record_failure!(error_details:, raw_details: nil)
+    def record_failure!(error_type, error_details:, raw_details: nil)
       details = error_details.is_a?(StandardError) ? failure_details(error_details) : error_details
 
       failures
-        .build(**details, raw_details: raw_details)
+        .build(**details, raw_details: raw_details, error_type: error_type)
         .tap { |failure| persist_record!(failure) }
     end
 
