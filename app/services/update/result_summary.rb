@@ -54,7 +54,7 @@ module Update
 
     def error_rows
       run.failures.order(:created_at, :id).map do |failure|
-        { type: failure.klass, message: failure.message }
+        { type: failure.klass, details: failure.raw_details || failure.message }
       end
     end
   end

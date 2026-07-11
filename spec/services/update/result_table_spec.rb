@@ -8,13 +8,13 @@ describe Update::ResultTable do
       status: "failed",
       merge_requests: [{ action: "created", dependency: "rails", from: "7.0.0", to: "7.1.0" }],
       warnings: [{ type: "deprecated", title: "Deprecated", description: "Use another dependency" }],
-      errors: [{ type: "unknown_error", message: "Updater failed" }]
+      errors: [{ type: "unknown_error", details: "Updater failed" }]
     }
   end
 
   it "renders each nonempty result section" do
     expect(result_table).to include(
-      "Results:", "Changes to Dependabot Merge Requests", "created", "Warnings", "Errors"
+      "Results:", "Changes to Dependabot Merge Requests", "created", "Warnings", "Errors", "Details"
     )
     expect(result_table).to include("rails ( from 7.0.0 to 7.1.0 )", "Updater failed")
   end
@@ -36,7 +36,7 @@ describe Update::ResultTable do
   it "normalizes and truncates display cells" do
     long_text = "x" * 150
     expected_text = "x" * 111
-    summary[:errors] = [{ type: "unknown_error", message: "first\n#{long_text}" }]
+    summary[:errors] = [{ type: "unknown_error", details: "first\n#{long_text}" }]
 
     expect(result_table).to include("first #{expected_text}...")
     expect(result_table).not_to include("first\n")

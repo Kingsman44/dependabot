@@ -63,7 +63,13 @@ describe Update::Run, :integration do
     before { record_callback_data }
 
     it "records failures and warnings", :aggregate_failures do
-      expect(run.reload.failures.first.klass).to eq("git_dependency_file_not_found")
+      failure = run.reload.failures.first
+
+      expect(failure).to have_attributes(
+        klass: "git_dependency_file_not_found",
+        message: "missing",
+        raw_details: JSON.pretty_generate(message: "missing")
+      )
       expect(run.warnings.first.warn_type).to eq("deprecated")
     end
 
@@ -87,16 +93,21 @@ describe Update::Run, :integration do
     end
 
     it "records standard error failures", :aggregate_failures do
-      run.record_failure!(error_type: "container_crash", error_details: Container::Failure.new("updater crashed"))
+      run.record_failure!(error_details: Container::Failure.new("updater crashed"))
+      failure = run.reload.failures.last
 
-      expect(run.reload).to be_running
-      expect(run.failures.last.klass).to eq("container_crash")
-      expect(run.failures.last.message).to include("updater crashed")
+      expect(run).to be_running
+      expect(failure).to have_attributes(
+        klass: Container::Failure.name, message: "updater crashed", backtrace: "", raw_details: nil
+      )
     end
   end
 
   def record_callback_data
-    run.record_failure!(error_type: "git_dependency_file_not_found", error_details: { "message" => "missing" })
+    run.record_failure!(
+      error_details: { klass: "git_dependency_file_not_found", message: "missing", backtrace: "" },
+      raw_details: JSON.pretty_generate(message: "missing")
+    )
     run.record_warning!(warn_type: "deprecated", warn_title: "Deprecated", warn_description: "Use another")
     run.record_ecosystem_versions!({ "package-manager" => "bundler" })
     run.record_ecosystem_meta!({ "manager" => "bundler" })

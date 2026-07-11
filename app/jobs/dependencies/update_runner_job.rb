@@ -48,7 +48,7 @@ module Dependencies
       run_update
     rescue StandardError => e
       log_error(e)
-      update_run&.record_failure!(error_type: "orchestration_failure", error_details: e)
+      update_run&.record_failure!(error_details: e)
     ensure
       raise UnknownUpdaterFailure, "Update run not found for job_id: #{job_id}" unless update_run
 
@@ -128,7 +128,6 @@ module Dependencies
       return update_run.finalize! if updater_finished
 
       update_run.record_failure!(
-        error_type: "unknown_updater_failures",
         error_details: UnknownUpdaterFailure.new("Updater did not mark run as finished")
       )
       update_run.finalize!

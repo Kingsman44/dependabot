@@ -142,18 +142,20 @@ describe "Internal update jobs", :integration, type: :request do
       [
         {
           type: "update_failure",
-          message: "boom"
+          details: "boom"
         },
         {
           type: "unknown_error",
-          message: "bad"
+          details: "bad"
         }
       ]
     end
 
     before do
-      errors.each do |err|
-        run.record_failure!(error_type: err[:type], error_details: StandardError.new(err[:message]))
+      errors.each do |error|
+        run.record_failure!(
+          error_details: { klass: error[:type], message: error[:details], backtrace: "" }
+        )
       end
 
       run.record_pull_request!(merge_request, action: "created")
@@ -213,7 +215,10 @@ describe "Internal update jobs", :integration, type: :request do
     }
 
     schema_validated_post("record_update_job_error", payload)
-    expect(run.reload.failures.first.klass).to eq("git_dependency_file_not_found")
+    expect(run.reload.failures.first).to have_attributes(
+      klass: "git_dependency_file_not_found",
+      raw_details: JSON.pretty_generate(message: "missing")
+    )
   end
 
   it "persists unknown error callbacks" do

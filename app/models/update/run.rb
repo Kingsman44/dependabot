@@ -130,12 +130,13 @@ module Update
 
     # @param [String] error_type
     # @param [Hash, StandardError] error_details
+    # @param [String] raw_details
     # @return [Update::Failure]
-    def record_failure!(error_type:, error_details:)
+    def record_failure!(error_details:, raw_details: nil)
       details = error_details.is_a?(StandardError) ? failure_details(error_details) : error_details
 
       failures
-        .build(klass: error_type, message: details[:error_message], backtrace: details[:error_backtrace])
+        .build(**details, raw_details: raw_details)
         .tap { |failure| persist_record!(failure) }
     end
 
@@ -193,9 +194,9 @@ module Update
 
     def failure_details(error)
       {
-        error_class: error.class.name,
-        error_message: error.message,
-        error_backtrace: error.backtrace&.join("\n") || ""
+        klass: error.class.name,
+        message: error.message,
+        backtrace: error.backtrace&.join("\n") || ""
       }
     end
   end

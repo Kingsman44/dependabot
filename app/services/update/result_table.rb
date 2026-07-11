@@ -5,7 +5,7 @@ module Update
     MAX_CELL_LENGTH = 120
     NO_RESULTS = "No changes, warnings, or errors."
     WARNING_FIELDS = %i[type title description].freeze
-    ERROR_FIELDS = %i[type message].freeze
+    ERROR_FIELDS = %i[type details].freeze
 
     # @param [Hash] summary
     def initialize(summary:)
@@ -38,7 +38,7 @@ module Update
 
     def error_table
       rows = result_rows(summary.fetch(:errors), ERROR_FIELDS)
-      build_table(title: "Errors", headings: %w[Type Message], rows: rows)
+      build_table(title: "Errors", headings: %w[Type Details], rows: rows)
     end
 
     def build_table(title:, rows:, headings: nil)
