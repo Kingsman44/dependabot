@@ -130,7 +130,9 @@ describe Dependencies::UpdateRunnerJob, :integration, type: :job do
       update_run = update_job.runs.last.reload
       expect(update_run).to be_failed
       expect(update_run.finished_at).to be_present
-      expect(update_run.failures.pluck(:klass)).to include("orchestration_failure", "unknown_updater_failures")
+      expect(update_run.failures.pluck(:klass)).to include(
+        RuntimeError.name, Dependencies::UpdateRunnerJob::UnknownUpdaterFailure.name
+      )
     end
   end
 
@@ -145,7 +147,7 @@ describe Dependencies::UpdateRunnerJob, :integration, type: :job do
       update_run = update_job.runs.order(:created_at).last
       expect(update_run).to be_failed
       expect(update_run.job_token).to be_nil
-      expect(update_run.failures.last.klass).to eq("unknown_updater_failures")
+      expect(update_run.failures.last.klass).to eq(Dependencies::UpdateRunnerJob::UnknownUpdaterFailure.name)
     end
   end
 end

@@ -11,7 +11,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_07_10_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_07_11_082549) do
   create_table "configurations", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.boolean "forked", default: false, null: false
@@ -95,6 +95,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_10_150000) do
     t.datetime "created_at", null: false
     t.string "klass"
     t.text "message"
+    t.string "raw_details"
     t.integer "update_run_id", null: false
     t.datetime "updated_at", null: false
     t.index ["update_run_id"], name: "index_update_failures_on_update_run_id"

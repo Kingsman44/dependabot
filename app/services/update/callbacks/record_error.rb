@@ -7,8 +7,10 @@ module Update
 
       def call
         details = error_details
-        run.record_failure!(error_type: error_type, error_details: details)
-        enqueue_vulnerability_issue_creation(details) if security_update_not_possible?
+        raw_details_json = raw_details.empty? ? nil : JSON.pretty_generate(raw_details)
+
+        run.record_failure!(error_details: details, raw_details: raw_details_json)
+        enqueue_vulnerability_issue_creation(raw_details) if security_update_not_possible?
       end
 
       private
@@ -16,7 +18,11 @@ module Update
       attr_reader :run, :payload
 
       def error_type
-        payload.fetch("error_type")
+        @error_type ||= payload.fetch("error_type")
+      end
+
+      def raw_details
+        @raw_details ||= (payload.fetch("error_details").presence || {}).deep_symbolize_keys
       end
 
       def security_update_not_possible?
@@ -30,13 +36,11 @@ module Update
       end
 
       def error_details
-        details = (payload.fetch("error_details").presence || {}).deep_symbolize_keys
-
-        details[:error_class] = "UnknownError" if details[:error_class].blank?
-        details[:error_message] = "An unknown error occurred" if details[:error_message].blank?
-        details[:error_backtrace] = "" if details[:error_backtrace].blank?
-
-        details
+        {
+          klass: error_type || raw_details[:error_class].presence || "UnknownError",
+          message: raw_details[:error_message].presence || "An unknown error occurred",
+          backtrace: raw_details[:error_backtrace].presence || ""
+        }
       end
     end
   end

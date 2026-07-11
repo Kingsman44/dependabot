@@ -114,6 +114,7 @@ ALWAYS follow the workflow when implementing a new feature or fixing a bug. This
    - Run relevant tests to verify (`bundle exec rspec spec/path/to/file_spec.rb`)
 4. Stage your changes with `git add` once a feature works
 5. Review changes and analyze the need of refactoring
+6. Perform changes in current branch, only use worktrees if explicitly asked to
 
 ## Testing Workflow
 

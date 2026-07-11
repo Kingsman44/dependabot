@@ -13,6 +13,12 @@ describe Update::Callbacks::RecordError, :integration, type: :job do
       .to have_enqueued_job(Vulnerabilities::IssueCreationJob).with(run.id, hash_including(dependency_name: "httparty"))
   end
 
+  it "stores raw error details as formatted JSON" do
+    call_callback
+
+    expect(run.reload.failures.first.raw_details).to eq(JSON.pretty_generate(dependency_name: "httparty"))
+  end
+
   it "keeps recording failures when vulnerability issue enqueue fails", :aggregate_failures do
     allow(Vulnerabilities::IssueCreationJob).to receive(:perform_later).and_raise(StandardError, "boom")
 

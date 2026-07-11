@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+
+#MISE description="Update database schema"
+
+set -e
+
+source "${MISE_PROJECT_ROOT}/.mise/tasks/utils.sh"
+
+info "Updating postgres database schema..."
+bundle exec rails db:prepare
+bundle exec rails db:schema:dump
+success "done!"
+
+info "Updating sqlite database schema..."
+SETTINGS__STANDALONE=true bundle exec rake db:standalone:schema:dump
+success "done!"
