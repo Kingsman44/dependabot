@@ -5,29 +5,13 @@ describe Container::Orchestrator do
 
   let(:run_id) { 123 }
   let(:run) { instance_double(Update::Run, id: run_id, job_token: "job-token", job: update_job) }
-  let(:update_job) do
-    instance_double(
-      Update::Job,
-      project: project,
-      package_ecosystem: package_ecosystem,
-      directory: directory,
-      name: config_name
-    )
-  end
+  let(:update_job) { instance_double(Update::Job, project: project, config_entry: config_entry) }
   let(:project_name) { "test-project" }
-  let(:package_ecosystem) { "bundler" }
   let(:gitlab_access_token) { "glpat-test-token" }
-  let(:directory) { "/" }
-  let(:config_name) { "default" }
   let(:expected_api_url) { "#{AppConfig.internal_api_url}/api/internal" }
 
   let(:configuration) do
-    instance_double(
-      Configuration,
-      allowed_registries: registries,
-      registries: raw_registries,
-      entries: configuration_entries
-    )
+    instance_double(Configuration, allowed_registries: registries, registries: raw_registries)
   end
 
   let(:project) do
@@ -36,7 +20,7 @@ describe Container::Orchestrator do
     )
   end
 
-  let(:configuration_entries) { [{ registries: "*" }] }
+  let(:config_entry) { { registries: "*" } }
   let(:registries) { [] }
   let(:raw_registries) { Registries.new({}) }
 
@@ -103,9 +87,7 @@ describe Container::Orchestrator do
         orchestrate
 
         expect(Credentials).to have_received(:call).with(gitlab_access_token, metadata: false)
-        expect(configuration).to have_received(:entries).with(
-          package_ecosystem: package_ecosystem, directory: directory, name: config_name
-        )
+        expect(update_job).to have_received(:config_entry)
         expect(configuration).to have_received(:allowed_registries).with("*", metadata: false)
         expect(Dependabot::Proxy::Context).to have_received(:call).with(
           credentials: credentials,
@@ -114,7 +96,7 @@ describe Container::Orchestrator do
       end
 
       context "with registry secret env vars" do
-        let(:configuration_entries) { [{ registries: "npm" }, { registries: "docker" }] }
+        let(:config_entry) { { registries: %w[npm docker] } }
         let(:raw_registries) do
           Registries.new({ "npm" => { "type" => "npm_registry", "token" => "${{NPM_TOKEN}}" } })
         end

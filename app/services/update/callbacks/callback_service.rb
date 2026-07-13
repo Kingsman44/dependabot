@@ -12,7 +12,7 @@ module Update
 
       attr_reader :run, :payload
 
-      delegate :project, to: :update_job
+      delegate :project, :config_entry, to: :update_job
 
       # Gitlab client with project local token if configured
       #
@@ -26,17 +26,6 @@ module Update
       # @return [Update::Job]
       def update_job
         run.job
-      end
-
-      # Configuration entry
-      #
-      # @return [Configuration::Entry]
-      def config_entry
-        project.configuration.entry(
-          name: update_job.name,
-          package_ecosystem: update_job.package_ecosystem,
-          directory: update_job.directory
-        )
       end
     end
   end
