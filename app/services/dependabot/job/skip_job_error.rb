@@ -2,6 +2,6 @@
 
 module Dependabot
   module Job
-    class NoApplicableVulnerabilitiesError < StandardError; end
+    class SkipJobError < StandardError; end
   end
 end
