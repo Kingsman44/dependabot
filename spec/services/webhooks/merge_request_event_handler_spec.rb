@@ -194,5 +194,50 @@ describe Webhooks::MergeRequestEventHandler, :integration do
 
       expect(gitlab).to have_received(:rebase_merge_request).with(project.name, merge_request.iid)
     end
+
+    context "without project configuration" do
+      before { project.configuration.destroy! }
+
+      it "raises the missing configuration error" do
+        expect { described_class.call(**args) }.to raise_error(Webhooks::HookHandler::MissingConfigError)
+      end
+    end
+
+    context "with an associated job" do
+      let(:config_yaml) do
+        <<~YAML
+          version: 2
+          updates:
+            - package-ecosystem: bundler
+              directory: "/"
+              name: fallback
+              schedule:
+                interval: weekly
+              rebase-strategy:
+                strategy: auto
+                on-approval: true
+            - package-ecosystem: bundler
+              directory: "/"
+              name: job-config
+              schedule:
+                interval: weekly
+              rebase-strategy:
+                strategy: auto
+                on-approval: false
+        YAML
+      end
+
+      before do
+        update_job = project.update_jobs.last
+        update_job.update!(name: "job-config")
+        merge_request.update!(job: update_job, config_name: "job-config")
+      end
+
+      it "uses the associated job entry" do
+        described_class.call(**args)
+
+        expect(gitlab).not_to have_received(:rebase_merge_request)
+      end
+    end
   end
 end

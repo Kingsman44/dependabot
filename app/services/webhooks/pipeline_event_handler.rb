@@ -110,11 +110,28 @@ module Webhooks
     #
     # @return [Boolean]
     def merge_train_enabled?
-      project.configuration
-             .entry(package_ecosystem: mr.package_ecosystem, directory: mr.directory)
-             .dig(:auto_merge, :merge_train)
-    rescue NoMethodError
-      raise(MissingConfigError, "Failed to find config entry for directory: #{mr.directory}")
+      config_entry.dig(:auto_merge, :merge_train)
+    end
+
+    # Config entry for the merge request
+    #
+    # @return [Hash]
+    def config_entry
+      return @config_entry if @config_entry
+
+      job = mr.job
+      @config_entry = job ? job.config_entry : orphaned_mr_config_entry
+    end
+
+    def orphaned_mr_config_entry
+      # Job deletion nullifies the association, so orphaned merge requests still need their stored identity.
+      entry = project.configuration&.entry(
+        package_ecosystem: mr.package_ecosystem,
+        directory: mr.directory
+      )
+      return entry if entry
+
+      raise MissingConfigError, "Failed to find config entry for directory: #{mr.directory}"
     end
 
     # Merge request
