@@ -16,6 +16,13 @@ module Update
             state: "all"
           ).first
         end
+
+        # Mr created by security update run
+        #
+        # @return [Boolean]
+        def security_update_mr?
+          existing_merge_request.title.include?("[Security]")
+        end
       end
     end
   end
