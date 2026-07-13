@@ -104,6 +104,49 @@ describe Mr::UpdateJob, :integration, type: :job do
     )
   end
 
+  context "with associated job configuration" do
+    let(:config_yaml) do
+      <<~YAML
+        version: 2
+        updates:
+          - package-ecosystem: bundler
+            directory: "/"
+            name: job-config
+            schedule:
+              interval: weekly
+            rebase-strategy:
+              strategy: auto
+              with-assignee: dependabot
+          - package-ecosystem: bundler
+            directory: "/"
+            name: mr-config
+            schedule:
+              interval: weekly
+            rebase-strategy:
+              strategy: all
+              with-assignee: dependabot
+      YAML
+    end
+    let(:ecosystem_update) { true }
+
+    before do
+      mr.job.update!(name: "job-config")
+      mr.update!(config_name: "mr-config")
+      perform_job
+    end
+
+    it("uses the job entry instead of the MR identity") { expect_mr_skipped }
+  end
+
+  context "without an associated job" do
+    before do
+      mr.update!(job: nil)
+      perform_job
+    end
+
+    it("falls back to the MR identity") { expect_mr_rebased }
+  end
+
   context "with successfull update", :aggregate_failures do
     before { perform_job }
 

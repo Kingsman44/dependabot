@@ -2,7 +2,7 @@
 
 module Update
   class TargetDependencies < ApplicationService
-    include DependencyNameNormalizer
+    include VulnerabilityEcosystemConcern
 
     def initialize(update_job)
       @update_job = update_job
@@ -43,7 +43,7 @@ module Update
     # @return [Array<String>]
     def target_dependency_names
       dependencies
-        .select { |dependency| vulnerable_dependency?(dependency) && !covered_by_version_update?(dependency) }
+        .select { |dependency| vulnerable_dependency?(dependency) }
         .map { |dependency| dependency.fetch("name") }
         .uniq
     end
@@ -66,49 +66,6 @@ module Update
       vulnerability.advisory(config_entry.fetch(:package_manager)).affects_version?(version)
     rescue StandardError
       true
-    end
-
-    # @param dependency [Hash]
-    # @return [Boolean]
-    def covered_by_version_update?(dependency)
-      allow_rules.any? { |rule| rule_covers_dependency?(rule, dependency) }
-    end
-
-    # @param rule [Hash]
-    # @param dependency [Hash]
-    # @return [Boolean]
-    def rule_covers_dependency?(rule, dependency)
-      return false if Array(rule[:update_types]).any?
-
-      dependency_type_matches?(
-        rule[:dependency_type],
-        dependency
-      ) && dependency_name_matches?(rule[:dependency_name], dependency)
-    end
-
-    # @param rule_type [String, nil]
-    # @param dependency [Hash]
-    # @return [Boolean]
-    def dependency_type_matches?(rule_type, dependency)
-      return true if rule_type.blank? || rule_type == "all"
-      return true if rule_type == dependency_type(dependency)
-
-      false
-    end
-
-    # @param rule_name [String, nil]
-    # @param dependency [Hash]
-    # @return [Boolean]
-    def dependency_name_matches?(rule_name, dependency)
-      return true if rule_name.blank?
-
-      File.fnmatch?(rule_name.downcase, normalized(dependency.fetch("name")), File::FNM_EXTGLOB)
-    end
-
-    # @param dependency [Hash]
-    # @return [String]
-    def dependency_type(dependency)
-      Array(dependency["requirements"]).any? ? "direct" : "indirect"
     end
 
     # @param name [String]

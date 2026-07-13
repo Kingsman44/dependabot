@@ -2,6 +2,8 @@
 
 module Dependabot
   module Job
+    class SkipJobError < StandardError; end
+
     class Creator < ApplicationService
       include StandaloneModeConcern
 
