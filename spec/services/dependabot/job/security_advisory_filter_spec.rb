@@ -18,7 +18,8 @@ RSpec.describe Dependabot::Job::SecurityAdvisoryFilter do
       config_entry: config_entry,
       credentials: credentials,
       directories: directories,
-      dependency_names: requested_dependency_names
+      dependency_names: requested_dependency_names,
+      security_updates_only?: security_updates_only
     )
   end
   let(:project) { instance_double(Project, name: "namespace/project") }
@@ -28,6 +29,7 @@ RSpec.describe Dependabot::Job::SecurityAdvisoryFilter do
   let(:credentials) { [] }
   let(:directories) { ["/"] }
   let(:requested_dependency_names) { [] }
+  let(:security_updates_only) { false }
   let(:repo_contents_path) { "/tmp/dependabot/repo-contents" }
   let(:vulnerabilities) { [rails_vulnerability, rack_vulnerability] }
   let(:rails_vulnerability) { build(:vulnerability, package: "rails", vulnerable_version_range: ["< 2.0.0"]) }
@@ -170,6 +172,31 @@ RSpec.describe Dependabot::Job::SecurityAdvisoryFilter do
       expect(Dependabot::Files::Fetcher).not_to have_received(:call)
       expect(Dependabot::Files::Parser).not_to have_received(:call)
       expect_no_cleanup
+    end
+  end
+
+  context "with standalone mode", :standalone do
+    let(:security_updates_only) { true }
+
+    it "returns advisories applicable to parsed dependencies" do
+      expect(filtered_vulnerabilities).to contain_exactly(rails_vulnerability)
+    end
+
+    context "without an applicable advisory" do
+      let(:dependencies) { [] }
+
+      it "raises the skip-job exception for a security-only run" do
+        expect { filtered_vulnerabilities }
+          .to raise_error(Dependabot::Job::NoApplicableVulnerabilitiesError, /No applicable vulnerabilities/)
+      end
+
+      context "with a version update run" do
+        let(:security_updates_only) { false }
+
+        it "returns an empty result" do
+          expect(filtered_vulnerabilities).to be_empty
+        end
+      end
     end
   end
 

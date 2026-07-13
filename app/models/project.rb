@@ -10,10 +10,6 @@
 #   @return [DateTime]
 # @!attribute updated_at
 #   @return [DateTime]
-# @!attribute forked_from_id
-#   @return [Integer]
-# @!attribute forked_from_name
-#   @return [String]
 # @!attribute gitlab_access_token
 #   @return [String]
 # @!attribute last_run_status

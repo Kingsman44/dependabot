@@ -3,6 +3,7 @@
 module Dependabot
   module Job
     class SecurityAdvisoryFilter < ApplicationService
+      include StandaloneModeConcern
       include ShellCommand
       include DependencyNameNormalizer
 
@@ -24,9 +25,9 @@ module Dependabot
 
         log(:info, "Performing vulnerable dependency lookup")
         fetch_dependencies!
-        vulnerabilities
-          .select { |vulnerability| relevant_vulnerability?(vulnerability) }
-          .tap { |filtered| log(:info, "Found #{filtered.size} relevant security advisories") }
+        filtered_vulnerabilities
+      rescue Dependabot::Job::NoApplicableVulnerabilitiesError => e
+        raise e
       rescue StandardError => e
         log_error(e, message_prefix: "Failed to perform vulnerable dependency lookup, returning all advisories")
         vulnerabilities
@@ -37,6 +38,13 @@ module Dependabot
       attr_reader :context, :vulnerabilities, :repo_contents_path, :dependencies_by_name
 
       delegate :project, :config_entry, :credentials, :directories, to: :context
+
+      # @return [Array<Vulnerability>] filtered vulnerabilities
+      def filtered_vulnerabilities
+        vulnerabilities
+          .select { |vulnerability| relevant_vulnerability?(vulnerability) }
+          .tap { |filtered| log(:info, "Found #{filtered.size} relevant security advisories") }
+      end
 
       # @return [Boolean]
       def skip_dependency_parse?

@@ -17,6 +17,11 @@ module DependencyNameNormalizer
 
   # @return [Boolean]
   def pip_advisory_ecosystem?(ecosystem)
-    Github::Vulnerabilities::Fetcher::PACKAGE_ECOSYSTEMS[ecosystem] == "PIP"
+    advisory_ecosystem(ecosystem) == "PIP"
+  end
+
+  # @return [String, nil]
+  def advisory_ecosystem(ecosystem)
+    Github::Vulnerabilities::Fetcher::PACKAGE_ECOSYSTEMS[ecosystem]
   end
 end

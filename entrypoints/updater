@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+if [[ "${RAILS_ENV:=production}" == "standalone" ]]; then
+  bundle exec rake standalone:create_run
+fi
+
 bundle exec rake dependabot:setup_certificates
 
 # Add millisecond precision for upstream log timestamps

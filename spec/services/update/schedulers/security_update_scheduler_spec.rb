@@ -1,108 +1,79 @@
 # frozen_string_literal: true
 
 describe Update::Schedulers::SecurityUpdateScheduler, type: :service do
-  subject(:schedule_backfill) { described_class.call(update_job: update_job) }
+  subject(:schedule_security_update) { described_class.call(update_job: update_job) }
 
   let(:project) { create(:project) }
   let(:update_job) { project.update_jobs.first }
-  let(:dependencies) { [direct_dependency("rails"), indirect_dependency("rack"), indirect_dependency("sidekiq")] }
+  let(:dependencies) { [{ "name" => "rails", "version" => "1.0.0", "requirements" => [] }] }
+  let(:target_names) { %w[rails rack] }
 
   before do
     ActiveJob::Base.queue_adapter.enqueued_jobs.clear
     update_job.update!(dependencies: dependencies)
-    create_vulnerability("rails")
-    create_vulnerability("rack")
+    allow(Update::TargetDependencies).to receive(:call).with(update_job).and_return(target_names)
   end
 
-  it "enqueues vulnerable indirect dependencies excluded by direct-only allow rules" do
-    update_config(allow: [{ dependency_type: "direct" }])
+  it "enqueues a security-only run for target dependencies" do
+    schedule_security_update
 
-    schedule_backfill
-
-    expect_backfill_enqueued(["rack"])
-  end
-
-  it "ignores non-vulnerable dependencies" do
-    update_config(allow: [{ dependency_type: "direct" }])
-
-    schedule_backfill
-
-    expect(expect_enqueued_args).not_to include("sidekiq")
-  end
-
-  it "skips backfill when allow rules cover all dependency types" do
-    update_config(allow: [{ dependency_type: "all" }])
-
-    schedule_backfill
-
-    expect(Dependencies::UpdateRunnerJob).not_to have_been_enqueued
-  end
-
-  it "skips backfill when direct and indirect allow rules cover dependencies" do
-    update_config(allow: [{ dependency_type: "direct" }, { dependency_type: "indirect" }])
-
-    schedule_backfill
-
-    expect(Dependencies::UpdateRunnerJob).not_to have_been_enqueued
-  end
-
-  it "honors disabled security updates" do
-    update_config(security_updates: false)
-
-    schedule_backfill
-
-    expect(Dependencies::UpdateRunnerJob).not_to have_been_enqueued
-  end
-
-  it "treats update-type restricted allow rules as not guaranteed coverage" do
-    update_config(allow: [{ dependency_type: "direct", update_types: ["version-update:semver-patch"] }])
-
-    schedule_backfill
-
-    expect_backfill_enqueued(%w[rails rack])
+    expect(Dependencies::UpdateRunnerJob).to have_been_enqueued.with(
+      update_job.id,
+      name: Update::Run::SECURITY_UPDATE,
+      dependency_names: target_names,
+      security_updates_only: true
+    )
   end
 
   context "without a dependency snapshot" do
     let(:dependencies) { [] }
 
-    it "does not enqueue a backfill run" do
-      schedule_backfill
+    it "skips target selection and enqueueing", :aggregate_failures do
+      schedule_security_update
+
+      expect(Update::TargetDependencies).not_to have_received(:call)
+      expect(Dependencies::UpdateRunnerJob).not_to have_been_enqueued
+    end
+  end
+
+  context "with an unsupported ecosystem" do
+    before do
+      update_job.update!(package_ecosystem: "docker")
+    end
+
+    it "skips target selection and enqueueing", :aggregate_failures do
+      schedule_security_update
+
+      expect(Update::TargetDependencies).not_to have_received(:call)
+      expect(Dependencies::UpdateRunnerJob).not_to have_been_enqueued
+    end
+  end
+
+  context "with security updates disabled" do
+    before do
+      update_config(security_updates: false)
+    end
+
+    it "skips target selection and enqueueing", :aggregate_failures do
+      schedule_security_update
+
+      expect(Update::TargetDependencies).not_to have_received(:call)
+      expect(Dependencies::UpdateRunnerJob).not_to have_been_enqueued
+    end
+  end
+
+  context "without target dependencies" do
+    let(:target_names) { [] }
+
+    it "does not enqueue a run" do
+      schedule_security_update
 
       expect(Dependencies::UpdateRunnerJob).not_to have_been_enqueued
     end
   end
 
   def update_config(attrs)
-    config_entry = project.configuration.updates.first.merge(attrs)
-    project.configuration.update!(updates: [config_entry])
-  end
-
-  def create_vulnerability(package)
-    create(:vulnerability, package: package, vulnerable_version_range: ["< 2.0.0"])
-  end
-
-  def direct_dependency(name)
-    dependency(name, requirements: [{ "file" => "Gemfile", "requirement" => ">= 0" }])
-  end
-
-  def indirect_dependency(name)
-    dependency(name, requirements: [])
-  end
-
-  def dependency(name, requirements:)
-    { "name" => name, "version" => "1.0.0", "requirements" => requirements }
-  end
-
-  def expect_enqueued_args
-    ActiveJob::Base.queue_adapter.enqueued_jobs.to_s
-  end
-
-  def expect_backfill_enqueued(dependency_names)
-    expect(Dependencies::UpdateRunnerJob).to have_been_enqueued.with(
-      update_job.id,
-      name: Update::Run::SECURITY_UPDATE,
-      dependency_names: dependency_names,
-      security_updates_only: true
-    )
+    entry = project.configuration.updates.first.merge(attrs)
+    project.configuration.update!(updates: [entry])
   end
 end

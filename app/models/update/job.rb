@@ -48,6 +48,14 @@ module Update
 
     before_save :calculate_next_run
 
+    def config_entry
+      project.configuration.entry(
+        name: name,
+        package_ecosystem: package_ecosystem,
+        directory: directory
+      )
+    end
+
     # Last run of the job
     #
     # @return [Run]

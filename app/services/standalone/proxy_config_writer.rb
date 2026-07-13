@@ -2,8 +2,8 @@
 
 module Standalone
   class ProxyConfigWriter < ApplicationService
-    def initialize(run_id: ENV.fetch("DEPENDABOT_JOB_ID"))
-      @run_id = run_id
+    def initialize(update_job)
+      @update_job = update_job
     end
 
     # @return [Dependabot::Proxy::Config]
@@ -20,24 +20,14 @@ module Standalone
 
     delegate :proxy_config_path, :proxy_ca_cert_path, to: UpdaterConfig
 
-    attr_reader :run_id
+    attr_reader :update_job
 
     # @return [Dependabot::Proxy::Config]
     def proxy_config
       @proxy_config ||= Dependabot::Proxy::Context.call(
-        credentials: Credentials.call(project.gitlab_access_token, metadata: false),
+        credentials: Credentials.call(nil, metadata: false),
         registries: configuration.allowed_registries(allowed_registries_pattern, metadata: false)
       )
-    end
-
-    # @return [Update::Run]
-    def run
-      @run ||= Update::Run.includes(job: :project).find(run_id)
-    end
-
-    # @return [Update::Job]
-    def update_job
-      run.job
     end
 
     # @return [Project]

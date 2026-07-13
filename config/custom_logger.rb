@@ -39,7 +39,8 @@ class CustomLogger
 
     def standalone_mode_message(severity, time, message)
       timestamp = time.in_time_zone(Rails.application.config.time_zone).strftime(STANDALONE_MODE_TIME_FORMAT)
-      "#{timestamp} #{severity} <job_#{ENV['DEPENDABOT_JOB_ID']}> #{message}\n"
+      job_id = ENV["DEPENDABOT_JOB_ID"]
+      "#{timestamp} #{severity}#{" <job_#{job_id}>" if job_id} #{message}\n"
     end
   end
 

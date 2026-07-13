@@ -3,31 +3,42 @@
 return unless AppConfig.standalone?
 
 namespace :standalone do
-  desc "Prepare ephemeral standalone database"
+  desc "Prepare ephemeral standalone execution environment"
   task prepare: :environment do
-    include ApplicationHelper
-
     ApplicationHelper.log(:info, "Setting up sqlite database")
     Sqlite::Database.reset!
-    ApplicationHelper.log(:info, "Preparing updater environment")
-    Standalone::RunPreparer.call(
-      id: ENV.fetch("DEPENDABOT_JOB_ID") || raise("DEPENDABOT_JOB_ID is not set!"),
+    ApplicationHelper.log(:info, "Creating update job instance")
+    update_job = Standalone::Setup::JobCreator.call(
       project_name: StandaloneConfig.project_name,
       package_ecosystem: StandaloneConfig.package_ecosystem,
       directory: StandaloneConfig.directory,
-      config_name: StandaloneConfig.configuration_entry_name,
-      dependency_names: StandaloneConfig.dependency_names.presence&.split(",") || []
+      config_name: StandaloneConfig.configuration_entry_name
     )
 
     if UpdaterConfig.credential_proxy_enabled?
       ApplicationHelper.log(:info, "Writing proxy config")
-      Standalone::ProxyConfigWriter.call
+      Standalone::ProxyConfigWriter.call(update_job)
     end
 
     if StandaloneConfig.ssl_cert
       ApplicationHelper.log(:info, "Writing custom SSL cert")
       File.write(ENV.fetch(CertWrapper::SSL_CERT_FILE_VAR_NAME), Base64.strict_decode64(StandaloneConfig.ssl_cert))
     end
+
+    ApplicationHelper.log(:info, "Setting up local vulnerability database")
+    Standalone::VulnerabilityFetcher.call(update_job)
+  rescue StandardError => e
+    ApplicationHelper.log_error(e)
+    exit(1)
+  end
+
+  desc "Create standalone update run"
+  task create_run: :environment do
+    ApplicationHelper.log(:info, "Creating standalone update run")
+    Standalone::Setup::RunCreator.call(
+      project_name: StandaloneConfig.project_name,
+      security_updates_only: StandaloneConfig.security_updates_only
+    )
   rescue StandardError => e
     ApplicationHelper.log_error(e)
     exit(1)
