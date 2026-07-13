@@ -2,7 +2,7 @@
 
 module Update
   class TargetDependencies < ApplicationService
-    include DependencyNameNormalizer
+    include VulnerabilityEcosystemConcern
 
     def initialize(update_job)
       @update_job = update_job

@@ -39,6 +39,9 @@ namespace :standalone do
       project_name: StandaloneConfig.project_name,
       security_updates_only: StandaloneConfig.security_updates_only
     )
+  rescue Dependabot::Job::SkipJobError => e
+    ApplicationHelper.log(:info, e.message)
+    exit(5)
   rescue StandardError => e
     ApplicationHelper.log_error(e)
     exit(1)
