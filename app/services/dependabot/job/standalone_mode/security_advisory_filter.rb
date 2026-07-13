@@ -11,7 +11,7 @@ module Dependabot
           # exit early when no applicable vulnerabilities are found because core requires explicit list of dependencies
           # for security only runs
           if vulns.empty? && context.security_updates_only?
-            raise NoApplicableVulnerabilitiesError, "No applicable vulnerabilities found, skipping job"
+            raise SkipJobError, "No applicable vulnerabilities found, skipping job"
           end
 
           log(:info, "Found #{vulns.size} relevant security advisories")

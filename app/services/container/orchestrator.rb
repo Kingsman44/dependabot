@@ -41,18 +41,6 @@ module Container
       @project ||= update_job.project
     end
 
-    def package_ecosystem
-      update_job.package_ecosystem
-    end
-
-    def directory
-      update_job.directory
-    end
-
-    def config_name
-      update_job.name
-    end
-
     # Project configuration
     #
     # @return [Configuration]
@@ -74,9 +62,7 @@ module Container
     #
     # @return [String, Array]
     def allowed_registries_pattern
-      find_by = { package_ecosystem: package_ecosystem, directory: directory, name: config_name }.compact
-      log(:debug, "Performing registry lookup with parameters: #{find_by}")
-      registries = configuration.entries(**find_by).flat_map { |entry| entry[:registries] }.uniq
+      registries = Array(update_job.config_entry[:registries]).uniq
       allowed = registries.include?("*") ? "*" : registries
       msg = if configuration.registries.empty?
               "No registries configured for dependency proxy, not passing any credentials"

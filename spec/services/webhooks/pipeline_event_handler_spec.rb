@@ -90,6 +90,58 @@ describe Webhooks::PipelineEventHandler, :integration do
         expect(gitlab).to have_received(:accept_merge_request).with(project.name, merge_request.iid, squash: false)
       end
     end
+
+    context "without project configuration" do
+      before { project.configuration.destroy! }
+
+      it "raises the missing configuration error" do
+        expect { event_result }.to raise_error(Webhooks::HookHandler::MissingConfigError)
+      end
+    end
+
+    context "with an associated job" do
+      let(:config_yaml) do
+        <<~YAML
+          version: 2
+          updates:
+            - package-ecosystem: bundler
+              directory: "/"
+              name: fallback
+              schedule:
+                interval: weekly
+              auto-merge:
+                merge-train: true
+            - package-ecosystem: bundler
+              directory: "/"
+              name: job-config
+              schedule:
+                interval: weekly
+              auto-merge: true
+        YAML
+      end
+
+      let(:update_job) { project.update_jobs.last }
+
+      before do
+        allow(gitlab).to receive(:pipeline).and_return(Gitlab::ObjectifiedHash.new({ "ref" => "some-ref" }))
+        allow(gitlab).to receive(:add_merge_request_to_merge_train)
+        update_job.update!(name: "job-config")
+        merge_request.update!(job: update_job, config_name: "job-config")
+      end
+
+      it "uses the associated job entry" do
+        expect(event_result).to eq({ skipped: false, message: "Merge request !#{mr_iid} accepted" })
+        expect(gitlab).to have_received(:accept_merge_request).with(project.name, merge_request.iid, squash: false)
+      end
+
+      context "when the job entry is missing" do
+        before { update_job.update!(name: "missing") }
+
+        it "does not use the orphan fallback" do
+          expect { event_result }.to raise_error(Update::Job::MissingConfigEntryError)
+        end
+      end
+    end
   end
 
   context "with non actionable conditions" do
