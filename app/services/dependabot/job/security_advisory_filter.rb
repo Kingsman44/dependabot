@@ -4,8 +4,8 @@ module Dependabot
   module Job
     class SecurityAdvisoryFilter < ApplicationService
       include StandaloneModeConcern
+      include VulnerabilityEcosystemConcern
       include ShellCommand
-      include DependencyNameNormalizer
 
       SKIPPED_ECOSYSTEMS = %w[nuget].freeze
 
@@ -26,7 +26,7 @@ module Dependabot
         log(:info, "Performing vulnerable dependency lookup")
         fetch_dependencies!
         filtered_vulnerabilities
-      rescue Dependabot::Job::NoApplicableVulnerabilitiesError => e
+      rescue Dependabot::Job::SkipJobError => e
         raise e
       rescue StandardError => e
         log_error(e, message_prefix: "Failed to perform vulnerable dependency lookup, returning all advisories")
