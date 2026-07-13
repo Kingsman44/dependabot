@@ -116,7 +116,7 @@ describe "rake" do # rubocop:disable RSpec/DescribeClass
 
     context "with no applicable vulnerability" do
       let(:error) do
-        Dependabot::Job::NoApplicableVulnerabilitiesError.new("No applicable vulnerabilities found, skipping job")
+        Dependabot::Job::SkipJobError.new("No applicable vulnerabilities found, skipping job")
       end
 
       before do

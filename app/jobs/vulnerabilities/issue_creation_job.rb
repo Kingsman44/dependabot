@@ -2,7 +2,7 @@
 
 module Vulnerabilities
   class IssueCreationJob < ApplicationJob
-    include DependencyNameNormalizer
+    include VulnerabilityEcosystemConcern
 
     self.good_job_labels = ["vulnerability_issue_creation"]
 

@@ -187,7 +187,7 @@ RSpec.describe Dependabot::Job::SecurityAdvisoryFilter do
 
       it "raises the skip-job exception for a security-only run" do
         expect { filtered_vulnerabilities }
-          .to raise_error(Dependabot::Job::NoApplicableVulnerabilitiesError, /No applicable vulnerabilities/)
+          .to raise_error(Dependabot::Job::SkipJobError, /No applicable vulnerabilities/)
       end
 
       context "with a version update run" do
