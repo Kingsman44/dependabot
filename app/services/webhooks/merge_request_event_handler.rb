@@ -45,9 +45,21 @@ module Webhooks
     #
     # @return [Hash]
     def config
-      @config ||= project.configuration.entry(package_ecosystem: mr.package_ecosystem, directory: mr.directory).tap do |conf| # rubocop:disable Layout/LineLength
-        raise(MissingConfigError, "Failed to find config entry for directory: #{mr.directory}") unless conf
-      end
+      return @config if @config
+
+      job = mr.job
+      @config = job ? job.config_entry : orphaned_mr_config
+    end
+
+    def orphaned_mr_config
+      # Job deletion nullifies the association, so orphaned merge requests still need their stored identity.
+      entry = project.configuration&.entry(
+        package_ecosystem: mr.package_ecosystem,
+        directory: mr.directory
+      )
+      return entry if entry
+
+      raise MissingConfigError, "Failed to find config entry for directory: #{mr.directory}"
     end
 
     # Merge requests to update
