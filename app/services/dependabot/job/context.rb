@@ -5,7 +5,7 @@ module Dependabot
     class Context
       attr_reader :run
 
-      delegate :project, :package_ecosystem, to: :update_job
+      delegate :project, :package_ecosystem, :config_entry, to: :update_job
       delegate :dependency_names,
                :dependency_group_to_refresh,
                :ignore_rules?,
@@ -21,15 +21,6 @@ module Dependabot
       # @return [Update::Job]
       def update_job
         run.job
-      end
-
-      # @return [Hash]
-      def config_entry
-        @config_entry ||= project.configuration.entry(
-          name: update_job.name,
-          package_ecosystem: update_job.package_ecosystem,
-          directory: update_job.directory
-        )
       end
 
       # In service mode, regular update jobs use one config directory. Targeted MR refreshes use the exact
