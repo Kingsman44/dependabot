@@ -116,6 +116,31 @@ describe Dependabot::Job::Creator, :integration do
     end
   end
 
+  context "when job JSON creation fails" do
+    let(:error) { RuntimeError.new("json failure") }
+
+    before do
+      allow(Dependabot::Job::JsonBuilder).to receive(:call).and_raise(error)
+      allow(Sentry).to receive(:capture_exception)
+    end
+
+    it "reports and re-raises an unexpected error", :aggregate_failures do
+      expect { create_job }.to raise_error(RuntimeError, "json failure")
+      expect(Sentry).to have_received(:capture_exception).with(error)
+    end
+
+    context "with no applicable vulnerability" do
+      let(:error) do
+        Dependabot::Job::NoApplicableVulnerabilitiesError.new("No applicable vulnerabilities found, skipping job")
+      end
+
+      it "re-raises without error reporting", :aggregate_failures do
+        expect { create_job }.to raise_error(Dependabot::Job::NoApplicableVulnerabilitiesError)
+        expect(Sentry).not_to have_received(:capture_exception)
+      end
+    end
+  end
+
   context "with standalone mode", :standalone do
     let(:gitlab) { instance_double(Gitlab::Client, merge_requests: gitlab_merge_requests) }
 

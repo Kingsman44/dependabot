@@ -100,4 +100,34 @@ describe "rake" do # rubocop:disable RSpec/DescribeClass
       expect(user).to have_received(:delete)
     end
   end
+
+  describe "dependabot:build_job_json" do
+    let(:task_name) { "dependabot:build_job_json" }
+
+    before do
+      allow(Dependabot::Job::Creator).to receive(:call)
+    end
+
+    it "builds the updater job JSON" do
+      task.invoke
+
+      expect(Dependabot::Job::Creator).to have_received(:call)
+    end
+
+    context "with no applicable vulnerability" do
+      let(:error) do
+        Dependabot::Job::NoApplicableVulnerabilitiesError.new("No applicable vulnerabilities found, skipping job")
+      end
+
+      before do
+        allow(Dependabot::Job::Creator).to receive(:call).and_raise(error)
+        allow(ApplicationHelper).to receive(:log)
+      end
+
+      it "logs the skip and exits with status five", :aggregate_failures do
+        expect { task.invoke }.to raise_error(SystemExit) { |exit_error| expect(exit_error.status).to eq(5) }
+        expect(ApplicationHelper).to have_received(:log).with(:info, error.message)
+      end
+    end
+  end
 end

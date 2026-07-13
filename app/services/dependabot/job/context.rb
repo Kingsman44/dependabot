@@ -3,8 +3,6 @@
 module Dependabot
   module Job
     class Context
-      include StandaloneModeConcern
-
       attr_reader :run
 
       delegate :project, :package_ecosystem, to: :update_job

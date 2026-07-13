@@ -105,10 +105,10 @@
 .config_changes: &config_changes
   - config/**/*
 
-.standalone_pipeline_changes: &standalone_pipeline_changes
+.standalone_changes: &standalone_changes
   - .gitlab/ci/standalone/*
-
-.proxy_image_changes: &proxy_image_changes
+  - app/services/standalone/**/*
+  - lib/tasks/standalone.rake
   - config/configs/proxy
 
 # ======================================================================================================================
@@ -164,10 +164,6 @@
     - <<: *core-update-version-bump
       variables:
         LATEST_TAG: latest
-    - <<: *mr
-      changes: *standalone_pipeline_changes
-    - <<: *mr
-      changes: *proxy_image_changes
     - *mr-build-arm-images
 
 # ---------------------------------------------------------------------------------------------
@@ -203,7 +199,7 @@
     - <<: *mr
       changes: *e2e_test_changes
     - <<: *mr
-      changes: *standalone_pipeline_changes
+      changes: *standalone_changes
 
 .rules:build-core-image:
   rules:
@@ -240,6 +236,10 @@
     - <<: *mr-dependabot-omnibus-update
       variables:
         NO_ARM: "true"
+    - <<: *mr
+      changes: *standalone_changes
+      variables:
+        NO_ARM: "true"
 
 .rules:build-ecosystem-images:
   rules:
@@ -266,6 +266,10 @@
       variables:
         NO_ARM: "true"
     - <<: *mr-dependabot-omnibus-update
+      variables:
+        NO_ARM: "true"
+    - <<: *mr
+      changes: *standalone_changes
       variables:
         NO_ARM: "true"
 
@@ -398,6 +402,8 @@
     - !reference [.rules:build-images, rules]
     - *mr-run-all-tests
     - *mr-dependabot-omnibus-update
+    - <<: *mr
+      changes: *standalone_changes
 
 # ---------------------------------------------------------------------------------------------
 # Report stage rules

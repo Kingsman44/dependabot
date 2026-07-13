@@ -27,13 +27,6 @@ module Internal
         ApplicationHelper.log_error(e)
         error!(e.message, 500)
       end
-
-      def open_pull_request_limit_reached_error
-        {
-          error_type: "open_pull_request_limit_reached",
-          message: "Open pull request limit reached"
-        }
-      end
     end
 
     namespace :update_jobs do
