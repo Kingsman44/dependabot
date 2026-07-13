@@ -4,7 +4,7 @@ module Dependabot
   module Job
     # :reek:TooManyMethods
     class JsonBuilder < ApplicationService
-      include DependencyNameNormalizer
+      include VulnerabilityEcosystemConcern
 
       def initialize(context:, repo_contents_path:)
         @context = context
