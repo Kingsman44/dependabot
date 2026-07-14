@@ -77,17 +77,24 @@ class Configuration < ApplicationRecord
     entries(**find_by).first
   end
 
+  # Get config entry covering concrete directories
+  #
+  # @param [Array<String>] directories
+  # @param [Hash] find_by
+  # @return [Hash, nil]
+  def entry_covering(directories:, **find_by)
+    entries(**find_by).find do |configuration|
+      configured_scope(configuration).covers?(directories)
+    end
+  end
+
   # Get config entries and symbolize keys
   #
   # @param [Hash] find_by
   # @return [Array<Hash>]
   def entries(**find_by)
-    entries = updates.select do |conf|
-      find_by.all? do |key, value|
-        next includes_directory?(conf, value) if key == :directory
-
-        conf[key] == value
-      end
+    entries = updates.select do |configuration|
+      find_by.all? { |key, value| matches_entry?(configuration, key, value) }
     end
 
     symbolize_entries(entries)
@@ -102,16 +109,23 @@ class Configuration < ApplicationRecord
 
   private
 
-  # Check if config includes directory
+  # Check if configuration matches a filter
   #
-  # @param [Hash] conf
-  # @param [String] directory
+  # @param [Hash] configuration
+  # @param [Symbol] key
+  # @param [Object] value
   # @return [Boolean]
-  def includes_directory?(conf, directory)
-    configured_dir = conf[:directory]
-    return configured_dir == directory unless ConfigHelper.glob?(configured_dir)
+  def matches_entry?(configuration, key, value)
+    return configured_scope(configuration).covers?([value]) if key == :directory
+    return configured_scope(configuration).same?(value) if key == :directories
 
-    File.fnmatch?(configured_dir, directory, File::FNM_DOTMATCH)
+    configuration[key] == value
+  end
+
+  # @param [Hash] configuration
+  # @return [Dependabot::DirectoryScope]
+  def configured_scope(configuration)
+    Dependabot::DirectoryScope.from_config(configuration)
   end
 
   # Compare updates config

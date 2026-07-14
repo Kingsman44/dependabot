@@ -29,12 +29,29 @@ describe ProjectsController, :anonymous_access, :integration, type: :request do
   end
 
   context "with #show route" do
-    it "returns project detail as JSON", :aggregate_failures do
+    let(:project) do
+      create(
+        :project_with_mr,
+        config_yaml: <<~YAML
+          version: 2
+          updates:
+            - package-ecosystem: bundler
+              directories:
+                - /api
+                - /web
+              schedule:
+                interval: weekly
+        YAML
+      )
+    end
+
+    it "returns plural job scope as JSON", :aggregate_failures do
       get("/projects/#{project.id}", as: :json)
 
       expect_status(200)
       body = JSON.parse(response.body, symbolize_names: true)
-      expect(body).to include(enabled: true)
+      expect(body.fetch(:jobs).sole).to include(directories: ["/api", "/web"])
+      expect(body.fetch(:jobs).sole).not_to have_key(:directory)
     end
   end
 
