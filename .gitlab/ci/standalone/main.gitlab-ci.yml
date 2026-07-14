@@ -37,7 +37,7 @@ yarn:
   extends: npm
   variables:
     CI_JOB_NAME: "npm"
-    CONFIG_ENTRY_NAME: "yarn"
+    DIRECTORY: "/yarn"
   rules:
     - when: always
 
