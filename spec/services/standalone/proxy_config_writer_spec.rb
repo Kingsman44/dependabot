@@ -4,7 +4,7 @@ describe Standalone::ProxyConfigWriter, :standalone do
   subject(:proxy_config) { described_class.call(job) }
 
   let(:project) { create(:project, config_yaml: config_yaml, jobs_enabled: false) }
-  let(:job) { create(:update_job, project: project, package_ecosystem: "bundler", directory: "/", name: "main") }
+  let(:job) { create(:update_job, project: project, package_ecosystem: "bundler", directories: ["/"], name: "main") }
   let(:parsed_config) { JSON.parse(File.read(UpdaterConfig.proxy_config_path)) }
   let(:credentials) { parsed_config.fetch("all_credentials") }
 

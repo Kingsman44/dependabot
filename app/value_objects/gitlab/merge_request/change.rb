@@ -66,8 +66,13 @@ module Gitlab
         versions("version")
       end
 
-      def directory
-        dependencies.first&.fetch("directory", nil) || updated_dependency_files.first&.fetch("directory", nil)
+      def changed_directories
+        return @changed_directories if defined?(@changed_directories)
+
+        @changed_directories = updated_dependency_files.filter_map { |file| file["directory"].presence }.uniq.freeze
+        return @changed_directories if @changed_directories.any?
+
+        raise MissingChangedDirectoriesError, "Updater change did not provide updated-file directories"
       end
 
       def reason

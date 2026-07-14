@@ -25,7 +25,7 @@ module Vulnerabilities
     attr_reader :run, :error_details
 
     delegate :job, to: :run
-    delegate :project, :directory, :config_entry, to: :job
+    delegate :project, :config_entry, to: :job
 
     def advisory_ecosystem
       @advisory_ecosystem ||= Github::Vulnerabilities::Fetcher::PACKAGE_ECOSYSTEMS[job.package_ecosystem]
@@ -47,6 +47,14 @@ module Vulnerabilities
       )
     end
 
+    def directory
+      return error_details[:directory] if error_details[:directory].present?
+      return unless job.directories.one?
+
+      candidate = job.directories.first
+      candidate unless ConfigHelper.glob?(candidate)
+    end
+
     def version
       @version ||= error_details[:latest_resolvable_version]
     end
@@ -54,6 +62,11 @@ module Vulnerabilities
     def enabled?
       return false if DependabotConfig.dry_run?
       return false if dependency_name.blank? || advisory_ecosystem.blank?
+
+      if directory.blank?
+        log(:warn, "Skipping vulnerability issue because the failed dependency directory is unknown")
+        return false
+      end
 
       config_entry[:security_updates] && config_entry.dig(:vulnerability_alerts, :enabled)
     end

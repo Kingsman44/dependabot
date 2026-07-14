@@ -11,7 +11,8 @@ describe Gitlab::MergeRequest::Context do
     instance_double(
       Gitlab::MergeRequest::Change,
       dependencies: dependencies,
-      updated_dependency_files: []
+      updated_dependency_files: [],
+      changed_directories: ["/api", "/web"]
     )
   end
   let(:dependencies) do
@@ -30,6 +31,10 @@ describe Gitlab::MergeRequest::Context do
     expect(rails.metadata[:updated_directories]).to contain_exactly("/api", "/web")
     expect(rack.metadata[:directory]).to eq("/api")
     expect(rack.metadata[:updated_directories]).to be_nil
+  end
+
+  it "builds the source from changed directories" do
+    expect(context.source).to have_attributes(directory: nil, directories: ["/api", "/web"])
   end
 
   context "with vulnerabilities fixed by the update" do

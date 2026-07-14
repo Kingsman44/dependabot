@@ -41,9 +41,10 @@ describe Dependabot::Options::All do
         YAML
       end
 
-      it "creates entry for each directory" do
-        expect(parsed_config[:updates][0][:directory]).to eq("/app")
-        expect(parsed_config[:updates][1][:directory]).to eq("/frontend")
+      it "preserves one multidirectory entry" do
+        expect(parsed_config[:updates]).to contain_exactly(
+          include(package_ecosystem: "bundler", directories: ["/app", "/frontend"])
+        )
       end
     end
 
@@ -305,8 +306,10 @@ describe Dependabot::Options::All do
         YAML
       end
 
-      it "sets dependency groups" do
-        expect(parsed_config[:updates].first[:groups]).to eq(dependency_groups)
+      it "sets dependency groups on the multidirectory entry" do
+        expect(parsed_config[:updates]).to contain_exactly(
+          include(directories: ["/app", "/frontend"], groups: dependency_groups)
+        )
       end
     end
   end

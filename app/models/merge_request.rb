@@ -16,11 +16,9 @@
 #   @return [DateTime]
 # @!attribute dependency_changes
 #   @return [Array<Hash>]
-# @!attribute dependency_file_dir
-#   @return [String]
+# @!attribute changed_directories
+#   @return [Array<String>]
 # @!attribute dependency_group_name
-#   @return [String]
-# @!attribute directory
 #   @return [String]
 # @!attribute config_name
 #   @return [String]
@@ -61,6 +59,7 @@
 # @!attribute job
 #   @return [Update::Job]
 class MergeRequest < ApplicationRecord
+  array_attribute :changed_directories, :string, default: []
   array_attribute :vulnerability_severities, :string, default: []
 
   belongs_to :project

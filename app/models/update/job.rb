@@ -15,8 +15,8 @@ module Update
   #   @return [Array<Hash>]
   # @!attribute dependency_files
   #   @return [Array<String>]
-  # @!attribute directory
-  #   @return [String]
+  # @!attribute directories
+  #   @return [Array<String>]
   # @!attribute enabled
   #   @return [Boolean]
   # @!attribute last_scheduled_at
@@ -41,19 +41,20 @@ module Update
     attribute :dependencies, default: -> { [] }
 
     array_attribute :dependency_files, :string, default: []
+    array_attribute :directories, :string, default: []
 
     belongs_to :project
     has_many :runs, dependent: :destroy, foreign_key: :update_job_id, inverse_of: :job
     has_many :merge_requests, dependent: :nullify, foreign_key: :update_job_id, inverse_of: :job
 
-    validates! :package_ecosystem, :directory, :cron, presence: true
+    validates! :package_ecosystem, :directories, :cron, presence: true
 
     before_save :calculate_next_run
 
     def config_entry
       return @config_entry if @config_entry
 
-      filter = { name: name, package_ecosystem: package_ecosystem, directory: directory }.compact
+      filter = { name: name, package_ecosystem: package_ecosystem, directories: directories }.compact
       entry = project.configuration&.entry(**filter)
       return @config_entry = entry if entry
 

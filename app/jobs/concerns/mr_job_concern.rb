@@ -4,7 +4,7 @@ module MrJobConcern
   extend ActiveSupport::Concern
 
   included do
-    delegate :package_ecosystem, :directory, :config_name, :web_url, to: :mr
+    delegate :package_ecosystem, :changed_directories, :config_name, :web_url, to: :mr
 
     attr_reader :project_name, :mr_iid
   end

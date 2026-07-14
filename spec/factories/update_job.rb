@@ -4,7 +4,7 @@ FactoryBot.define do
   factory :update_job, class: "Update::Job" do
     package_ecosystem { "bundler" }
     dependency_files { ["Gemfile", "Gemfile.lock"] }
-    directory { "/#{Faker::Alphanumeric.alpha(number: 10)}" }
+    directories { ["/#{Faker::Alphanumeric.alpha(number: 10)}"] }
     cron { "#{Faker::Number.between(from: 0, to: 59)} #{Faker::Number.between(from: 0, to: 23)} * * *" }
     name { nil }
 

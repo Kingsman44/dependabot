@@ -47,24 +47,32 @@ module Gitlab
           dependency_title_match?(merge_request.title)
         end
 
-        # Check whether a title matches the dependency and dependency file directory
+        # Check whether a title matches the dependency and changed directory scope
         #
         # @param title [String]
         # @return [Boolean]
         def dependency_title_match?(title)
           return false unless title
 
-          # rubocop:disable Layout/LineLength
-          pattern = if change.dependency_group_name
-                      "(the #{Regexp.escape(change.dependency_group_name)} with|.* in the #{Regexp.escape(dependency_file_directory)})" # rubocop:disable Layout/LineLength
-                    else
-                      dep_pattern = ["#{Regexp.escape(change.main_dependency)}(?=[, ]|$)"]
-                      dep_pattern << ".*(in #{Regexp.escape(dependency_file_directory)})$" unless dependency_file_directory == "/"
-                      dep_pattern.join
-                    end
-          # rubocop:enable Layout/LineLength
+          title.match?(Regexp.new("[Bb]ump #{dependency_title_pattern}"))
+        end
 
-          title.match?(Regexp.new("[Bb]ump #{pattern}"))
+        # @return [String]
+        def dependency_title_pattern
+          group_name = change.dependency_group_name
+          return ".*#{Regexp.escape(group_name)}" if group_name
+
+          pattern = "#{Regexp.escape(change.main_dependency)}(?=[, ]|$)"
+          return pattern if change.changed_directories.include?("/")
+
+          "#{pattern}.*(in (the )?(#{changed_directory_pattern}))$"
+        end
+
+        # @return [String]
+        def changed_directory_pattern
+          change.changed_directories
+                .map { |directory| Regexp.escape(directory) }
+                .join("|")
         end
 
         # GitLab merge requests are closed remotely through branch deletion and audit comment only
