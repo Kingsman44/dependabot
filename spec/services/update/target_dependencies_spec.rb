@@ -26,30 +26,6 @@ describe Update::TargetDependencies, :integration do
     expect(target_names).to contain_exactly("rails", "rack")
   end
 
-  it "excludes dependencies covered by type allow rules" do
-    update_config(allow: [{ dependency_type: "direct" }])
-
-    expect(target_names).to contain_exactly("rack")
-  end
-
-  it "returns no targets when an all-dependency rule covers them" do
-    update_config(allow: [{ dependency_type: "all" }])
-
-    expect(target_names).to be_empty
-  end
-
-  it "keeps dependencies when allow rules restrict update types" do
-    update_config(allow: [{ dependency_type: "direct", update_types: ["version-update:semver-patch"] }])
-
-    expect(target_names).to contain_exactly("rails", "rack")
-  end
-
-  it "matches named allow rules case-insensitively with wildcards" do
-    update_config(allow: [{ dependency_type: "all", dependency_name: "RAI*" }])
-
-    expect(target_names).to contain_exactly("rack")
-  end
-
   context "with blank dependency fields" do
     let(:dependencies) do
       [

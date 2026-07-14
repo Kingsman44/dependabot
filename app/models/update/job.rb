@@ -36,6 +36,8 @@ module Update
   # @!attribute merge_requests
   #   @return [Array<MergeRequest>]
   class Job < ApplicationRecord
+    class MissingConfigEntryError < StandardError; end
+
     attribute :dependencies, default: -> { [] }
 
     array_attribute :dependency_files, :string, default: []
@@ -49,11 +51,13 @@ module Update
     before_save :calculate_next_run
 
     def config_entry
-      project.configuration.entry(
-        name: name,
-        package_ecosystem: package_ecosystem,
-        directory: directory
-      )
+      return @config_entry if @config_entry
+
+      filter = { name: name, package_ecosystem: package_ecosystem, directory: directory }.compact
+      entry = project.configuration&.entry(**filter)
+      return @config_entry = entry if entry
+
+      raise MissingConfigEntryError, "Missing configuration entry for #{filter}"
     end
 
     # Last run of the job

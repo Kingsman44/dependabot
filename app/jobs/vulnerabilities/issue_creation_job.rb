@@ -2,7 +2,7 @@
 
 module Vulnerabilities
   class IssueCreationJob < ApplicationJob
-    include DependencyNameNormalizer
+    include VulnerabilityEcosystemConcern
 
     self.good_job_labels = ["vulnerability_issue_creation"]
 
@@ -25,15 +25,7 @@ module Vulnerabilities
     attr_reader :run, :error_details
 
     delegate :job, to: :run
-    delegate :project, :directory, to: :job
-
-    def config_entry
-      @config_entry ||= project.configuration.entry(
-        name: job.name,
-        package_ecosystem: job.package_ecosystem,
-        directory: job.directory
-      )
-    end
+    delegate :project, :directory, :config_entry, to: :job
 
     def advisory_ecosystem
       @advisory_ecosystem ||= Github::Vulnerabilities::Fetcher::PACKAGE_ECOSYSTEMS[job.package_ecosystem]

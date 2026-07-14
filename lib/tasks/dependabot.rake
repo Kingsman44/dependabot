@@ -14,7 +14,7 @@ namespace :dependabot do
   desc "Build upstream dependabot job json"
   task(build_job_json: :environment) do
     Dependabot::Job::Creator.call
-  rescue Dependabot::Job::NoApplicableVulnerabilitiesError => e
+  rescue Dependabot::Job::SkipJobError => e
     ApplicationHelper.log(:info, e.message)
     exit(5)
   rescue StandardError => e
