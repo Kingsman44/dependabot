@@ -36,19 +36,9 @@ module Dependabot
 
       # Fetch project options
       #
-      # Rails cache is used in order to avoid duplicating api calls when in standalone mode both orchestrator and
-      # updater container have to fetch configuration from upstream
-      #
-      # Thread local current is used to preserve options for long running updates that span multiple folders
-      #
       # @return [Dependabot::Options::All]
       def options
-        return Options::All.new(raw_config, project_name).transform unless AppConfig.standalone?
-        return Current.project_options if Current.project_options
-
-        Current.project_options = Rails.cache.fetch("config_opts:#{project_name}", expires_in: 5.minutes) do
-          Options::All.new(raw_config, project_name).transform
-        end
+        Options::All.new(raw_config, project_name).transform
       end
 
       # Local dependabot.yml configuration

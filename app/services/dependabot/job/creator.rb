@@ -93,7 +93,7 @@ module Dependabot
         log(:info, "  existing open merge request count: #{count}, open merge request limit: #{mr_limit}")
         limit = [mr_limit - count, 0].max
         context.run.update!(merge_request_budget: limit)
-        log(:info, "  maximum merge request limit for run set to #{limit}")
+        log(:info, "  maximum new merge request limit for run set to #{limit}")
       end
 
       # Create and save job json file
