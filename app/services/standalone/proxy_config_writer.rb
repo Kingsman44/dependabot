@@ -19,6 +19,7 @@ module Standalone
     private
 
     delegate :proxy_config_path, :proxy_ca_cert_path, to: UpdaterConfig
+    delegate :config_entry, to: :update_job
 
     attr_reader :update_job
 
@@ -45,15 +46,6 @@ module Standalone
       registries = Array(config_entry[:registries]).uniq
 
       registries.include?("*") ? "*" : registries
-    end
-
-    # @return [Hash]
-    def config_entry
-      @config_entry ||= configuration.entry(
-        name: update_job.name,
-        package_ecosystem: update_job.package_ecosystem,
-        directory: update_job.directory
-      )
     end
   end
 end

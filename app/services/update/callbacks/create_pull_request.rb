@@ -9,11 +9,6 @@ module Update
     class CreatePullRequest < CallbackService
       include StandaloneModeConcern
 
-      def initialize(run:, payload:)
-        @run = run
-        @payload = payload
-      end
-
       def call
         return log(:info, "Closed merge request exists: skipping merge request creation") if closed_mr_exists?
 
@@ -21,6 +16,7 @@ module Update
           log(:info, "Creating merge request for '#{change.dependency_names}'")
           return create_merge_request
         end
+        return if skip_mr_update?
 
         log(:info, "Updating merge request !#{existing_merge_request.iid}")
         update_existing_merge_request
@@ -94,6 +90,20 @@ module Update
           mr_context: mr_context,
           run: run
         )
+      end
+
+      # Skip mr update if the currently running run type is not the original creator
+      #
+      # @return [Boolean]
+      def skip_mr_update?
+        (run.security_updates_only && !security_update_mr?) || (!run.security_updates_only && security_update_mr?)
+      end
+
+      # Mr created by security update run
+      #
+      # @return [Boolean]
+      def security_update_mr?
+        existing_merge_request.security_update
       end
 
       # Update existing merge request

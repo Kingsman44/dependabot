@@ -27,6 +27,11 @@ describe Update::Job, :integration do
         updates:
           - package-ecosystem: bundler
             directory: "/api"
+            name: other
+            schedule:
+              interval: daily
+          - package-ecosystem: bundler
+            directory: "/api"
             name: api
             schedule:
               interval: weekly
@@ -43,6 +48,29 @@ describe Update::Job, :integration do
         package_ecosystem: "bundler",
         directory: "/api"
       )
+    end
+
+    context "when the entry is missing" do
+      let(:update_job) do
+        create(:update_job, project: project, name: "missing", package_ecosystem: "bundler", directory: "/api")
+      end
+
+      it "raises a specific error with the job identity" do
+        expect { update_job.config_entry }.to raise_error(described_class::MissingConfigEntryError) do |error|
+          expect(error.message).to include("missing", "bundler", "/api")
+        end
+      end
+    end
+
+    context "when the project configuration is missing" do
+      before do
+        project.configuration.destroy!
+        project.reload
+      end
+
+      it "raises the same specific error" do
+        expect { update_job.config_entry }.to raise_error(described_class::MissingConfigEntryError)
+      end
     end
   end
 end
