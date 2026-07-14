@@ -241,14 +241,15 @@ updates:
 ### Directories
 
 ::: info
-When used in `standalone` mode, this key should be used in configuration entry containing `name` key.
+When used in `standalone` mode, this key should be used in configuration entry containing `name` key. This guarantees correct configuration
+entry lookup. If single directory is used for standalone "--directory" flag, first configuration entry matching the directory will be used.
 :::
 
 ::: warning
 When using glob pattern, all dependency files in all matched directories will be updated within the scope of a single update job. This can lead to long running jobs vs having explicitly defined directories.
 :::
 
-This option allows to define multiple locations for package manifest files.
+This option allows one update entry to define multiple locations for package manifest files.
 
 ```yaml
 directories:

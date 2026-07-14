@@ -78,6 +78,30 @@ describe Configuration, :integration do
       )
     end
 
+    context "with a multidirectory entry" do
+      let(:config_yaml) do
+        <<~YAML
+          version: 2
+          updates:
+            - package-ecosystem: bundler
+              name: monorepo
+              directories:
+                - /api
+                - /apps/*
+              schedule:
+                interval: weekly
+        YAML
+      end
+
+      it "finds exact and covered scopes", :aggregate_failures do
+        configuration = persisted_project.configuration
+
+        expect(configuration.entry(package_ecosystem: "bundler", directories: ["/apps/*", "/api"])).to be_present
+        expect(configuration.entry_covering(package_ecosystem: "bundler", directories: ["/apps/web"])).to be_present
+        expect(configuration.entry_covering(package_ecosystem: "bundler", directories: ["/docs"])).to be_nil
+      end
+    end
+
     context "with NuGet ecosystem" do
       let(:config_yaml) do
         <<~YAML

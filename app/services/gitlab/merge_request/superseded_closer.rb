@@ -30,7 +30,6 @@ module Gitlab
       def superseded_merge_requests
         project.superseded_mrs(
           package_ecosystem: config_entry[:package_ecosystem],
-          directory: dependency_file_directory,
           mr_iid: new_merge_request.iid,
           update_job_id: job.id,
           **superseded_filters
@@ -43,14 +42,11 @@ module Gitlab
       def superseded_filters
         return { dependency_group_name: change.dependency_group_name } if change.dependency_group_name
 
-        { update_from: change.previous_versions, main_dependency: change.main_dependency }
-      end
-
-      # Dependency file directory used by persisted merge request records
-      #
-      # @return [String, nil]
-      def dependency_file_directory
-        change.directory || config_entry[:directory]
+        {
+          update_from: change.previous_versions,
+          main_dependency: change.main_dependency,
+          changed_directories: change.changed_directories
+        }
       end
 
       # Superseded merge request audit comment

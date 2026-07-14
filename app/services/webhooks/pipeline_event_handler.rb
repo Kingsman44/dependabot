@@ -125,13 +125,11 @@ module Webhooks
 
     def orphaned_mr_config_entry
       # Job deletion nullifies the association, so orphaned merge requests still need their stored identity.
-      entry = project.configuration&.entry(
-        package_ecosystem: mr.package_ecosystem,
-        directory: mr.directory
-      )
+      filters = { package_ecosystem: mr.package_ecosystem, name: mr.config_name }.compact
+      entry = project.configuration&.entry_covering(directories: mr.changed_directories, **filters)
       return entry if entry
 
-      raise MissingConfigError, "Failed to find config entry for directory: #{mr.directory}"
+      raise MissingConfigError, "Failed to find config entry covering: #{mr.changed_directories}"
     end
 
     # Merge request

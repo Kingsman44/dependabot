@@ -12,13 +12,13 @@ describe Gitlab::MergeRequest::SupersededCloser, :integration do
   end
 
   let(:project) { create(:project, jobs_enabled: false) }
-  let(:update_job) { create(:update_job, project: project, package_ecosystem: "bundler", directory: "/") }
+  let(:update_job) { create(:update_job, project: project, package_ecosystem: "bundler", directories: ["/"]) }
   let(:run) { create(:update_run, :running, job: update_job) }
   let(:payload) { normalizer.deep_kebab_to_snake(JSON.parse(fixture_path.read).fetch("data")) }
   let(:fixture_path) { Rails.root.join("spec/fixtures/updater/callbacks/create_pull_request.json") }
   let(:change) { Gitlab::MergeRequest::Change.new(payload: payload, run: run) }
   let(:normalizer) { Object.new.extend(Internal::Helpers::PayloadNormalizer) }
-  let(:config_entry) { { package_ecosystem: "bundler", directory: "/" } }
+  let(:config_entry) { { package_ecosystem: "bundler", directories: ["/"] } }
   let(:new_merge_request) { Gitlab::ObjectifiedHash.new(iid: 99, web_url: "new-mr-url") }
 
   before do
@@ -66,6 +66,32 @@ describe Gitlab::MergeRequest::SupersededCloser, :integration do
       )
       expect(Gitlab::BranchRemover).not_to have_received(:call).with(project.name, "other-branch")
     end
+
+    context "with changed files in multiple directories" do
+      let(:fixture_path) { Rails.root.join("spec/fixtures/updater/callbacks/grouped_create_pull_request.json") }
+      let(:payload) do
+        normalizer.deep_kebab_to_snake(JSON.parse(fixture_path.read).fetch("data")).except("dependency_group")
+      end
+      let(:superseded_gitlab_mr) do
+        Gitlab::ObjectifiedHash.new(
+          iid: 10, source_branch: "superseded-branch", title: "Bump rails from 7.0.0 to 7.1.0 in /web",
+          web_url: "superseded-mr-url"
+        )
+      end
+      let(:similar_gitlab_mr) do
+        Gitlab::ObjectifiedHash.new(
+          iid: 11, source_branch: "other-branch", title: "Bump rails from 7.0.0 to 7.1.0 in /docs",
+          web_url: "other-mr-url"
+        )
+      end
+
+      it "closes titles matching any current changed directory only", :aggregate_failures do
+        close_superseded
+
+        expect(Gitlab::BranchRemover).to have_received(:call).with(project.name, "superseded-branch")
+        expect(Gitlab::BranchRemover).not_to have_received(:call).with(project.name, "other-branch")
+      end
+    end
   end
 
   context "with an older open merge request for the same dependency update" do
@@ -77,7 +103,7 @@ describe Gitlab::MergeRequest::SupersededCloser, :integration do
         main_dependency: "rails",
         update_from: "7.0.0",
         update_to: "7.0.1",
-        dependency_file_dir: "/"
+        changed_directories: ["/"]
       )
     end
 
@@ -94,6 +120,25 @@ describe Gitlab::MergeRequest::SupersededCloser, :integration do
     end
   end
 
+  context "with the same dependency in another directory" do
+    let!(:other_directory_mr) do
+      create(
+        :merge_request,
+        project: project,
+        job: update_job,
+        main_dependency: "rails",
+        update_from: "7.0.0",
+        changed_directories: ["/web"]
+      )
+    end
+
+    it "keeps the other directory merge request open" do
+      close_superseded
+
+      expect(other_directory_mr.reload.state).to eq("opened")
+    end
+  end
+
   context "with an older open merge request for another dependency" do
     let!(:other_mr) do
       create(
@@ -103,7 +148,7 @@ describe Gitlab::MergeRequest::SupersededCloser, :integration do
         main_dependency: "rack",
         update_from: "7.0.0",
         update_to: "3.0.0",
-        dependency_file_dir: "/"
+        changed_directories: ["/"]
       )
     end
 
@@ -125,7 +170,7 @@ describe Gitlab::MergeRequest::SupersededCloser, :integration do
         dependency_group_name: "production-minor-patch",
         update_from: "7.0.0, 2.2.0",
         update_to: "7.0.1, 2.3.0",
-        dependency_file_dir: "/"
+        changed_directories: ["/"]
       )
     end
 

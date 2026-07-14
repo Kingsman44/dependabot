@@ -11,7 +11,7 @@ describe Gitlab::MergeRequest::Updater, :integration do
   end
 
   let(:project) { create(:project, jobs_enabled: false) }
-  let(:update_job) { create(:update_job, project: project, package_ecosystem: "bundler", directory: "/") }
+  let(:update_job) { create(:update_job, project: project, package_ecosystem: "bundler", directories: ["/"]) }
   let(:run) { create(:update_run, :running, job: update_job, dependency_group_to_refresh: dependency_group_to_refresh) }
   let(:dependency_group_to_refresh) { nil }
   let(:force_update) { false }
@@ -23,7 +23,7 @@ describe Gitlab::MergeRequest::Updater, :integration do
     {
       package_ecosystem: "bundler",
       package_manager: "bundler",
-      directory: "/",
+      directories: ["/"],
       branch: "main",
       rebase_strategy: { strategy: rebase_strategy, on_failed_pipeline: on_failed_pipeline }
     }
@@ -125,6 +125,28 @@ describe Gitlab::MergeRequest::Updater, :integration do
 
     it "records the grouped merge request" do
       expect(updated_mr).to eq(merge_request)
+    end
+  end
+
+  context "with standalone mode", :standalone do
+    let(:fixture_name) { "grouped_update_pull_request" }
+    let(:dependency_group_to_refresh) { "production-minor-patch" }
+    let(:force_update) { true }
+    let(:gitlab_mr) do
+      Gitlab::ObjectifiedHash.new(
+        id: 987_654_321,
+        iid: 42,
+        web_url: "https://gitlab.example.com/project/-/merge_requests/42",
+        source_branch: "dependabot/bundler/group",
+        target_branch: "main",
+        has_conflicts: true,
+        sha: old_commit_sha
+      )
+    end
+
+    it "persists current changed scope on the transient result record", :aggregate_failures do
+      expect(updated_mr.changed_directories).to eq(["/api", "/web"])
+      expect(updated_mr.job).to eq(run.job)
     end
   end
 

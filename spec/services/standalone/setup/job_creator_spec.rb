@@ -35,7 +35,7 @@ describe Standalone::Setup::JobCreator, :standalone do
     job = create_job
 
     expect(job).to be_persisted
-    expect(job).to have_attributes(name: "default", package_ecosystem: "bundler", directory: "/")
+    expect(job).to have_attributes(name: "default", package_ecosystem: "bundler", directories: ["/"])
     expect(job.project.configuration.updates).to include(include(name: "default", security_updates: true))
     expect(job.project.gitlab_access_token).to be_blank
   end
@@ -43,8 +43,27 @@ describe Standalone::Setup::JobCreator, :standalone do
   context "when selecting only by config name" do
     let(:directory) { nil }
 
-    it "uses the selected entry directory" do
-      expect(create_job.directory).to eq("/")
+    it "uses the selected entry directories" do
+      expect(create_job.directories).to eq(["/"])
+    end
+  end
+
+  context "with a multidirectory entry selected by name" do
+    let(:directory) { nil }
+    let(:config_yaml) do
+      <<~YAML
+        version: 2
+        updates:
+          - package-ecosystem: bundler
+            name: default
+            directories:
+              - /api
+              - /web
+      YAML
+    end
+
+    it "stores the complete configured scope" do
+      expect(create_job.directories).to eq(["/api", "/web"])
     end
   end
 

@@ -8,6 +8,7 @@ module Update
       module CreatePullRequest
         private
 
+        # Standalone storage is ephemeral, so cross-execution identity must come from GitLab.
         def find_mr_by_branch
           gitlab.merge_requests(
             project.name,

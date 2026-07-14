@@ -12,11 +12,13 @@ config_yaml = <<~YAML
       password: ${{DOCKERHUB_PASSWORD}}
   updates:
     - package-ecosystem: bundler
-      directory: "/"
+      directories:
+        - "/"
       schedule:
         interval: weekly
     - package-ecosystem: npm
-      directory: "/"
+      directories:
+        - "/"
       schedule:
         interval: daily
 YAML
@@ -42,7 +44,7 @@ if project.configuration.present?
     Update::Job.find_or_create_by!(
       project: project,
       package_ecosystem: update_config[:package_ecosystem],
-      directory: update_config[:directory] || "/"
+      directories: Dependabot::DirectoryScope.from_config(update_config).to_a
     ) do |job|
       job.cron = update_config[:cron] || "0 2 * * *"
     end
@@ -60,7 +62,7 @@ Rails.logger.info("Project: #{project_no_config.name} (no configuration)")
 MergeRequest.find_or_create_by!(
   project: project,
   package_ecosystem: "bundler",
-  directory: "/",
+  changed_directories: ["/"],
   iid: 1
 ) do |mr|
   mr.main_dependency = "rspec-retry"
@@ -70,7 +72,6 @@ MergeRequest.find_or_create_by!(
   mr.commit_message = "Update rspec-retry from 0.6.1 to 0.6.2"
   mr.branch = "dependabot-bundler-rspec-retry-0.6.2"
   mr.target_branch = "main"
-  mr.dependency_file_dir = "/"
   mr.web_url = "https://gitlab.example.com/test-project/-/merge_requests/1"
   mr.auto_merge = false
   mr.squash = false

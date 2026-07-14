@@ -39,7 +39,7 @@ describe Update::Job, :integration do
     end
     let(:project) { create(:project, config_yaml: config_yaml) }
     let(:update_job) do
-      create(:update_job, project: project, name: "api", package_ecosystem: "bundler", directory: "/api")
+      create(:update_job, project: project, name: "api", package_ecosystem: "bundler", directories: ["/api"])
     end
 
     it "returns the entry matching all job identity fields" do
@@ -50,9 +50,35 @@ describe Update::Job, :integration do
       )
     end
 
+    context "with multidirectory configuration" do
+      let(:config_yaml) do
+        <<~YAML
+          version: 2
+          updates:
+            - package-ecosystem: bundler
+              name: monorepo
+              directories:
+                - /api
+                - /web
+              schedule:
+                interval: weekly
+        YAML
+      end
+      let(:update_job) do
+        create(:update_job, project: project, name: "monorepo", package_ecosystem: "bundler",
+                            directories: ["/web", "/api"])
+      end
+
+      it "matches the complete configured scope" do
+        expect(update_job.config_entry).to include(
+          name: "monorepo", package_ecosystem: "bundler", directories: ["/api", "/web"]
+        )
+      end
+    end
+
     context "when the entry is missing" do
       let(:update_job) do
-        create(:update_job, project: project, name: "missing", package_ecosystem: "bundler", directory: "/api")
+        create(:update_job, project: project, name: "missing", package_ecosystem: "bundler", directories: ["/api"])
       end
 
       it "raises a specific error with the job identity" do
