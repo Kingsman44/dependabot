@@ -142,11 +142,26 @@ describe Dependabot::Job::Creator, :integration do
   end
 
   context "with standalone mode", :standalone do
+    let(:config_yaml) do
+      <<~YAML
+        version: 2
+        updates:
+          - package-ecosystem: bundler
+            directories:
+              - /api
+              - /web
+            open-pull-requests-limit: #{open_mr_limit}
+            open-security-pull-requests-limit: 10
+            schedule:
+              interval: weekly
+      YAML
+    end
     let(:gitlab) { instance_double(Gitlab::Client, merge_requests: gitlab_merge_requests) }
 
     let(:gitlab_merge_requests) do
       [
-        Gitlab::ObjectifiedHash.new(title: "Bump rails from 7.0.0 to 7.1.0 in /", labels: %w[dependencies ruby]),
+        Gitlab::ObjectifiedHash.new(title: "Bump rails from 7.0.0 to 7.1.0 in /api", labels: %w[dependencies ruby]),
+        Gitlab::ObjectifiedHash.new(title: "Bump rack from 2.0.0 to 2.2.0 in /web", labels: %w[dependencies ruby]),
         Gitlab::ObjectifiedHash.new(title: "Manual dependency update", labels: %w[dependencies ruby])
       ]
     end
@@ -167,14 +182,14 @@ describe Dependabot::Job::Creator, :integration do
         labels: "ruby",
         not: { labels: "security" }
       )
-      expect(run.merge_request_budget).to eq(4)
+      expect(run.merge_request_budget).to eq(3)
     end
 
     context "with security updates only" do
       let(:run_name) { Update::Run::SECURITY_UPDATE }
       let(:gitlab_merge_requests) do
         [
-          Gitlab::ObjectifiedHash.new(title: "Bump rack from 2.0.0 to 2.2.6 in /", labels: %w[security ruby]),
+          Gitlab::ObjectifiedHash.new(title: "Bump rack from 2.0.0 to 2.2.6 in /api", labels: %w[security ruby]),
           Gitlab::ObjectifiedHash.new(title: "Manual dependency update", labels: %w[security ruby])
         ]
       end
@@ -191,6 +206,33 @@ describe Dependabot::Job::Creator, :integration do
           labels: "ruby,security"
         )
         expect(run.merge_request_budget).to eq(9)
+      end
+    end
+
+    context "with a globbed configured scope" do
+      let(:config_yaml) do
+        <<~YAML
+          version: 2
+          updates:
+            - package-ecosystem: bundler
+              directories:
+                - /apps/*
+              open-pull-requests-limit: #{open_mr_limit}
+              schedule:
+                interval: weekly
+        YAML
+      end
+      let(:gitlab_merge_requests) do
+        [
+          Gitlab::ObjectifiedHash.new(title: "Bump rails from 7.0.0 to 7.1.0 in /apps/api"),
+          Gitlab::ObjectifiedHash.new(title: "Manual dependency update")
+        ]
+      end
+
+      it "counts merge requests in a concrete matched directory" do
+        create_job
+
+        expect(run.merge_request_budget).to eq(4)
       end
     end
   end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_07_11_160804) do
+ActiveRecord::Schema[8.1].define(version: 2026_07_14_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -118,13 +118,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_11_160804) do
   create_table "merge_requests", force: :cascade do |t|
     t.boolean "auto_merge", default: false, null: false
     t.string "branch"
+    t.text "changed_directories", default: [], null: false, array: true
     t.text "commit_message"
     t.string "config_name"
     t.datetime "created_at", null: false
     t.jsonb "dependency_changes", default: [], null: false
-    t.string "dependency_file_dir", null: false
     t.string "dependency_group_name"
-    t.string "directory", null: false
     t.bigint "iid", null: false
     t.string "main_dependency"
     t.string "package_ecosystem", null: false
@@ -143,7 +142,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_11_160804) do
     t.index ["project_id", "dependency_group_name", "state"], name: "idx_mrs_on_project_group_state"
     t.index ["project_id", "state", "vulnerability_severities"], name: "index_mrs_on_project_state_severities"
     t.index ["project_id"], name: "index_merge_requests_on_project_id"
-    t.index ["state", "package_ecosystem", "directory", "iid"], name: "idx_on_state_package_ecosystem_directory_iid_5eeb018a82"
+    t.index ["state", "package_ecosystem", "iid"], name: "index_merge_requests_on_state_and_package_ecosystem_and_iid"
     t.index ["update_job_id", "dependency_group_name"], name: "idx_mrs_unique_open_group_per_job", unique: true, where: "(((state)::text = 'opened'::text) AND (dependency_group_name IS NOT NULL) AND (update_job_id IS NOT NULL))"
     t.index ["update_job_id", "state", "security_update"], name: "idx_mrs_on_job_state_security"
     t.index ["update_job_id"], name: "index_merge_requests_on_update_job_id"
@@ -200,7 +199,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_11_160804) do
     t.string "cron", null: false
     t.jsonb "dependencies", default: [], null: false
     t.text "dependency_files", default: [], array: true
-    t.string "directory", null: false
+    t.text "directories", default: [], null: false, array: true
     t.boolean "enabled", default: true, null: false
     t.datetime "last_scheduled_at"
     t.string "name"

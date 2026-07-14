@@ -59,6 +59,14 @@ describe MergeRequest, :integration do
     end
   end
 
+  describe "changed directory persistence" do
+    it "stores concrete changed directories" do
+      merge_request = create(:merge_request, changed_directories: ["/api", "/web"])
+
+      expect(merge_request.reload.changed_directories).to eq(["/api", "/web"])
+    end
+  end
+
   describe "grouped update persistence" do
     let(:dependency_changes) do
       [

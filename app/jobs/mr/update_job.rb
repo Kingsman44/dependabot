@@ -64,7 +64,7 @@ module Mr
 
     def orphaned_mr_config_entry
       # Job deletion nullifies the association, so orphaned merge requests still need their stored identity.
-      configuration_entry(project_configuration, package_ecosystem, directory, config_name)
+      configuration_entry(project_configuration, package_ecosystem, changed_directories, config_name)
     end
 
     # Auto-rebase assignee option
@@ -146,11 +146,16 @@ module Mr
     #
     # @return [Update::Job]
     def update_job
-      @update_job ||= mr.job || project.update_jobs.find_by!(
+      @update_job ||= mr.job || orphaned_update_job
+    end
+
+    # @return [Update::Job]
+    def orphaned_update_job
+      project.update_job_covering(
         package_ecosystem: package_ecosystem,
-        directory: directory,
+        changed_directories: changed_directories,
         name: config_name
-      )
+      ) || raise(ActiveRecord::RecordNotFound, "No update job covers #{changed_directories}")
     end
   end
 end

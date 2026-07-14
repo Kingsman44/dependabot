@@ -214,14 +214,14 @@ module Dependabot
         # @return [Boolean]
         def jobs_synced?(project_name, config)
           cron_jobs = all_project_jobs(project_name).map do |job|
-            { cron: job.cron, package_ecosystem: job.package_ecosystem, directory: job.directory }
+            { cron: job.cron, package_ecosystem: job.package_ecosystem, directories: job.directories }
           end
 
           configured_jobs = config.updates.map do |conf|
             {
               cron: conf[:cron],
               package_ecosystem: conf[:package_ecosystem],
-              directory: conf[:directory]
+              directories: Dependabot::DirectoryScope.from_config(conf).to_a
             }
           end
 
@@ -253,10 +253,11 @@ module Dependabot
 
         # Sort key for job comparison
         #
-        # @param [Update::Job] job
-        # @return [String]
+        # @param [Hash] job
+        # @return [Array]
         def job_sort_key(job)
-          job.values_at(:cron, :package_ecosystem, :directory)
+          cron, package_ecosystem, directories = job.values_at(:cron, :package_ecosystem, :directories)
+          [cron, package_ecosystem, Array(directories).sort]
         end
       end
     end
