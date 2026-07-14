@@ -32,12 +32,14 @@ module Update
     end
 
     def warning_table
-      rows = result_rows(summary.fetch(:warnings), WARNING_FIELDS)
+      warnings = summary.fetch(:warnings).uniq
+      rows = result_rows(warnings, WARNING_FIELDS)
       build_table(title: "Warnings", headings: %w[Type Title Description], rows: rows)
     end
 
     def error_table
-      rows = result_rows(summary.fetch(:errors), ERROR_FIELDS)
+      errors = summary.fetch(:errors).uniq
+      rows = result_rows(errors, ERROR_FIELDS)
       build_table(title: "Errors", headings: %w[Type Details], rows: rows)
     end
 

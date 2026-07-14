@@ -131,11 +131,11 @@ describe Dependabot::Job::Creator, :integration do
 
     context "with no applicable vulnerability" do
       let(:error) do
-        Dependabot::Job::NoApplicableVulnerabilitiesError.new("No applicable vulnerabilities found, skipping job")
+        Dependabot::Job::SkipJobError.new("No applicable vulnerabilities found, skipping job")
       end
 
       it "re-raises without error reporting", :aggregate_failures do
-        expect { create_job }.to raise_error(Dependabot::Job::NoApplicableVulnerabilitiesError)
+        expect { create_job }.to raise_error(Dependabot::Job::SkipJobError)
         expect(Sentry).not_to have_received(:capture_exception)
       end
     end
