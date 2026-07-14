@@ -67,8 +67,8 @@ describe Dependabot::Projects::Registration::Service, :integration do
 
   let(:jobs) do
     [
-      build(:update_job, project: project, package_ecosystem: "bundler", directory: "/", cron: cron),
-      build(:update_job, project: project, package_ecosystem: "npm", directory: "/", cron: cron)
+      build(:update_job, project: project, package_ecosystem: "bundler", directories: ["/"], cron: cron),
+      build(:update_job, project: project, package_ecosystem: "npm", directories: ["/"], cron: cron)
     ]
   end
 

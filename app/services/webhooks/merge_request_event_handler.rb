@@ -53,22 +53,30 @@ module Webhooks
 
     def orphaned_mr_config
       # Job deletion nullifies the association, so orphaned merge requests still need their stored identity.
-      entry = project.configuration&.entry(
-        package_ecosystem: mr.package_ecosystem,
-        directory: mr.directory
-      )
+      filters = { package_ecosystem: mr.package_ecosystem, name: mr.config_name }.compact
+      entry = project.configuration&.entry_covering(directories: mr.changed_directories, **filters)
       return entry if entry
 
-      raise MissingConfigError, "Failed to find config entry for directory: #{mr.directory}"
+      raise MissingConfigError, "Failed to find config entry covering: #{mr.changed_directories}"
     end
 
     # Merge requests to update
     #
     # @return [Array<MergeRequest>]
     def updateable_mrs
-      @updateable_mrs ||= project.open_merge_requests(
+      return [] unless active_job
+
+      @updateable_mrs ||= active_job.merge_requests.where(state: "opened").select do |merge_request|
+        Dependabot::DirectoryScope.new(mr.changed_directories).overlaps?(merge_request.changed_directories)
+      end
+    end
+
+    # @return [Update::Job, nil]
+    def active_job
+      @active_job ||= mr.job || project.update_job_covering(
         package_ecosystem: mr.package_ecosystem,
-        directory: mr.dependency_file_dir
+        changed_directories: mr.changed_directories,
+        name: mr.config_name
       )
     end
 
@@ -106,7 +114,7 @@ module Webhooks
     def update_mrs?
       return false if updateable_mrs.empty?
 
-      log(:info, "Triggering open mr update for #{project_name}=>#{mr.package_ecosystem}=>#{mr.directory}")
+      log(:info, "Triggering open mr update for #{project_name}=>#{mr.package_ecosystem}=>#{mr.changed_directories}")
       updateable_mrs.each do |merge_request|
         Mr::UpdateJob.perform_later(project_name, merge_request.iid, ecosystem_update: true)
       end

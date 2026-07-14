@@ -4,8 +4,7 @@ FactoryBot.define do
   factory :merge_request do
     iid { Faker::Number.number(digits: 10) }
     package_ecosystem { "bundler" }
-    directory { "/" }
-    dependency_file_dir { "/" }
+    changed_directories { ["/"] }
     state { "opened" }
     branch { "dependabot-bundler-#{main_dependency}-#{update_to}" }
     target_branch { "main" }
@@ -23,7 +22,7 @@ FactoryBot.define do
         "name" => main_dependency,
         "version" => update_to,
         "previous-version" => update_from,
-        "directory" => directory
+        "directory" => changed_directories.first
       }]
     end
 
