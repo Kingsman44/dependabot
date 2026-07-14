@@ -21,7 +21,7 @@ class Current < ActiveSupport::CurrentAttributes
 
   def update_run=(run)
     job = run.job
-    Sentry.set_context("run", { run_id: run.id, directory: job.directory })
+    Sentry.set_context("run", { run_id: run.id })
     Sentry.set_tags(
       job_id: job.id,
       project: job.project.name,

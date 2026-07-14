@@ -31,17 +31,18 @@ describe State::MergeRequestSyncJob, :integration, type: :job do
   end
 
   context "when scoped to a specific job" do
-    let!(:target_mr) do
-      create(:merge_request, project: project, state: "opened",
-                             package_ecosystem: "bundler", directory: "/")
-    end
-
-    let!(:other_mr) do
-      create(:merge_request, project: project, state: "opened",
-                             package_ecosystem: "npm_and_yarn", directory: "/frontend")
-    end
-
     let(:update_job) { project.update_jobs.first }
+    let(:other_job) do
+      create(:update_job, project: project, package_ecosystem: "npm", directories: ["/frontend"])
+    end
+    let!(:target_mr) do
+      create(:merge_request, project: project, job: update_job, state: "opened",
+                             package_ecosystem: "bundler", changed_directories: ["/"])
+    end
+    let!(:other_mr) do
+      create(:merge_request, project: project, job: other_job, state: "opened",
+                             package_ecosystem: "npm", changed_directories: ["/frontend"])
+    end
 
     before do
       allow(gitlab_client).to receive(:merge_request)
@@ -117,7 +118,7 @@ describe State::MergeRequestSyncJob, :integration, type: :job do
     context "when mr is orphaned (no matching update job)" do
       let!(:orphaned_mr) do
         create(:merge_request, project: project, state: "opened",
-                               package_ecosystem: "npm_and_yarn", directory: "/frontend")
+                               package_ecosystem: "npm", changed_directories: ["/frontend"])
       end
 
       before do

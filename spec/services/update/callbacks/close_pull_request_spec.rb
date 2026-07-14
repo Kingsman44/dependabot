@@ -4,7 +4,7 @@ describe Update::Callbacks::ClosePullRequest, :integration do
   subject(:callback) { described_class.call(run: run, payload: payload) }
 
   let(:project) { create(:project, jobs_enabled: false) }
-  let(:update_job) { create(:update_job, project: project, package_ecosystem: "bundler", directory: "/") }
+  let(:update_job) { create(:update_job, project: project, package_ecosystem: "bundler", directories: ["/"]) }
   let(:run) do
     create(:update_run, :running, job: update_job, dependency_group_to_refresh: dependency_group_to_refresh)
   end

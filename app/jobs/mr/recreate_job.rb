@@ -53,11 +53,16 @@ module Mr
     #
     # @return [Update::Job]
     def update_job
-      @update_job ||= mr.job || project.update_jobs.find_by!(
+      @update_job ||= mr.job || orphaned_update_job
+    end
+
+    # @return [Update::Job]
+    def orphaned_update_job
+      project.update_job_covering(
         package_ecosystem: package_ecosystem,
-        directory: directory,
+        changed_directories: changed_directories,
         name: config_name
-      )
+      ) || raise(ActiveRecord::RecordNotFound, "No update job covers #{changed_directories}")
     end
 
     # Add reply when recreate performed via comment command
