@@ -1,7 +1,28 @@
 {
   "data": {
     "dependency-names": ["rails", "rack"],
-    "updated-dependency-files": [],
+    "updated-dependency-files": [
+      {
+        "name": "Gemfile.lock",
+        "content": "",
+        "directory": "/api",
+        "type": "file",
+        "support_file": false,
+        "content_encoding": "utf-8",
+        "deleted": false,
+        "operation": "update"
+      },
+      {
+        "name": "Gemfile.lock",
+        "content": "",
+        "directory": "/web",
+        "type": "file",
+        "support_file": false,
+        "content_encoding": "utf-8",
+        "deleted": false,
+        "operation": "update"
+      }
+    ],
     "base-commit-sha": "base-sha",
     "commit-message": "Bump the production-minor-patch group",
     "pr-title": "Bump the production-minor-patch group",

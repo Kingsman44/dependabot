@@ -92,6 +92,30 @@ describe Vulnerabilities::IssueCreationJob, :integration, type: :job do
     end
   end
 
+  context "with multiple configured directories and no failed directory" do
+    let(:config_yaml) do
+      <<~YAML
+        version: 2
+        updates:
+          - package-ecosystem: bundler
+            directories:
+              - /api
+              - /web
+            schedule:
+              interval: weekly
+            security-updates: true
+            vulnerability-alerts:
+              enabled: true
+      YAML
+    end
+
+    it "skips issue creation instead of guessing a directory" do
+      create_issues
+
+      expect(gitlab).not_to have_received(:create_issue)
+    end
+  end
+
   context "with vulnerability alerts disabled" do
     let(:alerts_enabled) { false }
 
