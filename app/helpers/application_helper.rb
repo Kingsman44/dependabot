@@ -34,19 +34,21 @@ module ApplicationHelper
     nil
   end
 
-  # Fetch configuration entry for specific package ecosystem and directory
+  # Fetch configuration entry covering merge request directories
   #
   # @param [Configuration] configuration
   # @param [String] package_ecosystem
-  # @param [String] directory
+  # @param [Array<String>] changed_directories
   # @param [String] config_name
   # @return [Hash]
-  def configuration_entry(configuration, package_ecosystem, directory, config_name = nil)
-    search_args = { package_ecosystem: package_ecosystem, directory: directory, name: config_name }.compact
-    entry = configuration.entry(**search_args)
+  def configuration_entry(configuration, package_ecosystem, changed_directories, config_name = nil)
+    entry = configuration.entry_covering(
+      directories: changed_directories,
+      **{ package_ecosystem: package_ecosystem, name: config_name }.compact
+    )
     return entry if entry
 
-    raise("Configuration is missing entry with package-ecosystem: #{package_ecosystem}, directory: #{directory}")
+    raise("Configuration is missing entry for #{package_ecosystem} covering #{changed_directories}")
   end
 
   # :reek:ControlParameter

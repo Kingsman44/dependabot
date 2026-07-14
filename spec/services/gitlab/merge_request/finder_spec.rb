@@ -10,7 +10,9 @@ describe Gitlab::MergeRequest::Finder, :integration do
   end
 
   let(:project) { create(:project, jobs_enabled: false) }
-  let(:update_job) { create(:update_job, project: project, package_ecosystem: "bundler", directory: "/java_*") }
+  let(:update_job) do
+    create(:update_job, project: project, package_ecosystem: "bundler", directories: ["/java_*"])
+  end
   let(:run) do
     create(
       :update_run,
@@ -78,7 +80,7 @@ describe Gitlab::MergeRequest::Finder, :integration do
       project: project,
       job: update_job,
       main_dependency: "rails",
-      dependency_file_dir: directory,
+      changed_directories: [directory],
       dependency_changes: [{ "name" => "rails", "version" => "7.1.0", "directory" => directory }]
     )
   end

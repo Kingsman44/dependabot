@@ -14,7 +14,7 @@ module Entities
       end
       expose :enabled, documentation: { type: "Boolean", desc: "Job enabled" }
       expose :package_ecosystem, documentation: { type: String, desc: "Package ecosystem" }
-      expose :directory, documentation: { type: String, desc: "Directory" }
+      expose :directories, documentation: { type: "Array", desc: "Configured directories" }
       expose :cron, documentation: { type: String, desc: "Job cron" }
       expose :last_run_status, documentation: { type: String, desc: "Last run status" }
       expose :last_executed, format_with: :utc, documentation: { type: DateTime, desc: "Last executed" }
@@ -29,7 +29,7 @@ module Entities
         {
           id: 1,
           package_ecosystem: "npm",
-          directory: "/",
+          directories: ["/"],
           enabled: true,
           cron: "5 0 * * 6 UTC",
           last_run_status: "success",

@@ -3,7 +3,20 @@
 This page maps how the current upstream-compatible dependency update architecture runs updates and applies
 GitLab-specific merge request behavior. It replaces the legacy in-process `dependabot-core` orchestration with the
 upstream updater container flow: Rails creates a run, the updater image executes `bin/run update_files`, and upstream
-callbacks drive all durable results through the internal API.
+callbacks drive service-mode durable results and standalone execution-local results through the internal API.
+
+## Directory Scope And Merge Request Identity
+
+```text
+Update::Job#directories          configured scope, including glob patterns
+MergeRequest#changed_directories concrete updated-file scope in service mode
+Change#changed_directories       callback-time updated-file scope in both modes
+Standalone remote MR identity    GitLab source branch + target branch
+```
+
+A multidirectory configuration remains one update job, allowing grouped updates to span its configured locations.
+Changed merge request scope is derived only from callback `updated_dependency_files`; standalone SQLite rows are
+transient execution results and are not used as cross-execution merge request identity.
 
 Compared with [Legacy Updater Flow](legacy-updater-flow.md), Rails no longer fetches files, parses dependencies, runs
 package-manager checkers, or updates dependency files itself. Those steps now happen inside the ecosystem updater image
@@ -14,7 +27,7 @@ using upstream `dependabot-core` commands and job-json shape.
 | Layer                        | Main components                                                                                                                                         | Purpose                                                                                                                                        |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | Triggering                   | `Dependencies::UpdateJobSchedulerJob`, `Dependencies::UpdateRunnerJob`, `Mr::UpdateJob`, `Mr::RecreateJob`, rake tasks                                                             | Start scheduled, targeted refresh, standalone, and MR recreation runs.                                                                         |
-| Run identity and persistence | `Update::Run`, `Update::Job`, `Update::RunStore`                                                                                                       | Create runs, persist run-scoped callback tokens, verify callbacks, store failures, warnings, metadata, dependency list data, and final status. |
+| Run identity and persistence | `Update::Run`, `Update::Job`, `Standalone::Setup::*`, `Sqlite::Database`                                                                             | Create runs, persist run-scoped callback tokens, verify callbacks, store failures, warnings, metadata, dependency list data, and final status. |
 | Container orchestration      | `Container::Orchestrator`, `Container::Compose::Runner`, `Container::Kubernetes::Runner`                                                                | Launch the selected ecosystem updater with upstream environment variables and the `update_files` command.                                      |
 | Job JSON bridge              | `kube/dependabot-entrypoint`, `dependabot:build_job_json`, `Dependabot::Job::JsonWriter`, `Dependabot::Job::Context::*`, `Dependabot::Job::JsonBuilder` | Build upstream-shaped `job.json` inside the updater container from Rails DB state or standalone env state.                                     |
 | Upstream updater             | `bin/run update_files`, `FileFetcherCommand`, `UpdateFilesCommand`, `Dependabot::Update::Operations::*`                                                | Fetch dependency files, build dependency snapshot, select update operation, create/update/close dependency pull requests, and emit callbacks.  |
@@ -112,7 +125,7 @@ project_name: project.name or standalone project_name
 package_ecosystem: update_job.package_ecosystem
 command: "update_files"
 env_vars:
-  DEPENDABOT_JOB_ID    = run.id (service mode) or current (unpersisted standalone)
+  DEPENDABOT_JOB_ID    = run.id (PostgreSQL service mode or ephemeral SQLite standalone)
   DEPENDABOT_JOB_TOKEN = run.job_token
   DEPENDABOT_API_URL   = AppConfig.internal_api_url
   DEPENDABOT_JOB_PATH  = /tmp/dependabot/job.json
@@ -189,7 +202,7 @@ config entry
   +--> dependency-groups        from groups config
   +--> credentials              from GitLab credentials + allowed registries
   +--> package-manager          from internal package manager mapping
-  +--> source                   GitLab repo/directory/directories/branch/API endpoint
+  +--> source                   GitLab repo/configured directories/branch/API endpoint
   +--> security-advisories      from vulnerability local store
   +--> existing-pull-requests   from open ungrouped MergeRequest records
   +--> existing-group-pull-requests from open grouped MergeRequest records
@@ -282,10 +295,10 @@ Internal::API
   v
 Internal::Concerns::JobTokenAuth
   |
-  +--> current_run
+  +--> current_run = Update::Run.find_by(id: params[:job_id])
   |      |
-  |      +--> service mode: Update::Run.find_by(id: params[:job_id])
-  |      +--> standalone: Update::RunStore.instance.find(params[:job_id])
+  |      +--> service mode reads PostgreSQL
+  |      +--> standalone reads the ephemeral SQLite database
   |      +--> not found -> 404 Run not found
   |
   +--> bearer_token = Authorization header
@@ -370,8 +383,8 @@ Dependabot::PullRequestCreator
 gitlab_creator.create
   |
   +--> create MergeRequest record with:
-  |      GitLab id/iid/web_url/project, job, package ecosystem, directory, config name,
-  |      branch, target_branch, commit_message, dependency_file_dir,
+  |      GitLab id/iid/web_url/project, job, package ecosystem, changed_directories, config name,
+  |      branch, target_branch, commit_message,
   |      main_dependency, update_from, update_to,
   |      dependency_group_name, dependency_changes, vulnerabilities, auto_merge, squash
   |
@@ -382,8 +395,8 @@ gitlab_creator.create
   +--> run.record_pull_request!(merge_request)
 ```
 
-`Gitlab::MergeRequest::CreateFromChange` records the `MergeRequest` on the current run and checks locally persisted
-closed MRs before creating another MR for the same branch/target.
+`Gitlab::MergeRequest::CreateFromChange` records the `MergeRequest` on the current run. Service mode uses its job
+association for local workflow identity; standalone mode checks GitLab by generated source branch and target branch.
 
 ### Existing GitLab Merge Request Update
 
@@ -506,23 +519,14 @@ Gitlab::MergeRequest::VulnerabilityContext
 ## Standalone Flow
 
 Standalone mode uses the same updater container and callback API contract, but the standalone Rails server mounts only
-the internal API and run persistence is in memory.
+the internal API and stores execution-local state in an ephemeral SQLite database.
 
 ```text
-rails server -e standalone
+standalone execution setup
   |
-  +--> routes mount API only at /
-  +--> Internal::API available at /api/internal
-  |
-  v
-standalone rake dependabot:update[project_name, package_ecosystem, directory, config_name]
-  |
-  +--> run_store = Update::RunStore.instance
-  +--> context = Dependabot::Job::Context::Standalone.new(...)
-  +--> run = run_store.create_run!(update_job: context.update_job)
-  |      |
-  |      +--> creates unpersisted Update::Run
-  |      +--> calls Update::Run#generate_job_token
+  +--> Sqlite::Database.reset!
+  +--> Standalone::Setup::JobCreator creates one job with the full configured directories
+  +--> Standalone::Setup::RunCreator creates the execution-local Update::Run
   |
   v
 Container::Orchestrator.call(
@@ -535,24 +539,22 @@ Container::Orchestrator.call(
 )
   |
   +--> env includes DEPENDABOT_API_URL from AppConfig.internal_api_url
-  +--> env includes DEPENDABOT_JOB_ID=current for the unpersisted run
+  +--> env includes DEPENDABOT_JOB_ID for the SQLite-backed run
   +--> env includes STANDALONE_* fields for job-json context
   |
   v
 same container entrypoint -> same upstream update_files -> same callbacks
   |
-  +--> callbacks mutate the in-memory Update::Run object
+  +--> existing remote MRs are found through GitLab source branch + target branch lookup
+  +--> callbacks may persist transient MergeRequest result rows with changed_directories
+  +--> transient rows are associated with the current job and run only
   |
   v
-on container exit
-  |
-  +--> exit(1) unless run.success?
-  +--> rescue: run.fail_with_error!(error) when not finished
-  +--> ensure: Update::RunStore.reset!
+db:standalone:cleanup removes the ephemeral SQLite database
 ```
 
-Standalone single-dependency updates use the same pattern, but create the in-memory run with
-`dependency_names: [dependency_name]` and `ignore_rules` from the rake argument.
+Standalone single-dependency updates use the same pattern, but create the execution-local SQLite run with
+`dependency_names: [dependency_name]` and `ignore_rules` from the invocation arguments.
 
 Current branch note: `MarkAsProcessed` enqueues `Dependencies::PostUpdateHooksJob` only in service mode. The design document planned
 inline standalone post-hooks, but the current implementation does not run those hooks inline yet.
