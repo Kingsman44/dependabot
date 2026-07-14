@@ -56,7 +56,15 @@ module Mr
     #
     # @return [Hash]
     def config_entry
-      @config_entry ||= configuration_entry(project_configuration, package_ecosystem, directory, config_name)
+      return @config_entry if @config_entry
+
+      job = mr.job
+      @config_entry = job ? job.config_entry : orphaned_mr_config_entry
+    end
+
+    def orphaned_mr_config_entry
+      # Job deletion nullifies the association, so orphaned merge requests still need their stored identity.
+      configuration_entry(project_configuration, package_ecosystem, directory, config_name)
     end
 
     # Auto-rebase assignee option

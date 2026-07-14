@@ -17,9 +17,7 @@ module Dependabot
         initialize_merge_request_budget!
         save_job_json_file!
       rescue StandardError => e
-        unless e.is_a?(Dependabot::Job::NoApplicableVulnerabilitiesError)
-          log_error(e, message_prefix: "Failed to create job json file")
-        end
+        log_error(e, message_prefix: "Failed to create job json file") unless e.is_a?(Dependabot::Job::SkipJobError)
 
         raise e
       end
