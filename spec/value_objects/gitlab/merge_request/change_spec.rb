@@ -24,6 +24,37 @@ describe Gitlab::MergeRequest::Change do
     expect(change.current_versions).to eq("7.1.0")
   end
 
+  describe "#changed_directories" do
+    let(:payload) do
+      {
+        "dependencies" => [{ "name" => "rails", "directory" => "/ignored" }],
+        "updated_dependency_files" => updated_files
+      }
+    end
+    let(:updated_files) do
+      [
+        { "name" => "Gemfile.lock", "directory" => "/api" },
+        { "name" => "Gemfile", "directory" => "/api" },
+        { "name" => "Gemfile.lock", "directory" => "/web" }
+      ]
+    end
+
+    it "extracts unique directories only from updated files" do
+      expect(change.changed_directories).to eq(["/api", "/web"])
+    end
+
+    context "without updated-file directories" do
+      let(:updated_files) { [] }
+
+      it "raises a specific callback error" do
+        expect { change.changed_directories }.to raise_error(
+          Gitlab::MergeRequest::MissingChangedDirectoriesError,
+          "Updater change did not provide updated-file directories"
+        )
+      end
+    end
+  end
+
   context "with grouped create payload" do
     let(:fixture_name) { "grouped_create_pull_request" }
 

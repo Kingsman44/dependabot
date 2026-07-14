@@ -118,7 +118,7 @@ test.describe(() => {
 
     expect((await updateJob(projectName, request, user)).last_failures).toBe(null);
     expect(await mergeRequest(projectName, request, user)).toMatchObject({
-      directory: "/",
+      changed_directories: ["/"],
       main_dependency: "faker",
       package_ecosystem: "bundler",
       state: "opened",

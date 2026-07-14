@@ -17,12 +17,7 @@ module State
 
       log(:info, "Triggering merge request synchronization#{" for job ##{job_id}" if job_id}...")
 
-      job = @project.update_jobs.find_by(id: job_id) if job_id
-      mr_search_params = { state: "opened",
-                           package_ecosystem: job&.package_ecosystem,
-                           directory: job&.directory }.compact
-
-      mrs = @project.merge_requests.where(mr_search_params)
+      mrs = @project.merge_requests.where({ state: "opened", update_job_id: job_id }.compact)
       return log(:info, "No open merge requests found for synchronization") if mrs.empty?
 
       log(:info, "Found #{mrs.size} open merge request(s) for synchronization")
@@ -76,9 +71,13 @@ module State
     # @param [MergeRequest] mr_instance
     # @return [Boolean]
     def orphaned_mr?(mr_instance)
-      job = @project.update_jobs.exists?(package_ecosystem: mr_instance.package_ecosystem,
-                                         directory: mr_instance.directory)
-      job ? false : true
+      return false if mr_instance.job
+
+      @project.update_job_covering(
+        package_ecosystem: mr_instance.package_ecosystem,
+        changed_directories: mr_instance.changed_directories,
+        name: mr_instance.config_name
+      ).nil?
     end
 
     # Destroy local mr record
