@@ -12,7 +12,7 @@ class StandaloneConfig < ApplicationConfig
               security_updates_only: false,
               sqlite_db_path: "tmp/sqlite/dependabot.sqlite3",
               cache_path: Rails.root.join("tmp/cache"),
-              advisory_cache_ttl: 24.hours
+              advisory_cache_ttl: 24
 
   def project_name
     super.presence || raise("standalone_project_name is required")
@@ -20,5 +20,9 @@ class StandaloneConfig < ApplicationConfig
 
   def package_ecosystem
     super.presence || raise("standalone_package_ecosystem is required")
+  end
+
+  def advisory_cache_ttl
+    super.hours
   end
 end

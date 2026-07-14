@@ -9,6 +9,7 @@ include:
     dependabot_gitlab_image: ${CI_REGISTRY_IMAGE}
     proxy_image: registry.gitlab.com/dependabot-gitlab/proxy:latest
     image_registry_separator: "/"
+    advisory_db_cache_ttl: 168
 
 default:
   interruptible: true
@@ -18,6 +19,7 @@ default:
     PROJECT_PATH: $CI_PROJECT_NAMESPACE/testing/standalone-test
     GITLAB_DOCKER_REGISTRY_TOKEN: ${GITLAB_ACCESS_TOKEN_TEST}
     GITLAB_TF_REGISTRY_TOKEN: ${GITLAB_ACCESS_TOKEN_TEST}
+    DEPENDABOT_CACHE_KEY: dependabot-cache-${PACKAGE_MANAGER}
 
 bundler:
   variables:

@@ -7,7 +7,7 @@ class Current < ActiveSupport::CurrentAttributes
     "please see https://github.com/whitequark/parser#compatibility-with-ruby-mri"
   ].freeze
 
-  attribute :session, :project_options, :update_run, :job_labels, :gitlab_client
+  attribute :session, :update_run, :job_labels, :gitlab_client
   attribute :update_logs, default: -> { [] }
   attribute :milestones, default: -> { {} }
 
