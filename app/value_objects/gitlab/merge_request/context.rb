@@ -54,7 +54,7 @@ module Gitlab
           hostname: AppConfig.gitlab_url.host,
           api_endpoint: "#{AppConfig.gitlab_url}/api/v4",
           repo: project.name,
-          directory: config_entry[:directory],
+          directories: change.changed_directories,
           branch: config_entry[:branch]
         )
       end

@@ -25,6 +25,8 @@ describe V2::MergeRequests, :integration, type: :request do
 
         expect_status(200)
         expect_entity_response(Entities::MergeRequest, [mr])
+        expect(response.parsed_body.sole).to include("changed_directories" => mr.changed_directories)
+        expect(response.parsed_body.sole).not_to have_key("directory")
       end
 
       context "with pagination" do

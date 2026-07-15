@@ -48,28 +48,28 @@ module ProjectsSerializer
       enabled: project.enabled,
       last_run_status: project.last_run_status,
       jobs: project.update_jobs
-                   .order(directory: :asc, package_ecosystem: :asc)
-                   .map { |job| serialize_job(job, project) }
+                   .to_a
+                   .sort_by { |job| [job.directories.join("\0"), job.package_ecosystem] }
+                   .map { |job| serialize_job(job) }
     }
   end
 
   # Serialize a single update job
   #
   # @param [Update::Job] job
-  # @param [Project] project
   # @return [Hash]
-  def serialize_job(job, project)
+  def serialize_job(job)
     {
       id: job.id,
       package_ecosystem: job.package_ecosystem,
-      directory: job.directory,
+      directories: job.directories,
       dependency_files: job.dependency_files,
       cron: job.cron,
       enabled: job.enabled,
       next_run_at: relative_time(job.next_run_at),
       last_run_status: job.last_run_status,
       last_executed: relative_time(job.last_executed),
-      open_mrs: project.open_merge_requests(package_ecosystem: job.package_ecosystem, directory: job.directory).count,
+      open_mrs: job.merge_requests.where(state: "opened").count,
       last_run_id: job.last_run&.id
     }
   end

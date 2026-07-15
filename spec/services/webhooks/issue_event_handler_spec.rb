@@ -5,7 +5,10 @@ describe Webhooks::IssueEventHandler, :integration do
 
   let(:status) { "opened" }
   let(:project) { create(:project) }
-  let(:vulnerability_issue) { create(:vulnerability_issue, project: project, status: status) }
+  let(:update_job) { project.update_jobs.first }
+  let(:vulnerability_issue) do
+    create(:vulnerability_issue, project: project, update_job: update_job, status: status)
+  end
 
   context "with existing open vulnerability issue" do
     it "updates status to closed" do

@@ -8,14 +8,19 @@ describe Dependabot::Job::Context, :integration do
       version: 2
       updates:
         - package-ecosystem: bundler
-          directory: "/"
+          directories:
+            - /api
+            - /web
           name: main
           schedule:
             interval: weekly
     YAML
   end
 
-  let(:update_job) { create(:update_job, project: project, name: "main", package_ecosystem: "bundler", directory: "/") }
+  let(:update_job) do
+    create(:update_job, project: project, name: "main", package_ecosystem: "bundler",
+                        directories: ["/api", "/web"])
+  end
   let(:project) { create(:project, config_yaml: config_yaml) }
 
   let!(:run) do
@@ -43,11 +48,13 @@ describe Dependabot::Job::Context, :integration do
     expect(context.dependency_names).to eq(%w[rails rack])
     expect(context.dependency_group_to_refresh).to eq("production")
     expect(context.ignore_rules?).to be(true)
-    expect(context.directories).to eq(["/"])
+    expect(context.directories).to eq(["/api", "/web"])
   end
 
   it "exposes config and supporting collections", :aggregate_failures do
-    expect(context.config_entry).to include(package_ecosystem: "bundler", directory: "/", name: "main")
+    expect(context.config_entry).to include(
+      package_ecosystem: "bundler", directories: ["/api", "/web"], name: "main"
+    )
     expect(context.credentials).to all(be_a(Dependabot::Credential))
     expect(context.security_updates_only?).to be(true)
     expect(context.security_vulnerabilities).to include(vulnerability)

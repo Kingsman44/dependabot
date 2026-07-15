@@ -14,12 +14,11 @@ module Dependabot
         "increase-if-necessary" => :bump_versions_if_necessary
       }.freeze
 
-      def initialize(project, opts, registries, directory)
+      def initialize(project, opts, registries)
         super(opts)
 
         @project = project
         @registries = registries
-        @directory = directory
       end
 
       # Transform general main options
@@ -35,7 +34,6 @@ module Dependabot
           package_ecosystem: package_ecosystem,
           name: opts[:name],
           vendor: opts[:vendor],
-          directory: directory,
           milestone: opts[:milestone],
           assignees: opts[:assignees],
           reviewers: opts[:reviewers],
@@ -49,6 +47,7 @@ module Dependabot
           updater_options: opts[:"updater-options"] || {},
           unsubscribe_from_mr: opts[:"unsubscribe-from-mr"],
           auto_approve: opts[:"auto-approve"],
+          **directories_option,
           **insecure_code_execution_options,
           **schedule_options
         }
@@ -56,7 +55,7 @@ module Dependabot
 
       private
 
-      attr_reader :project, :registries, :directory
+      attr_reader :project, :registries
 
       # Insecure code execution options
       #
@@ -74,11 +73,21 @@ module Dependabot
       def schedule_options
         return {} unless opts[:schedule]
 
+        dirs = [opts[:directory] || opts[:directories]].flatten.join("-")
         {
           cron: Schedule.new(
-            entry: "#{project}-#{opts[:"package-ecosystem"]}-#{opts[:directory]}", **opts[:schedule]
+            entry: "#{project}-#{opts[:"package-ecosystem"]}-#{dirs}", **opts[:schedule]
           ).to_s
         }
+      end
+
+      # Directories option
+      #
+      # @return [Hash]
+      def directories_option
+        return { directories: opts[:directories] } if opts[:directories]
+
+        { directory: opts[:directory] }
       end
 
       # Versioning strategy

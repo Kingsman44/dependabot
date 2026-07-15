@@ -3,16 +3,16 @@
 module Gitlab
   module Vulnerabilities
     class ErrorContext
-      # @param [String] directory
       # @param [String] dependency_name
       # @param [Hash] error_details
-      def initialize(directory:, dependency_name:, error_details:)
-        @directory = directory
+      # @param [String, nil] directory
+      def initialize(dependency_name:, error_details:, directory: nil)
         @dependency_name = dependency_name
         @error_details = error_details
+        @directory = directory
       end
 
-      attr_reader :directory, :dependency_name
+      attr_reader :dependency_name, :directory
 
       def latest_resolvable_version
         error_details[:latest_resolvable_version]
