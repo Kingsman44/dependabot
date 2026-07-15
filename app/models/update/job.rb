@@ -116,6 +116,21 @@ module Update
         .join("\n")
     end
 
+    # Open superseded merge requests
+    #
+    # @param [Array<String>, nil] changed_directories
+    # @param [Integer] mr_iid
+    # @return [Array<MergeRequest>, ActiveRecord::Relation]
+    def superseded_mrs(mr_iid:, changed_directories: nil, **args)
+      candidates = merge_requests.where(state: "opened", **args)
+                                 .where.not(iid: mr_iid)
+      return candidates unless changed_directories
+
+      candidates.select do |merge_request|
+        Dependabot::DirectoryScope.new(merge_request.changed_directories).same?(changed_directories)
+      end
+    end
+
     private
 
     # Update next_run timestamp

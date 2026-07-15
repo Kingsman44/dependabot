@@ -51,22 +51,6 @@ class Project < ApplicationRecord
     jobs.find { |job| Dependabot::DirectoryScope.new(job.directories).covers?(changed_directories) }
   end
 
-  # Open superseded merge requests
-  #
-  # @param [String] package_ecosystem
-  # @param [Array<String>, nil] changed_directories
-  # @param [Integer] mr_iid
-  # @return [Array<MergeRequest>, ActiveRecord::Relation]
-  def superseded_mrs(package_ecosystem:, mr_iid:, changed_directories: nil, **args)
-    candidates = merge_requests.where(package_ecosystem: package_ecosystem, state: "opened", **args)
-                               .where.not(iid: mr_iid)
-    return candidates unless changed_directories
-
-    candidates.select do |merge_request|
-      Dependabot::DirectoryScope.new(merge_request.changed_directories).same?(changed_directories)
-    end
-  end
-
   # Total open merge requests across all jobs for the overview card
   #
   # @return [Integer]

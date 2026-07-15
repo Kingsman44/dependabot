@@ -28,25 +28,17 @@ module Gitlab
       #
       # @return [Array<MergeRequest>]
       def superseded_merge_requests
-        project.superseded_mrs(
-          package_ecosystem: config_entry[:package_ecosystem],
-          mr_iid: new_merge_request.iid,
-          update_job_id: job.id,
-          **superseded_filters
-        )
-      end
+        filter = if change.dependency_group_name
+                   { dependency_group_name: change.dependency_group_name }
+                 else
+                   {
+                     update_from: change.previous_versions,
+                     main_dependency: change.main_dependency,
+                     changed_directories: change.changed_directories
+                   }
+                 end
 
-      # Filters for persisted superseded merge requests
-      #
-      # @return [Hash]
-      def superseded_filters
-        return { dependency_group_name: change.dependency_group_name } if change.dependency_group_name
-
-        {
-          update_from: change.previous_versions,
-          main_dependency: change.main_dependency,
-          changed_directories: change.changed_directories
-        }
+        job.superseded_mrs(mr_iid: new_merge_request.iid, **filter)
       end
 
       # Superseded merge request audit comment
