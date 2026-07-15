@@ -36,7 +36,7 @@ FactoryBot.define do
           :update_job,
           project: project,
           package_ecosystem: conf[:package_ecosystem],
-          directory: conf[:directory] || "/",
+          directories: Dependabot::DirectoryScope.from_config(conf).to_a,
           cron: conf[:cron],
           enabled: evaluator.jobs_enabled
         )
@@ -49,7 +49,7 @@ FactoryBot.define do
           :update_job,
           project: project,
           package_ecosystem: conf[:package_ecosystem],
-          directory: conf[:directory] || "/",
+          directories: Dependabot::DirectoryScope.from_config(conf).to_a,
           cron: conf[:cron],
           enabled: evaluator.jobs_enabled
         )

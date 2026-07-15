@@ -149,9 +149,15 @@ module Dependabot
             "dependency-name" => dependency["name"],
             "dependency-version" => dependency["version"],
             "dependency-removed" => dependency["removed"],
-            "directory" => dependency["directory"] || merge_request.directory
+            "directory" => dependency["directory"] || sole_changed_directory(merge_request)
           }.compact
         end
+      end
+
+      # @param [MergeRequest] merge_request
+      # @return [String, nil]
+      def sole_changed_directory(merge_request)
+        merge_request.changed_directories.first if merge_request.changed_directories.one?
       end
 
       def security_advisories

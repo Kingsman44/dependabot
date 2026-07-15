@@ -24,19 +24,20 @@ module Dependencies
       @ignore_rules = ignore_rules
 
       log(:info, "Triggering updates for #{package_ecosystem.bright}, package #{dependency_name.bright}")
-      update_jobs.find_each { |update_job| enqueue_update(update_job) }
+      update_jobs.each { |update_job| enqueue_update(update_job) }
     end
 
     private
 
     attr_reader :dependency_name, :package_ecosystem, :project_name, :directory, :ignore_rules
 
-    # @return [ActiveRecord::Relation<Update::Job>]
+    # @return [ActiveRecord::Relation<Update::Job>, Array<Update::Job>]
     def update_jobs
-      search_args = { package_ecosystem: package_ecosystem, directory: directory }.compact
-      return Update::Job.where(search_args) if project_name.blank?
+      jobs = project_name.blank? ? Update::Job.all : Project.find_by!(name: project_name).update_jobs
+      jobs = jobs.where(package_ecosystem: package_ecosystem)
+      return jobs if directory.blank?
 
-      Project.find_by!(name: project_name).update_jobs.where(search_args)
+      jobs.select { |job| Dependabot::DirectoryScope.new(job.directories).covers?([directory]) }
     end
 
     # @param update_job [Update::Job]

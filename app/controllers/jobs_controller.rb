@@ -39,7 +39,7 @@ class JobsController < ApplicationController
   def show
     project = job.project
 
-    render json: serialize_job(job, project).merge(
+    render json: serialize_job(job).merge(
       project_name: project.name,
       project_id: project.id,
       project_enabled: project.enabled

@@ -40,58 +40,15 @@ class Project < ApplicationRecord
   has_many :update_jobs, class_name: "Update::Job", dependent: :destroy
   has_one :configuration, dependent: :destroy, autosave: true
 
-  # All open merge requests
+  # Find an update job whose configured scope covers changed directories
   #
   # @param [String] package_ecosystem
-  # @param [String] directory
-  # @return [Array<MergeRequest>]
-  def open_merge_requests(package_ecosystem:, directory:)
-    merge_requests.where(
-      package_ecosystem: package_ecosystem,
-      directory: directory,
-      state: "opened"
-    )
-  end
-
-  # Project open merge requests
-  #
-  # @param [String] dependency_name
-  # @param [String] directory
-  # @return [Array<MergeRequest>]
-  def open_dependency_merge_requests(dependency_name, directory)
-    merge_requests
-      .where(main_dependency: dependency_name, dependency_file_dir: directory, state: "opened")
-  end
-
-  # Open superseded merge requests
-  #
-  # @param [String] package_ecosystem
-  # @param [String] directory
-  # @param [Integer] mr_iid
-  # @return [Array<MergeRequest>]
-  def superseded_mrs(package_ecosystem:, directory:, mr_iid:, **args)
-    merge_requests
-      .where(
-        package_ecosystem: package_ecosystem,
-        dependency_file_dir: directory,
-        state: "opened",
-        **args
-      )
-      .where.not(iid: mr_iid)
-  end
-
-  # Open vulnerability issues
-  #
-  # @param [String] package_ecosystem
-  # @param [String] directory
-  # @return [Array<VulnerabilityIssue>]
-  def open_vulnerability_issues(package_ecosystem:, directory:)
-    vulnerability_issues
-      .where(
-        directory: directory,
-        package_ecosystem: package_ecosystem,
-        status: "opened"
-      )
+  # @param [Array<String>] changed_directories
+  # @param [String, nil] name
+  # @return [Update::Job, nil]
+  def update_job_covering(package_ecosystem:, changed_directories:, name: nil)
+    jobs = update_jobs.where({ package_ecosystem: package_ecosystem, name: name }.compact)
+    jobs.find { |job| Dependabot::DirectoryScope.new(job.directories).covers?(changed_directories) }
   end
 
   # Total open merge requests across all jobs for the overview card

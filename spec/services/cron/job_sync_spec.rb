@@ -33,8 +33,31 @@ describe Cron::JobSync, :integration do
 
       expect(synced_jobs.count).to eq(3)
       expect(synced_jobs.map(&:package_ecosystem)).to match_array(%w[bundler docker npm])
-      expect(synced_jobs.map(&:directory)).to all(eq("/"))
+      expect(synced_jobs.map(&:directories)).to all(eq(["/"]))
       expect(synced_jobs.map(&:cron).uniq).to eq(["0 2 * * * UTC"])
+    end
+  end
+
+  context "with multidirectory configuration" do
+    let(:config_yaml) do
+      <<~YAML
+        version: 2
+        updates:
+          - package-ecosystem: bundler
+            directories:
+              - /api
+              - /web
+            schedule:
+              interval: daily
+      YAML
+    end
+
+    it "creates one job for the complete scope" do
+      project.update_jobs.destroy_all
+
+      expect(described_class.call(project)).to contain_exactly(
+        have_attributes(package_ecosystem: "bundler", directories: ["/api", "/web"])
+      )
     end
   end
 
