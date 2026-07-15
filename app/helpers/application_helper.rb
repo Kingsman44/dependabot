@@ -42,10 +42,8 @@ module ApplicationHelper
   # @param [String] config_name
   # @return [Hash]
   def configuration_entry(configuration, package_ecosystem, changed_directories, config_name = nil)
-    entry = configuration.entry_covering(
-      directories: changed_directories,
-      **{ package_ecosystem: package_ecosystem, name: config_name }.compact
-    )
+    search_args = { package_ecosystem: package_ecosystem, name: config_name }.compact
+    entry = configuration.entry_covering(directories: changed_directories, **search_args)
     return entry if entry
 
     raise("Configuration is missing entry for #{package_ecosystem} covering #{changed_directories}")
