@@ -25,7 +25,7 @@ module Vulnerabilities
     attr_reader :run, :error_details
 
     delegate :job, to: :run
-    delegate :project, :directory, :config_entry, to: :job
+    delegate :project, :config_entry, to: :job
 
     def advisory_ecosystem
       @advisory_ecosystem ||= Github::Vulnerabilities::Fetcher::PACKAGE_ECOSYSTEMS[job.package_ecosystem]
@@ -41,10 +41,17 @@ module Vulnerabilities
 
     def dependency_context
       @dependency_context ||= Gitlab::Vulnerabilities::ErrorContext.new(
-        directory: directory,
         dependency_name: dependency_name,
-        error_details: error_details
+        error_details: error_details,
+        directory: directory
       )
+    end
+
+    def directory
+      return unless job.directories.one?
+
+      candidate = job.directories.first
+      candidate unless ConfigHelper.glob?(candidate)
     end
 
     def version
@@ -66,13 +73,12 @@ module Vulnerabilities
 
     def create_issue(vulnerability)
       Gitlab::Vulnerabilities::IssueCreator.call(
-        project: project,
+        update_job: job,
         vulnerability: vulnerability,
         dependency_context: dependency_context,
         assignees: config_entry.dig(:vulnerability_alerts, :assignees),
         confidential: config_entry.dig(:vulnerability_alerts, :confidential),
-        custom_labels: config_entry[:custom_labels],
-        package_ecosystem: config_entry[:package_ecosystem]
+        custom_labels: config_entry[:custom_labels]
       )
     rescue Gitlab::Error::ResponseError => e
       log_error(e, message_prefix: "Failed to create issue for vulnerabilities: #{vulnerability.identifiers}")

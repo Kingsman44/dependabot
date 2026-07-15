@@ -16,7 +16,7 @@ module Standalone
         project.update_jobs.create!(
           name: config_entry[:name],
           package_ecosystem: package_ecosystem,
-          directory: directories.first || "/",
+          directories: Dependabot::DirectoryScope.from_config(config_entry).to_a,
           cron: "1 * * * *"
         )
       end
@@ -57,11 +57,6 @@ module Standalone
       # @return [Hash]
       def config_entry
         @config_entry ||= config_entries.first || raise("No standalone configuration entry matched #{config_filter}")
-      end
-
-      # @return [Array<String>]
-      def directories
-        @directories ||= config_entries.pluck(:directory).uniq
       end
     end
   end
