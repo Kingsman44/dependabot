@@ -33,6 +33,8 @@ module Update
   #   @return [Project]
   # @!attribute runs
   #   @return [Array<Update::Run>]
+  # @!attribute vulnerability_issues
+  #   @return [Array<VulnerabilityIssue>]
   # @!attribute merge_requests
   #   @return [Array<MergeRequest>]
   class Job < ApplicationRecord
@@ -46,6 +48,10 @@ module Update
     belongs_to :project
     has_many :runs, dependent: :destroy, foreign_key: :update_job_id, inverse_of: :job
     has_many :merge_requests, dependent: :nullify, foreign_key: :update_job_id, inverse_of: :job
+    has_many :vulnerability_issues,
+             dependent: :destroy,
+             foreign_key: :update_job_id,
+             inverse_of: :update_job
 
     validates! :package_ecosystem, :directories, :cron, presence: true
 

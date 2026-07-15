@@ -7,11 +7,12 @@ describe Gitlab::Vulnerabilities::IssueTemplate do
 
   let(:vulnerability) { build(:vulnerability) }
   let(:dependency_name) { vulnerability.package }
+  let(:directory) { nil }
   let(:error_details) { {} }
 
   let(:dependency_context) do
     Gitlab::Vulnerabilities::ErrorContext.new(
-      directory: "/",
+      directory: directory,
       dependency_name: dependency_name,
       error_details: {
         latest_resolvable_version: "0.13.3",
@@ -22,7 +23,7 @@ describe Gitlab::Vulnerabilities::IssueTemplate do
 
   let(:expected_template) do
     <<~MARKDOWN
-      ⚠️ `dependabot-gitlab` has detected security vulnerability for `nokogiri` in path: `/` but was unable to update it! ⚠️
+      ⚠️ `dependabot-gitlab` has detected security vulnerability for `nokogiri` but was unable to update it! ⚠️
 
       * https://github.com/advisories/#{vulnerability.ghsa_id}
 
@@ -63,5 +64,16 @@ describe Gitlab::Vulnerabilities::IssueTemplate do
 
   it "renders vulnerability issue template" do
     expect(actual_template).to eq(expected_template)
+  end
+
+  context "with a reliable directory" do
+    let(:directory) { "/" }
+
+    it "includes the package location" do
+      expect(actual_template.lines.first.chomp).to eq(
+        "⚠️ `dependabot-gitlab` has detected security vulnerability for `nokogiri` in path: `/` " \
+        "but was unable to update it! ⚠️"
+      )
+    end
   end
 end

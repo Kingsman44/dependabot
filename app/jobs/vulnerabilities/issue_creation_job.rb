@@ -41,14 +41,13 @@ module Vulnerabilities
 
     def dependency_context
       @dependency_context ||= Gitlab::Vulnerabilities::ErrorContext.new(
-        directory: directory,
         dependency_name: dependency_name,
-        error_details: error_details
+        error_details: error_details,
+        directory: directory
       )
     end
 
     def directory
-      return error_details[:directory] if error_details[:directory].present?
       return unless job.directories.one?
 
       candidate = job.directories.first
@@ -63,11 +62,6 @@ module Vulnerabilities
       return false if DependabotConfig.dry_run?
       return false if dependency_name.blank? || advisory_ecosystem.blank?
 
-      if directory.blank?
-        log(:warn, "Skipping vulnerability issue because the failed dependency directory is unknown")
-        return false
-      end
-
       config_entry[:security_updates] && config_entry.dig(:vulnerability_alerts, :enabled)
     end
 
@@ -79,13 +73,12 @@ module Vulnerabilities
 
     def create_issue(vulnerability)
       Gitlab::Vulnerabilities::IssueCreator.call(
-        project: project,
+        update_job: job,
         vulnerability: vulnerability,
         dependency_context: dependency_context,
         assignees: config_entry.dig(:vulnerability_alerts, :assignees),
         confidential: config_entry.dig(:vulnerability_alerts, :confidential),
-        custom_labels: config_entry[:custom_labels],
-        package_ecosystem: config_entry[:package_ecosystem]
+        custom_labels: config_entry[:custom_labels]
       )
     rescue Gitlab::Error::ResponseError => e
       log_error(e, message_prefix: "Failed to create issue for vulnerabilities: #{vulnerability.identifiers}")

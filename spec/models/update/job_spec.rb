@@ -18,6 +18,20 @@ describe Update::Job, :integration do
 
       expect(merge_request.reload.update_job_id).to be_nil
     end
+
+    it "has many vulnerability issues" do
+      issue = create(:vulnerability_issue, update_job: update_job, project: project)
+
+      expect(update_job.vulnerability_issues).to include(issue)
+    end
+
+    it "destroys vulnerability issues on destroy" do
+      issue = create(:vulnerability_issue, update_job: update_job, project: project)
+
+      update_job.destroy!
+
+      expect(VulnerabilityIssue.exists?(issue.id)).to be(false)
+    end
   end
 
   describe "#config_entry" do
