@@ -6,7 +6,7 @@
         "previous-version": "7.0.0",
         "requirements": [],
         "previous-requirements": [],
-        "directory": "/",
+        "directory": "/api",
         "version": "7.1.0"
       },
       {
@@ -14,11 +14,32 @@
         "previous-version": "2.2.0",
         "requirements": [],
         "previous-requirements": [],
-        "directory": "/",
+        "directory": "/web",
         "version": "3.0.0"
       }
     ],
-    "updated-dependency-files": [],
+    "updated-dependency-files": [
+      {
+        "name": "Gemfile.lock",
+        "content": "",
+        "directory": "/api",
+        "type": "file",
+        "support_file": false,
+        "content_encoding": "utf-8",
+        "deleted": false,
+        "operation": "update"
+      },
+      {
+        "name": "Gemfile.lock",
+        "content": "",
+        "directory": "/web",
+        "type": "file",
+        "support_file": false,
+        "content_encoding": "utf-8",
+        "deleted": false,
+        "operation": "update"
+      }
+    ],
     "base-commit-sha": "base-sha",
     "dependency-group": { "name": "production-minor-patch" },
     "commit-message": "Bump the production-minor-patch group",

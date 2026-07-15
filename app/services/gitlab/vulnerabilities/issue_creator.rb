@@ -13,29 +13,26 @@ module Gitlab
 
       # Vulnerability issue creator
       #
-      # @param [Project] project
+      # @param [Update::Job] update_job
       # @param [Vulnerability] vulnerability
       # @param [Gitlab::Vulnerabilities::ErrorContext] dependency_context
       # @param [Array] assignees
       # @param [Boolean] confidential
       # @param [Array] custom_labels
-      # @param [Array] package_ecosystem
       def initialize(
-        project:,
+        update_job:,
         vulnerability:,
         dependency_context:,
         assignees:,
         confidential:,
-        custom_labels:,
-        package_ecosystem:
+        custom_labels:
       )
-        @project = project
+        @update_job = update_job
         @vulnerability = vulnerability
         @dependency_context = dependency_context
         @assignees = assignees
         @confidential = confidential
         @custom_labels = custom_labels || []
-        @package_ecosystem = package_ecosystem
       end
 
       def call
@@ -49,15 +46,14 @@ module Gitlab
 
       private
 
-      attr_reader :project,
+      attr_reader :update_job,
                   :vulnerability,
                   :dependency_context,
                   :assignees,
                   :confidential,
-                  :custom_labels,
-                  :package_ecosystem
+                  :custom_labels
 
-      delegate :directory, to: :dependency_context
+      delegate :project, :package_ecosystem, to: :update_job
 
       # Project name for issue creation
       #
@@ -91,11 +87,7 @@ module Gitlab
       #
       # @return [VulnerabilityIssue, nil]
       def issue
-        project.vulnerability_issues.find_by(
-          directory: directory,
-          vulnerability: vulnerability,
-          status: "opened"
-        )
+        update_job.vulnerability_issues.find_by(vulnerability: vulnerability, status: "opened")
       end
 
       # Assignees option
@@ -137,10 +129,9 @@ module Gitlab
       # @param gitlab_issue [Gitlab::ObjectifiedHash]
       # @return [VulnerabilityIssue]
       def persist_vulnerability_issue(gitlab_issue)
-        VulnerabilityIssue.create(
+        update_job.vulnerability_issues.create(
           iid: gitlab_issue.iid,
           project: project,
-          directory: directory,
           package: vulnerability.package,
           package_ecosystem: package_ecosystem,
           vulnerability: vulnerability,

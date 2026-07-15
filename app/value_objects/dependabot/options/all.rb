@@ -32,7 +32,7 @@ module Dependabot
 
         {
           registries: Registries.new(conf[:registries]).transform,
-          updates: conf[:updates].flat_map { |configuration| config_entries(configuration) }
+          updates: conf[:updates].map { |configuration| config_entry(configuration) }
         }.compact
       end
 
@@ -77,24 +77,20 @@ module Dependabot
       # Configuration entry
       #
       # @param [Hash] configuration
-      # @return [Array<Hash>]
-      def config_entries(configuration)
-        directories = configuration[:directories] || [configuration[:directory]]
-
-        directories.map do |directory|
-          {
-            **Main.new(project, configuration, yml[:registries], directory).transform,
-            **Branch.new(configuration).transform,
-            **CommitMessage.new(configuration).transform,
-            **AuthorDetails.new(configuration).transform,
-            **Rules.new(configuration).transform,
-            **AutoMerge.new(configuration).transform,
-            **Rebase.new(configuration).transform,
-            **SecurityUpdates.new(configuration).transform,
-            **DependencyGroups.new(configuration).transform,
-            **Cooldown.new(configuration).transform
-          }.compact
-        end
+      # @return [Hash]
+      def config_entry(configuration)
+        {
+          **Main.new(project, configuration, yml[:registries]).transform,
+          **Branch.new(configuration).transform,
+          **CommitMessage.new(configuration).transform,
+          **AuthorDetails.new(configuration).transform,
+          **Rules.new(configuration).transform,
+          **AutoMerge.new(configuration).transform,
+          **Rebase.new(configuration).transform,
+          **SecurityUpdates.new(configuration).transform,
+          **DependencyGroups.new(configuration).transform,
+          **Cooldown.new(configuration).transform
+        }.compact
       end
 
       # Validate base configuration

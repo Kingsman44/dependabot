@@ -30,6 +30,8 @@ describe V2::UpdateJobs, :integration, type: :request do
 
         expect_status(200)
         expect_entity_response(Entities::Update::Job, [update_job])
+        expect(response.parsed_body.sole).to include("directories" => update_job.directories)
+        expect(response.parsed_body.sole).not_to have_key("directory")
       end
 
       context "with pagination" do
@@ -38,7 +40,7 @@ describe V2::UpdateJobs, :integration, type: :request do
             :update_job,
             project: update_job.project,
             package_ecosystem: update_job.package_ecosystem,
-            directory: "/#{Faker::Alphanumeric.alpha(number: 10)}"
+            directories: ["/#{Faker::Alphanumeric.alpha(number: 10)}"]
           )
 
           api_get(path, package_ecosystem: update_job.package_ecosystem)

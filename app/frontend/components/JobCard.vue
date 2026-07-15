@@ -81,7 +81,7 @@ function runsRoute(job) {
   <li
     class="flex items-center gap-4 border-b border-[var(--gl-border-color-default)] px-5 py-4 last:border-b-0"
     data-testid="job-entry"
-    :data-job-key="`${job.packageEcosystem}-${job.directory}`"
+    :data-job-key="`${job.packageEcosystem}-${(job.directories ?? []).join(',')}`"
   >
     <!-- Job info -->
     <div class="min-w-0 flex-1">

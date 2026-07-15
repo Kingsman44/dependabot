@@ -23,14 +23,13 @@ module Dependabot
         run.job
       end
 
-      # In service mode, regular update jobs use one config directory. Targeted MR refreshes use the exact
-      # dependency directories recorded on the MR so wildcard configs do not expand to unrelated directories.
+      # Targeted refreshes use only directories changed by their merge request.
       #
-      # @return [Array]
+      # @return [Array<String>]
       def directories
-        return target_merge_request_directories if target_merge_request
+        return target_merge_request.changed_directories if target_merge_request
 
-        [update_job.directory]
+        update_job.directories
       end
 
       # @return [Array<Dependabot::Credential>]
@@ -74,21 +73,6 @@ module Dependabot
       # @return [String, nil]
       def advisory_ecosystem
         @advisory_ecosystem ||= Github::Vulnerabilities::Fetcher::PACKAGE_ECOSYSTEMS[update_job.package_ecosystem]
-      end
-
-      # @return [Array<String>]
-      def target_merge_request_directories
-        dependency_change_directories.presence || [target_merge_request_directory]
-      end
-
-      # @return [Array<String>]
-      def dependency_change_directories
-        Array(target_merge_request.dependency_changes).filter_map { |dependency| dependency["directory"] }.uniq
-      end
-
-      # @return [String]
-      def target_merge_request_directory
-        target_merge_request.dependency_file_dir.presence || target_merge_request.directory || update_job.directory
       end
 
       # @return [Boolean]
