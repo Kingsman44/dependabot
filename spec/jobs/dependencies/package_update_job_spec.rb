@@ -9,11 +9,13 @@ describe Dependencies::PackageUpdateJob, type: :job do
   let(:project_name) { project.name }
   let(:update_job) { project.update_jobs.first }
   let(:ignore_rules) { false }
+  let(:directory) { nil }
   let(:args) do
     {
       dependency_name: dependency_name,
       package_ecosystem: package_ecosystem,
       project_name: project_name,
+      directory: directory,
       ignore_rules: ignore_rules
     }
   end
@@ -34,6 +36,28 @@ describe Dependencies::PackageUpdateJob, type: :job do
       dependency_names: [dependency_name],
       ignore_rules: false
     )
+  end
+
+  context "with a concrete directory" do
+    let(:project) { create(:project, jobs_enabled: false) }
+    let!(:update_job) do
+      create(:update_job, project: project, package_ecosystem: package_ecosystem, directories: ["/api", "/web"])
+    end
+    let!(:other_job) do
+      create(:update_job, project: project, package_ecosystem: package_ecosystem, directories: ["/docs"])
+    end
+    let(:directory) { "/api" }
+
+    it "queues only jobs whose configured scope covers the directory", :aggregate_failures do
+      job.perform_now(**args)
+
+      expect(Dependencies::UpdateRunnerJob).to have_been_enqueued.with(
+        update_job.id, dependency_names: [dependency_name], ignore_rules: false
+      )
+      expect(Dependencies::UpdateRunnerJob).not_to have_been_enqueued.with(
+        other_job.id, dependency_names: [dependency_name], ignore_rules: false
+      )
+    end
   end
 
   context "with ignore rules bypass" do

@@ -49,15 +49,25 @@ module Cron
     # @param [Hash] opts
     # @return [Update::Job]
     def save_project_job(opts)
-      job = Update::Job.find_or_initialize_by(
-        project: project,
+      directories = Dependabot::DirectoryScope.from_config(opts).to_a
+      job = matching_job(opts, directories) || project.update_jobs.new
+      job.assign_attributes(
         package_ecosystem: opts[:package_ecosystem],
-        directory: opts[:directory],
-        name: opts[:name]
+        directories: directories,
+        name: opts[:name],
+        cron: opts[:cron]
       )
-      job.cron = opts[:cron]
       job.save!
       job
+    end
+
+    # @param [Hash] opts
+    # @param [Array<String>] directories
+    # @return [Update::Job, nil]
+    def matching_job(opts, directories)
+      project.update_jobs.where(package_ecosystem: opts[:package_ecosystem], name: opts[:name]).find do |job|
+        Dependabot::DirectoryScope.new(job.directories).same?(directories)
+      end
     end
   end
 end

@@ -79,7 +79,7 @@ describe JobsController, :anonymous_access, :integration, type: :request do
       expect(body).to include(
         id: update_job.id,
         package_ecosystem: update_job.package_ecosystem,
-        directory: update_job.directory,
+        directories: update_job.directories,
         cron: update_job.cron,
         enabled: update_job.enabled,
         project_name: project.name,
@@ -87,6 +87,7 @@ describe JobsController, :anonymous_access, :integration, type: :request do
         project_enabled: project.enabled
       )
       expect(body.keys).to include(:dependency_files, :next_run_at, :last_run_status, :last_executed, :open_mrs)
+      expect(body).not_to have_key(:directory)
     end
 
     context "when project is disabled" do

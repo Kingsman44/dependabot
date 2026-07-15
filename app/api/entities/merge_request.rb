@@ -5,7 +5,7 @@ module Entities
     expose :id, documentation: { type: Integer, desc: "Merge Request ID" }
     expose :iid, documentation: { type: Integer, desc: "Merge Request IID" }
     expose :package_ecosystem, documentation: { type: String, desc: "Package ecosystem" }
-    expose :directory, documentation: { type: String, desc: "Directory" }
+    expose :changed_directories, documentation: { type: "Array", desc: "Directories changed by the merge request" }
     expose :state, documentation: { type: String, desc: "Merge Request state" }
     expose :auto_merge, documentation: { type: "Boolean", desc: "Auto merge flag" }
     expose :squash, documentation: { type: "Boolean", desc: "Squash flag" }
@@ -36,7 +36,7 @@ module Entities
         id: 1,
         iid: 1,
         package_ecosystem: "npm_and_yarn",
-        directory: "/",
+        changed_directories: ["/"],
         state: "opened",
         auto_merge: false,
         squash: false,
