@@ -65,10 +65,10 @@ describe Vulnerabilities::IssueCreationJob, :integration, type: :job do
     )
   end
 
-  it "creates one package-level vulnerability issue" do
+  it "associates the vulnerability issue with the update job" do
     create_issues
 
-    expect(project.vulnerability_issues.pluck(:directory)).to contain_exactly("/")
+    expect(project.vulnerability_issues.pluck(:update_job_id)).to contain_exactly(update_job.id)
   end
 
   it "initializes project GitLab token" do
@@ -89,6 +89,53 @@ describe Vulnerabilities::IssueCreationJob, :integration, type: :job do
         vulnerability.id,
         second_vulnerability.id
       )
+    end
+  end
+
+  context "with multiple configured directories and no failed directory" do
+    let(:config_yaml) do
+      <<~YAML
+        version: 2
+        updates:
+          - package-ecosystem: bundler
+            directories:
+              - /api
+              - /web
+            schedule:
+              interval: weekly
+            security-updates: true
+            vulnerability-alerts:
+              enabled: true
+      YAML
+    end
+
+    it "creates an issue without directory context" do
+      create_issues
+
+      expect(project.vulnerability_issues.pluck(:update_job_id)).to contain_exactly(update_job.id)
+      expect(template_contexts.first.directory).to be_nil
+    end
+  end
+
+  context "with a single glob directory" do
+    let(:config_yaml) do
+      <<~YAML
+        version: 2
+        updates:
+          - package-ecosystem: bundler
+            directory: "/services/*"
+            schedule:
+              interval: weekly
+            security-updates: true
+            vulnerability-alerts:
+              enabled: true
+      YAML
+    end
+
+    it "omits directory context" do
+      create_issues
+
+      expect(template_contexts.first.directory).to be_nil
     end
   end
 

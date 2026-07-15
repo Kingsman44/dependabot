@@ -3,18 +3,18 @@
 describe Gitlab::Vulnerabilities::IssueCreator, :integration do
   subject(:issue_creator) do
     described_class.new(
-      project: project,
+      update_job: update_job,
       vulnerability: vulnerability,
       dependency_context: dependency_context,
       assignees: assignees,
       confidential: true,
-      custom_labels: custom_labels,
-      package_ecosystem: package_ecosystem
+      custom_labels: custom_labels
     )
   end
 
   let(:gitlab) { instance_double(Gitlab::Client, issues: existing_issues) }
   let(:project) { create(:project) }
+  let(:update_job) { project.update_jobs.first }
   let(:vulnerability) { create(:vulnerability) }
   let(:issue_body) { "issue_body" }
   let(:assignees) { ["username"] }
@@ -24,11 +24,9 @@ describe Gitlab::Vulnerabilities::IssueCreator, :integration do
   let(:labels) { { "security" => "#eee600", "severity:high" => "#ed9121" } }
   let(:custom_labels) { [] }
   let(:issue_create_labels) { [*labels.keys, *custom_labels].join(",") }
-  let(:package_ecosystem) { "bundler" }
 
   let(:dependency_context) do
     Gitlab::Vulnerabilities::ErrorContext.new(
-      directory: "./",
       dependency_name: vulnerability.package,
       error_details: {}
     )
@@ -80,9 +78,9 @@ describe Gitlab::Vulnerabilities::IssueCreator, :integration do
 
       expect(created_issue.attributes).to include({
         "iid" => gitlab_vulnerability_issue.iid,
-        "directory" => dependency_context.directory,
+        "update_job_id" => update_job.id,
         "package" => vulnerability.package,
-        "package_ecosystem" => package_ecosystem,
+        "package_ecosystem" => update_job.package_ecosystem,
         "web_url" => gitlab_vulnerability_issue.web_url,
         "status" => "opened"
       })
@@ -109,9 +107,9 @@ describe Gitlab::Vulnerabilities::IssueCreator, :integration do
       VulnerabilityIssue.create(
         iid: gitlab_vulnerability_issue.iid,
         project: project,
-        directory: dependency_context.directory,
+        update_job: update_job,
         package: vulnerability.package,
-        package_ecosystem: package_ecosystem,
+        package_ecosystem: update_job.package_ecosystem,
         vulnerability: vulnerability,
         web_url: gitlab_vulnerability_issue.web_url,
         severity: vulnerability.severity
@@ -122,6 +120,20 @@ describe Gitlab::Vulnerabilities::IssueCreator, :integration do
       issue_creator.call
 
       expect(gitlab).not_to have_received(:create_issue)
+    end
+  end
+
+  context "with an existing issue for another update job" do
+    let(:other_job) { create(:update_job, project: project, name: "other") }
+
+    before do
+      create(:vulnerability_issue, update_job: other_job, project: project, vulnerability: vulnerability)
+    end
+
+    it "creates an issue for the current update job" do
+      issue_creator.call
+
+      expect(gitlab).to have_received(:create_issue)
     end
   end
 

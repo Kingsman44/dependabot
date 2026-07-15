@@ -4,7 +4,7 @@ describe Gitlab::MergeRequest::Closer, :integration do
   subject(:closed_mr) { described_class.call(project: project, config_entry: config_entry, change: change, run: run) }
 
   let(:project) { create(:project, jobs_enabled: false) }
-  let(:update_job) { create(:update_job, project: project, package_ecosystem: "bundler", directory: "/") }
+  let(:update_job) { create(:update_job, project: project, package_ecosystem: "bundler", directories: ["/"]) }
   let(:run) { create(:update_run, :running, job: update_job, dependency_group_to_refresh: dependency_group_to_refresh) }
   let(:dependency_group_to_refresh) { nil }
   let(:payload) { normalized_payload(fixture_name) }

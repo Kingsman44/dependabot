@@ -153,7 +153,7 @@ module Gitlab
           iid: gitlab_mr.iid,
           web_url: gitlab_mr.web_url,
           package_ecosystem: config_entry[:package_ecosystem],
-          directory: config_entry[:directory],
+          changed_directories: change.changed_directories,
           state: "opened",
           auto_merge: auto_mergeable?,
           squash: squash?,
@@ -166,7 +166,6 @@ module Gitlab
           branch: gitlab_creator.branch_name,
           target_branch: mr_context.source.branch,
           commit_message: gitlab_creator.commit_message,
-          dependency_file_dir: change.directory,
           dependency_group_name: change.dependency_group_name,
           dependency_changes: change.dependencies
         }

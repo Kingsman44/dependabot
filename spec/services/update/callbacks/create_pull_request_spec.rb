@@ -4,7 +4,7 @@ describe Update::Callbacks::CreatePullRequest, :integration do
   subject(:callback) { described_class.call(run: run, payload: payload) }
 
   let(:project) { create(:project, jobs_enabled: false) }
-  let(:update_job) { create(:update_job, project: project, package_ecosystem: "bundler", directory: "/") }
+  let(:update_job) { create(:update_job, project: project, package_ecosystem: "bundler", directories: ["/"]) }
   let(:run) { create(:update_run, :running, job: update_job) }
   let(:payload) { normalized_payload("create_pull_request") }
   let(:normalizer) { Object.new.extend(Internal::Helpers::PayloadNormalizer) }
@@ -85,6 +85,31 @@ describe Update::Callbacks::CreatePullRequest, :integration do
         run: run
       )
       expect(Gitlab::MergeRequest::Updater).not_to have_received(:call)
+    end
+  end
+
+  context "with standalone mode", :standalone do
+    let(:gitlab) { instance_double(Gitlab::Client, merge_requests: [remote_merge_request]) }
+    let(:remote_merge_request) do
+      Gitlab::ObjectifiedHash.new(
+        id: 142,
+        iid: 42,
+        state: "opened",
+        title: "Bump rails from 7.0.0 to 7.1.0"
+      )
+    end
+
+    it "updates a remote merge request found by source and target branches" do
+      callback
+
+      expect(gitlab).to have_received(:merge_requests).with(
+        project.name, source_branch: branch_name, target_branch: nil, state: "all"
+      )
+      expect(Gitlab::MergeRequest::Updater).to have_received(:call).with(
+        mr_context: instance_of(Gitlab::MergeRequest::Context), run: run,
+        merge_request: remote_merge_request, force_update: true
+      )
+      expect(Gitlab::MergeRequest::Creator).not_to have_received(:call)
     end
   end
 
