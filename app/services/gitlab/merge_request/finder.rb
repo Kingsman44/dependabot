@@ -49,23 +49,7 @@ module Gitlab
       # @param merge_request [MergeRequest]
       # @return [Boolean]
       def directory_matches?(merge_request)
-        return true if change.directory.blank?
-
-        merge_request_directory(merge_request) == change.directory
-      end
-
-      # @param merge_request [MergeRequest]
-      # @return [String, nil]
-      def merge_request_directory(merge_request)
-        merge_request.dependency_file_dir.presence ||
-          dependency_change_directory(merge_request) ||
-          merge_request.directory
-      end
-
-      # @param merge_request [MergeRequest]
-      # @return [String, nil]
-      def dependency_change_directory(merge_request)
-        merge_request.dependency_changes.find { |dependency| dependency["directory"].present? }&.fetch("directory")
+        Dependabot::DirectoryScope.new(merge_request.changed_directories).same?(change.changed_directories)
       end
     end
   end

@@ -7,7 +7,7 @@ describe Dependabot::Job::JsonBuilder, :integration do
 
   let!(:project) { create(:project, jobs_enabled: false) }
   let!(:update_job) do
-    create(:update_job, project: project, name: "main", package_ecosystem: "bundler", directory: "/")
+    create(:update_job, project: project, name: "main", package_ecosystem: "bundler", directories: ["/"])
   end
 
   let(:job) { payload.fetch("job") }
@@ -121,10 +121,22 @@ describe Dependabot::Job::JsonBuilder, :integration do
 
   it "builds the GitLab source", :aggregate_failures do
     expect(job.fetch("source")).to include(
-      "provider" => "gitlab", "repo" => project.name, "directories" => [update_job.directory],
+      "provider" => "gitlab", "repo" => project.name, "directories" => update_job.directories,
       "api-endpoint" => "#{AppConfig.gitlab_url}/api/v4", "hostname" => URI(AppConfig.gitlab_url).host
     )
     expect(job.fetch("source")).not_to have_key("directory")
+  end
+
+  context "with multidirectory configuration" do
+    let!(:update_job) do
+      create(:update_job, project: project, name: "main", package_ecosystem: "bundler",
+                          directories: ["/api", "/web"])
+    end
+    let(:config_entry) { super().merge(directories: ["/api", "/web"]).except(:directory) }
+
+    it "builds the source from the complete configured scope" do
+      expect(job.fetch("source")).to include("directories" => ["/api", "/web"])
+    end
   end
 
   it "combines source and selected registry credentials as job metadata" do
@@ -228,7 +240,8 @@ describe Dependabot::Job::JsonBuilder, :integration do
 
   context "with targeted pull request refresh for wildcard config" do
     let!(:update_job) do
-      create(:update_job, project: project, name: "main", package_ecosystem: "bundler", directory: "/java_*")
+      create(:update_job, project: project, name: "main", package_ecosystem: "bundler",
+                          directories: ["/java_*"])
     end
     let(:config_entry) { super().merge(directory: "/java_*") }
     let(:dependency_names) { ["rails"] }
@@ -310,8 +323,7 @@ describe Dependabot::Job::JsonBuilder, :integration do
       project: project,
       job: update_job,
       main_dependency: "rails",
-      directory: "/java_*",
-      dependency_file_dir: directory,
+      changed_directories: [directory],
       dependency_changes: [{ "name" => "rails", "version" => version, "directory" => directory }]
     )
   end

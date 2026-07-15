@@ -16,7 +16,7 @@ module Update
 
     attr_reader :update_job
 
-    delegate :project, :package_ecosystem, :directory, :config_entry, to: :update_job
+    delegate :project, :package_ecosystem, :config_entry, to: :update_job
 
     # @return [Array<Hash>]
     def dependencies
