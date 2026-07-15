@@ -123,7 +123,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_14_130000) do
     t.string "config_name"
     t.datetime "created_at", null: false
     t.jsonb "dependency_changes", default: [], null: false
+    t.string "dependency_file_dir"
     t.string "dependency_group_name"
+    t.string "directory"
     t.bigint "iid", null: false
     t.string "main_dependency"
     t.string "package_ecosystem", null: false

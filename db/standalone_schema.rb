@@ -11,7 +11,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_07_14_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_07_14_130000) do
   create_table "configurations", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.boolean "forked", default: false, null: false
@@ -30,7 +30,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_14_120000) do
     t.string "config_name"
     t.datetime "created_at", null: false
     t.json "dependency_changes", default: [], null: false
+    t.string "dependency_file_dir"
     t.string "dependency_group_name"
+    t.string "directory"
     t.bigint "iid", null: false
     t.string "main_dependency"
     t.string "package_ecosystem", null: false
@@ -203,19 +205,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_14_120000) do
 
   create_table "vulnerability_issues", force: :cascade do |t|
     t.datetime "created_at", null: false
-    t.string "directory", null: false
     t.bigint "iid", null: false
     t.string "package", null: false
     t.string "package_ecosystem", null: false
     t.integer "project_id", null: false
     t.string "severity", null: false
     t.string "status", default: "opened", null: false
+    t.integer "update_job_id", null: false
     t.datetime "updated_at", null: false
     t.integer "vulnerability_id", null: false
     t.string "web_url", default: ""
     t.index ["project_id", "severity", "status"], name: "idx_on_project_id_severity_status_939a414434"
     t.index ["project_id"], name: "index_vulnerability_issues_on_project_id"
     t.index ["status", "iid"], name: "index_vulnerability_issues_on_status_and_iid"
+    t.index ["update_job_id"], name: "index_vulnerability_issues_on_update_job_id"
     t.index ["vulnerability_id"], name: "index_vulnerability_issues_on_vulnerability_id"
   end
 
@@ -234,5 +237,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_14_120000) do
   add_foreign_key "update_runs_merge_requests", "update_runs"
   add_foreign_key "update_warnings", "update_runs"
   add_foreign_key "vulnerability_issues", "projects"
+  add_foreign_key "vulnerability_issues", "update_jobs"
   add_foreign_key "vulnerability_issues", "vulnerabilities"
 end
