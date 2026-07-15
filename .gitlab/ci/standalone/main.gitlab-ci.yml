@@ -29,15 +29,10 @@ bundler:
 
 npm:
   variables:
-    CONFIG_ENTRY_NAME: "npm"
-  rules:
-    - when: always
-
-yarn:
-  extends: npm
-  variables:
-    CI_JOB_NAME: "npm"
-    CONFIG_ENTRY_NAME: "yarn"
+    PACKAGE_MANAGER: "npm"
+  parallel:
+    matrix:
+      - DIRECTORY: ["/npm", "/yarn"]
   rules:
     - when: always
 

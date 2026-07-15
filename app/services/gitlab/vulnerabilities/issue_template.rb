@@ -60,7 +60,7 @@ module Gitlab
         end
 
         <<~MARKDOWN
-          ⚠️ `dependabot-gitlab` has detected security vulnerability for `#{package}` in #{location} but was unable to update it! ⚠️
+          ⚠️ `dependabot-gitlab` has detected security vulnerability for `#{package}`#{location} but was unable to update it! ⚠️
 
           * #{permalink}
 
@@ -79,7 +79,7 @@ module Gitlab
       private
 
       def location
-        @location ||= "path: `#{directory}`"
+        " in path: `#{directory}`" if directory
       end
     end
   end
