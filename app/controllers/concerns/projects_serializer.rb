@@ -49,7 +49,7 @@ module ProjectsSerializer
       last_run_status: project.last_run_status,
       jobs: project.update_jobs
                    .to_a
-                   .sort_by { |job| [job.directories.join("\0"), job.package_ecosystem] }
+                   .sort_by { |job| [job.directories, job.package_ecosystem] }
                    .map { |job| serialize_job(job) }
     }
   end
