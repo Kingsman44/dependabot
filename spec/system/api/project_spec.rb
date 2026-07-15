@@ -18,7 +18,7 @@ describe "project", :system, type: :request do
       expect_status(201)
       expect(created_project).to be_truthy
       expect(created_job.package_ecosystem).to eq("bundler")
-      expect(created_job.directory).to eq("/")
+      expect(created_job.directories).to eq(["/"])
       expect_all_mocks_called
     end
   end

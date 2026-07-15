@@ -43,10 +43,17 @@ module Dependabot
         end
 
         def merge_request_title_pattern
-          dir = config_entry.fetch(:directory)
-          return ".+" if dir == "/"
+          directories = Dependabot::DirectoryScope.from_config(config_entry).to_a
+          return ".+" if broad_directory_scope?(directories)
 
-          ".*(in (the )?#{dir.include?('*') ? '.+' : Regexp.escape(dir)})$"
+          escaped = directories.map { |directory| Regexp.escape(directory) }.join("|")
+          ".*(in (the )?(#{escaped}))$"
+        end
+
+        # @param directories [Array<String>]
+        # @return [Boolean]
+        def broad_directory_scope?(directories)
+          directories.include?("/") || directories.any? { |directory| ConfigHelper.glob?(directory) }
         end
       end
     end

@@ -9,7 +9,7 @@ describe Gitlab::MergeRequest::Creator, :integration do
   end
 
   let(:project) { create(:project, jobs_enabled: false) }
-  let(:update_job) { create(:update_job, project: project, package_ecosystem: "bundler", directory: "/") }
+  let(:update_job) { create(:update_job, project: project, package_ecosystem: "bundler", directories: ["/"]) }
   let(:run) { create(:update_run, :running, job: update_job, security_updates_only: security_updates_only) }
   let(:security_updates_only) { false }
   let(:payload) { normalizer.deep_kebab_to_snake(JSON.parse(fixture_path.read).fetch("data")) }
@@ -188,7 +188,8 @@ describe Gitlab::MergeRequest::Creator, :integration do
       auto_merge: true,
       squash: true,
       security_update: false,
-      config_name: "main"
+      config_name: "main",
+      changed_directories: ["/"]
     )
     expect(created_mr.dependency_changes).to eq(change.dependencies)
     expect(run.reload.merge_requests).to include(created_mr)
