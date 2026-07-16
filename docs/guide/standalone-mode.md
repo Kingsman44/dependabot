@@ -12,10 +12,10 @@ Standalone mode does not support service-mode features such as:
 - GitLab webhook integration
 - Management through the UI
 
-## `dbot-gitlab`
+## CLI
 
-The [dbot-gitlab CLI](https://gitlab.com/dependabot-gitlab/dbot-cli) runs standalone updates manually. It requires local
-or remote access to a Docker daemon.
+The [dbot-gitlab CLI](https://gitlab.com/dependabot-gitlab/dbot-cli) is the preffered way of running dependency updates in standalone mode.
+It requires local or remote access to a Docker daemon and runs dependency updates within Docker containers.
 
 ## Advanced usage
 
@@ -24,7 +24,7 @@ Direct updater-image execution does not support the [credential proxy](../featur
 process can therefore access every supplied credential. Prefer the CI/CD component or `dbot-gitlab` when possible.
 :::
 
-You can run an update directly from an ecosystem-specific Docker image when your CI/CD environment cannot run Docker
+You can run an update directly from an ecosystem-specific Docker image if your CI/CD environment cannot run Docker
 commands. Use the `scripts/run.sh` script:
 
 ```bash

@@ -33,7 +33,7 @@ using upstream `dependabot-core` commands and job-json shape.
 | Upstream updater             | `bin/run update_files`, `FileFetcherCommand`, `UpdateFilesCommand`, `Dependabot::Update::Operations::*`                                                | Fetch dependency files, build dependency snapshot, select update operation, create/update/close dependency pull requests, and emit callbacks.  |
 | Internal callback API        | `Internal::API`, `Internal::UpdateJobs`, `Internal::Concerns::JobTokenAuth`, `Update::Callbacks::*`                                                    | Receive upstream callbacks, authenticate them with per-run bearer token, and translate payloads into app persistence or GitLab actions.        |
 | GitLab integration           | `Gitlab::MergeRequest::CreateFromChange`, `UpdateFromChange`, `Close`, `PullRequestContext`, `VulnerabilityContext`                                     | Create, update, close, approve, auto-merge, unsubscribe, label, and persist GitLab merge requests from upstream dependency-change payloads.    |
-| Post-update hooks            | `Dependencies::PostUpdateHooksJob`, `Update::PostUpdate::*`                                                                                                          | Run GitLab-only cleanup and issue hooks after the final callback. The service classes exist, but their hook bodies are currently stubs.        |
+| Post-update hooks            | `Dependencies::PostUpdateHooksJob`, `Update::PostUpdate::*`                                                                                                          | Run GitLab-only cleanup and issue hooks after the final callback.        |
 
 ## Scheduled service-mode flow
 
@@ -645,17 +645,13 @@ Dependencies::PostUpdateHooksJob.perform(run_id)
 Pending implementation work:
 
 ```text
-Update::PostUpdate::VulnerabilityIssueCreation#call
-  |
-  +--> TODO: create GitLab vulnerability issues for vulnerabilities reported by updater callbacks
-
 Update::PostUpdate::ObsoleteVulnerabilityIssueCleanup#call
   |
-  +--> TODO: close open vulnerability issues for packages no longer present in latest dependency list
+  +--> close open vulnerability issues for packages no longer vulnerable
 
 Update::PostUpdate::ObsoleteMrCleanup#call
   |
-  +--> TODO: close stale open merge requests superseded by updater create/update/close callbacks
+  +--> close stale open merge requests for packages that have been updated outside of application managed updates
 ```
 
 ## Callback ordering invariants
@@ -675,8 +671,8 @@ Update::PostUpdate::ObsoleteMrCleanup#call
 
 | Topic                                        | File                                                                     |
 | -------------------------------------------- | ------------------------------------------------------------------------ |
-| Scheduler                                    | `app/jobs/dependencies/update_job_scheduler_job.rb`                                  |
-| Main update job                              | `app/jobs/dependencies/update_runner_job.rb`                                          |
+| Scheduler                                    | `app/jobs/dependencies/update_job_scheduler_job.rb`                      |
+| Main update job                              | `app/jobs/dependencies/update_runner_job.rb`                             |
 | MR webhook rebase/recreate decision          | `app/jobs/mr/update_job.rb`                                              |
 | MR recreate command                          | `app/jobs/mr/recreate_job.rb`                                            |
 | Grouped refresh scheduling                   | `app/services/updater/grouped_refresh_scheduler.rb`                      |
@@ -703,7 +699,7 @@ Update::PostUpdate::ObsoleteMrCleanup#call
 | MR update from upstream change               | `app/services/gitlab/merge_request/update_from_change.rb`                |
 | MR close from upstream change                | `app/services/gitlab/merge_request/close.rb`                             |
 | MR dependency and vulnerability context      | `app/value_objects/gitlab/merge_request/context.rb`                      |
-| Post-update job                              | `app/jobs/dependencies/post_update_hooks_job.rb`                                      |
+| Post-update job                              | `app/jobs/dependencies/post_update_hooks_job.rb`                         |
 | Post-update hook services                    | `app/services/updater/post_update/*.rb`                                  |
 | Upstream behavior reference                  | `docs/diagrams/upstream-updater-instrumentation.md`                      |
 | Legacy behavior reference                    | `docs/diagrams/legacy-updater-flow.md`                                   |
