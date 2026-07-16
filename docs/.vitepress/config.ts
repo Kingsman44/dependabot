@@ -29,9 +29,7 @@ export default defineConfig({
     },
     footer: {
       message:
-        'Released under the <a href="https://gitlab.com/dependabot-gitlab/dependabot/-/blob/main/LICENSE">MIT License</a>.',
-      copyright:
-        "ermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the 'Software')"
+        'Released under the <a href="https://gitlab.com/dependabot-gitlab/dependabot/-/blob/main/LICENSE">MIT License</a>.'
     },
     nav: [
       { text: "Guide", ...imageDocs() },
