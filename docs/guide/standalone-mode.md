@@ -1,31 +1,34 @@
 # Standalone mode
 
-Application can be used in a stateless cli like mode. This mode is most useful to run dependency updates from [Gitlab CI](https://docs.gitlab.com/ee/ci/).
+Standalone mode runs stateless dependency updates without the persistent web and worker services. It is best suited to
+scheduled [GitLab CI](https://docs.gitlab.com/ee/ci/) jobs.
 
-[dependabot-gitlab/dependabot-standalone](https://gitlab.com/dependabot-gitlab/dependabot-standalone) defines CI/CD component for running dependency updates in Gitlab CI.
+The [dependabot-standalone CI/CD component](https://gitlab.com/dependabot-gitlab/dependabot-standalone) provides the
+simplest GitLab CI setup.
 
-Simple stateless setup does not support many of the more advanced features like:
+Standalone mode does not support service-mode features such as:
 
-- merge request commands
-- webhook integration with GitLab instance
-- management via UI
+- Merge request commands
+- GitLab webhook integration
+- Management through the UI
 
-## dbot-gitlab
+## `dbot-gitlab`
 
-Manual execution in `standalone` stateless mode is supported via [dbot-gitlab](https://gitlab.com/dependabot-gitlab/dbot-cli) cli tool. `dbot-gitlab` requires either local or remote access to the Docker daemon to run dependency updates.
+The [dbot-gitlab CLI](https://gitlab.com/dependabot-gitlab/dbot-cli) runs standalone updates manually. It requires local
+or remote access to a Docker daemon.
 
 ## Advanced usage
 
 ::: warning
-This mode is not recommended because it does not support [credentials-proxy](../features/credential-proxy.md), so all credentials are exposed to update process.
+Direct updater-image execution does not support the [credential proxy](../features/credential-proxy.md). The update
+process can therefore access every supplied credential. Prefer the CI/CD component or `dbot-gitlab` when possible.
 :::
 
-It is possible to trigger dependency update run manually from within a particular ecosystem docker image. This can be useful for CI/CD setups that are not allowed to run Docker commands directly.
-
-Dependency updates can be triggered via `scripts/run.sh` script:
+You can run an update directly from an ecosystem-specific Docker image when your CI/CD environment cannot run Docker
+commands. Use the `scripts/run.sh` script:
 
 ```bash
-./scripts/run.sh -h                                             
+./scripts/run.sh -h
 Usage: ./scripts/run.sh --project-name PROJECT_NAME --package-ecosystem PACKAGE_ECOSYSTEM [options]
 
 Options:
@@ -43,13 +46,13 @@ Either --directory or --config-name must be present.
 ```
 
 ::: info
-GitLab access token can be passed via `SETTINGS__GITLAB_ACCESS_TOKEN` environment variable.
-Other applicable [environment variables](../config/environment.md) are also supported.
+You can pass the GitLab access token through `SETTINGS__GITLAB_ACCESS_TOKEN`. Other applicable
+[environment variables](../config/environment.md) are also supported.
 :::
 
 ### CI/CD job
 
-Minimal example of CI/CD job that triggers dependency update directly from within a particular ecosystem docker image:
+The following minimal CI/CD job runs an update directly from an ecosystem-specific Docker image:
 
 ```yaml
 .dependabot-gitlab:

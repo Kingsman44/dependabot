@@ -24,7 +24,7 @@ module V2
       end
 
       desc "Get all update jobs" do
-        detail "Return array of all update jobs"
+        detail "Returns all update jobs."
         is_array true
         success model: Entities::Update::Job,
                 examples: [Entities::Update::Job.example_response],
@@ -39,9 +39,9 @@ module V2
         present paginate(jobs), with: Entities::Update::Job
       end
 
-      route_param :id, type: String, desc: "Update job id" do
+      route_param :id, type: String, desc: "Update job ID" do
         desc "Get single update job" do
-          detail "Return single update job"
+          detail "Returns one update job."
           success model: Entities::Update::Job,
                   examples: Entities::Update::Job.example_response,
                   message: "Successful response"
@@ -51,7 +51,7 @@ module V2
         end
 
         desc "Trigger update job" do
-          detail "Trigger dependency update job"
+          detail "Triggers a dependency update job."
           success message: "Successful response", examples: [{ message: "Triggered dependency update job" }]
         end
         post do
@@ -62,7 +62,7 @@ module V2
 
         namespace :runs do
           desc "Get all update job runs" do
-            detail "Return array of all update job runs"
+            detail "Returns all runs for an update job."
             is_array true
             success model: Entities::Update::Run,
                     examples: [Entities::Update::Run.example_response],
@@ -70,7 +70,7 @@ module V2
           end
           params do
             use :pagination_params
-            optional :status, type: String, desc: "Filter by run status: success|failed|running"
+            optional :status, type: String, desc: "Filter by run status: success, failed, warning, or running"
             optional :has_failures, type: Boolean, desc: "Filter by runs with failures"
           end
           get do
@@ -79,7 +79,7 @@ module V2
             present paginate(status ? runs.where(status: status) : runs.all), with: Entities::Update::Run
           end
 
-          route_param :run_id, type: String, desc: "Update run id" do
+          route_param :run_id, type: String, desc: "Update run ID" do
             helpers do
               def update_run
                 update_job.runs.find(params[:run_id])
@@ -87,7 +87,7 @@ module V2
             end
 
             desc "Get single update job run" do
-              detail "Return single update job run"
+              detail "Returns one update job run."
               success model: Entities::Update::Run,
                       examples: Entities::Update::Run.example_response,
                       message: "Successful response"
@@ -97,7 +97,7 @@ module V2
             end
 
             desc "Get update job run failures" do
-              detail "Return array of update job run failures"
+              detail "Returns failures for an update job run."
               is_array true
               success model: Entities::Update::Failure,
                       examples: [Entities::Update::Failure.example_response],
@@ -111,7 +111,7 @@ module V2
             end
 
             desc "Get update job run log entries" do
-              detail "Get all update job run log entries"
+              detail "Returns log entries for an update job run."
               is_array true
               success model: Entities::Update::LogEntry,
                       examples: [Entities::Update::LogEntry.example_response],
@@ -124,7 +124,8 @@ module V2
                        default: "INFO",
                        values: LogLevel.levels.keys,
                        desc: <<~DESC
-                         Return log entries with given log level or above, one of `#{LogLevel.levels.keys}`, default: `INFO`
+                         Returns entries at or above the requested level. Valid values: `#{LogLevel.levels.keys}`.
+                         Default: `INFO`.
                        DESC
             end
             get :log_entries do
@@ -138,9 +139,9 @@ module V2
     end
 
     namespace :projects do
-      route_param :id, type: String, desc: "Project id or url encoded full path" do
+      route_param :id, type: String, desc: "Project ID or URL-encoded full path" do
         desc "Get all update jobs" do
-          detail "Return array of update jobs for a project"
+          detail "Returns all update jobs for a project."
           is_array true
           success model: Entities::Update::Job,
                   examples: [Entities::Update::Job.example_response],

@@ -3,39 +3,48 @@ import { readFileSync, writeFileSync } from "fs";
 
 import { dereference } from "@readme/openapi-parser";
 
-const codeBlock = (code: string, type = "txt") => {
-  let block = "\n```";
+type TableCell = boolean | number | string | undefined;
+
+function codeBlock(code: string, type = "txt") {
+  let block = "```";
   block += `${type}\n`;
   block += `${code}\n`;
   block += "```\n\n";
 
   return block;
-};
+}
 
-const tableHeader = (headers: string[]) => {
+function normalizeTableCell(cell: TableCell) {
+  return String(cell ?? "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replaceAll("|", "\\|");
+}
+
+function tableHeader(headers: string[]) {
   const header = headers.join(" | ");
   const divider = headers.map(() => "---").join(" | ");
 
   return `| ${header} |\n| ${divider} |\n`;
-};
+}
 
-const tableRow = (row: string[]) => {
-  return `| ${row.join(" | ")} |\n`;
-};
+function tableRow(row: TableCell[]) {
+  return `| ${row.map(normalizeTableCell).join(" | ")} |\n`;
+}
 
-const markdownTableRow = (row: string[]) => {
-  let tableRow = "<tr>\n";
-  tableRow += row.map((cell) => `<td>${cell}</td>`).join("\n");
-  tableRow += "\n</tr>\n";
+function markdownTableRow(row: TableCell[]) {
+  let html = "<tr>\n";
+  html += row.map((cell) => `<td>${cell ?? ""}</td>`).join("\n");
+  html += "\n</tr>\n";
 
-  return tableRow;
-};
+  return html;
+}
 
-const collapsedSection = (title: string, content: string) => {
-  return `<details><summary>${title}</summary>\n\n${content}\n</details>\n\n`;
-};
+function collapsedSection(title: string, content: string) {
+  return `<details><summary>${title}</summary>\n\n${content.trimEnd()}\n\n</details>`;
+}
 
-const getParameters = (parameters: any[]) => {
+function getParameters(parameters: any[]) {
   return parameters.flatMap((parameter) => {
     return parameter.schema
       ? Object.entries(parameter.schema.properties as Record<string, any>).map(([name, props]) => {
@@ -43,13 +52,13 @@ const getParameters = (parameters: any[]) => {
             description: props.description,
             in: parameter.in,
             name,
-            required: parameter.schema.required?.includes(name),
+            required: parameter.schema.required?.includes(name) ?? false,
             type: props.type
           };
         })
       : [parameter];
   });
-};
+}
 
 interface Operation {
   description?: string;
@@ -88,7 +97,7 @@ const apiDocMarkdown = Object.entries(v2Paths)
       .map((word) => word[0].toUpperCase() + word.slice(1))
       .join(" ");
 
-    const result = [...acc, `# ${header}\n\n`];
+    const result = [...acc, `## ${header}\n\n`];
 
     Object.entries(paths as object)
       .sort()
@@ -97,7 +106,7 @@ const apiDocMarkdown = Object.entries(v2Paths)
           .sort(([methodA], [methodB]) => apiMethods.indexOf(methodA) - apiMethods.indexOf(methodB))
           .forEach(([method, operation]) => {
             result.push(`### ${operation.summary}\n\n`);
-            result.push(`${operation.description}\n`);
+            result.push(`${operation.description?.trim() ?? ""}\n\n`);
             result.push(codeBlock(`${method.toUpperCase()} ${path}`));
 
             if (operation?.parameters?.length > 0) {
@@ -129,7 +138,7 @@ const apiDocMarkdown = Object.entries(v2Paths)
   .join("");
 
 export function apiDocs() {
-  writeFileSync("docs/api/v2-endpoints.md", apiDocMarkdown);
+  writeFileSync("docs/api/v2-endpoints.md", `${apiDocMarkdown.trimEnd()}\n`);
 
   return {
     link: "/api/reference.html"

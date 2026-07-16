@@ -1,42 +1,48 @@
-# Deploy modes
+# Service mode
 
-There are several ways to deploy `dependabot-gitlab` app.
+Service mode runs persistent web and worker services, stores project and update data in PostgreSQL, and enables the UI,
+webhooks, and scheduled updates. Deploy the application with the Helm chart or Docker Compose.
 
 ## Helm chart
 
-The preferred deployment type is deploying on kubernetes cluster using official [helm chart](https://gitlab.com/dependabot-gitlab/chart).
+The preferred production deployment uses the official [Helm chart](https://gitlab.com/dependabot-gitlab/chart) on a
+Kubernetes cluster.
 
-Install application:
+Install the application:
 
 ```sh
 helm install dependabot-gitlab oci://registry.gitlab.com/dependabot-gitlab/chart/dependabot-gitlab
 ```
 
-For the full list of configurable options, see [values](https://gitlab.com/dependabot-gitlab/chart#values).
+See the chart [values reference](https://gitlab.com/dependabot-gitlab/chart#values) for all configuration options.
 
 ### Terraform
 
-[deploy](https://gitlab.com/dependabot-gitlab/dependabot/-/blob/main/deploy) directory contains [terraform](https://www.terraform.io/) configuration example to deploy `dependabot-gitlab` app on an existing kubernetes cluster.
+The [`deploy` directory](https://gitlab.com/dependabot-gitlab/dependabot/-/blob/main/deploy) contains an example
+[Terraform](https://www.terraform.io/) configuration for deploying the application to an existing Kubernetes cluster.
 
-## Docker compose
+## Docker Compose
 
-It is possible to use [docker-compose.yml](https://gitlab.com/dependabot-gitlab/dependabot/-/blob/main/docker-compose.yml) to start the app using [docker compose](https://docs.docker.com/compose/) `up` command:
+Use the provided [docker-compose.yml](https://gitlab.com/dependabot-gitlab/dependabot/-/blob/main/docker-compose.yml)
+file to start the application with [Docker Compose](https://docs.docker.com/compose/):
 
 ```sh
 docker compose up -d
 ```
 
 ::: info
-Application internally uses [docker-in-docker](https://www.howtogeek.com/devops/how-and-why-to-run-docker-inside-docker/) setup to start `updater` containers. When debugging issues with failures to download docker images, take note that nothing is shared with the host machine and all docker images are downloaded inside `worker` container.
+The application uses a [Docker-in-Docker](https://www.howtogeek.com/devops/how-and-why-to-run-docker-inside-docker/)
+setup to start updater containers. The worker container does not share images with the host Docker daemon, so it
+downloads all updater images into its own Docker environment.
 :::
 
-### Custom docker-compose.yml
+### Custom `docker-compose.yml`
 
-By default, `core` docker image will contain a copy of [docker-compose.yml](https://gitlab.com/dependabot-gitlab/dependabot/-/blob/main/docker-compose.yml) file which is used by app to dynamically start `updater` containers.
+By default, the core image contains the `docker-compose.yml` template used to start updater containers dynamically.
 
-In case a custom `docker-compose.yml` file is used (to provide additional environment variables for example), it needs to be also mounted inside `worker` container, so that application can correctly pass additional environment variables to `updater` containers.
-
-This is done by mounting the custom `docker-compose.yml` file via `volumes` instruction and defining path inside container via `SETTINGS__UPDATER_TEMPLATE_PATH` environment variable.
+When you use a custom template—for example, to pass additional environment variables—mount it inside the `worker`
+container and set `SETTINGS__UPDATER_TEMPLATE_PATH` to its path. This allows the application to pass the custom settings
+to updater containers.
 
 Example:
 

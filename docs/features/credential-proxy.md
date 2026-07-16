@@ -1,17 +1,21 @@
 # Credential proxy
 
-When dependency updates run, updater containers execute arbitrary package manager code (install scripts, build hooks, etc.). Exposing credentials such as GitLab/GitHub access tokens and private registry passwords directly to these containers would allow a compromised or malicious package to exfiltrate them.
+Updater containers execute arbitrary package manager code, including install scripts and build hooks. Passing GitLab or
+GitHub access tokens and private registry passwords directly to an updater would allow compromised package code to
+exfiltrate them.
 
-The credential proxy isolates sensitive credentials from the updater container. A proxy sidecar runs alongside the updater and holds all credentials. The updater has no direct access to tokens or registry passwords — instead, all outgoing network traffic is routed through the proxy, which injects the appropriate credentials on behalf of the updater.
+The credential proxy isolates secrets from the updater. A proxy sidecar stores the credentials and injects them into
+outgoing requests, while the updater container has no direct access to the secrets.
 
 The credential proxy is enabled by default.
 
 ## Custom SSL certificates
 
-If a [custom SSL certificate](../config/custom-certificates.md) is configured for a self-hosted GitLab instance, the proxy handles outgoing TLS connections using that certificate. No additional configuration is needed — existing SSL setup continues to work with the proxy enabled.
+When a self-hosted GitLab instance uses a [custom SSL certificate](../config/custom-certificates.md), the proxy uses that
+certificate for outgoing TLS connections. No additional proxy configuration is required.
 
 ## Configuration
 
-| Variable                     | Default                            | Description                                     |
-| ---------------------------- | ---------------------------------- | ----------------------------------------------- |
-| `SETTINGS__PROXY_IMAGE`      | `andrcuns/dependabot-proxy:latest` | Docker image used for the proxy container       |
+| Variable | Default | Description |
+| --- | --- | --- |
+| `SETTINGS__PROXY_IMAGE` | `andrcuns/dependabot-proxy:latest` | Docker image used for the proxy container. |

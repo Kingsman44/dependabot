@@ -1,13 +1,14 @@
 # Self-signed certificates
 
-In order to use GitLab instance with self signed certificates, path to certificate file must be provided via environment variable.
-Depending on deployment method, following environment variable should be set.
+To connect to a GitLab instance that uses a self-signed certificate, provide the certificate file through the setting
+for your deployment method.
 
 ## Standalone mode
 
 ### CI/CD component
 
-When using [stabdalone CI/CD component](https://gitlab.com/dependabot-gitlab/dependabot-standalone), `gitlab_ssl_cert_file` input should be set to path of certificate file.
+When using the [standalone CI/CD component](https://gitlab.com/dependabot-gitlab/dependabot-standalone), set the
+`gitlab_ssl_cert_file` input to the certificate path:
 
 ```yaml
 include:
@@ -18,7 +19,7 @@ include:
       gitlab_ssl_cert_file: /path/to/certificate.pem
 ```
 
-Or via environment variable `SSL_CERT_FILE` directly in the job definition:
+Alternatively, set `SSL_CERT_FILE` in the job definition:
 
 ```yaml
 dependabot-gitlab:
@@ -27,19 +28,20 @@ dependabot-gitlab:
     SSL_CERT_FILE: /path/to/certificate.pem
 ```
 
-### dbot-gitlab
+### `dbot-gitlab`
 
-When using [dbot-gitlab](https://gitlab.com/dependabot-gitlab/dbot-cli), `--ssl-cert-file` option should be used to provide path to certificate file.
+Pass the certificate path to [dbot-gitlab](https://gitlab.com/dependabot-gitlab/dbot-cli) with the
+`--ssl-cert-file` option.
 
-## Docker compose
+## Docker Compose
 
-For docker compose deployment, `GITLAB_SSL_CERT_FILE` environment should be set to path of certificate file.
+Set `GITLAB_SSL_CERT_FILE` to the certificate path:
 
 ```bash
 export GITLAB_SSL_CERT_FILE=/path/to/certificate.pem
-docker-compose up
+docker compose up
 ```
 
 ## Kubernetes
 
-See chart [values](https://gitlab.com/dependabot-gitlab/chart#values) section for details on how to set certificate file path.
+See the Helm chart [values reference](https://gitlab.com/dependabot-gitlab/chart#values) for certificate configuration.

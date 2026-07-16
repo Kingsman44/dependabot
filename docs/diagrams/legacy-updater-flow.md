@@ -1,9 +1,10 @@
-# Legacy Updater Flow
+# Legacy updater flow
 
 This page maps how the legacy application ran dependency updates and applied GitLab-specific merge request behavior.
-Unlike the current implementation that uses update flows from core images, the legacy updater manually instrumented `dependabot-core` ruby code.
+Unlike the current implementation, which uses update flows from core images, the legacy updater manually instrumented
+Ruby code from `dependabot-core`.
 
-## Implementation Layers
+## Implementation layers
 
 | Layer | Main components | Purpose |
 |---|---|---|
@@ -13,7 +14,7 @@ Unlike the current implementation that uses update flows from core images, the l
 | GitLab integration | `Dependabot::MergeRequest::CreateService`, `Gitlab::MergeRequest::Creator` | Create, update, rebase, approve, auto-merge, and persist GitLab merge requests. |
 | Run persistence | `Update::Run`, `Update::Failure`, `Update::LogEntry`, `MergeRequest` | Store run status, errors, logs, and MR associations. |
 
-## Scheduled Service-Mode Flow
+## Scheduled service-mode flow
 
 Scheduled updates start in Rails, create an `Update::Run`, then launch an updater container. The container re-enters the
 application through a rake task and executes one configured update job.
@@ -64,7 +65,7 @@ Job::Triggers::DependencyUpdate.call(run_id)
 Dependabot::Update::Runner.call(project_name:, config_entry:, run_id:)
 ```
 
-## Standalone And Ad Hoc Variants
+## Standalone and ad hoc variants
 
 Standalone mode can either execute directly when the current component is `updater`, or shell out to the same container
 orchestrator used by service mode.
@@ -115,9 +116,9 @@ Dependabot::MergeRequest::RecreateService
   +--> optionally reply to and resolve the GitLab discussion
 ```
 
-## Runner Setup
+## Runner setup
 
-`Dependabot::Update::Runner` is the current implementation's main dependency-update entrypoint. It extends
+`Dependabot::Update::Runner` is the legacy implementation's main dependency-update entrypoint. It extends
 `Dependabot::Update::Base`, which prepares Dependabot runtime state and shared helpers.
 
 ```text
@@ -152,7 +153,7 @@ ServiceMode::Runner#call
   +--> super -> Dependabot::Update::Runner#call
 ```
 
-## File Fetch And Parse Flow
+## File fetch and parse flow
 
 ```text
 Dependabot::Update::Base#fetcher
@@ -202,10 +203,9 @@ Dependabot::Files::Parser.call(multi_dir_file_fetcher:, config_entry:, credentia
 ]
 ```
 
-## Dependency Processing Flow
+## Dependency processing flow
 
-The current runner iterates dependencies one at a time. It does not execute upstream-style grouped update operations in
-the active update path.
+The legacy runner iterates dependencies one at a time. It does not execute upstream-style grouped update operations.
 
 ```text
 Dependabot::Update::Runner#update
@@ -240,7 +240,7 @@ process_dependency(dependency, files, created_mrs)
          +--> ObsoleteMrCleanup
 ```
 
-## Update Checker Flow
+## Update checker flow
 
 `Dependabot::Update::Checker` wraps upstream package-manager checkers and converts the outcome into an
 `UpdatedDependency` value object.
@@ -295,7 +295,7 @@ UpdatedDependency(state: has_updates, updated_dependencies:, updated_files:, vul
 
 If the checker raises, the error is captured and the method returns `UpdatedDependency(state: error, error:)`.
 
-## Merge Request Creation And Update Flow
+## Merge request creation and update flow
 
 ```text
 create_dependency_update_mr(updated_dependency, created_mrs)
@@ -325,7 +325,7 @@ Dependabot::MergeRequest::CreateService.call(...)
   +--> return GitLab MR
 ```
 
-### New GitLab Merge Request
+### New GitLab merge request
 
 ```text
 Dependabot::MergeRequest::CreateService#create_mr
@@ -369,7 +369,7 @@ ServiceMode::CreateService#associate_with_update_run
   +--> set MergeRequest#update_job_id
 ```
 
-### Existing GitLab Merge Request
+### Existing GitLab merge request
 
 ```text
 Dependabot::MergeRequest::CreateService#update_mr
@@ -388,7 +388,7 @@ Dependabot::MergeRequest::CreateService#update_mr
   |      +--> no: gitlab.rebase_merge_request
 ```
 
-### Approval And Auto-Merge
+### Approval and automatic merge
 
 ```text
 approve_mr
@@ -412,7 +412,7 @@ accept_mr
 In service mode, `accept_mr` runs only outside integrated mode. Integrated mode defers auto-merge behavior to pipeline
 and webhook handling.
 
-## GitLab-Specific Post-Update Behavior
+## GitLab-specific post-update behavior
 
 When no MR is created or updated for a dependency, runner-level cleanup operations execute:
 
@@ -437,7 +437,7 @@ new GitLab MR created
   +--> optionally set auto-merge / merge train
 ```
 
-## Run Finalization And Failure Flow
+## Run finalization and failure flow
 
 Service-mode update tasks always attempt to persist final execution details.
 
@@ -478,14 +478,14 @@ Dependencies::UpdateRunnerJob#handle_failure(error)
 Checker-level failures do not immediately raise out of the dependency loop. They are captured into the
 `UpdatedDependency` state and/or `UpdateFailures`, allowing the run to finish and persist a complete summary.
 
-## Current Grouping Note
+## Legacy grouping limitation
 
 Configuration entries can expose `groups`, and `Dependabot::Update::Base#dependency_groups` can build
-`Dependabot::DependencyGroup` objects. The active current update path shown above still processes dependencies one at a
-time through `Update::Checker` and `MergeRequest::CreateService`; it does not run upstream-style group operations that
-compile multiple dependency updates into one grouped PR.
+`Dependabot::DependencyGroup` objects. The legacy path shown above still processes dependencies one at a time through
+`Update::Checker` and `MergeRequest::CreateService`; it does not run upstream-style group operations that combine
+multiple dependency updates into one grouped pull request.
 
-## Source Map
+## Source map
 
 | Topic | File |
 |---|---|

@@ -1,21 +1,22 @@
 # UI
 
-UI is served at the index page of application, like `http://localhost:3000/`.
+The UI is available from the application root, such as `http://localhost:3000/`. The Projects page is available at
+`http://localhost:3000/projects` and supports these operations:
 
-Main projects page is served at `http://localhost:3000/projects` and following functions are supported:
+- View projects and update jobs
+- View logs from the latest update run
+- Add or remove projects
+- Synchronize project configuration
+- Trigger dependency update jobs
+- Enable or disable update jobs
 
-- Table view of all projects and update jobs
-- Viewing last update run logs
-- Adding new project
-- Removing project
-- Syncing project configuration
-- Triggering dependency update jobs
-- Enabling/disabling update jobs
+## Add a project
 
-## New Project
+Select **New project** and enter the full project path in `namespace/project_name` format. You can also provide a
+project-scoped access token for creating dependency update merge requests.
 
-To add a new project, `New project` button is used. A project name (in format `namespace/project_name`) is required. Optionally, a project scoped access token can be set which will be used for dependency update merge request creation.
+## Update a project
 
-### Updating projects
-
-When using `New project` button to add a project that already exists in Dependabot-GitLab, the existing project will be updated. If a project scoped access token is provided, it will replace the existing one. The project configuration will be re-synced from the repository.
+Adding a project that already exists in `dependabot-gitlab` updates its saved configuration. A newly provided
+project-scoped access token replaces the existing token, and the application synchronizes the project configuration
+from the repository.

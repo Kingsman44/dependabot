@@ -1,3 +1,7 @@
 # Closing outdated merge requests
 
-When a newer version update merge request is created for specific dependency, application will automatically close previous update merge requests. No additional configuration is required.
+When a newer dependency update merge request replaces an older one for the same dependency, the application closes the
+older request automatically. No configuration is required.
+
+For merge requests made unnecessary by a manual or external update, see
+[Obsolete merge request cleanup](obsolete-mr-cleanup.md).

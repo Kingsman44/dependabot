@@ -16,7 +16,7 @@ export default defineConfig({
     const target = resolve(__dirname, "../../vitepress/dependabot-gitlab-schema.json");
     copyFileSync(source, target);
   },
-  description: "dependabot dependency updates with gitlab integration",
+  description: "Dependabot dependency updates with GitLab integration",
   ignoreDeadLinks: "localhostLinks",
   outDir: "../vitepress",
   themeConfig: {
@@ -29,9 +29,9 @@ export default defineConfig({
     },
     footer: {
       message:
-        'Released under the <a href="https://gitlab.com/dependabot-gitlab/dependabot/-/blob/main/LICENSE">The Prosperity Public License 2.0.0</a>.',
+        'Released under the <a href="https://gitlab.com/dependabot-gitlab/dependabot/-/blob/main/LICENSE">MIT License</a>.',
       copyright:
-        "This license lets you use and share this software for free, with a trial-length time limit on commercial use."
+        "ermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the 'Software')"
     },
     nav: [
       { text: "Guide", ...imageDocs() },
@@ -104,7 +104,7 @@ export default defineConfig({
         items: [
           { text: "Authentication", link: "/api/authentication.html" },
           { text: "Pagination", link: "/api/pagination.html" },
-          { text: "API Reference", ...apiDocs() }
+          { text: "API reference", ...apiDocs() }
         ]
       },
       {
@@ -116,7 +116,7 @@ export default defineConfig({
         ]
       },
       {
-        text: "Diagrams",
+        text: "Developer architecture",
         collapsed: false,
         items: [
           { text: "Current updater flow", link: "/diagrams/current-updater-flow.html" },

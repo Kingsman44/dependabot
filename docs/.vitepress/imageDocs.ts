@@ -33,30 +33,30 @@ const ecosystems = [
 ];
 const tag = (process.env.CI_COMMIT_TAG || "nightly").replace(/^v/, "");
 
-const coreImageDocsMd = () => {
+function coreImageDocsMd() {
   let doc = "";
 
-  doc += `- [Dockerhub](https://hub.docker.com/r/andrcuns/dependabot-gitlab/tags) - \`docker.io/andrcuns/dependabot-gitlab:${tag}\`\n`;
+  doc += `- [Docker Hub](https://hub.docker.com/r/andrcuns/dependabot-gitlab/tags) - \`docker.io/andrcuns/dependabot-gitlab:${tag}\`\n`;
   doc += `- [GHCR](https://github.com/dependabot-gitlab/images/pkgs/container/dependabot-gitlab) - \`ghcr.io/dependabot-gitlab/dependabot-gitlab:${tag}\``;
 
   return doc;
-};
+}
 
-const updaterImageDocsMd = () => {
+function updaterImageDocsMd() {
   let doc = "";
 
   ecosystems.forEach((ecosystem) => {
     doc += `#### ${ecosystem}\n\n`;
-    doc += `- [Dockerhub](https://hub.docker.com/r/andrcuns/dependabot-gitlab-${ecosystem}/tags) - \`docker.io/andrcuns/dependabot-gitlab-${ecosystem}:${tag}\`\n`;
+    doc += `- [Docker Hub](https://hub.docker.com/r/andrcuns/dependabot-gitlab-${ecosystem}/tags) - \`docker.io/andrcuns/dependabot-gitlab-${ecosystem}:${tag}\`\n`;
     doc += `- [GHCR](https://github.com/dependabot-gitlab/images/pkgs/container/dependabot-gitlab-${ecosystem}) - \`ghcr.io/dependabot-gitlab/dependabot-gitlab-${ecosystem}:${tag}\`\n\n`;
   });
 
   return doc.trimEnd();
-};
+}
 
 export function imageDocs() {
-  writeFileSync("docs/guide/core-images.md", coreImageDocsMd());
-  writeFileSync("docs/guide/updater-images.md", updaterImageDocsMd());
+  writeFileSync("docs/guide/core-images.md", `${coreImageDocsMd()}\n`);
+  writeFileSync("docs/guide/updater-images.md", `${updaterImageDocsMd()}\n`);
 
   return {
     link: "/guide/index.html"
