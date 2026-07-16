@@ -15,7 +15,10 @@ module State
     def perform(project_id, job_id = nil)
       @project = find_project(id: project_id, raise_on_missing: true)
 
-      log(:info, "Triggering merge request synchronization#{" for job ##{job_id}" if job_id}...")
+      log(
+        :info,
+        "Triggering merge request synchronization for project #{@project.name} #{" and job ##{job_id}" if job_id}..."
+      )
 
       mrs = @project.merge_requests.where({ state: "opened", update_job_id: job_id }.compact)
       return log(:info, "No open merge requests found for synchronization") if mrs.empty?
@@ -45,7 +48,8 @@ module State
       return if gitlab_mr.is_a?(StandardError)
       return destroy_mr(mr_instance) if gitlab_mr.blank?
       return close_mr(mr_instance, gitlab_mr.state) if gitlab_mr.state != "opened"
-      return close_orphaned_mr(mr_instance) if orphaned_mr?(mr_instance)
+      return add_job_association!(mr_instance) if orphaned_mr?(mr_instance)
+      return close_orphaned_mr(mr_instance) if mr_instance.job.nil?
 
       log(:info, "  merge request '!#{iid}' is in sync")
     rescue StandardError => e
@@ -66,18 +70,25 @@ module State
       e
     end
 
-    # Is merge request orphaned
+    # Update job covering merge request based on ecosystem and changed directories
+    #
+    # @param [Update::Job] mr_instance
+    def update_job_covering_mr(mr_instance)
+      @project.update_job_covering(
+        package_ecosystem: mr_instance.package_ecosystem,
+        changed_directories: mr_instance.changed_directories,
+        name: mr_instance.config_name
+      )
+    end
+
+    # Is merge request orphaned but still has a job that covers it
     #
     # @param [MergeRequest] mr_instance
     # @return [Boolean]
     def orphaned_mr?(mr_instance)
       return false if mr_instance.job
 
-      @project.update_job_covering(
-        package_ecosystem: mr_instance.package_ecosystem,
-        changed_directories: mr_instance.changed_directories,
-        name: mr_instance.config_name
-      ).nil?
+      update_job_covering_mr(mr_instance).present?
     end
 
     # Destroy local mr record
@@ -87,6 +98,17 @@ module State
     def destroy_mr(mr_instance)
       log(:warn, "  merge request '!#{mr_instance.iid}' not found, removing local record!")
       mr_instance.destroy!
+    end
+
+    # Update job association for merge request
+    #
+    # @param [MergeRequest] mr_instance
+    # @return [void]
+    def add_job_association!(mr_instance)
+      log(:info, "  adding job association for merge request '!#{mr_instance.iid}'")
+      job = update_job_covering_mr(mr_instance)
+
+      mr_instance.update!(job: job)
     end
 
     # Close local merge request record
@@ -113,6 +135,15 @@ module State
         This merge request has been closed by dependabot-gitlab because it is no longer associated with an active update job configuration that produced it initially.
         dependabot-gitlab will re-create this update if the following dependency is covered by another active update job configuration.
       MSG
+    end
+
+    # Project tagged log message
+    #
+    # @param [Symbol] level
+    # @param [String] message
+    # @return [void]
+    def log(level, message)
+      super(level, message, tags: [@project.id])
     end
   end
 end
