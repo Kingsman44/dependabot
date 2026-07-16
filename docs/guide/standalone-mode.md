@@ -14,7 +14,7 @@ Standalone mode does not support service-mode features such as:
 
 ## CLI
 
-The [dbot-gitlab CLI](https://gitlab.com/dependabot-gitlab/dbot-cli) is the preffered way of running dependency updates in standalone mode.
+The [dbot-gitlab CLI](https://gitlab.com/dependabot-gitlab/dbot-cli) is the preferred way of running dependency updates in standalone mode.
 It requires local or remote access to a Docker daemon and runs dependency updates within Docker containers.
 
 ## Advanced usage
