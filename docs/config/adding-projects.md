@@ -1,39 +1,46 @@
 # Adding projects
 
-In order for application to start updating dependencies, projects have to be registered first which will create scheduled dependency update jobs. Several ways of adding projects exist.
+Register a project before the application can update its dependencies. Registration creates the project's scheduled
+update jobs. You can register projects automatically or manually.
 
-Configuration options related to project registration can be found in [project registration](./environment.md#project-registration) section.
+See [Project registration](./environment.md#project-registration) for the related environment variables.
 
-Automatic project registration requires a token with `maintainer` role in case automatic webhook creation is enabled via `SETTINGS__CREATE_PROJECT_HOOK` configuration option (default `true`).
+When automatic webhook creation is enabled with `SETTINGS__CREATE_PROJECT_HOOK`—the default—the GitLab access token
+owner must have at least the Maintainer role.
 
-## Automatically
+## Automatic registration
 
-### Project registration job
+### Scheduled registration job
 
-If `SETTINGS__PROJECT_REGISTRATION` is set to `automatic`, a scheduled job will be created which will periodically scan all projects where user associated with used gitlab access token has at least `developer` role. This job will automatically add projects that have valid configuration files as well as sync outdated configurations or schedule cron expressions.
+Set `SETTINGS__PROJECT_REGISTRATION` to `automatic` to create a scheduled job that scans every project in which the
+GitLab access token owner has at least the Developer role. The job registers projects with valid configuration files,
+synchronizes changed configurations, and updates job schedules when cron expressions change.
 
-To allow or ignore certain projects, `SETTINGS__PROJECT_REGISTRATION_ALLOW_PATTERN` and `SETTINGS__PROJECT_REGISTRATION_IGNORE_PATTERN` can be used.
-Scheduled job can be triggered immediately after boot by setting `SETTINGS__PROJECT_REGISTRATION_RUN_ON_BOOT` to `true` and cron expression for how often to run the job can be set with `SETTINGS__PROJECT_REGISTRATION_CRON`.
+Use `SETTINGS__PROJECT_REGISTRATION_ALLOW_PATTERN` and `SETTINGS__PROJECT_REGISTRATION_IGNORE_PATTERN` to control which
+projects are eligible. Set the job's cron expression with `SETTINGS__PROJECT_REGISTRATION_CRON`.
 
 ### System webhook
 
-If `SETTINGS__PROJECT_REGISTRATION` is set to `system_hook`, endpoint `api/project/registration` endpoint is enabled which listens for following [system hook](https://docs.gitlab.com/ee/system_hooks/system_hooks.html) events to automatically add/update/remove projects:
+The `/api/v2/hooks/system/project_registration` endpoint listens for these
+[system hook](https://docs.gitlab.com/ee/system_hooks/system_hooks.html) events:
 
 - `project_create`
 - `project_destroy`
 - `project_rename`
 - `project_transfer`
 
-## Manually
+The endpoint automatically registers, updates, or removes the affected project.
+
+## Manual registration
 
 ### UI
 
-Projects can be added via `add project` form from the main page
+Select **New project** on the Projects page.
 
 ### API
 
-Project can be added using [add project](../api/reference.md#add-new-project) api endpoint
+Use the [`POST /api/v2/projects` endpoint](../api/reference.md#add-project).
 
 ### Rake task
 
-Projects can be added using [register](../administration/rake.md#register-single-project) rake task
+Use the [`dependabot:register` Rake task](../administration/rake.md#register-a-single-project).

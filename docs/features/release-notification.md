@@ -1,7 +1,8 @@
 # Release notification
 
 ::: warning
-Not applicable for standalone mode
+Release notifications are not available in standalone mode.
 :::
 
-Application exposes api endpoint that allows triggering update for particular dependency across all configured projects. See [Notify Release](../api/reference.md#notify-release) api endpoint documentation.
+The release notification API triggers an update for a specific dependency and package ecosystem across configured
+projects. See the [`Notify Release` API endpoint](../api/reference.md#notify-release).
