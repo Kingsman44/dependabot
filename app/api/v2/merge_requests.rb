@@ -24,7 +24,7 @@ module V2
 
     namespace :merge_requests do
       desc "Get all merge requests" do
-        detail "Return array of all merge requests"
+        detail "Returns all merge requests."
         is_array true
         success model: Entities::MergeRequest,
                 examples: [Entities::MergeRequest.example_response],
@@ -39,9 +39,9 @@ module V2
         present paginate(mrs), with: Entities::MergeRequest
       end
 
-      route_param :id, type: String, desc: "Merge request id" do
+      route_param :id, type: String, desc: "Merge request ID" do
         desc "Get single merge request" do
-          detail "Return single merge request"
+          detail "Returns one merge request."
           success model: Entities::MergeRequest,
                   examples: Entities::MergeRequest.example_response,
                   message: "Successful response"
@@ -53,10 +53,10 @@ module V2
     end
 
     namespace :projects do
-      route_param :id, type: String, desc: "Project id or url encoded full path" do
+      route_param :id, type: String, desc: "Project ID or URL-encoded full path" do
         namespace :merge_requests do
           desc "Get all merge requests" do
-            detail "Return array of merge requests for a project"
+            detail "Returns all merge requests for a project."
             is_array true
             success model: Entities::MergeRequest,
                     examples: [Entities::MergeRequest.example_response],

@@ -5,15 +5,15 @@ module V2
     include Concerns::Auth
 
     desc "Update dependency" do
-      detail "Trigger specific dependency update for given package ecosystem across projects"
+      detail "Triggers an update for a dependency and package ecosystem across projects."
       success message: "Successfully triggered dependency update", examples: { dependency_update_triggered: true }
     end
     params do
       requires :dependency_name, type: String, desc: "Dependency name"
       requires :package_ecosystem, type: String, desc: "Package ecosystem"
-      optional :project_name, type: String, desc: "Specific project to trigger update for"
+      optional :project_name, type: String, desc: "Specific project to update"
       optional :directory, type: String, desc: "Directory of the project"
-      optional :ignore_rules, type: Boolean, desc: "Skip allow/ignore rules check when triggering update"
+      optional :ignore_rules, type: Boolean, desc: "Skip allow and ignore rule checks"
     end
     post :notify_release do
       Dependencies::PackageUpdateJob.perform_later(

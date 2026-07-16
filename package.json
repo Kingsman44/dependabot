@@ -1,6 +1,6 @@
 {
   "name": "dependabot-gitlab",
-  "description": "dependabot dependency updates with gitlab integration",
+  "description": "Dependabot dependency updates with GitLab integration",
   "type": "module",
   "scripts": {
     "build": "vite build",
@@ -11,6 +11,7 @@
     "server": "GOOD_JOB_ENABLE_CRON=0 GOOD_JOB_EXECUTION_MODE=external conc --kill-others -n 'vite,rails' 'bin/vite dev' 'bin/rails s'",
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
+    "docs:lint": "cspell \"docs/**/*.md\" && markdownlint-cli2 \"docs/**/*.md\"",
     "docs:serve": "vitepress serve docs",
     "e2e:test": "playwright test",
     "e2e:install-chrome": "playwright install chromium",
@@ -51,10 +52,12 @@
     "allure-playwright": "^3.10.2",
     "allure-report-publisher": "^5.5.0",
     "concurrently": "^10.0.3",
+    "cspell": "^10.0.1",
     "docker-compose": "^1.4.2",
     "globals": "^17.7.0",
     "handlebars": "^4.7.9",
     "js-yaml": "^5.2.1",
+    "markdownlint-cli2": "^0.23.0",
     "oxfmt": "^0.58.0",
     "oxlint": "^1.73.0",
     "randomstring": "^1.3.1",

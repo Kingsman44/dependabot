@@ -15,7 +15,7 @@ module V2
 
     namespace :users do
       desc "Get all users" do
-        detail "Return array of all users"
+        detail "Returns all users."
         success model: Entities::User, examples: [Entities::User.example_response],
                 message: "Successful response"
         is_array true
@@ -28,7 +28,7 @@ module V2
       end
 
       desc "Add user" do
-        detail "Add new user"
+        detail "Creates a user."
         success model: Entities::User, examples: Entities::User.example_response,
                 message: "Successful response"
         failure [{ code: 409, message: "User already exists" }]
@@ -49,7 +49,7 @@ module V2
 
       route_param :username, type: String, desc: "User name" do
         desc "Get single user" do
-          detail "Return single user"
+          detail "Returns one user."
           success model: Entities::User, examples: Entities::User.example_response,
                   message: "Successful response"
           failure [{ code: 404, message: "User not found" }]
@@ -63,7 +63,7 @@ module V2
         end
 
         desc "Update user password" do
-          detail "Update user password"
+          detail "Updates a user's password."
           success model: Entities::User, examples: Entities::User.example_response,
                   message: "Successful response"
           failure [{ code: 404, message: "User not found" }]
@@ -78,7 +78,7 @@ module V2
         end
 
         desc "Remove user" do
-          detail "Remove user from database"
+          detail "Removes a user from the database."
           success message: "Removed user"
           failure [{ code: 404, message: "User not found" }]
         end
