@@ -13,20 +13,12 @@ module Dependencies
     # @param [Hash] context
     # @return [void]
     def perform(batch, context)
-      return unless advance_event?(context)
+      return unless context[:event] == :finish
 
       Update::Schedulers::UpdateCycleScheduler.call(
         update_job: Update::Job.find(batch.properties.fetch(:update_job_id)),
         phase: batch.properties.fetch(:next_phase)
       )
-    end
-
-    private
-
-    # @param [Hash] context
-    # @return [Boolean]
-    def advance_event?(context)
-      %i[finish success].include?(context[:event])
     end
   end
 end

@@ -28,16 +28,6 @@ describe Dependencies::UpdatePhaseRunnerJob, type: :job do
     )
   end
 
-  context "with success callback event" do
-    let(:context) { { event: :success } }
-
-    it "advances the update cycle" do
-      perform_job
-
-      expect(Update::Schedulers::UpdateCycleScheduler).to have_received(:call)
-    end
-  end
-
   context "with discard callback event" do
     let(:context) { { event: :discard } }
 
