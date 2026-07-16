@@ -1,46 +1,63 @@
 # What is dependabot-gitlab?
 
-It is an app for automatically managing dependency updates.
+`dependabot-gitlab` automates dependency update merge requests for GitLab projects. It uses
+[dependabot-core](https://github.com/dependabot/dependabot-core) for dependency update logic and adds GitLab-specific
+orchestration, merge request management, and security update features.
 
-`dependabot-gitlab` uses [dependabot-core](https://github.com/dependabot/dependabot-core) for dependency update logic and adds additional functionality to integrate these updates with GitLab.
+## Choose an operating mode
+
+- **Service mode** runs persistent web and worker services. Deploy it with the
+  [Helm chart](./service-mode.md#helm-chart) or [Docker Compose](./service-mode.md#docker-compose) to manage multiple
+  projects from one application.
+- **Standalone mode** runs stateless dependency updates from GitLab CI or the `dbot-gitlab` CLI. It is the simplest
+  option when you do not need the UI, webhooks, or other service-mode features.
+
+See [Getting started](./getting-started.md) to configure your first project.
 
 ::: warning
-dependabot-gitlab project is not affiliated with, funded by, or developed by the Dependabot team, GitHub or GitLab
+The `dependabot-gitlab` project is not affiliated with, funded by, or developed by the Dependabot team, GitHub, or
+GitLab.
 :::
 
 ::: warning
-dependabot-gitlab is still considered in alpha status. It is already suitable for out-of-the-box dependency updates, but bugs and breaking changes are still expected between releases
+`dependabot-gitlab` is still considered to be in alpha. It supports standard dependency update workflows, but releases
+may contain bugs or breaking changes.
 :::
 
-## Distribution
+## Container images
 
 ::: info
-When running application in service mode, internally application will start `updater` containers dynamically and cache images. Because of that, using rolling `latest` or `nightly` tags is not recommended to avoid main application image becoming out of sync with updater images. It is recommended to always use specific version tag instead.
+In service mode, the application starts updater containers dynamically and caches their images. Avoid rolling `latest`
+or `nightly` tags because the application and updater images can become out of sync. Use the same version-specific tag
+for every image.
 :::
 
-Application is packaged and release as a docker image. Images are released using immutable tags that follow the [semver](https://semver.org/) versioning scheme. Additionally `latest` tag is available for the latest stable release and `nightly` tag for the latest development build.
+The application is distributed as Docker images with immutable tags that follow
+[semantic versioning](https://semver.org/). The `latest` tag identifies the latest stable release, while `nightly`
+identifies the latest development build.
 
-Application consists of 2 image types:
+Two image types are available:
 
-* Core
-* Updater
+- Core images
+- Updater images
 
-### Core
+### Core image
 
-Core image contains code for running `web` and `worker` containers. This image does not contain any package managers or language runtimes.
+The core image runs the `web` and `worker` containers. It does not contain package managers or language runtimes.
 
-Images are available from the following registries:
+The image is available from these registries:
 
 <!--@include: ../guide/core-images.md-->
 
-### Updater
+### Updater images
 
-Updater image contains all package managers and language runtimes supported by dependabot-core. This image is used to run `updater` containers.
+Each updater image contains the package managers and language runtimes required by a supported dependabot-core
+ecosystem. Service-mode orchestration and the standalone `dbot-gitlab` CLI start these images automatically; most users
+should not run them directly.
 
-These images are used by orchestration code within `core` image in service mode or by [dbot-cli](https://gitlab.com/dependabot-gitlab/dbot-cli) in standalone mode and are not intended to be used directly. 
+For advanced use cases, run a dependency update from an updater image with the `scripts/run.sh` script. See
+[Advanced usage](./standalone-mode.md#advanced-usage).
 
-For advanced use cases, dependency update run can be triggered directly from within this image using `scripts/run.sh` script, see: [advanced usage](./standalone-mode.md#advanced-usage)
-
-Images are available from the following registries.
+Updater images are available from these registries:
 
 <!--@include: ../guide/updater-images.md-->

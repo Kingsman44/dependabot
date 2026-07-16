@@ -2,36 +2,36 @@
 
 ## Configuration file location
 
-There are several configuration options that affect final dependency update configuration.
+Place the primary configuration file at `.gitlab/dependabot.yml` in the project repository.
 
-By default, primary configuration should be placed in `.gitlab/dependabot.yml` file in the project repository.
+You can also define a [local fallback configuration](./local-configuration.md) for projects without a repository file.
+This is useful when multiple projects use the same directory structure and package ecosystems. See
+[Configuration file environment variables](./environment.md#configuration-file) for all supported locations.
 
-It is possible to define local configuration file that will be used if no configuration file is found in project repository. This can be useful if you want to use same configuration for multiple projects sharing same directory structure and package managers.
+## JSON Schema
 
-See [configuration file](./environment.md#configuration-file) section for more details about configuration file locations.
+Use the [dependabot-gitlab JSON Schema](/dependabot-gitlab-schema.json) to validate configuration files in an editor or
+CI pipeline.
 
-## JSON schema
+## GitHub configuration compatibility
 
-It is possible to use `json schema` to help validate configuration file. It is available at [dependabot-gitlab-schema](/dependabot-gitlab-schema.json).
-
-## GitHub configuration
-
-`dependabot-gitlab` strives to achieve parity with all upstream options of GitHub native implementations, so majority of options described in github documentation are valid. For full list of options, see:
-
-- [GitHub documentation](https://docs.github.com/en/github/administering-a-repository/configuration-options-for-dependency-updates)
+`dependabot-gitlab` aims to support the options from GitHub's native Dependabot implementation. See the
+[GitHub configuration reference](https://docs.github.com/en/github/administering-a-repository/configuration-options-for-dependency-updates)
+for the upstream options.
 
 ::: warning
-Maintainer of this project does not actively follow the configuration changes in the upstream implementation. Please submit an [issue](https://gitlab.com/dependabot-gitlab/dependabot/-/issues/new) if you find any discrepancies or options that do not work.
+Upstream configuration can change before this project adds support. If an option behaves differently or does not work,
+submit an [issue](https://gitlab.com/dependabot-gitlab/dependabot/-/issues/new).
 :::
 
-Additionally some of the existing options have enhanced or changed behavior. Some entirely new options specific to GitLab has been added as well.
+The sections below document options that are new or behave differently in `dependabot-gitlab`.
 
-## Support between modes
+## Support by operating mode
 
-Following configuration options are currently supported based on deploy mode:
+The following table shows which options are supported in service and standalone modes:
 
-| option                              | service            | standalone         |
-| ----------------------------------- | ------------------ | ------------------ |
+| Option                              | Service mode        | Standalone mode     |
+| ----------------------------------- | ------------------- | ------------------- |
 | `package-ecosystem`                 | :white_check_mark: | :white_check_mark: |
 | `directory`                         | :white_check_mark: | :white_check_mark: |
 | `allow`                             | :white_check_mark: | :white_check_mark: |
@@ -66,7 +66,8 @@ Following configuration options are currently supported based on deploy mode:
 
 ## Defaults
 
-Some of the options have default values. Other options without a default value simply do not add additional desired effect.
+The following example summarizes required options and default values. Options marked `default: none` have no effect
+until you configure them.
 
 ```yaml
 version: 2
@@ -111,13 +112,14 @@ updates:
     cooldown: "default: none"
 ```
 
-## Top level options
+## Top-level options
 
 ### Registries
 
-`dependabot-gitlab` supports registries just like the github native version: [configuring private registries](https://docs.github.com/en/code-security/supply-chain-security/keeping-your-dependencies-updated-automatically/configuration-options-for-dependency-updates#configuration-options-for-private-registries)
+`dependabot-gitlab` supports the same private registry configuration as GitHub's native implementation. See
+[Configuring private registries](https://docs.github.com/en/code-security/supply-chain-security/keeping-your-dependencies-updated-automatically/configuration-options-for-dependency-updates#configuration-options-for-private-registries).
 
-In order to pass sensitive credentials, `dependabot-gitlab` will fetch them from environment variables using pattern `${{ENV_VAR_NAME}}`.
+Reference sensitive credentials through environment variables with the `${{ENV_VAR_NAME}}` pattern.
 
 ```yaml
 registries:
@@ -128,13 +130,17 @@ registries:
     password: ${{PRIVATE_DOCKER_PASSWORD}}
 ```
 
-In the above example, environment variables `PRIVATE_DOCKER_USERNAME` and `PRIVATE_DOCKER_PASSWORD` will be used.
+This example reads the username and password from `PRIVATE_DOCKER_USERNAME` and `PRIVATE_DOCKER_PASSWORD`.
 
-#### Gitlab maven package registry
+#### GitLab Maven Package Registry
 
-To [authenticate](https://docs.gitlab.com/ee/user/packages/maven_repository/#authenticate-with-a-personal-access-token-in-maven) to Gitlab Package Registry, `SETTINGS__GITLAB_ACCESS_TOKEN` is used automatically if the configured gitlab host matches the host of maven package registry. Only `type` and `url` needs to be present in registry configuration.
+When the configured GitLab host matches the Maven registry host, `dependabot-gitlab` automatically authenticates with
+`SETTINGS__GITLAB_ACCESS_TOKEN`. The registry configuration needs only `type` and `url`. See GitLab's
+[Maven authentication documentation](https://docs.gitlab.com/ee/user/packages/maven_repository/#authenticate-with-a-personal-access-token-in-maven).
 
-If it is required to use packages from different project package registries, make sure that gitlab access token has access to these projects as well. If gitlab access token or project access token doesn't have access to project package registry, `dependabot-gitlab` will fail to authenticate and currently there is no workaround because it is not possible to explicitly pass access token to maven repositories hosted on gitlab.
+To use registries from other projects, ensure that the GitLab access token can access those projects. Authentication
+fails when neither the global token nor the project access token can access the registry. There is currently no
+workaround because Maven repositories hosted on GitLab do not accept an explicitly configured access token.
 
 ```yaml
 maven-gitlab:
@@ -142,11 +148,11 @@ maven-gitlab:
   url: gitlab.com/api/v4/projects/:project_id/packages/maven
 ```
 
-- `project_id` - id number of project
+- `project_id` — GitLab project ID
 
-#### Gitlab npm package registry
+#### GitLab npm Package Registry
 
-For npm gitlab registry to work, 2 entries have to be present in configuration
+Configure both the project and instance registry endpoints:
 
 ```yaml
 npm-gitlab:
@@ -159,10 +165,10 @@ npm-gitlab-instance:
   token: ${{GITLAB_NPM_REGISTRY_TOKEN}}
 ```
 
-- `project_id` - id number of project
-- `GITLAB_NPM_REGISTRY_TOKEN` - environment variable name with token injected within `dependabot-gitlab` container
+- `project_id` — GitLab project ID
+- `GITLAB_NPM_REGISTRY_TOKEN` — environment variable containing the token passed to the `dependabot-gitlab` container
 
-#### Gitlab python package registry
+#### GitLab PyPI Package Registry
 
 ```yaml
 python-gitlab:
@@ -173,14 +179,14 @@ python-gitlab:
   replaces-base: false
 ```
 
-- `project_id` - id number of project
-- `token_name` - name of created private access token
-- `GITLAB_PYPI_TOKEN` - environment variable name with token injected within `dependabot-gitlab` container
+- `project_id` — GitLab project ID
+- `token_name` — name of the private access token
+- `GITLAB_PYPI_TOKEN` — environment variable containing the token passed to the `dependabot-gitlab` container
 
-Additionally, dependency file of whatever python tool is used, will have to define url with credentials in order for native
-helpers to be able to authenticate.
+The dependency file for your Python package manager must also define a credentialed URL so that dependabot-core's native
+helpers can authenticate.
 
-Example with pipfile:
+Example `Pipfile` source:
 
 ```txt
 [[source]]
@@ -189,7 +195,7 @@ url = "https://token_name:${GITLAB_PYPI_TOKEN}@gitlab.com/api/v4/projects/:proje
 verify_ssl = true
 ```
 
-#### Gitlab terraform registry
+#### GitLab Terraform Module Registry
 
 ```yaml
 terraform-gitlab:
@@ -198,11 +204,12 @@ terraform-gitlab:
   token: ${{GITLAB_TF_REGISTRY_TOKEN}}
 ```
 
-- `GITLAB_TF_REGISTRY_TOKEN` - environment variable name with token injected within `dependabot-gitlab` container
+- `GITLAB_TF_REGISTRY_TOKEN` — environment variable containing the token passed to the `dependabot-gitlab` container
 
 ### Common update options
 
-Common options for all package ecosystems can be set under `update-options` key. These options will be applied to all entries under `updates` key. Specific entry options under `updates` key take precedence and will not be replaced by common options. See [Update options](#update-options) for more details on specific options.
+Set options shared by all package ecosystems under `update-options`. The application applies them to every entry in
+`updates`, while values defined directly on an update entry take precedence. See [Update options](#update-options).
 
 ```yaml
 update-options:
@@ -213,7 +220,9 @@ update-options:
 
 ## Update options
 
-Options under `updates` key are used to define dependency update configuration. Each entry in `updates` array is a separate configuration for a specific package ecosystems and directories. Following documentation describes options that differ from [GitHub Native Implementation](https://docs.github.com/en/github/administering-a-repository/configuration-options-for-dependency-updates).
+The `updates` array defines dependency update jobs. Each entry configures one package ecosystem and one or more
+directories. The sections below describe behavior that differs from
+[GitHub's native implementation](https://docs.github.com/en/github/administering-a-repository/configuration-options-for-dependency-updates).
 
 ```yaml
 updates:
@@ -227,7 +236,8 @@ updates:
 This option is only applicable in `standalone` mode.
 :::
 
-Name of the configuration entry. This option should be used if configuration entry contains `directories` key and is used for standalone mode to be able to find specific configuration entry.
+Set `name` when a standalone configuration entry uses `directories`. The name lets standalone commands select the
+correct entry.
 
 ```yaml
 updates:
@@ -241,15 +251,16 @@ updates:
 ### Directories
 
 ::: info
-When used in `standalone` mode, this key should be used in configuration entry containing `name` key. This guarantees correct configuration
-entry lookup. If single directory is used for standalone "--directory" flag, first configuration entry matching the directory will be used.
+In standalone mode, add `name` to entries that use `directories` so commands can select the correct entry. When
+`--directory` specifies one directory, the first matching configuration entry is used.
 :::
 
 ::: warning
-When using glob pattern, all dependency files in all matched directories will be updated within the scope of a single update job. This can lead to long running jobs vs having explicitly defined directories.
+A glob pattern processes every dependency file in every matching directory within one update job. Explicit directory
+entries can produce shorter-running jobs.
 :::
 
-This option allows one update entry to define multiple locations for package manifest files.
+Use `directories` to define multiple package manifest locations in one update entry.
 
 ```yaml
 directories:
@@ -263,10 +274,10 @@ directories:
 
 #### Random schedule
 
-If `time` value is not provided, random time value will be set. \
-If `day` value is not provided for `weekly` interval, random day of the week will be set.
+When `time` is omitted, the application chooses a random time. For a `weekly` interval, it also chooses a random day
+when `day` is omitted.
 
-Additionally it is possible to provide `hours` interval that will set fixed hour range for random time setting:
+Set `hours` to limit the random time to a fixed range:
 
 ```yaml
 schedule:
@@ -274,20 +285,21 @@ schedule:
   hours: "9-17"
 ```
 
-will set random hour between hours 9 and 17.
+This example chooses a random hour between 09:00 and 17:00.
 
 #### Interval types
 
-Unlike [github native](https://docs.github.com/en/code-security/supply-chain-security/keeping-your-dependencies-updated-automatically/configuration-options-for-dependency-updates#scheduleinterval), `schedule.interval` supports 4 different interval types:
+Unlike [GitHub's native configuration](https://docs.github.com/en/code-security/supply-chain-security/keeping-your-dependencies-updated-automatically/configuration-options-for-dependency-updates#scheduleinterval),
+`schedule.interval` supports four interval values:
 
-- `daily` - runs every day
-- `weekday` - runs on weekdays, Mon-Fri
-- `weekly` - runs once a week
-- `monthly` - runs once a month
+- `daily` — every day
+- `weekday` — Monday through Friday
+- `weekly` — once a week
+- `monthly` — once a month
 
 ### Allow/ignore
 
-Multiple global allow options will be combined. Following options will result in updating only direct production dependencies:
+Multiple global `allow` rules are combined. This example updates only direct production dependencies:
 
 ```yaml
 allow:
@@ -295,19 +307,19 @@ allow:
   - dependency-type: production
 ```
 
-### Rebase-strategy
+### `rebase-strategy`
 
-Rebase strategy supports 3 options:
+The rebase strategy supports three values:
 
-- `auto` - automatically recreate MR's with conflicts. Any manual changes will be overridden
-- `all` - automatically rebase all existing outdated MR's or recreate MR's with conflicts
-- `none` - do not perform automatic rebase or recreate
+- `auto` — recreate MRs that have conflicts; this overwrites manual changes
+- `all` — rebase every outdated MR and recreate MRs that have conflicts
+- `none` — do not rebase or recreate MRs automatically
 
 ```yaml
 rebase-strategy: auto
 ```
 
-or if approval option is used:
+To configure approval-based rebasing, use the expanded form:
 
 ```yaml
 rebase-strategy:
@@ -315,10 +327,13 @@ rebase-strategy:
   on-approval: false
 ```
 
-#### Rebase on mr approval
+#### Rebase on MR approval
 
-It is possible to trigger automatic rebase/recreate of merge request when it is approved. If `strategy` is omitted, it is set to `auto` by default.
-Approval option is limited only to rebase, it will not recreate merge request if it has conflicts because it can lead to unwanted loss of local changes.
+Set `on-approval` to rebase a merge request automatically when it is approved. When `strategy` is omitted, it defaults
+to `auto`.
+
+Approval triggers only a rebase. It does not recreate a conflicting merge request because recreation could discard
+manual changes.
 
 ```yaml
 rebase-strategy:
@@ -327,24 +342,25 @@ rebase-strategy:
 
 #### Rebase with assignee
 
-It is possible to configure auto rebase/recreate of merge request only when it has a specific assignee.
+Use `with-assignee` to rebase or recreate a merge request only while it has a specific assignee.
 
-This allows to create a workflow where by default merge requests are assigned to a specific user
-(for example owner of the gitlab access token used by the app) and as soon
-as another user takes over ownership, dependabot stops updating merge request automatically.
+For example, assign new merge requests to the GitLab access token owner. When another user takes ownership,
+`dependabot-gitlab` stops updating the merge request automatically.
 
 ```yaml
 rebase-strategy:
   with-assignee: dependabot
 ```
 
-- `with-assignee` - assignee username
+- `with-assignee` — GitLab username of the required assignee
 
 #### Rebase on failed pipeline
 
-It is possible to trigger automatic rebase of a merge request when its last pipeline has a failed status. This is useful for flaky pipelines or pipelines that depend on external services that may have been temporarily unavailable.
+Set `on-failed-pipeline` to rebase a merge request automatically when its latest pipeline has failed. This can recover
+from flaky pipelines or temporary failures in external services.
 
-When enabled and a dependency update run finds an existing merge request with a failed pipeline and no merge conflicts, it will trigger a rebase via the GitLab API. If the merge request has conflicts, the configured `strategy` takes precedence.
+When an update finds an existing merge request with a failed pipeline and no conflicts, it triggers a rebase through
+the GitLab API. If the merge request has conflicts, the configured `strategy` takes precedence.
 
 ```yaml
 rebase-strategy:
@@ -353,11 +369,12 @@ rebase-strategy:
 
 ### Automatic merge
 
-Automatically accept merge request and set it to merge when pipeline succeeds. In order for this function to work, following criteria must be met:
+Enable `auto-merge` to accept a merge request automatically after its pipeline succeeds. The following requirements
+must be met:
 
-- pipelines for merge requests must be enabled in case of merge based on successful pipeline status
-- user must be able to merge
-- merge request must be approved if approvals are required
+- Merge request pipelines are enabled.
+- The GitLab access token owner can merge.
+- The merge request has every required approval.
 
 ```yaml
 auto-merge: true
@@ -365,7 +382,9 @@ auto-merge: true
 
 #### Merge train
 
-In order to support [merge trains](https://docs.gitlab.com/ee/ci/pipelines/merge_trains.html) it is possible to set `auto-merge` to `merge-train` value. This will automatically add merge request to merge train queue instead of merging it immediately. This option requires [merge trains](https://docs.gitlab.com/ee/ci/pipelines/merge_trains.html#enable-merge-trains) feature to be enabled in project settings.
+To use [merge trains](https://docs.gitlab.com/ee/ci/pipelines/merge_trains.html), enable `merge-train` under
+`auto-merge`. The application adds the merge request to the merge train instead of merging it immediately. The project
+must have the [merge trains feature enabled](https://docs.gitlab.com/ee/ci/pipelines/merge_trains.html#enable-merge-trains).
 
 ```yaml
 auto-merge:
@@ -374,7 +393,8 @@ auto-merge:
 
 #### Squash
 
-Because gitlab does not automatically set squash option to `true` for merge requests when squashing is required in project settings, it has to be set manually in order to avoid error `This project requires squashing commits when merge requests are accepted. Try again.` when performing auto merging.
+When project settings require squashing, GitLab does not automatically enable it on merge requests. Set `squash` to
+`true` to prevent the error `This project requires squashing commits when merge requests are accepted. Try again.`
 
 ```yaml
 auto-merge:
@@ -383,7 +403,9 @@ auto-merge:
 
 #### Delay
 
-In `standalone` mode or if application is not integrated with webhooks, auto merging is performed by setting merge request to merge once pipeline succeeds. This often leads to `Method not allowed` error if pipeline has not yet started. To avoid this, it is possible to set delay in seconds before merge request is set to merge.
+In standalone mode, or in service mode without webhooks, automatic merging asks GitLab to merge after the pipeline
+succeeds. GitLab can return `Method not allowed` when the pipeline has not started. Set `delay` to wait a specified
+number of seconds before enabling automatic merge.
 
 ```yaml
 auto-merge:
@@ -392,8 +414,12 @@ auto-merge:
 
 #### Allow/ignore
 
-`auto-merge` key can be configured with optional `allow` or `ignore` rules that function same way as global [allow](https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file#allow) and [ignore](https://docs.github.com/en/code-security/supply-chain-security/keeping-your-dependencies-updated-automatically/configuration-options-for-dependency-updates#ignore) rules combined. Both `allow` and `ignore` support `dependency-name`, `versions`, `update-types` and `dependency-type` parameters.\
-If only `ignore` parameter is set, it is implied that all other dependencies are allowed to be automatically merged.
+Configure optional `allow` and `ignore` rules under `auto-merge`. They work like the global
+[`allow`](https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file#allow)
+and [`ignore`](https://docs.github.com/en/code-security/supply-chain-security/keeping-your-dependencies-updated-automatically/configuration-options-for-dependency-updates#ignore)
+rules and support `dependency-name`, `versions`, `update-types`, and `dependency-type`.
+
+When only `ignore` is present, every dependency not matched by an ignore rule can be merged automatically.
 
 ```yaml
 auto-merge:
@@ -409,7 +435,10 @@ auto-merge:
 
 ### Reviewers and approvers
 
-Set merge request [reviewers](https://docs.gitlab.com/ee/user/project/merge_requests/getting_started.html#reviewer) and [approvers](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/) using a list of GitLab usernames. Reviewers are assigned to the merge request directly, while approvers create an optional approval rule.
+Set merge request
+[reviewers](https://docs.gitlab.com/ee/user/project/merge_requests/getting_started.html#reviewer) and
+[approvers](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/) with a list of GitLab usernames.
+Reviewers are assigned directly to the merge request, while approvers create an optional approval rule.
 
 ```yaml
 reviewers:
@@ -418,11 +447,13 @@ approvers:
   - jane_smith
 ```
 
-Users must be defined using GitLab `username`. Any other identifiers like email handle or full name are not supported.
+Specify users by GitLab `username`. Email addresses and full names are not supported.
 
-#### Codeowners
+#### CODEOWNERS
 
-Instead of an explicit list, either key can be set to `codeowners` to automatically resolve users from the repository's [CODEOWNERS](https://docs.gitlab.com/user/project/codeowners/) file based on the files changed in the update. The two keys are independent — you can use CODEOWNERS for one while keeping an explicit list for the other.
+Set either key to `codeowners` to resolve users from the repository's
+[CODEOWNERS](https://docs.gitlab.com/user/project/codeowners/) file based on the files changed by the update. The keys
+are independent: one can use CODEOWNERS while the other retains an explicit list.
 
 ```yaml
 # resolve reviewers from CODEOWNERS, explicit approvers
@@ -437,17 +468,22 @@ reviewers: codeowners
 approvers: codeowners
 ```
 
-The `CODEOWNERS` file is looked up in `CODEOWNERS`, `docs/CODEOWNERS`, and `.gitlab/CODEOWNERS` (first found is used). Updated files are matched against ownership rules and matched owners are resolved as follows:
+The application uses the first file found at `CODEOWNERS`, `docs/CODEOWNERS`, or `.gitlab/CODEOWNERS`. It matches the
+updated files against ownership rules and resolves owners as follows:
 
-- **Individual users** (`@username`) — resolved to GitLab user IDs and assigned as reviewers or approvers depending on which key is set to `codeowners`
-- **Groups** (`@group/subgroup`) — resolved to GitLab group IDs and added as group approvers on the merge request approval rule. Groups are only applied when `approvers: codeowners` is set; when only `reviewers: codeowners` is used, groups from the `CODEOWNERS` file are ignored since the GitLab API does not support assigning groups as reviewers
-- **Roles** (`@@maintainer`, `@@developer`) — not supported, skipped with a warning
+- **Individual users** (`@username`) — assigned as reviewers or approvers according to the key set to `codeowners`
+- **Groups** (`@group/subgroup`) — added to the merge request approval rule when `approvers: codeowners` is set; groups
+  are ignored for `reviewers: codeowners` because the GitLab API cannot assign groups as reviewers
+- **Roles** (`@@maintainer`, `@@developer`) — skipped with a warning because roles are not supported
 
-GitLab's native [Code Owners](https://docs.gitlab.com/user/project/codeowners/) approval enforcement requires a Premium or Ultimate subscription. However, `dependabot-gitlab` parses the `CODEOWNERS` file independently, so reviewer and approver assignment based on code ownership works on any GitLab tier.
+GitLab's native [Code Owners](https://docs.gitlab.com/user/project/codeowners/) approval enforcement requires a
+Premium or Ultimate subscription. However, `dependabot-gitlab` parses `CODEOWNERS` independently, so code-based reviewer
+and approver assignment works on every GitLab tier.
 
 ### Automatic approval
 
-Automatically approve dependency update merge request. Bot user must be able to approve merge requests and option preventing merge request author from approving their own merge request must be disabled.
+Enable `auto-approve` to approve dependency update merge requests automatically. The bot user must have permission to
+approve, and the project must allow merge request authors to approve their own merge requests.
 
 ```yaml
 auto-approve: true
@@ -455,7 +491,8 @@ auto-approve: true
 
 ### Commit message
 
-It is possible to add custom git trailers to commit messages. For example to include commits in Gitlab built in [changelog](https://docs.gitlab.com/ee/api/repositories.html#add-changelog-data-to-a-changelog-file) generation functionality. Multiple git trailers can be added as array of key value pairs.
+Add custom Git trailers to commit messages with an array of key-value pairs. For example, trailers can include updates
+in GitLab's built-in [changelog generation](https://docs.gitlab.com/ee/api/repositories.html#add-changelog-data-to-a-changelog-file).
 
 ```yaml
 commit-message:
@@ -466,7 +503,7 @@ commit-message:
 
 #### Security commit trailers
 
-It is possible to pass different changelog trailers for security merge requests.
+Use `trailers-security` to add different trailers to security update merge requests.
 
 ```yaml
 commit-message:
@@ -476,7 +513,7 @@ commit-message:
 
 #### Development dependency commit trailers
 
-Similar to development dependency commit message prefix, it is possible to pass different commit trailers to development dependencies.
+Use `trailers-development` to add different trailers to development dependency updates.
 
 ```yaml
 commit-message:
@@ -486,7 +523,7 @@ commit-message:
 
 ### Author details
 
-By default, commits made by Dependabot will be using the author details of the user tied to the auth token. This can be overriden by specifying details in the `author-details` key.
+By default, commits use the author details of the GitLab access token owner. Override them with `author-details`.
 
 ```yaml
 author-details:
@@ -496,13 +533,13 @@ author-details:
 
 ### Updater options
 
-It is possible to pass custom options to internal `dependabot-core` classes. Hash defined under `updater-options` is passed to following classes:
+Use `updater-options` to pass a custom option hash to these internal dependabot-core classes:
 
 - [file_parsers](https://github.com/dependabot/dependabot-core/tree/main/common/lib/dependabot/file_parsers)
 - [file_updaters](https://github.com/dependabot/dependabot-core/tree/main/common/lib/dependabot/file_updaters)
 - [update_checkers](https://github.com/dependabot/dependabot-core/tree/main/common/lib/dependabot/update_checkers)
 
-This option require knowledge of inner workings of `dependabot-core`, use at your own risk as input is not validated and can lead to failures.
+This option requires knowledge of dependabot-core internals. The input is not validated and can cause update failures.
 
 ```yaml
 updater-options:
@@ -511,18 +548,18 @@ updater-options:
 
 ### Security updates
 
-Security updates are enabled by default. It is possible to disable security update merge requests via `security-updates` key.
+Security update merge requests are enabled by default. Set `security-updates` to `false` to disable them.
 
 ```yaml
 security-updates: false
 ```
 
-This will disable lookup of security vulnerabilities in the database and treat any update as a regular update.
+This disables vulnerability lookups in the database and treats every update as a regular version update.
 
 ### Vulnerability alerts
 
-[vulnerability alerts](../features/security-updates.md#vulnerability-alerts) are configured via `vulnerability-alerts` key.
-In addition to enabling and disabling the feature, optional assignees can be configured as well as issue confidentiality.
+Configure [vulnerability alerts](../features/security-updates.md#vulnerability-alerts) with `vulnerability-alerts`.
+The option controls whether alerts are enabled, which users are assigned, and whether issues are confidential.
 
 ```yaml
 version: 2
@@ -537,24 +574,26 @@ updates:
 
 ### Max branch name length
 
-It is possible to limit maximum branch name length using option `max-length` under `pull-request-branch-name` key.
+Set `pull-request-branch-name.max-length` to limit the maximum branch name length.
 
 ```yaml
 pull-request-branch-name:
   max-length: 40
 ```
 
-### Open pull requests limits
+### Open pull request limits
 
-Options `open-pull-requests-limit` and `open-security-pull-requests-limit` sets the maximum limit of respective open merge requests. There are 3 types of values that are accepted:
+`open-pull-requests-limit` and `open-security-pull-requests-limit` set the maximum number of open merge requests. Each
+option accepts these values:
 
-- `-1` disables the limit, no maximum amount of open merge requests
-- `0` disables mr creation
-- `positive value` sets the maximum amount of open merge requests
+- `-1` — allow an unlimited number of open merge requests
+- `0` — disable merge request creation
+- Any positive integer — set the maximum number of open merge requests
 
 ### MR notifications
 
-By default, user tied to api token used by application, will be subscribed to all notifications in created dependency update merge request. This behavior can be changed by `unsubscribe-from-mr` option:
+By default, the GitLab access token owner is subscribed to notifications for every dependency update merge request. Set
+`unsubscribe-from-mr` to change this behavior:
 
 ```yaml
 unsubscribe-from-mr: false

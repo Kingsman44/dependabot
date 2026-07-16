@@ -86,33 +86,33 @@ module V2
 
       params do
         requires :object_kind, type: String, desc: "Webhook event type"
-        requires :project, type: Hash do
+        requires :project, type: Hash, desc: "GitLab project data" do
           requires :path_with_namespace, type: String, desc: "Project path with namespace"
         end
 
         # Push event attributes
-        optional :commits, type: Array do
+        optional :commits, type: Array, desc: "Push event commits" do
           requires :added, type: Array, desc: "Added files"
           requires :modified, type: Array, desc: "Modified files"
           requires :removed, type: Array, desc: "Removed files"
         end
-        optional :merge_request, type: Hash do
-          requires :iid, type: Integer, desc: "Merge request iid"
-          # only present in pipeline webhhoks
+        optional :merge_request, type: Hash, desc: "Merge request data" do
+          requires :iid, type: Integer, desc: "Merge request IID"
+          # only present in pipeline webhooks
           optional :merge_status, type: String, desc: "Merge request merge status"
         end
         # Object attributes hash can contain different kinds of attributes depending on object kind
-        optional :object_attributes, type: Hash do
+        optional :object_attributes, type: Hash, desc: "Webhook object attributes" do
           optional :source, types: [String, Hash], desc: "Merge request source branch or pipeline source"
           # (Merge request|issue) attributes
-          optional :iid, type: Integer, desc: "Merge request or issue iid"
+          optional :iid, type: Integer, desc: "Merge request or issue IID"
           optional :action, type: String, desc: "Merge request or issue action"
           optional :merge_status, type: String, desc: "Merge request merge status"
           # Comment attributes
           optional :note, type: String, desc: "Comment text"
-          optional :discussion_id, type: String, desc: "Comment discussion id"
+          optional :discussion_id, type: String, desc: "Comment discussion ID"
           # Pipeline attributes
-          optional :id, type: Integer, desc: "Pipeline id"
+          optional :id, type: Integer, desc: "Pipeline ID"
           # (Pipeline|issue) attributes
           optional :status, types: [String, Hash], desc: "Pipeline status or issue status"
         end
@@ -120,22 +120,24 @@ module V2
 
       desc "Process project webhook" do
         detail <<~TXT
-          Perform action based on project webhook event type:
-            - `push`: update project based on changes to dependabot.yml file
-            - `merge_request`: perform various actions based on merge request status
-            - `note`: process dependabot comment commands
-            - `pipeline`: accept and auto merge merge request on successful pipeline
-            - `issue`: update internal status of vulnerability on issue close
-          See https://docs.gitlab.com/ee/user/project/integrations/webhook_events.html for more details
+          Performs an action based on the project webhook event type:
+
+          - `push`: updates the project when `dependabot.yml` changes
+          - `merge_request`: processes changes to merge request status
+          - `note`: processes dependabot-gitlab comment commands
+          - `pipeline`: enables automatic merge after a successful pipeline
+          - `issue`: updates a vulnerability's internal status when its issue closes
+
+          See [GitLab webhook events](https://docs.gitlab.com/ee/user/project/integrations/webhook_events.html).
         TXT
         headers :"X-Gitlab-Token" => {
-          description: "Webhook secret token. Required if SETTINGS__GITLAB_AUTH_TOKEN is set",
+          description: "Webhook secret token. Required when `SETTINGS__GITLAB_AUTH_TOKEN` is set.",
           required: false
         }
         success message: "Successful response", examples: { message: "Hook processed message" }
         failure [
           { code: 400, message: "Event not supported" },
-          { code: 401, message: "Invalid gitlab authentication token" }
+          { code: 401, message: "Invalid GitLab authentication token" }
         ]
       end
       post :hooks do

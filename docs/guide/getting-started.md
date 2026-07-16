@@ -1,16 +1,16 @@
 <script setup>
-import { useData } from 'vitepress'
+import { useData } from "vitepress";
 
-const { theme } = useData()
+const { theme } = useData();
 </script>
 
 # Getting started
 
-This section shows the simplest scenario to start using dependabot-gitlab
+This guide covers the minimum configuration required to run dependency updates with `dependabot-gitlab`.
 
-## Step 1: Add configuration file
+## Step 1: Add a configuration file
 
-Add configuration file `.gitlab/dependabot.yml` to the project. Minimal configuration requires following options to be present:
+Add `.gitlab/dependabot.yml` to the project repository. A minimal configuration contains the following options:
 
 ```yaml
 version: 2
@@ -21,47 +21,57 @@ updates:
       interval: daily
 ```
 
+Replace `package-manager` with a [supported package ecosystem](../config/configuration.md#update-options).
+
 ## Step 2: Set up access tokens
 
-- Create Gitlab personal access token with `api` and `read_repository` access scopes and at least `Developer` role.
-  - [GitLab Docs](https://docs.gitlab.com/ee/user/profile/personal_access_tokens.html)
+- Create a GitLab personal access token with the `api` and `read_repository` scopes. The token owner must have at least
+  the Developer role in each project that `dependabot-gitlab` will update.
+  - See the [GitLab personal access token documentation](https://docs.gitlab.com/ee/user/profile/personal_access_tokens.html).
+- Optionally, create a GitHub personal access token. Use the `public_repo` scope when every dependency comes from a
+  public repository, or the `repo` scope when release notes or changelogs may come from private repositories. Without a
+  token, GitHub's anonymous API rate limit can prevent updates from completing reliably.
+  - See the [GitHub personal access token documentation](https://docs.github.com/en/github/authenticating-to-github/creating-a-personal-access-token).
 
-- Create github personal access token with `public_repo` access scope if all your dependencies come from public repositories or `repo` scope if some dependencies might need to fetch changelog data from private repositories.
-Setting up github access token is optional but due to very low rate limit for anonymous users, it is highly recommended for updates to work properly.
-  - [GitHub Docs](https://docs.github.com/en/github/authenticating-to-github/creating-a-personal-access-token)
+## Step 3: Choose how to run the application
 
-## Step 3: Run the app
+### Standalone mode
 
-### Stateless mode
+Use [standalone mode](./standalone-mode.md) to run stateless dependency updates from a GitLab CI job or with the
+`dbot-gitlab` CLI.
 
-Check out [standalone-mode](./standalone-mode.md) guide for details on how to add simple GitLab CI job to run dependency updates in GitLab CI or how to run it manually via `dbot-gitlab` cli tool.
+```sh
+npx dbot-gitlab update --project-name group/project --package-ecosystem npm --directory "/" --gitlab-token "$DEPENDABOT_GITLAB_TOKEN"
+```
 
 ### Service mode
 
-Save gitlab url to environment variable `SETTINGS__GITLAB_URL`:
+Set the GitLab URL:
 
 ```sh
 export SETTINGS__GITLAB_URL=https://gitlab.com
 ```
 
-Save gitlab access token to environment variable `SETTINGS__GITLAB_ACCESS_TOKEN`:
+Set the GitLab access token:
 
 ```sh
 export SETTINGS__GITLAB_ACCESS_TOKEN=gitlab_access_token
 ```
 
-Save github access token to environment variable `SETTINGS__GITHUB_ACCESS_TOKEN`:
+If you created a GitHub access token, set it as well:
 
 ```sh
 export SETTINGS__GITHUB_ACCESS_TOKEN=github_access_token
 ```
 
-Start app using [docker compose](https://docs.docker.com/compose/):
+Start the application with [Docker Compose](https://docs.docker.com/compose/):
 
 ```sh-vue
 curl -s https://gitlab.com/dependabot-gitlab/dependabot/-/raw/{{ theme.appRef }}/docker-compose.yml | docker compose -f - up -d
 ```
 
-#### Add project
+For production deployment options, see [Service mode](./service-mode.md).
 
-Go to [http://localhost:3000](http://localhost:3000) and use `New project` button to add project to the list of projects that will be updated.
+#### Add a project
+
+Open [http://localhost:3000](http://localhost:3000), select **New project**, and add the project that you want to update.

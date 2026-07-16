@@ -1,15 +1,25 @@
-# Auto merging
+# Automatic merging
+
+Automatic merging accepts a dependency update merge request after its pipeline succeeds.
+
+## Requirements
+
+- Enable [merge request pipelines](https://docs.gitlab.com/ee/ci/pipelines/merge_request_pipelines.html) for the project.
+- Ensure that the GitLab access token owner can merge.
+- Configure every required approval.
+- In service mode, configure [webhooks](../config/webhooks.md) for reliable pipeline event handling.
+
+## Behavior by mode
+
+In service mode with webhooks, the application reacts to successful pipeline events and merges eligible requests.
+Without webhooks, it falls back to GitLab's **Set auto-merge** option.
 
 ::: warning
-Because standalone mode implements this functionality by applying `Set auto-merge` option, this feature is not guaranteed to work due to gitlab limitation where it will fail to accept this option with `Method Not Allowed` error if pipeline did not manage to start yet.
+Standalone mode also uses **Set auto-merge**. GitLab can return `Method Not Allowed` when the pipeline has not started,
+so automatic merging is not guaranteed without a configured delay.
 :::
-
-Application supports automatically merging dependency update merge requests once pipeline successfully finishes. This feature requires [merge request pipelines](https://docs.gitlab.com/ee/ci/pipelines/merge_request_pipelines.html) to be set up for the project.
-
-For `deployed` installation type this feature also requires [webhooks](../config/webhooks.md) to be enabled and configured.
-
-If `deployed` installation does not have webhooks set up, auto-merge functionality will revert to applying `Set auto-merge` option.
 
 ## Configuration
 
-Auto merging [configuration](../config/configuration.md#auto-merge) can be configured in several ways, including allowing or ignoring specific version ranges.
+See the [`auto-merge` configuration](../config/configuration.md#automatic-merge) for merge trains, squashing, delays, and
+`allow` or `ignore` rules.
