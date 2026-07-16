@@ -81,7 +81,10 @@ module Gitlab
       def create_gitlab_merge_request
         updated = update_mr_budget!
 
-        gitlab_creator.create || raise(CreationFailedError, "Unknown error occurred while creating merge request")
+        gitlab_creator.create || raise(
+          CreationFailedError,
+          "Failed to create update mr! Check if untracked mr for branch #{gitlab_creator.branch_name} exists!"
+        )
       rescue StandardError
         run.increment!(:merge_request_budget, touch: true) if updated
         raise

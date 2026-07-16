@@ -215,7 +215,8 @@ describe Gitlab::MergeRequest::Creator, :integration do
 
       it "releases the reserved budget" do
         expect { created_mr }.to raise_error(
-          Gitlab::MergeRequest::CreationFailedError, "Unknown error occurred while creating merge request"
+          Gitlab::MergeRequest::CreationFailedError,
+          "Failed to create update mr! Check if untracked mr for branch #{gitlab_creator.branch_name} exists!"
         )
         expect(run.reload.merge_request_budget).to eq(1)
       end
