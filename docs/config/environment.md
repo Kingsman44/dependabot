@@ -86,12 +86,11 @@ Not applicable for standalone mode
 - `SETTINGS__EXPIRE_RUN_DATA` - purge persisted dependency update run logs from database after period of time in seconds, default 1 month
 - `SETTINGS__UPDATER_TEMPLATE_PATH` - path to template file describing updater container setup, set automatically via helm chart deployment and set to `docker-compose.yml` in app root in case of docker-compose deployment
 - `SETTINGS__DELETE_UPDATER_CONTAINER` - remove updater container after dependency updates finished. Default: `true`
-- `SETTINGS__UPDATER_CONTAINER_STARTUP_TIMEOUT` - timeout in seconds before updater pod is considered to not have started successfully and update aborted. Default: `180`
+- `SETTINGS__UPDATER_CONTAINER_STARTUP_TIMEOUT` - timeout in seconds before a Kubernetes updater pod is considered to not have started successfully and the update is aborted. Default: `180`
 - `SETTINGS__DEPLOY_MODE` - application deployment mode, `compose` or `k8s`. This setting is used internally to determine how updater containers should be created.
-- `SETTINGS__UPDATER_IMAGE_PATTERN` - Ecosystem specific image pattern, where package_ecosystem is one of the supported ecosystems: `[bundler, npm, bun, conda, gomod, pip, docker, composer, pub, cargo, maven, gradle, nuget, mix, terraform, elm, gitsubmodule, swift, devcontainers, docker-compose, dotnet-sdk, uv, helm, bazel, julia, nix, opentofu, pre-commit, rust-toolchain, vcpkg]`, example: `andrcuns/dependabot-gitlab-%<package_ecosystem>s:latest`. Default: `none`
-- `SETTINGS__INTERNAL_API_URL` - internal callback API base URL used by updater containers, default: `http://localhost:3000/api/internal`. Kubernetes deployments must point this at the web service DNS name ending in `/api/internal`.
-- `SETTINGS__COMPOSE_UPDATER_ALWAYS_PULL` - always pull updater image before running it. Only applicable when deploy mode is `compose`. Default: `false`
-- `SETTINGS__CREDENTIAL_PROXY_ENABLED` - enable or disable proxy for credentials. This proxy component ensures secrets like registry credentials and GitLab/GitHub tokens are not present in the updater container. Default: `true`
+- `SETTINGS__UPDATER_IMAGE_PATTERN` - Ecosystem specific image pattern, where package_ecosystem is one of the supported ecosystems: `[bundler, npm, bun, conda, gomod, pip, docker, composer, pub, cargo, maven, gradle, nuget, mix, terraform, elm, gitsubmodule, swift, devcontainers, docker-compose, dotnet-sdk, uv, helm, bazel, julia, nix, opentofu, pre-commit, rust-toolchain, vcpkg]`, example: `andrcuns/dependabot-gitlab-%<package_ecosystem>s:latest`. By default, the image tag matches the current application version.
+- `SETTINGS__INTERNAL_API_URL` - web server URL used internally by updater containers, default: `http://localhost:3000`.
+- `SETTINGS__COMPOSE_UPDATER_ALWAYS_PULL` - always pull the updater image before running it when the credential proxy is disabled. Only applicable when deploy mode is `compose`. Default: `false`
 
 ### Project registration
 
@@ -100,13 +99,11 @@ Not applicable for standalone mode
 :::
 
 - `SETTINGS__PROJECT_REGISTRATION`
-  - `manual` - default value which disables automated project registration
-  - `system_hook` - enable `api/project/registration` endpoint for system webhook configuration
-  - `automatic` - creates a cron job which automatically scans all projects where user associated with used gitlab access token has at least developer role and adds project if `dependabot.yml` configuration file is present
-- `SETTINGS__PROJECT_REGISTRATION_CRON` - cron expression for project registration job in `automatic` mode, default: `0 5 * * *`
-- `SETTINGS__PROJECT_REGISTRATION_ALLOW_PATTERN` - allowed project path regex pattern for `automatic` of `system_hook` registration mode
-- `SETTINGS__PROJECT_REGISTRATION_IGNORE_PATTERN` - ignored project path regex pattern for `automatic` of `system_hook` registration mode, will override allow pattern if both patterns match certain project path
-- `SETTINGS__PROJECT_REGISTRATION_RUN_ON_BOOT` - when in `automatic` mode, trigger project registration job immediately after boot
+  - `manual` - default value which disables automated project registration. System hook registration remains available at `/api/v2/hooks/system/project_registration`
+  - `automatic` - creates a cron job which automatically scans all projects where the user associated with the GitLab access token has at least developer role and adds the project if a `dependabot.yml` configuration file is present
+- `SETTINGS__PROJECT_REGISTRATION_CRON` - cron expression for the project registration job in `automatic` mode, default: `0 6 * * *`
+- `SETTINGS__PROJECT_REGISTRATION_ALLOW_PATTERN` - allowed project path regex pattern for automatic and system hook registration
+- `SETTINGS__PROJECT_REGISTRATION_IGNORE_PATTERN` - ignored project path regex pattern for automatic registration, which overrides the allow pattern if both patterns match a project path
 
 ### Metrics
 
