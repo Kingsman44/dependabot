@@ -1,6 +1,6 @@
 # Local configuration
 
-If all of your projects have the same structure or you simply want to define default configuration to fall back to if repository doesn't have a configuration file, you can define a local configuration file location.
+If all projects have the same structure or default fall back configuration for projects with a config file is desired, a default local configuration file can be defined.
 
 This option is defined by `SETTINGS__CONFIG_LOCAL_FILENAME` environment variable. Project specific configuration will always take precedence over local configuration.
 

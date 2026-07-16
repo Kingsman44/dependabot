@@ -15,6 +15,3 @@ If a [custom SSL certificate](../config/custom-certificates.md) is configured fo
 | Variable                     | Default                            | Description                                     |
 | ---------------------------- | ---------------------------------- | ----------------------------------------------- |
 | `SETTINGS__PROXY_IMAGE`      | `andrcuns/dependabot-proxy:latest` | Docker image used for the proxy container       |
-| `SETTINGS__PRINT_PROXY_LOGS` | `false`                            | Print proxy logs at info level instead of debug |
-
-See [environment variables](../config/environment.md#updater) for the full list of updater-related settings.

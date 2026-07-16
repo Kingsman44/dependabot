@@ -5,7 +5,9 @@ Depending on deployment method, following environment variable should be set.
 
 ## Standalone mode
 
-In standalone mode, `gitlab_ssl_cert_file` input should be set to path of certificate file.
+### CI/CD component
+
+When using [stabdalone CI/CD component](https://gitlab.com/dependabot-gitlab/dependabot-standalone), `gitlab_ssl_cert_file` input should be set to path of certificate file.
 
 ```yaml
 include:
@@ -24,6 +26,10 @@ dependabot-gitlab:
   variables:
     SSL_CERT_FILE: /path/to/certificate.pem
 ```
+
+### dbot-gitlab
+
+When using [dbot-gitlab](https://gitlab.com/dependabot-gitlab/dbot-cli), `--ssl-cert-file` option should be used to provide path to certificate file.
 
 ## Docker compose
 
