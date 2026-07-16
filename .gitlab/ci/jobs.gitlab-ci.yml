@@ -252,6 +252,7 @@ include:
   script:
     - bundle exec rake "oapi:fetch"
     - npm run docs:build
+    - npm run docs:lint
   artifacts:
     expire_in: 1 day
     paths:

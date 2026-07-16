@@ -1,22 +1,25 @@
 # Webhooks
 
 ::: warning
-Not applicable for standalone mode
+Webhooks are not available in standalone mode.
 :::
 
-If application is exposed to the network and external url is configured via `SETTINGS__DEPENDABOT_URL` environment variable, webhook will be created automatically when project is added.
+When the application is reachable from GitLab and `SETTINGS__DEPENDABOT_URL` contains its external URL, registering a
+project automatically creates its webhook.
 
-## Configuration options
+## Configuration
 
-List of webhook related configuration options is described in [webhooks](./environment.md#webhooks) section.
+See [Webhook environment variables](./environment.md#webhooks) for automatic webhook creation and secret-token settings.
 
-## Adding webhooks manually
+## Add webhooks manually
 
-Webhooks can be created manually. For all integrations to work correctly, following [webhooks](https://docs.gitlab.com/ee/user/project/integrations/webhooks.html) with url `${dependabot_url}/api/hooks` and optional secret token have to be created in project manually:
+To configure a webhook manually, use `${dependabot_url}/api/hooks` as the URL and enable these
+[GitLab webhook events](https://docs.gitlab.com/ee/user/project/integrations/webhooks.html):
 
-- `Push events` - default repository branch
-- `Merge request events`
-- `Comments`
-- `Pipeline events`
+- **Push events** for the default repository branch
+- **Merge request events**
+- **Comments**
+- **Pipeline events**
 
-`${dependabot_url}` must be url of your app instance that can be accessed from `GitLab` instance being used. If `Secret token` field is configured, it must correspond to value configured via [`SETTINGS__GITLAB_AUTH_TOKEN`](./environment.md#webhooks) environment variable.
+Replace `${dependabot_url}` with an application URL that the GitLab instance can reach. When the webhook has a secret
+token, set the same value in [`SETTINGS__GITLAB_AUTH_TOKEN`](./environment.md#webhooks).
