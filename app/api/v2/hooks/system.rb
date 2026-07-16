@@ -31,10 +31,10 @@ module V2
 
       namespace "/hooks/system" do
         desc "Process system hook" do
-          detail "Create or update project based on received system webhook event"
+          detail "Creates or updates a project based on the received system webhook event."
           success [
             { model: Entities::Project, examples: Entities::Project.example_response, message: "Successful response" },
-            { code: 204, message: "Skipped, event not supported|Skipped, does not match allowed namespace pattern" }
+            { code: 204, message: "Skipped because the event is unsupported or the namespace is not allowed" }
           ]
         end
         post :project_registration do

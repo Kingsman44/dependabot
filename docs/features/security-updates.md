@@ -1,13 +1,13 @@
 # Security updates
 
-Application supports syncing with [GitHub Advisory Database](https://github.com/advisories) for security vulnerability data retrieval when performing dependency updates.
+The application uses the [GitHub Advisory Database](https://github.com/advisories) to identify vulnerable dependencies
+during updates. This feature requires a configured [GitHub access token](../config/environment.md#access).
 
-This feature requires for [github access token](../config/environment.md#access) to be configured.
-
-It is possible to disable security update merge requests via [security-updates](../config/configuration.md#security-updates) configuration option.
+Security update merge requests are enabled by default. Disable them with the
+[`security-updates`](../config/configuration.md#security-updates) option.
 
 ## Vulnerability alerts
 
-When `dependabot-gitlab` detects security vulnerability in a dependency but is unable to update it, it will create security vulnerability issue instead.
-
-It is possible to configure assignee for vulnerability issue via [vulnerability-alert](../config/configuration.md#vulnerability-alerts) configuration option.
+When a vulnerable dependency cannot be updated, `dependabot-gitlab` creates a vulnerability issue instead. Configure
+whether alerts are enabled, their assignees, and issue confidentiality with
+[`vulnerability-alerts`](../config/configuration.md#vulnerability-alerts).

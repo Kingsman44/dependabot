@@ -1,19 +1,20 @@
 # Authentication
 
-Application supports authentication for both UI and API. By default application is set to anonymous access that allows access without authentication. To disable anonymous access, environment variable `SETTINGS__ANONYMOUS_ACCESS` should be set to `false`.
+The application supports authentication for both the UI and API. Anonymous access is enabled by default. Set
+`SETTINGS__ANONYMOUS_ACCESS` to `false` to require authentication.
 
 ## Users
 
-If anonymous access is disabled, user must be created in order to access UI. Currently user can be created via:
+When anonymous access is disabled, create at least one user with either of these methods:
 
-- [create_user rake](../administration/rake.md#create-user) task
-- [add user](../api/reference.md#add-user) API endpoint
+- The [`dependabot:create_user` Rake task](../administration/rake.md#create-or-update-a-user)
+- The [`POST /api/v2/users` API endpoint](../api/reference.md#add-user)
 
-Once user is created, it can be used to authenticate and access both UI and API.
+Users can authenticate to both the UI and API with the same credentials.
 
 ### User roles
 
-Application supports two user roles:
+The application supports two roles:
 
-- `admin` - user with full access to all operations in UI and API, like creating and removing projects, triggering updates, etc.
-- `viewer` - user with limited read only access in UI and API, like viewing projects, updates, etc.
+- `admin` — full UI and API access, including creating and removing projects and triggering updates
+- `viewer` — read-only UI and API access, including viewing projects and update results

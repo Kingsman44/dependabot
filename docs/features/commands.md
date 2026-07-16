@@ -1,17 +1,16 @@
 # Merge request commands
 
 ::: warning
-Not applicable for standalone mode
+Merge request commands are not available in standalone mode.
 :::
 
-Application supports several merge request commands. This feature requires [webhooks](../config/webhooks.md) to be configured.
-
-Command prefix is configurable via [SETTINGS__COMMANDS_PREFIX](../config/environment.md#application) environment variable.
+Commands require configured [webhooks](../config/webhooks.md). Set the command prefix with
+[`SETTINGS__COMMANDS_PREFIX`](../config/environment.md#application).
 
 ## Recreate
 
-Comment `dependabot recreate` will recreate the merge request resolving all merge conflicts that might be present.
+Add a `dependabot recreate` comment to recreate the merge request and resolve its merge conflicts.
 
 ::: warning
-This action will remove all manually added changes
+Recreation discards all manually added changes.
 :::
