@@ -19,7 +19,7 @@ describe Update::Schedulers::UpdateCycleScheduler, type: :service do
   it "starts scheduled cycles at the version update phase" do
     schedule_cycle
 
-    expect(batch).to have_received(:on_success=).with("Dependencies::UpdatePhaseRunnerJob")
+    expect(batch).to have_received(:on_finish=).with("Dependencies::UpdatePhaseRunnerJob")
     expect(batch).to have_received(:properties=).with(hash_including(phase: "version_update"))
     expect(Update::Schedulers::VersionUpdateScheduler).to have_received(:call).with(update_job: update_job)
   end
@@ -30,7 +30,7 @@ describe Update::Schedulers::UpdateCycleScheduler, type: :service do
     it "creates the version phase batch" do
       schedule_cycle
 
-      expect(batch).to have_received(:on_success=).with("Dependencies::UpdatePhaseRunnerJob")
+      expect(batch).to have_received(:on_finish=).with("Dependencies::UpdatePhaseRunnerJob")
       expect(batch).to have_received(:properties=).with(hash_including(next_phase: "security_update"))
       expect(Update::Schedulers::VersionUpdateScheduler).to have_received(:call).with(update_job: update_job)
     end

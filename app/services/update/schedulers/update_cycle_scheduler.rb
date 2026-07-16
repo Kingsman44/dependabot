@@ -33,7 +33,7 @@ module Update
         enqueue_phase_batch(
           phase: PHASE_VERSION_UPDATE,
           next_phase: PHASE_SECURITY_UPDATE,
-          on_success: "Dependencies::UpdatePhaseRunnerJob"
+          on_finish: "Dependencies::UpdatePhaseRunnerJob"
         ) { VersionUpdateScheduler.call(update_job: update_job) }
       end
 
