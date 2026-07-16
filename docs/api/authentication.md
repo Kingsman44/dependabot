@@ -1,11 +1,14 @@
 # Authentication
 
-The API uses [Basic Authentication](https://en.wikipedia.org/wiki/Basic_access_authentication) to authenticate requests. Authentication is enabled when application setting [SETTINGS__ANONYMOUS_ACCESS](../config/environment.md#application) is set to `false` and will require a username and password that match a user account which can be created via:
+The API uses [Basic authentication](https://en.wikipedia.org/wiki/Basic_access_authentication). Authentication is
+required when [`SETTINGS__ANONYMOUS_ACCESS`](../config/environment.md#application) is set to `false`.
 
-- rake task `rake user:create` (see [rake tasks](../administration/rake.md#create-user))
-- api endpoint `POST /api/v2/users` (see [add user](../api/reference.md#add-user))
+Create a user with either of these methods:
 
-example:
+- The [`dependabot:create_user` Rake task](../administration/rake.md#create-or-update-a-user)
+- The [`POST /api/v2/users` endpoint](../api/reference.md#add-user)
+
+Send the username and password in the `Authorization` header:
 
 ```sh
 curl -H "Content-Type: application/json" -H "Authorization: Basic $(echo -n 'username:password' | base64)" https://example.com/api/v2/projects

@@ -1,10 +1,10 @@
-# Upstream Updater Instrumentation
+# Upstream updater instrumentation
 
 This page maps how upstream `dependabot-core` instruments `update_files` jobs. It covers regular single-dependency
 version updates and grouped version updates. Source names in this document refer to upstream `dependabot-core` updater
 components, not files vendored in this repository.
 
-## Instrumentation Layers
+## Instrumentation layers
 
 Upstream reports job progress through four layers:
 
@@ -15,7 +15,7 @@ Upstream reports job progress through four layers:
 | API callbacks | `Dependabot::Service` -> `Dependabot::ApiClient` | Durable job results: PRs, errors, warnings, dependency list, metadata, completion. |
 | Metrics | `service.increment_metric` | Fire-and-forget counters for job start and unknown errors. |
 
-## Entrypoint Flow
+## Entrypoint flow
 
 ```text
 bin/run update_files
@@ -47,7 +47,7 @@ UpdateFilesCommand#run
   +--> callback: mark_as_processed(base_commit_sha)
 ```
 
-## Operation Selection
+## Operation selection
 
 `Dependabot::Updater#run` chooses one operation class and records job start:
 
@@ -71,7 +71,7 @@ operation_class.new(...).perform
 For fresh version-update jobs, `GroupUpdateAllVersions` applies even when no dependency groups exist. If groups exist,
 it processes grouped updates first, then delegates remaining ungrouped dependencies to `UpdateAllVersions`.
 
-## Single Dependency Update
+## Single dependency update
 
 This flow is the ungrouped version-update path. It can be reached directly through `UpdateAllVersions` or via
 `GroupUpdateAllVersions#run_ungrouped_dependency_updates` after grouped dependencies are marked as handled.
@@ -157,7 +157,7 @@ ensure
   +--> callback: record_cooldown_meta(job) when cooldown configured
 ```
 
-### Single Dependency Callback Shape
+### Single dependency callback shape
 
 ```text
 Service#create_pull_request
@@ -182,7 +182,7 @@ ApiClient#create_pull_request
 
 Ungrouped changes omit `dependency-group`. Grouped changes add it.
 
-## Grouped Dependency Update
+## Grouped dependency update
 
 This flow creates one pull request for a configured dependency group. The group is attempted before ungrouped
 individual dependency updates.
@@ -236,7 +236,7 @@ CreateGroupUpdatePullRequest#perform
          +--> callback: record_cooldown_meta(job) when cooldown configured
 ```
 
-### Group Compilation Loop
+### Group compilation loop
 
 `compile_all_dependency_changes_for(group)` incrementally updates dependency files. Each successful dependency update
 feeds the next dependency's checker with the latest file state.
@@ -329,7 +329,7 @@ DependencyChange.new(
 return aggregate DependencyChange
 ```
 
-### Grouped Callback Shape
+### Grouped callback shape
 
 Grouped PR creation uses the same `create_pull_request` callback as individual updates, with group metadata included:
 
@@ -358,7 +358,7 @@ ApiClient#create_pull_request
        }
 ```
 
-## Error And Completion Flow
+## Error and completion flow
 
 ```text
 FileFetcherCommand error
@@ -419,7 +419,7 @@ Normal completion
   +--> log Service summary when PRs or errors exist
 ```
 
-## Callback Summary
+## Callback summary
 
 | Callback | Emitted from | Notes |
 |---|---|---|
@@ -437,7 +437,7 @@ Normal completion
 | `blocked_versions` | `UpdateFilesCommand#job` | GET request when `blocked_versions` experiment is enabled. |
 | `mark_as_processed` | `UpdateFilesCommand#perform_job`, fetch/parse error exits, `BaseCommand#run` rescue | Final callback for processed jobs. |
 
-## Upstream Source Map
+## Upstream source map
 
 These references use the upstream `dependabot-core` updater layout. They are included as lookup hints for readers who
 are cross-checking this flow against upstream source code.
