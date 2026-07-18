@@ -13,8 +13,7 @@ git fetch origin tag "v${release_version}" --no-tags
 git worktree add "release" "v${release_version}"
 
 info "** Initializing database from latest release **"
-# TODO: remove ruby version override after release of v7
-(cd "release" && mise x ruby@3.4.9 --command "bundle install && bundle exec rails db:prepare && bundle exec rake 'background_tasks:run_background_migrations'")
+(cd "release" && bundle install && bundle exec rails db:prepare && bundle exec rake 'background_tasks:run_background_migrations')
 cp release/tmp/local_secret.txt tmp/local_secret.txt
 
 info "** Running migrations **"
