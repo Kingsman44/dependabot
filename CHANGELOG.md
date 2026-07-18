@@ -1,3 +1,196 @@
+## 7.0.0-alpha.1 (2026-07-18)
+
+### 💥 Breaking changes (5 changes)
+
+- [Do not split directories config entry in to multiple update jobs](dependabot-gitlab/dependabot@69c8191073d22df26e0031cefc55b366f5f6e770) by @andrcuns. See merge request dependabot-gitlab/dependabot!5027
+- [Remove code for migrating from mongodb to postgresql database](dependabot-gitlab/dependabot@7ab5d1bb3e971369ceea69593284ea5d0f3c12b8) by @andrcuns. See merge request dependabot-gitlab/dependabot!4981
+- [Remove workflow for update mr creation from forks](dependabot-gitlab/dependabot@3118c7f177e4482d4d441c06d78cd4abb16164ed) by @andrcuns. See merge request dependabot-gitlab/dependabot!4866
+- [Enable dependency proxy by default](dependabot-gitlab/dependabot@786d7bffc95274a223162a92e351038ad6d1785e) by @andrcuns. See merge request dependabot-gitlab/dependabot!4817
+- [Use upstream updater architecture for dependency updates](dependabot-gitlab/dependabot@1d6590d7ae36d9bd6971769251028455d45036a2) by @andrcuns. See merge request dependabot-gitlab/dependabot!4817
+
+### ⚠️ Security updates (8 changes)
+
+- [[Security] Bump nokogiri from 1.19.3 to 1.19.4](dependabot-gitlab/dependabot@474a4ee18db3138774cbd0264f266b9177f8eab7) by @dependabot. See merge request dependabot-gitlab/dependabot!4929
+- [[Security] Bump concurrent-ruby from 1.3.6 to 1.3.7](dependabot-gitlab/dependabot@898852b98a04acdd3a5cc19215ef9a4a1708869d) by @dependabot. See merge request dependabot-gitlab/dependabot!4928
+- [[Security] Bump dompurify from 3.4.10 to 3.4.11](dependabot-gitlab/dependabot@c89321a366bbbf93f8c91ad0ccb4a4132b336ffd) by @dependabot. See merge request dependabot-gitlab/dependabot!4924
+- [[Security] Bump markdown-it from 14.1.1 to 14.2.0](dependabot-gitlab/dependabot@d41caef8dc53b139d9722aa3598d8f16b0da9b29) by @dependabot. See merge request dependabot-gitlab/dependabot!4909
+- [[Security] Bump dompurify from 3.4.0 to 3.4.10](dependabot-gitlab/dependabot@cf3ca93b9f13a5bce72faf6df2546952c6d92298) by @dependabot. See merge request dependabot-gitlab/dependabot!4908
+- [[Security] Bump net-imap from 0.6.4 to 0.6.4.1](dependabot-gitlab/dependabot@0db85357fa9a5023533c5c2c33d792f27e78862d) by @dependabot. See merge request dependabot-gitlab/dependabot!4855
+- [Bump vite from 8.0.15 to 8.0.16](dependabot-gitlab/dependabot@4dd0f6552a86a7dda411f5b2a77596b3c15773d6) by @dependabot. See merge request dependabot-gitlab/dependabot!4847
+- [Bump vite from 8.0.14 to 8.0.15](dependabot-gitlab/dependabot@a00acc488c15cb603b3a1f2049e808dc836a1834) by @dependabot. See merge request dependabot-gitlab/dependabot!4842
+
+### 🚀 New features (3 changes)
+
+- [Cache security advisories in standalone mode](dependabot-gitlab/dependabot@e65aeb264cf719a0c683046595e8e63d8d12d390) by @andrcuns. See merge request dependabot-gitlab/dependabot!4982
+- [Add script to run dependency updates directly from updater image without proxy](dependabot-gitlab/dependabot@00c316fac8ad95bfe7fa393ffebe92f2545e17fa) by @andrcuns. See merge request dependabot-gitlab/dependabot!4969
+- [Implement support for grouped updates](dependabot-gitlab/dependabot@0d284165cb51a9a3d03d979268d344c7ab547c8c) by @andrcuns. See merge request dependabot-gitlab/dependabot!4892
+
+### 🔬 Improvements (2 changes)
+
+- [Order jobs by package ecosystem in projects page](dependabot-gitlab/dependabot@e5738196695e106798dd1a98061432c5a24a668a) by @andrcuns. See merge request dependabot-gitlab/dependabot!5037
+- [Restore full dependency update workflow](dependabot-gitlab/dependabot@ff9b84ecc6e23ca2266021da544ad0e29ee458c9) by @andrcuns. See merge request dependabot-gitlab/dependabot!4877
+
+### 🐞 Bug Fixes (2 changes)
+
+- [Trigger all applicable jobs in notify_release on empty project argument](dependabot-gitlab/dependabot@0bc7697060b3c1111765ae9eff334f95d3ab0fad) by @andrcuns. See merge request dependabot-gitlab/dependabot!4979
+- [Fix ca-certificates path ownership in updater images](dependabot-gitlab/dependabot@98fb91464c6ecd6e2bd072b3b9666dba39161bdb) by @andrcuns. See merge request dependabot-gitlab/dependabot!4959
+
+### 📦 Dependency updates (56 changes)
+
+- [Bump dependabot-omnibus from 0.386.0 to 0.387.0](dependabot-gitlab/dependabot@447f52e4ff3a9e43d3ec5b35467a8c78f235fd4a) by @dependabot. See merge request dependabot-gitlab/dependabot!5046
+- [Bump tzinfo-data from 1.2026.2 to 1.2026.3](dependabot-gitlab/dependabot@1aaa30c6d75b6f144182658e8fbd8ec877eec8c9) by @dependabot. See merge request dependabot-gitlab/dependabot!5043
+- [Bump pagy from 43.5.6 to 43.6.0](dependabot-gitlab/dependabot@6affbb09a0c720d65bf99e6dd9c87df8471ead58) by @dependabot. See merge request dependabot-gitlab/dependabot!5042
+- [Bump vite from 8.1.3 to 8.1.4](dependabot-gitlab/dependabot@f285078c0b3dc85e4bcfb5c52db12ddd19c84caa) by @dependabot. See merge request dependabot-gitlab/dependabot!5041
+- [Bump lograge from 0.14.0 to 0.15.0](dependabot-gitlab/dependabot@3a00335e47c886a2df37d6626fb387a24cbdda6c) by @dependabot. See merge request dependabot-gitlab/dependabot!5035
+- [Bump @gitlab/ui from 135.0.0 to 135.0.1](dependabot-gitlab/dependabot@2adeacdc3cc71a03dc430e8564a814cafcd6fe05) by @dependabot. See merge request dependabot-gitlab/dependabot!5034
+- [Bump dependabot-omnibus from 0.385.0 to 0.386.0](dependabot-gitlab/dependabot@214300ac078e909ee89455d93eb599383a97208b) by @dependabot. See merge request dependabot-gitlab/dependabot!5032
+- [Bump andrcuns/dependabot-proxy in /config/configs/proxy](dependabot-gitlab/dependabot@c85c25fc5638b95d1af51b6fc8ee6b4d5a87e39e) by @dependabot. See merge request dependabot-gitlab/dependabot!5026
+- [Bump grape from 3.3.1 to 3.3.2](dependabot-gitlab/dependabot@fbc3d5a3ad7a1d6d239ed238a46ebefd590e2674) by @dependabot. See merge request dependabot-gitlab/dependabot!5023
+- [Bump vite_rails from 3.11.0 to 3.11.1](dependabot-gitlab/dependabot@70d0104b0d980c7bf07e3cb009f177b10877dbc7) by @dependabot. See merge request dependabot-gitlab/dependabot!5016
+- [Bump vite from 8.1.2 to 8.1.3](dependabot-gitlab/dependabot@c2aeef47617bcf59b7a6436a6d36b2211e4aeff7) by @dependabot. See merge request dependabot-gitlab/dependabot!5009
+- [Bump vite from 8.1.1 to 8.1.2](dependabot-gitlab/dependabot@c9b0e44a091e339b2e94124603f223b9c43bbfcd) by @dependabot. See merge request dependabot-gitlab/dependabot!5003
+- [Bump andrcuns/dependabot-proxy in /config/configs/proxy](dependabot-gitlab/dependabot@b1042a571304904c135d1b1fb9e346e19848b337) by @dependabot. See merge request dependabot-gitlab/dependabot!5001
+- [Bump dependabot-omnibus from 0.384.0 to 0.385.0](dependabot-gitlab/dependabot@9e6f8115d73cd418492b48bb1845998336d9fd39) by @dependabot. See merge request dependabot-gitlab/dependabot!4999
+- [Bump @gitlab/ui from 134.8.0 to 135.0.0](dependabot-gitlab/dependabot@63ee835bea47e96fe40faf3e332df33c4d5fdc78) by @dependabot. See merge request dependabot-gitlab/dependabot!4998
+- [Bump vite from 8.1.0 to 8.1.1](dependabot-gitlab/dependabot@3f1e5b8f71efc35a523a23d1ef7cc5814cf2b5f9) by @dependabot. See merge request dependabot-gitlab/dependabot!4997
+- [Bump @tailwindcss/vite from 4.3.1 to 4.3.2](dependabot-gitlab/dependabot@ad3cb6ed8b2fba7f3c344ac33c9d97c2aceaa3ce) by @dependabot. See merge request dependabot-gitlab/dependabot!4993
+- [Bump tailwindcss from 4.3.1 to 4.3.2](dependabot-gitlab/dependabot@c2cfb77cc426ad374d9a9eee9c0db860f594f15d) by @dependabot. See merge request dependabot-gitlab/dependabot!4992
+- [Bump grape from 3.3.0 to 3.3.1](dependabot-gitlab/dependabot@df5ebfae3d8921c3ef78f540a0190bda2b5ad58f) by @dependabot. See merge request dependabot-gitlab/dependabot!4985
+- [Bump dependabot-omnibus from 0.383.0 to 0.384.0](dependabot-gitlab/dependabot@2b00ff5ec3b4ae568be83f313624ef13880ba6d3) by @dependabot. See merge request dependabot-gitlab/dependabot!4974
+- [Bump good_job from 4.19.0 to 4.19.1](dependabot-gitlab/dependabot@db611ce4708ee57fc06e29ef06ce23b60ee9fe47) by @dependabot. See merge request dependabot-gitlab/dependabot!4964
+- [Bump vue from 3.5.38 to 3.5.39](dependabot-gitlab/dependabot@11ae9e62e2eb79b34790fb9e2f96bb87da23acd4) by @dependabot. See merge request dependabot-gitlab/dependabot!4963
+- [Bump @gitlab/ui from 134.6.0 to 134.8.0](dependabot-gitlab/dependabot@bca1de82be5e6a183255063de22b7dd27339fcc1) by @dependabot. See merge request dependabot-gitlab/dependabot!4962
+- [Bump grape from 3.2.1 to 3.3.0](dependabot-gitlab/dependabot@6c8443033703f0995aa4d0a0961ea4cc47f234e9) by @dependabot. See merge request dependabot-gitlab/dependabot!4949
+- [Update docker Docker tag to v29.6.1](dependabot-gitlab/dependabot@bdec968dd18fcdbd4c33b5e62bcfbcf91ee2a2d1) by @dependabot. See merge request dependabot-gitlab/dependabot!4947
+- [Bump docker from 29.6.0-dind to 29.6.1-dind](dependabot-gitlab/dependabot@74d909900506cdd2e1dde3cb59c42b1ed8a20b6c) by @dependabot. See merge request dependabot-gitlab/dependabot!4946
+- [Bump dependabot-omnibus from 0.382.0 to 0.383.0](dependabot-gitlab/dependabot@8ae92fc92a02484e4f4120aea397bb28984195a4) by @dependabot. See merge request dependabot-gitlab/dependabot!4944
+- [Bump @gitlab/svgs from 3.162.1 to 3.163.0](dependabot-gitlab/dependabot@d559368518c8892adb14661b2774dbd4325051a2) by @dependabot. See merge request dependabot-gitlab/dependabot!4942
+- [Bump @gitlab/ui from 134.4.0 to 134.6.0](dependabot-gitlab/dependabot@8961ef01550ad175fa8ff031e5213ac96b299a54) by @dependabot. See merge request dependabot-gitlab/dependabot!4941
+- [Bump @gitlab/svgs from 3.162.0 to 3.162.1](dependabot-gitlab/dependabot@b13622cdc3141b70b8ff141cc70d9016bd4559bc) by @dependabot. See merge request dependabot-gitlab/dependabot!4932
+- [Bump @gitlab/ui from 134.3.1 to 134.4.0](dependabot-gitlab/dependabot@9721209534a3d93ae4303f9af79388241d38b640) by @dependabot. See merge request dependabot-gitlab/dependabot!4935
+- [Update docker Docker tag to v29.6.0](dependabot-gitlab/dependabot@53b0a48cb3b601ca51d26bd49b71fcb91aa4687b) by @dependabot. See merge request dependabot-gitlab/dependabot!4925
+- [Bump tailwindcss from 4.3.0 to 4.3.1](dependabot-gitlab/dependabot@e24e3c646b81169b6eeeb52ac74d1e7994b8dd12) by @dependabot. See merge request dependabot-gitlab/dependabot!4923
+- [Bump @tailwindcss/vite from 4.3.0 to 4.3.1](dependabot-gitlab/dependabot@34c940371673799209ff3812f38cd0eb17dc3096) by @dependabot. See merge request dependabot-gitlab/dependabot!4922
+- [Bump docker from 29.5.3-dind to 29.6.0-dind](dependabot-gitlab/dependabot@93ef9db2b8d3f740a53755c97fd0e78814cf651d) by @dependabot. See merge request dependabot-gitlab/dependabot!4919
+- [Bump vue from 3.5.35 to 3.5.38](dependabot-gitlab/dependabot@3f3f10cf756a5cc1c2b5bf9d71927ab2edb893c0) by @dependabot. See merge request dependabot-gitlab/dependabot!4915
+- [Bump andrcuns/dependabot-proxy in /config/configs/proxy](dependabot-gitlab/dependabot@039fe8af92785155b8ce87f4cce7d0e4f9e5cc9f) by @dependabot. See merge request dependabot-gitlab/dependabot!4913
+- [Bump dependabot-omnibus from 0.381.0 to 0.382.0](dependabot-gitlab/dependabot@5410983b663181c60e2b4aa42f4493c42c1c2000) by @dependabot. See merge request dependabot-gitlab/dependabot!4910
+- [Bump @gitlab/ui from 134.2.0 to 134.3.1](dependabot-gitlab/dependabot@d22ffb04b3aa3e2060d92d6c66e916199c61e2e6) by @dependabot. See merge request dependabot-gitlab/dependabot!4907
+- [Bump sentry-rails from 6.6.0 to 6.6.2](dependabot-gitlab/dependabot@b1ab33b3e6638d4b9d258103a7858b7d96e20fd7) by @dependabot. See merge request dependabot-gitlab/dependabot!4904
+- [Bump vite-plugin-static-copy from 4.1.0 to 4.1.1](dependabot-gitlab/dependabot@b9e7118f37cfa892bbef00028c66bdf13dc37dfc) by @dependabot. See merge request dependabot-gitlab/dependabot!4878
+- [Bump andrcuns/dependabot-proxy in /config/configs/proxy](dependabot-gitlab/dependabot@13539c4f793a4109bf82ad96e6ca32c6b16bb204) by @dependabot. See merge request dependabot-gitlab/dependabot!4870
+- [Bump dependabot-omnibus from 0.380.0 to 0.381.0](dependabot-gitlab/dependabot@94c339efdbedac1e819287a02092e892ec6cf10e) by @dependabot. See merge request dependabot-gitlab/dependabot!4867
+- [Bump bootsnap from 1.24.5 to 1.24.6](dependabot-gitlab/dependabot@2fae0c05048063f5834a5b3c93cf87e9141bfefb) by @dependabot. See merge request dependabot-gitlab/dependabot!4854
+- [Bump andrcuns/dependabot-proxy in /config/configs/proxy](dependabot-gitlab/dependabot@d1f9291f9edf1dd8ad8492170e1b30b177a8c099) by @dependabot. See merge request dependabot-gitlab/dependabot!4852
+- [Bump @gitlab/svgs from 3.160.0 to 3.161.0](dependabot-gitlab/dependabot@5518460e99f532ddc185b0cf0c9ab70809319901) by @dependabot. See merge request dependabot-gitlab/dependabot!4846
+- [Bump sentry-rails from 6.5.0 to 6.6.0](dependabot-gitlab/dependabot@ab02f6d1fb61d8999a5850c7a13beb15d73b9ad0) by @dependabot. See merge request dependabot-gitlab/dependabot!4845
+- [Bump andrcuns/dependabot-proxy in /config/configs/proxy](dependabot-gitlab/dependabot@894ba7135d8c6f80b8d41b7c191aa55bbae0d6fe) by @dependabot. See merge request dependabot-gitlab/dependabot!4838
+- [Update docker Docker tag to v29.5.3](dependabot-gitlab/dependabot@c9a3b20367a35461362fcb5b28867ff738159a78) by @dependabot. See merge request dependabot-gitlab/dependabot!4837
+- [Bump docker from 29.5.2-dind to 29.5.3-dind](dependabot-gitlab/dependabot@c9a88cba139e039493fed107d75044e076584132) by @dependabot. See merge request dependabot-gitlab/dependabot!4836
+- [Bump andrcuns/dependabot-proxy in /config/configs/proxy](dependabot-gitlab/dependabot@6e44e848b26d542ef749dc7f00a3474e3d794320) by @dependabot. See merge request dependabot-gitlab/dependabot!4835
+- [Bump vue-router from 5.0.7 to 5.1.0](dependabot-gitlab/dependabot@632c1778342a336983ca9fcae5f39dd290fd368a) by @dependabot. See merge request dependabot-gitlab/dependabot!4833
+- [Bump puma from 8.0.1 to 8.0.2](dependabot-gitlab/dependabot@7efee919631d25815ee4e131fbddb0c8ee6b57e0) by @dependabot. See merge request dependabot-gitlab/dependabot!4831
+- [Bump good_job from 4.18.2 to 4.19.0](dependabot-gitlab/dependabot@356f59458da3feabf42968180971700cdb9e2f38) by @dependabot. See merge request dependabot-gitlab/dependabot!4830
+- [Bump vue from 3.5.34 to 3.5.35](dependabot-gitlab/dependabot@bf6bbde13db1560e09b68994cd009969172fed10) by @dependabot. See merge request dependabot-gitlab/dependabot!4829
+- [Bump @gitlab/ui from 134.1.3 to 134.2.0](dependabot-gitlab/dependabot@3ff13976ad895c60f92d62c06c3cd6b01ff8ef01) by @dependabot. See merge request dependabot-gitlab/dependabot!4828
+
+### 📦🔧 Development dependency updates (35 changes)
+
+- [Bump @types/node in the npm-development-dependencies group](dependabot-gitlab/dependabot@1e2533c4ddab6f1319e0eff4ddb3f4f5cb1fc4c6) by @dependabot. See merge request dependabot-gitlab/dependabot!5033
+- [Bump ruby-lsp in the ruby-development-dependencies group](dependabot-gitlab/dependabot@bdbc315523559d16fd4847bd707236d5f1d49898) by @dependabot. See merge request dependabot-gitlab/dependabot!5030
+- [Bump the npm-development-dependencies group with 3 updates](dependabot-gitlab/dependabot@dcf0ecfb480b30d1231d211286bc9adf09a94b14) by @dependabot. See merge request dependabot-gitlab/dependabot!5028
+- [Bump the ruby-development-dependencies group with 2 updates](dependabot-gitlab/dependabot@a3c876a54be07514a78e4c16a8f09cfe463aa96d) by @dependabot. See merge request dependabot-gitlab/dependabot!5022
+- [Bump the npm-development-dependencies group with 4 updates](dependabot-gitlab/dependabot@5edf32587af7ea20e1c23b3e1e6aaf2bac53bbbf) by @dependabot. See merge request dependabot-gitlab/dependabot!5008
+- [Bump rubocop from 1.88.0 to 1.88.1 in the rubocop-dependencies group](dependabot-gitlab/dependabot@8e7429e1f2b8205602608b30d988e4b43709cf49) by @dependabot. See merge request dependabot-gitlab/dependabot!5005
+- [Remove typescript-eslint package](dependabot-gitlab/dependabot@da34882add526a99bd230f52c7823065fbc867f9) by @andrcuns.
+- [Bump the npm-development-dependencies group with 2 updates](dependabot-gitlab/dependabot@15e791af8b5692551b374adfe3ed30870efcd69a) by @dependabot. See merge request dependabot-gitlab/dependabot!4996
+- [Bump typescript-eslint in the npm-development-dependencies group](dependabot-gitlab/dependabot@359c1b5c64c94f35d4cc90eeb0e9ea8e9ffcb802) by @dependabot. See merge request dependabot-gitlab/dependabot!4991
+- [Bump solargraph in the ruby-development-dependencies group](dependabot-gitlab/dependabot@b9342214e401fa6d46a4e56964e69ca4a5e000c2) by @dependabot. See merge request dependabot-gitlab/dependabot!4984
+- [Bump js-yaml in the npm-development-dependencies group](dependabot-gitlab/dependabot@5ed79f8be7a3fae1c52bcce44071abe32aa285c0) by @dependabot. See merge request dependabot-gitlab/dependabot!4976
+- [Bump the npm-development-dependencies group with 8 updates](dependabot-gitlab/dependabot@a98d6faa3af00b34f74bc9b237c4b4c97913c81e) by @dependabot. See merge request dependabot-gitlab/dependabot!4971
+- [Bump solargraph in the ruby-development-dependencies group](dependabot-gitlab/dependabot@9c12b446db30823d0809aa2f44f3a8a162531c56) by @dependabot. See merge request dependabot-gitlab/dependabot!4948
+- [Bump rubocop from 1.87.0 to 1.88.0 in the rubocop-dependencies group](dependabot-gitlab/dependabot@dcb813ebdcc20d07d355d49a3fb1a0f9546bbefa) by @dependabot. See merge request dependabot-gitlab/dependabot!4940
+- [Bump the npm-development-dependencies group with 3 updates](dependabot-gitlab/dependabot@304b1d703184e04d3710997da2df3445f213a92a) by @dependabot. See merge request dependabot-gitlab/dependabot!4938
+- [Bump solargraph in the ruby-development-dependencies group](dependabot-gitlab/dependabot@0d2a606f262dc430877d386985406e82badd42b5) by @dependabot. See merge request dependabot-gitlab/dependabot!4936
+- [Bump js-yaml in the npm-development-dependencies group](dependabot-gitlab/dependabot@32869527eca467902aca5f30e606c8c876162c44) by @dependabot. See merge request dependabot-gitlab/dependabot!4927
+- [Update playwright version to 1.61.0](dependabot-gitlab/dependabot@203f210a7d1863a76bcb54f5b3d4032b6ccd5734) by @andrcuns.
+- [Bump @types/node in the npm-development-dependencies group](dependabot-gitlab/dependabot@7a55405940f694ed4c6d1795039dff90219100ed) by @dependabot. See merge request dependabot-gitlab/dependabot!4921
+- [Bump simplecov-cobertura in the ruby-development-dependencies group](dependabot-gitlab/dependabot@15aa43ea581ea9536dc010d8fe01f2e8232bad83) by @dependabot. See merge request dependabot-gitlab/dependabot!4918
+- [Bump @types/node in the npm-development-dependencies group](dependabot-gitlab/dependabot@ff5115b0ec59a20673ae5bd2e187430bc9fe6713) by @dependabot. See merge request dependabot-gitlab/dependabot!4914
+- [Bump allure-playwright in the npm-development-dependencies group](dependabot-gitlab/dependabot@69f060cfc03eb87429509d55c6aff6866f8d2255) by @dependabot. See merge request dependabot-gitlab/dependabot!4912
+- [Bump typescript-eslint in the npm-development-dependencies group](dependabot-gitlab/dependabot@0ce5022db69bb709384a2e22268b524dd54c0cdb) by @dependabot. See merge request dependabot-gitlab/dependabot!4906
+- [Bump the development-dependencies group with 2 updates](dependabot-gitlab/dependabot@a47ec534dde23b158dbaf4f590e4f1ba5fb89798) by @andrcuns. See merge request dependabot-gitlab/dependabot!4902
+- [Bump @types/node from 25.9.1 to 25.9.2](dependabot-gitlab/dependabot@63ad8f03a281d8b686f3c4a8c0e718ad59f13d67) by @dependabot. See merge request dependabot-gitlab/dependabot!4879
+- [Bump rubocop-rspec from 3.9.0 to 3.10.1](dependabot-gitlab/dependabot@8e93e6d0a81c20f85a234d8b1cfd0b55f53bfc36) by @dependabot. See merge request dependabot-gitlab/dependabot!4875
+- [Bump eslint-plugin-vue from 10.9.1 to 10.9.2](dependabot-gitlab/dependabot@10df5570f2a2177129d3f375ac9fb828f208c031) by @dependabot. See merge request dependabot-gitlab/dependabot!4853
+- [Bump vue-eslint-parser from 10.4.0 to 10.4.1](dependabot-gitlab/dependabot@56205ef7ce8b4d02ab7f98c491a691e8760a7b06) by @dependabot. See merge request dependabot-gitlab/dependabot!4850
+- [Bump typescript-eslint from 8.60.0 to 8.60.1](dependabot-gitlab/dependabot@45c54662c884e8d60f3bcfef9b84a99ab9d875ed) by @dependabot. See merge request dependabot-gitlab/dependabot!4849
+- [Bump concurrently from 10.0.1 to 10.0.3](dependabot-gitlab/dependabot@a1916e18af21b1b23e6038ee05a3886738b26744) by @dependabot. See merge request dependabot-gitlab/dependabot!4848
+- [Bump js-yaml from 4.1.1 to 4.2.0](dependabot-gitlab/dependabot@7e124a8036e03285b3917f8ab2eee9809ca43c50) by @dependabot. See merge request dependabot-gitlab/dependabot!4844
+- [Bump concurrently from 10.0.0 to 10.0.1](dependabot-gitlab/dependabot@a91816982a19af42841e1b72935962e25375d23c) by @dependabot. See merge request dependabot-gitlab/dependabot!4843
+- [Bump rubocop from 1.86.2 to 1.87.0](dependabot-gitlab/dependabot@d229aca7c568a1689b8dac2c0ad482d9047a9d5e) by @dependabot. See merge request dependabot-gitlab/dependabot!4839
+- [Bump @readme/openapi-parser from 6.1.1 to 6.1.2](dependabot-gitlab/dependabot@24357859045b5512b0348304d87ed73e3a907486) by @dependabot. See merge request dependabot-gitlab/dependabot!4834
+- [Bump rubocop-rails from 2.35.2 to 2.35.3](dependabot-gitlab/dependabot@b53c4aa5dbb04ba4a239734c94599aa2f4dc148b) by @dependabot. See merge request dependabot-gitlab/dependabot!4832
+
+### 🔧 CI changes (4 changes)
+
+- [Add auth for schema generation/validation job](dependabot-gitlab/dependabot@d3d061ad2282b954fef77f6345893c7557b69585) by @andrcuns. See merge request dependabot-gitlab/dependabot!5007
+- [Enable standalone-tests child pipeline](dependabot-gitlab/dependabot@83e38fe5d3e01ff9204bc49eeaa7a64850d3d795) by @andrcuns. See merge request dependabot-gitlab/dependabot!4959
+- [Fix ruby installs on CI](dependabot-gitlab/dependabot@c2e850c1fa4560a86ffcbbd5d61d060cfcffcb3c) by @andrcuns. See merge request dependabot-gitlab/dependabot!4930
+- [Update gitlab-ci](dependabot-gitlab/dependabot@00356b92dff6f4af63a9f9066792960ffd2f8df0) by @dependabot. See merge request dependabot-gitlab/dependabot!4926
+
+### 🧰 Maintenance (27 changes)
+
+- [Remove fork related columns from database](dependabot-gitlab/dependabot@726af719febe0bec6588f36da9202e6e2251f176) by @andrcuns. See merge request dependabot-gitlab/dependabot!5039
+- [Add initial configuration entry association to job model](dependabot-gitlab/dependabot@e1c6c9307f0f5e8337fd0bb805ddcbb4e3cb2b83) by @andrcuns. See merge request dependabot-gitlab/dependabot!5024
+- [Improve sentry error reporting](dependabot-gitlab/dependabot@11b17c48b75803f58b2cf0996e0c9c7a399509db) by @andrcuns. See merge request dependabot-gitlab/dependabot!5012
+- [Update local e2e testing setup](dependabot-gitlab/dependabot@1694426f17e3127786f52b8e08c471b0d72eed17) by @andrcuns. See merge request dependabot-gitlab/dependabot!5011
+- [Simplify logging and remove RequestStore gem](dependabot-gitlab/dependabot@db6d821d859afa5755b7b545272e2727c83b5a05) by @andrcuns. See merge request dependabot-gitlab/dependabot!5010
+- [Conditionally load swagger docs](dependabot-gitlab/dependabot@27278955a46a90cb8e20e42a7cabe36b4f45d485) by @andrcuns. See merge request dependabot-gitlab/dependabot!4990
+- [Invert ServiceModeConcern and define classes as service mode compatible by default](dependabot-gitlab/dependabot@5459e13cf407afdaa28d372458b548ccc632684b) by @andrcuns. See merge request dependabot-gitlab/dependabot!4990
+- [Add tools for code graph generation](dependabot-gitlab/dependabot@d886509868446464d40ff247e4bac699235d8a2f) by @andrcuns. See merge request dependabot-gitlab/dependabot!4989
+- [Improve vulnerability issue template](dependabot-gitlab/dependabot@2be88a7fb1f659d8f8a00978abefa8d3af80b538) by @andrcuns. See merge request dependabot-gitlab/dependabot!4987
+- [Add additional logging for mr create/update workflow](dependabot-gitlab/dependabot@39c88c358db3e00b26012dfb3284d0138140339c) by @andrcuns. See merge request dependabot-gitlab/dependabot!4986
+- [Improve namespace structure for dependency update related code](dependabot-gitlab/dependabot@2a8f123c4184ba52187073885f19291dec049dcb) by @andrcuns. See merge request dependabot-gitlab/dependabot!4986
+- [Remove devcontainer setup](dependabot-gitlab/dependabot@02a85c7df0edc60f01ba09d719143c9517601eb5) by @andrcuns. See merge request dependabot-gitlab/dependabot!4973
+- [Remove ecosystem shell setup](dependabot-gitlab/dependabot@041b4b19be681eb505c251b9bbabecc137bfe255) by @andrcuns. See merge request dependabot-gitlab/dependabot!4973
+- [Add standalone dev update run mise task](dependabot-gitlab/dependabot@48a0cf3ad94e0b15075dcfae4c988f0dde409b82) by @andrcuns. See merge request dependabot-gitlab/dependabot!4973
+- [Use upstream log format in standalone mode](dependabot-gitlab/dependabot@115b1d70a2988ef8052a3ce142c7170f3bb80881) by @andrcuns. See merge request dependabot-gitlab/dependabot!4966
+- [Rename kube folder to entrypoints](dependabot-gitlab/dependabot@bb6ab283559328c65515361a8dbaf1e147719ba2) by @andrcuns. See merge request dependabot-gitlab/dependabot!4965
+- [Update sqlite db location](dependabot-gitlab/dependabot@a5afce6ac8f725cc6c0c67caf9e7784571c4dedd) by @andrcuns. See merge request dependabot-gitlab/dependabot!4937
+- [Fix all mise tasks paths](dependabot-gitlab/dependabot@53df080d97b3c2adce74dfb02e101063ed86041a) by @andrcuns. See merge request dependabot-gitlab/dependabot!4931
+- [Ensure deterministic sorting for jobs with identical cron config](dependabot-gitlab/dependabot@0a7f1301bc4782a3138bd3d83158c80a6a0611ee) by @andrcuns.
+- [Use sqlite instead of nulldb adapter for standalone mode](dependabot-gitlab/dependabot@92bbcb9089c57557c64da94f04d9cde5d2e605a2) by @andrcuns. See merge request dependabot-gitlab/dependabot!4901
+- [Use separate release cycle for standalone repository](dependabot-gitlab/dependabot@47c21145020e98eb7fa3845baa9137fbb55fb64c) by @andrcuns. See merge request dependabot-gitlab/dependabot!4911
+- [Switch from eslint and prettier to ox stack](dependabot-gitlab/dependabot@c48ddfc0fd8e8605e78191a4e84e403b4da5f669) by @andrcuns. See merge request dependabot-gitlab/dependabot!4895
+- [Correctly handle all produced logs from worker container](dependabot-gitlab/dependabot@b28540a414e089950956a5d830d772097eddf69f) by @andrcuns. See merge request dependabot-gitlab/dependabot!4860
+- [Update error handling to correctly support new architecture](dependabot-gitlab/dependabot@deb1da14fab8dfcf2b1916aa8f1fb0a9e77b8d09) by @andrcuns. See merge request dependabot-gitlab/dependabot!4858
+- [Improve updater multiline log handling](dependabot-gitlab/dependabot@3969cf0717c5d0f0e8f017292ea3a7f178133d9b) by @andrcuns. See merge request dependabot-gitlab/dependabot!4857
+- [Update k8s orchestration, remove compose based standalone orchestration](dependabot-gitlab/dependabot@be27958eba53a8790ff1e69c72cfed11a8e62834) by @andrcuns. See merge request dependabot-gitlab/dependabot!4856
+- [Add standalone test repo cleanup code](dependabot-gitlab/dependabot@397e8821bcece2012c429253deaf912610407b1d) by @andrcuns. See merge request dependabot-gitlab/dependabot!4817
+
+### 📄 Documentation updates (3 changes)
+
+- [Add warnings on running updates directly within updater container](dependabot-gitlab/dependabot@604792e20c274538d4773cf0c1198c1442fd35c6) by @andrcuns. See merge request dependabot-gitlab/dependabot!5047
+- [Update documentation for v7 release](dependabot-gitlab/dependabot@d25a085af8d0c7b87a444b0b4c6d2c109048ea11) by @andrcuns. See merge request dependabot-gitlab/dependabot!5040
+- [update standalone mode guide (#672)](dependabot-gitlab/dependabot@7760c4fc3532e3f8149a4a19525709a913dd4fb9) by @cortlepp. See merge request dependabot-gitlab/dependabot!4951
+
+### 🚀 Deployment changes (13 changes)
+
+- [Bump gitlab-org/cluster-integration/gitlab-agent/agentk in /deploy/agent](dependabot-gitlab/dependabot@6845d5b100b1bfd7264a98742f84fdd79d43bf2b) by @dependabot. See merge request dependabot-gitlab/dependabot!5044
+- [Update dependency helm to v4.2.3](dependabot-gitlab/dependabot@67fde9e9fada4b0cdcba96960c2b2ba7beb6e013) by @dependabot. See merge request dependabot-gitlab/dependabot!5015
+- [Bump gitlab-org/cluster-integration/gitlab-agent/agentk in /deploy/agent](dependabot-gitlab/dependabot@8cdcbad4e5a7d50e2ebe3b71fa101a8ba8508988) by @dependabot. See merge request dependabot-gitlab/dependabot!5014
+- [Bump hashicorp/kubernetes from 3.2.0 to 3.2.1 in /deploy](dependabot-gitlab/dependabot@995e3978e937c471026fa0b7d28a2b22ba5ed9e5) by @dependabot. See merge request dependabot-gitlab/dependabot!4988
+- [Bump gitlab-org/cluster-integration/gitlab-agent/agentk in /deploy/agent](dependabot-gitlab/dependabot@4f9b479b9fe930259cb9a94020dbfff922f4af00) by @dependabot. See merge request dependabot-gitlab/dependabot!4970
+- [Revert postgresql deployment changes](dependabot-gitlab/dependabot@24dc0a5d8d54658729a228ec927f412e77655aa0) by @andrcuns. See merge request dependabot-gitlab/dependabot!4945
+- [Migrate to external postgresql instance](dependabot-gitlab/dependabot@958320fd4c94dc278c5307f9a2501b972d68e436) by @andrcuns. See merge request dependabot-gitlab/dependabot!4943
+- [Bump gitlab-org/cluster-integration/gitlab-agent/agentk in /deploy/agent](dependabot-gitlab/dependabot@3804d12a648578db720d48eb936415b0a6ef37bf) by @dependabot. See merge request dependabot-gitlab/dependabot!4920
+- [Update k8s-tools to v4.2.2](dependabot-gitlab/dependabot@9dc1152aefcd4a0bda51fa41a187fef5aea3aa64) by @dependabot. See merge request dependabot-gitlab/dependabot!4916
+- [Update k8s-tools](dependabot-gitlab/dependabot@b8f9bf91dd689f737e6419157c57be8824cc5a2f) by @dependabot. See merge request dependabot-gitlab/dependabot!4874
+- [Update dependency components/opentofu to v4.7.0](dependabot-gitlab/dependabot@9e4a56be34d4a3e3ede90e7bba96fdd3e028e002) by @dependabot. See merge request dependabot-gitlab/dependabot!4851
+- [Bump hashicorp/kubernetes from 3.1.0 to 3.2.0 in /deploy](dependabot-gitlab/dependabot@d067373c2a32ca26230eb475fbc48ed38ad8e787) by @dependabot. See merge request dependabot-gitlab/dependabot!4841
+- [Bump hashicorp/helm from 3.1.2 to 3.2.0 in /deploy](dependabot-gitlab/dependabot@b2ab4455b3d382b9faa10c6ecfd4d13d014f630c) by @dependabot. See merge request dependabot-gitlab/dependabot!4840
+
 ## 6.6.0-alpha.1 (2026-06-02)
 
 ### 📦 Dependency updates (2 changes)
