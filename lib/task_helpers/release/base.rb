@@ -5,9 +5,9 @@ require_relative "version_helper"
 
 module Release
   class Base
-    def initialize(version)
+    def initialize(semver_component)
       @version_file_name = "VERSION"
-      @version = version
+      @semver_component = semver_component
     end
 
     # Log changes in new release
@@ -23,7 +23,7 @@ module Release
 
     include Util
 
-    attr_reader :version_file_name, :version
+    attr_reader :version_file_name, :semver_component
 
     # Version file contents
     #
@@ -43,7 +43,7 @@ module Release
     #
     # @return [SemVer]
     def ref_to
-      VersionHelper.new(version, ref_from).new_version
+      VersionHelper.new(semver_component: @semver_component, version_from: ref_from).new_version
     end
   end
 end

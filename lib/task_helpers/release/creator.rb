@@ -6,18 +6,10 @@ module Release
   # Create release tag and update VERSION file
   #
   class Creator < Base
-    def initialize(version)
+    def initialize(semver_component)
       super
 
       @compose_file_name = "docker-compose.yml"
-    end
-
-    # Update changelog and create new tag
-    #
-    # @param [String] version
-    # @return [void]
-    def self.call(version)
-      new(version).call
     end
 
     # Update changelog and create new tag
