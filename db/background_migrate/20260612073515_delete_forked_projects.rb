@@ -5,6 +5,8 @@ class DeleteForkedProjects < ActiveRecord::Migration[8.1]
     deleted_count = 0
 
     say_with_time("Deleting forked projects and related dependency update data") do
+      next unless column_exists?(:projects, :forked_from_id)
+
       forked_projects.find_each(batch_size: 100) do |project|
         project.destroy!
         deleted_count += 1
