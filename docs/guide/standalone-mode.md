@@ -17,7 +17,7 @@ Standalone mode does not support service-mode features such as:
 The [dbot-gitlab CLI](https://gitlab.com/dependabot-gitlab/dbot-cli) is the preferred way of running dependency updates in standalone mode.
 It requires local or remote access to a Docker daemon and runs dependency updates within Docker containers.
 
-## Advanced usage
+## Updater image
 
 ::: warning
 Direct updater-image execution does not support the [credential proxy](../features/credential-proxy.md). The update
