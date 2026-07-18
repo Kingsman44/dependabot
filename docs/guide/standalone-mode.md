@@ -17,11 +17,20 @@ Standalone mode does not support service-mode features such as:
 The [dbot-gitlab CLI](https://gitlab.com/dependabot-gitlab/dbot-cli) is the preferred way of running dependency updates in standalone mode.
 It requires local or remote access to a Docker daemon and runs dependency updates within Docker containers.
 
-## Advanced usage
+## Updater image
 
 ::: warning
 Direct updater-image execution does not support the [credential proxy](../features/credential-proxy.md). The update
 process can therefore access every supplied credential. Prefer the CI/CD component or `dbot-gitlab` when possible.
+:::
+
+::: warning
+This mode passes credentials via dependabot job json to underlying. Because of this, credentials will be exposed in the job logs. Make sure to
+ensure the job logs are not exposed to unauthorized users or if executed in CI/CD environment, secret values are masked.
+:::
+
+::: warning
+Due to credentials proxy not being used, private registry authentication may not work as expected.
 :::
 
 You can run an update directly from an ecosystem-specific Docker image if your CI/CD environment cannot run Docker
