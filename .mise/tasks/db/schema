@@ -8,6 +8,7 @@ source "${MISE_PROJECT_ROOT}/.mise/tasks/utils.sh"
 
 info "Updating postgres database schema..."
 bundle exec rails db:prepare
+bundle exec rails background_tasks:run_background_migrations
 bundle exec rails db:schema:dump
 success "done!"
 
