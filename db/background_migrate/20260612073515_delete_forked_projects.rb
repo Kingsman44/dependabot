@@ -12,6 +12,7 @@ class DeleteForkedProjects < ActiveRecord::Migration[8.1]
     end
 
     say("Deleted #{deleted_count} forked project(s)")
+  rescue PG::UndefinedColumn # rubocop:disable Lint/SuppressedException -- columns won't exist on fresh v7 installs
   end
 
   def down; end
