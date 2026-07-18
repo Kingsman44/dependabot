@@ -1,5 +1,13 @@
 ## 7.0.0-alpha.1 (2026-07-18)
 
+This release brings a major architectural change (hopefully the last one) with removal of custom `dependabot-core` orchestration code and replacing it with orchestrating upstream updater images directly. This allows to use upstream features without having to maintain custom parallel implementation at minor cost of flexibility.
+
+This release also brings a dedicated [dbot-gitlab](https://gitlab.com/dependabot-gitlab/dbot-cli) cli tool for running stateless updates either locally or within CI/CD jobs in a much easier and more convenient fashion.
+
+Because of the scope of the changes, some bugs are expected.
+
+See dependabot-gitlab/dependabot!5027+ for details on changes for multi directory config entries. Some loss of historical data will ocurr for users of deployed app version.
+
 ### 💥 Breaking changes (5 changes)
 
 - [Do not split directories config entry in to multiple update jobs](dependabot-gitlab/dependabot@69c8191073d22df26e0031cefc55b366f5f6e770) by @andrcuns. See merge request dependabot-gitlab/dependabot!5027
