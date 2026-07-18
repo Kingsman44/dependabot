@@ -16,7 +16,7 @@ Standalone mode does not support service-mode features such as:
 
 ### CLI
 
-The [dbot-gitlab CLI](https://gitlab.com/dependabot-gitlab/dbot-cli) is the preferred way of running dependency updates in standalone mode.
+The [dbot-gitlab](https://gitlab.com/dependabot-gitlab/dbot-cli) CLI tool is the preferred way of running dependency updates in standalone mode.
 It requires local or remote access to a Docker daemon and runs dependency updates within Docker containers.
 
 ### Updater image
@@ -35,8 +35,10 @@ ensure the job logs are not exposed to unauthorized users or if executed in CI/C
 Due to credentials proxy not being used, private registry authentication may not work as expected.
 :::
 
-You can run an update directly from an ecosystem-specific Docker image if your CI/CD environment cannot run Docker
-commands. Use the `scripts/run.sh` script:
+It is possible to run updates directly from an ecosystem-specific Docker image. This can be useful if orchestration by `dbot-gitlab` using Docker is not available.
+Dedicated `run.sh` script exists which is located in the `/home/dependabot/app/scripts` directory.
+
+Example:
 
 ```bash
 ./scripts/run.sh -h
@@ -57,13 +59,13 @@ Either --directory or --config-name must be present.
 ```
 
 ::: info
-You can pass the GitLab access token through `SETTINGS__GITLAB_ACCESS_TOKEN`. Other applicable
+It is possible to pass the GitLab access token through `SETTINGS__GITLAB_ACCESS_TOKEN`. Other applicable
 [environment variables](../config/environment.md) are also supported.
 :::
 
 #### CI/CD job
 
-The following minimal CI/CD job runs an update directly from an ecosystem-specific Docker image:
+The following minimal CI/CD definition example runs an update directly from an ecosystem-specific Docker image:
 
 ```yaml
 .dependabot-gitlab:
