@@ -24,6 +24,15 @@ Direct updater-image execution does not support the [credential proxy](../featur
 process can therefore access every supplied credential. Prefer the CI/CD component or `dbot-gitlab` when possible.
 :::
 
+::: warning
+This mode passes credentials via dependabot job json to underlying. Because of this, credentials will be exposed in the job logs. Make sure to
+ensure the job logs are not exposed to unauthorized users or if executed in CI/CD environment, secret values are masked.
+:::
+
+::: warning
+Due to credentials proxy not being used, private registry authentication may not work as expected.
+:::
+
 You can run an update directly from an ecosystem-specific Docker image if your CI/CD environment cannot run Docker
 commands. Use the `scripts/run.sh` script:
 
