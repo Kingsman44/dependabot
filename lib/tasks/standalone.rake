@@ -7,6 +7,13 @@ namespace :standalone do
   task prepare: :environment do
     ApplicationHelper.log(:info, "Setting up sqlite database")
     Sqlite::Database.reset!
+
+    if StandaloneConfig.default_config && DependabotConfig.config_local_filename
+      ApplicationHelper.log(:info, "Saving default config file")
+      conf = Base64.strict_decode64(StandaloneConfig.default_config)
+      File.write(DependabotConfig.config_local_filename, conf)
+    end
+
     ApplicationHelper.log(:info, "Creating update job instance")
     update_job = Standalone::Setup::JobCreator.call(
       project_name: StandaloneConfig.project_name,

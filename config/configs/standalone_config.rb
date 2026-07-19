@@ -9,6 +9,7 @@ class StandaloneConfig < ApplicationConfig
               :configuration_entry_name,
               :dependency_names,
               :ssl_cert,
+              :default_config,
               security_updates_only: false,
               sqlite_db_path: "tmp/sqlite/dependabot.sqlite3",
               cache_path: Rails.root.join("tmp/cache"),
