@@ -1,3 +1,23 @@
+## 7.0.1-alpha.1 (2026-07-20)
+
+### 🐞 Bug Fixes (1 change)
+
+- [Add missing run creation for in image update script](dependabot-gitlab/dependabot@633f48224a8c479b92dd573d36a19f8a37f81bb6) by @andrcuns. See merge request dependabot-gitlab/dependabot!5054
+
+### 📦 Dependency updates (1 change)
+
+- [Update docker Docker tag to v29.6.2](dependabot-gitlab/dependabot@888ce92a111cff3fb41e326f8cc4bf883e4b461b) by @dependabot. See merge request dependabot-gitlab/dependabot!5049
+
+### 📦🔧 Development dependency updates (2 changes)
+
+- [Bump git in the ruby-development-dependencies group across 1 directory](dependabot-gitlab/dependabot@39368ca4915e3f52bc81c39c371a56be8eb90c4f) by @dependabot. See merge request dependabot-gitlab/dependabot!5052
+- [Bump rubocop-rails in the rubocop-dependencies group across 1 directory](dependabot-gitlab/dependabot@408e048f45fb3361ab7a4b3f23fffd19146d96f6) by @dependabot. See merge request dependabot-gitlab/dependabot!5050
+
+### 🧰 Maintenance (2 changes)
+
+- [Add automated version updates for cli repository](dependabot-gitlab/dependabot@f2b133754c18a9a6508adec9ca3574d15826a68b) by @andrcuns. See merge request dependabot-gitlab/dependabot!5053
+- [Add support for cli default config option](dependabot-gitlab/dependabot@6c7630261c982d695ab1afded882d470301b0e4c) by @andrcuns. See merge request dependabot-gitlab/dependabot!5051
+
 ## 7.0.0-alpha.1 (2026-07-18)
 
 This release brings a major architectural change (hopefully the last one) with removal of custom `dependabot-core` orchestration code and replacing it with orchestrating upstream updater images directly. This allows to use upstream features without having to maintain custom parallel implementation at minor cost of flexibility.
