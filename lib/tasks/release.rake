@@ -8,6 +8,7 @@ require_relative "../task_helpers/release/creator"
 require_relative "../task_helpers/release/checker"
 require_relative "../task_helpers/chart_release_helper"
 require_relative "../task_helpers/standalone_release_helper"
+require_relative "../task_helpers/cli_release_helper"
 require_relative "../task_helpers/changelog_helper"
 
 # rubocop:disable Rails/RakeEnvironment

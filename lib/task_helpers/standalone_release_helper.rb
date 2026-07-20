@@ -18,11 +18,11 @@ class StandaloneReleaseHelper
 
   def update
     logger.info("Updating dependabot-standalone image version and creating release tag")
-    gitlab.create_commit(PROJECT,
-                         branch,
-                         "Update dependabot-gitlab version to #{current_app_version}\n\nchangelog: dependency",
-                         update_actions)
-    gitlab.create_tag(PROJECT, branch, new_standalone_tag)
+    sha = gitlab.create_commit(PROJECT,
+                               branch,
+                               "Update dependabot-gitlab version to #{current_app_version}\n\nchangelog: dependency",
+                               update_actions).id
+    gitlab.create_tag(PROJECT, new_standalone_tag, sha)
   end
 
   private
