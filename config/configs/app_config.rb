@@ -52,11 +52,16 @@ class AppConfig < ApplicationConfig
     sanitize_url(super)
   end
 
-  # Internal callback API url with removed trailing slash
+  # Internal callback API url with removed trailing slash and correct scheme
   #
   # @return [String]
   def internal_api_url
-    sanitize_url(super).to_s
+    uri = sanitize_url(super)
+    return unless uri
+
+    scheme = force_ssl ? "https" : uri.scheme
+    port = uri.port == uri.default_port ? "" : ":#{uri.port}"
+    "#{scheme}://#{uri.host}#{port}"
   end
 
   # Enable metrics
