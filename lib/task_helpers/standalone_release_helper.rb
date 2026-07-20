@@ -4,8 +4,6 @@ require_relative "util"
 
 class StandaloneReleaseHelper
   TEMPLATE = "templates/template.yml"
-  README = "README.md"
-
   PROJECT = "dependabot-gitlab/dependabot-standalone"
 
   def initialize
@@ -69,13 +67,6 @@ class StandaloneReleaseHelper
     @template ||= gitlab.file_contents(PROJECT, TEMPLATE, branch)
   end
 
-  # Standalone repo readme
-  #
-  # @return [String]
-  def readme
-    @readme ||= gitlab.file_contents(PROJECT, README, branch)
-  end
-
   # Updated files
   #
   # @return [Array<Hash>]
@@ -84,11 +75,6 @@ class StandaloneReleaseHelper
       action: "update",
       file_path: TEMPLATE,
       content: template.gsub(current_standalone_app_version, current_app_version)
-    },
-     {
-       action: "update",
-       file_path: README,
-       content: readme.gsub(current_standalone_app_version, current_app_version)
-     }]
+    }]
   end
 end
