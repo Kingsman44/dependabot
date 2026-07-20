@@ -455,6 +455,31 @@ include:
     include: .gitlab/ci/standalone/main.gitlab-ci.yml
     strategy: depend
 
+.standalone-e2e-test-no-proxy:
+  stage: test
+  image:
+    name: ${APP_IMAGE_NAME}/bundler:${CURRENT_TAG}
+    entrypoint: [""]
+  variables:
+    GIT_STRATEGY: none
+    SETTINGS__GITLAB_ACCESS_TOKEN: $GITLAB_ACCESS_TOKEN_TEST
+    SETTINGS__GITHUB_ACCESS_TOKEN: $GITHUB_ACCESS_TOKEN_TEST
+    SETTINGS__STANDALONE_CACHE_PATH: $CI_PROJECT_DIR/.dependabot/cache
+  dependencies: []
+  before_script: []
+  script:
+    - cd /home/dependabot/app
+    - |
+      ./scripts/run.sh \
+        --project-name "dependabot-gitlab/testing/standalone-test" \
+        --package-ecosystem "bundler" \
+        --directory "/ruby_2"
+  cache:
+    - key: dependabot
+      policy: pull-push
+      paths:
+        - $CI_PROJECT_DIR/.dependabot/cache
+
 # ----------------------------------------------------------------------------------------------------------------------
 # test report stage
 #

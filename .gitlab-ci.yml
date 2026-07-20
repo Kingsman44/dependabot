@@ -247,6 +247,11 @@ standalone e2e-test:
     - .standalone-e2e-test
     - .rules:standalone-e2e-test
 
+standalone-no-proxy e2e-test:
+  extends:
+    - .standalone-e2e-test-no-proxy
+    - .rules:standalone-e2e-test
+
 # ======================================================================================================================
 # Reporting
 # ======================================================================================================================
