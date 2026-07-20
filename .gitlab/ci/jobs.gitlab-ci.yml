@@ -519,22 +519,16 @@ include:
     - glab release create "$CI_COMMIT_TAG" --notes-file "$CHANGELOG_FILE"
   interruptible: false
 
-.update_chart:
+.update_dependents:
   extends:
     - .ruby_runner
     - .with-release-access-token
   stage: release
+  parallel:
+    matrix:
+      - REPO: [chart, standalone, cli]
   script:
-    - bundle exec rake "release:chart[$CI_COMMIT_TAG]"
-  interruptible: false
-
-.update_standalone:
-  extends:
-    - .ruby_runner
-    - .with-release-access-token
-  stage: release
-  script:
-    - bundle exec rake "release:standalone[$CI_COMMIT_TAG]"
+    - bundle exec rake "release:$REPO"
   interruptible: false
 
 .publish_docs:

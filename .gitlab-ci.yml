@@ -274,15 +274,9 @@ create-gitlab-release:
     - .rules:release
   needs: [release-image]
 
-update-helm-chart:
+update-dependent-repo:
   extends:
-    - .update_chart
-    - .rules:release
-  needs: [release-image]
-
-update-standalone-repo:
-  extends:
-    - .update_standalone
+    - .update_dependents
     - .rules:release
   needs: [release-image]
 

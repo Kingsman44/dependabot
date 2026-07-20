@@ -20,14 +20,19 @@ namespace :release do
     release_creator.create_new_release
   end
 
-  desc "Update helm chart version"
+  desc "Update app version in helm chart"
   task(:chart) do
     ChartReleaseHelper.call
   end
 
-  desc "Update standalone version"
+  desc "Update app version in standalone repo and create release tag"
   task(:standalone) do
     StandaloneReleaseHelper.call
+  end
+
+  desc "Update app version in cli repo"
+  task(:cli) do
+    CliReleaseHelper.call
   end
 
   desc "Update changelog and closed issues"

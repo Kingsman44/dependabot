@@ -51,7 +51,7 @@ class ChartReleaseHelper
   # @return [void]
   def create_merge_request
     logger.info(" creating merge request")
-    @mr = gitlab.create_merge_request(
+    gitlab.create_merge_request(
       chart_repo,
       "Update app version to #{new_numeric_version}",
       source_branch: branch_name,
@@ -88,7 +88,7 @@ class ChartReleaseHelper
     @previous_version = SemVer.parse(YAML.safe_load(chart)["appVersion"])
   end
 
-  # New version withou v prefix
+  # New version without v prefix
   #
   # @return [String]
   def new_numeric_version
