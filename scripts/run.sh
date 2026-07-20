@@ -109,6 +109,7 @@ export RAILS_ENV="standalone"
 export SECRET_KEY_BASE="local-run"
 
 bundle exec rails standalone:prepare
+bundle exec rails standalone:create_run
 
 cleanup_server() {
   if [[ -n "${server_pid:-}" ]] && kill -0 "$server_pid" 2>/dev/null; then
