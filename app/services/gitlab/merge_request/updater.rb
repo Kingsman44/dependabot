@@ -83,6 +83,11 @@ module Gitlab
       #
       # @return [Boolean] true if update is needed, false otherwise
       def update?
+        if DependabotConfig.dry_run?
+          @skip_reason = "Skipping mr update, dry run enabled"
+          return false
+        end
+
         return true if force_update?
 
         if rebase_strategy == Dependabot::Options::Rebase::NONE
