@@ -1,3 +1,10 @@
+## 7.0.2-alpha.1 (2026-07-21)
+
+### 🐞 Bug Fixes (2 changes)
+
+- [Add missing dry run check for existing mr update](dependabot-gitlab/dependabot@d1a95428b7cbd2fc7178810d2f8b1a8ddf43219c) by @andrcuns. See merge request dependabot-gitlab/dependabot!5056
+- [Correctly set scheme for internal api url if force_ssl is set](dependabot-gitlab/dependabot@18a0399203f5828d49e912640087667d2a202a26) by @andrcuns. See merge request dependabot-gitlab/dependabot!5055
+
 ## 7.0.1-alpha.1 (2026-07-20)
 
 ### 🐞 Bug Fixes (1 change)
