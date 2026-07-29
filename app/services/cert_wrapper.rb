@@ -7,7 +7,7 @@ require "open3"
 class CertWrapper < ApplicationService
   class CertSetupError < StandardError; end
 
-  CA_CERT_BUNDLE = "/usr/local/share/ca-certificates/custom-ca-bundle.crt"
+  CA_CERT_BUNDLE = "/usr/local/share/ca-certificates/dbot-ca.crt"
   SYSTEM_CA_BUNDLE = "/etc/ssl/certs/ca-certificates.crt"
   SSL_CERT_FILE_VAR_NAME = "SSL_CERT_FILE"
 
