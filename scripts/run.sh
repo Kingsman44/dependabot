@@ -133,4 +133,10 @@ server_pid=$!
 export SETTINGS__APP_COMPONENT="updater"
 bundle exec rake dependabot:build_job_json
 cd "$DEPENDABOT_HOME/dependabot-updater"
-bin/run "update_files"
+
+# java ecosystems have custom entry point that handles proxy certs
+if [ -f /usr/local/bin/java-truststore-entrypoint.sh ]; then
+  exec /usr/local/bin/java-truststore-entrypoint.sh bin/run update_files
+else
+  exec bin/run update_files
+fi

@@ -110,6 +110,8 @@
   - app/services/standalone/**/*
   - lib/tasks/standalone.rake
   - config/configs/proxy
+  - entrypoints/updater
+  - scripts/run.sh
 
 # ======================================================================================================================
 # Rules

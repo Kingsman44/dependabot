@@ -17,4 +17,10 @@ bundle exec rake dependabot:build_job_json
 
 export DEPENDABOT_JOB_TOKEN="$(cat "$DEPENDABOT_JOB_TOKEN_FILE")"
 cd "$DEPENDABOT_HOME/dependabot-updater"
-exec bin/run "$@"
+
+# java ecosystems have custom entry point that handles proxy certs
+if [ -f /usr/local/bin/java-truststore-entrypoint.sh ]; then
+  exec /usr/local/bin/java-truststore-entrypoint.sh bin/run "$@"
+else
+  exec bin/run "$@"
+fi
