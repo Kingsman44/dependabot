@@ -1,3 +1,9 @@
+## 7.1.1-alpha.1 (2026-07-29)
+
+### 🐞 Bug Fixes (1 change)
+
+- [Add missing recreate command reply after update run finishes](dependabot-gitlab/dependabot@dac4999e43e31af206a2aa4c6fc0581107ed9f2c) by @andrcuns. See merge request dependabot-gitlab/dependabot!5079
+
 ## 7.1.0-alpha.1 (2026-07-29)
 
 ### 📦 Dependency updates (1 change)
