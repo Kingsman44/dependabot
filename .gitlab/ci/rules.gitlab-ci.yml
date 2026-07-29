@@ -337,12 +337,6 @@
     - <<: *merge_train
       changes: *dependency_changes
 
-.rules:container-scan:
-  rules:
-    - <<: *fork
-      when: never
-    - *main
-
 .rules:schema-validation:
   rules:
     - *main

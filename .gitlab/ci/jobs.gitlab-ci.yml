@@ -334,28 +334,6 @@ include:
   stage: static analysis
   extends: gemnasium-dependency_scanning
 
-.container_scan:
-  stage: static analysis
-  extends: container_scanning
-  variables:
-    GIT_STRATEGY: fetch
-    CS_SEVERITY_THRESHOLD: "HIGH"
-  parallel:
-    matrix:
-      - IMAGE_TYPE: *image_types
-        CS_DOCKERFILE_PATH: Dockerfile.ecosystem
-      - IMAGE_TYPE: bundler
-        CS_DOCKERFILE_PATH: Dockerfile.ecosystem
-      - IMAGE_TYPE: core
-        CS_DOCKERFILE_PATH: Dockerfile.core
-  before_script:
-    - |
-      if [ "$IMAGE_TYPE" == "core" ]; then
-        export CS_IMAGE="${APP_IMAGE_NAME}:${CURRENT_TAG}"
-      else
-        export CS_IMAGE="${APP_IMAGE_NAME}/${IMAGE_TYPE}:${CURRENT_TAG}"
-      fi
-
 .schema-validation:
   stage: static analysis
   extends: .ruby_runner
