@@ -1,3 +1,13 @@
+## 7.1.0-alpha.1 (2026-07-29)
+
+### 📦 Dependency updates (1 change)
+
+- [Bump dependabot-omnibus from 0.387.0 to 0.389.0](dependabot-gitlab/dependabot@57ea5a805d900aa335c58063758961ce9c88148b) by @dependabot. See merge request dependabot-gitlab/dependabot!5078
+
+### 🔧 CI changes (1 change)
+
+- [Remove container scan job](dependabot-gitlab/dependabot@e48c8d2e8c726cb6a86289c0d0cf64cc680591f4) by @andrcuns.
+
 ## 7.0.3-alpha.1 (2026-07-29)
 
 ### 🐞 Bug Fixes (1 change)
