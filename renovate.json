@@ -40,18 +40,15 @@
     },
     {
       "matchFiles": ["\\.gitlab-ci\\.yml"],
-      "groupName": "gitlab-ci",
-      "commitBody": "changelog: ci"
+      "groupName": "gitlab-ci"
     },
     {
       "matchFiles": ["config\\.toml"],
-      "groupName": "mise-tools",
-      "commitBody": "changelog: ci"
+      "groupName": "mise-tools"
     },
     {
       "matchDepNames": ["helm", "kubectl"],
-      "groupName": "k8s-tools",
-      "commitBody": "changelog: deploy"
+      "groupName": "k8s-tools"
     }
   ]
 }

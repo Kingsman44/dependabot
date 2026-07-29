@@ -6,11 +6,8 @@ categories:
   improvement: "🔬 Improvements"
   fix: "🐞 Bug Fixes"
   dependency: "📦 Dependency updates"
-  dev-dependency: "📦🔧 Development dependency updates"
-  ci: "🔧 CI changes"
   chore: "🧰 Maintenance"
   doc: "📄 Documentation updates"
-  deploy: "🚀 Deployment changes"
 template: |
   {% if categories %}
   {% each categories %}
