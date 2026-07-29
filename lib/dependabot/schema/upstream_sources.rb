@@ -10,6 +10,7 @@ module Dependabot
 
       SOURCES = {
         core_job_model: ["dependabot/dependabot-core", :core, "updater/lib/dependabot/job.rb"],
+        core_job_definition: ["dependabot/dependabot-core", :core, "updater/lib/dependabot/job/definition.rb"],
         core_pull_request_model: ["dependabot/dependabot-core", :core, "updater/lib/dependabot/pull_request.rb"],
         core_file_fetcher_command: ["dependabot/dependabot-core", :core,
                                     "updater/lib/dependabot/file_fetcher_command.rb"],
