@@ -24,6 +24,18 @@ RSpec.describe Dependabot::Schema::UpstreamSources do
     )
   end
 
+  it "fetches the upstream job definition source" do
+    allow(client).to receive(:contents).and_return(github_content("job definition source"))
+
+    described_class.new(omnibus_version: "0.389.0").fetch(:core_job_definition)
+
+    expect(client).to have_received(:contents).with(
+      "dependabot/dependabot-core",
+      path: "updater/lib/dependabot/job/definition.rb",
+      ref: "v0.389.0"
+    )
+  end
+
   it "allows overriding CLI ref for deterministic tests" do
     allow(client).to receive(:contents).and_return(github_content("update source"))
     source = described_class.new(omnibus_version: "0.380.0", cli_ref: "v1.88.0")

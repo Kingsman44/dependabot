@@ -115,12 +115,13 @@ module Dependabot
       end
 
       def required_job_keys
-        core_job_source.scan(/attributes\.fetch\(:([a-z_]+)\)/)
-                       .flatten
-                       .excluding("id")
-                       .map { |key| key.tr("_", "-") }
-                       .uniq
-                       .sort
+        fetch_keys = core_job_definition_source.scan(/hash\.fetch\(:([a-z_]+)\)/).flatten
+        helper_keys = core_job_definition_source.scan(/required_[a-z_]+\(hash,\s*:([a-z_]+)\)/).flatten
+
+        (fetch_keys | helper_keys)
+          .excluding("id")
+          .map { |key| key.tr("_", "-") }
+          .sort
       end
 
       def callback_schemas
@@ -217,6 +218,10 @@ module Dependabot
 
       def core_job_source
         @core_job_source ||= sources.fetch(:core_job_model)
+      end
+
+      def core_job_definition_source
+        @core_job_definition_source ||= sources.fetch(:core_job_definition)
       end
 
       def core_api_client_source
