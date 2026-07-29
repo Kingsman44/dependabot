@@ -1,3 +1,17 @@
+## 7.1.2-alpha.1 (2026-07-29)
+
+### 🐞 Bug Fixes (1 change)
+
+- [Correctly handle certs in java ecosystems](dependabot-gitlab/dependabot@0b98fb6818695a016dd8e644eaf101e23e538e93) by @andrcuns. See merge request dependabot-gitlab/dependabot!5082
+
+### 🧰 Maintenance (1 change)
+
+- [Remove non-user facing changes from changelogs](dependabot-gitlab/dependabot@1b12bb6e51a83e89fb50071a5f3ae75415137113) by @andrcuns. See merge request dependabot-gitlab/dependabot!5083
+
+### dev-dependency (1 change)
+
+- [Bump the npm-development-dependencies group across 1 directory with 2 updates](dependabot-gitlab/dependabot@fb3c90b30f95803dc42074316723ff98f0401c18) by @dependabot. See merge request dependabot-gitlab/dependabot!5081
+
 ## 7.1.1-alpha.1 (2026-07-29)
 
 ### 🐞 Bug Fixes (1 change)
