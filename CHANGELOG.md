@@ -1,3 +1,39 @@
+## 7.0.3-alpha.1 (2026-07-29)
+
+### 🐞 Bug Fixes (1 change)
+
+- [Add missing mr update workflow](dependabot-gitlab/dependabot@ba854973f1d01e1719b3030a9ba61955f789be60) by @andrcuns. See merge request dependabot-gitlab/dependabot!5077
+
+### 📦 Dependency updates (10 changes)
+
+- [Bump pagy from 43.6.0 to 43.6.1](dependabot-gitlab/dependabot@5ea9793543d8b16f4e2f7f9f171d1721e2fe0ab0) by @dependabot. See merge request dependabot-gitlab/dependabot!5076
+- [Bump good_job from 4.19.1 to 4.19.2](dependabot-gitlab/dependabot@dff388177927f86e4aed03ed9fa07b55da52e0da) by @dependabot. See merge request dependabot-gitlab/dependabot!5074
+- [Bump docker from 29.6.1-dind to 29.6.2-dind](dependabot-gitlab/dependabot@fd5d2b772d58593dc254dc8119c1e66744a8fdfb) by @dependabot. See merge request dependabot-gitlab/dependabot!5071
+- [Bump grape from 3.3.2 to 3.3.3](dependabot-gitlab/dependabot@0ba922e74916da1822174030c8d113d97beea79f) by @dependabot. See merge request dependabot-gitlab/dependabot!5070
+- [Bump @tailwindcss/vite from 4.3.2 to 4.3.3](dependabot-gitlab/dependabot@5ebfafcd15d47721948d0e5dc6e8a52ff5980490) by @dependabot. See merge request dependabot-gitlab/dependabot!5066
+- [Bump tailwindcss from 4.3.2 to 4.3.3](dependabot-gitlab/dependabot@d4a9a75d2ff19188836cccbdd9dd59fddf8d5dd4) by @dependabot. See merge request dependabot-gitlab/dependabot!5065
+- [Bump vue from 3.5.39 to 3.5.40](dependabot-gitlab/dependabot@6a4afdbda6735b4792b821bd947b18f2b65a401f) by @dependabot. See merge request dependabot-gitlab/dependabot!5064
+- [Bump vue-router from 5.1.0 to 5.2.0](dependabot-gitlab/dependabot@85d793bb6e88db1e8374b6e31ce698cfc9484647) by @dependabot. See merge request dependabot-gitlab/dependabot!5061
+- [Bump @gitlab/ui from 135.0.2 to 135.1.0](dependabot-gitlab/dependabot@8c8443080b98dc9ab612632ff0eb1feec009c316) by @dependabot. See merge request dependabot-gitlab/dependabot!5059
+- [Bump @vitejs/plugin-vue from 6.0.7 to 6.0.8](dependabot-gitlab/dependabot@223efdb440efdc87ca9b48ad165f7aa082cc45bf) by @dependabot. See merge request dependabot-gitlab/dependabot!5058
+
+### 📦🔧 Development dependency updates (6 changes)
+
+- [Bump git in the ruby-development-dependencies group across 1 directory](dependabot-gitlab/dependabot@6e323ed670d992f3bc9705014e0131167cd3f632) by @dependabot. See merge request dependabot-gitlab/dependabot!5075
+- [Bump simplecov](dependabot-gitlab/dependabot@7a720250c6d36024565e14390319b8b8d239fc48) by @dependabot. See merge request dependabot-gitlab/dependabot!5072
+- [Bump the npm-development-dependencies group across 1 directory with 2 updates](dependabot-gitlab/dependabot@76fd536627485f9902405a31d1d84bd1ff2d1464) by @dependabot. See merge request dependabot-gitlab/dependabot!5069
+- [Bump allure-report-publisher](dependabot-gitlab/dependabot@4c8e50acb0ff4604399609df882a2a76eebd067b) by @dependabot. See merge request dependabot-gitlab/dependabot!5063
+- [Bump simplecov](dependabot-gitlab/dependabot@288cd6df4c542229ebc4026cd6394f1a6b7c9335) by @dependabot. See merge request dependabot-gitlab/dependabot!5060
+- [Bump the npm-development-dependencies group across 1 directory with 2 updates](dependabot-gitlab/dependabot@58e22c6731c7d356ea3fe8e97317db82024e2c5f) by @dependabot. See merge request dependabot-gitlab/dependabot!5057
+
+### 🧰 Maintenance (1 change)
+
+- [Update dependency pre-commit to v4.6.1](dependabot-gitlab/dependabot@1f5b15eb6d01a9f9b0515b2eeb37bf404390b391) by @dependabot. See merge request dependabot-gitlab/dependabot!5062
+
+### 🚀 Deployment changes (1 change)
+
+- [Update dependency kubectl to v1.36.3](dependabot-gitlab/dependabot@690bc2ac52c048391f96cf43f2b418b0673c8da3) by @dependabot. See merge request dependabot-gitlab/dependabot!5068
+
 ## 7.0.2-alpha.1 (2026-07-21)
 
 ### 🐞 Bug Fixes (2 changes)
