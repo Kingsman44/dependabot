@@ -7,12 +7,30 @@ RSpec.describe Dependabot::Schema::Updater do
   let(:sources) { instance_double(Dependabot::Schema::UpstreamSources) }
   let(:job_source) do
     <<~RUBY
-      PERMITTED_KEYS = T.let(%i(package_manager source new_option).freeze, T::Array[Symbol])
+      PERMITTED_KEYS = T.let(
+        %i(package_manager source new_option optional_option security_updates_only).freeze,
+        T::Array[Symbol]
+      )
       def initialize(attributes)
-        @id = attributes.fetch(:id)
-        @package_manager = attributes.fetch(:package_manager)
-        @source = attributes.fetch(:source)
-        @new_option = attributes.fetch(:new_option)
+        @definition = Definition.from_hash(attributes)
+      end
+    RUBY
+  end
+  let(:job_definition_source) do
+    <<~RUBY
+      def self.from_hash(hash)
+        new(
+          id: required_string(hash, :id),
+          package_manager: required_string(hash, :package_manager),
+          source: parsed_source(hash),
+          new_option: hash.fetch(:new_option),
+          optional_option: hash.fetch(:optional_option, nil),
+          security_updates_only: required_boolean(hash, :security_updates_only)
+        )
+      end
+
+      def self.parsed_source(hash)
+        hash.fetch(:source)
       end
     RUBY
   end
@@ -75,6 +93,7 @@ RSpec.describe Dependabot::Schema::Updater do
   before do
     FileUtils.rm_rf(schema_root)
     allow(sources).to receive(:fetch).with(:core_job_model).and_return(job_source)
+    allow(sources).to receive(:fetch).with(:core_job_definition).and_return(job_definition_source)
     allow(sources).to receive(:fetch).with(:core_api_client).and_return(api_client_source)
     allow(sources).to receive(:fetch).with(:core_job_fixture).and_return(job_fixture_source)
     allow(sources).to receive(:fetch).with(:cli_job_model).and_return(cli_job_model_source)
@@ -92,8 +111,9 @@ RSpec.describe Dependabot::Schema::Updater do
 
   it "generates job keys from upstream core and fixture sources" do
     expect(generated_job.fetch("properties")).to include("new-option" => {}, "fixture-only" => {})
-    expect(generated_job.fetch("required")).to include("new-option")
-    expect(generated_job.fetch("required")).not_to include("id")
+    expect(generated_job.fetch("required")).to contain_exactly(
+      "new-option", "package-manager", "security-updates-only", "source"
+    )
   end
 
   it "generates job property types from CLI models" do
