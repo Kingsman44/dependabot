@@ -12,12 +12,12 @@ module Update
       @summary = ResultSummary.call(run: run)
     end
 
-    # @return [String]
+    # @return [Hash]
     def call
-      tables = [merge_request_table, warning_table, error_table].compact
-      return "Results: #{NO_RESULTS}" if tables.empty?
+      tables = { merge_request: merge_request_table, warning: warning_table, error: error_table }.compact
+      return {} if tables.empty?
 
-      "Results:\n#{tables.join("\n\n")}"
+      tables
     end
 
     private

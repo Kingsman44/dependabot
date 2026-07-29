@@ -6,7 +6,9 @@ describe Dependencies::UpdateRunnerJob, :integration, type: :job do
   let(:project) { create(:project) }
   let(:package_ecosystem) { "bundler" }
   let(:update_job) { project.update_jobs.first }
-  let(:target_merge_request) { create(:merge_request, project: project, job: update_job) }
+  let(:target_merge_request) { create(:merge_request, project: project, job: update_job, iid: 999) }
+  let(:unrelated_merge_request) { create(:merge_request, project: project, job: nil, iid: 1000) }
+  let(:discussion_replier) { Gitlab::MergeRequest::DiscussionReplier }
 
   before do
     clear_enqueued_jobs
@@ -73,7 +75,7 @@ describe Dependencies::UpdateRunnerJob, :integration, type: :job do
 
   context "with custom result output" do
     before do
-      allow(Update::ResultTable).to receive(:call).and_return("Results:\nNo changes.")
+      allow(Update::ResultTable).to receive(:call).and_return(merge_request: "No changes.")
     end
 
     it "builds output from the finalized run" do
@@ -112,6 +114,133 @@ describe Dependencies::UpdateRunnerJob, :integration, type: :job do
       expect { perform_update }.not_to raise_error
       expect(update_job.runs.last.reload).to be_success
       expect(project.reload.last_run_status).to eq(Update::Run::SUCCESS)
+    end
+  end
+
+  context "when triggered from a merge request discussion" do
+    let(:discussion_id) { "discussion-123" }
+    let(:merge_request_results) { "Changes to Dependabot Merge Requests" }
+    let(:warning_results) { "Warnings: deprecated dependency" }
+    let(:error_results) { "Errors: updater failed" }
+
+    before do
+      allow(Update::ResultTable).to receive(:call).and_return(
+        merge_request: merge_request_results,
+        error: error_results
+      )
+      allow(discussion_replier).to receive(:call)
+    end
+
+    def perform_discussion_update(**args)
+      perform_update(**targeted_refresh_attrs, **args, discussion_id: discussion_id)
+    end
+
+    def perform_final_discussion_update
+      runner = job.new(update_job.id, **targeted_refresh_attrs, discussion_id: discussion_id)
+      retry_exceptions = [StandardError, described_class::UpdateRunFailure]
+      runner.executions = UpdaterConfig.job_retries
+      runner.exception_executions = { retry_exceptions.to_s => UpdaterConfig.job_retries }
+      runner.perform_now
+    end
+
+    def expect_discussion_reply(note:, resolve_discussion:)
+      expect(discussion_replier).to have_received(:call).with(
+        project_name: project.name,
+        mr_iid: target_merge_request.iid,
+        discussion_id: discussion_id,
+        note: note,
+        resolve_discussion: resolve_discussion
+      )
+    end
+
+    def finish_with_warning(run)
+      run.record_warning!(warn_type: "deprecated", warn_title: "Deprecated", warn_description: "Replace it")
+      run.update!(base_commit_sha: "test-sha", updater_finished: true)
+    end
+
+    it "reports success and resolves discussion" do
+      perform_discussion_update
+
+      expect_discussion_reply(
+        note: "Update run finished successfully!\n\n```\n#{merge_request_results}\n```",
+        resolve_discussion: true
+      )
+    end
+
+    it "reports a successful run without merge request changes" do
+      allow(Update::ResultTable).to receive(:call).and_return({})
+
+      perform_discussion_update
+
+      expect_discussion_reply(
+        note: "Update run finished successfully!\n\n```\n#{Update::ResultTable::NO_RESULTS}\n```",
+        resolve_discussion: true
+      )
+    end
+
+    it "reports warning results and resolves discussion" do
+      allow(Update::ResultTable).to receive(:call).and_return(warning: warning_results)
+      allow(Container::Orchestrator).to receive(:call) { |run:, **| finish_with_warning(run) }
+
+      perform_discussion_update
+
+      expect_discussion_reply(
+        note: ":warning: Update run finished with warnings! :warning:\n\n```\n#{warning_results}\n```",
+        resolve_discussion: true
+      )
+    end
+
+    it "includes merge request changes in warning results" do
+      allow(Update::ResultTable).to receive(:call).and_return(
+        merge_request: merge_request_results,
+        warning: warning_results
+      )
+      allow(Container::Orchestrator).to receive(:call) { |run:, **| finish_with_warning(run) }
+
+      perform_discussion_update
+
+      expect_discussion_reply(
+        note: ":warning: Update run finished with warnings! :warning:\n\n```\n" \
+              "#{merge_request_results}\n\n#{warning_results}\n```",
+        resolve_discussion: true
+      )
+    end
+
+    it "waits until the final attempt before reporting failure" do
+      allow(Container::Orchestrator).to receive(:call).and_raise("premature error")
+
+      perform_discussion_update
+
+      expect(discussion_replier).not_to have_received(:call)
+    end
+
+    it "reports failure without resolving discussion after the final attempt", :aggregate_failures do
+      allow(Container::Orchestrator).to receive(:call).and_raise("premature error")
+
+      expect { perform_final_discussion_update }.to raise_error(described_class::UpdateRunFailure)
+      expect_discussion_reply(
+        note: ":x: Update run failed! :x:\n\n```\n#{error_results}\n```",
+        resolve_discussion: false
+      )
+    end
+
+    it "does not reply when discussion id is missing" do
+      perform_update(**targeted_refresh_attrs)
+
+      expect(discussion_replier).not_to have_received(:call)
+    end
+
+    it "does not reply for a merge request outside the update job" do
+      perform_discussion_update(target_merge_request_id: unrelated_merge_request.id)
+
+      expect(discussion_replier).not_to have_received(:call)
+    end
+
+    it "keeps discussion reply failures nonfatal" do
+      allow(discussion_replier).to receive(:call).and_raise("reply failed")
+
+      expect { perform_discussion_update }.not_to raise_error
+      expect(update_job.runs.last.reload).to be_success
     end
   end
 

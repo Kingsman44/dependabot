@@ -45,6 +45,7 @@ describe Mr::RecreateJob, type: :job do
         name: Update::Run::MERGE_REQUEST_UPDATE,
         dependency_names: mr.dependency_names,
         target_merge_request_id: mr.id,
+        discussion_id: discussion_id,
         security_updates_only: mr.security_update,
         ignore_rules: true
       }.merge(args)
@@ -52,13 +53,12 @@ describe Mr::RecreateJob, type: :job do
   end
 
   context "without errors", :integration do
-    it "enqueues merge request refresh and replies status", :aggregate_failures do
+    it "enqueues merge request refresh and replies initial status", :aggregate_failures do
       perform_job
 
       expect_comment_reply(<<~MSG.strip)
         :warning: `dependabot-gitlab` is recreating merge request. All changes will be overwritten! :warning:
       MSG
-      expect_comment_reply(":white_check_mark: `dependabot-gitlab` queued merge request recreation.")
       expect_refresh_enqueued
     end
 
@@ -95,7 +95,7 @@ describe Mr::RecreateJob, type: :job do
     it "replies recreate failure" do
       perform_job
 
-      expect_comment_reply(":x: `dependabot-gitlab` failed to recreate merge request. :x:\n\n```\nerror\n```")
+      expect_comment_reply(":x: `dependabot-gitlab` failed to trigger merge request recreation. :x:\n\n```\nerror\n```")
     end
   end
 end
