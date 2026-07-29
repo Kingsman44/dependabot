@@ -108,7 +108,7 @@ resource "helm_release" "dependabot" {
   name       = "dependabot-gitlab"
   chart      = "dependabot-gitlab"
   repository = "oci://registry.gitlab.com/dependabot-gitlab/chart"
-  version    = "6.0.0-pre"
+  version    = "7.0.0-pre"
 
   lint              = true
   atomic            = true
