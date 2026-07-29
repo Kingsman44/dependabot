@@ -17,25 +17,27 @@ describe Update::ResultTable do
     allow(Update::ResultSummary).to receive(:call).with(run: run).and_return(summary)
   end
 
-  it "renders each nonempty result section" do
-    expect(result_table).to include(
-      "Results:", "Changes to Dependabot Merge Requests", "created", "Warnings", "Errors", "Details"
+  it "returns each nonempty result section" do
+    results = result_table.transform_values(&:to_s)
+
+    expect(results).to match(
+      merge_request: a_string_including("Changes to Dependabot Merge Requests", "created", "rails"),
+      warning: a_string_including("Warnings", "Deprecated"),
+      error: a_string_including("Errors", "Updater failed")
     )
-    expect(result_table).to include("rails ( from 7.0.0 to 7.1.0 )", "Updater failed")
   end
 
   it "omits empty result sections" do
     summary[:merge_requests] = []
     summary[:warnings] = []
 
-    expect(result_table).to include("Errors")
-    expect(result_table).not_to include("Changes to Dependabot Merge Requests", "Warnings")
+    expect(result_table.transform_values(&:to_s)).to match(error: a_string_including("Errors"))
   end
 
-  it "renders an explicit no-op result" do
+  it "returns an empty result" do
     summary.replace(status: "success", merge_requests: [], warnings: [], errors: [])
 
-    expect(described_class.call(run)).to eq("Results: No changes, warnings, or errors.")
+    expect(described_class.call(run)).to eq({})
   end
 
   context "with expanded error details" do
@@ -56,7 +58,6 @@ describe Update::ResultTable do
 
     let(:expected_results) do
       <<~TEXT
-        Results:
         +------------------------------------------+
         |                  Errors                  |
         +---------------+--------------------------+
@@ -78,7 +79,7 @@ describe Update::ResultTable do
     end
 
     it "includes expanded error details" do
-      expect(result_table).to eq(expected_results.strip)
+      expect(result_table.fetch(:error).to_s).to eq(expected_results.strip)
     end
   end
 end
