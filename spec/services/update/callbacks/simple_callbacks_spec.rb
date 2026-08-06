@@ -23,12 +23,58 @@ describe "updater persistence callbacks", :integration do
   describe "RecordWarning" do
     subject(:call_callback) { Update::Callbacks::RecordWarning.call(run: run, payload: payload) }
 
-    let(:payload) { { "warn_type" => "deprecated", "warn_title" => "Deprecated", "warn_description" => "Use another" } }
+    let(:fail_on_merge_request_limit_reached) { true }
+    let(:payload) do
+      { "warn_type" => "deprecated", "warn_title" => "Deprecated", "warn_description" => "Use another" }
+    end
 
-    it "records a warning" do
+    before do
+      allow(run.job).to receive(:config_entry).and_return(
+        fail_on_merge_request_limit_reached: fail_on_merge_request_limit_reached
+      )
+    end
+
+    it "records an unrelated warning", :aggregate_failures do
       call_callback
 
       expect(run.reload.warnings.first.warn_type).to eq("deprecated")
+      expect(run.failures).to be_empty
+    end
+
+    context "when the open merge request limit is reached" do
+      let(:payload) do
+        {
+          "warn_type" => "open_pull_request_limit_reached",
+          "warn_title" => "Merge request limit reached",
+          "warn_description" => "Open merge request limit reached"
+        }
+      end
+
+      it "records a failure", :aggregate_failures do
+        call_callback
+
+        expect(run.reload.failures.first).to have_attributes(
+          error_type: "open_pull_request_limit_reached",
+          klass: Gitlab::MergeRequest::LimitReached.name,
+          message: "Open merge request limit reached"
+        )
+        expect(run.warnings).to be_empty
+      end
+
+      context "when failure is disabled" do
+        let(:fail_on_merge_request_limit_reached) { false }
+
+        it "records a warning", :aggregate_failures do
+          call_callback
+
+          expect(run.reload.warnings.first).to have_attributes(
+            warn_type: "open_pull_request_limit_reached",
+            warn_title: "Merge request limit reached",
+            warn_description: "Open merge request limit reached"
+          )
+          expect(run.failures).to be_empty
+        end
+      end
     end
   end
 
