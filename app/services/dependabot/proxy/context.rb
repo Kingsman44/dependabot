@@ -69,6 +69,8 @@ module Dependabot
 
         cert.add_extension(ef.create_extension("basicConstraints", "CA:TRUE", true))
         cert.add_extension(ef.create_extension("keyUsage", "keyCertSign, cRLSign", true))
+        cert.add_extension(ef.create_extension("subjectKeyIdentifier", "hash"))
+        cert.add_extension(ef.create_extension("authorityKeyIdentifier", "keyid:always"))
       end
 
       # @param cert [OpenSSL::X509::Certificate]
