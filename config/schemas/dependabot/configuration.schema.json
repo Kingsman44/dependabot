@@ -538,6 +538,13 @@
             5
           ]
         },
+        "fail-on-pull-request-limit-reached": {
+          "type": "boolean",
+          "description": "Mark the update run as failed when the open pull request limit is reached.",
+          "examples": [
+            true
+          ]
+        },
         "target-branch": {
           "type": "string",
           "description": "Target branch to create pull requests against. This option does not affect where application is fetching configuration from.",
