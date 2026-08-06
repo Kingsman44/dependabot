@@ -5,10 +5,12 @@ describe Update::Callbacks::UpdatePullRequest, :integration do
 
   let(:project) { create(:project, jobs_enabled: false) }
   let(:update_job) { create(:update_job, project: project, package_ecosystem: "bundler", directories: ["/"]) }
+  let(:run_name) { Update::Run::MERGE_REQUEST_UPDATE }
   let(:run) do
     create(
       :update_run,
       :running,
+      name: run_name,
       job: update_job,
       target_merge_request: target_merge_request,
       dependency_group_to_refresh: dependency_group_to_refresh
@@ -39,7 +41,18 @@ describe Update::Callbacks::UpdatePullRequest, :integration do
     )
   end
 
+  context "with a non-targeted update run" do
+    let(:run_name) { Update::Run::VERSION_UPDATE }
+
+    it "delegates an update without forcing it" do
+      callback
+
+      expect(Gitlab::MergeRequest::Updater).to have_received(:call).with(hash_including(force_update: false))
+    end
+  end
+
   context "with a grouped update" do
+    let(:run_name) { Update::Run::GROUPED_MERGE_REQUEST_UPDATE }
     let(:fixture_name) { "grouped_update_pull_request" }
     let(:dependency_group_to_refresh) { "production-minor-patch" }
 
@@ -51,6 +64,12 @@ describe Update::Callbacks::UpdatePullRequest, :integration do
           mr_context: have_attributes(change: have_attributes(dependency_group_name: dependency_group_to_refresh))
         )
       )
+    end
+
+    it "delegates a forced update" do
+      callback
+
+      expect(Gitlab::MergeRequest::Updater).to have_received(:call).with(hash_including(force_update: true))
     end
   end
 

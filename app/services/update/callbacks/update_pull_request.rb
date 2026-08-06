@@ -13,7 +13,7 @@ module Update
           mr_context: mr_context,
           run: run,
           merge_request: merge_request,
-          force_update: true
+          force_update: run.updating_pull_request?
         )
       end
 
