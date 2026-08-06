@@ -5,7 +5,11 @@ describe Update::Callbacks::CreatePullRequest, :integration do
 
   let(:project) { create(:project, jobs_enabled: false) }
   let(:update_job) { create(:update_job, project: project, package_ecosystem: "bundler", directories: ["/"]) }
-  let(:run) { create(:update_run, :running, job: update_job) }
+  let(:run_name) { Update::Run::VERSION_UPDATE }
+  let(:security_updates_only) { false }
+  let(:run) do
+    create(:update_run, :running, name: run_name, job: update_job, security_updates_only: security_updates_only)
+  end
   let(:payload) { normalized_payload("create_pull_request") }
   let(:normalizer) { Object.new.extend(Internal::Helpers::PayloadNormalizer) }
   let(:branch_name) { "dependabot-bundler-rails-7.1.0" }
@@ -38,6 +42,7 @@ describe Update::Callbacks::CreatePullRequest, :integration do
   end
 
   context "with an existing merge request for the generated branch" do
+    let(:security_update) { false }
     let!(:existing_merge_request) do
       create(
         :merge_request,
@@ -46,11 +51,12 @@ describe Update::Callbacks::CreatePullRequest, :integration do
         main_dependency: "rails",
         branch: branch_name,
         update_from: "7.0.0",
-        update_to: "7.1.0"
+        update_to: "7.1.0",
+        security_update: security_update
       )
     end
 
-    it "updates the existing merge request from the create callback" do
+    it "delegates a strategy-controlled update from a normal run" do
       callback
 
       expect(gitlab).to have_received(:merge_request).with(project.name, existing_merge_request.iid)
@@ -58,9 +64,31 @@ describe Update::Callbacks::CreatePullRequest, :integration do
         mr_context: instance_of(Gitlab::MergeRequest::Context),
         run: run,
         merge_request: gitlab_mr,
-        force_update: true
+        force_update: false
       )
       expect(Gitlab::MergeRequest::Creator).not_to have_received(:call)
+    end
+
+    context "when the run targets a merge request" do
+      let(:run_name) { Update::Run::MERGE_REQUEST_UPDATE }
+
+      it "delegates a forced update" do
+        callback
+
+        expect(Gitlab::MergeRequest::Updater).to have_received(:call).with(hash_including(force_update: true))
+      end
+    end
+
+    context "with a security update run" do
+      let(:run_name) { Update::Run::SECURITY_UPDATE }
+      let(:security_updates_only) { true }
+      let(:security_update) { true }
+
+      it "delegates an update without forcing it" do
+        callback
+
+        expect(Gitlab::MergeRequest::Updater).to have_received(:call).with(hash_including(force_update: false))
+      end
     end
   end
 
@@ -107,7 +135,7 @@ describe Update::Callbacks::CreatePullRequest, :integration do
       )
       expect(Gitlab::MergeRequest::Updater).to have_received(:call).with(
         mr_context: instance_of(Gitlab::MergeRequest::Context), run: run,
-        merge_request: remote_merge_request, force_update: true
+        merge_request: remote_merge_request, force_update: false
       )
       expect(Gitlab::MergeRequest::Creator).not_to have_received(:call)
     end
