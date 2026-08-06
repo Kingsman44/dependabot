@@ -129,7 +129,7 @@ include:
   services:
     - name: docker:${DOCKER_VERSION}-dind
       alias: docker
-      command: ["--mtu=1400"] # arm workaround: https://gitlab.com/gitlab-org/gitlab/-/issues/473739
+      command: ["--mtu=1360"] # dind workaround:https://gitlab.com/gitlab-com/gl-infra/production/-/work_items/22051
   variables:
     DOCKER_HOST: tcp://docker:2376
     DOCKER_TLS_CERTDIR: "/certs"
