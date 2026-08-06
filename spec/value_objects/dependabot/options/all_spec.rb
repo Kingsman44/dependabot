@@ -48,6 +48,22 @@ describe Dependabot::Options::All do
       end
     end
 
+    context "with failure on merge request limit enabled" do
+      let(:config_yml) do
+        <<~YAML
+          version: 2
+          updates:
+            - package-ecosystem: bundler
+              directory: "/"
+              fail-on-pull-request-limit-reached: true
+        YAML
+      end
+
+      it "enables failure when the merge request limit is reached" do
+        expect(parsed_config.dig(:updates, 0, :fail_on_merge_request_limit_reached)).to be(true)
+      end
+    end
+
     context "with explicit auto-merge rules" do
       let(:config_yml) do
         <<~YAML
