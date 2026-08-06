@@ -1,3 +1,25 @@
+## 7.2.0-alpha.1 (2026-08-06)
+
+### 🚀 New features (1 change)
+
+- [Add option to fail update run if open mr limit has been reached](dependabot-gitlab/dependabot@62da1576bc008df80ae90d3524ebc0d99b20ccce) by @andrcuns. See merge request dependabot-gitlab/dependabot!5103
+
+### 🐞 Bug Fixes (2 changes)
+
+- [Fix certificate chain validation failure if extra strict validation is enabled](dependabot-gitlab/dependabot@69dd703ebdd99bbf9ffcb62af70d78a211e6f185) by @andrcuns. See merge request dependabot-gitlab/dependabot!5106
+- [Fix incorrectly forced mr update on each update run](dependabot-gitlab/dependabot@fcb44fe9d272dd15a83712a58f2d87f46f7cead7) by @andrcuns. See merge request dependabot-gitlab/dependabot!5100
+
+### 📦 Dependency updates (8 changes)
+
+- [Bump dependabot-omnibus from 0.389.0 to 0.390.0](dependabot-gitlab/dependabot@1a2742ef5f3ebb637efeb4c1c50ddcfa245dfab4) by @dependabot. See merge request dependabot-gitlab/dependabot!5105
+- [Bump grape from 3.3.4 to 3.3.5](dependabot-gitlab/dependabot@760a0ab16dfb9f3dc23bf3ab306ae17543024245) by @dependabot. See merge request dependabot-gitlab/dependabot!5104
+- [Update docker Docker tag to v29.7.1](dependabot-gitlab/dependabot@bc087f1f265f65c633484c5c78f5ad93d4b329ae) by @dependabot. See merge request dependabot-gitlab/dependabot!5099
+- [Bump @gitlab/ui from 135.1.0 to 136.0.0](dependabot-gitlab/dependabot@2c6aa44230b726f5bd92fe98311cd8b1fcac77e0) by @dependabot. See merge request dependabot-gitlab/dependabot!5098
+- [Update docker Docker to v29.7.0](dependabot-gitlab/dependabot@637c0f040d27889430484a7816a0ec20205748d8) by @dependabot. See merge request dependabot-gitlab/dependabot!5091
+- [Bump grape from 3.3.3 to 3.3.4](dependabot-gitlab/dependabot@539d93c706a23450a45fc41fe106e54259be32c6) by @dependabot. See merge request dependabot-gitlab/dependabot!5092
+- [Bump anyway_config from 2.8.0 to 2.8.1](dependabot-gitlab/dependabot@e7e4b791567f7b80aa3e5c0c5110e338b5265b0d) by @dependabot. See merge request dependabot-gitlab/dependabot!5085
+- [Bump rails from 8.1.3 to 8.1.3.1](dependabot-gitlab/dependabot@25c922710883016e4164a7f7ac133e933ee0a563) by @dependabot. See merge request dependabot-gitlab/dependabot!5084
+
 ## 7.1.2-alpha.1 (2026-07-29)
 
 ### 🐞 Bug Fixes (1 change)
