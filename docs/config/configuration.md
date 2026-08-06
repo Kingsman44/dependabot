@@ -30,39 +30,40 @@ The sections below document options that are new or behave differently in `depen
 
 The following table shows which options are supported in service and standalone modes:
 
-| Option                              | Service mode        | Standalone mode     |
-| ----------------------------------- | ------------------- | ------------------- |
-| `package-ecosystem`                 | :white_check_mark: | :white_check_mark: |
-| `directory`                         | :white_check_mark: | :white_check_mark: |
-| `allow`                             | :white_check_mark: | :white_check_mark: |
-| `ignore`                            | :white_check_mark: | :white_check_mark: |
-| `assignees`                         | :white_check_mark: | :white_check_mark: |
-| `reviewers`                         | :white_check_mark: | :white_check_mark: |
-| `approvers`                         | :white_check_mark: | :white_check_mark: |
-| `commit-message`                    | :white_check_mark: | :white_check_mark: |
-| `insecure-external-code-execution`  | :white_check_mark: | :white_check_mark: |
-| `labels`                            | :white_check_mark: | :white_check_mark: |
-| `milestone`                         | :white_check_mark: | :white_check_mark: |
-| `open-pull-requests-limit`          | :white_check_mark: | :white_check_mark: |
-| `open-security-pull-requests-limit` | :white_check_mark: | :white_check_mark: |
-| `pull-request-branch-name`          | :white_check_mark: | :white_check_mark: |
-| `rebase-strategy`                   | :white_check_mark: | :white_check_mark: |
-| `target-branch`                     | :white_check_mark: | :white_check_mark: |
-| `vendor`                            | :white_check_mark: | :white_check_mark: |
-| `versioning-strategy`               | :white_check_mark: | :white_check_mark: |
-| `registries`                        | :white_check_mark: | :white_check_mark: |
-| `updater-options`                   | :white_check_mark: | :white_check_mark: |
-| `auto-merge`                        | :white_check_mark: | :white_check_mark: |
-| `auto-approve`                      | :white_check_mark: | :white_check_mark: |
-| `unsubscribe-from-mr`               | :white_check_mark: | :white_check_mark: |
-| `security-updates`                  | :white_check_mark: | :white_check_mark: |
-| `vulnerability-alerts`              | :white_check_mark: | :white_check_mark: |
-| `directories`                       | :white_check_mark: | :white_check_mark: |
-| `cooldown`                          | :white_check_mark: | :white_check_mark: |
-| `exclude-paths`                     | :white_check_mark: | :white_check_mark: |
-| `groups`                            | :white_check_mark: | :white_check_mark: |
-| `schedule.*`                        | :white_check_mark: | :x:                |
-| `multi-ecosystem-groups`            | :x:                | :x:                |
+| Option                                | Service mode       | Standalone mode    |
+| ------------------------------------- | ------------------ | ------------------ |
+| `package-ecosystem`                   | :white_check_mark: | :white_check_mark: |
+| `directory`                           | :white_check_mark: | :white_check_mark: |
+| `allow`                               | :white_check_mark: | :white_check_mark: |
+| `ignore`                              | :white_check_mark: | :white_check_mark: |
+| `assignees`                           | :white_check_mark: | :white_check_mark: |
+| `reviewers`                           | :white_check_mark: | :white_check_mark: |
+| `approvers`                           | :white_check_mark: | :white_check_mark: |
+| `commit-message`                      | :white_check_mark: | :white_check_mark: |
+| `insecure-external-code-execution`    | :white_check_mark: | :white_check_mark: |
+| `labels`                              | :white_check_mark: | :white_check_mark: |
+| `milestone`                           | :white_check_mark: | :white_check_mark: |
+| `open-pull-requests-limit`            | :white_check_mark: | :white_check_mark: |
+| `open-security-pull-requests-limit`   | :white_check_mark: | :white_check_mark: |
+| `fail-on-pull-request-limit-reached`  | :white_check_mark: | :white_check_mark: |
+| `pull-request-branch-name`            | :white_check_mark: | :white_check_mark: |
+| `rebase-strategy`                     | :white_check_mark: | :white_check_mark: |
+| `target-branch`                       | :white_check_mark: | :white_check_mark: |
+| `vendor`                              | :white_check_mark: | :white_check_mark: |
+| `versioning-strategy`                 | :white_check_mark: | :white_check_mark: |
+| `registries`                          | :white_check_mark: | :white_check_mark: |
+| `updater-options`                     | :white_check_mark: | :white_check_mark: |
+| `auto-merge`                          | :white_check_mark: | :white_check_mark: |
+| `auto-approve`                        | :white_check_mark: | :white_check_mark: |
+| `unsubscribe-from-mr`                 | :white_check_mark: | :white_check_mark: |
+| `security-updates`                    | :white_check_mark: | :white_check_mark: |
+| `vulnerability-alerts`                | :white_check_mark: | :white_check_mark: |
+| `directories`                         | :white_check_mark: | :white_check_mark: |
+| `cooldown`                            | :white_check_mark: | :white_check_mark: |
+| `exclude-paths`                       | :white_check_mark: | :white_check_mark: |
+| `groups`                              | :white_check_mark: | :white_check_mark: |
+| `schedule.*`                          | :white_check_mark: | :x:                |
+| `multi-ecosystem-groups`              | :x:                | :x:                |
 
 ## Defaults
 
@@ -90,6 +91,7 @@ updates:
       - dependency-type: 'default: "direct"'
     open-pull-requests-limit: "default: 5"
     open-security-pull-requests-limit: "default: 10"
+    fail-on-pull-request-limit-reached: "default: false"
     versioning-strategy: 'default: "auto"'
     rebase-strategy: 'default: "auto"'
     auto-merge: "default: false"
@@ -589,6 +591,12 @@ option accepts these values:
 - `-1` — allow an unlimited number of open merge requests
 - `0` — disable merge request creation
 - Any positive integer — set the maximum number of open merge requests
+
+#### Failing update run
+
+By default update run is not considered failed if limit is reached and is only recorded as warning.
+
+It is possible to mark run as failed when limit is reached by setting option `fail-on-pull-request-limit-reached` to `true`.
 
 ### MR notifications
 
