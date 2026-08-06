@@ -7,7 +7,7 @@ module Update
         # custom patch in core code always triggers warning when limit is reached
         if fail_on_limit_reached?
           return run.record_failure!(
-            error_type: "open_pull_request_limit_reached",
+            "open_pull_request_limit_reached",
             error_details: Gitlab::MergeRequest::LimitReached.new(payload.fetch("warn_description"))
           )
         end
