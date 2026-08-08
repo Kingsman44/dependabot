@@ -1,3 +1,14 @@
+## 7.2.1-alpha.1 (2026-08-08)
+
+### 🐞 Bug Fixes (1 change)
+
+- [Fix missing update-types in schema for allow configuration option](dependabot-gitlab/dependabot@a0040c252cc7bc5a8ac2f60ec194046c98eb5cd9) by @andrcuns. See merge request dependabot-gitlab/dependabot!5112
+
+### 📦 Dependency updates (2 changes)
+
+- [Bump docker from 29.6.2-dind to 29.7.0-dind](dependabot-gitlab/dependabot@5c017507813108efee41b0a7babc14145c8262e9) by @dependabot. See merge request dependabot-gitlab/dependabot!5111
+- [Bump vite from 8.1.5 to 8.2.0](dependabot-gitlab/dependabot@104795f87a6ddb704b03bb8dc3e1b8ccefdf8862) by @dependabot. See merge request dependabot-gitlab/dependabot!5108
+
 ## 7.2.0-alpha.1 (2026-08-06)
 
 ### 🚀 New features (1 change)
