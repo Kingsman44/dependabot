@@ -23,7 +23,7 @@ gem "puma", "~> 8.0"
 gem "rails", "~> 8.1.3"
 gem "rainbow", "~> 3.1"
 gem "rexml", "~> 3.4", require: false # required at runtime by some transitive dependencies
-gem "sentry-rails", "~> 6.6.2", require: false
+gem "sentry-rails", "~> 6.7.0", require: false
 gem "solid_cache", "~> 1.0"
 gem "sqlite3", "~> 2.9", require: false # sqlite adapter for ephemeral standalone mode
 gem "stackprof", "~> 0.2.28", require: false
