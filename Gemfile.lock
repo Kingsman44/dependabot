@@ -362,8 +362,8 @@ GEM
       zeitwerk (>= 2.6)
     grape-entity (1.1.0)
       activesupport (>= 3.0.0)
-    grape-swagger (2.1.4)
-      grape (>= 1.7, < 4.0)
+    grape-swagger (2.2.0)
+      grape (>= 2.1, < 5.0)
     grape-swagger-entity (0.7.1)
       grape-entity (~> 1)
       grape-swagger (~> 2)
@@ -808,7 +808,7 @@ DEPENDENCIES
   good_job (~> 4.19.2)
   grape (~> 3.3)
   grape-entity (~> 1.1)
-  grape-swagger (~> 2.1)
+  grape-swagger (~> 2.2)
   grape-swagger-entity (~> 0.7.0)
   grape-swagger-representable (~> 0.2.2)
   graphql-client (~> 0.26.0)
@@ -974,7 +974,7 @@ CHECKSUMS
   good_job (4.19.2) sha256=73f4ea0595a29d28b9d9c0bf23361cc7434542b4d286f59b803819110c26e4b0
   grape (3.3.5) sha256=2fa9f67fa019ea71a194e6c42f78ee6c1925294a275f460c11a5b7c6dbec3a30
   grape-entity (1.1.0) sha256=ab6a1004e57791834e8497d5e85a3c101b72144d8ca31462a26e6d0a380c3d89
-  grape-swagger (2.1.4) sha256=3279351bebafbca24e0331b9f7c6dbfefb262042a1f3d224ed41cf2be4aee35b
+  grape-swagger (2.2.0) sha256=e2b4a8a5d9848f4f43cc6c6f4862a4671a9767880795cff05e8dee963b3a331b
   grape-swagger-entity (0.7.1) sha256=082144811cdd14c15b9d9f0a27a4e3ff9c27c7081130d334a3de59953769b37d
   grape-swagger-representable (0.2.2) sha256=c149cc701bab7bb6f308f6c517638ab2656f8a9df1e9f9648cf586387b6a9002
   graphql (2.5.26) sha256=be3a148cc9ae52056d38f45cf9864a621a12fe138c027e324b0841dc19979576
