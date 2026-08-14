@@ -1,3 +1,17 @@
+## 7.3.0-alpha.1 (2026-08-14)
+
+### 📦 Dependency updates (9 changes)
+
+- [Bump grape-swagger from 2.1.4 to 2.2.0](dependabot-gitlab/dependabot@b0d279e3554bac4ea315f9bc17424370298620f1) by @dependabot. See merge request dependabot-gitlab/dependabot!5131
+- [Bump dependabot-omnibus from 0.390.0 to 0.391.0](dependabot-gitlab/dependabot@5eed0d936a8bc0de0f8beeffc84cbaabbc1e88bb) by @dependabot. See merge request dependabot-gitlab/dependabot!5130
+- [Bump sentry-rails from 6.6.2 to 6.7.0](dependabot-gitlab/dependabot@5a51f4c9c9338c6cb8eed2bf83f0806752377a94) by @dependabot. See merge request dependabot-gitlab/dependabot!5128
+- [Bump vite from 8.2.0 to 8.2.1](dependabot-gitlab/dependabot@ae7a7911a879b93d9bdbec78d21475c3f39d7013) by @dependabot. See merge request dependabot-gitlab/dependabot!5126
+- [Bump @gitlab/ui from 136.0.0 to 136.1.0](dependabot-gitlab/dependabot@940d00ded62fa014fc2aa4d749f866ebb42b57f3) by @dependabot. See merge request dependabot-gitlab/dependabot!5125
+- [Bump andrcuns/dependabot-proxy in /config/configs/proxy](dependabot-gitlab/dependabot@5aa8e580a81bc384b95ba207bf6ae652062239fd) by @dependabot. See merge request dependabot-gitlab/dependabot!5122
+- [Bump vue from 3.5.40 to 3.5.41](dependabot-gitlab/dependabot@b81340bcac3789dd28c3600720d69035c5a7d9d3) by @dependabot. See merge request dependabot-gitlab/dependabot!5123
+- [Update docker Docker tag to v29.7.2](dependabot-gitlab/dependabot@94907a84fc72290f3b00f7e334f07cf695a28641) by @dependabot. See merge request dependabot-gitlab/dependabot!5120
+- [Bump docker from 29.7.0-dind to 29.7.1-dind](dependabot-gitlab/dependabot@bd9f06d74ade53eddbbb525b76b504523f32806b) by @dependabot. See merge request dependabot-gitlab/dependabot!5118
+
 ## 7.2.1-alpha.1 (2026-08-08)
 
 ### 🐞 Bug Fixes (1 change)
