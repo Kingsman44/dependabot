@@ -1,6 +1,6 @@
 image:
   repository: "registry.gitlab.com/gitlab-org/cluster-integration/gitlab-agent/agentk"
-  tag: "v19.2.1"
+  tag: "v19.2.2"
 
 resources:
   requests:
