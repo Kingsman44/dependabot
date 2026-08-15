@@ -49,7 +49,7 @@ include:
 
 .with-postgres:
   services:
-    - name: postgres:18.4
+    - name: postgres:18.6
       alias: postgres
   variables:
     POSTGRES_PASSWORD: default
@@ -368,7 +368,7 @@ include:
       alias: wiremock
     - name: ${GOGS_IMAGE}
       alias: gogs
-    - name: postgres:18.4
+    - name: postgres:18.6
       alias: postgres
   variables:
     FF_NETWORK_PER_BUILD: "true"
