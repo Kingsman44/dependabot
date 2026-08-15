@@ -35,7 +35,7 @@ class Current < ActiveSupport::CurrentAttributes
     next if update_run.nil?
 
     logs = update_logs
-           .reject { |log| IGNORE_LOG_ENTRIES.any? { |entry| log[:message].include?(entry) } } # rubocop:disable Style/ArrayIntersect -- false positive
+           .reject { |log| IGNORE_LOG_ENTRIES.any? { |entry| log[:message].include?(entry) } }
            .map do |log|
              level = LogLevel.to_numeric(log[:level])
              message = log[:message]
