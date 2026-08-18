@@ -134,7 +134,7 @@ services:
       retries: 20
 
   docker:
-    image: ${DOCKER_DIND_IMAGE:-docker:29.7.1-dind}
+    image: ${DOCKER_DIND_IMAGE:-docker:29.7.2-dind}
     privileged: true
     environment:
       DOCKER_TLS_CERTDIR: "/certs"
