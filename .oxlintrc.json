@@ -30,6 +30,7 @@
     "capitalized-comments": "off",
     "promise/prefer-await-to-callbacks": "off",
     "id-length": "off",
+    "one-var": "off",
     "func-style": [
       "error",
       "declaration",
