@@ -1,3 +1,17 @@
+## 7.4.0-alpha.1 (2026-08-22)
+
+### 📦 Dependency updates (9 changes)
+
+- [Bump dependabot-omnibus from 0.391.0 to 0.392.0](dependabot-gitlab/dependabot@8cda8303601b38266220fbffa23ec80a21fa7c81) by @dependabot. See merge request dependabot-gitlab/dependabot!5153
+- [Bump the postgres group across 2 directories with 1 update](dependabot-gitlab/dependabot@fe78e488237e5aa3e1f123f63a25cd6c97c94e27) by @dependabot. See merge request dependabot-gitlab/dependabot!5150
+- [Bump andrcuns/dependabot-proxy in /config/configs/proxy](dependabot-gitlab/dependabot@7d3f9c148edf2f1a17da0a2c829e82ad918f2aed) by @dependabot. See merge request dependabot-gitlab/dependabot!5146
+- [Bump sqlite3 from 2.9.5 to 2.9.6](dependabot-gitlab/dependabot@88313f0056b94b1fa5af895fdc35b39ff49997b3) by @dependabot. See merge request dependabot-gitlab/dependabot!5145
+- [Bump andrcuns/dependabot-proxy in /config/configs/proxy](dependabot-gitlab/dependabot@84063644e29cf5f8ceb05a69fcaff55de31eea77) by @dependabot. See merge request dependabot-gitlab/dependabot!5144
+- [Bump docker from 29.7.1-dind to 29.7.2-dind](dependabot-gitlab/dependabot@bffbd1c17e1828b9885c7272ebd3029a7dc2a8ce) by @dependabot. See merge request dependabot-gitlab/dependabot!5143
+- [Bump bootsnap from 1.24.6 to 1.25.0](dependabot-gitlab/dependabot@356e57a17b0d63b76ff4178ced430c33b4e88327) by @dependabot. See merge request dependabot-gitlab/dependabot!5140
+- [Bump andrcuns/dependabot-proxy in /config/configs/proxy](dependabot-gitlab/dependabot@7c5ae2edd8fc2ab332acc70f3ee414da3518dfd7) by @dependabot. See merge request dependabot-gitlab/dependabot!5138
+- [Bump andrcuns/dependabot-proxy in /config/configs/proxy](dependabot-gitlab/dependabot@3126ecec3ce64e250ab24ea5c6d3459ccba83a85) by @dependabot. See merge request dependabot-gitlab/dependabot!5137
+
 ## 7.3.0-alpha.1 (2026-08-14)
 
 ### 📦 Dependency updates (9 changes)
