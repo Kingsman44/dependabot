@@ -64,7 +64,7 @@ group :development do
   gem "grape-swagger-representable", "~> 0.2.2"
   gem "js_from_routes", "~> 4.1"
   gem "pry-rails", "~> 0.3.11"
-  gem "ruby-lsp", "~> 0.26.10", require: false
+  gem "ruby-lsp", "~> 0.26.11", require: false
   gem "semver2", "~> 3.4", require: false
   gem "solargraph", "~> 0.60.3", require: false
   gem "solargraph-rspec", "~> 0.6.0", require: false
