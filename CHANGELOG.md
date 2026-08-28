@@ -1,3 +1,15 @@
+## 7.5.0-alpha.1 (2026-08-28)
+
+### 📦 Dependency updates (7 changes)
+
+- [Bump dependabot-omnibus from 0.392.0 to 0.393.0](dependabot-gitlab/dependabot@04d9bac41fedaf123906c89f2c870737694344fe) by @dependabot. See merge request dependabot-gitlab/dependabot!5167
+- [Bump vite from 8.2.1 to 8.2.2](dependabot-gitlab/dependabot@89b0582a4480a675a109d1f009e6d6e4fab55b40) by @dependabot. See merge request dependabot-gitlab/dependabot!5165
+- [Bump andrcuns/dependabot-proxy in /config/configs/proxy](dependabot-gitlab/dependabot@b95062d377ac037e2fd82919c0e45c5bb0a32eb9) by @dependabot. See merge request dependabot-gitlab/dependabot!5164
+- [Bump @gitlab/ui from 136.2.0 to 136.3.0](dependabot-gitlab/dependabot@eeee5cceae986762f2792fcb1a35a3ac22caf6b2) by @dependabot. See merge request dependabot-gitlab/dependabot!5161
+- [Bump andrcuns/dependabot-proxy in /config/configs/proxy](dependabot-gitlab/dependabot@443bb696e16f200d92fe93f481d4ad3535c3dc3a) by @dependabot. See merge request dependabot-gitlab/dependabot!5160
+- [Bump @gitlab/ui from 136.1.0 to 136.2.0](dependabot-gitlab/dependabot@bfadeb68dc468f0e2c5686eabec6871e4b4ab84d) by @dependabot. See merge request dependabot-gitlab/dependabot!5157
+- [Bump andrcuns/dependabot-proxy in /config/configs/proxy](dependabot-gitlab/dependabot@ccc81c8bc93fcae9b36051a62605899401ec7722) by @dependabot. See merge request dependabot-gitlab/dependabot!5154
+
 ## 7.4.0-alpha.1 (2026-08-22)
 
 ### 📦 Dependency updates (9 changes)
