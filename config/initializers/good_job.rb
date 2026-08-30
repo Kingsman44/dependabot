@@ -32,7 +32,7 @@ Rails.application.configure do
     },
     security_vulnerability_update: {
       cron: "every 12 hours",
-      class: "VulnerabilityUpdateJob",
+      class: "Vulnerabilities::DbUpdateJob",
       description: "Update local copy of GitHub Advisory Database",
       enabled_by_default: -> { CredentialsConfig.github_access_token.present? }
     },
