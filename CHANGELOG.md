@@ -1,3 +1,20 @@
+## 7.5.1-alpha.1 (2026-08-31)
+
+### ⚠️ Security updates (3 changes)
+
+- [[Security] Bump axios from 1.16.0 to 1.20.0](dependabot-gitlab/dependabot@7938f6350eb8a515cf397a7fe586a9fe3bfb77f0) by @dependabot. See merge request dependabot-gitlab/dependabot!5177
+- [[Security] Bump dompurify from 3.4.11 to 3.4.14](dependabot-gitlab/dependabot@ccd701840e5b87c7d94d61b466848b481f3329a6) by @dependabot. See merge request dependabot-gitlab/dependabot!5176
+- [[Security] Bump postcss from 8.5.22 to 8.5.26](dependabot-gitlab/dependabot@0972d9c367f02b879aea9ca0a91f20bda4f62ece) by @dependabot. See merge request dependabot-gitlab/dependabot!5175
+
+### 🐞 Bug Fixes (1 change)
+
+- [Fix incorrect vulnerability db job name in scheduler](dependabot-gitlab/dependabot@f2d716f78f744214253826927c8d327f6ceaec94) by @andrcuns. See merge request dependabot-gitlab/dependabot!5173
+
+### 📦 Dependency updates (2 changes)
+
+- [Bump @gitlab/ui from 136.3.1 to 137.0.1](dependabot-gitlab/dependabot@c1998cddbd365a5e428d658102cff9e70e1f72f5) by @dependabot. See merge request dependabot-gitlab/dependabot!5174
+- [Bump @gitlab/ui from 136.3.0 to 136.3.1](dependabot-gitlab/dependabot@c6b5a279bfb98603e7f6702c67c7ca50c26b976b) by @dependabot. See merge request dependabot-gitlab/dependabot!5170
+
 ## 7.5.0-alpha.1 (2026-08-28)
 
 ### 📦 Dependency updates (7 changes)
