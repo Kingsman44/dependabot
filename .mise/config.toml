@@ -8,14 +8,13 @@ regctl = "0.11.5"
 # Deployment pipeline related tools
 helm = "4.2.4"
 kubectl = "1.37.0"
-opentofu = "latest" # managed by template on CI
+opentofu = "1.12.4"
 
 # Pre-commit hooks
 pre-commit = { version = "4.6.2", postinstall = "mise exec pre-commit -- pre-commit install --install-hooks || true" }
 
-# graphify
-python = "latest"
-uv = "latest"
+# codegraph
+"aqua:colbymchenry/codegraph" = "1.6.0"
 
 [task_config]
 includes = [".mise/tasks/tasks.toml", ".mise/tasks"]
