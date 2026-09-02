@@ -65,7 +65,7 @@
     "tmp": "^0.2.5",
     "typescript": "^7.0.2",
     "vite-plugin-full-reload": "^1.2.0",
-    "vite-svg-loader": "^5.1.1",
+    "vite-svg-loader": "^5.1.2",
     "vitepress": "^1.6.4"
   },
   "allowScripts": {
