@@ -1,3 +1,19 @@
+## 7.6.0-alpha.1 (2026-09-04)
+
+### ⚠️ Security updates (2 changes)
+
+- [[Security] Bump qs from 6.15.2 to 6.16.0](dependabot-gitlab/dependabot@cf5d40a6e0432b18518daea2d35d0b1fe9709081) by @dependabot. See merge request dependabot-gitlab/dependabot!5193
+- [Bump the npm-development-dependencies group across 1 directory with 4 updates](dependabot-gitlab/dependabot@1c493de39eeb807cada21cf61a02a8c24f6f6577) by @dependabot. See merge request dependabot-gitlab/dependabot!5185
+
+### 📦 Dependency updates (6 changes)
+
+- [Bump dependabot-omnibus from 0.393.0 to 0.394.0](dependabot-gitlab/dependabot@5fce56849559273b17e79f64ffb7f3dcfb752051) by @dependabot. See merge request dependabot-gitlab/dependabot!5196
+- [Bump andrcuns/dependabot-proxy in /config/configs/proxy](dependabot-gitlab/dependabot@9284163f7a31cf8839c62d04b8ca916cd72df8e5) by @dependabot. See merge request dependabot-gitlab/dependabot!5194
+- [Bump vite-plugin-ruby from 5.2.2 to 5.2.3](dependabot-gitlab/dependabot@11c7ed31df518c792302a428e13f6d88cb541bb0) by @dependabot. See merge request dependabot-gitlab/dependabot!5191
+- [Bump vue-router from 5.2.0 to 5.3.0](dependabot-gitlab/dependabot@9b2ae92ad4fa862b76ce450e85628eb70265af33) by @dependabot. See merge request dependabot-gitlab/dependabot!5190
+- [Bump pagy from 43.6.1 to 43.6.2](dependabot-gitlab/dependabot@0587e2c2796722075f457f4a255b043b6393b0d1) by @dependabot. See merge request dependabot-gitlab/dependabot!5184
+- [Bump @gitlab/ui from 136.3.1 to 137.0.1](dependabot-gitlab/dependabot@c1998cddbd365a5e428d658102cff9e70e1f72f5) by @dependabot. See merge request dependabot-gitlab/dependabot!5174
+
 ## 7.5.1-alpha.1 (2026-08-31)
 
 ### ⚠️ Security updates (3 changes)
