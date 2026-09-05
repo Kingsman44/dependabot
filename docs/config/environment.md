@@ -143,3 +143,4 @@ This setting does not apply to standalone mode.
 | `SENTRY_DSN` | [Sentry DSN](https://docs.sentry.io/platforms/ruby/configuration/options/#environment-variables). | — |
 | `SETTINGS__SENTRY_TRACES_SAMPLE_RATE` | [Trace sample rate](https://docs.sentry.io/platforms/ruby/performance/#configure-the-sample-rate). | `0.0` |
 | `SETTINGS__SENTRY_IGNORED_ERRORS` | Comma-separated exception names to exclude from Sentry reporting. | — |
+| `SETTINGS__SENTRY_STRUCTURED_LOGGING_ENABLED` | Enable sending [Structured logs](https://docs.sentry.io/product/logs/) | `false` |

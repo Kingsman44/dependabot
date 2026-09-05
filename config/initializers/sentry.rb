@@ -12,6 +12,7 @@ Sentry.init do |config|
   config.skip_rake_integration = true
   config.sdk_logger = CustomLogger.logger(source: "sentry", logdev: :file)
   config.excluded_exceptions += AppConfig.sentry_ignored_errors if AppConfig.sentry_ignored_errors.any?
+  config.rails.structured_logging.enabled = AppConfig.sentry_structured_logging_enabled
 
   # Sentry performance and profiling
   config.profiles_sample_rate = AppConfig.sentry_profiles_sample_rate
