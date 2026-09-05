@@ -16,27 +16,26 @@ Standalone mode does not support service-mode features such as:
 
 ### CLI
 
-The [dbot-gitlab](https://gitlab.com/dependabot-gitlab/dbot-cli) CLI tool is the preferred way of running dependency updates in standalone mode.
+The [dbot-gitlab](https://gitlab.com/dependabot-gitlab/dbot-cli) CLI tool is default supported way of running dependency updates in standalone mode.
 It requires local or remote access to a Docker daemon and runs dependency updates within Docker containers.
 
 ### Updater image
 
 ::: warning
+This method is not recommended for production use! It operates dependency update tooling in direct way and might require inner workings understanding to adapt to specific cases.
+:::
+
+::: warning
 Direct updater-image execution does not support the [credential proxy](../features/credential-proxy.md). The update
 process can therefore access every supplied credential. Prefer the CI/CD component or `dbot-gitlab` when possible.
-:::
 
-::: warning
-This mode passes credentials via dependabot job json to underlying. Because of this, credentials will be exposed in the job logs. Make sure to
-ensure the job logs are not exposed to unauthorized users or if executed in CI/CD environment, secret values are masked.
-:::
+Due to lack of credentials proxy support, all credentials are stored in job json file in plain text and passed to underlying dependabot-core instrumentation. Because of this, credentials will be exposed in the job logs. Make sure to ensure the job logs are not exposed to unauthorized users or if executed in CI/CD environment, secret values are masked.
 
-::: warning
-Due to credentials proxy not being used, private registry authentication may not work as expected.
+Passing credentials directly is not officially supported by `dependabot-core`, private registry authentication might not work as expected!
 :::
 
 It is possible to run updates directly from an ecosystem-specific Docker image. This can be useful if orchestration by `dbot-gitlab` using Docker is not available.
-Dedicated `run.sh` script exists which is located in the `/home/dependabot/app/scripts` directory.
+Dedicated `run.sh` script exists which is located in the `/home/dependabot/app/scripts` directory. This script must be executed from within particular ecosystem updater image.
 
 Example:
 
@@ -65,12 +64,12 @@ It is possible to pass the GitLab access token through `SETTINGS__GITLAB_ACCESS_
 
 #### CI/CD job
 
-The following minimal CI/CD definition example runs an update directly from an ecosystem-specific Docker image:
+The following minimal CI/CD definition example would run dependency updater for bundler and npm ecosystems similar to how [Standalone CI/CD](https://gitlab.com/dependabot-gitlab/dependabot-standalone) component does. When using this mode, `dependabot-standalone` CI/CD component should NOT be included in the pipeline configuration.
 
 ```yaml
-.dependabot-gitlab:
+.dependency-update-job:
   image:
-    name: andrcuns/dependabot-gitlab:latest
+    name: andrcuns/dependabot-gitlab-${PACKAGE_MANAGER}:latest
     entrypoint: [""]
   variables:
     GIT_STRATEGY: none
@@ -81,17 +80,24 @@ The following minimal CI/CD definition example runs an update directly from an e
     SETTINGS__STANDALONE_CACHE_PATH: $CI_PROJECT_DIR/.dependabot/cache
   script:
     - cd /home/dependabot/app
-    - ./scripts/run.sh --project-name "$CI_PROJECT_PATH" --package-ecosystem "$PACKAGE_MANAGER" --directory "${DIRECTORY:-/}" --dependency-names "rails"
+    - ./scripts/run.sh --project-name "$CI_PROJECT_PATH" --package-ecosystem "$PACKAGE_MANAGER" --directory "${DIRECTORY:-/}"
   cache:
-    - key: dependabot
+    - key: dependabot-${PACKAGE_MANAGER}
       policy: pull-push
       paths:
         - $CI_PROJECT_DIR/.dependabot/cache
 
 bundler:
-  extends: .dependabot-gitlab
+  extends: .dependency-update-job
   rules:
     - if: $DEPENDENCY_UPDATES_DISABLED
       when: never
     - if: '$CI_PIPELINE_SOURCE =~ /schedule|api|web/ && $PACKAGE_MANAGER_SET =~ /\bbundler\b/'
+
+npm:
+  extends: .dependency-update-job
+  rules:
+    - if: $DEPENDENCY_UPDATES_DISABLED
+      when: never
+    - if: '$CI_PIPELINE_SOURCE =~ /schedule|api|web/ && $PACKAGE_MANAGER_SET =~ /(\bnpm|yarn\b)/'
 ```
