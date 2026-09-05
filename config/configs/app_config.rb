@@ -59,9 +59,7 @@ class AppConfig < ApplicationConfig
     uri = sanitize_url(super)
     return unless uri
 
-    scheme = force_ssl ? "https" : uri.scheme
-    port = uri.port == uri.default_port ? "" : ":#{uri.port}"
-    "#{scheme}://#{uri.host}#{port}"
+    "#{force_ssl ? 'https' : uri.scheme}://#{uri.authority}"
   end
 
   # Enable metrics

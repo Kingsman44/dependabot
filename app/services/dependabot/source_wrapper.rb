@@ -17,7 +17,7 @@ module Dependabot
     def call
       Dependabot::Source.new(
         provider: "gitlab",
-        hostname: gitlab_uri.host,
+        hostname: gitlab_uri.authority,
         api_endpoint: "#{AppConfig.gitlab_url}/api/v4",
         repo: repo,
         branch: branch,

@@ -23,7 +23,7 @@ RSpec.describe Dependabot::Files::Fetcher do
   let(:git_source) do
     {
       "type" => "git_source",
-      "host" => URI(AppConfig.gitlab_url).host,
+      "host" => URI(AppConfig.gitlab_url).authority,
       "username" => "x-access-token",
       "password" => "token"
     }
@@ -40,7 +40,7 @@ RSpec.describe Dependabot::Files::Fetcher do
   def source(directory: nil, directories: nil)
     Dependabot::Source.new(
       provider: "gitlab",
-      hostname: URI(AppConfig.gitlab_url).host,
+      hostname: URI(AppConfig.gitlab_url).authority,
       api_endpoint: "#{AppConfig.gitlab_url}/api/v4",
       repo: project_name,
       branch: nil,
