@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# rubocop:disable Rails/RakeEnvironment
+# rubocop:disable-next Rails/RakeEnvironment
 namespace :ci do
   desc "Merge coverage report from multiple files"
   task :merge_coverage do
@@ -9,4 +9,3 @@ namespace :ci do
     SimpleCov.collate Dir["reports/coverage/*/.resultset.json"]
   end
 end
-# rubocop:enable Rails/RakeEnvironment
