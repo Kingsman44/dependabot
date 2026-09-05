@@ -28,6 +28,7 @@ class AppConfig < ApplicationConfig
               sentry_traces_sample_rate: 0.0,
               sentry_profiles_sample_rate: 0.0,
               sentry_ignored_errors: nil,
+              sentry_structured_logging_enabled: false,
               # authentication
               anonymous_access: true,
               # force ssl
