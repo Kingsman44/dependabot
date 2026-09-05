@@ -22,7 +22,7 @@ It requires local or remote access to a Docker daemon and runs dependency update
 ### Updater image
 
 ::: warning
-This method is not recommended for production use! It operates dependency update tooling in direct way and might require inner workings understanding to adapt to specific usecases.
+This method is not recommended for production use! It operates dependency update tooling in direct way and might require inner workings understanding to adapt to specific cases.
 :::
 
 ::: warning
