@@ -56,7 +56,7 @@ variables:
   LICENSE_MANAGEMENT_DISABLED: "true"
   CONTAINER_SCANNING_DISABLED: "true"
   # Misc
-  DOCKER_VERSION: "29.7"
+  DOCKER_VERSION: "29.8"
   PLAYWRIGHT_BROWSERS_PATH: $CI_PROJECT_DIR/.local-browsers
   ARCH: amd64
   # Runner flags
