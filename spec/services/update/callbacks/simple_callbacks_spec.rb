@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# rubocop:disable RSpec/DescribeClass
+# rubocop:disable-next RSpec/DescribeClass
 describe "updater persistence callbacks", :integration do
   let(:run) { create(:update_run, :running, job: create(:update_job)) }
 
@@ -159,4 +159,3 @@ describe "updater persistence callbacks", :integration do
     end
   end
 end
-# rubocop:enable RSpec/DescribeClass

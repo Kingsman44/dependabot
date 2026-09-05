@@ -8,7 +8,7 @@ module Dependabot
   module Schema
     # Generates several closely-related updater schemas from upstream Dependabot sources.
     # :reek:TooManyMethods
-    # rubocop:disable Metrics/ClassLength
+    # rubocop:disable-next Metrics/ClassLength
     class Updater < ApplicationService
       CALLBACK_METHODS = {
         "close_pull_request" => "close_pull_request",
@@ -252,6 +252,5 @@ module Dependabot
         path.write("#{JSON.pretty_generate(schema)}\n")
       end
     end
-    # rubocop:enable Metrics/ClassLength
   end
 end
