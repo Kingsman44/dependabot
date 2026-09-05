@@ -11,7 +11,7 @@ require_relative "../task_helpers/standalone_release_helper"
 require_relative "../task_helpers/cli_release_helper"
 require_relative "../task_helpers/changelog_helper"
 
-# rubocop:disable Rails/RakeEnvironment
+# rubocop:disable-next Rails/RakeEnvironment
 namespace :release do
   desc "Create new release tag"
   task(:app, %i[version dry_run]) do |_task, args|
@@ -67,4 +67,3 @@ namespace :release do
     puts "Automated version bump enabled and no breaking changes detected. Updating version!"
   end
 end
-# rubocop:enable Rails/RakeEnvironment
