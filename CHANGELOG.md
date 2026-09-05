@@ -1,3 +1,23 @@
+## 7.7.0-alpha.1 (2026-09-05)
+
+### 🚀 New features (1 change)
+
+- [Add option to enable sending structured logs to Sentry](dependabot-gitlab/dependabot@142f98bb20ced35e4c1689ecd07b000c262c6315) by @andrcuns. See merge request dependabot-gitlab/dependabot!5195
+
+### 🐞 Bug Fixes (1 change)
+
+- [Respect configured port for configured gitlab endpoint](dependabot-gitlab/dependabot@5e713fd3084de8de6380b178c7c7e5b087b30945) by @andrcuns. See merge request dependabot-gitlab/dependabot!5200
+
+### 📦 Dependency updates (3 changes)
+
+- [Bump docker from 29.7.2-dind to 29.8.0-dind](dependabot-gitlab/dependabot@ba9018e3720cbde9ebef15de35e4e86e39ff75a8) by @dependabot. See merge request dependabot-gitlab/dependabot!5199
+- [Bump parallel from 1.28.0 to 2.1.0](dependabot-gitlab/dependabot@a4d32f30fe6a35e7551195a3cd43c6b223eb4e8d) by @dependabot. See merge request dependabot-gitlab/dependabot!5198
+- [Bump sentry-rails from 6.7.0 to 7.0.0](dependabot-gitlab/dependabot@7929bc7eead00bae115d50021a32c235b5855fa5) by @dependabot. See merge request dependabot-gitlab/dependabot!5195
+
+### 📄 Documentation updates (1 change)
+
+- [Update documentation for running standalone updates directly from updater image](dependabot-gitlab/dependabot@f5d9d6df56f72caa5bd2168af525b92062050a20) by @andrcuns. See merge request dependabot-gitlab/dependabot!5201
+
 ## 7.6.0-alpha.1 (2026-09-04)
 
 ### ⚠️ Security updates (2 changes)
