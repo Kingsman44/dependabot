@@ -80,7 +80,7 @@ The following minimal CI/CD definition example would run dependency updater for 
     SETTINGS__STANDALONE_CACHE_PATH: $CI_PROJECT_DIR/.dependabot/cache
   script:
     - cd /home/dependabot/app
-    - ./scripts/run.sh --project-name "$CI_PROJECT_PATH" --package-ecosystem "$PACKAGE_MANAGER" --directory "${DIRECTORY:-/}" --dependency-names "rails"
+    - ./scripts/run.sh --project-name "$CI_PROJECT_PATH" --package-ecosystem "$PACKAGE_MANAGER" --directory "${DIRECTORY:-/}"
   cache:
     - key: dependabot-${PACKAGE_MANAGER}
       policy: pull-push
