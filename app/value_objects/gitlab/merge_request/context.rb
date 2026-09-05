@@ -51,7 +51,7 @@ module Gitlab
       def source
         @source ||= Dependabot::Source.new(
           provider: "gitlab",
-          hostname: AppConfig.gitlab_url.host,
+          hostname: AppConfig.gitlab_url.authority,
           api_endpoint: "#{AppConfig.gitlab_url}/api/v4",
           repo: project.name,
           directories: change.changed_directories,
