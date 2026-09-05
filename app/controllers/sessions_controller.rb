@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# rubocop:disable Rails/I18nLocaleTexts
+# rubocop:disable-next Rails/I18nLocaleTexts
 class SessionsController < ApplicationController
   allow_unauthenticated_access only: %i[new create]
 
@@ -38,4 +38,3 @@ class SessionsController < ApplicationController
     nil
   end
 end
-# rubocop:enable Rails/I18nLocaleTexts
