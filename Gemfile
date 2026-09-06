@@ -66,6 +66,6 @@ group :development do
   gem "pry-rails", "~> 0.3.11"
   gem "ruby-lsp", "~> 0.26.11", require: false
   gem "semver2", "~> 3.4", require: false
-  gem "solargraph", "~> 0.60.3", require: false
+  gem "solargraph", "~> 0.60.4", require: false
   gem "solargraph-rspec", "~> 0.6.0", require: false
 end
