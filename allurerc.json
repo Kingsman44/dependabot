@@ -1,6 +1,5 @@
 {
   "name": "E2E test report",
-  "output": "./allure-report",
   "plugins": {
     "awesome": {}
   }

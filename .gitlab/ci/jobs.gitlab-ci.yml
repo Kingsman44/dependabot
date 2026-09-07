@@ -407,8 +407,7 @@ include:
     - *browser_cache
   artifacts:
     paths:
-      - tmp/allure-report
-      - tmp/history.jsonl
+      - tmp/allure-results
     reports:
       junit: tmp/playwright.xml
     expire_in: 1 day
