@@ -400,8 +400,6 @@ include:
     - "mise run -o keep-order ci:add-mock-certs $GITLAB_SSL_CERT_FILE ::: ci:install-chrome"
     - export NODE_EXTRA_CA_CERTS=$GITLAB_SSL_CERT_FILE
     - npm run e2e:test
-  after_script:
-    - mise exec -c "npm run ci:e2e-report"
   cache:
     - *tools_cache
     - *gem_cache
