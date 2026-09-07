@@ -75,7 +75,7 @@ include:
   - local: .gitlab/ci/*.gitlab-ci.yml
   - component: gitlab.com/allure-team/allure-report-publisher/template@feat-initial-implementation
     inputs:
-      results_dir: "allure-results"
+      results_dir: "tmp/allure-results"
       job_name: "publish-allure-test-report"
       job_stage: "report"
 
