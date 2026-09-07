@@ -265,6 +265,7 @@ publish-coverage:
 
 publish-allure-test-report:
   needs: [playwright e2e-test]
+  before_script: []
   rules:
     - !reference [.rules:e2e-test, rules]
 
