@@ -264,9 +264,9 @@ publish-coverage:
     - rspec system-test
 
 publish-allure-test-report:
-  extends:
-    - .rules:e2e-test
   needs: [playwright e2e-test]
+  rules:
+    - !reference [.rules:e2e-test, rules]
 
 # ======================================================================================================================
 # Release Stage
