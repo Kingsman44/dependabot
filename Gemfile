@@ -38,7 +38,7 @@ group :test do
   gem "debug", "~> 1.11", require: false
   gem "factory_bot_rails", "~> 6.5"
   gem "faker", "~> 3.8"
-  gem "git", "~> 5.1", require: false
+  gem "git", "~> 5.2", require: false
   gem "httparty", "~> 0.24.2"
   gem "mustache", "~> 1.1", require: false
   gem "octokit", "~> 10.0", require: false
@@ -66,6 +66,6 @@ group :development do
   gem "pry-rails", "~> 0.3.11"
   gem "ruby-lsp", "~> 0.26.11", require: false
   gem "semver2", "~> 3.4", require: false
-  gem "solargraph", "~> 0.60.3", require: false
+  gem "solargraph", "~> 0.60.4", require: false
   gem "solargraph-rspec", "~> 0.6.0", require: false
 end
