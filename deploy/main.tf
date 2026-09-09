@@ -157,15 +157,16 @@ resource "helm_release" "dependabot" {
     }),
     yamlencode({
       env = {
-        dependabotUrl            = "https://${var.dependabot_host}"
-        commandsPrefix           = "@dependabot"
-        updateRetry              = false
-        logColor                 = false
-        logLevel                 = var.log_level
-        expireRunData            = 604800
-        sentryTracesSampleRate   = "1.0"
-        sentryProfilesSampleRate = "1.0"
-        sentryIgnoredErrors      = ["Dependabot::PrivateSourceAuthenticationFailure"]
+        dependabotUrl                  = "https://${var.dependabot_host}"
+        commandsPrefix                 = "@dependabot"
+        updateRetry                    = false
+        logColor                       = false
+        logLevel                       = var.log_level
+        expireRunData                  = 604800
+        sentryTracesSampleRate         = "1.0"
+        sentryProfilesSampleRate       = "1.0"
+        sentryIgnoredErrors            = ["Dependabot::PrivateSourceAuthenticationFailure"]
+        sentryStructuredLoggingEnabled = true
       }
     }),
     yamlencode({
