@@ -1,3 +1,19 @@
+## 7.8.0-alpha.1 (2026-09-10)
+
+### ⚠️ Security updates (1 change)
+
+- [Bump the ruby-development-dependencies group across 1 directory with 2 updates](dependabot-gitlab/dependabot@299c5afb1b853cbac7f317784517fccb51d28368) by @dependabot. See merge request dependabot-gitlab/dependabot!5211
+
+### 📦 Dependency updates (7 changes)
+
+- [Bump dependabot-omnibus from 0.394.0 to 0.395.0](dependabot-gitlab/dependabot@f545a8b2cbe2c46c86c8a1d023f4dbb993eadfe2) by @dependabot. See merge request dependabot-gitlab/dependabot!5219
+- [Bump @gitlab/ui from 137.0.3 to 137.1.0](dependabot-gitlab/dependabot@336e8be9ac9b68f2d0cd220532304e85976f3130) by @dependabot. See merge request dependabot-gitlab/dependabot!5216
+- [Bump vue-router from 5.3.0 to 5.3.1](dependabot-gitlab/dependabot@de4ac10813d873a42f7a756e4bfc24c8dee96fb5) by @dependabot. See merge request dependabot-gitlab/dependabot!5215
+- [Bump @gitlab/ui from 137.0.2 to 137.0.3](dependabot-gitlab/dependabot@6163117f1ec1639868f01c3dbb60b6d1921c0cc6) by @dependabot. See merge request dependabot-gitlab/dependabot!5213
+- [Bump andrcuns/dependabot-proxy in /config/configs/proxy](dependabot-gitlab/dependabot@e8de8a29a02b22b08c141b5f135b5cd07932f967) by @dependabot. See merge request dependabot-gitlab/dependabot!5206
+- [Update docker Docker tag to v29.8.0](dependabot-gitlab/dependabot@514cc41af7fd26ef93582bc02f29d850e9c71882) by @dependabot. See merge request dependabot-gitlab/dependabot!5204
+- [Bump @gitlab/ui from 137.0.1 to 137.0.2](dependabot-gitlab/dependabot@401afe86bb7ac812e4b912124f4d7ccbf5e40230) by @dependabot. See merge request dependabot-gitlab/dependabot!5202
+
 ## 7.7.0-alpha.1 (2026-09-05)
 
 ### 🚀 New features (1 change)
