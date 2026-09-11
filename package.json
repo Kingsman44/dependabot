@@ -52,7 +52,7 @@
     "allure-playwright": "^3.12.0",
     "allure-report-publisher": "^5.6.0",
     "concurrently": "^10.0.5",
-    "cspell": "^10.2.1",
+    "cspell": "^10.2.2",
     "docker-compose": "^1.4.2",
     "globals": "^17.12.0",
     "handlebars": "^4.7.9",
