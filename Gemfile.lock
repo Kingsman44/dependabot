@@ -494,7 +494,7 @@ GEM
       json
       uri
       yaml
-    parallel (2.1.0)
+    parallel (2.2.0)
     parlour (9.1.2)
       commander (~> 5.0)
       parser
@@ -821,7 +821,7 @@ DEPENDENCIES
   mustache (~> 1.1)
   octokit (~> 10.0)
   pagy (~> 43.6)
-  parallel (~> 2.1)
+  parallel (~> 2.2)
   pg (~> 1.6)
   pry-byebug (~> 3.12)
   pry-rails (~> 0.3.11)
@@ -1036,7 +1036,7 @@ CHECKSUMS
   opentelemetry-metrics-api (0.7.0) sha256=ac00aed7f4e817c855a48561ad620705b420fa3fe4c3ae6bd899b79c606191bb
   ostruct (0.6.3) sha256=95a2ed4a4bd1d190784e666b47b2d3f078e4a9efda2fccf18f84ddc6538ed912
   pagy (43.6.2) sha256=b1d461b6bb43ce410ed2b9f09ce2a90430fa804265d167207a30337ea45c1dd3
-  parallel (2.1.0) sha256=b35258865c2e31134c5ecb708beaaf6772adf9d5efae28e93e99260877b09356
+  parallel (2.2.0) sha256=e1059c5fd7b649558a0aec38a769f06a42942bdb40503d005a59c352fe011cd8
   parlour (9.1.2) sha256=446ce24243e125f0e8c4f9b5722c3b86063d42d8b106c847a7d73a8cc693c382
   parseconfig (1.1.2) sha256=e52247d15070fb47f9e58f44f7888d1e7f65775274cd60f9ab4b7acd7943b291
   parser (3.3.12.0) sha256=21a6d7f755d5a24dfbdc6e6b772e4e879a52e7631a88bc5a3a134606052c9828
