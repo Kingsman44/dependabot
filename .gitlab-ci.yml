@@ -73,11 +73,12 @@ variables:
 
 include:
   - local: .gitlab/ci/*.gitlab-ci.yml
-  - component: gitlab.com/allure-team/allure-report-publisher/template@v0.0.1
+  - component: gitlab.com/allure-team/allure-report-publisher/template@feature-allure-generate-command
     inputs:
       results_dir: "tmp/allure-results"
       job_name: "publish-allure-test-report"
       job_stage: "report"
+      gitlab_token: ${GITLAB_ACCESS_TOKEN_ALLURE_REPORT}
 
 # ======================================================================================================================
 # Pre Stage
