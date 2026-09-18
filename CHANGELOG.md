@@ -1,3 +1,29 @@
+## 7.9.0-alpha.1 (2026-09-18)
+
+### ⚠️ Security updates (4 changes)
+
+- [Bump the ruby-development-dependencies group across 1 directory with 2 updates](dependabot-gitlab/dependabot@ac72209ba7e512a47ed7abc1533aa2965ed5cea6) by @dependabot. See merge request dependabot-gitlab/dependabot!5231
+- [[Security] Bump form-data from 2.5.5 to 2.5.6](dependabot-gitlab/dependabot@59739090b62f80cdd08614a048554c1cb78b5677) by @dependabot. See merge request dependabot-gitlab/dependabot!5224
+- [[Security] Bump fast-uri from 3.1.2 to 3.1.7](dependabot-gitlab/dependabot@acd6eb4782673c63b35d10732859c7235c65cf31) by @dependabot. See merge request dependabot-gitlab/dependabot!5223
+- [[Security] Bump brace-expansion](dependabot-gitlab/dependabot@28380da97a7cf9fd6268b09ab27929bb2391823a) by @dependabot. See merge request dependabot-gitlab/dependabot!5222
+
+### 📦 Dependency updates (14 changes)
+
+- [Bump dependabot-omnibus from 0.395.0 to 0.396.0](dependabot-gitlab/dependabot@dc7f28fdc203b8bccebfa3380ebb363036933196) by @dependabot. See merge request dependabot-gitlab/dependabot!5251
+- [Bump @gitlab/ui from 137.2.0 to 137.2.1](dependabot-gitlab/dependabot@fad420e31edcc6b49fab9a35f143579130954710) by @dependabot. See merge request dependabot-gitlab/dependabot!5247
+- [Bump andrcuns/dependabot-proxy in /config/configs/proxy](dependabot-gitlab/dependabot@5ee988117451f54d99f618df775538ebf9f5f699) by @dependabot. See merge request dependabot-gitlab/dependabot!5245
+- [Update docker Docker tag to v29.8.1](dependabot-gitlab/dependabot@39012453db4d5ef039deed816a95a98d1957bc33) by @dependabot. See merge request dependabot-gitlab/dependabot!5244
+- [Bump @gitlab/ui from 137.1.2 to 137.2.0](dependabot-gitlab/dependabot@dd3119d9dcec20647cc59699862a50cad8064c35) by @dependabot. See merge request dependabot-gitlab/dependabot!5243
+- [Bump andrcuns/dependabot-proxy in /config/configs/proxy](dependabot-gitlab/dependabot@26da1a80257c639960d5a6139fc052d53d35dd64) by @dependabot. See merge request dependabot-gitlab/dependabot!5241
+- [Bump docker from 29.8.0-dind to 29.8.1-dind](dependabot-gitlab/dependabot@daae7eb1a0fa213fffa4311ae6b92a51b5a104c7) by @dependabot. See merge request dependabot-gitlab/dependabot!5240
+- [Bump @gitlab/ui from 137.1.1 to 137.1.2](dependabot-gitlab/dependabot@ff444f167e79425bd35a295a81d316355b1ea4d9) by @dependabot. See merge request dependabot-gitlab/dependabot!5236
+- [Bump parallel from 2.1.0 to 2.2.0](dependabot-gitlab/dependabot@1e6d6b23d07391f72412cfc15dfb1aef8441fe22) by @dependabot. See merge request dependabot-gitlab/dependabot!5234
+- [Bump andrcuns/dependabot-proxy in /config/configs/proxy](dependabot-gitlab/dependabot@ac0ccbc94f04d5468179bf3dcaa81e5bdf79b66f) by @dependabot. See merge request dependabot-gitlab/dependabot!5233
+- [Bump bootsnap from 1.25.0 to 1.26.0](dependabot-gitlab/dependabot@080c4ab5cb7af00fa7758f60525667f39d5c9a93) by @dependabot. See merge request dependabot-gitlab/dependabot!5232
+- [Bump andrcuns/dependabot-proxy in /config/configs/proxy](dependabot-gitlab/dependabot@f777d3a29dcabc968fbba94416504abe894b5d75) by @dependabot. See merge request dependabot-gitlab/dependabot!5227
+- [Bump grape from 3.3.5 to 4.0.0](dependabot-gitlab/dependabot@286e0d40b51a6dd72763ec0ba80807627398f64e) by @dependabot. See merge request dependabot-gitlab/dependabot!5226
+- [Bump @gitlab/ui from 137.1.0 to 137.1.1](dependabot-gitlab/dependabot@9909e4b928a8cacff177a08969ea8e3db7437ab0) by @dependabot. See merge request dependabot-gitlab/dependabot!5221
+
 ## 7.8.0-alpha.1 (2026-09-10)
 
 ### ⚠️ Security updates (1 change)
