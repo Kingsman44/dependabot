@@ -120,7 +120,8 @@ resource "helm_release" "dependabot" {
 
   namespace = local.namespace
 
-  timeout = 300
+  timeout     = 300
+  max_history = 50
 
   values = [
     yamlencode({
