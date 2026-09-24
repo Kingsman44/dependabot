@@ -18,8 +18,8 @@ update-options:
       - changelog: security
     trailers-development: []
   cooldown:
-    semver-patch-days: 7
-    semver-minor-days: 7
+    semver-patch-days: 5
+    semver-minor-days: 5
     # gitlab container registry fails when trying to fetch image publish date for cooldown
     # disable cooldown option for docker images hosted in gitlab container registry
     exclude:
@@ -54,6 +54,8 @@ updates:
       - dependency-name: andrcuns/dependabot-gitlab
   - package-ecosystem: docker
     directory: /config/configs/proxy
+    schedule:
+      interval: weekly
   - package-ecosystem: docker
     directory: /deploy/agent
     schedule:
