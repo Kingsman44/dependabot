@@ -1,3 +1,21 @@
+## 7.10.0-alpha.1 (2026-09-25)
+
+### 📦 Dependency updates (13 changes)
+
+- [Bump dependabot-omnibus from 0.396.0 to 0.397.0](dependabot-gitlab/dependabot@2bf07cbe3bc4befc97f6fdc6ac0724947c8a5f9d) by @dependabot. See merge request dependabot-gitlab/dependabot!5277
+- [Bump vue from 3.5.42 to 3.5.43](dependabot-gitlab/dependabot@1195a7e0fbe335375d5de3b22277f4371f30227b) by @dependabot. See merge request dependabot-gitlab/dependabot!5274
+- [Bump @gitlab/ui from 137.2.3 to 137.2.4](dependabot-gitlab/dependabot@b341b74a5fbb27c850d7a0aeb4140216a4342280) by @dependabot. See merge request dependabot-gitlab/dependabot!5273
+- [Bump vite-plugin-ruby from 5.2.3 to 5.2.4](dependabot-gitlab/dependabot@446f2e6c5155254ac9222084557a5c6bf09e4148) by @dependabot. See merge request dependabot-gitlab/dependabot!5272
+- [Bump @gitlab/ui from 137.2.2 to 137.2.3](dependabot-gitlab/dependabot@a26723590b4bf5d97d86b13baa99556939631077) by @dependabot. See merge request dependabot-gitlab/dependabot!5270
+- [Bump andrcuns/dependabot-proxy in /config/configs/proxy](dependabot-gitlab/dependabot@f7d08517f6a165c263f065ac1b51e3b314e5337a) by @dependabot. See merge request dependabot-gitlab/dependabot!5268
+- [Bump grape from 4.0.0 to 4.0.1](dependabot-gitlab/dependabot@448c87fbcab2dbad1f774a69d98c0b30b36be0e3) by @dependabot. See merge request dependabot-gitlab/dependabot!5267
+- [Bump @vitejs/plugin-vue from 6.0.8 to 6.0.9](dependabot-gitlab/dependabot@9373c3a169826317b5423bb2b9492585569da1ba) by @dependabot. See merge request dependabot-gitlab/dependabot!5263
+- [Bump tzinfo-data from 1.2026.3 to 1.2026.4](dependabot-gitlab/dependabot@103f2c1fb3e16bf05694a5d028a9a24b7077c031) by @dependabot. See merge request dependabot-gitlab/dependabot!5259
+- [Bump andrcuns/dependabot-proxy in /config/configs/proxy](dependabot-gitlab/dependabot@3377fb0c9d8fc5e0552be12bc2c7087507e13bfa) by @dependabot. See merge request dependabot-gitlab/dependabot!5257
+- [Update dependency jemalloc/jemalloc to v5.4.0](dependabot-gitlab/dependabot@ff36ce95ab1b6e8f1b5fc1811630ae3d7d42c839) by @dependabot. See merge request dependabot-gitlab/dependabot!5255
+- [Bump @gitlab/ui from 137.2.1 to 137.2.2](dependabot-gitlab/dependabot@dc6715ebd33f390a89f3bdcd487b4e65c550536f) by @dependabot. See merge request dependabot-gitlab/dependabot!5254
+- [Bump vite from 8.2.2 to 8.3.0](dependabot-gitlab/dependabot@1150d2f7475e12fcf7641a0bcb1e3859e13108ef) by @dependabot. See merge request dependabot-gitlab/dependabot!5253
+
 ## 7.9.0-alpha.1 (2026-09-18)
 
 ### ⚠️ Security updates (4 changes)
