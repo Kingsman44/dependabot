@@ -73,7 +73,7 @@ variables:
 
 include:
   - local: .gitlab/ci/*.gitlab-ci.yml
-  - component: gitlab.com/allure-team/allure-report-publisher/template@feature-allure-generate-command
+  - component: gitlab.com/allure-team/allure-report-publisher/template@0
     inputs:
       results_dir: "tmp/allure-results"
       job_name: "publish-allure-test-report"
