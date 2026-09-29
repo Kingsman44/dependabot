@@ -4,7 +4,7 @@ import { writeFileSync } from "fs";
 import path from "path";
 
 import * as playwright from "@playwright/test";
-import simpleGit from "simple-git";
+import { simpleGit } from "simple-git";
 import tmp from "tmp";
 
 import { expectResponseOk } from "../util";
