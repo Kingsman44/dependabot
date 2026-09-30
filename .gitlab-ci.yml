@@ -78,7 +78,6 @@ include:
       results_dir: tmp/allure-results
       job_name: publish-allure-test-report
       job_stage: report
-      config: allurerc.mjs
       gitlab_token: ${GITLAB_ACCESS_TOKEN_ALLURE_REPORT}
 
 # ======================================================================================================================

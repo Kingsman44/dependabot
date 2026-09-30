@@ -6,7 +6,7 @@
   "ignorePatterns": [
     "app/frontend/api/**/*",
     ".mise/**/*",
-    "allurerc.mjs",
+    "allurerc.js",
     "*.json",
     "*.md",
     "*.html",

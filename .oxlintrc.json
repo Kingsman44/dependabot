@@ -19,7 +19,7 @@
     "reports/**",
     ".mise/**/*",
     "public/**",
-    "allurerc.mjs"
+    "allurerc.js"
   ],
   "rules": {
     "sort-keys": "off",
