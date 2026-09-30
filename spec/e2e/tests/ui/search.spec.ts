@@ -1,4 +1,4 @@
-import { test as base, expect } from "@playwright/test";
+import { test as base, expect } from "@support/test";
 import { Wiremock } from "@support/mocks/wiremock";
 import { SignInPage } from "@pages/signIn";
 import { ProjectsPage } from "@pages/projects";
