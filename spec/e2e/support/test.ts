@@ -1,9 +1,14 @@
-import { test } from "@playwright/test";
+import { test as base } from "@playwright/test";
 import { label } from "allure-js-commons";
 
-test.beforeEach(async () => {
-  await label("testType", "e2e");
+export const test = base.extend<{ allureLabels: void }>({
+  allureLabels: [
+    // eslint-disable-next-line no-empty-pattern
+    async ({}, use) => {
+      await label("testType", "e2e");
+      await use();
+    },
+    { auto: true }
+  ]
 });
-
-export { test };
 export { expect } from "@playwright/test";
