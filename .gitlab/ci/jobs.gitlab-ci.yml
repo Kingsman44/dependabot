@@ -154,6 +154,7 @@ include:
     paths:
       - reports/coverage
       - log/
+      - tmp/allure-results
     expire_in: 1 day
     when: always
 
