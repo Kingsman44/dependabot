@@ -28,7 +28,16 @@ rescue ActiveRecord::PendingMigrationError => e
   abort e.to_s.strip
 end
 
+AllureRspec.configure do |config|
+  config.results_directory = "tmp/allure-results"
+  config.clean_results_directory = true
+end
+
+ci = ENV["CI"] == "true"
+
 RSpec.configure do |config|
+  config.formatter = AllureRspecFormatter if ci
+
   config.include Anyway::Testing::Helpers
   config.include FactoryBot::Syntax::Methods
   config.include ActiveSupport::Testing::TimeHelpers
@@ -49,6 +58,20 @@ RSpec.configure do |config|
   config.order = :random
   config.threadsafe = false
   config.example_status_persistence_file_path = "tmp/rspec_examples.txt"
+
+  if ci
+    config.before do |example|
+      label = if example.metadata[:standalone]
+                "unit (standalone)"
+              elsif example.metadata[:system]
+                "system"
+              else
+                "unit"
+              end
+
+      Allure.label(testType: label)
+    end
+  end
 
   config.around do |example|
     env = {
