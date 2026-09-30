@@ -1,4 +1,4 @@
-import { test as setup } from "@playwright/test";
+import { test as setup } from "@support/test";
 import { Wiremock } from "@support/mocks/wiremock";
 
 setup("reset mock stubs", async () => {

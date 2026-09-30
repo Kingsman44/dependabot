@@ -1,5 +1,5 @@
 /* eslint-disable no-empty-pattern */
-import { test as base } from "@playwright/test";
+import { test as base } from "@support/test";
 import { SignInPage } from "@pages/signIn";
 import { ProjectsPage } from "@pages/projects";
 import { Wiremock } from "@support/mocks/wiremock";
