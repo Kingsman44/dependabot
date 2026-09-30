@@ -66,10 +66,10 @@ RSpec.configure do |config|
               elsif example.metadata[:system]
                 "system"
               else
-                "unit"
+                "unit (service)"
               end
 
-      Allure.label(testType: label)
+      Allure.label("testType", label)
     end
   end
 
