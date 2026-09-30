@@ -1,4 +1,5 @@
-import * as playwright from "@playwright/test";
+import type { APIRequestContext } from "@playwright/test";
+import { test as base, expect } from "@support/test";
 import { SignInPage } from "@pages/signIn";
 import { ProjectPage } from "@pages/project";
 import type { User } from "@support/types/user";
@@ -7,9 +8,6 @@ import { ProjectFabricator } from "@support/fabricators/projectFabricator";
 import { mocks } from "@support/mocks/mocks";
 import randomstring from "randomstring";
 import * as allure from "allure-js-commons";
-
-const { expect, test: base } = playwright;
-type APIRequestContext = playwright.APIRequestContext;
 
 interface JobSetup {
   withGitRepo: boolean;
