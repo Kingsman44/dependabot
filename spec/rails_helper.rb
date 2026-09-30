@@ -28,7 +28,16 @@ rescue ActiveRecord::PendingMigrationError => e
   abort e.to_s.strip
 end
 
+AllureRspec.configure do |config|
+  config.results_directory = "tmp/allure-results"
+  config.clean_results_directory = true
+end
+
+ci = ENV["CI"] == "true"
+
 RSpec.configure do |config|
+  config.formatter = AllureRspecFormatter if ci
+
   config.include Anyway::Testing::Helpers
   config.include FactoryBot::Syntax::Methods
   config.include ActiveSupport::Testing::TimeHelpers
@@ -67,6 +76,19 @@ RSpec.configure do |config|
     standalone_spec = example.metadata[:standalone]
 
     Current.reset
+
+    if ci
+      label = if example.metadata[:standalone]
+                "unit (standalone)"
+              elsif example.metadata[:system]
+                "system"
+              else
+                "unit (service)"
+              end
+      Allure.label("testType", label)
+      # hide skipped tests from report
+      Allure.label("hidden", "true") if (!standalone_mode && standalone_spec) || (standalone_mode && !standalone_spec)
+    end
 
     with_env(env) do
       if (!standalone_mode && standalone_spec) || (standalone_mode && !standalone_spec)
