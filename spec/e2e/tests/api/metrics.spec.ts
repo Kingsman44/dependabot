@@ -1,5 +1,5 @@
 /* eslint-disable no-empty-pattern */
-import { test as base, expect } from "@playwright/test";
+import { test as base, expect } from "@support/test";
 import { Wiremock } from "@support/mocks/wiremock";
 import type { User } from "@support/types/user";
 import { UserFabricator } from "@support/fabricators/userFabricator";

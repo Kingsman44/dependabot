@@ -73,6 +73,13 @@ variables:
 
 include:
   - local: .gitlab/ci/*.gitlab-ci.yml
+  - component: gitlab.com/allure-team/allure-report-publisher/template@0
+    inputs:
+      results_dir: tmp/allure-results
+      job_name: publish-allure-test-report
+      job_stage: report
+      config: allurerc.mjs
+      gitlab_token: ${GITLAB_ACCESS_TOKEN_ALLURE_REPORT}
 
 # ======================================================================================================================
 # Pre Stage
@@ -257,6 +264,21 @@ publish-coverage:
     - rspec unit-test-standalone
     - rspec unit-test-service
     - rspec system-test
+
+publish-allure-test-report:
+  needs:
+    - job: rspec unit-test-standalone
+      optional: true
+    - job: rspec unit-test-service
+      optional: true
+    - job: rspec system-test
+      optional: true
+    - job: playwright e2e-test
+      optional: true
+  before_script: []
+  rules:
+    - !reference [.rules:main, rules]
+    - !reference [.rules:e2e-test, rules]
 
 # ======================================================================================================================
 # Release Stage
