@@ -266,9 +266,18 @@ publish-coverage:
     - rspec system-test
 
 publish-allure-test-report:
-  needs: [playwright e2e-test]
+  needs:
+    - job: rspec unit-test-standalone
+      optional: true
+    - job: rspec unit-test-service
+      optional: true
+    - job: rspec system-test
+      optional: true
+    - job: playwright e2e-test
+      optional: true
   before_script: []
   rules:
+    - !reference [.rules:main, rules]
     - !reference [.rules:e2e-test, rules]
 
 # ======================================================================================================================
