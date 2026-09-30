@@ -1,7 +1,7 @@
 import { test } from "@playwright/test";
 import { label } from "allure-js-commons";
 
-test.beforeEach(async function labelTestType() {
+test.beforeEach(async () => {
   await label("testType", "e2e");
 });
 
