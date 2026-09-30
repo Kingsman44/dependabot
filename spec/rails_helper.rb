@@ -59,20 +59,6 @@ RSpec.configure do |config|
   config.threadsafe = false
   config.example_status_persistence_file_path = "tmp/rspec_examples.txt"
 
-  if ci
-    config.before do |example|
-      label = if example.metadata[:standalone]
-                "unit (standalone)"
-              elsif example.metadata[:system]
-                "system"
-              else
-                "unit (service)"
-              end
-
-      Allure.label("testType", label)
-    end
-  end
-
   config.around do |example|
     env = {
       "SETTINGS__GITLAB_ACCESS_TOKEN" => "test_token",
@@ -90,6 +76,19 @@ RSpec.configure do |config|
     standalone_spec = example.metadata[:standalone]
 
     Current.reset
+
+    if ci
+      label = if example.metadata[:standalone]
+                "unit (standalone)"
+              elsif example.metadata[:system]
+                "system"
+              else
+                "unit (service)"
+              end
+      Allure.label("testType", label)
+      # hide skipped tests from report
+      Allure.label("hidden", "true") if (!standalone_mode && standalone_spec) || (standalone_mode && !standalone_spec)
+    end
 
     with_env(env) do
       if (!standalone_mode && standalone_spec) || (standalone_mode && !standalone_spec)
