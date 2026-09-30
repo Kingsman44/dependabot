@@ -154,6 +154,7 @@ include:
     paths:
       - reports/coverage
       - log/
+      - tmp/allure-results
     expire_in: 1 day
     when: always
 
@@ -400,8 +401,6 @@ include:
     - "mise run -o keep-order ci:add-mock-certs $GITLAB_SSL_CERT_FILE ::: ci:install-chrome"
     - export NODE_EXTRA_CA_CERTS=$GITLAB_SSL_CERT_FILE
     - npm run e2e:test
-  after_script:
-    - mise exec -c "npm run ci:e2e-report"
   cache:
     - *tools_cache
     - *gem_cache
@@ -409,8 +408,7 @@ include:
     - *browser_cache
   artifacts:
     paths:
-      - tmp/allure-report
-      - tmp/history.jsonl
+      - tmp/allure-results
     reports:
       junit: tmp/playwright.xml
     expire_in: 1 day
