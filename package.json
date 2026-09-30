@@ -14,8 +14,7 @@
     "docs:lint": "cspell \"docs/**/*.md\" && markdownlint-cli2 \"docs/**/*.md\"",
     "docs:serve": "vitepress serve docs",
     "e2e:test": "playwright test",
-    "e2e:install-chrome": "playwright install chromium",
-    "ci:e2e-report": "allure-report-publisher upload gitlab-artifacts --config allurerc.json --update-pr description --add-summary --color"
+    "e2e:install-chrome": "playwright install chromium"
   },
   "repository": {
     "type": "git",
