@@ -276,8 +276,7 @@ publish-allure-test-report:
       optional: true
   before_script: []
   rules:
-    - !reference [.rules:main, rules]
-    - !reference [.rules:e2e-test, rules]
+    - !reference [.rules:publish-report, rules]
 
 # ======================================================================================================================
 # Release Stage

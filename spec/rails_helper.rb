@@ -86,8 +86,6 @@ RSpec.configure do |config|
                 "unit (service)"
               end
       Allure.label("testType", label)
-      # hide skipped tests from report
-      Allure.label("hidden", "true") if (!standalone_mode && standalone_spec) || (standalone_mode && !standalone_spec)
     end
 
     with_env(env) do
