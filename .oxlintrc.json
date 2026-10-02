@@ -18,8 +18,7 @@
     "vitepress/**",
     "reports/**",
     ".mise/**/*",
-    "public/**",
-    "allurerc.js"
+    "public/**"
   ],
   "rules": {
     "sort-keys": "off",
