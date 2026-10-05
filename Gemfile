@@ -40,7 +40,7 @@ group :test do
   gem "factory_bot_rails", "~> 6.5"
   gem "faker", "~> 3.8"
   gem "git", "~> 5.6", require: false
-  gem "httparty", "~> 0.24.2"
+  gem "httparty", "~> 0.24.3"
   gem "mustache", "~> 1.1", require: false
   gem "octokit", "~> 10.0", require: false
   gem "pry-byebug", "~> 3.12", require: false
@@ -54,7 +54,7 @@ group :test do
   gem "rubocop-rails", "~> 2.38", require: false
   gem "rubocop-rspec", "~> 3.10", require: false
   gem "rubocop-rspec_rails", "~> 2.32", require: false
-  gem "simplecov", "~> 1.3.1", require: false
+  gem "simplecov", "~> 1.3.2", require: false
   gem "simplecov-cobertura", "~> 4.0.0", require: false
   gem "simplecov-console", "~> 0.9.5", require: false
   gem "testcontainers-postgres", "~> 0.2.0"
