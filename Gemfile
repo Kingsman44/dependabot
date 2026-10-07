@@ -44,7 +44,7 @@ group :test do
   gem "mustache", "~> 1.1", require: false
   gem "octokit", "~> 10.0", require: false
   gem "pry-byebug", "~> 3.12", require: false
-  gem "reek", "~> 6.5", require: false
+  gem "reek", "~> 6.6", require: false
   gem "rspec", "~> 3.13"
   gem "rspec_junit_formatter", "~> 0.6.0"
   gem "rspec-rails", "~> 8.0.4"
