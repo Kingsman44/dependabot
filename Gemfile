@@ -8,7 +8,7 @@ gem "anyway_config", "~> 2.8"
 gem "bcrypt", "~> 3.1"
 gem "bootsnap", "~> 1.26", require: false
 gem "dependabot-omnibus", "0.398.0"
-gem "good_job", "~> 4.19.3"
+gem "good_job", "~> 4.21.1"
 gem "grape", "~> 4.0"
 gem "grape-entity", "~> 1.1"
 gem "grape-swagger", "~> 2.2"
