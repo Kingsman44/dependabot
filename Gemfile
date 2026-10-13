@@ -8,7 +8,7 @@ gem "anyway_config", "~> 2.8"
 gem "bcrypt", "~> 3.1"
 gem "bootsnap", "~> 1.26", require: false
 gem "dependabot-omnibus", "0.399.0"
-gem "good_job", "~> 4.19.3"
+gem "good_job", "~> 4.21.1"
 gem "grape", "~> 4.0"
 gem "grape-entity", "~> 1.1"
 gem "grape-swagger", "~> 2.2"
@@ -16,8 +16,8 @@ gem "graphql-client", "~> 0.26.0"
 gem "json_schemer", "~> 2.5"
 gem "kubeclient", "~> 4.13"
 gem "lograge", "~> 0.15.1"
-gem "pagy", "~> 43.6"
-gem "parallel", "~> 2.2"
+gem "pagy", "~> 43.7"
+gem "parallel", "~> 2.3"
 gem "pg", "~> 1.7"
 gem "puma", "~> 8.0"
 gem "rails", "~> 8.1.4"
@@ -67,6 +67,6 @@ group :development do
   gem "pry-rails", "~> 0.3.11"
   gem "ruby-lsp", "~> 0.26.11", require: false
   gem "semver2", "~> 3.4", require: false
-  gem "solargraph", "~> 0.60.4", require: false
+  gem "solargraph", "~> 0.61.0", require: false
   gem "solargraph-rspec", "~> 0.6.0", require: false
 end
