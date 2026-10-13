@@ -35,7 +35,7 @@ gem "yabeda", "~> 0.16.0"
 gem "yabeda-prometheus", "~> 0.9.1"
 
 group :test do
-  gem "allure-rspec", "~> 2.29"
+  gem "allure-rspec", "~> 2.30"
   gem "debug", "~> 1.11", require: false
   gem "factory_bot_rails", "~> 6.5"
   gem "faker", "~> 3.8"
