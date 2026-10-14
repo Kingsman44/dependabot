@@ -354,7 +354,7 @@ GEM
       terminal-table (>= 1.5.1)
     globalid (1.4.0)
       activesupport (>= 6.1)
-    good_job (4.21.1)
+    good_job (4.22.0)
       activejob (>= 6.1.0)
       activerecord (>= 6.1.0)
       concurrent-ruby (>= 1.3.1)
@@ -817,7 +817,7 @@ DEPENDENCIES
   factory_bot_rails (~> 6.5)
   faker (~> 3.8)
   git (~> 5.6)
-  good_job (~> 4.21.1)
+  good_job (~> 4.22.0)
   grape (~> 4.0)
   grape-entity (~> 1.1)
   grape-swagger (~> 2.2)
@@ -985,7 +985,7 @@ CHECKSUMS
   git (5.6.0) sha256=f10227e352b12804ae6c1947b520f6fb027261c5952e93dafcb08ba7cad65363
   gitlab (6.1.0) sha256=4ae1f866a1f5ae07aa1125e86c0a656b2ad0fe1d78d5ad91b8bc3b67d66063a5
   globalid (1.4.0) sha256=037f12fbf1d9d7a014d501c2d5c77356fd4ddd96d7a7991d6700bba96706f427
-  good_job (4.21.1) sha256=8ef3961c32965f5527a375a5e9348ee047aed92e5049853e061694fc5a77ab8c
+  good_job (4.22.0) sha256=830e2a8272103d0f767b8ca46b394e9b6c8217d97e3efc5a70c912b602d673ab
   grape (4.0.1) sha256=a7e522b7eb8ca823c3440beb7e83d1613b8682ffdfa0015fbe8f29007d4b1224
   grape-entity (1.1.0) sha256=ab6a1004e57791834e8497d5e85a3c101b72144d8ca31462a26e6d0a380c3d89
   grape-swagger (2.2.0) sha256=e2b4a8a5d9848f4f43cc6c6f4862a4671a9767880795cff05e8dee963b3a331b
