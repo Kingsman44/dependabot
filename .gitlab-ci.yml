@@ -65,7 +65,7 @@ variables:
   # Mise related variables
   MISE_DATA_DIR: $CI_PROJECT_DIR/.mise/mise-data
   MISE_AUTO_INSTALL: "false"
-  MISE_TOOLS: "ruby node regctl github:codacy/codacy-coverage-reporter gitlab:gitlab-org/cli"
+  MISE_TOOLS: "ruby node pnpm regctl github:codacy/codacy-coverage-reporter gitlab:gitlab-org/cli"
   MISE_ENV: ci
   # Manual web triggers
   VERSION_COMPONENT: $[[ inputs.semver_component ]]
@@ -88,9 +88,9 @@ cache-tools:
     - .cache_tools
     - .rules:cache:tools
 
-cache-npm:
+cache-pnpm:
   extends:
-    - .cache_npm
+    - .cache_pnpm
     - .rules:cache:node-modules
 
 cache-gems:
@@ -181,7 +181,7 @@ oxlint:
     - .oxlint
     - .rules:static-js
   needs:
-    - job: cache-tools-node
+    - job: cache-pnpm
       optional: true
 
 gitlab-sast:

@@ -60,7 +60,8 @@
 
 .dependency_changes: &dependency_changes
   - Gemfile.lock
-  - package-lock.json
+  - pnpm-lock.yaml
+  - pnpm-workspace.yaml
   - Dockerfile.*
 
 .gem_changes: &gem_changes
@@ -69,7 +70,8 @@
 
 .node_modules_changes: &node_modules_changes
   - package.json
-  - package-lock.json
+  - pnpm-lock.yaml
+  - pnpm-workspace.yaml
 
 .mise_tools_changes: &mise_tools_changes
   - .mise/config.toml
@@ -79,7 +81,8 @@
 
 .doc_changes: &doc_changes
   - docs/**/*
-  - package-lock.json
+  - pnpm-lock.yaml
+  - pnpm-workspace.yaml
   - Gemfile.lock
   - app/api/v2/**/*.rb
 
@@ -99,7 +102,8 @@
   - playright.config.ts
   - docker-compose.yml
   - Gemfile.lock
-  - package-lock.json
+  - pnpm-lock.yaml
+  - pnpm-workspace.yaml
   - Dockerfile.*
 
 .config_changes: &config_changes
@@ -312,7 +316,8 @@
         - "**/*.ts"
         - "**/*.mjs"
         - package.json
-        - package-lock.json
+        - pnpm-lock.yaml
+        - pnpm-workspace.yaml
 
 .rules:sast:
   rules:

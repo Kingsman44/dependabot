@@ -3,7 +3,8 @@
 Gemfile @dependabot
 Gemfile.lock @dependabot
 package.json @dependabot
-package-lock.json @dependabot
+pnpm-lock.yaml @dependabot
+pnpm-workspace.yaml @dependabot
 docker-compose.yml @dependabot
 deploy/*.tf @dependabot
 deploy/.terraform.lock.hcl @dependabot
