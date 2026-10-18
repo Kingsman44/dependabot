@@ -56,18 +56,13 @@ describe ProjectsController, :anonymous_access, :integration, type: :request do
   end
 
   context "with #update route" do
-    before do
-      allow(State::ProjectConfigurationSyncJob).to receive(:perform_later)
-      allow(State::MergeRequestSyncJob).to receive(:perform_later)
-    end
-
     it "triggers project sync" do
-      put("/projects/#{project.id}", as: :json)
+      expect { put("/projects/#{project.id}", as: :json) }
+        .to have_enqueued_job(State::ProjectConfigurationSyncJob).with(project.id)
+        .and have_enqueued_job(State::MergeRequestSyncJob).with(project.id)
 
       expect_status(200)
       expect_json(message: "Triggered project configuration and merge request synchronization!", type: "success")
-      expect(State::ProjectConfigurationSyncJob).to have_received(:perform_later).with(project.id)
-      expect(State::MergeRequestSyncJob).to have_received(:perform_later).with(project.id)
     end
 
     context "with non-admin user", :with_auth do

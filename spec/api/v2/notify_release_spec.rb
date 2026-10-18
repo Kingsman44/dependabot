@@ -18,30 +18,28 @@ describe V2::NotifyRelease, type: :request do
   let(:project_name) { "project" }
   let(:api_path) { "/api/v2/notify_release" }
 
-  before do
-    allow(Dependencies::PackageUpdateJob).to receive(:perform_later)
-
-    trigger_update
-  end
-
   describe "/api/v2/notify_release", :integration do
     context "basic auth integraton" do
+      before { trigger_update }
+
       it_behaves_like "basic auth endpoint"
     end
 
     context "post" do
-      it_behaves_like "admin auth endpoint"
+      it_behaves_like "admin auth endpoint" do
+        before { trigger_update }
+      end
 
       it "triggers updates" do
-        expect_status(201)
-        expect_json(dependency_update_triggered: true)
-        expect(Dependencies::PackageUpdateJob).to have_received(:perform_later).with(
+        expect { trigger_update }.to have_enqueued_job(Dependencies::PackageUpdateJob).with(
           dependency_name: dependency_name,
           package_ecosystem: package_ecosystem,
           project_name: project_name,
           directory: nil,
           ignore_rules: nil
         )
+        expect_status(201)
+        expect_json(dependency_update_triggered: true)
       end
     end
   end
