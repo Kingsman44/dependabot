@@ -20,7 +20,7 @@ info "==> Installing Ruby dependencies..."
 bundle check || bundle install
 
 info "==> Installing JavaScript dependencies..."
-npm install
+pnpm install --frozen-lockfile
 
 echo ""
 info "==> Running db setup..."

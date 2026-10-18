@@ -42,13 +42,13 @@ Development setup relies on [mise](https://mise.jdx.dev/) and [docker](https://w
 To set up local environment, run the following commands:
 
 ```bash
-mise install ruby node pre-commit
+mise install ruby node pnpm pre-commit
 ```
 
 Then install all dependencies:
 
 ```bash
-mise run npm ::: gem
+mise run pnpm ::: gem
 ```
 
 ### Docker container
@@ -84,7 +84,7 @@ bundle exec rspec --tag system
 To run E2E tests, run following command:
 
 ```bash
-npm run e2e:test
+pnpm run e2e:test
 ```
 
 For tests to run, instance of application and mock server needs to be running. There are several ways to set up environment for E2E tests
