@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe Webhooks::MergeRequestEventHandler, :integration do
+describe Webhooks::MergeRequestEventHandler, :integration, type: :job do
   let(:gitlab) do
     instance_double(Gitlab::Client, create_branch: "response", accept_merge_request: nil, rebase_merge_request: nil)
   end
@@ -84,8 +84,6 @@ describe Webhooks::MergeRequestEventHandler, :integration do
 
   before do
     allow(Gitlab::ClientWithRetry).to receive(:current) { gitlab }
-    allow(Mr::UpdateJob).to receive(:perform_later)
-    allow(Mr::RecreateJob).to receive(:perform_later)
   end
 
   context "with mr reopen action", :aggregate_failures do
@@ -108,15 +106,12 @@ describe Webhooks::MergeRequestEventHandler, :integration do
     end
 
     it "reopens closed mr and triggers update" do
-      result = described_class.call(**args)
+      result = nil
+      expect { result = described_class.call(**args) }.to have_enqueued_job(Mr::RecreateJob).with(project.name, mr_iid)
 
       expect(result).to eq({ reopened_merge_request: true })
       expect(closed_merge_request.reload.state).to eq("opened")
       expect(gitlab).to have_received(:create_branch).with(project.name, mr.branch, mr.target_branch)
-      expect(Mr::RecreateJob).to have_received(:perform_later).with(
-        project.name,
-        mr_iid
-      )
     end
   end
 
@@ -160,15 +155,11 @@ describe Webhooks::MergeRequestEventHandler, :integration do
 
     context "with auto-rebase enabled" do
       it "updates only open merge requests with overlapping changed scope", :aggregate_failures do
-        described_class.call(**args)
+        expect { described_class.call(**args) }
+          .to have_enqueued_job(Mr::UpdateJob).with(project.name, open_merge_request.iid, ecosystem_update: true)
+          .and have_enqueued_job(Mr::UpdateJob).exactly(:once)
 
         expect(merge_request.reload.state).to eq("merged")
-        expect(Mr::UpdateJob).to have_received(:perform_later).with(
-          project.name, open_merge_request.iid, ecosystem_update: true
-        )
-        expect(Mr::UpdateJob).not_to have_received(:perform_later).with(
-          project.name, other_open_merge_request.iid, ecosystem_update: true
-        )
       end
     end
 
@@ -176,9 +167,7 @@ describe Webhooks::MergeRequestEventHandler, :integration do
       let(:rebase_strategy) { "none" }
 
       it "skips update for auto-rebase: none option" do
-        described_class.call(**args)
-
-        expect(Mr::UpdateJob).not_to have_received(:perform_later)
+        expect { described_class.call(**args) }.not_to have_enqueued_job(Mr::UpdateJob)
       end
     end
   end
