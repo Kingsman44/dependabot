@@ -4,11 +4,13 @@
   "type": "module",
   "packageManager": "pnpm@12.14.0",
   "scripts": {
-    "build": "vite build",
-    "fmt": "oxfmt",
-    "fmt:check": "oxfmt --check",
-    "lint": "oxlint",
-    "lint:fix": "oxlint --fix",
+    "dev": "vp dev",
+    "build": "vp build",
+    "check": "vp check",
+    "fmt": "vp fmt",
+    "fmt:check": "vp fmt --check",
+    "lint": "vp lint",
+    "lint:fix": "vp lint --fix",
     "server": "GOOD_JOB_ENABLE_CRON=0 GOOD_JOB_EXECUTION_MODE=external conc --kill-others -n 'vite,rails' 'bin/vite dev' 'bin/rails s'",
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
@@ -23,7 +25,7 @@
   },
   "author": "andrejs",
   "engines": {
-    "node": ">=22.0.0"
+    "node": "^22.18.0 || ^24.11.0 || >=26.0.0"
   },
   "dependencies": {
     "@gitlab/svgs": "^3.166.0",
@@ -32,7 +34,7 @@
     "@tailwindcss/vite": "^4.3.3",
     "@vitejs/plugin-vue": "^6.0.10",
     "tailwindcss": "catalog:",
-    "vite": "^8.3.4",
+    "vite": "catalog:",
     "vite-plugin-ruby": "^5.2.5",
     "vite-plugin-static-copy": "^4.1.1",
     "vue": "catalog:",
@@ -54,14 +56,13 @@
     "handlebars": "^4.7.10",
     "js-yaml": "^5.4.3",
     "markdownlint-cli2": "^0.23.3",
-    "oxfmt": "^0.73.0",
-    "oxlint": "^1.88.0",
     "randomstring": "^1.3.2",
     "simple-git": "^4.0.2",
     "tmp": "^0.2.5",
     "typescript": "^7.0.2",
     "vite-plugin-full-reload": "^1.2.0",
     "vite-svg-loader": "^5.1.3",
-    "vitepress": "^1.6.4"
+    "vitepress": "2.0.0-alpha.20",
+    "vite-plus": "catalog:"
   }
 }

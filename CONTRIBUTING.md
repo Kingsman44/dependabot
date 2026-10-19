@@ -51,6 +51,25 @@ Then install all dependencies:
 mise run pnpm ::: gem
 ```
 
+### Frontend tooling
+
+Vite+ is installed locally through pnpm. No global `vp` installation is required; mise manages Node.js and pnpm.
+Build, lint, and formatter settings are consolidated in `vite.config.mts`.
+The `bin/vite-plus` adapter preserves Vite Ruby's command-line interface for Rails.
+
+```bash
+pnpm run dev         # Vite+ frontend dev server
+pnpm run server      # Rails and Vite+ together, via Vite Ruby
+pnpm run build       # Production frontend assets
+pnpm run check       # Formatting and syntax-only lint checks
+pnpm run lint:fix    # Apply lint fixes
+pnpm run fmt         # Format supported files
+```
+
+Playwright remains the E2E test runner, RSpec runs backend tests, and VitePress builds the documentation.
+`vp test` runs Vitest, not these suites. Use `pnpm run e2e:test` and `bundle exec rspec` for existing tests.
+To run a project script through Vite+ instead, use `pnpm exec vp run <task>`.
+
 ### Docker container
 
 `mise` task exists to start development shell with all required dependencies for backend test execution. This task requires `docker compose`. To start development shell, run:

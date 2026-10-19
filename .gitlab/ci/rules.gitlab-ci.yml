@@ -99,7 +99,10 @@
   - app/models/**/*.rb
   - app/services/**/*.rb
   - spec/e2e/**/*
-  - playright.config.ts
+  - playwright.config.ts
+  - vite.config.mts
+  - config/vite.json
+  - bin/vite-plus
   - docker-compose.yml
   - Gemfile.lock
   - pnpm-lock.yaml
@@ -315,6 +318,8 @@
         - "**/*.js"
         - "**/*.ts"
         - "**/*.mjs"
+        - "**/*.mts"
+        - "**/*.vue"
         - package.json
         - pnpm-lock.yaml
         - pnpm-workspace.yaml

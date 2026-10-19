@@ -176,9 +176,9 @@ schema-validation:
     - job: cache-ruby
       optional: true
 
-oxlint:
+vite-check:
   extends:
-    - .oxlint
+    - .vite-check
     - .rules:static-js
   needs:
     - job: cache-pnpm
