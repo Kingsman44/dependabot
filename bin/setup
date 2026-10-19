@@ -20,7 +20,7 @@ FileUtils.chdir APP_ROOT do
 
   log "Installing dependencies"
   system("bundle check") || system!("bundle install")
-  system!("npm install")
+  system!("pnpm install")
 
   puts
   log "Removing old logs and tempfiles"

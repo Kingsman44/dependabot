@@ -1,0 +1,8 @@
+#!/usr/bin/env sh
+
+# Vite Ruby starts the dev server with bare flags, while vp requires a subcommand.
+case "${1:-}" in
+  ""|-*) set -- dev "$@" ;;
+esac
+
+exec "$(dirname "$0")/../node_modules/.bin/vp" "$@"

@@ -1,6 +1,7 @@
 {
   "all": {
     "sourceCodeDir": "app/frontend",
+    "viteBinPath": "bin/vite-plus",
     "watchAdditionalPaths": []
   },
   "development": {

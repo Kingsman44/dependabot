@@ -4,7 +4,7 @@
 ["ci:install-chrome"]
 description = "Install Chrome for CI"
 hide = true
-run = "npm run e2e:install-chrome"
+run = "pnpm run e2e:install-chrome"
 
 ["ci:install-gems"]
 description = "Install ruby gems"
@@ -14,7 +14,7 @@ run = "bundle install --jobs $(nproc) --retry 3"
 ["ci:install-node-modules"]
 description = "Install node modules"
 hide = true
-run = "npm ci"
+run = "pnpm install --frozen-lockfile"
 
 ["ci:rspec-tests"]
 description = "Run rspec tests"
@@ -54,14 +54,14 @@ run = "bundle exec rake db:create db:migrate db:schema:dump"
 # ======================================================================
 ["e2e:chromium"]
 description = "Install playwright chromium dependency"
-run = "npm exec playwright install chromium"
+run = "pnpm exec playwright install chromium"
 
 # ======================================================================
 # common
 # ======================================================================
-["npm"]
+["pnpm"]
 description = "Install node dependencies"
-run = "npm install"
+run = "pnpm install"
 
 ["gem"]
 description = "Install ruby dependencies"
