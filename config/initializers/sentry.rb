@@ -3,9 +3,6 @@
 # Load stackprof if sentry profiling is enabled
 require "stackprof" if [AppConfig.sentry_traces_sample_rate, AppConfig.sentry_profiles_sample_rate].all?(1)
 
-require "sentry-ruby"
-require "sentry-rails"
-
 Sentry.init do |config|
   config.enabled_environments = ["production"]
   config.release = "dependabot-gitlab@#{ENV['APP_VERSION']}"
