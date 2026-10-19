@@ -58,7 +58,8 @@ RUN set -eux; \
 COPY --chown=dependabot:dependabot \
     --exclude=vendor/bundle \
     --exclude=package.json \
-    --exclude=package-lock.json \
+    --exclude=pnpm-lock.yaml \
+    --exclude=pnpm-workspace.yaml \
     --exclude=.mise \
     ./ ./
 

@@ -94,13 +94,13 @@ Frequently used commands:
 
 ### Frontend
 
-- `npm run build`: bundles frontend for production (Vite)
-- `npm run lint`: runs ESLint on JS/TS/Vue files
-- `npm run e2e:test`: runs Playwright E2E tests (requires running app via `mise run e2e:app`)
+- `pnpm run build`: bundles frontend for production (Vite)
+- `pnpm run lint`: runs ESLint on JS/TS/Vue files
+- `pnpm run e2e:test`: runs Playwright E2E tests (requires running app via `mise run e2e:app`)
 
 ### Install Dependencies
 
-- `bundle install` and `npm install` (or `mise run gem ::: npm`)
+- `bundle install` and `pnpm install` (or `mise run gem ::: pnpm`)
 
 ## Development Workflow
 
@@ -129,7 +129,7 @@ ALWAYS follow the workflow when implementing a new feature or fixing a bug. This
 ### Frontend Tests
 
 - Test components and composables
-- Run with `npm run e2e:test` for end-to-end browser tests (Playwright)
+- Run with `pnpm run e2e:test` for end-to-end browser tests (Playwright)
 
 ### Browser Testing (E2E)
 

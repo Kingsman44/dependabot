@@ -5,7 +5,7 @@ public/assets
 .bundle
 vendor/bundle/**/*
 
-# Ignore npm
+# Ignore JavaScript dependencies
 node_modules
 
 # Ignore master key for decrypting credentials and more.

@@ -22,10 +22,10 @@ repos:
         language: system
         types: ['ruby']
         exclude: \.lock|\.json
-      - id: eslint
-        name: Check JavaScript style with eslint
-        description: Enforce JavaScript style guide with eslint
-        entry: npm run lint
+      - id: vite-lint
+        name: Check JavaScript style with Vite+
+        description: Enforce JavaScript style guide with Vite+
+        entry: pnpm run lint
         language: system
         types: ['javascript']
       - id: rspec
