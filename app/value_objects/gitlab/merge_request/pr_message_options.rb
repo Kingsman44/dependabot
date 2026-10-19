@@ -64,8 +64,8 @@ module Gitlab
         trailers_development = configured_commit_message_options[:trailers_development]
         trailers = configured_commit_message_options[:trailers]
 
-        return trailers_security if trailers_security && vulnerable
         return trailers_development if trailers_development && !production
+        return trailers_security if trailers_security && vulnerable
 
         trailers.presence || nil
       end
