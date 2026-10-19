@@ -89,7 +89,9 @@ module ApplicationHelper
   def log(level, message, tags: [], persist: true)
     return unless message
 
-    Rails.logger.tagged([*Array(Current.job_labels), *tags].compact).send(level, message)
+    log_tags = [*Array(Current.job_labels), *tags].compact
+    Rails.logger.tagged(log_tags).send(level, message)
+    Sentry.logger.public_send(level, message, tags: log_tags) if AppConfig.sentry_structured_logging_enabled
     add_log_entry(level: level.to_s, message: message) if persist
     nil
   end
