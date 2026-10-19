@@ -69,8 +69,8 @@ include:
 
 .node_cache: &node_cache
   key:
-    prefix: node
-    files: [package-lock.json]
+    prefix: pnpm
+    files: [pnpm-lock.yaml, pnpm-workspace.yaml]
   paths: [node_modules]
   policy: pull
 
@@ -104,7 +104,7 @@ include:
 
 .node_runner:
   variables:
-    MISE_TOOLS: "node"
+    MISE_TOOLS: "node pnpm"
   before_script:
     - !reference [.install-mise-tools]
     - mise ci:install-node-modules
@@ -115,7 +115,7 @@ include:
 .node_ruby_runner:
   extends: .ruby_runner
   variables:
-    MISE_TOOLS: "node ruby"
+    MISE_TOOLS: "node pnpm ruby"
   before_script:
     - !reference [.install-mise-tools]
     - "mise run -o keep-order ci:install-gems ::: ci:install-node-modules"
@@ -209,7 +209,7 @@ include:
     - <<: *gem_cache
       policy: pull-push
 
-.cache_npm:
+.cache_pnpm:
   stage: .pre
   extends: .node_runner
   script:
@@ -252,8 +252,8 @@ include:
     auto_stop_in: 1 day
   script:
     - bundle exec rake "oapi:fetch"
-    - npm run docs:build
-    - npm run docs:lint
+    - pnpm run docs:build
+    - pnpm run docs:lint
   artifacts:
     expire_in: 1 day
     paths:
@@ -320,12 +320,11 @@ include:
   script:
     - bundle exec reek --color --progress --force-exclusion --sort-by smelliness .
 
-.oxlint:
+.vite-check:
   stage: static analysis
   extends: .node_runner
   script:
-    - npm run fmt:check
-    - npm run lint . -- --quiet
+    - pnpm run check --quiet
 
 .gitlab_sast:
   stage: static analysis
@@ -400,7 +399,7 @@ include:
   script:
     - "mise run -o keep-order ci:add-mock-certs $GITLAB_SSL_CERT_FILE ::: ci:install-chrome"
     - export NODE_EXTRA_CA_CERTS=$GITLAB_SSL_CERT_FILE
-    - npm run e2e:test
+    - pnpm run e2e:test
   cache:
     - *tools_cache
     - *gem_cache
