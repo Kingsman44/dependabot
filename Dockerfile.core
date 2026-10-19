@@ -56,9 +56,9 @@ RUN set -eux; \
 
 # Install mise tools
 COPY --chown=dependabot:dependabot .mise/config.toml .mise/config.toml
-RUN mise trust && mise install node
+RUN mise trust && mise install node pnpm
 
-# Install playwright browser and dependencies with cache independent from the state of package-lock.json
+# Install playwright browser and dependencies with cache independent from the state of pnpm-lock.yaml
 COPY --from=playwright --chown=dependabot:dependabot /playwright_version /home/dependabot/playwright_version
 RUN npm install --no-save -g playwright@$(cat /home/dependabot/playwright_version)
 
@@ -127,7 +127,8 @@ RUN set -eux; \
 COPY --chown=dependabot:dependabot \
     --exclude=vendor/bundle \
     --exclude=package.json \
-    --exclude=package-lock.json \
+    --exclude=pnpm-lock.yaml \
+    --exclude=pnpm-workspace.yaml \
     --exclude=.mise \
     ./ ./
 
