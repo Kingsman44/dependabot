@@ -25,7 +25,7 @@ gem "rainbow", "~> 3.1"
 gem "rexml", "~> 3.4", require: false # required at runtime by some transitive dependencies
 gem "sentry-rails", "~> 7.1.0"
 gem "solid_cache", "~> 1.0"
-gem "sqlite3", "~> 2.9", require: false # sqlite adapter for ephemeral standalone mode
+gem "sqlite3", "~> 2.10", require: false # sqlite adapter for ephemeral standalone mode
 gem "stackprof", "~> 0.2.28", require: false
 gem "terminal-table", "~> 4.0"
 gem "tzinfo-data", "~> 1.2026"
