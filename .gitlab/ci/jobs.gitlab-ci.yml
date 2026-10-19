@@ -320,12 +320,11 @@ include:
   script:
     - bundle exec reek --color --progress --force-exclusion --sort-by smelliness .
 
-.oxlint:
+.vite-check:
   stage: static analysis
   extends: .node_runner
   script:
-    - pnpm run fmt:check
-    - pnpm run lint . --quiet
+    - pnpm run check --quiet
 
 .gitlab_sast:
   stage: static analysis
