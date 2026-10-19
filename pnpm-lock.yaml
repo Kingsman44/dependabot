@@ -181,11 +181,11 @@ importers:
   .:
     dependencies:
       '@gitlab/svgs':
-        specifier: ^3.166.0
-        version: 3.166.0
+        specifier: ^3.167.0
+        version: 3.167.0
       '@gitlab/ui':
         specifier: ^138.5.0
-        version: 138.5.0(@gitlab/svgs@3.166.0)(dompurify@3.4.16)(emoji-regex@10.6.0)(pikaday@1.8.2)(tailwindcss@4.3.3)(vue@3.5.44(typescript@7.0.2))
+        version: 138.5.0(@gitlab/svgs@3.167.0)(dompurify@3.4.16)(emoji-regex@10.6.0)(pikaday@1.8.2)(tailwindcss@4.3.3)(vue@3.5.44(typescript@7.0.2))
       '@js-from-routes/client':
         specifier: ^1.0.4
         version: 1.0.4
@@ -589,8 +589,8 @@ packages:
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
 
-  '@gitlab/svgs@3.166.0':
-    resolution: {integrity: sha512-zxYKQBzGJZCOGOoa6Lxw6eNtJGbs9usy547ZRPdzCr0VSpcNuVGCq0ef8ZL4qju4MR2nO7pTckzfMpSo3pIXzQ==}
+  '@gitlab/svgs@3.167.0':
+    resolution: {integrity: sha512-uUjD07zq0t3VFsOHlfzRmKXjL03yO6O5BqkVJNi9qSHoUnVEbJ+HQOgqz83xOO11O28xwf8GopVCKdOqUV5r8Q==}
 
   '@gitlab/ui@138.5.0':
     resolution: {integrity: sha512-zQRk6XTIa7aA4eefx8/HILuwCZwzL5xXLuf/NPUtZNst5/k3bsviR/lMxNMIXg1TrR/MgWy6aQhrdxZADdnBig==}
@@ -3605,12 +3605,12 @@ snapshots:
 
   '@floating-ui/utils@0.2.12': {}
 
-  '@gitlab/svgs@3.166.0': {}
+  '@gitlab/svgs@3.167.0': {}
 
-  '@gitlab/ui@138.5.0(@gitlab/svgs@3.166.0)(dompurify@3.4.16)(emoji-regex@10.6.0)(pikaday@1.8.2)(tailwindcss@4.3.3)(vue@3.5.44(typescript@7.0.2))':
+  '@gitlab/ui@138.5.0(@gitlab/svgs@3.167.0)(dompurify@3.4.16)(emoji-regex@10.6.0)(pikaday@1.8.2)(tailwindcss@4.3.3)(vue@3.5.44(typescript@7.0.2))':
     dependencies:
       '@floating-ui/dom': 1.8.0
-      '@gitlab/svgs': 3.166.0
+      '@gitlab/svgs': 3.167.0
       dompurify: 3.4.16
       echarts: 5.6.0
       emoji-regex: 10.6.0
