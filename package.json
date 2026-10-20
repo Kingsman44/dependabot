@@ -28,7 +28,7 @@
     "node": "^22.18.0 || ^24.11.0 || >=26.0.0"
   },
   "dependencies": {
-    "@gitlab/svgs": "^3.167.0",
+    "@gitlab/svgs": "^3.167.1",
     "@gitlab/ui": "^138.5.1",
     "@js-from-routes/client": "^1.0.4",
     "@tailwindcss/vite": "^4.3.3",
