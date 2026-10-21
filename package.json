@@ -35,7 +35,7 @@
     "@vitejs/plugin-vue": "^6.0.10",
     "tailwindcss": "catalog:",
     "vite": "catalog:",
-    "vite-plugin-ruby": "^5.2.5",
+    "vite-plugin-ruby": "^5.2.6",
     "vite-plugin-static-copy": "^4.1.1",
     "vue": "catalog:",
     "vue-router": "^5.4.0"
