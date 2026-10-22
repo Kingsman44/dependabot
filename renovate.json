@@ -2,6 +2,7 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "enabledManagers": ["gitlabci", "dockerfile", "regex", "mise"],
   "labels": ["dependencies"],
+  "autoApprove": true,
   "automerge": true,
   "regexManagers": [
     {
