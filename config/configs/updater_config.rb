@@ -18,12 +18,23 @@ class UpdaterConfig < ApplicationConfig
               update_retry: 2,
               expire_run_data: 1.month.to_i,
               updater_container_startup_timeout: 180,
+              merge_request_timeout: 90,
               # credential proxy configuration
               credential_proxy_enabled: true,
               print_proxy_logs: false,
               github_access_token_configured: false,
               proxy_ca_cert_path: nil,
               proxy_config_path: "/tmp/dependabot/proxy/config.json"
+
+  coerce_types merge_request_timeout: :integer!
+
+  # @return [Integer] timeout in seconds for merge request creation and updates
+  def merge_request_timeout
+    timeout = super
+    raise ArgumentError, "SETTINGS__MERGE_REQUEST_TIMEOUT must be positive" unless timeout.positive?
+
+    timeout
+  end
 
   # Deployed via docker compose
   #

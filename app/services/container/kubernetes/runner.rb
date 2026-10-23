@@ -110,7 +110,8 @@ module Container
           dependabot_job_token: encrypt_deterministic(run.job_token),
           dependabot_job_id: run.id.to_s,
           dependabot_api_url: internal_api_url,
-          dependabot_job_path: DEFAULT_JOB_PATH
+          dependabot_job_path: DEFAULT_JOB_PATH,
+          dependabot_merge_request_timeout: UpdaterConfig.merge_request_timeout.to_s
         }
       end
 
