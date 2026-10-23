@@ -40,6 +40,7 @@ These settings do not apply to standalone mode.
 | `SETTINGS__LOG_LEVEL` | Logging level: `debug`, `info`, `warn`, or `error`. | `info` |
 | `SETTINGS__LOG_COLOR` | Enable colorized log output. | `false` |
 | `SETTINGS__DRY_RUN` | Check for dependency updates without applying changes. | `false` |
+| `SETTINGS__MERGE_REQUEST_TIMEOUT` | Maximum time in seconds to wait for dependency or dependency group merge request creation or updates before timing out. Must be a positive integer. | `90` |
 | `SETTINGS__COMMANDS_PREFIX` | Bot name and prefix for merge request comment commands. | `$dependabot` |
 | `SETTINGS__ANONYMOUS_ACCESS` | Allow unauthenticated access to the Projects page and API resources. | `true` |
 | `SETTINGS__FORCE_SSL` | Require all application access to use SSL. | `false` |
