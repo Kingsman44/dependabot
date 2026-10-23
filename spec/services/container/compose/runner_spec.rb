@@ -20,6 +20,7 @@ describe Container::Compose::Runner do
   let(:sha) { "123" }
   let(:command) { "update_files" }
   let(:always_pull) { false }
+  let(:merge_request_timeout) { "90" }
   let(:success) { true }
   let(:exitstatus) { 0 }
   let(:cert_file) { nil }
@@ -35,7 +36,8 @@ describe Container::Compose::Runner do
       "DEPENDABOT_JOB_ID" => "123",
       "ENCRYPTED_DEPENDABOT_JOB_TOKEN" => kind_of(String),
       "DEPENDABOT_API_URL" => internal_api_url,
-      "DEPENDABOT_JOB_PATH" => "/tmp/dependabot/job.json"
+      "DEPENDABOT_JOB_PATH" => "/tmp/dependabot/job.json",
+      "DEPENDABOT_PULL_REQUEST_TIMEOUT" => merge_request_timeout
     }
   end
 
@@ -93,6 +95,7 @@ describe Container::Compose::Runner do
       "SETTINGS__DEPLOY_MODE" => "compose",
       "SETTINGS__UPDATER_IMAGE_PATTERN" => "image-%<package_ecosystem>s:latest",
       "SETTINGS__COMPOSE_UPDATER_ALWAYS_PULL" => always_pull.to_s,
+      "SETTINGS__MERGE_REQUEST_TIMEOUT" => merge_request_timeout,
       "SSL_CERT_FILE" => cert_file.to_s,
       "REGISTRY_TOKEN" => "token"
     }
@@ -199,6 +202,18 @@ describe Container::Compose::Runner do
       expect(Current.update_logs).to include(*update_logs)
       messages = Current.update_logs.pluck(:message).join
       expect(messages).not_to include("Results:", "Changes to Dependabot Pull Requests", "unknown_error")
+    end
+  end
+
+  context "with a custom merge request timeout" do
+    let(:merge_request_timeout) { "1200" }
+
+    it "passes the timeout to the updater" do
+      expect { create_container }.to output(/command output/).to_stdout
+
+      expect(stdin).to have_received(:write).with(kind_of(String)).at_least(:once) do |yaml|
+        expect(YAML.safe_load(yaml).dig("services", "updater", "environment")).to include(env_vars)
+      end
     end
   end
 

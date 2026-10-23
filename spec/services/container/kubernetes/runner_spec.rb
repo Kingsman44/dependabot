@@ -22,10 +22,12 @@ describe Container::Kubernetes::Runner do
     let(:updater_template_path) { "/updater-template.yaml" }
     let(:result) { "Succeeded" }
     let(:command) { "update_files" }
+    let(:merge_request_timeout) { "90" }
     let(:env) do
       {
         "SETTINGS__DEPLOY_MODE" => "k8s",
-        "SETTINGS__UPDATER_TEMPLATE_PATH" => updater_template_path
+        "SETTINGS__UPDATER_TEMPLATE_PATH" => updater_template_path,
+        "SETTINGS__MERGE_REQUEST_TIMEOUT" => merge_request_timeout
       }
     end
 
@@ -62,6 +64,8 @@ describe Container::Kubernetes::Runner do
                   value: "%<dependabot_api_url>s"
                 - name: DEPENDABOT_JOB_PATH
                   value: "%<dependabot_job_path>s"
+                - name: DEPENDABOT_PULL_REQUEST_TIMEOUT
+                  value: "%<dependabot_merge_request_timeout>s"
       YML
     end
 
@@ -70,7 +74,8 @@ describe Container::Kubernetes::Runner do
         { name: "DEPENDABOT_JOB_ID", value: "123" },
         { name: "ENCRYPTED_DEPENDABOT_JOB_TOKEN", value: kind_of(String) },
         { name: "DEPENDABOT_API_URL", value: internal_api_url },
-        { name: "DEPENDABOT_JOB_PATH", value: "/tmp/dependabot/job.json" }
+        { name: "DEPENDABOT_JOB_PATH", value: "/tmp/dependabot/job.json" },
+        { name: "DEPENDABOT_PULL_REQUEST_TIMEOUT", value: merge_request_timeout }
       ]
     end
 
@@ -108,6 +113,16 @@ describe Container::Kubernetes::Runner do
         expect(client).to have_received(:create_pod) { |arg| expect(arg.to_h).to match(pod_hash) }
         expect(client).to have_received(:get_pod_log).with(pod_name, namespace, container: "updater")
         expect(client).to have_received(:delete_pod)
+      end
+    end
+
+    context "with a custom merge request timeout" do
+      let(:merge_request_timeout) { "1200" }
+
+      it "passes the timeout to the updater pod" do
+        runner.call
+
+        expect(client).to have_received(:create_pod) { |arg| expect(arg.to_h).to match(pod_hash) }
       end
     end
 
@@ -240,6 +255,7 @@ describe Container::Kubernetes::Runner do
         )
       end
 
+      let(:merge_request_timeout) { "1200" }
       let(:proxy_image) { "ghcr.io/dependabot-gitlab/dependabot-proxy:latest" }
       let(:github_access_token) { "ghp_test123" }
 
@@ -264,6 +280,8 @@ describe Container::Kubernetes::Runner do
                     value: "%<dependabot_api_url>s"
                   - name: DEPENDABOT_JOB_PATH
                     value: "%<dependabot_job_path>s"
+                  - name: DEPENDABOT_PULL_REQUEST_TIMEOUT
+                    value: "%<dependabot_merge_request_timeout>s"
                   - name: http_proxy
                     value: "http://localhost:1080"
                   - name: PROXY_CA_CERT
@@ -312,7 +330,8 @@ describe Container::Kubernetes::Runner do
         {
           "SETTINGS__DEPLOY_MODE" => "k8s",
           "SETTINGS__UPDATER_TEMPLATE_PATH" => updater_template_path,
-          "SETTINGS__CREDENTIAL_PROXY_ENABLED" => "true"
+          "SETTINGS__CREDENTIAL_PROXY_ENABLED" => "true",
+          "SETTINGS__MERGE_REQUEST_TIMEOUT" => merge_request_timeout
         }
       end
 

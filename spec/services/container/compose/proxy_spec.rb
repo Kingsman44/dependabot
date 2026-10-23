@@ -27,7 +27,8 @@ describe Container::Compose::Proxy, type: :service do
       "DEPENDABOT_JOB_ID" => "123",
       "ENCRYPTED_DEPENDABOT_JOB_TOKEN" => kind_of(String),
       "DEPENDABOT_API_URL" => internal_api_url,
-      "DEPENDABOT_JOB_PATH" => "/tmp/dependabot/job.json"
+      "DEPENDABOT_JOB_PATH" => "/tmp/dependabot/job.json",
+      "DEPENDABOT_PULL_REQUEST_TIMEOUT" => "90"
     }
   end
   let(:allocated_port) { 54_321 }

@@ -14,6 +14,7 @@ Options:
   --configuration-entry-name CONFIG_NAME      Alias for --config-name.
   --dependency-names DEPENDENCY_NAMES         Comma separated list of dependency names to update.
   --gitlab-token GITLAB_TOKEN                 GitLab access token.
+  --merge-request-timeout SECONDS              Timeout for merge request creation or updates.
   --port PORT                                 Port to run the web server on.
   -h, --help                                  Show this help message.
 
@@ -57,6 +58,11 @@ while [[ $# -gt 0 ]]; do
   --dependency-names)
     require_value "$1" "$2"
     export STANDALONE__DEPENDENCY_NAMES="$2"
+    shift 2
+    ;;
+  --merge-request-timeout)
+    require_value "$1" "$2"
+    export DEPENDABOT_PULL_REQUEST_TIMEOUT="$2"
     shift 2
     ;;
   --port)
