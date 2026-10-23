@@ -105,7 +105,8 @@ module Container
           "ENCRYPTED_DEPENDABOT_JOB_TOKEN" => encrypt_deterministic(run.job_token),
           "DEPENDABOT_JOB_ID" => run.id.to_s,
           "DEPENDABOT_API_URL" => internal_api_url,
-          "DEPENDABOT_JOB_PATH" => DEFAULT_JOB_PATH
+          "DEPENDABOT_JOB_PATH" => DEFAULT_JOB_PATH,
+          "DEPENDABOT_PULL_REQUEST_TIMEOUT" => UpdaterConfig.merge_request_timeout.to_s
         }.compact
       end
 
