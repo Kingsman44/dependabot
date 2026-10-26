@@ -85,7 +85,7 @@ GEM
       require_all (>= 2, < 4)
       rspec-expectations (~> 3.13)
     ansi (1.5.0)
-    anyway_config (2.9.0)
+    anyway_config (2.9.1)
       ruby-next-core (~> 1.0)
     ast (2.4.3)
     aws-eventstream (1.4.1)
@@ -889,7 +889,7 @@ CHECKSUMS
   allure-rspec (2.32.0) sha256=090b713e641f8f50ca5bc94b5f08d3cee84f1704233f069e22fc1f16fb6e847d
   allure-ruby-commons (2.32.0) sha256=a723d5d41191fee5406ebe9c80c24a308007c8322efbbca51d38c5501b516aa2
   ansi (1.5.0) sha256=5408253274e33d9d27d4a98c46d2998266fd51cba58a7eb9d08f50e57ed23592
-  anyway_config (2.9.0) sha256=431eb193452fb5e0f8c5a7c61802ad1e4ae74fea85190ad43499b3124ae90f81
+  anyway_config (2.9.1) sha256=150b928af87c7a86d9b0776b8f0236c2876e6040478f3d9ca814aa7de958fec8
   ast (2.4.3) sha256=954615157c1d6a382bc27d690d973195e79db7f55e9765ac7c481c60bdb4d383
   aws-eventstream (1.4.1) sha256=ceb6a99c61df4bb00344e54aed0351574beca24f87a0d1487d1d2ed80929ce96
   aws-partitions (1.1298.0) sha256=c729707ab271e561bbb2c20078ed77cf210d1ba6541177fbd6b16f3c4b792938
