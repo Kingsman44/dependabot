@@ -39,7 +39,7 @@ group :test do
   gem "debug", "~> 1.11", require: false
   gem "factory_bot_rails", "~> 6.5"
   gem "faker", "~> 3.8"
-  gem "git", "~> 5.6", require: false
+  gem "git", "~> 6.0", require: false
   gem "httparty", "~> 0.24.3"
   gem "mustache", "~> 1.1", require: false
   gem "octokit", "~> 10.0", require: false
@@ -62,7 +62,7 @@ end
 
 group :development do
   gem "grape-swagger-entity", "~> 0.7.0"
-  gem "grape-swagger-representable", "~> 0.2.2"
+  gem "grape-swagger-representable", "~> 0.3.0"
   gem "js_from_routes", "~> 5.0"
   gem "pry-rails", "~> 0.3.11"
   gem "ruby-lsp", "~> 0.26.11", require: false
