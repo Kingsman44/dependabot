@@ -364,7 +364,7 @@ GEM
       fugit (>= 1.11.0)
       railties (>= 6.1.0)
       thor (>= 1.0.0)
-    grape (4.0.1)
+    grape (4.1.0)
       activesupport (>= 7.2)
       dry-configurable (>= 1.0)
       dry-types (>= 1.1)
@@ -821,7 +821,7 @@ DEPENDENCIES
   faker (~> 3.8)
   git (~> 6.0)
   good_job (~> 4.24.0)
-  grape (~> 4.0)
+  grape (~> 4.1)
   grape-entity (~> 1.1)
   grape-swagger (~> 2.2)
   grape-swagger-entity (~> 0.7.0)
@@ -990,7 +990,7 @@ CHECKSUMS
   gitlab (6.1.0) sha256=4ae1f866a1f5ae07aa1125e86c0a656b2ad0fe1d78d5ad91b8bc3b67d66063a5
   globalid (1.4.0) sha256=037f12fbf1d9d7a014d501c2d5c77356fd4ddd96d7a7991d6700bba96706f427
   good_job (4.24.0) sha256=74094367c016f488554b0e850f96bdf639cd8bbb8be87c04dd28a0855d326dbd
-  grape (4.0.1) sha256=a7e522b7eb8ca823c3440beb7e83d1613b8682ffdfa0015fbe8f29007d4b1224
+  grape (4.1.0) sha256=6d10e21c441cb9985d1eb3967f7e43e729de3324f03186dc3a62248c2a753f85
   grape-entity (1.1.0) sha256=ab6a1004e57791834e8497d5e85a3c101b72144d8ca31462a26e6d0a380c3d89
   grape-swagger (2.2.0) sha256=e2b4a8a5d9848f4f43cc6c6f4862a4671a9767880795cff05e8dee963b3a331b
   grape-swagger-entity (0.7.1) sha256=082144811cdd14c15b9d9f0a27a4e3ff9c27c7081130d334a3de59953769b37d
