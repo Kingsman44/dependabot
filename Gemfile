@@ -9,7 +9,7 @@ gem "bcrypt", "~> 3.1"
 gem "bootsnap", "~> 1.26", require: false
 gem "dependabot-omnibus", "0.403.0"
 gem "good_job", "~> 4.24.0"
-gem "grape", "~> 4.0"
+gem "grape", "~> 4.1"
 gem "grape-entity", "~> 1.1"
 gem "grape-swagger", "~> 2.2"
 gem "graphql-client", "~> 0.26.0"
