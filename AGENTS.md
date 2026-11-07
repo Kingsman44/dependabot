@@ -26,7 +26,7 @@ MUST FOLLOW THESE RULES, NO EXCEPTIONS
 
 - ALWAYS use Composition API with `<script setup>`, NEVER use Options API
 - Formatter: Prettier with semicolons, no trailing commas, 120 char print width
-- ESLint: Shopify ESLint config (`@shopify/eslint-plugin`) with eslint-plugin-vue flat/recommended
+- Run `pnpm run check` for JavaScript/TypeScript/Vue static checks
 - Use `~/` alias for `app/frontend/` paths (e.g., `import { foo } from "~/utils/bar.js"`)
 - Import extensions: NEVER use extensions for JS/TS imports, ALWAYS use `.vue` extension for Vue imports
 - `console.log` is forbidden; use `console.warn` or `console.error` only
@@ -95,7 +95,7 @@ Frequently used commands:
 ### Frontend
 
 - `pnpm run build`: bundles frontend for production (Vite)
-- `pnpm run lint`: runs ESLint on JS/TS/Vue files
+- `pnpm run check`: runs frontend static checks
 - `pnpm run e2e:test`: runs Playwright E2E tests (requires running app via `mise run e2e:app`)
 
 ### Install Dependencies
@@ -148,7 +148,7 @@ Pre-commit hooks run automatically (installed via mise/pre-commit):
 
 - `reek` — Ruby code smell detection
 - `rubocop` — Ruby style enforcement
-- `eslint` — JavaScript/Vue style enforcement
+- Frontend static checks: run `pnpm run check`
 - `rspec` — Unit tests (pre-push only, excludes `integration` tag)
 - `tofu fmt` — OpenTofu formatting check
 

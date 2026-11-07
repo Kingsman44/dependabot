@@ -111,7 +111,7 @@ Supported values for `%<package_ecosystem>s` are:
 ```text
 bundler, npm, bun, conda, gomod, pip, docker, composer, pub, cargo, maven, gradle, nuget, mix, terraform,
 elm, gitsubmodule, swift, devcontainers, docker-compose, dotnet-sdk, uv, helm, bazel, julia, nix, opentofu,
-pre-commit, rust-toolchain, vcpkg
+pre-commit, rust-toolchain, vcpkg, apm, sbt
 ```
 
 ### Project registration

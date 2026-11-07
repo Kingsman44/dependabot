@@ -28,6 +28,8 @@ class DependabotEcosystem
   PRE_COMMIT = "pre-commit"
   RUST_TOOLCHAIN = "rust-toolchain"
   VCPKG = "vcpkg"
+  APM = "apm"
+  SBT = "sbt"
 
   PACKAGE_ECOSYSTEM_MAPPING = {
     NPM => Dependabot::NpmAndYarn::ECOSYSTEM,
