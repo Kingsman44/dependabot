@@ -14,6 +14,7 @@ const STATUS_ICONS = {
 };
 
 const ECOSYSTEM_ICONS = {
+  apm: "file",
   bazel: "file",
   bun: "javascript",
   bundler: "ruby",
@@ -38,6 +39,7 @@ const ECOSYSTEM_ICONS = {
   pip: "python",
   "pre-commit": "file",
   "rust-toolchain": "rust",
+  sbt: "sbt",
   swift: "swift",
   terraform: "terraform",
   uv: "python",

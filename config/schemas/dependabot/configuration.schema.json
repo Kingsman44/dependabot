@@ -179,7 +179,9 @@
             "opentofu",
             "pre-commit",
             "rust-toolchain",
-            "vcpkg"
+            "vcpkg",
+            "apm",
+            "sbt"
           ]
         },
         "directory": {
