@@ -29,7 +29,9 @@ const ecosystems = [
   "opentofu",
   "pre-commit",
   "rust-toolchain",
-  "vcpkg"
+  "vcpkg",
+  "apm",
+  "sbt"
 ];
 const tag = (process.env.CI_COMMIT_TAG || "nightly").replace(/^v/, "");
 

@@ -63,6 +63,8 @@ Application versioning follows [Semantic Versioning](https://semver.org/) specif
 - [![pulls](https://img.shields.io/docker/pulls/andrcuns/dependabot-gitlab-pre-commit)](https://hub.docker.com/r/andrcuns/dependabot-gitlab-pre-commit) [![size](https://img.shields.io/docker/image-size/andrcuns/dependabot-gitlab-pre-commit?label=dependabot-gitlab-pre-commit)](https://hub.docker.com/r/andrcuns/dependabot-gitlab-pre-commit)
 - [![pulls](https://img.shields.io/docker/pulls/andrcuns/dependabot-gitlab-rust-toolchain)](https://hub.docker.com/r/andrcuns/dependabot-gitlab-rust-toolchain) [![size](https://img.shields.io/docker/image-size/andrcuns/dependabot-gitlab-rust-toolchain?label=dependabot-gitlab-rust-toolchain)](https://hub.docker.com/r/andrcuns/dependabot-gitlab-rust-toolchain)
 - [![pulls](https://img.shields.io/docker/pulls/andrcuns/dependabot-gitlab-vcpkg)](https://hub.docker.com/r/andrcuns/dependabot-gitlab-vcpkg) [![size](https://img.shields.io/docker/image-size/andrcuns/dependabot-gitlab-vcpkg?label=dependabot-gitlab-vcpkg)](https://hub.docker.com/r/andrcuns/dependabot-gitlab-vcpkg)
+- [![pulls](https://img.shields.io/docker/pulls/andrcuns/dependabot-gitlab-apm)](https://hub.docker.com/r/andrcuns/dependabot-gitlab-apm) [![size](https://img.shields.io/docker/image-size/andrcuns/dependabot-gitlab-apm?label=dependabot-gitlab-apm)](https://hub.docker.com/r/andrcuns/dependabot-gitlab-apm)
+- [![pulls](https://img.shields.io/docker/pulls/andrcuns/dependabot-gitlab-sbt)](https://hub.docker.com/r/andrcuns/dependabot-gitlab-sbt) [![size](https://img.shields.io/docker/image-size/andrcuns/dependabot-gitlab-sbt?label=dependabot-gitlab-sbt)](https://hub.docker.com/r/andrcuns/dependabot-gitlab-sbt)
 
 ## Changelog
 
