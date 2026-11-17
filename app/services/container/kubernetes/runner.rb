@@ -5,10 +5,21 @@ require "securerandom"
 module Container
   module Kubernetes
     class Runner < RunnerBase
+      def self.supports_registry_auth?
+        true
+      end
+
       # @param proxy_config [Dependabot::Proxy::Config, nil] proxy configuration when credential proxy is enabled
-      def initialize(proxy_config: nil, **)
+      def initialize(proxy_config: nil, credential_deadline_monotonic: nil, **)
         @proxy_config = proxy_config
         @container_startup_timeout = UpdaterConfig.updater_container_startup_timeout
+        @credential_deadline = if credential_deadline_monotonic
+                                 RegistryAuth::RunDeadline.new(
+                                   lease_deadline: credential_deadline_monotonic,
+                                   startup_timeout: @container_startup_timeout,
+                                   run_timeout: UpdaterConfig.updater_container_run_timeout
+                                 )
+                               end
 
         super(**)
       end
@@ -18,7 +29,9 @@ module Container
 
         run_updater
         wait_for_completion
+        @updater_completed = true
       ensure
+        delete_pod if credential_deadline && !@updater_completed
         collect_proxy_logs
         print_log
         delete_pod
@@ -38,7 +51,7 @@ module Container
 
       private
 
-      attr_reader :container_startup_timeout, :proxy_config
+      attr_reader :container_startup_timeout, :credential_deadline, :proxy_config
 
       # Kubernetes client
       #
@@ -73,6 +86,7 @@ module Container
             }
           }
         }.deep_merge(YAML.safe_load(pod_yml, symbolize_names: true))
+                           .then { |resource| with_credential_deadline(resource) }
       end
 
       # Pod template yml with placeholders filled
@@ -130,9 +144,13 @@ module Container
       #
       # @return [void]
       def run_updater
+        credential_deadline&.begin!
+        enforce_credential_deadline!
         log(:info, "Creating updater pod '#{pod_name}'")
         log(:debug, "Using pod template:\n#{sanitized_updater_template}")
+        enforce_credential_deadline!
         pod = client.create_pod(Kubeclient::Resource.new(resource_hash))
+        @pod_created = true
 
         log(:info, "Waiting for updater container to start")
         wait_for_startup(pod)
@@ -153,6 +171,7 @@ module Container
         tries = 1
 
         while pod.status.phase == "Pending"
+          enforce_credential_deadline!
           if tries > container_startup_timeout
             raise(TimeoutFailure, "Updater container failed to start within #{container_startup_timeout} seconds.")
           end
@@ -162,6 +181,7 @@ module Container
           pod = updater_pod
           sleep(1)
         end
+        credential_deadline&.updater_started!
         log(:info, "Updater container started successfully")
       end
 
@@ -169,6 +189,8 @@ module Container
       #
       # @return [void]
       def print_log
+        return unless @pod_created
+
         log(:debug, "Fetching updater container log")
         client.get_pod_log(pod_name, namespace, container: "updater").each_line(&updater_log_processor)
       rescue StandardError => e
@@ -182,6 +204,7 @@ module Container
       # @return [void]
       def collect_proxy_logs
         return unless proxy_config
+        return unless @pod_created
 
         log(:info, "Collecting proxy logs")
         out = client.get_pod_log(pod_name, namespace, container: "proxy")
@@ -202,8 +225,9 @@ module Container
 
         log(:info, "Waiting for updater pod completion")
         while phase == "Running"
+          enforce_credential_deadline!
           log(:debug, "  pod is still running, waiting...")
-          sleep(5)
+          sleep([5, credential_deadline&.remaining || 5].min.clamp(0, 5))
           phase = updater_pod.status.phase
         end
         return if phase == "Succeeded"
@@ -218,15 +242,38 @@ module Container
       #
       # @return [void]
       def delete_pod
-        unless UpdaterConfig.delete_updater_container?
+        return if skip_pod_deletion?
+
+        unless credential_deadline || UpdaterConfig.delete_updater_container?
           log(:info, "Skipping updater pod deletion due to container delete option set to 'false'")
           return
         end
 
         log(:info, "Deleting pod '#{pod_name}'")
         client.delete_pod(pod_name, namespace)
+        @pod_deleted = true
       rescue StandardError => e
         log_error(e, message_prefix: "Failed to delete updater pod '#{pod_name}'")
+        if credential_deadline
+          raise Container::Failure, "Failed to clean up updater pod after OIDC registry authentication"
+        end
+      end
+
+      def skip_pod_deletion?
+        @pod_deleted || (credential_deadline && !@pod_created)
+      end
+
+      def with_credential_deadline(resource)
+        return resource unless credential_deadline
+
+        resource.deep_merge(spec: { activeDeadlineSeconds: credential_deadline.active_deadline_seconds })
+      end
+
+      def enforce_credential_deadline!
+        return unless credential_deadline&.expired?
+
+        delete_pod
+        raise TimeoutFailure, "Updater pod exceeded the OIDC registry credential execution deadline"
       end
     end
   end

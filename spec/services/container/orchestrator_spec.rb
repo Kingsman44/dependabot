@@ -139,6 +139,104 @@ describe Container::Orchestrator do
 
       expect(Container::Kubernetes::Runner).to have_received(:call).with(**base_args, proxy_config: proxy_config)
     end
+
+    context "with a selected OIDC registry" do
+      let(:config_entry) { { registries: ["internal"] } }
+      let(:raw_registries) do
+        Registries.new(
+          "internal" => {
+            "type" => "maven_repository",
+            "url" => "https://artifacts.example.com/team/releases",
+            "oidc-provider" => "internal-artifactory"
+          }
+        )
+      end
+      let(:resolved_auth) do
+        { "internal" => { "username" => "jfrog-user", "password" => "short-lived-token" } }
+      end
+      let(:resolution) { RegistryAuth::Resolver::Resolution.new(resolved_auth, 1234.0) }
+
+      before do
+        allow(RegistryAuth::Resolver).to receive(:call).and_return(resolution)
+      end
+
+      it "resolves auth before building the proxy and passes its deadline to Kubernetes" do
+        orchestrate
+
+        expect(RegistryAuth::Resolver).to have_received(:call).with(
+          project_name: project_name,
+          registries: raw_registries.oidc_registries("internal")
+        )
+        expect(configuration).to have_received(:allowed_registries).with(
+          ["internal"],
+          metadata: false,
+          resolved_auth: resolved_auth
+        )
+        expect(Container::Kubernetes::Runner).to have_received(:call).with(
+          **base_args,
+          proxy_config: proxy_config,
+          credential_deadline_monotonic: 1234.0
+        )
+      end
+
+      context "without the credential proxy" do
+        before { allow(UpdaterConfig).to receive(:credential_proxy_enabled?).and_return(false) }
+
+        it "rejects the run before exchanging credentials" do
+          expect { orchestrate }.to raise_error(RegistryAuth::UnsupportedModeError, /credential proxy/)
+          expect(RegistryAuth::Resolver).not_to have_received(:call)
+          expect(Container::Kubernetes::Runner).not_to have_received(:call)
+        end
+      end
+    end
+  end
+
+  context "with OIDC registry auth and Compose deployment" do
+    let(:config_entry) { { registries: ["internal"] } }
+    let(:raw_registries) do
+      Registries.new(
+        "internal" => {
+          "type" => "maven_repository",
+          "url" => "https://artifacts.example.com/team/releases",
+          "oidc-provider" => "internal-artifactory"
+        }
+      )
+    end
+
+    around do |example|
+      with_env("SETTINGS__DEPLOY_MODE" => "compose") { example.run }
+    end
+
+    before do
+      allow(RegistryAuth::Resolver).to receive(:call)
+      allow(Container::Compose::Runner).to receive(:call)
+    end
+
+    it "rejects a backend without credential deadline enforcement before exchange" do
+      expect { orchestrate }.to raise_error(RegistryAuth::UnsupportedModeError, /credential deadline/)
+      expect(RegistryAuth::Resolver).not_to have_received(:call)
+      expect(Container::Compose::Runner).not_to have_received(:call)
+    end
+
+    context "when the backend advertises support for registry authentication" do
+      let(:proxy_config) { instance_double(Dependabot::Proxy::Config) }
+      let(:resolution) { RegistryAuth::Resolver::Resolution.new({}, 1234.0) }
+
+      before do
+        allow(Container::Compose::Runner).to receive(:supports_registry_auth?).and_return(true)
+        allow(RegistryAuth::Resolver).to receive(:call).and_return(resolution)
+        allow(Credentials).to receive(:call).and_return([])
+        allow(Dependabot::Proxy::Context).to receive(:call).and_return(proxy_config)
+      end
+
+      it "uses the backend capability instead of the deployment name" do
+        orchestrate
+
+        expect(Container::Compose::Runner).to have_received(:call).with(
+          hash_including(proxy_config: proxy_config, credential_deadline_monotonic: 1234.0)
+        )
+      end
+    end
   end
 
   context "with unsupported deploy mode" do

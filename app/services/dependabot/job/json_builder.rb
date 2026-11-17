@@ -69,7 +69,7 @@ module Dependabot
           "dependency-groups" => dependency_groups || [],
           "experiments" => ::Experiments::FEATURES,
           "ignore-conditions" => ignore_conditions,
-          "max-updater-run-time" => 2700,
+          "max-updater-run-time" => UpdaterConfig.updater_container_run_timeout,
           "package-manager" => config_entry.fetch(:package_manager)
         }
       end

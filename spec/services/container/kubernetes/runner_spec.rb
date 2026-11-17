@@ -116,6 +116,81 @@ describe Container::Kubernetes::Runner do
       end
     end
 
+    context "with an OIDC credential deadline" do
+      let(:credential_deadline) { 5000.0 }
+      let(:runner) do
+        described_class.new(
+          run: run,
+          internal_api_url: internal_api_url,
+          command: command,
+          credential_deadline_monotonic: credential_deadline
+        )
+      end
+
+      it "bounds the updater pod lifetime to the remaining lease budget" do
+        allow(Process).to receive(:clock_gettime).with(Process::CLOCK_MONOTONIC).and_return(100.0)
+        runner.send(:credential_deadline).begin!
+
+        expect(runner.send(:resource_hash).dig(:spec, :activeDeadlineSeconds)).to eq(2880)
+      end
+
+      it "bounds authenticated execution after startup" do
+        allow(Process).to receive(:clock_gettime).with(Process::CLOCK_MONOTONIC).and_return(100.0, 150.0)
+        runner.send(:credential_deadline).begin!
+        runner.send(:credential_deadline).updater_started!
+
+        expect(runner.send(:credential_deadline).remaining).to eq(2700)
+      end
+
+      it "deletes the updater pod even when container deletion is disabled" do
+        allow(Process).to receive(:clock_gettime).with(Process::CLOCK_MONOTONIC).and_return(100.0)
+        allow(UpdaterConfig).to receive(:delete_updater_container?).and_return(false)
+
+        runner.call
+
+        expect(client).to have_received(:delete_pod)
+      end
+
+      it "reports a failure to delete an OIDC updater pod" do
+        allow(Process).to receive(:clock_gettime).with(Process::CLOCK_MONOTONIC).and_return(100.0)
+        allow(client).to receive(:delete_pod).and_raise(StandardError, "delete failed")
+
+        expect { runner.call }.to raise_error(Container::Failure, /Failed to clean up updater pod/)
+      end
+
+      it "does not delete a pod when creation fails" do
+        allow(Process).to receive(:clock_gettime).with(Process::CLOCK_MONOTONIC).and_return(100.0)
+        allow(client).to receive(:create_pod).and_raise(StandardError, "create failed")
+
+        expect { runner.call }.to raise_error(StandardError, "create failed")
+        expect(client).not_to have_received(:delete_pod)
+      end
+
+      context "when the updater fails" do
+        let(:result) { "Failed" }
+
+        it "deletes the updater pod before collecting logs even if deletion is disabled" do
+          allow(Process).to receive(:clock_gettime).with(Process::CLOCK_MONOTONIC).and_return(100.0)
+          allow(UpdaterConfig).to receive(:delete_updater_container?).and_return(false)
+
+          expect { runner.call }.to raise_error(Container::Failure, /did not finish successfully/)
+          expect(client).to have_received(:delete_pod).ordered
+          expect(client).to have_received(:get_pod_log).with(pod_name, namespace, container: "updater").ordered
+        end
+      end
+
+      context "when preparation consumes the startup budget" do
+        let(:credential_deadline) { 200.0 }
+
+        it "refuses to create an updater pod" do
+          allow(Process).to receive(:clock_gettime).with(Process::CLOCK_MONOTONIC).and_return(100.0)
+
+          expect { runner.send(:credential_deadline).begin! }
+            .to raise_error(Container::TimeoutFailure, /budget was consumed/)
+        end
+      end
+    end
+
     context "with a custom merge request timeout" do
       let(:merge_request_timeout) { "1200" }
 
@@ -204,6 +279,12 @@ describe Container::Kubernetes::Runner do
     context "with option delete_updater_container=false" do
       before do
         allow(UpdaterConfig).to receive(:delete_updater_container?).and_return(false)
+      end
+
+      it "does not raise a cleanup failure for a non-OIDC updater" do
+        allow(client).to receive(:delete_pod).and_raise(StandardError, "delete failed")
+
+        expect { runner.call }.not_to raise_error
       end
 
       it "skips pod deletion" do
