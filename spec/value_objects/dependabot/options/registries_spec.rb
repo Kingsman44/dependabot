@@ -185,6 +185,7 @@ describe Dependabot::Options::Registries do
       end
     end
   end
+
   context "with Maven OIDC registry" do
     let(:registries) do
       {
