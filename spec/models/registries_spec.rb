@@ -90,5 +90,86 @@ describe Registries do
         )
       end
     end
+
+    context "with an OIDC registry" do
+      let(:registries) do
+        {
+          "internal" => {
+            "type" => "maven_repository",
+            "url" => "https://artifacts.example.com/team/releases",
+            "oidc-provider" => "internal-artifactory"
+          }
+        }
+      end
+
+      it "omits the profile selector from metadata" do
+        expect(registries_model.select_names("*").map(&:to_h)).to eq(
+          [{ "type" => "maven_repository", "url" => "https://artifacts.example.com/team/releases" }]
+        )
+      end
+
+      context "with a normalized npm registry" do
+        let(:registries) do
+          { "internal" => {
+            "type" => "npm_registry", "registry" => "artifacts.example.com/npm",
+            "oidc-url" => "https://artifacts.example.com/npm", "oidc-provider" => "profile"
+          } }
+        end
+
+        it "omits internal OIDC fields from metadata and proxy credentials" do
+          metadata = registries_model.select_names("*").first.to_h
+          full = registries_model.select_names("*", metadata: false, resolved_auth: { "internal" => {
+            "token" => "short-lived-token"
+          } }).first.to_h
+          expect(metadata).to eq("type" => "npm_registry", "registry" => "artifacts.example.com/npm")
+          expect(full).to eq(metadata.merge("token" => "short-lived-token"))
+        end
+      end
+
+      context "with a RubyGems registry" do
+        let(:registries) do
+          { "internal" => {
+            "type" => "rubygems_server", "host" => "https://artifacts.example.com/gems", "oidc-provider" => "profile"
+          } }
+        end
+
+        it "keeps the exchanged token out of metadata and includes it only in resolved credentials" do
+          metadata = registries_model.select_names("*").first.to_h
+          full = registries_model.select_names("*", metadata: false, resolved_auth: {
+            "internal" => { "token" => "jfrog-user:short-lived-token" }
+          }).first.to_h
+
+          expect(metadata).to eq("type" => "rubygems_server", "host" => "https://artifacts.example.com/gems")
+          expect(full).to eq(metadata.merge("token" => "jfrog-user:short-lived-token"))
+        end
+      end
+
+      it "selects OIDC registries by exact configured name" do
+        expect(registries_model.oidc_registries(["internal.*"])).to be_empty
+        expect(registries_model.oidc_registries(["internal"])).to have_key("internal")
+      end
+
+      it "requires a run-time credential resolution for full credentials" do
+        expect { registries_model.select(".*", metadata: false) }
+          .to raise_error(RegistryAuth::UnsupportedModeError)
+      end
+
+      it "converts resolved credentials to the existing Maven auth format" do
+        credentials = registries_model.select(
+          ".*",
+          metadata: false,
+          resolved_auth: { "internal" => { "username" => "jfrog-user", "password" => "short-lived-token" } }
+        )
+
+        expect(credentials.map(&:to_h)).to eq(
+          [{
+            "type" => "maven_repository",
+            "url" => "https://artifacts.example.com/team/releases",
+            "username" => "jfrog-user",
+            "password" => "short-lived-token"
+          }]
+        )
+      end
+    end
   end
 end

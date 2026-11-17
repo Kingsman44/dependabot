@@ -99,6 +99,15 @@ module Schemas
       )
     end
 
+    # Schema for a registry authenticated through an administrator-owned OIDC profile
+    #
+    # @return [Hash]
+    def registries_oidc_schema
+      @registries_oidc_schema ||= JSON.parse(
+        File.read(Rails.root.join("config/schemas/dependabot/registries/oidc.schema.json").to_s)
+      )
+    end
+
     # Schema for configuration with token
     #
     # @return [Hash]

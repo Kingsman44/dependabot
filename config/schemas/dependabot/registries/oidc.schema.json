@@ -1,0 +1,51 @@
+{
+  "$schema": "http://json-schema.org/draft-06/schema#",
+  "type": "object",
+  "properties": {
+    "type": {
+      "enum": [
+        "maven-repository", "npm-registry", "nuget-feed", "rubygems-server", "python-index",
+        "composer-repository", "docker-registry", "terraform-registry", "git", "hex-repository"
+      ]
+    },
+    "url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "oidc-provider": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "replaces-base": {
+      "type": "boolean"
+    },
+    "repo": {
+      "type": "string",
+      "minLength": 1
+    },
+    "public-key-fingerprint": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "type",
+    "url",
+    "oidc-provider"
+  ],
+  "additionalProperties": false,
+  "anyOf": [
+    {
+      "properties": { "type": { "const": "hex-repository" } },
+      "required": ["repo"]
+    },
+    {
+      "properties": { "type": { "not": { "const": "hex-repository" } } },
+      "not": {
+        "anyOf": [
+          { "required": ["repo"] },
+          { "required": ["public-key-fingerprint"] }
+        ]
+      }
+    }
+  ]
+}

@@ -10,6 +10,26 @@ class Registries
 
   class InvalidSecretError < StandardError; end
 
+  class CredentialSelection
+    def initialize(metadata:, resolved_auth:)
+      @metadata = metadata
+      @resolved_auth = resolved_auth
+    end
+
+    def auth_for(name, registry)
+      return {} if @metadata || !registry.key?("oidc-provider")
+
+      @resolved_auth.fetch(name) do
+        raise RegistryAuth::UnsupportedModeError,
+              "OIDC credentials for registry '#{name}' must be resolved by a supported service-mode run"
+      end
+    end
+
+    def include_field?(key)
+      !@metadata || METADATA_EXCLUDED_FIELDS.exclude?(key)
+    end
+  end
+
   def initialize(registries)
     @registries = registries
     validate_secrets!
@@ -42,16 +62,30 @@ class Registries
   # @param [String] filter
   # @param [Boolean] metadata strip secret fields and usernames from returned credentials
   # @return [Array<Dependabot::Credential>]
-  def select(filter, metadata: true)
-    registries
-      .select { |name, _registry| name.match?(filter) }
-      .map do |name, registry|
-        cred = registry
-               .reject { |key, _| metadata && METADATA_EXCLUDED_FIELDS.include?(key) }
-               .to_h { |key, value| [key, env_value(name, key, value)] }
+  def select(filter, metadata: true, resolved_auth: {})
+    selected = registries.select { |name, _registry| name.match?(filter) }
+    credentials_for(selected, CredentialSelection.new(metadata: metadata, resolved_auth: resolved_auth))
+  end
 
-        Dependabot::Credential.new(cred)
-      end
+  # Return credentials for exact registry names selected by an update entry
+  #
+  # @param [String, Array<String>] names
+  # @param [Boolean] metadata strip secret fields and usernames
+  # @param [Hash] resolved_auth per-run OIDC credentials indexed by registry name
+  # @return [Array<Dependabot::Credential>]
+  def select_names(names, metadata: true, resolved_auth: {})
+    credentials_for(registry_records(names), CredentialSelection.new(metadata: metadata, resolved_auth: resolved_auth))
+  end
+
+  # Return selected OIDC registry configuration for run-time resolution
+  #
+  # @param [String, Array<String>] names
+  # @return [Hash<String, Hash>]
+  def oidc_registries(names)
+    selected = registry_records(names)
+    registries.select do |name, registry|
+      selected.key?(name) && registry.key?("oidc-provider")
+    end
   end
 
   # Object comparator
@@ -100,5 +134,24 @@ class Registries
     end
 
     env_val
+  end
+
+  def credentials_for(selected, selection)
+    selected.map do |name, registry|
+      auth = selection.auth_for(name, registry)
+      credential = registry
+                   .except("oidc-provider", "oidc-url")
+                   .select { |key, _| selection.include_field?(key) }
+                   .to_h { |key, value| [key, env_value(name, key, value)] }
+
+      Dependabot::Credential.new(credential.merge(auth))
+    end
+  end
+
+  def registry_records(names)
+    return registries if names == "*" || Array(names).include?("*")
+
+    allowed_names = Array(names).map(&:to_s)
+    registries.slice(*registries.keys.intersection(allowed_names))
   end
 end
