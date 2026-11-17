@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "json"
+
 class UpdaterConfig < ApplicationConfig
   # @return [String] docker compose deployment
   COMPOSE_DEPLOYMENT = "compose"
@@ -18,6 +20,8 @@ class UpdaterConfig < ApplicationConfig
               update_retry: 2,
               expire_run_data: 1.month.to_i,
               updater_container_startup_timeout: 180,
+              updater_container_run_timeout: 2700,
+              registry_auth_profiles: "{}",
               merge_request_timeout: 90,
               # credential proxy configuration
               credential_proxy_enabled: true,
@@ -26,14 +30,40 @@ class UpdaterConfig < ApplicationConfig
               proxy_ca_cert_path: nil,
               proxy_config_path: "/tmp/dependabot/proxy/config.json"
 
-  coerce_types merge_request_timeout: :integer!
+  coerce_types merge_request_timeout: :integer!,
+               updater_container_run_timeout: :integer!,
+               updater_container_startup_timeout: :integer!
+
+  # Registry authentication profiles configured by the service administrator
+  #
+  # @return [Hash<String, Hash>]
+  def registry_auth_profiles
+    profiles = super
+    profiles = JSON.parse(profiles) if profiles.is_a?(String)
+    raise ArgumentError, "SETTINGS__REGISTRY_AUTH_PROFILES must be a JSON object" unless profiles.is_a?(Hash)
+
+    profiles.deep_stringify_keys
+  rescue JSON::ParserError
+    raise ArgumentError, "SETTINGS__REGISTRY_AUTH_PROFILES must be valid JSON"
+  end
+
+  # Maximum duration of an updater container run
+  #
+  # @return [Integer]
+  def updater_container_run_timeout
+    positive_timeout!(super, "UPDATER_CONTAINER_RUN_TIMEOUT")
+  end
+
+  # Maximum time to wait for an updater container to start
+  #
+  # @return [Integer]
+  def updater_container_startup_timeout
+    positive_timeout!(super, "UPDATER_CONTAINER_STARTUP_TIMEOUT")
+  end
 
   # @return [Integer] timeout in seconds for merge request creation and updates
   def merge_request_timeout
-    timeout = super
-    raise ArgumentError, "SETTINGS__MERGE_REQUEST_TIMEOUT must be positive" unless timeout.positive?
-
-    timeout
+    positive_timeout!(super, "MERGE_REQUEST_TIMEOUT")
   end
 
   # Deployed via docker compose
@@ -97,6 +127,12 @@ class UpdaterConfig < ApplicationConfig
   alias_method :credential_proxy_enabled?, :credential_proxy_enabled
 
   private
+
+  def positive_timeout!(timeout, setting)
+    raise ArgumentError, "SETTINGS__#{setting} must be positive" unless timeout.positive?
+
+    timeout
+  end
 
   # Production deployment
   #
