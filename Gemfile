@@ -19,7 +19,7 @@ gem "lograge", "~> 0.15.1"
 gem "pagy", "~> 43.8"
 gem "parallel", "~> 2.3"
 gem "pg", "~> 1.7"
-gem "puma", "~> 8.0"
+gem "puma", "~> 8.1"
 gem "rails", "~> 8.1.4"
 gem "rainbow", "~> 3.1"
 gem "rexml", "~> 3.4", require: false # required at runtime by some transitive dependencies
