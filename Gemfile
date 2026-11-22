@@ -48,7 +48,7 @@ group :test do
   gem "rspec", "~> 3.13"
   gem "rspec_junit_formatter", "~> 0.8.0"
   gem "rspec-rails", "~> 8.1.0"
-  gem "rubocop", "~> 1.92.2", require: false
+  gem "rubocop", "~> 1.92.3", require: false
   gem "rubocop-factory_bot", "~> 2.28", require: false
   gem "rubocop-performance", "~> 1.27.0", require: false
   gem "rubocop-rails", "~> 2.38", require: false
