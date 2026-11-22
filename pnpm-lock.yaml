@@ -233,11 +233,11 @@ importers:
         specifier: ^0.2.6
         version: 0.2.6
       allure-js-commons:
-        specifier: ^3.14.0
-        version: 3.14.0(allure-playwright@3.14.0(@playwright/test@1.65.1))
+        specifier: ^3.15.0
+        version: 3.15.0(allure-playwright@3.15.0(@playwright/test@1.65.1))
       allure-playwright:
-        specifier: ^3.14.0
-        version: 3.14.0(@playwright/test@1.65.1)
+        specifier: ^3.15.0
+        version: 3.15.0(@playwright/test@1.65.1)
       concurrently:
         specifier: ^10.0.7
         version: 10.0.7
@@ -263,8 +263,8 @@ importers:
         specifier: ^1.3.2
         version: 1.3.2
       simple-git:
-        specifier: ^4.0.2
-        version: 4.0.2(supports-color@10.2.2)
+        specifier: ^4.1.0
+        version: 4.1.0(supports-color@10.2.2)
       tmp:
         specifier: ^0.2.5
         version: 0.2.7
@@ -1239,8 +1239,8 @@ packages:
   '@simple-git/args-pathspec@1.0.4':
     resolution: {integrity: sha512-EtMX6XjRWSastG2SdkmSQByPtJ9dx/NIjnHbpQPCYt62j4RmSx5rgLTGpw0YCjF5h191gZOmBfheOT23cRSFdw==}
 
-  '@simple-git/argv-parser@2.0.1':
-    resolution: {integrity: sha512-M++IaVWrN+vYalilOHfwvT2IL3wYZtVEBQpmX6DLSOJLtxbZ+SUeIDE3IiPogzhPACLajwtxfa5rp+ZX1FczzQ==}
+  '@simple-git/argv-parser@3.0.0':
+    resolution: {integrity: sha512-MhLm6/9J7PiVZghJnaJG4tOc+rTotsSINJkjbUqZA7lYmYklOXdk+d0UZ8Pm8WFcMuxafx3oSUIYYYnPY92GTQ==}
 
   '@sindresorhus/merge-streams@4.0.0':
     resolution: {integrity: sha512-tlqY9xq5ukxTUZBmoOp+m61cqwQD5pHJtFY3Mn8CA8ps6yghLH/Hw8UPdqg4OLmFW3IFlcXnQNmo/dh8HzXYIQ==}
@@ -1898,16 +1898,16 @@ packages:
   ajv@8.20.0:
     resolution: {integrity: sha512-Thbli+OlOj+iMPYFBVBfJ3OmCAnaSyNn4M1vz9T6Gka5Jt9ba/HIR56joy65tY6kx/FCF5VXNB819Y7/GUrBGA==}
 
-  allure-js-commons@3.14.0:
-    resolution: {integrity: sha512-Qr/F/tvc+PJv7Q5mniFF2DUJIOvVXmfaFqDZMgSpM2dfzPmSO/D//zGiO8w6kidJMB0VHuPdHPLx5ncLcxj3Gg==}
+  allure-js-commons@3.15.0:
+    resolution: {integrity: sha512-UpRChK/WIqb/xJcXa8qOXx2k/AkNPDhqDCseNrvqpk6ZqmbMQIVoERA/kuCwhtssyR++74BY9zivcJZhAYxfrA==}
     peerDependencies:
-      allure-playwright: 3.14.0
+      allure-playwright: 3.15.0
     peerDependenciesMeta:
       allure-playwright:
         optional: true
 
-  allure-playwright@3.14.0:
-    resolution: {integrity: sha512-TrC1iONL3dEEzCb6y+R4KUladUjcmY5WoM9D/a4pe3YAFw53wvtElUQzlID+beTALocMxThtRyxUaLGx0YRNmw==}
+  allure-playwright@3.15.0:
+    resolution: {integrity: sha512-PVPvd4lsQ0ruqylk/LmNTfoeSYjCREKIjqUUx56R2zgGQpSeek1ibqlKuG5BPCLnA4pBW5U9r3EKFtMeEQ74XQ==}
     peerDependencies:
       '@playwright/test': '>=1.62.0'
 
@@ -2872,8 +2872,8 @@ packages:
     resolution: {integrity: sha512-OcRW72ngQvc+MSVWBRIovC/BTW589iUE/Vxav7VeM4RcY9MUjqB+IR6ILG1k9nuW6LiG/nct9uma4/MBtnZbmQ==}
     engines: {node: '>=20'}
 
-  simple-git@4.0.2:
-    resolution: {integrity: sha512-l0sIsv9VrPwovKELFDBOj/lhmIcbMvxBk2B+hRhsMM4/VL3gKtuZvYnBNixVo+N/0HnqQx2cBdLvxnAbygHpqA==}
+  simple-git@4.1.0:
+    resolution: {integrity: sha512-FZJESy4Vxahk4eOadmRsWF5TjhCrfpDP563j8jAMbMEi/phIHPDgzN/tDkRIZ2GyQdLKEeXMPXqA8hhWjAdQZA==}
 
   sirv@3.0.2:
     resolution: {integrity: sha512-2wcC/oGxHis/BoHkkPwldgiPSYcpZK3JU28WoMVv55yHJgcZ8rlXvuG9iZggz+sU1d4bRgIGASwyWqjxu3FM0g==}
@@ -3957,7 +3957,7 @@ snapshots:
 
   '@simple-git/args-pathspec@1.0.4': {}
 
-  '@simple-git/argv-parser@2.0.1':
+  '@simple-git/argv-parser@3.0.0':
     dependencies:
       '@simple-git/args-pathspec': 1.0.4
 
@@ -4438,16 +4438,16 @@ snapshots:
       json-schema-traverse: 1.0.0
       require-from-string: 2.0.2
 
-  allure-js-commons@3.14.0(allure-playwright@3.14.0(@playwright/test@1.65.1)):
+  allure-js-commons@3.15.0(allure-playwright@3.15.0(@playwright/test@1.65.1)):
     dependencies:
       md5: 2.3.0
     optionalDependencies:
-      allure-playwright: 3.14.0(@playwright/test@1.65.1)
+      allure-playwright: 3.15.0(@playwright/test@1.65.1)
 
-  allure-playwright@3.14.0(@playwright/test@1.65.1):
+  allure-playwright@3.15.0(@playwright/test@1.65.1):
     dependencies:
       '@playwright/test': 1.65.1
-      allure-js-commons: 3.14.0(allure-playwright@3.14.0(@playwright/test@1.65.1))
+      allure-js-commons: 3.15.0(allure-playwright@3.15.0(@playwright/test@1.65.1))
 
   ansi-regex@5.0.1: {}
 
@@ -5560,12 +5560,12 @@ snapshots:
       '@shikijs/vscode-textmate': 10.0.2
       '@types/hast': 3.0.5
 
-  simple-git@4.0.2(supports-color@10.2.2):
+  simple-git@4.1.0(supports-color@10.2.2):
     dependencies:
       '@kwsites/file-exists': 1.1.1(supports-color@10.2.2)
       '@kwsites/promise-deferred': 1.1.1
       '@simple-git/args-pathspec': 1.0.4
-      '@simple-git/argv-parser': 2.0.1
+      '@simple-git/argv-parser': 3.0.0
       debug: 4.4.3(supports-color@10.2.2)
     transitivePeerDependencies:
       - supports-color
