@@ -41,8 +41,11 @@ updates:
   - package-ecosystem: npm
     directory: /
     groups:
+      vite-dependencies:
+        patterns: ["*vite*"]
       npm-development-dependencies:
         dependency-type: development
+        exclude-patterns: ["*vite*"]
   - package-ecosystem: docker-compose
     directories:
       - /
