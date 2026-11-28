@@ -49,7 +49,7 @@ module Release
       git.commit("Update app version to #{ref_to}", no_verify: true)
 
       logger.info("Creating release tag")
-      git.add_tag(ref_to.to_s)
+      git.tag_create(ref_to.to_s)
     end
 
     # Log changes in new release
