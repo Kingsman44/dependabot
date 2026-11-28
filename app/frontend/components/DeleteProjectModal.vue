@@ -73,8 +73,7 @@ async function onPrimary(event) {
     </GlAlert>
     <p class="text-sm text-[var(--gl-text-color-default)]">
       Are you sure you want to delete
-      <strong class="text-[var(--gl-text-color-strong)]">{{ projectName }}</strong
-      >? This action cannot be undone.
+      <strong class="text-[var(--gl-text-color-strong)]">{{ projectName }}</strong>? This action cannot be undone.
     </p>
   </GlModal>
 </template>
