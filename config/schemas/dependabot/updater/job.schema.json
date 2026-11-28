@@ -425,6 +425,7 @@
             "null"
           ]
         },
+        "runner-type": {},
         "security-advisories": {
           "type": "array",
           "items": {
