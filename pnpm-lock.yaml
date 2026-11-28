@@ -184,8 +184,8 @@ importers:
         specifier: ^3.175.0
         version: 3.175.0
       '@gitlab/ui':
-        specifier: ^141.1.0
-        version: 141.1.0(@gitlab/svgs@3.175.0)(dompurify@3.4.17)(emoji-regex@10.6.0)(pikaday@1.8.2)(tailwindcss@4.3.5)(vue@3.5.46(typescript@7.0.2))
+        specifier: ^143.0.0
+        version: 143.0.0(@gitlab/svgs@3.175.0)(dompurify@3.4.17)(emoji-regex@10.6.0)(pikaday@1.8.2)(tailwindcss@4.3.5)(vue@3.5.46(typescript@7.0.2))
       '@js-from-routes/client':
         specifier: ^1.0.4
         version: 1.0.4
@@ -592,8 +592,8 @@ packages:
   '@gitlab/svgs@3.175.0':
     resolution: {integrity: sha512-65yify+JAXH9m84t0dWxoujCtojfks+XRa2jzLkkeHVmrXXDSo0jdhD+OZkekvRqCgQJJ0Cg/qdgPZ5HRilUkQ==}
 
-  '@gitlab/ui@141.1.0':
-    resolution: {integrity: sha512-/Yvgt212ipsSGdXBuwIcPPQurH9/Ah+ckddBHonBq9wzv6O2fM8RI7ylDj3ZgstvuzlwseMsUIP8gSPgxK9jyQ==}
+  '@gitlab/ui@143.0.0':
+    resolution: {integrity: sha512-tb0sz8IBGupjZPQFyfBKSLVJE+aL1i97shUSoBhGd+NDfbeug5gmHKAZcaEjR9XAyhUUak2GD8M0fLddhYCvfA==}
     peerDependencies:
       '@gitlab/svgs': ^1.116.0 || ^2.0.0 || ^3.0.0
       dompurify: '>=2.5.2 <3.0.0 || >=3.1.2'
@@ -3567,7 +3567,7 @@ snapshots:
 
   '@gitlab/svgs@3.175.0': {}
 
-  '@gitlab/ui@141.1.0(@gitlab/svgs@3.175.0)(dompurify@3.4.17)(emoji-regex@10.6.0)(pikaday@1.8.2)(tailwindcss@4.3.5)(vue@3.5.46(typescript@7.0.2))':
+  '@gitlab/ui@143.0.0(@gitlab/svgs@3.175.0)(dompurify@3.4.17)(emoji-regex@10.6.0)(pikaday@1.8.2)(tailwindcss@4.3.5)(vue@3.5.46(typescript@7.0.2))':
     dependencies:
       '@floating-ui/dom': 1.8.0
       '@gitlab/svgs': 3.175.0
@@ -4324,7 +4324,7 @@ snapshots:
       '@vue/shared': 3.5.45
       entities: 7.0.1
       estree-walker: 2.0.2
-      source-map-js: 1.2.2
+      source-map-js: 1.2.4
 
   '@vue/compiler-core@3.5.46':
     dependencies:
@@ -4354,7 +4354,7 @@ snapshots:
       estree-walker: 2.0.2
       magic-string: 0.30.21
       postcss: 8.5.32
-      source-map-js: 1.2.2
+      source-map-js: 1.2.4
 
   '@vue/compiler-sfc@3.5.46':
     dependencies:
@@ -5478,7 +5478,7 @@ snapshots:
     dependencies:
       nanoid: 3.3.20
       picocolors: 1.1.1
-      source-map-js: 1.2.2
+      source-map-js: 1.2.4
 
   pretty-format@27.5.1:
     dependencies:
