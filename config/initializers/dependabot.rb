@@ -8,7 +8,8 @@ class Experiments
     enable_exclude_paths_subdirectory_manifest_files: true,
     enable_enhanced_error_details_for_updater: true,
     record_update_job_unknown_error: true,
-    grouped_updates_experimental_rules: true
+    grouped_updates_experimental_rules: true,
+    individual_prs_for_semver_excluded_dependencies: true
   }.freeze
 end
 
