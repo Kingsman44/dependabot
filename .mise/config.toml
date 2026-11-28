@@ -12,7 +12,10 @@ kubectl = "1.37.3"
 opentofu = "1.13.10"
 
 # Pre-commit hooks
-pre-commit = { version = "4.7.0", postinstall = "mise exec pre-commit -- pre-commit install --install-hooks || true" }
+pre-commit = { version = "4.7.0", postinstall = "pre-commit install --install-hooks || true" }
+
+[settings]
+minimum_release_age = "1d"
 
 [task_config]
 includes = [".mise/tasks/tasks.toml", ".mise/tasks"]
