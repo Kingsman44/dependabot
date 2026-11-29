@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "enabledManagers": ["gitlabci", "dockerfile", "regex", "mise"],
+  "enabledManagers": ["gitlabci", "dockerfile", "regex", "mise", "npm"],
   "labels": ["dependencies"],
   "autoApprove": true,
   "automerge": true,
@@ -35,6 +35,17 @@
     }
   ],
   "packageRules": [
+    {
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["!vite-plus", "!@voidzero-dev/vite-plus-core"],
+      "enabled": false
+    },
+    {
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["vite-plus", "@voidzero-dev/vite-plus-core"],
+      "groupName": "Vite+ packages",
+      "separateMajorMinor": false
+    },
     {
       "matchFiles": ["Dockerfile\\.core"],
       "labels": ["dependencies", "docker"],
