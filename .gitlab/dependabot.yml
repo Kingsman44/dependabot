@@ -20,11 +20,7 @@ update-options:
   cooldown:
     semver-patch-days: 5
     semver-minor-days: 5
-    # gitlab container registry fails when trying to fetch image publish date for cooldown
-    # disable cooldown option for docker images hosted in gitlab container registry
     exclude:
-      - dependabot-gitlab/*
-      - gitlab-org/*
       - dependabot-omnibus
 updates:
   - package-ecosystem: bundler
@@ -41,11 +37,11 @@ updates:
   - package-ecosystem: npm
     directory: /
     groups:
-      vite-dependencies:
-        patterns: ["*vite*"]
       npm-development-dependencies:
         dependency-type: development
-        exclude-patterns: ["*vite*"]
+    ignore:
+      - dependency-name: vite-plus
+      - dependency-name: vite
   - package-ecosystem: docker-compose
     directories:
       - /
