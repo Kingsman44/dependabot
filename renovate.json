@@ -4,6 +4,11 @@
   "labels": ["dependencies"],
   "autoApprove": true,
   "automerge": true,
+  "npm": {
+    "minimumReleaseAge": "1 day",
+    "minimumReleaseAgePackageManagerSync": true,
+    "internalChecksFilter": "strict"
+  },
   "regexManagers": [
     {
       "fileMatch": ["\\.gitlab-ci\\.yml"],
