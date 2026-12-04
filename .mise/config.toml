@@ -4,7 +4,7 @@ node = "26.14.0"
 pnpm = "12.26.0"
 regctl = "0.11.7"
 "github:codacy/codacy-coverage-reporter" = "14.1.4"
-"gitlab:gitlab-org/cli" = "v1.133.0"
+"gitlab:gitlab-org/cli" = "v1.135.0"
 
 # Deployment pipeline related tools
 helm = "4.3.2"
