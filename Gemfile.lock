@@ -764,7 +764,7 @@ GEM
     sqlite3 (2.10.2-x86_64-linux-gnu)
     stackprof (0.2.28)
     stringio (3.2.0)
-    terminal-table (4.0.0)
+    terminal-table (4.1.0)
       unicode-display_width (>= 1.1.1, < 4)
     testcontainers-core (0.2.0)
       docker-api (~> 2.2)
@@ -878,7 +878,7 @@ DEPENDENCIES
   solid_cache (~> 1.0)
   sqlite3 (~> 2.10)
   stackprof (~> 0.2.28)
-  terminal-table (~> 4.0)
+  terminal-table (~> 4.1)
   testcontainers-postgres (~> 0.2.0)
   tzinfo-data (~> 1.2026)
   vite_rails (~> 3.11)
@@ -1154,7 +1154,7 @@ CHECKSUMS
   sqlite3 (2.10.2-x86_64-linux-gnu) sha256=ca92731ab464df9cae503fa1a439a549e2724f6953c8c05a7769b59366e38f15
   stackprof (0.2.28) sha256=4ec2ace02f386012b40ca20ef80c030ad711831f59511da12e83b34efb0f9a04
   stringio (3.2.0) sha256=c37cb2e58b4ffbd33fe5cd948c05934af997b36e0b6ca6fdf43afa234cf222e1
-  terminal-table (4.0.0) sha256=f504793203f8251b2ea7c7068333053f0beeea26093ec9962e62ea79f94301d2
+  terminal-table (4.1.0) sha256=420b206116f1c8c68719814100ed760c57c61e12ae250f973a904b55f45c3266
   testcontainers-core (0.2.0) sha256=94f316f08f388a8afb75a4fec6ff9ed4289cf60ca7a77522d4ca26688f4c4da4
   testcontainers-postgres (0.2.0) sha256=33645ded8db4c35a3999bb404a66a3edbda8b0d553e0d94346d39a82590f9827
   thor (1.5.0) sha256=e3a9e55fe857e44859ce104a84675ab6e8cd59c650a49106a05f55f136425e73
