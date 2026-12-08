@@ -7,7 +7,7 @@ regctl = "0.12.0"
 "gitlab:gitlab-org/cli" = "v1.135.0"
 
 # Deployment pipeline related tools
-helm = "4.3.2"
+helm = "4.3.3"
 kubectl = "1.37.3"
 opentofu = "1.13.11"
 
