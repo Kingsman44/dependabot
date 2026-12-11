@@ -1,7 +1,7 @@
 [tools]
 ruby = "4.0.10"
 node = "26.15.0"
-pnpm = "12.26.0"
+pnpm = "12.29.0"
 regctl = "0.12.0"
 "github:codacy/codacy-coverage-reporter" = "14.1.4"
 "gitlab:gitlab-org/cli" = "v1.135.0"
