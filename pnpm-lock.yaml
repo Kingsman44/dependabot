@@ -218,8 +218,8 @@ importers:
         specifier: 1.65.2
         version: 1.65.2
       '@readme/openapi-parser':
-        specifier: ^11.0.0
-        version: 11.0.0(@scalar/openapi-types@0.9.10)
+        specifier: ^12.0.0
+        version: 12.0.0(@scalar/openapi-types@0.9.10)
       '@types/js-yaml':
         specifier: ^4.0.9
         version: 4.0.9
@@ -254,8 +254,8 @@ importers:
         specifier: ^4.7.10
         version: 4.7.10
       js-yaml:
-        specifier: ^5.5.1
-        version: 5.5.1
+        specifier: ^5.6.0
+        version: 5.6.0
       markdownlint-cli2:
         specifier: ^0.24.2
         version: 0.24.2(supports-color@11.0.0)
@@ -263,8 +263,8 @@ importers:
         specifier: ^1.3.2
         version: 1.3.2
       simple-git:
-        specifier: ^4.2.1
-        version: 4.2.1(supports-color@11.0.0)
+        specifier: ^4.3.0
+        version: 4.3.0(supports-color@11.0.0)
       tmp:
         specifier: ^0.2.5
         version: 0.2.7
@@ -286,8 +286,8 @@ importers:
 
 packages:
 
-  '@apidevtools/json-schema-ref-parser@16.0.8':
-    resolution: {integrity: sha512-I/VwYjPV/OTQegEhO+ITP2cFUChohqMJ6pNSXx2Q2dLCbGGa5WWT1ATCFhjseapSCcfcFxk04Bg07dgwSs+Pxw==}
+  '@apidevtools/json-schema-ref-parser@16.1.1':
+    resolution: {integrity: sha512-RY1qaEozeVToivXj1lBq6X5pdmPz7sRxxXL7QloUPeOUYALWSM18hf/sI6JqzVXGsCLrZPkGGK19oHKP6UPQJw==}
     engines: {node: '>=22.19.0'}
     peerDependencies:
       '@types/json-schema': ^7.0.15
@@ -920,8 +920,8 @@ packages:
     peerDependencies:
       ajv: 4.11.8 - 8
 
-  '@readme/openapi-parser@11.0.0':
-    resolution: {integrity: sha512-8dEfU4yIJg8BuFLDHg4tiKZQODQKpyZCHge7WpTA2CAtdCgJVBYFnO3BpmxFvI5zW5AkfJEK0hXKzGRCsxzQlw==}
+  '@readme/openapi-parser@12.0.0':
+    resolution: {integrity: sha512-YbQ1HZoi/4Xss688Wwq8zl+KWb/sqjVXmh9VvrikiUZCpxpvVcuf59YSjmSL0LhYxbLI5NvdM15shKGS1SHaog==}
     engines: {node: '>=22.19.0'}
     peerDependencies:
       '@scalar/openapi-types': '>=0.9.0'
@@ -1209,8 +1209,8 @@ packages:
   '@simple-git/args-pathspec@1.0.4':
     resolution: {integrity: sha512-EtMX6XjRWSastG2SdkmSQByPtJ9dx/NIjnHbpQPCYt62j4RmSx5rgLTGpw0YCjF5h191gZOmBfheOT23cRSFdw==}
 
-  '@simple-git/argv-parser@3.1.1':
-    resolution: {integrity: sha512-BWmFv6Bl71JTImR8//UzHT+9LMZhP106K+OXjZO34oa6OT4BIHI5tHFw+4peYGhEikcYFIYVVQ7pI/eqVooyUg==}
+  '@simple-git/argv-parser@3.1.3':
+    resolution: {integrity: sha512-k1vjCmF04QXDnnLY3UXvck1TGzaPL1Ky9WSsX+2hh5YRKW7mmYjUMy1bItZTcfC5TJDx1TScIhRNk2HAOCyPPw==}
 
   '@sindresorhus/merge-streams@4.0.0':
     resolution: {integrity: sha512-tlqY9xq5ukxTUZBmoOp+m61cqwQD5pHJtFY3Mn8CA8ps6yghLH/Hw8UPdqg4OLmFW3IFlcXnQNmo/dh8HzXYIQ==}
@@ -2378,8 +2378,8 @@ packages:
     resolution: {integrity: sha512-paNr4LFIFPjeeSmwNYdrb8FafLLG/Cr2Af3GjbsHJ5CxIjH4r0c2emlmRdAtpPAieP1gRVzk6buBbVP5gBMGAg==}
     hasBin: true
 
-  js-yaml@5.5.1:
-    resolution: {integrity: sha512-yGfcrUmqLe9gF2XWYmoS05HHltnn8w+OW/F7EYBUXXTnqTRjOcliEcSQ/K4joI5ioKhwkAemxHAnxMNuwT5JLg==}
+  js-yaml@5.6.0:
+    resolution: {integrity: sha512-fF1WnlbTX3gxmLf3gjj8qXnXFVMA1E7UcYQeUhI+FwyvAVE5kxaGqJWBIqBVyyxItIGfo3wU3xRzBJxR6iSG1g==}
     hasBin: true
 
   json-schema-traverse@1.0.0:
@@ -2876,8 +2876,8 @@ packages:
     resolution: {integrity: sha512-OcRW72ngQvc+MSVWBRIovC/BTW589iUE/Vxav7VeM4RcY9MUjqB+IR6ILG1k9nuW6LiG/nct9uma4/MBtnZbmQ==}
     engines: {node: '>=20'}
 
-  simple-git@4.2.1:
-    resolution: {integrity: sha512-umB87Qpd1nZV81rj5ElISBmhknntFMFEskdCaBdNo8uwNWHNXb/AriYwxv58b57tDAzTjwLml6vZ62ElOu7Ddg==}
+  simple-git@4.3.0:
+    resolution: {integrity: sha512-/S0m9P14NxrmRWcf47f+17fX7DQpFiQDjR5OMUfOiKqy/W2FSBmioKSxJAfx1rmSXt6fxF9a1M/CKgqVnSC7ag==}
 
   sirv@3.0.2:
     resolution: {integrity: sha512-2wcC/oGxHis/BoHkkPwldgiPSYcpZK3JU28WoMVv55yHJgcZ8rlXvuG9iZggz+sU1d4bRgIGASwyWqjxu3FM0g==}
@@ -3268,10 +3268,10 @@ packages:
 
 snapshots:
 
-  '@apidevtools/json-schema-ref-parser@16.0.8(@types/json-schema@7.0.15)':
+  '@apidevtools/json-schema-ref-parser@16.1.1(@types/json-schema@7.0.15)':
     dependencies:
       '@types/json-schema': 7.0.15
-      js-yaml: 5.5.1
+      js-yaml: 5.6.0
 
   '@babel/code-frame@7.29.0':
     dependencies:
@@ -3760,9 +3760,9 @@ snapshots:
       leven: 3.1.0
       picocolors: 1.1.1
 
-  '@readme/openapi-parser@11.0.0(@scalar/openapi-types@0.9.10)':
+  '@readme/openapi-parser@12.0.0(@scalar/openapi-types@0.9.10)':
     dependencies:
-      '@apidevtools/json-schema-ref-parser': 16.0.8(@types/json-schema@7.0.15)
+      '@apidevtools/json-schema-ref-parser': 16.1.1(@types/json-schema@7.0.15)
       '@readme/better-ajv-errors': 2.4.0(ajv@8.20.0)
       '@readme/openapi-schemas': 5.0.0
       '@scalar/openapi-types': 0.9.10
@@ -3945,7 +3945,7 @@ snapshots:
 
   '@simple-git/args-pathspec@1.0.4': {}
 
-  '@simple-git/argv-parser@3.1.1':
+  '@simple-git/argv-parser@3.1.3':
     dependencies:
       '@simple-git/args-pathspec': 1.0.4
 
@@ -4949,7 +4949,7 @@ snapshots:
     dependencies:
       argparse: 3.0.3
 
-  js-yaml@5.5.1:
+  js-yaml@5.6.0:
     dependencies:
       argparse: 3.0.3
 
@@ -5586,12 +5586,12 @@ snapshots:
       '@shikijs/vscode-textmate': 10.0.2
       '@types/hast': 3.0.5
 
-  simple-git@4.2.1(supports-color@11.0.0):
+  simple-git@4.3.0(supports-color@11.0.0):
     dependencies:
       '@kwsites/file-exists': 1.1.1(supports-color@11.0.0)
       '@kwsites/promise-deferred': 1.1.1
       '@simple-git/args-pathspec': 1.0.4
-      '@simple-git/argv-parser': 3.1.1
+      '@simple-git/argv-parser': 3.1.3
       debug: 4.4.3(supports-color@11.0.0)
     transitivePeerDependencies:
       - supports-color
