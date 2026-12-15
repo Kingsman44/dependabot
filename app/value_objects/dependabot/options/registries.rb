@@ -100,6 +100,20 @@ module Dependabot
         url.gsub(%r{https?://}, "")
       end
 
+      # Host of a registry url
+      #
+      # The credential proxy only authenticates requests by matching the credential host.
+      # Nuget feeds like GitLab group level package registries serve package downloads
+      # from urls outside the feed service index, so the host has to be set for them.
+      #
+      # @param [String] url
+      # @return [String, nil]
+      def url_host(url)
+        URI.parse(url.to_s).host
+      rescue URI::InvalidURIError
+        nil
+      end
+
       # Type mapping from yml values in config file to supported schemas
       #
       # @return [Hash]
@@ -187,6 +201,11 @@ module Dependabot
               "type" => mapped_type[:type],
               **registry.except(:type).transform_keys { |key| key.to_s.tr("-", "_") }
             }
+          end,
+          "nuget-feed" => lambda do |registry, mapped_type|
+            transformers["default"]
+              .call(registry, mapped_type)
+              .reverse_merge("host" => url_host(registry[:url]))
           end,
           "python-index" => lambda do |registry, mapped_type|
             token = registry[:token] || "#{registry[:username]}:#{registry[:password]}"
