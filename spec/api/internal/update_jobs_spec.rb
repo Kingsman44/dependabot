@@ -2,6 +2,7 @@
 
 describe "Internal update jobs", :integration, type: :request do
   include_context "with api helper"
+
   include ActiveJob::TestHelper
 
   let(:update_job) { create(:update_job) }
