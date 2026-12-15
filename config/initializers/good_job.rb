@@ -9,6 +9,7 @@ Rails.application.configure do
   config.good_job.poll_interval = 5
   config.good_job.shutdown_timeout = 60
   config.good_job.retry_on_unhandled_error = false
+  config.good_job.dequeue_query_sort = :scheduled_at
   config.good_job.logger = CustomLogger.logger(
     source: "good_job",
     exclude_patterns: [/queues=scheduler/, /GoodJob destroyed \d+ preserved job execution records/]
