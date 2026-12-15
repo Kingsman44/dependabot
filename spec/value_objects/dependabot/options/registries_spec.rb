@@ -153,4 +153,36 @@ describe Dependabot::Options::Registries do
       })
     end
   end
+
+  context "with nuget-feed registry" do
+    let(:registries) do
+      {
+        nuget: {
+          type: "nuget-feed",
+          url: nuget_url,
+          token: "${{NUGET_TEST_TOKEN}}"
+        }
+      }
+    end
+    let(:nuget_url) { "https://gitlab.example.com/api/v4/groups/1/-/packages/nuget/index.json" }
+
+    it "sets host from the feed url" do
+      expect(parsed_registries).to eq({
+        "nuget" => {
+          "type" => "nuget_feed",
+          "url" => nuget_url,
+          "token" => "${{NUGET_TEST_TOKEN}}",
+          "host" => "gitlab.example.com"
+        }
+      })
+    end
+
+    context "with an invalid feed url" do
+      let(:nuget_url) { "not a url" }
+
+      it "does not set host" do
+        expect(parsed_registries["nuget"]).not_to have_key("host")
+      end
+    end
+  end
 end
