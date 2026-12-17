@@ -213,9 +213,10 @@ module Dependabot
             }
           end,
           "nuget-feed" => lambda do |registry, mapped_type|
-            transformers["default"]
-              .call(registry, mapped_type)
-              .reverse_merge("host" => url_host(registry[:url]))
+            transformed = transformers["default"].call(registry, mapped_type)
+            return transformed if oidc_registry?(registry)
+
+            transformed.reverse_merge("host" => url_host(registry[:url]))
           end,
           "python-index" => lambda do |registry, mapped_type|
             transform_python(registry, mapped_type)
