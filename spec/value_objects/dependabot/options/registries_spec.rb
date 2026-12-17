@@ -185,4 +185,208 @@ describe Dependabot::Options::Registries do
       end
     end
   end
+
+  context "with Maven OIDC registry" do
+    let(:registries) do
+      {
+        internal: {
+          type: "maven-repository",
+          url: "https://artifacts.example.com/team/releases",
+          "oidc-provider": "internal-artifactory"
+        }
+      }
+    end
+
+    it "preserves the administrator profile selector without adding credentials" do
+      expect(parsed_registries).to eq(
+        "internal" => {
+          "type" => "maven_repository",
+          "url" => "https://artifacts.example.com/team/releases",
+          "oidc-provider" => "internal-artifactory"
+        }
+      )
+    end
+
+    context "when static credentials are also configured" do
+      let(:registries) do
+        {
+          internal: {
+            type: "maven-repository",
+            url: "https://artifacts.example.com/team/releases",
+            "oidc-provider": "internal-artifactory",
+            username: "user",
+            password: "${{PASSWORD}}"
+          }
+        }
+      end
+
+      it "rejects the ambiguous authentication configuration instead of dropping the registry" do
+        expect { parsed_registries }.to raise_error(Schemas::ValidationError, /schema errors/)
+      end
+    end
+
+    context "when used with an unsupported registry type" do
+      let(:registries) do
+        {
+          internal: {
+            type: "hex-organization",
+            organization: "private",
+            "oidc-provider": "internal-artifactory"
+          }
+        }
+      end
+
+      it "rejects OIDC authentication instead of dropping the registry" do
+        expect { parsed_registries }.to raise_error(Schemas::ValidationError, /schema errors/)
+      end
+    end
+  end
+
+  context "with an npm OIDC registry" do
+    let(:registries) do
+      { npm: { type: "npm-registry", url: "https://artifacts.example.com/npm", "oidc-provider": "profile" } }
+    end
+
+    it "preserves the registry URL for authorization and normalizes proxy credential fields" do
+      expect(parsed_registries).to eq(
+        "npm" => {
+          "type" => "npm_registry", "registry" => "artifacts.example.com/npm",
+          "oidc-url" => "https://artifacts.example.com/npm", "oidc-provider" => "profile"
+        }
+      )
+    end
+
+    it "rejects OIDC configuration mixed with static credentials" do
+      registries[:npm][:token] = "${{NPM_TOKEN}}"
+
+      expect { parsed_registries }.to raise_error(Schemas::ValidationError, /schema errors/)
+    end
+  end
+
+  context "with a NuGet OIDC registry" do
+    let(:registries) do
+      { nuget: { type: "nuget-feed", url: "https://artifacts.example.com/nuget", "oidc-provider": "profile" } }
+    end
+
+    it "preserves the registry URL and profile selector" do
+      expect(parsed_registries).to eq(
+        "nuget" => {
+          "type" => "nuget_feed", "url" => "https://artifacts.example.com/nuget", "oidc-provider" => "profile"
+        }
+      )
+    end
+
+    it "rejects OIDC configuration mixed with static credentials" do
+      registries[:nuget][:token] = "${{NUGET_TOKEN}}"
+
+      expect { parsed_registries }.to raise_error(Schemas::ValidationError, /schema errors/)
+    end
+  end
+
+  context "with a RubyGems OIDC registry" do
+    let(:registries) do
+      { gems: {
+        type: "rubygems-server", url: "https://artifacts.example.com/gems",
+        "oidc-provider": "profile", "replaces-base": true
+      } }
+    end
+
+    it "preserves the HTTPS repository path, profile, and replaces-base behavior" do
+      expect(parsed_registries).to eq("gems" => {
+        "type" => "rubygems_server", "host" => "https://artifacts.example.com/gems",
+        "oidc-provider" => "profile", "replaces-base" => true
+      })
+    end
+
+    %i[token username password].each do |field|
+      it "rejects OIDC configuration mixed with static #{field}" do
+        registries[:gems][field] = "${{GEMS_SECRET}}"
+
+        expect { parsed_registries }.to raise_error(Schemas::ValidationError, /schema errors/)
+      end
+    end
+  end
+
+  context "with unsupported Hex organization OIDC authentication" do
+    let(:registries) do
+      { internal: { type: "hex-organization", organization: "private", "oidc-provider": "profile" } }
+    end
+
+    it "fails closed instead of dropping the registry or creating anonymous credentials" do
+      expect { parsed_registries }.to raise_error(Schemas::ValidationError, /schema errors/)
+    end
+  end
+
+  {
+    "python-index" => {
+      "type" => "python_index", "index-url" => "https://artifacts.example.com/private", "replaces-base" => true
+    },
+    "composer-repository" => {
+      "type" => "composer_repository", "registry" => "https://artifacts.example.com/private",
+      "replaces-base" => true
+    },
+    "docker-registry" => {
+      "type" => "docker_registry", "registry" => "artifacts.example.com/private", "replaces-base" => true,
+      "oidc-url" => "https://artifacts.example.com/private"
+    },
+    "terraform-registry" => {
+      "type" => "terraform_registry", "host" => "artifacts.example.com/private", "replaces-base" => true,
+      "oidc-url" => "https://artifacts.example.com/private"
+    },
+    "git" => {
+      "type" => "git_source", "host" => "artifacts.example.com", "replaces-base" => true,
+      "oidc-url" => "https://artifacts.example.com/private"
+    },
+    "hex-repository" => {
+      "type" => "hex_repository", "url" => "https://artifacts.example.com/private", "repo" => "private",
+      "replaces_base" => true, "public_key_fingerprint" => "${{HEX_FINGERPRINT}}"
+    }
+  }.each do |type, expected|
+    context "with a #{type} OIDC registry" do
+      let(:registries) do
+        registry = { type: type, url: "https://artifacts.example.com/private", "oidc-provider": "profile",
+                     "replaces-base": true }
+        if type == "hex-repository"
+          registry[:repo] = "private"
+          registry[:"public-key-fingerprint"] = "${{HEX_FINGERPRINT}}"
+        end
+        { internal: registry }
+      end
+
+      it "preserves registry options and the profile without manufacturing static credentials" do
+        expect(parsed_registries).to eq("internal" => expected.merge("oidc-provider" => "profile"))
+      end
+
+      Registries::AUTH_FIELDS.map(&:to_sym).push(:username, :"auth-key").each do |field|
+        it "rejects mixed static #{field} and OIDC authentication" do
+          registries[:internal][field] = "${{SECRET}}"
+
+          expect { parsed_registries }.to raise_error(Schemas::ValidationError, /schema errors/)
+        end
+      end
+    end
+  end
+
+  context "with an incomplete Hex repository OIDC registry" do
+    let(:registries) do
+      { hex: { type: "hex-repository", url: "https://artifacts.example.com/hex", "oidc-provider": "profile" } }
+    end
+
+    it "requires the Hex repository name" do
+      expect { parsed_registries }.to raise_error(Schemas::ValidationError, /schema errors/)
+    end
+  end
+
+  context "with a static Git registry" do
+    let(:registries) do
+      { git: { type: "git", url: "https://git.example.com/team/project", username: "user", password: "${{PASSWORD}}" } }
+    end
+
+    it "preserves the existing static credential normalization" do
+      expect(parsed_registries).to eq("git" => {
+        "type" => "git_source", "host" => "https://git.example.com/team/project",
+        "username" => "user", "password" => "${{PASSWORD}}"
+      })
+    end
+  end
 end

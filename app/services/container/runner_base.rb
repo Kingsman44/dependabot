@@ -30,6 +30,10 @@ module Container
 
     DEFAULT_JOB_PATH = "/tmp/dependabot/job.json"
 
+    def self.supports_registry_auth?
+      false
+    end
+
     # Initialize container runner
     #
     # @param [Update::Run] run

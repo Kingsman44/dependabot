@@ -101,6 +101,8 @@ These settings do not apply to standalone mode.
 | `SETTINGS__UPDATER_TEMPLATE_PATH` | Updater container template path. Helm sets it automatically; Docker Compose uses `docker-compose.yml` in the application root. | Deployment-specific |
 | `SETTINGS__DELETE_UPDATER_CONTAINER` | Remove the updater container after the dependency update finishes. | `true` |
 | `SETTINGS__UPDATER_CONTAINER_STARTUP_TIMEOUT` | Time in seconds before a Kubernetes updater pod that has not started is considered failed. | `180` |
+| `SETTINGS__UPDATER_CONTAINER_RUN_TIMEOUT` | Maximum updater job runtime in seconds; passed to the updater for all runs and enforced by Kubernetes for OIDC-authenticated runs. | `2700` |
+| `SETTINGS__REGISTRY_AUTH_PROFILES` | JSON object of administrator-owned OIDC registry profiles, including exchange `provider` (currently `jfrog`), worker `token_file` path, provider-specific settings, project and registry allowlists, maximum token lifetime, and safety margin. See [OIDC workload identity authentication](./configuration.md#oidc-workload-identity-authentication-for-registries). | `{}` |
 | `SETTINGS__DEPLOY_MODE` | Container backend: `compose` or `k8s`. | — |
 | `SETTINGS__UPDATER_IMAGE_PATTERN` | Ecosystem-specific image pattern containing the `%<package_ecosystem>s` placeholder. | `andrcuns/dependabot-gitlab-%<package_ecosystem>s:<application version>` |
 | `SETTINGS__INTERNAL_API_URL` | Web server URL used internally by updater containers. | `http://localhost:3000` |

@@ -62,11 +62,10 @@ class Configuration < ApplicationRecord
   # @param [String, Array<String>] allowed_pattern
   # @param [Boolean] metadata whether to strip secret fields and usernames
   # @return [Array<Hash>]
-  def allowed_registries(allowed_pattern, metadata: true)
+  def allowed_registries(allowed_pattern, metadata: true, resolved_auth: {})
     return [] if allowed_pattern.blank?
 
-    filter = allowed_pattern == "*" ? ".*" : allowed_pattern.join("|")
-    registries.select(filter, metadata: metadata)
+    registries.select_names(allowed_pattern, metadata: metadata, resolved_auth: resolved_auth)
   end
 
   # Get single config entry

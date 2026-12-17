@@ -134,6 +134,139 @@ registries:
 
 This example reads the username and password from `PRIVATE_DOCKER_USERNAME` and `PRIVATE_DOCKER_PASSWORD`.
 
+#### OIDC workload identity authentication for registries
+
+Service deployments can exchange an OIDC assertion supplied to the trusted worker in a file for short-lived registry
+credentials. JFrog is the currently implemented exchange provider, supporting Maven, npm, NuGet, RubyGems, Python,
+Composer, Docker, Terraform, Git, and Hex repositories. The assertion source and exchange logic do not depend on
+Kubernetes: another workload identity system can supply the file, provided its issuer and audience are accepted by
+the configured JFrog identity mapping.
+
+The credential proxy and an execution backend with credential deadline enforcement and mandatory cleanup are
+required. Currently only the Kubernetes backend implements these execution controls; Compose and standalone modes
+are rejected when an OIDC registry is selected. This is per-run credential acquisition, not mid-run refresh.
+The public npm registry host is not supported because the proxy aliases it to a different host.
+Hex organizations are not supported: the proxy
+requires a Hex API key for `repo.hex.pm`, not a JFrog access token.
+
+Select an administrator-configured profile in the project configuration. Use your deployment's actual registry URLs;
+the URLs below are illustrative:
+
+```yaml
+registries:
+  internal-maven:
+    type: maven-repository
+    url: https://artifacts.example.com/artifactory/team-releases
+    oidc-provider: internal-artifactory
+  internal-gems:
+    type: rubygems-server
+    url: https://artifacts.example.com/artifactory/api/gems/team-gems
+    oidc-provider: internal-artifactory
+  internal-python:
+    type: python-index
+    url: https://artifacts.example.com/artifactory/api/pypi/team-python/simple
+    oidc-provider: internal-artifactory
+  internal-docker:
+    type: docker-registry
+    url: https://containers.example.com
+    oidc-provider: internal-artifactory
+  internal-hex:
+    type: hex-repository
+    repo: team-hex
+    url: https://artifacts.example.com/hex/team-hex
+    oidc-provider: internal-artifactory
+```
+
+Configure profiles with `SETTINGS__REGISTRY_AUTH_PROFILES` as a JSON object. Common settings are
+`token_file`, exact `allowed_projects`, HTTPS `allowed_registry_urls` (origin and path prefixes),
+`max_token_lifetime_seconds`, and `safety_margin_seconds`. The optional `provider` selects the exchange implementation
+and defaults to `jfrog`; it is separate from the registry's `oidc-provider`, which selects an administrator-owned
+profile. JFrog profiles also require `jfrog_url` and `provider_name`; `identity_mapping_name` is optional.
+
+`token_file` must be an absolute path to the assertion file on the worker. The legacy `service_account_token_file`
+setting is still accepted instead of `token_file`; configuring both is rejected. Existing profiles without a
+`provider` setting remain valid.
+
+`allowed_registry_types` lists approved registry types; when omitted, only `maven-repository` is permitted.
+`username` may be set by the administrator when the exchange response does not
+include one. The application does not derive usernames from access-token claims.
+
+| Registry types | Proxy credential format | Username required |
+| --- | --- | --- |
+| `maven-repository`, `nuget-feed`, `composer-repository`, `docker-registry`, `git` | Username and access token as password | Yes |
+| `rubygems-server`, `python-index` | `username:access_token` as token | Yes; usernames containing `:` are rejected |
+| `npm-registry`, `terraform-registry` | Access token as bearer token | No |
+| `hex-repository` | Access token as raw `auth-key` | No |
+
+Hex repositories also require `repo` and may specify `public-key-fingerprint` as with static authentication.
+Each target must accept the JFrog-issued token in the indicated format; configuring OIDC does not make that token
+valid on unrelated Git servers or hosted registries. Do not mix static authentication fields with `oidc-provider`.
+
+For example, the value of `SETTINGS__REGISTRY_AUTH_PROFILES` can be:
+
+```json
+{
+  "internal-artifactory": {
+    "provider": "jfrog",
+    "jfrog_url": "https://artifacts.example.com",
+    "provider_name": "dependabot",
+    "identity_mapping_name": "team-mapping",
+    "token_file": "/run/dependabot/identity-token",
+    "allowed_projects": ["group/project"],
+    "allowed_registry_urls": [
+      "https://artifacts.example.com/artifactory/team-releases",
+      "https://artifacts.example.com/artifactory/api/gems/team-gems",
+      "https://artifacts.example.com/artifactory/api/pypi/team-python/simple",
+      "https://containers.example.com",
+      "https://artifacts.example.com/hex/team-hex"
+    ],
+    "allowed_registry_types": [
+      "maven-repository", "npm-registry", "nuget-feed", "rubygems-server", "python-index",
+      "composer-repository", "docker-registry", "terraform-registry", "git", "hex-repository"
+    ],
+    "max_token_lifetime_seconds": 3600,
+    "safety_margin_seconds": 300
+  }
+}
+```
+
+The application requires the returned lifetime to cover the configured updater run limit, container startup
+timeout, and profile safety margin. Runs are refused when it does not. Supply the assertion file read-only to the
+trusted worker only; never mount or copy it into updater or proxy containers or pass its contents through their
+environment variables. The application rereads the file for each new exchange, allowing the identity system to
+rotate it. It does not obtain the assertion from the identity system itself.
+
+For Kubernetes, a projected service-account token is one way to supply this file. Configure its audience for JFrog
+and avoid a `subPath` mount so rotation remains visible. The deployment chart must provide the token and profiles
+separately; projected service-account tokens are not required by the exchange implementation.
+
+**Adding exchange providers:** Implement an `ApplicationService` under `RegistryAuth` with `PROFILE_KEYS` and
+`REQUIRED_PROFILE_KEYS` declaring its provider-specific settings, `self.validate_profile!(profile)` raising
+`RegistryAuth::ConfigurationError` for invalid settings, and an initializer accepting `profile:` and `subject_token:`.
+Register the service explicitly in `RegistryAuth::TokenExchange::PROVIDERS`. Implement `#call` to return
+`RegistryAuth::ExchangeResponse` with a nonempty `access_token`, positive integer `expires_in` in seconds,
+and optional `username`. Exchange failures must raise `RegistryAuth::ExchangeError` without exposing assertions,
+access tokens, or provider response bodies. Registry adapters, authorization, lease validation, and execution
+controls remain shared.
+
+**Authorization and upstream compatibility:** `allowed_registry_urls` checks which configured registry URLs may
+receive credentials before exchanging a token. It is not an exact boundary on every subsequent authenticated
+request. OIDC adapters preserve the pinned upstream proxy's static credential behavior; they do not enable a
+strict-scoping policy or change the proxy image.
+
+In particular, Docker can reuse credentials for other repositories under `/v2` on the same host, Python normalizes
+Simple API paths and discovers additional download paths, and NuGet discovers service resource URLs. Some handlers
+use permissive path-prefix matching. Git credentials are host-scoped, not confined to the configured repository
+path or port. The application still rejects configured registry URLs outside the administrator allowlist, including
+sibling prefixes, other origins, and ambiguous encoded paths, but that does not change proxy request matching.
+When multiple registry types share a host and overlapping paths, proxy handlers can overwrite each other's
+authentication. Verify these mixed-registry configurations as well.
+
+Administrators must restrict the issued token's server-side permissions to the intended repositories and read
+operations, and approve only trusted registry endpoints. Short token lifetimes do not restrict destination scope.
+Static authentication is unchanged. Synthetic proxy checks do not replace verification against the deployed JFrog
+version. Verify the exchange response and a real package update for each enabled registry type before rollout.
+
 #### GitLab Maven Package Registry
 
 When the configured GitLab host matches the Maven registry host, `dependabot-gitlab` automatically authenticates with
