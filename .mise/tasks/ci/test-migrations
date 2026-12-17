@@ -9,7 +9,8 @@ source "${MISE_PROJECT_ROOT}/.mise/tasks/utils.sh"
 release_version=$(cat VERSION)
 
 info "** Fetching latest release 'v${release_version}' **"
-git fetch origin tag "v${release_version}"
+# Try to fetch from upstream first (dependabot-gitlab/dependabot), then fall back to origin (fork)
+git fetch --tags https://gitlab.com/dependabot-gitlab/dependabot.git "refs/tags/v${release_version}:refs/tags/v${release_version}" 2>/dev/null || git fetch origin tag "v${release_version}"
 git worktree add "release" "v${release_version}"
 
 info "** Initializing database from latest release **"
