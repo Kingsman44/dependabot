@@ -213,10 +213,7 @@ module Dependabot
             }
           end,
           "nuget-feed" => lambda do |registry, mapped_type|
-            transformed = transformers["default"].call(registry, mapped_type)
-            return transformed if oidc_registry?(registry)
-
-            transformed.reverse_merge("host" => url_host(registry[:url]))
+            transformers["default"].call(registry, mapped_type)
           end,
           "python-index" => lambda do |registry, mapped_type|
             transform_python(registry, mapped_type)
@@ -230,8 +227,11 @@ module Dependabot
           mapped_type[:url] => strip_protocol(registry[:type], registry[:url]),
           **registry.except(:type, :url).transform_keys(&:to_s)
         }
-        if oidc_registry?(registry) && %w[npm-registry docker-registry terraform-registry].include?(registry[:type])
+        is_oidc = oidc_registry?(registry)
+        if is_oidc && %w[npm-registry docker-registry terraform-registry].include?(registry[:type])
           transformed["oidc-url"] = registry[:url]
+        elsif registry[:type] == "nuget-feed" && !is_oidc
+          transformed["host"] = url_host(registry[:url])
         end
         transformed
       end

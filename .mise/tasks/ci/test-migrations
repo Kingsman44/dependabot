@@ -9,7 +9,7 @@ source "${MISE_PROJECT_ROOT}/.mise/tasks/utils.sh"
 release_version=$(cat VERSION)
 
 info "** Fetching latest release 'v${release_version}' **"
-git fetch origin tag "v${release_version}" --no-tags
+git fetch origin tag "v${release_version}"
 git worktree add "release" "v${release_version}"
 
 info "** Initializing database from latest release **"
