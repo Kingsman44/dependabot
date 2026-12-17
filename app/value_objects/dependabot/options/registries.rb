@@ -222,16 +222,18 @@ module Dependabot
       end
 
       def transform_default(registry, mapped_type)
+        registry_type = registry[:type]
+        registry_url = registry[:url]
         transformed = {
           "type" => mapped_type[:type],
-          mapped_type[:url] => strip_protocol(registry[:type], registry[:url]),
+          mapped_type[:url] => strip_protocol(registry_type, registry_url),
           **registry.except(:type, :url).transform_keys(&:to_s)
         }
         is_oidc = oidc_registry?(registry)
-        if is_oidc && %w[npm-registry docker-registry terraform-registry].include?(registry[:type])
-          transformed["oidc-url"] = registry[:url]
-        elsif registry[:type] == "nuget-feed" && !is_oidc
-          transformed["host"] = url_host(registry[:url])
+        if is_oidc && %w[npm-registry docker-registry terraform-registry].include?(registry_type)
+          transformed["oidc-url"] = registry_url
+        elsif registry_type == "nuget-feed" && !is_oidc
+          transformed["host"] = url_host(registry_url)
         end
         transformed
       end
